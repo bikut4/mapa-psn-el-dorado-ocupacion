@@ -351,6 +351,17 @@ function linTicks(){
     }
     return;
   }
+  /* v78: un periodo de varios días se rotula por fecha, no por hora */
+  const nd=Math.round(LIN.n*LIN.paso/86400);
+  if(LIN.src==='rango'&&nd>=2){
+    const k=Math.max(1,Math.ceil(nd/9));
+    for(let d=0;d<nd;d+=k){
+      const s=document.createElement('span');
+      s.textContent=new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',weekday:'short',day:'numeric'}).format(new Date((LIN.t0+d*86400)*1000)).replace('.','');
+      t.append(s);
+    }
+    return;
+  }
   const cada=Math.max(1,Math.round(LIN.n/9));
   for(let i=0;i<LIN.n;i+=cada){
     const s=document.createElement('span');
@@ -392,7 +403,7 @@ function linIr(i){
 function linInfo(id){
   const s=linEn(LIN.i).get(id);
   const blq=linBloqueadas(LIN.i);
-  const ORI={adsb:'confirmada por ADS-B',sala:'asumida por la sala',criterio:'nuestro criterio'};
+  const ORI={real:'posición real del archivo',adsb:'confirmada por ADS-B',sala:'asumida por la sala',criterio:'nuestro criterio'};
   if(s){
     $('linMov').innerHTML='<span><b>'+esc(id)+'</b> · '+esc(s.vuelo||s.cs)+' ('+esc(s.nom||s.cd||'')+(s.modelo?' · '+esc(s.modelo)+' cat '+esc(s.cat):'')+')</span>'+
       '<span>'+esc(ORI[s.origen]||'')+' · '+esc(s.motivo||'')+'</span>'+
@@ -402,7 +413,12 @@ function linInfo(id){
   if(blq.has(id)){$('linMov').innerHTML='<span><b>'+esc(id)+'</b> está cerrada en este momento por la restricción de una vecina ocupada.</span>';return true;}
   return false;
 }
-function linPaso(d){linIr(LIN.i+d);}
+function linPaso(d){
+  /* v78: al reproducir el periodo, salta lo que queda fuera de la franja elegida */
+  let j=LIN.i+d;const m=LIN.play&&LIN.src==='rango'&&window.__perMask;
+  if(m&&m.length===LIN.n){while(j<LIN.n&&!m[j])j++;if(j>=LIN.n){linPlay(false);return;}}
+  linIr(j);
+}
 function linPlay(on){
   clearInterval(LIN.play);LIN.play=0;
   const b=$('linPlay');

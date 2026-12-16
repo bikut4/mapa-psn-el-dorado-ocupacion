@@ -1164,7 +1164,7 @@ body.dark-mode .lin-kpi i.ve b{color:#86efac}
 /* ===== v51: línea del tiempo de ocupación ===== */
 .lin-fill{fill:#a1620722;stroke:#a16207;stroke-width:4}
 .lin-fill.sala{fill:#7dd3fc3d;stroke:#0284c7}
-.lin-fill.adsb{fill:#14b8a626;stroke:#0d9488}
+.lin-fill.adsb,.lin-fill.real{fill:#14b8a626;stroke:#0d9488}
 .lin-in{fill:none;stroke:#16a34a;stroke-width:7;opacity:.9}
 .lin-out{fill:none;stroke:#94a3b8;stroke-width:5;stroke-dasharray:9 7}
 .lin-mk{font-size:24px;font-weight:900;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:6px}
@@ -1320,3 +1320,14 @@ body.dark-mode .per-sv{background:#111827}
 .per-leg span::before{content:'';width:14px;height:3px;border-radius:2px;background:#0284c7}
 .per-leg .l2::before{background:#dc2626}
 .per-leg .l3::before{background:#f59e0b}
+
+/* ===== v78: franja horaria, días de la semana y cruce de archivos ===== */
+.per-chips{flex-wrap:wrap}
+.per-dsem{gap:4px;margin:2px 0 6px}
+.per-dsem button{min-width:34px;justify-content:center}
+.pc-fuera{fill:#64748b;opacity:.22}
+body.dark-mode .pc-fuera{fill:#000;opacity:.4}
+.per-leg .l4::before{background:#94a3b8;height:8px;opacity:.6}
+.per-arch{flex-wrap:wrap}
+#perBox .ocu-act{flex-wrap:wrap}
+#perBox .ocu-act button{flex:1 1 calc(50% - 8px);padding:10px 8px;font-size:.8rem}

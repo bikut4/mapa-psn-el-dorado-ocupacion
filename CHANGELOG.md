@@ -1,5 +1,32 @@
 # Historial
 
+## v78 — vuelos pasados cruzados, por la franja de horas que elijas, y su simulación
+- En **Ocupación → «📈 Ocupación del aeropuerto en el periodo»** ahora, además de las fechas, eliges
+  la **franja de horas** (madrugada, pico de la mañana, mediodía, tarde, noche, pernocta que cruza la
+  medianoche, o las horas que quieras) y los **días de la semana** (por ejemplo, solo de lunes a
+  viernes). Todo el análisis se calcula solo dentro de esa franja: pico, mínimo, promedio, cuántos
+  vuelos llegaron y salieron, tamaños, sectores, posiciones más usadas y las que nunca se usaron. En
+  la curva, lo que queda fuera se ve en gris. Cambiar la franja no vuelve a armar nada: es inmediato.
+- **Los archivos se cruzan.** Puedes cargar varios a la vez o sumarlos (por ejemplo, las llegadas
+  del AODB en uno y las salidas en otro). Cada llegada se junta con su salida por **matrícula** o por
+  **vuelo de llegada enlazado**, y así se sabe cuánto estuvo cada avión en tierra, aunque haya llegado
+  la noche anterior. Si el archivo trae la **PSN**, se usa esa; si trae la sala, se pasa a PSN con la
+  tabla oficial; si no trae ninguna, se simula con los criterios de asignación. El análisis dice
+  cuántas rotaciones salieron de cada cruce y en cuántos casos dos vuelos del archivo se pisan la
+  misma PSN.
+- Entiende horas con fecha (`2026-12-01 14:35`, `01/12/2026 14:35` o con zona horaria), una columna
+  de **movimiento** (llegada/salida), el tipo en código OACI (A20N, B788, B38M…) y los números de
+  vuelo con código OACI de la aerolínea (AVA9311 se lee como AV 9311).
+- **▶ Simular la franja**: abre la línea del tiempo al comienzo de la franja y la reproduce paso a
+  paso, saltándose las horas que quedan fuera, con el mapa mostrando qué PSN está ocupada y por qué
+  vuelo.
+- **⬇ Descargar la simulación**: un CSV para Excel con cada estancia de la franja: PSN, vuelos de
+  llegada y salida, matrícula, tipo, entrada, salida, minutos y de dónde salió la posición.
+- **⬇ Plantilla**: archivo de ejemplo con las columnas que entiende.
+- OpenSky ahora pasa por el mismo cruce (empareja por el código del avión) y suma las llegadas que
+  no tuvieron salida en el rango.
+- La línea del tiempo de un periodo de varios días se rotula por fecha y no por hora.
+
 ## v76 — la ocupación de todo el aeropuerto en el periodo que tú elijas
 - Apartado nuevo en Ocupación: **«📈 Ocupación del aeropuerto en el periodo»**. Eliges **desde** y
   **hasta** (hasta 31 días) y arma la ocupación completa, la analiza y la manda a la línea del

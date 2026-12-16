@@ -312,15 +312,27 @@
         <label>Desde <input type="date" id="perIni"></label>
         <label>Hasta <input type="date" id="perFin"></label>
       </div>
+      <!-- v78: franja horaria y días de la semana que se analizan -->
+      <div class="ocu-stamp">Franja de horas que se analiza</div>
+      <div class="psn-chips per-chips" id="perFranja">
+        <button data-a="00:00" data-b="24:00">Todo el día</button><button data-a="00:00" data-b="05:00">Madrugada</button><button data-a="05:00" data-b="10:00">Pico mañana</button><button data-a="10:00" data-b="14:00">Mediodía</button><button data-a="14:00" data-b="19:00">Tarde</button><button data-a="19:00" data-b="24:00">Noche</button><button data-a="22:00" data-b="06:00" title="Cruza la medianoche">Pernocta</button>
+      </div>
+      <div class="per-form">
+        <label>Desde la hora <input type="time" id="perH0" step="900"></label>
+        <label>Hasta la hora <input type="time" id="perH1" step="900"></label>
+      </div>
+      <div class="psn-chips per-dsem" id="perDsem" title="Días de la semana que entran en el análisis"><button title="lunes">L</button><button title="martes">M</button><button title="miércoles">X</button><button title="jueves">J</button><button title="viernes">V</button><button title="sábado">S</button><button title="domingo">D</button></div>
       <div class="ocu-stamp">De dónde salen los vuelos</div>
       <div class="psn-chips" id="perFuente">
         <button data-f="banco" class="on" title="Horarios públicos con rotaciones simuladas">🗓 Banco de pruebas</button>
-        <button data-f="archivo" title="CSV o JSON del AODB, del FIDS o tuyo">📄 Archivo propio</button>
+        <button data-f="archivo" title="CSV o JSON del AODB, del FIDS o tuyo; puedes elegir varios a la vez">📄 Archivo propio</button>
         <button data-f="red" title="Salidas y llegadas de OpenSky (histórico corto)">🌐 Traer de internet</button>
       </div>
       <div class="ocu-stamp" id="perVue"></div>
-      <div class="lp-actions ocu-act"><button id="perRun">↻ Actualizar el periodo</button><button id="perVer">⏱ Verlo en la línea del tiempo</button></div>
-      <input type="file" id="perFile" accept=".csv,.json,.txt,.tsv" hidden>
+      <div class="lp-actions ocu-act per-arch" id="perArch" hidden><button id="perAdd" title="Suma otro archivo (por ejemplo, las salidas a las llegadas) y los cruza">＋ Sumar archivos</button><button id="perNuevo" title="Reemplaza lo cargado">📄 Cargar de nuevo</button><button id="perTpl" title="Archivo de ejemplo con las columnas que entiende">⬇ Plantilla</button><button id="perBorra">🗑 Quitar</button></div>
+      <small class="lp-note">Los archivos se <b>cruzan</b>: una fila por llegada y otra por salida (aunque vengan en archivos distintos) se juntan por <b>matrícula</b> o por <b>vuelo de llegada</b> para saber cuánto estuvo cada avión en tierra. Si el archivo trae la <b>PSN</b>, se usa esa; si trae la sala, se pasa a PSN con la tabla oficial; si no, se simula con los criterios de asignación.</small>
+      <div class="lp-actions ocu-act"><button id="perRun">↻ Actualizar el periodo</button><button id="perSim">▶ Simular la franja</button><button id="perVer">⏱ Verlo en la línea del tiempo</button><button id="perCsv">⬇ Descargar la simulación</button></div>
+      <input type="file" id="perFile" accept=".csv,.json,.txt,.tsv" multiple hidden>
       <div class="ocu-stamp" id="perEstado"></div>
       <div id="perCurva" class="per-curva"></div>
       <div id="perConc"></div>
@@ -423,7 +435,7 @@
   </div>
   <div class="lin-n" id="linN"></div>
   <div class="lin-mov" id="linMov"></div>
-  <div class="lin-leg"><span><i style="background:#a16207"></i>criterio propio</span><span><i style="background:#0284c7"></i>asumida por la sala</span><span><i style="background:#0d9488"></i>confirmada ADS-B</span><span><i style="background:#dc2626"></i>cerrada por restricción</span></div>
+  <div class="lin-leg"><span><i style="background:#a16207"></i>criterio propio</span><span><i style="background:#0284c7"></i>asumida por la sala</span><span><i style="background:#0d9488"></i>confirmada (ADS-B o PSN del archivo)</span><span><i style="background:#dc2626"></i>cerrada por restricción</span></div>
 </div>
 
 <!-- Lista de PSN -->
