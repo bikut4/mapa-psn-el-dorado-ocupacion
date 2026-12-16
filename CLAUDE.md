@@ -79,6 +79,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `20-linea-tiempo.js` | Línea del tiempo (`LIN`): fuente medida (ADS-B) y operación del día (`OPER`), apariencia (`AP`), tamaños (`TAM`) |
 | `21-init.js` | Encuadre inicial |
 | `22-periodo.js` | Periodo a la medida: `periodoDatos` (arma la ocupación de N días, es también el motor de la semana), análisis completo (`analizaPeriodo`, `renderPeriodo`), curva de ocupación contra demanda, y las tres vías para traer datos: banco de pruebas, archivo propio (CSV/JSON) y OpenSky |
+| `23-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas
 `/* ===== vNN: ... ===== */`. Las variables que controlan la apariencia están en `:root`:

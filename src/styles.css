@@ -1320,3 +1320,29 @@ body.dark-mode .per-sv{background:#111827}
 .per-leg span::before{content:'';width:14px;height:3px;border-radius:2px;background:#0284c7}
 .per-leg .l2::before{background:#dc2626}
 .per-leg .l3::before{background:#f59e0b}
+
+/* ===== v77: arreglos de acomodo vistos en la versión publicada ===== */
+/* El botón «Ver resultados» quedaba medio afuera de la pantalla en horizontal y en
+   computador: heredaba el corrimiento de -50% del centrado del teléfono. */
+@media (orientation:landscape) and (min-width:560px){
+  .dock-fab{transform:none;justify-content:center}
+  .dock-fab.hidden{transform:translateY(100%)}
+  /* las pestañas de arriba caben completas en la columna de la derecha */
+  .modo-row{gap:2px;padding:3px}
+  .modo-row button{padding:9px 3px;font-size:.74rem;letter-spacing:-.01em}
+  /* la pestaña «Zoom y vista» ya no tapa los botones de la columna */
+  .hud{padding-right:40px}
+}
+/* cada pestaña toma el ancho de su nombre, así «Restricciones» no se corta */
+.modo-row button{flex:1 1 auto}
+/* En el teléfono vertical el botón ◉ tapaba la pestaña «Línea» */
+@media (orientation:portrait),(max-width:559px){
+  body.hud-fab-on .modo-row{margin-right:44px}
+}
+/* En horizontal de teléfono los menús tapaban el botón ◉ */
+@media (orientation:landscape) and (min-width:560px) and (max-width:1023px){
+  body.hud-fab-on .layers-panel,body.hud-fab-on .psn-panel,body.hud-fab-on .ocu-panel{left:56px!important;
+    width:min(var(--panel-w,430px),44vw);max-width:min(var(--panel-w,430px),44vw)!important}
+}
+/* v77: el menú tapado por otro se esconde sin cerrarse (ver 23-menus.js) */
+.layers-panel.debajo,.ocu-panel.debajo,.psn-panel.debajo,#linPanel.debajo{visibility:hidden!important;pointer-events:none!important}

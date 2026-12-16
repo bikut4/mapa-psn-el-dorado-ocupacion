@@ -163,8 +163,14 @@ function doTiles(){
   const cw=vw(),ch=vh(),k=cam.k,ox=PR.dx*SC,oy=-PR.dy*SC;
   const nw=w2ll(cam.cx-cw/2/k-ox,cam.cy-ch/2/k-oy),se=w2ll(cam.cx+cw/2/k-ox,cam.cy+ch/2/k-oy);
   let z=Math.round(Math.log2(CIRC*Math.cos(GEO.lat0*Math.PI/180)*SC*k/256)+.4);z=Math.max(11,Math.min(18,z));
+  const bm=300*SC,a0=w2ll(-bm-ox,-bm-oy),a1=w2ll(W+bm-ox,H+bm-oy);
+  const lim={n:Math.max(a0.lat,a1.lat),s:Math.min(a0.lat,a1.lat),w:Math.min(a0.lon,a1.lon),e:Math.max(a0.lon,a1.lon)};
   let x0,x1,y0,y1;
   for(;;){x0=Math.floor(txOf(nw.lon,z))-0;x1=Math.floor(txOf(se.lon,z));y0=Math.floor(tyOf(nw.lat,z));y1=Math.floor(tyOf(se.lat,z));
+    /* v77: solo se piden las teselas que caen sobre el aeropuerto (con 300 m de borde) */
+    x0=Math.max(x0,Math.floor(txOf(lim.w,z)));x1=Math.min(x1,Math.floor(txOf(lim.e,z)));
+    y0=Math.max(y0,Math.floor(tyOf(lim.n,z)));y1=Math.min(y1,Math.floor(tyOf(lim.s,z)));
+    if(x1<x0||y1<y0)break;
     if((x1-x0+1)*(y1-y0+1)<=64||z<=11)break;z--;}
   if(z!==tileCurZ){
     const old=tileCur;if(old)setTimeout(()=>old.remove(),900);
@@ -233,7 +239,7 @@ function setGeo(on,opt={}){
   $('geo').style.display=on?'':'none';
   $('zones').style.display=on?'none':'';
   for(const id of IDS)if(nodes[id]&&L[id]){sizeNode(id,tamNodo(id,null));placeNode(id);}
-  kMin=Math.min(vw()/W,(vh()-120)/H)*.8;
+  kMin=kMinCalc();
   const g=$('toggleGeo');g.classList.toggle('active',on);g.setAttribute('aria-pressed',on);
   g.querySelector('.plbl').textContent=on?'Mapa real':'Esquema';g.firstElementChild.textContent=on?'🛰':'▦';
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.geo==='1')===on));
