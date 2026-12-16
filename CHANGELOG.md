@@ -1,5 +1,16 @@
 # Historial
 
+## v77 — arreglos de acomodo en horizontal, teléfono y computador
+- El botón **«▲ Ver resultados y elegir avión»** salía medio afuera de la pantalla en el
+  computador y con el teléfono acostado: solo se veía una franja oscura sin letras. Ya se ve
+  completo.
+- Las pestañas de arriba (**Restricciones, Ocupación, Línea**) ya no se cortan en «Restricci…»:
+  cada una toma el ancho de su nombre.
+- En el teléfono el botón **◉** (mostrar u ocultar controles) tapaba la pestaña «Línea». Ahora
+  queda al lado.
+- Con el teléfono acostado, los menús (Ocupación, Capas, Lista de PSN) tapaban el botón ◉, y la
+  pestaña «Zoom y vista» tapaba los botones de la columna derecha. Ya no.
+
 ## v76 — la ocupación de todo el aeropuerto en el periodo que tú elijas
 - Apartado nuevo en Ocupación: **«📈 Ocupación del aeropuerto en el periodo»**. Eliges **desde** y
   **hasta** (hasta 31 días) y arma la ocupación completa, la analiza y la manda a la línea del
