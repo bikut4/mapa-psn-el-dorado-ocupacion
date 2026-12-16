@@ -10,6 +10,12 @@
   queda al lado.
 - Con el teléfono acostado, los menús (Ocupación, Capas, Lista de PSN) tapaban el botón ◉, y la
   pestaña «Zoom y vista» tapaba los botones de la columna derecha. Ya no.
+- **El mapa ya no se aleja de más ni se escapa del aeropuerto.** El alejamiento máximo es el que
+  muestra el aeropuerto entero, y al arrastrar siempre queda al menos una cuarta parte de la
+  pantalla sobre el aeropuerto.
+- **El fondo satelital solo se descarga sobre el aeropuerto** (con 300 m de borde). Antes, al
+  arrastrar lejos, seguía pidiendo imágenes de la ciudad sin límite y eso iba llenando la memoria;
+  ahora, fuera del aeropuerto, no pide ninguna. Al abrir pide menos imágenes que antes.
 
 ## v76 — la ocupación de todo el aeropuerto en el periodo que tú elijas
 - Apartado nuevo en Ocupación: **«📈 Ocupación del aeropuerto en el periodo»**. Eliges **desde** y
