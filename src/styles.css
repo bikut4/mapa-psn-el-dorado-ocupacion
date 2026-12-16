@@ -1344,3 +1344,5 @@ body.dark-mode .per-sv{background:#111827}
   body.hud-fab-on .layers-panel,body.hud-fab-on .psn-panel,body.hud-fab-on .ocu-panel{left:56px!important;
     width:min(var(--panel-w,430px),44vw);max-width:min(var(--panel-w,430px),44vw)!important}
 }
+/* v77: el menú tapado por otro se esconde sin cerrarse (ver 23-menus.js) */
+.layers-panel.debajo,.ocu-panel.debajo,.psn-panel.debajo,#linPanel.debajo{visibility:hidden!important;pointer-events:none!important}

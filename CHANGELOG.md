@@ -10,6 +10,11 @@
   queda al lado.
 - Con el teléfono acostado, los menús (Ocupación, Capas, Lista de PSN) tapaban el botón ◉, y la
   pestaña «Zoom y vista» tapaba los botones de la columna derecha. Ya no.
+- **Los menús ya no se tapan entre sí.** Capas, Ocupación, Línea del tiempo y Lista de PSN se abren
+  en el mismo sitio, y al abrir Capas encima de Ocupación parecía que la información se perdía (o
+  el menú nuevo quedaba escondido detrás). Ahora el último que abres queda al frente, el de abajo
+  se guarda tal como estaba y vuelve a aparecer al cerrar el de arriba. Si tocas el botón de un
+  menú que quedó tapado, lo trae al frente en vez de cerrarlo.
 - **El mapa ya no se aleja de más ni se escapa del aeropuerto.** El alejamiento máximo es el que
   muestra el aeropuerto entero, y al arrastrar siempre queda al menos una cuarta parte de la
   pantalla sobre el aeropuerto.
