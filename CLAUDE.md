@@ -78,7 +78,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `19-tarjeta-psn.js` | Tarjeta flotante al elegir una PSN en computador; apertura de los paneles de Ocupación (`openOcuPanel`) y de la Línea del tiempo (`openLinPanel`) |
 | `20-linea-tiempo.js` | Línea del tiempo (`LIN`): fuente medida (ADS-B) y operación del día (`OPER`), apariencia (`AP`), tamaños (`TAM`) |
 | `21-init.js` | Encuadre inicial |
-| `22-periodo.js` | Periodo a la medida: `periodoDatos` (arma la ocupación de N días, es también el motor de la semana), análisis completo (`analizaPeriodo`, `renderPeriodo`), curva de ocupación contra demanda, y las tres vías para traer datos: banco de pruebas, archivo propio (CSV/JSON) y OpenSky |
+| `22-periodo.js` | Periodo a la medida: `periodoDatos` (arma la ocupación de N días, es también el motor de la semana), análisis completo (`analizaPeriodo`, `renderPeriodo`), curva de ocupación contra demanda, y las tres vías para traer datos: banco de pruebas, archivo propio (CSV/JSON) y OpenSky. v78: franja de horas y días (`perMask`, `PER.h0/h1/ds`), cruce de llegadas con salidas por matrícula o vuelo enlazado (`perNormVuelo` → filas A/D/R en `PERVUE`, `perCruza` → `PERROT`), PSN real del archivo (origen `real`), tipos OACI → IATA (`perModelo`), simulación (`perSimula`) y descarga (`perDescarga`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas
 `/* ===== vNN: ... ===== */`. Las variables que controlan la apariencia están en `:root`:
