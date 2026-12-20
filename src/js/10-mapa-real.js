@@ -314,7 +314,7 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
   /* v89: el editor de restricciones pasa a Restricciones; Edición queda solo con lo visual */
-  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  restr:{ver:['toggleMulti','searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
   /* v89: página de edición: solo la visual del mapa (Zoom y vista, capas, ajustes); sin buscador ni filtros */
   edit:{ver:['openLayers','openCfg']},
   ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
@@ -326,7 +326,7 @@ try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
 if(!MODOS[MODO])MODO='restr';
 if(PAGINA)MODO=PAGINA; /* v82: cada página tiene su sección fija */
 const HUDK='psn_v41_hud';
-const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openCfg','Ajustes de pantalla'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
+const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN'],['toggleMulti','Una PSN / Varias PSN'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openCfg','Ajustes de pantalla'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
 let HUDV={};
 try{HUDV=JSON.parse(localStorage.getItem(HUDK)||'{}');}catch(e){}
 /* v80: Mapa real / Esquema se cambia en Ajustes de pantalla; el botón de la barra queda apagado

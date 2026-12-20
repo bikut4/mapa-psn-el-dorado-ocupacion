@@ -1,5 +1,22 @@
 # Historial
 
+## v91 — una PSN o varias, y la tarjeta de la PSN en teléfono y tablet
+- **Restricciones arranca eligiendo una sola PSN**: al tocar otra posición, la anterior se suelta
+  y el mapa muestra solo lo que restringe la nueva. El botón **☝ Una PSN / ☰ Varias PSN** (en la
+  fila de herramientas) deja marcar varias a la vez, como antes. Al volver a «Una PSN» se queda la
+  última elegida. Cada vez que se abre la página vuelve a «Una PSN».
+- **La tarjeta que salía al elegir una PSN en el computador ahora sale también en teléfono y
+  tablet**, con botones grandes para el dedo: tamaño (B, C, D…), aviones comunes, cuántas cierra,
+  y los botones **⚠ Qué bloquea**, **✈ Mi avión** y **Quitar**.
+  - En el teléfono va abajo, a lo ancho (a la izquierda si está de lado), y se cierra con ✕,
+    deslizándola hacia abajo o tocando un lugar vacío del mapa. Si tapa la posición, el mapa se
+    corre solo para que se vea.
+  - En la tablet flota junto a la posición, igual que en el computador.
+  - Mientras está la tarjeta, la hoja de resultados se esconde para no tapar el mapa; «Qué
+    bloquea» y «Mi avión» la abren en esa pestaña.
+  - Arrastrar el mapa ya no cierra la tarjeta (antes se cerraba con cualquier toque).
+  - Se puede apagar en Ajustes → Controles en pantalla → «Tarjeta al elegir una PSN».
+
 ## v90 — mantenimientos y análisis técnico
 - **Nuevo módulo 🔧 Mantenimientos y restricciones temporales**, en Ocupación y en la Línea del
   tiempo. Se anota el motivo (hay 20 sugeridos: mantenimiento preventivo y correctivo de la PSN o

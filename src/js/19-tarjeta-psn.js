@@ -25,13 +25,26 @@ function aeronavesComunes(id){
   return uniq.slice(0,8).map(m=>({m,cat:catOf(m),visto:!!vistos[m]}));
 }
 let popId=null;
-function hidePop(){popId=null;$('psnPop').classList.remove('on');}
+/* v91: la tarjeta también sale en teléfono y tablet.  'pc' = flota junto a la PSN (mouse);
+   'flota' = tablet o teléfono horizontal: flota igual, con botones grandes para el dedo;
+   'hoja' = teléfono: va abajo (a lo ancho en vertical, a la izquierda en horizontal) y se cierra
+   deslizándola hacia abajo.  En teléfono y tablet la hoja de resultados se esconde mientras está. */
+function popTipo(){
+  if(HUDV.__pop===false)return null;
+  if(ESCRITORIO||(matchMedia('(pointer:fine)').matches&&innerWidth>=820))return 'pc';
+  if(innerWidth>=760&&innerHeight>=500)return 'flota';
+  return 'hoja';
+}
+function popTactil(){const t=popTipo();return !!t&&t!=='pc';}
+function hidePop(manual){if(manual&&popId)POPNO=popId;popId=null;$('psnPop').classList.remove('on','pp-hoja','pp-tactil');}
 const CAT_CORTO={B:'pequeño',C:'mediano',D:'med-grande',E:'grande',F:'súper'};
 function sugeridas(id,cat,n){
   return aeronavesComunes(id).filter(x=>x.cat===cat).slice(0,n||3);
 }
 function showPop(id){
-  if(!ESCRITORIO||HUDV.__pop===false||!P[id]){hidePop();return;}
+  const tipo=popTipo();
+  if(!tipo||!P[id]){hidePop();return;}
+  const nueva=popId!==id;
   popId=id;
   const p=P[id],si=getSalaInfo(id),el=$('psnPop');
   const aff=computeAffectedFor(id,state.model,state.cat);
@@ -46,10 +59,18 @@ function showPop(id){
       <button class="pp-x" id="ppX" aria-label="Cerrar">✕</button></div>
     <div class="pp-cats" id="ppCats">${cats.map(c=>`<button data-c="${c}" class="${sel===c?'on':''}" title="Tamaño ${c}">${c}<small>${CAT_CORTO[c]}</small></button>`).join('')}</div>
     ${sug.length?`<div class="pp-ms" id="ppMs">${sug.map(x=>`<button data-m="${esc(x.m)}" class="${state.model===x.m?'on':''}">${esc(x.m)}${x.visto?'<small>✓ hoy</small>':''}</button>`).join('')}</div>`:''}
-    <div class="pp-kv">${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}${!nb&&!nl?'<span class="ok">libre</span>':''}${asum?'<span>asumido</span>':''}<span class="go" id="ppDet">detalle ›</span></div>`;
+    <div class="pp-kv">${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}${!nb&&!nl?'<span class="ok">libre</span>':''}${asum?'<span>asumido</span>':''}${tipo==='pc'?'<span class="go" id="ppDet">detalle ›</span>':''}</div>
+    ${tipo!=='pc'?`<div class="pp-act"><button class="pri" id="ppDet">⚠ Qué bloquea</button><button id="ppAv">✈ Mi avión</button><button id="ppQuita" title="Quitar esta PSN">Quitar</button></div>`:''}`;
+  if(tipo==='hoja')el.insertAdjacentHTML('afterbegin','<div class="pp-grab" aria-hidden="true"></div>');
   el.classList.add('on');
-  $('ppX').onclick=hidePop;
-  $('ppDet').onclick=()=>{hidePop();setDockVisible(true);setTab('res',false);setOpen(true);};
+  el.classList.toggle('pp-hoja',tipo==='hoja');
+  el.classList.toggle('pp-tactil',tipo!=='pc');
+  $('ppX').onclick=()=>hidePop(true);
+  const abreHoja=t=>{hidePop(true);setDockVisible(true);setTab(t,false);setOpen(true);};
+  $('ppDet').onclick=()=>abreHoja('res');
+  if($('ppAv'))$('ppAv').onclick=()=>abreHoja('air');
+  if($('ppQuita'))$('ppQuita').onclick=()=>{hidePop();removeSelected(id);};
+  if(tipo!=='pc'&&state.dockVisible)setDockVisible(false);
   el.querySelectorAll('#ppCats button').forEach(b=>b.onclick=()=>{
     state.cat=b.dataset.c;state.model=null;render();
   });
@@ -59,10 +80,23 @@ function showPop(id){
     render();
   });
   placePop();
+  if(nueva&&tipo==='hoja')popAVista(id);
+}
+/* v91: en teléfono, si la tarjeta de abajo o la barra de arriba tapan la PSN, el mapa se corre un poco */
+function popAVista(id){
+  const p=L[id];if(!p)return;
+  const el=$('psnPop'),hud=document.querySelector('.hud');
+  const hr=hud?hud.getBoundingClientRect():null; /* en horizontal la barra va al lado y no tapa */
+  const arriba=(hr&&hr.left<innerWidth/2?hr.bottom:0)+20, abajo=innerHeight-(el.offsetHeight||200)-24;
+  const y=(p.y-cam.cy)*cam.k+vh()/2, r=((nodes[id]?nodes[id].s/2:22)+18)*cam.k; /* el avión y su número */
+  if(y-r>=arriba&&y+r<=abajo||abajo<=arriba)return;
+  const ty=(arriba+abajo)/2;
+  goTo({cx:cam.cx,cy:p.y-(ty-vh()/2)/cam.k,k:cam.k},300);
 }
 function placePop(){
   if(!popId)return;
   const el=$('psnPop'),p=L[popId],n=nodes[popId];
+  if(el.classList.contains('pp-hoja')){el.style.left=el.style.top='';return;} /* va fija abajo (CSS) */
   if(!p){hidePop();return;}
   const x=(p.x-cam.cx)*cam.k+vw()/2, y=(p.y-cam.cy)*cam.k+vh()/2;
   const r=((n?n.s/2:22)+16)*cam.k;
@@ -76,13 +110,25 @@ function placePop(){
   el.style.left=left+'px';el.style.top=top+'px';
 }
 const _ac46=applyCam;applyCam=function(){_ac46();placePop();};
-/* v49: un clic fuera de la tarjeta la cierra */
-addEventListener('pointerdown',e=>{
-  if(!popId)return;
+/* v49: un clic fuera de la tarjeta la cierra.  v91: solo un toque; arrastrar el mapa no la cierra */
+let _popDown=null;
+addEventListener('pointerdown',e=>{_popDown=popId?{x:e.clientX,y:e.clientY}:null;},true);
+addEventListener('pointerup',e=>{
+  const d=_popDown;_popDown=null;
+  if(!popId||!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>8)return;
   const el=$('psnPop');
   if(el&&(el===e.target||el.contains(e.target)))return;
-  hidePop();
+  hidePop(true);
 },true);
+/* v91: la tarjeta de abajo (teléfono) se cierra deslizándola hacia abajo */
+(()=>{const el=$('psnPop');let y0=null;
+  el.addEventListener('pointerdown',e=>{if(el.classList.contains('pp-hoja')&&!e.target.closest('button'))y0=e.clientY;});
+  el.addEventListener('pointermove',e=>{if(y0!==null){const d=Math.max(0,e.clientY-y0);el.style.transform=d?'translateY('+d+'px)':'';}});
+  const fin=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;el.style.transform='';if(d>45)hidePop(true);};
+  el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin);
+})();
+/* v91: si se abre la hoja de resultados en teléfono o tablet, la tarjeta de abajo se quita para no tapar */
+const _sdv91=setDockVisible;setDockVisible=function(v){if(v&&popId&&$('psnPop').classList.contains('pp-tactil'))hidePop(true);return _sdv91(v);};
 /* v72: panel propio de la línea del tiempo */
 function openLinPanel(open){
   const p=$('linPanel');if(!p)return;
