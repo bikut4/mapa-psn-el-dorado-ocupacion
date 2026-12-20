@@ -16,7 +16,15 @@ function moviendo(on){
   else{clearTimeout(_movTimer);_movTimer=setTimeout(()=>document.body.classList.remove('moviendo'),90);}
 }
 let _lejos=null;
-function applyCam(){const cw=vw(),ch=vh();svg.setAttribute('viewBox',`${cam.cx-cw/2/cam.k} ${cam.cy-ch/2/cam.k} ${cw/cam.k} ${ch/cam.k}`);
+/* v77: el mapa no se deja alejar más allá del aeropuerto ni arrastrar fuera de él.
+   Al menos una cuarta parte de la pantalla sigue mostrando el aeropuerto. */
+function kMinCalc(){const cw=vw(),ch=vh(),hud=document.querySelector('.hud');
+  const lado=matchMedia('(orientation:landscape) and (min-width:560px)').matches;
+  const aw=Math.max(160,cw-((lado&&hud)?hud.offsetWidth:0)),ah=Math.max(140,ch-(lado?40:180));
+  return Math.min(aw/W,ah/H)*.95;}
+function limitaCam(cw,ch){const mx=cw/4/cam.k,my=ch/4/cam.k;
+  cam.cx=Math.max(-mx,Math.min(W+mx,cam.cx));cam.cy=Math.max(-my,Math.min(H+my,cam.cy));}
+function applyCam(){const cw=vw(),ch=vh();limitaCam(cw,ch);svg.setAttribute('viewBox',`${cam.cx-cw/2/cam.k} ${cam.cy-ch/2/cam.k} ${cw/cam.k} ${ch/cam.k}`);
   const lj=cam.k<.5;if(lj!==_lejos){_lejos=lj;document.body.classList.toggle('lejos',lj);}
   if(window.__tileCam)window.__tileCam(cw,ch);
   if(window.__updatePills)window.__updatePills();if(window.__geoCam)window.__geoCam();}

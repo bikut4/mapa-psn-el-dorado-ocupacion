@@ -53,6 +53,27 @@
 - OpenSky ahora pasa por el mismo cruce (empareja por el código del avión) y suma las llegadas que
   no tuvieron salida en el rango.
 - La línea del tiempo de un periodo de varios días se rotula por fecha y no por hora.
+## v77 — arreglos de acomodo en horizontal, teléfono y computador
+- El botón **«▲ Ver resultados y elegir avión»** salía medio afuera de la pantalla en el
+  computador y con el teléfono acostado: solo se veía una franja oscura sin letras. Ya se ve
+  completo.
+- Las pestañas de arriba (**Restricciones, Ocupación, Línea**) ya no se cortan en «Restricci…»:
+  cada una toma el ancho de su nombre.
+- En el teléfono el botón **◉** (mostrar u ocultar controles) tapaba la pestaña «Línea». Ahora
+  queda al lado.
+- Con el teléfono acostado, los menús (Ocupación, Capas, Lista de PSN) tapaban el botón ◉, y la
+  pestaña «Zoom y vista» tapaba los botones de la columna derecha. Ya no.
+- **Los menús ya no se tapan entre sí.** Capas, Ocupación, Línea del tiempo y Lista de PSN se abren
+  en el mismo sitio, y al abrir Capas encima de Ocupación parecía que la información se perdía (o
+  el menú nuevo quedaba escondido detrás). Ahora el último que abres queda al frente, el de abajo
+  se guarda tal como estaba y vuelve a aparecer al cerrar el de arriba. Si tocas el botón de un
+  menú que quedó tapado, lo trae al frente en vez de cerrarlo.
+- **El mapa ya no se aleja de más ni se escapa del aeropuerto.** El alejamiento máximo es el que
+  muestra el aeropuerto entero, y al arrastrar siempre queda al menos una cuarta parte de la
+  pantalla sobre el aeropuerto.
+- **El fondo satelital solo se descarga sobre el aeropuerto** (con 300 m de borde). Antes, al
+  arrastrar lejos, seguía pidiendo imágenes de la ciudad sin límite y eso iba llenando la memoria;
+  ahora, fuera del aeropuerto, no pide ninguna. Al abrir pide menos imágenes que antes.
 
 ## v76 — la ocupación de todo el aeropuerto en el periodo que tú elijas
 - Apartado nuevo en Ocupación: **«📈 Ocupación del aeropuerto en el periodo»**. Eliges **desde** y

@@ -1391,6 +1391,31 @@ body.dark-mode .carga-f{background:#111827}
 .carga-c span{background:#ccfbf1;color:#0f766e;border-radius:99px;padding:2px 8px;font-weight:800;font-size:.68rem}
 body.dark-mode .carga-c span{background:#134e4a;color:#99f6e4}
 .carga-x{display:block;color:#b45309!important;margin-top:4px;font-weight:700}
+/* ===== v77: arreglos de acomodo vistos en la versión publicada ===== */
+/* El botón «Ver resultados» quedaba medio afuera de la pantalla en horizontal y en
+   computador: heredaba el corrimiento de -50% del centrado del teléfono. */
+@media (orientation:landscape) and (min-width:560px){
+  .dock-fab{transform:none;justify-content:center}
+  .dock-fab.hidden{transform:translateY(100%)}
+  /* las pestañas de arriba caben completas en la columna de la derecha */
+  .modo-row{gap:2px;padding:3px}
+  .modo-row button{padding:9px 3px;font-size:.74rem;letter-spacing:-.01em}
+  /* la pestaña «Zoom y vista» ya no tapa los botones de la columna */
+  .hud{padding-right:40px}
+}
+/* cada pestaña toma el ancho de su nombre, así «Restricciones» no se corta */
+.modo-row button{flex:1 1 auto}
+/* En el teléfono vertical el botón ◉ tapaba la pestaña «Línea» */
+@media (orientation:portrait),(max-width:559px){
+  body.hud-fab-on .modo-row{margin-right:44px}
+}
+/* En horizontal de teléfono los menús tapaban el botón ◉ */
+@media (orientation:landscape) and (min-width:560px) and (max-width:1023px){
+  body.hud-fab-on .layers-panel,body.hud-fab-on .psn-panel,body.hud-fab-on .ocu-panel{left:56px!important;
+    width:min(var(--panel-w,430px),44vw);max-width:min(var(--panel-w,430px),44vw)!important}
+}
+/* v77: el menú tapado por otro se esconde sin cerrarse (ver 23-menus.js) */
+.layers-panel.debajo,.ocu-panel.debajo,.psn-panel.debajo,#linPanel.debajo{visibility:hidden!important;pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -3375,7 +3400,15 @@ function moviendo(on){
   else{clearTimeout(_movTimer);_movTimer=setTimeout(()=>document.body.classList.remove('moviendo'),90);}
 }
 let _lejos=null;
-function applyCam(){const cw=vw(),ch=vh();svg.setAttribute('viewBox',`${cam.cx-cw/2/cam.k} ${cam.cy-ch/2/cam.k} ${cw/cam.k} ${ch/cam.k}`);
+/* v77: el mapa no se deja alejar más allá del aeropuerto ni arrastrar fuera de él.
+   Al menos una cuarta parte de la pantalla sigue mostrando el aeropuerto. */
+function kMinCalc(){const cw=vw(),ch=vh(),hud=document.querySelector('.hud');
+  const lado=matchMedia('(orientation:landscape) and (min-width:560px)').matches;
+  const aw=Math.max(160,cw-((lado&&hud)?hud.offsetWidth:0)),ah=Math.max(140,ch-(lado?40:180));
+  return Math.min(aw/W,ah/H)*.95;}
+function limitaCam(cw,ch){const mx=cw/4/cam.k,my=ch/4/cam.k;
+  cam.cx=Math.max(-mx,Math.min(W+mx,cam.cx));cam.cy=Math.max(-my,Math.min(H+my,cam.cy));}
+function applyCam(){const cw=vw(),ch=vh();limitaCam(cw,ch);svg.setAttribute('viewBox',`${cam.cx-cw/2/cam.k} ${cam.cy-ch/2/cam.k} ${cw/cam.k} ${ch/cam.k}`);
   const lj=cam.k<.5;if(lj!==_lejos){_lejos=lj;document.body.classList.toggle('lejos',lj);}
   if(window.__tileCam)window.__tileCam(cw,ch);
   if(window.__updatePills)window.__updatePills();if(window.__geoCam)window.__geoCam();}
@@ -4765,8 +4798,14 @@ function doTiles(){
   const cw=vw(),ch=vh(),k=cam.k,ox=PR.dx*SC,oy=-PR.dy*SC;
   const nw=w2ll(cam.cx-cw/2/k-ox,cam.cy-ch/2/k-oy),se=w2ll(cam.cx+cw/2/k-ox,cam.cy+ch/2/k-oy);
   let z=Math.round(Math.log2(CIRC*Math.cos(GEO.lat0*Math.PI/180)*SC*k/256)+.4);z=Math.max(11,Math.min(18,z));
+  const bm=300*SC,a0=w2ll(-bm-ox,-bm-oy),a1=w2ll(W+bm-ox,H+bm-oy);
+  const lim={n:Math.max(a0.lat,a1.lat),s:Math.min(a0.lat,a1.lat),w:Math.min(a0.lon,a1.lon),e:Math.max(a0.lon,a1.lon)};
   let x0,x1,y0,y1;
   for(;;){x0=Math.floor(txOf(nw.lon,z))-0;x1=Math.floor(txOf(se.lon,z));y0=Math.floor(tyOf(nw.lat,z));y1=Math.floor(tyOf(se.lat,z));
+    /* v77: solo se piden las teselas que caen sobre el aeropuerto (con 300 m de borde) */
+    x0=Math.max(x0,Math.floor(txOf(lim.w,z)));x1=Math.min(x1,Math.floor(txOf(lim.e,z)));
+    y0=Math.max(y0,Math.floor(tyOf(lim.n,z)));y1=Math.min(y1,Math.floor(tyOf(lim.s,z)));
+    if(x1<x0||y1<y0)break;
     if((x1-x0+1)*(y1-y0+1)<=64||z<=11)break;z--;}
   if(z!==tileCurZ){
     const old=tileCur;if(old)setTimeout(()=>old.remove(),900);
@@ -4835,7 +4874,7 @@ function setGeo(on,opt={}){
   $('geo').style.display=on?'':'none';
   $('zones').style.display=on?'none':'';
   for(const id of IDS)if(nodes[id]&&L[id]){sizeNode(id,tamNodo(id,null));placeNode(id);}
-  kMin=Math.min(vw()/W,(vh()-120)/H)*.8;
+  kMin=kMinCalc();
   const g=$('toggleGeo');g.classList.toggle('active',on);g.setAttribute('aria-pressed',on);
   g.querySelector('.plbl').textContent=on?'Mapa real':'Esquema';g.firstElementChild.textContent=on?'🛰':'▦';
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.geo==='1')===on));
@@ -7328,8 +7367,8 @@ setTimeout(()=>{
   document.querySelectorAll('.layers-panel').forEach(q=>{q.__ab=q.classList.contains('open');obs.observe(q,{attributes:true,attributeFilter:['class']});});
 },0);
 setTimeout(()=>{try{linDock();}catch(e){}},0);
-function init(){const cw=vw(),ch=vh();kMin=Math.min(cw/W,(ch-120)/H)*.8;cam.k=Math.min(cw/W,(ch-120)/H)*1.0;cam.k=clampK(cam.k);cam.cx=W/2;cam.cy=H/2+25/cam.k;applyCam();}
-addEventListener('resize',()=>{kMin=Math.min(vw()/W,(vh()-120)/H)*.8;applyCam();try{linDock();}catch(e){}});init();
+function init(){const cw=vw(),ch=vh();kMin=kMinCalc();cam.k=Math.min(cw/W,(ch-120)/H)*1.0;cam.k=clampK(cam.k);cam.cx=W/2;cam.cy=H/2+25/cam.k;applyCam();}
+addEventListener('resize',()=>{kMin=kMinCalc();applyCam();try{linDock();}catch(e){}});init();
 try{if(!localStorage.getItem(HELP_KEY))$('helpModal').classList.add('open');}catch(e){}
 window.__v28Sync();
 /* v73: la interfaz se pinta primero y el mapa real se arma en el siguiente cuadro,
@@ -8470,6 +8509,39 @@ setTimeout(()=>{
   document.querySelectorAll('#perOpc button').forEach(b=>b.classList.toggle('on',b.dataset.o===PER.opc));
   document.querySelectorAll('#perNivel button').forEach(b=>b.classList.toggle('on',b.dataset.n===(PER.nivel||'todo')));
 },0);
+/* ===== v77: un menú encima del otro sin perder lo que había =====
+   Capas, Ocupación, Línea del tiempo y Lista de PSN se abren en el mismo sitio. Antes, el que
+   se abría quedaba debajo o tapaba al otro según el orden de la página, y parecía que la
+   información se había perdido. Ahora el último que se abre queda al frente, los de abajo se
+   esconden sin cerrarse, y al cerrar el de arriba vuelve a verse el anterior tal como estaba. */
+const MENUS={layersPanel:'openLayers',ocuPanel:'openOcuPanel',linPanel:'openLinPanel',psnPanel:'openPsnPanel'};
+const MENU_BTN={layersPanel:'openLayers',ocuPanel:'openOcu',linPanel:'openLin',psnPanel:'openPsn'};
+let MENU_PILA=[];
+function menusPinta(){
+  MENU_PILA=MENU_PILA.filter(id=>$(id)&&$(id).classList.contains('open'));
+  for(const id in MENUS){const p=$(id);if(p&&p.classList.contains('open')&&!MENU_PILA.includes(id))MENU_PILA.unshift(id);}
+  const arriba=MENU_PILA[MENU_PILA.length-1];
+  for(const id in MENUS){const p=$(id);if(p)p.classList.toggle('debajo',MENU_PILA.includes(id)&&id!==arriba);}
+}
+for(const id in MENUS){
+  const nom=MENUS[id],f0=window[nom];
+  if(typeof f0!=='function')continue;
+  window[nom]=function(open,...r){
+    const out=f0.call(this,open,...r);
+    MENU_PILA=MENU_PILA.filter(x=>x!==id);if(open)MENU_PILA.push(id);
+    menusPinta();
+    if(!open&&id!=='layersPanel'){try{linDock();}catch(e){}}
+    return out;
+  };
+  /* el botón de un menú que está abierto pero tapado lo trae al frente en vez de cerrarlo */
+  const b=$(MENU_BTN[id]);
+  if(b){const c0=b.onclick;b.onclick=function(ev){
+    const p=$(id);
+    if(p&&p.classList.contains('debajo')){MENU_PILA=MENU_PILA.filter(x=>x!==id);MENU_PILA.push(id);menusPinta();try{linDock();}catch(e){}return;}
+    return c0&&c0.call(this,ev);
+  };}
+}
+menusPinta();
 </script>
 </body>
 </html>
