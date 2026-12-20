@@ -1447,7 +1447,22 @@ body:not(.pag-edit) #toolsDock,body:not(.pag-edit) #edBox{display:none!important
 @media (max-width:520px){.modo-row button.m-ini .ilbl{display:inline;font-size:.74rem}}
 /* cinco botones en la barra de secciones: solo la sección actual lleva nombre, para que quepa en una línea */
 .modo-row{flex-wrap:nowrap}.modo-row button:not(.on):not(.m-ini){flex:none;padding-left:12px;padding-right:12px}.modo-row button:not(.on) .mlbl{display:none}
-/* ===== v86: Línea del tiempo en computador y tablet: barra arriba y análisis a la derecha ===== */
+/* ===== v86: un solo botón «Menú» que despliega las secciones ===== */
+.modo-row{position:relative;flex-wrap:nowrap}
+.modo-row>button.m-tog{flex:1 1 auto;justify-content:center;font-weight:800;background:#0f172a;color:#fff}
+.modo-row .mchev{margin-left:6px;opacity:.7;transition:transform .15s}
+.modo-row.abierto .mchev{transform:rotate(180deg)}
+.modo-lista{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;flex-direction:column;gap:4px;padding:6px;
+  background:#fff;border-radius:16px;box-shadow:0 10px 30px #0f172a40}
+.modo-row.abierto .modo-lista{display:flex}
+.modo-lista button{display:flex;align-items:center;gap:4px;justify-content:flex-start;width:100%;flex:none!important;padding:10px 12px!important;border-radius:11px}
+.modo-lista button .mlbl{display:inline!important}
+.modo-lista button.m-ini{border-top:1px solid #0f172a1a;border-radius:0 0 11px 11px}
+body.dark-mode .modo-lista{background:#1e293b}
+body.dark-mode .modo-row>button.m-tog{background:#38bdf8;color:#0f172a}
+.modo-row.abierto{z-index:80}
+.modo-row>button.m-tog{flex:1 1 auto!important;padding-left:14px!important;padding-right:14px!important}
+/* ===== v88: Línea del tiempo en computador y tablet: barra arriba y análisis a la derecha ===== */
 :root{--lt-side:clamp(300px,30vw,420px);--lt-top:64px}
 .lt-bar{display:none}
 body.pag-linea #searchWrap{display:none!important}
@@ -1469,6 +1484,12 @@ body.lt-on .lt-bar{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;a
 .lt-rango #linRange{width:100%;margin:0;accent-color:#ff5a1f;height:24px;cursor:pointer}
 .lt-pasos #linPrev,.lt-pasos #linNext{width:40px;padding:0}
 .lt-menus{margin-left:auto}
+body.lt-on .lt-bar .modo-row{background:transparent;box-shadow:none;border:0;padding:0;margin:0;pointer-events:auto;-webkit-backdrop-filter:none;backdrop-filter:none;width:auto;flex:none}
+body.lt-on .lt-bar .modo-row>button.m-tog{background:#f1f5f9;color:#111318;border-color:#f1f5f9;height:40px}
+body.lt-on .lt-bar .modo-lista{left:auto;right:0;width:270px;top:calc(100% + 8px)}
+body.lt-on .lt-bar .modo-lista button{height:auto;border:0;background:transparent;color:#0f172a;justify-content:flex-start}
+body.lt-on .lt-bar .modo-lista button.on{background:#0f172a;color:#fff}
+body.dark-mode.lt-on .lt-bar .modo-lista button{color:#f1f5f9}
 .lt-drop{position:fixed;top:calc(var(--lt-top) + 6px);right:14px;z-index:31;display:flex;flex-direction:column;gap:4px;min-width:230px;
   background:#1b1e24;border:1px solid #2a2e36;border-radius:12px;padding:6px;box-shadow:0 14px 30px #0008}
 .lt-drop[hidden]{display:none}
@@ -1492,7 +1513,7 @@ body.lt-on .lt-side .lin-leg{flex-wrap:wrap}
 body.lt-on .toast{top:calc(var(--lt-top) + 18px);left:calc((100vw - var(--lt-side)) / 2)}
 /* tablet: los textos de los botones se acortan para que la barra no ocupe tanto */
 @media (max-width:1199px){
-  body.lt-on .lt-bar .lt-l{display:none}
+  body.lt-on .lt-bar .lt-l,body.lt-on .lt-bar .modo-row .mact{display:none}
   .lt-hora small{display:none}
   .lt-rango{min-width:130px}
   body.lt-on .lt-bar{gap:8px}
@@ -1576,11 +1597,17 @@ body.lt-on .lt-side .lin-src button{flex:1 1 0;min-width:0;white-space:normal;li
 <!-- HUD Superior -->
 <div class="hud">
   <div class="modo-row" id="modoRow">
-    <button data-m="inicio" class="m-ini" title="Volver al menú principal" aria-label="Volver al menú principal">🏠<span class="ilbl"> Menú</span></button>
-    <button data-m="restr" class="on" title="Restricciones" aria-label="Restricciones">⚠<span class="mlbl"> Restricciones</span></button>
-    <button data-m="ocu" title="Análisis de ocupación" aria-label="Análisis de ocupación">🛩<span class="mlbl"> Ocupación</span></button>
-    <button data-m="linea" title="Línea del tiempo de la ocupación" aria-label="Línea del tiempo">⏱<span class="mlbl"> Línea</span></button>
-    <button data-m="edit" title="Edición del mapa" aria-label="Edición">✎<span class="mlbl"> Edición</span></button>
+    <!-- v86: un solo botón «Menú»; las secciones se despliegan debajo -->
+    <button class="m-tog" id="modoTog" aria-haspopup="true" aria-expanded="false" title="Abrir el menú de secciones">☰ Menú<span class="mact"></span><span class="mchev">▾</span></button>
+    <div class="modo-lista" id="modoLista" role="menu">
+      <button data-m="restr" class="on" title="Restricciones" role="menuitem">⚠<span class="mlbl"> Restricciones</span></button>
+      <button data-m="ocu" title="Análisis de ocupación" role="menuitem">🛩<span class="mlbl"> Ocupación</span></button>
+      <button data-m="linea" title="Línea del tiempo de la ocupación" role="menuitem">⏱<span class="mlbl"> Línea del tiempo</span></button>
+      <button data-m="edit" title="Edición del mapa" role="menuitem">✎<span class="mlbl"> Edición</span></button>
+      <button data-m="swing" class="m-ext" title="Salas y puertas" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
+      <button data-m="estudio" class="m-ext" title="Estudio de restricciones" role="menuitem">📐<span class="mlbl"> Estudio de restricciones</span></button>
+      <button data-m="inicio" class="m-ini" title="Volver al menú principal" role="menuitem">🏠<span class="mlbl"> Menú principal</span></button>
+    </div>
   </div>
   <div class="search-row">
     <div class="search-wrap" id="searchWrap">
@@ -2181,7 +2208,10 @@ var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'ps
   }catch(e){}
 })();
 /* Lleva a otra página (o al menú inicial).  Con file:// hay que nombrar el index.html. */
+/* v87: las dos herramientas de afuera se abren en la misma pestaña */
+var PAG_EXT={swing:'https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/',estudio:'https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/'};
 function irPagina(m,hash){
+  if(PAG_EXT[m]){location.href=PAG_EXT[m];return;}
   var d=PAG_DIR[m];if(d===undefined)return;
   var f=location.protocol==='file:';
   location.href='../'+(d?d+'/':'')+(f?'index.html':'')+(hash?'#'+hash:'');
@@ -5199,7 +5229,7 @@ function setModo(m,manual){
     :m==='linea'?'Pestaña de la línea del tiempo: recorre el día y mira avanzar la ocupación en el mapa.'
     :'Pestaña de restricciones: elige posiciones en el mapa y mira qué bloquean.');
 }
-document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>b.dataset.m==='inicio'?irPagina('inicio'):setModo(b.dataset.m,true));
+document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>(b.dataset.m==='inicio'||PAG_EXT[b.dataset.m])?irPagina(b.dataset.m):setModo(b.dataset.m,true));
 applyHud();renderHudList();
 applyHud();renderHudList();
 $('hudFab').onclick=()=>{
@@ -8796,6 +8826,16 @@ for(const id in MENUS){
 }
 menusPinta();
 /* ===== v82: arranque de cada página ===== */
+/* v86: el botón «Menú» abre y cierra la lista de secciones */
+{
+  const row=$('modoRow'),tog=$('modoTog');
+  const abre=on=>{row.classList.toggle('abierto',on);tog.setAttribute('aria-expanded',on?'true':'false');};
+  tog.onclick=e=>{e.stopPropagation();abre(!row.classList.contains('abierto'));};
+  document.querySelectorAll('#modoLista button').forEach(b=>b.addEventListener('click',()=>abre(false)));
+  document.addEventListener('pointerdown',e=>{if(!row.contains(e.target))abre(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')abre(false);});
+  const a=tog.querySelector('.mact');if(a&&PAGINA)a.textContent=' · '+PAG_NOM[PAGINA];
+}
 if(PAGINA){
   document.body.classList.add('pag-'+PAGINA);
   /* en Edición el menú «Zoom y vista» arranca abierto */
@@ -8863,11 +8903,11 @@ $('perSolo').onclick=()=>{
   perALinea(PERI<0?0:PERI,true);
   linSolo(true);
 };
-/* ===== v86: Línea del tiempo en computador y tablet =====
+/* ===== v88: Línea del tiempo en computador y tablet =====
    En la página de la Línea del tiempo, desde 760 px de ancho:
    - la barra de tiempo va arriba, de lado a lado (▶ Reproducir, «Ver a las», la barra para
      recorrer el día, pasos, pico y velocidad) y junta los menús
-     (Análisis, Mostrar → Ver todo/Esquema o mapa real/Capas/Ajustes, Guía y 🏠 Menú);
+     (Análisis, Mostrar → Ver todo/Esquema o mapa real/Capas/Ajustes, Guía y el ☰ Menú de secciones);
    - no hay buscador;
    - el análisis (cifras, curva, movimientos, resumen y uso de posiciones) va en una columna fija
      a la derecha, y el mapa se encuadra en lo que queda libre, sin quedar tapado.
@@ -8889,9 +8929,8 @@ bar.innerHTML=
   '<div class="lt-g lt-pasos"></div>'+
   '<div class="lt-g lt-menus">'+
     '<button id="ltAn" title="Mostrar u ocultar el análisis de la derecha">📊<span class="lt-l"> Análisis</span></button>'+
-    '<button id="ltMas" aria-haspopup="true" title="Capas, ajustes y ver todo">☰<span class="lt-l"> Mostrar</span></button>'+
+    '<button id="ltMas" aria-haspopup="true" title="Capas, ajustes y ver todo">🗂<span class="lt-l"> Mostrar</span></button>'+
     '<button id="ltGuia" title="Cómo usar este mapa">ⓘ<span class="lt-l"> Guía</span></button>'+
-    '<button id="ltMenu" title="Volver al menú principal">🏠<span class="lt-l"> Menú</span></button>'+
   '</div>'+
   '<div class="lt-drop" id="ltDrop" hidden role="menu">'+
     '<button data-a="todo">🗺 Ver todo el aeropuerto</button>'+
@@ -8906,7 +8945,7 @@ const side=document.createElement('div');side.id='ltSide';side.className='lt-sid
 const lpb=$('linPanel').querySelector('.lp-body');lpb.prepend(side);
 
 /* piezas que se mudan a la barra de arriba; se recuerda dónde estaban para devolverlas */
-const MUDA=[['linPlay','.lt-play'],['linT','.lt-hora'],['linRange','.lt-rango'],['linPrev','.lt-pasos'],['linNext','.lt-pasos'],['linPico','.lt-pasos'],['linVel','.lt-pasos']];
+const MUDA=[['linPlay','.lt-play'],['linT','.lt-hora'],['linRange','.lt-rango'],['linPrev','.lt-pasos'],['linNext','.lt-pasos'],['linPico','.lt-pasos'],['linVel','.lt-pasos'],['modoRow','.lt-menus']];
 const ORIG=MUDA.map(([id])=>{const e=$(id);return{e,p:e.parentElement,n:e.nextSibling};});
 let activo=null;
 function aplica(){
@@ -8982,7 +9021,6 @@ setGeo=function(){const r=sg0.apply(this,arguments);try{sync();}catch(e){}return
 
 q('#ltAn').onclick=()=>openLinPanel(!$('linPanel').classList.contains('open'));
 q('#ltGuia').onclick=()=>$('openHelp').click();
-q('#ltMenu').onclick=()=>irPagina('inicio');
 const drop=$('ltDrop');
 q('#ltMas').onclick=e=>{e.stopPropagation();drop.hidden=!drop.hidden;q('#ltMas').classList.toggle('on',!drop.hidden);};
 drop.onclick=e=>{

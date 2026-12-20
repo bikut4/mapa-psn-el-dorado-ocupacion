@@ -1,4 +1,14 @@
 /* ===== v82: arranque de cada página ===== */
+/* v86: el botón «Menú» abre y cierra la lista de secciones */
+{
+  const row=$('modoRow'),tog=$('modoTog');
+  const abre=on=>{row.classList.toggle('abierto',on);tog.setAttribute('aria-expanded',on?'true':'false');};
+  tog.onclick=e=>{e.stopPropagation();abre(!row.classList.contains('abierto'));};
+  document.querySelectorAll('#modoLista button').forEach(b=>b.addEventListener('click',()=>abre(false)));
+  document.addEventListener('pointerdown',e=>{if(!row.contains(e.target))abre(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')abre(false);});
+  const a=tog.querySelector('.mact');if(a&&PAGINA)a.textContent=' · '+PAG_NOM[PAGINA];
+}
 if(PAGINA){
   document.body.classList.add('pag-'+PAGINA);
   /* en Edición el menú «Zoom y vista» arranca abierto */

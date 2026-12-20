@@ -1,10 +1,19 @@
 # Historial
 
-## v86 — Línea del tiempo pensada para computador y tablet
+## v87 — el menú lleva a todo
+- El botón **☰ Menú** también trae **Swing gate** y **Estudio de restricciones**.
+- Todo se abre en la misma pestaña, también desde el menú inicial, donde las cinco opciones (más
+  Edición) van juntas.
+
+## v86 — un solo botón Menú
+- Arriba queda **un solo botón, «☰ Menú · sección actual»**. Al tocarlo se despliegan
+  Restricciones, Ocupación, Línea del tiempo, Edición y 🏠 Menú principal. Se cierra al elegir, al
+  tocar fuera o con Esc.
+## v88 — Línea del tiempo pensada para computador y tablet
 - **La barra de tiempo va arriba, de lado a lado**, como en Swing gate: ▶ Reproducir, «Ver a las»
   con la hora en grande, la barra naranja para recorrer el día, pasos de 15 min, pico y velocidad.
-  En la misma barra quedan los menús: 📊 Análisis, ☰ Mostrar (ver todo el aeropuerto, cambiar al
-  mapa real o volver al esquema, Capas y Ajustes), ⓘ Guía y 🏠 Menú.
+  En la misma barra quedan los menús: 📊 Análisis, 🗂 Mostrar (ver todo el aeropuerto, cambiar al
+  mapa real o volver al esquema, Capas y Ajustes), ⓘ Guía y el ☰ Menú con las secciones.
 - **El análisis va en una columna fija a la derecha**: fuente (Medido, Día, Semana, Periodo), las
   cifras, la curva, lo que llegó y salió, la leyenda y el resumen de posiciones. El esquema se
   encuadra en lo que queda libre, así que ya no queda nada encima del mapa. Con 📊 Análisis se

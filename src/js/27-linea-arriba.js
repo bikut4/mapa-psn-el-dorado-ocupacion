@@ -1,8 +1,8 @@
-/* ===== v86: Línea del tiempo en computador y tablet =====
+/* ===== v88: Línea del tiempo en computador y tablet =====
    En la página de la Línea del tiempo, desde 760 px de ancho:
    - la barra de tiempo va arriba, de lado a lado (▶ Reproducir, «Ver a las», la barra para
      recorrer el día, pasos, pico y velocidad) y junta los menús
-     (Análisis, Mostrar → Ver todo/Esquema o mapa real/Capas/Ajustes, Guía y 🏠 Menú);
+     (Análisis, Mostrar → Ver todo/Esquema o mapa real/Capas/Ajustes, Guía y el ☰ Menú de secciones);
    - no hay buscador;
    - el análisis (cifras, curva, movimientos, resumen y uso de posiciones) va en una columna fija
      a la derecha, y el mapa se encuadra en lo que queda libre, sin quedar tapado.
@@ -24,9 +24,8 @@ bar.innerHTML=
   '<div class="lt-g lt-pasos"></div>'+
   '<div class="lt-g lt-menus">'+
     '<button id="ltAn" title="Mostrar u ocultar el análisis de la derecha">📊<span class="lt-l"> Análisis</span></button>'+
-    '<button id="ltMas" aria-haspopup="true" title="Capas, ajustes y ver todo">☰<span class="lt-l"> Mostrar</span></button>'+
+    '<button id="ltMas" aria-haspopup="true" title="Capas, ajustes y ver todo">🗂<span class="lt-l"> Mostrar</span></button>'+
     '<button id="ltGuia" title="Cómo usar este mapa">ⓘ<span class="lt-l"> Guía</span></button>'+
-    '<button id="ltMenu" title="Volver al menú principal">🏠<span class="lt-l"> Menú</span></button>'+
   '</div>'+
   '<div class="lt-drop" id="ltDrop" hidden role="menu">'+
     '<button data-a="todo">🗺 Ver todo el aeropuerto</button>'+
@@ -41,7 +40,7 @@ const side=document.createElement('div');side.id='ltSide';side.className='lt-sid
 const lpb=$('linPanel').querySelector('.lp-body');lpb.prepend(side);
 
 /* piezas que se mudan a la barra de arriba; se recuerda dónde estaban para devolverlas */
-const MUDA=[['linPlay','.lt-play'],['linT','.lt-hora'],['linRange','.lt-rango'],['linPrev','.lt-pasos'],['linNext','.lt-pasos'],['linPico','.lt-pasos'],['linVel','.lt-pasos']];
+const MUDA=[['linPlay','.lt-play'],['linT','.lt-hora'],['linRange','.lt-rango'],['linPrev','.lt-pasos'],['linNext','.lt-pasos'],['linPico','.lt-pasos'],['linVel','.lt-pasos'],['modoRow','.lt-menus']];
 const ORIG=MUDA.map(([id])=>{const e=$(id);return{e,p:e.parentElement,n:e.nextSibling};});
 let activo=null;
 function aplica(){
@@ -117,7 +116,6 @@ setGeo=function(){const r=sg0.apply(this,arguments);try{sync();}catch(e){}return
 
 q('#ltAn').onclick=()=>openLinPanel(!$('linPanel').classList.contains('open'));
 q('#ltGuia').onclick=()=>$('openHelp').click();
-q('#ltMenu').onclick=()=>irPagina('inicio');
 const drop=$('ltDrop');
 q('#ltMas').onclick=e=>{e.stopPropagation();drop.hidden=!drop.hidden;q('#ltMas').classList.toggle('on',!drop.hidden);};
 drop.onclick=e=>{
