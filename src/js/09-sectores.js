@@ -144,7 +144,7 @@ function toggleSector(key,on){
       x=Math.max(6,Math.min(vw()-w-34,x));let guard=0;
       while(guard++<12&&placed.some(r=>x<r.x+r.w+4&&x+w+4>r.x&&y<r.y+r.h+4&&y+h+4>r.y))y+=h+4;
       placed.push({x,y,w,h});
-      el.style.transform=`translate(${x}px,${y}px)`;
+      window.__camT(el,`translate(${x}px,${y}px)`);
     }
   };
   /* el chip activo se apaga cuando el usuario mueve el mapa a mano */
@@ -162,7 +162,7 @@ window.__v28Sync=function(){
   /* si hay un cajón abierto, el panel inferior se oculta para no taparlo */
   if(drawersOpen()&&state.dockVisible)setDockVisible(false);
 };
-const drawersOpen=()=>fDrawer.classList.contains('open')||occDrawer.classList.contains('open')||$('layersPanel').classList.contains('open')||$('psnPanel').classList.contains('open')||$('ocuPanel').classList.contains('open');
+const drawersOpen=()=>fDrawer.classList.contains('open')||occDrawer.classList.contains('open')||$('layersPanel').classList.contains('open')||$('cfgPanel').classList.contains('open')||$('psnPanel').classList.contains('open')||$('ocuPanel').classList.contains('open');
 function syncDock(){if(drawersOpen())setDockVisible(false);else if(state.selected.length)setDockVisible(true);window.__v28Sync();}
 const _tf=toggleF.onclick,_to=toggleOcc.onclick,_co=$('clearOcc').onclick;
 toggleF.onclick=()=>{_tf();syncDock();};

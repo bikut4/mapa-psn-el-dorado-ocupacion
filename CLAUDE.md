@@ -78,7 +78,9 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `19-tarjeta-psn.js` | Tarjeta flotante al elegir una PSN en computador; apertura de los paneles de Ocupación (`openOcuPanel`) y de la Línea del tiempo (`openLinPanel`) |
 | `20-linea-tiempo.js` | Línea del tiempo (`LIN`): fuente medida (ADS-B) y operación del día (`OPER`), apariencia (`AP`), tamaños (`TAM`) |
 | `21-init.js` | Encuadre inicial |
-| `22-periodo.js` | Periodo a la medida: `periodoDatos` (arma la ocupación de N días, es también el motor de la semana), análisis completo (`analizaPeriodo`, `renderPeriodo`), curva de ocupación contra demanda, y las tres vías para traer datos: banco de pruebas, archivo propio (CSV/JSON) y OpenSky |
+| `22-periodo.js` | Periodo a la medida: `periodoDatos` (arma la ocupación de N días, es también el motor de la semana), análisis completo (`analizaPeriodo`, `renderPeriodo`), curva de ocupación contra demanda, y las tres vías para traer datos: banco de pruebas, archivo propio (CSV/JSON) y OpenSky. v78: franja de horas y días (`perMask`, `PER.h0/h1/ds`), cruce de llegadas con salidas por matrícula o vuelo enlazado (`perNormVuelo` → filas A/D/R en `PERVUE`, `perCruza` → `PERROT`), PSN real del archivo (origen `real`), tipos OACI → IATA (`perModelo`), simulación (`perSimula`) y descarga (`perDescarga`). v79: columnas reconocidas en `PER_COLS` (`perDetecta`), tiempos `ld`/`tk` (aterrizaje/despegue), traslados (filas `T`, `psn1`+`tw` parten la estancia en dos tramos) |
+| `23-analisis.js` | v79: deslizador del momento dentro del análisis (`PERI`, `perMomIr`, sincronizado con `linIr`), filtro por nivel de ocupación (`PER.nivel`, `perNivelFiltro`), los seis análisis a elegir (`PER.opc`, `perOpcRender`) y el módulo de carga (`perCargaPinta`, `PERFILES`). Envuelve `renderPeriodo`, `perSyncUI` y `linIr` |
+| `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas
 `/* ===== vNN: ... ===== */`. Las variables que controlan la apariencia están en `:root`:
@@ -122,6 +124,25 @@ CSS: `src/styles.css` está en orden histórico; las secciones nuevas están mar
 terminan en el momento de la consulta (máximo ~18 h) y limita por frecuencia; el contenedor de
 trabajo suele no tener salida a esos servicios, así que los datos se traen con las herramientas web
 o se dejan como están.
+
+## Rendimiento (v80)
+
+- **Durante un gesto el SVG no se redibuja.** `moviendo(true)` activa `_gesto` (clase `gesto` en
+  `body`) y `applyCam` solo transforma `#mapWrap` (el div que envuelve `#map`); al soltar (120 ms
+  después) pone el `viewBox` una vez. Fuera del gesto el `viewBox` es lo único que cambia.
+- Las transformaciones durante el gesto van con `camT(el,t)` (`window.__camT`), que usa una
+  animación del navegador con `setKeyframes`: con `style.transform` Chrome rehace las capas de la
+  página entera cada cuadro (~18 ms con los rótulos visibles). Úsalo para todo lo que se mueva con
+  el mapa (teselas, nombres de sector). `camTFin` las cancela al soltar.
+- `toWorld`/`zoomAt`/pellizco usan `R0={left:0,top:0}`: no leas `svg.getBoundingClientRect()`
+  durante el gesto, está transformado.
+- En el editor (`state.edit` o `__edActive()`) o con `LAY.cache=false` (Ajustes → «Mover el mapa como imagen») se usa el camino viejo con la clase `moviendo`.
+- **Ajustes de pantalla** (`#cfgPanel`, `openCfg` en `10-mapa-real.js`, botón `openCfg` en el HUD y `lpCfg` en Capas): vista (`modeSeg`, tema `themeSeg`; `ztheme` sigue oculto para que funcione `setDark`; `toggleGeo` del HUD apagado de entrada), fluidez, apariencia (`apBox` ya no existe), transparencia y ajuste fino del fondo (`#cfgGeo`), movimiento y `hudList`. Capas (`#layersPanel`) solo lleva fondo, qué mostrar y el editor plegado (`#edBox`).
+- La escala gráfica se actualiza al soltar (`__gesto()` en `__geoCam`).
+- Teselas: capa base fija z15 (`tileBaseArma`), la capa anterior se queda hasta que la nueva cargue,
+  y precarga z16–z17 del aeropuerto (`TPRE`, 4 a la vez, se pausa en el gesto).
+- Para comparar antes/después: medir Layerize+Paint+Layout del hilo principal con un trazo de
+  Playwright (CPU 4x) durante 60 movimientos de arrastre.
 
 ## Rendimiento (v75)
 

@@ -348,17 +348,19 @@ function fillList(box,kind,arr,q){
   if(!n)box.innerHTML='<small class="lp-note">No hay coincidencias.</small>';
   else if(n>=120)box.insertAdjacentHTML('beforeend','<small class="lp-note">Se muestran 120. Usa el buscador para ver el resto.</small>');
 }
+/* v80: las listas (cientos de filas) se arman solo cuando se abren */
+const edLazy=(d,f)=>{if(d.open)f();else d.addEventListener('toggle',()=>{if(d.open&&!d.__ok){d.__ok=1;f();}});};
 function renderEdLists(){
   const tl=$('twyList');tl.replaceChildren();
   const d1=document.createElement('details');d1.className='ed-det';d1.open=!!edFilter;
   d1.innerHTML=`<summary>Lista de calles (${TAXI.length})</summary><input class="ed-q" type="search" placeholder="Buscar calle (A, B13, Plataforma…)" value="${esc(edFilter)}"><div class="ed-box"></div>`;
-  fillList(d1.querySelector('.ed-box'),'twy',TAXI,edFilter);
+  edLazy(d1,()=>fillList(d1.querySelector('.ed-box'),'twy',TAXI,edFilter));
   d1.querySelector('.ed-q').oninput=e=>{edFilter=e.target.value;const p=e.target.selectionStart;renderEdLists();const nn=$('twyList').querySelector('.ed-q');if(nn){nn.focus();nn.setSelectionRange(p,p);}};
   tl.append(d1);
   const bl=$('bldList');bl.replaceChildren();
   const d2=document.createElement('details');d2.className='ed-det';d2.open=!!edFilterB;
   d2.innerHTML=`<summary>Lista de edificios (${BLDG.length})</summary><input class="ed-q" type="search" placeholder="Buscar edificio…" value="${esc(edFilterB)}"><div class="ed-box"></div>`;
-  fillList(d2.querySelector('.ed-box'),'bld',BLDG,edFilterB);
+  edLazy(d2,()=>fillList(d2.querySelector('.ed-box'),'bld',BLDG,edFilterB));
   d2.querySelector('.ed-q').oninput=e=>{edFilterB=e.target.value;const p=e.target.selectionStart;renderEdLists();const nn=$('bldList').querySelector('.ed-q');if(nn){nn.focus();nn.setSelectionRange(p,p);}};
   bl.append(d2);
 }

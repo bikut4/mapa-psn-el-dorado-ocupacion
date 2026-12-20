@@ -1,5 +1,107 @@
 # Historial
 
+## v80 — el mapa se mueve y se acerca sin trabarse
+- **Al arrastrar, pellizcar o usar la rueda, el mapa ya no se vuelve a dibujar en cada cuadro.**
+  Se mueve y se escala la imagen que ya estaba pintada, y al soltar se dibuja una sola vez en el
+  sitio nuevo. En un teléfono simulado el trabajo por cuadro bajó de unos 32 ms a unos 7 ms, y los
+  nombres de las PSN ya no desaparecen mientras mueves el mapa. Mientras acercas mucho de un solo
+  gesto la imagen se ve un poco borrosa medio segundo, hasta que la vuelve a dibujar nítida.
+- **El satélite se precarga.** Al abrir queda un fondo de todo el aeropuerto en baja resolución,
+  siempre debajo, para que nunca se vea un hueco blanco. Después, con el mapa quieto, se descargan
+  en segundo plano los acercamientos medios y cercanos de todo el aeropuerto (unas 460 imágenes);
+  abajo a la derecha se ve «precargando satélite N %». Fuera del aeropuerto no se pide nada.
+- Al cambiar de acercamiento, las imágenes anteriores se quedan hasta que llegan las nuevas.
+- Mientras el mapa se mueve, los botones y menús dejan de desenfocar lo que tienen detrás (eso
+  obligaba a recalcular cada cuadro); al soltar vuelve el desenfoque.
+- Las listas de calles y edificios del editor solo se arman cuando las abres.
+- Se juntaron en una sola versión los arreglos de la v77 con la v78–v79.
+- **⚙️ Ajustes de pantalla, en una ventana aparte.** Todo lo que es vista, fluidez y apariencia
+  quedó ahí y solo ahí: **mapa real o esquema**, **tema claro u oscuro**, cómo se mueve el mapa,
+  densidad, tamaño de los aviones, letra, transparencia, ancho y alto de los menús, transparencia y
+  ajuste fino del fondo satelital, el modo de movimiento y qué botones se ven en pantalla. Se abre
+  con el botón **⚙️ Ajustes** de la barra o desde el primer botón de Capas, y se puede ocultar como
+  cualquier otro botón.
+- **Capas quedó más corta**: fondo y qué mostrar. El botón «Mapa real» de la barra y el de tema de
+  «Zoom y vista» ya no salen (el de la barra se puede volver a mostrar en Controles en pantalla). El editor de calles y edificios va
+  plegado en «✏️ Editar calles y edificios».
+- Opción nueva en Ajustes: «Mover el mapa como imagen ya pintada». Viene encendida; si la apagas,
+  el mapa se mueve como antes.
+
+## v79 — la línea del tiempo dentro del análisis, seis análisis nuevos y un módulo para cargar tiempos y PSN
+- **📂 Cargar tiempos y PSN asignadas**: apartado propio en Ocupación para subir los archivos del
+  AODB, del FIDS o tuyos (uno o varios a la vez, o sumándolos). De cada archivo muestra cuántas
+  filas sirvieron, de qué fechas, cuántas llegadas, salidas y traslados trae, **qué columnas
+  entendió** y cuáles no usó. Ahora lee por aparte **aterrizaje, calzos dentro, calzos fuera y
+  despegue**, la **PSN de llegada y de salida** y las filas de **traslado/remolque** (matrícula,
+  hora y PSN destino). La plantilla trae todas esas columnas.
+- **Línea del tiempo dentro del análisis**: debajo de la curva hay un deslizador con el momento
+  elegido: ocupadas, contacto y remotas, cerradas por restricción, libres, por tamaño, por sector y
+  qué vuelo está en cada PSN. Va de la mano con la línea del tiempo del mapa: si mueves una, se
+  mueve la otra. «🗺 Ver este momento en el mapa» lo pinta.
+- **El análisis cambia según el nivel de ocupación**: todo, baja, media, alta, pico, o
+  **«≈ Como este momento»**, que analiza solo los ratos con una ocupación parecida a la del punto
+  elegido y se actualiza al mover el deslizador.
+- **Más análisis**, a elegir:
+  - **Uso de cada posición**: las 137 PSN con su porcentaje de uso, horas, vuelos, estancia
+    promedio y tipo de avión más común.
+  - **Duración en posición**: cuánto se quedan los aviones (por tramos, por tamaño y por sector).
+  - **Ingreso a PSN y tránsitos**: tiempo de aterrizaje a calzos, de calzos a despegue (en
+    general, por sector y por hora) y duración de los tránsitos por tamaño y por aerolínea.
+  - **Traslados internos**: cuántos, de qué PSN a cuál, cuánto estuvo el avión antes de moverlo y
+    a qué hora se hacen. Un traslado parte la estancia en dos y el mapa lo muestra así.
+  - **Aeronaves por PSN**: los tipos más comunes en la franja y los tres primeros de cada posición.
+  - **Categorías por hora**: aviones en tierra de cada tamaño, en promedio y máximo, hora por hora.
+- Con el banco de pruebas no hay tiempos de aterrizaje ni traslados; el análisis lo dice y explica
+  qué columnas hacen falta.
+
+## v78 — vuelos pasados cruzados, por la franja de horas que elijas, y su simulación
+- En **Ocupación → «📈 Ocupación del aeropuerto en el periodo»** ahora, además de las fechas, eliges
+  la **franja de horas** (madrugada, pico de la mañana, mediodía, tarde, noche, pernocta que cruza la
+  medianoche, o las horas que quieras) y los **días de la semana** (por ejemplo, solo de lunes a
+  viernes). Todo el análisis se calcula solo dentro de esa franja: pico, mínimo, promedio, cuántos
+  vuelos llegaron y salieron, tamaños, sectores, posiciones más usadas y las que nunca se usaron. En
+  la curva, lo que queda fuera se ve en gris. Cambiar la franja no vuelve a armar nada: es inmediato.
+- **Los archivos se cruzan.** Puedes cargar varios a la vez o sumarlos (por ejemplo, las llegadas
+  del AODB en uno y las salidas en otro). Cada llegada se junta con su salida por **matrícula** o por
+  **vuelo de llegada enlazado**, y así se sabe cuánto estuvo cada avión en tierra, aunque haya llegado
+  la noche anterior. Si el archivo trae la **PSN**, se usa esa; si trae la sala, se pasa a PSN con la
+  tabla oficial; si no trae ninguna, se simula con los criterios de asignación. El análisis dice
+  cuántas rotaciones salieron de cada cruce y en cuántos casos dos vuelos del archivo se pisan la
+  misma PSN.
+- Entiende horas con fecha (`2026-12-01 14:35`, `01/12/2026 14:35` o con zona horaria), una columna
+  de **movimiento** (llegada/salida), el tipo en código OACI (A20N, B788, B38M…) y los números de
+  vuelo con código OACI de la aerolínea (AVA9311 se lee como AV 9311).
+- **▶ Simular la franja**: abre la línea del tiempo al comienzo de la franja y la reproduce paso a
+  paso, saltándose las horas que quedan fuera, con el mapa mostrando qué PSN está ocupada y por qué
+  vuelo.
+- **⬇ Descargar la simulación**: un CSV para Excel con cada estancia de la franja: PSN, vuelos de
+  llegada y salida, matrícula, tipo, entrada, salida, minutos y de dónde salió la posición.
+- **⬇ Plantilla**: archivo de ejemplo con las columnas que entiende.
+- OpenSky ahora pasa por el mismo cruce (empareja por el código del avión) y suma las llegadas que
+  no tuvieron salida en el rango.
+- La línea del tiempo de un periodo de varios días se rotula por fecha y no por hora.
+## v77 — arreglos de acomodo en horizontal, teléfono y computador
+- El botón **«▲ Ver resultados y elegir avión»** salía medio afuera de la pantalla en el
+  computador y con el teléfono acostado: solo se veía una franja oscura sin letras. Ya se ve
+  completo.
+- Las pestañas de arriba (**Restricciones, Ocupación, Línea**) ya no se cortan en «Restricci…»:
+  cada una toma el ancho de su nombre.
+- En el teléfono el botón **◉** (mostrar u ocultar controles) tapaba la pestaña «Línea». Ahora
+  queda al lado.
+- Con el teléfono acostado, los menús (Ocupación, Capas, Lista de PSN) tapaban el botón ◉, y la
+  pestaña «Zoom y vista» tapaba los botones de la columna derecha. Ya no.
+- **Los menús ya no se tapan entre sí.** Capas, Ocupación, Línea del tiempo y Lista de PSN se abren
+  en el mismo sitio, y al abrir Capas encima de Ocupación parecía que la información se perdía (o
+  el menú nuevo quedaba escondido detrás). Ahora el último que abres queda al frente, el de abajo
+  se guarda tal como estaba y vuelve a aparecer al cerrar el de arriba. Si tocas el botón de un
+  menú que quedó tapado, lo trae al frente en vez de cerrarlo.
+- **El mapa ya no se aleja de más ni se escapa del aeropuerto.** El alejamiento máximo es el que
+  muestra el aeropuerto entero, y al arrastrar siempre queda al menos una cuarta parte de la
+  pantalla sobre el aeropuerto.
+- **El fondo satelital solo se descarga sobre el aeropuerto** (con 300 m de borde). Antes, al
+  arrastrar lejos, seguía pidiendo imágenes de la ciudad sin límite y eso iba llenando la memoria;
+  ahora, fuera del aeropuerto, no pide ninguna. Al abrir pide menos imágenes que antes.
+
 ## v76 — la ocupación de todo el aeropuerto en el periodo que tú elijas
 - Apartado nuevo en Ocupación: **«📈 Ocupación del aeropuerto en el periodo»**. Eliges **desde** y
   **hasta** (hasta 31 días) y arma la ocupación completa, la analiza y la manda a la línea del

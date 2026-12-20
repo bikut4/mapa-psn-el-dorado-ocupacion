@@ -11,15 +11,58 @@ addEventListener('orientationchange',window.__vInval);
 try{visualViewport.addEventListener('resize',window.__vInval);}catch(e){}
 /* v75: durante un gesto el mapa suelta los adornos caros (textos de calles, rótulos) */
 let _movTimer=0;
+/* v80: mientras dura un gesto (arrastrar, pellizcar, rueda, ir a una PSN) el mapa NO se vuelve
+   a dibujar: la imagen que ya estaba pintada se mueve y se escala en la tarjeta gráfica, y al
+   soltar se dibuja una sola vez en el sitio nuevo.  Antes cada cuadro redibujaba las 3.400
+   piezas del SVG.  Se apaga en el editor (ahí sí hace falta ver lo que se mueve) o con la capa
+   «Mapa en caché» desactivada. */
+let _gesto=false;const camBase={cx:0,cy:0,k:1},mapWrap=document.getElementById('mapWrap')||svg;
+/* La transformación se entrega como una animación del navegador: así la resuelve la tarjeta
+   gráfica sin que la página vuelva a repartir las 3.400 piezas en capas (con style.transform
+   eso costaba ~18 ms por cuadro; así, menos de 1 ms). */
+const _camAns=new Set();
+function camT(el,t){
+  el.style.transform=t;
+  if(!_gesto||!el.animate)return;
+  const kf=[{transform:t},{transform:t}];
+  try{if(!el.__an){el.__an=el.animate(kf,{duration:1e9,fill:'forwards'});_camAns.add(el);}else el.__an.effect.setKeyframes(kf);}catch(e){}
+}
+function camTFin(){for(const el of _camAns){try{el.__an.cancel();}catch(e){}el.__an=null;}_camAns.clear();}
+window.__camT=camT;window.__gesto=()=>_gesto;
+const cacheOk=()=>!state.edit&&!(window.__edActive&&window.__edActive())&&!(window.__lay&&window.__lay.cache===false);
 function moviendo(on){
-  if(on){clearTimeout(_movTimer);document.body.classList.add('moviendo');}
-  else{clearTimeout(_movTimer);_movTimer=setTimeout(()=>document.body.classList.remove('moviendo'),90);}
+  if(on){clearTimeout(_movTimer);
+    if(!_gesto&&!document.body.classList.contains('moviendo')){
+      if(cacheOk()){_gesto=true;document.body.classList.add('gesto');}
+      else document.body.classList.add('moviendo','gesto');
+    }}
+  else{clearTimeout(_movTimer);_movTimer=setTimeout(()=>{
+    document.body.classList.remove('moviendo','gesto');
+    if(_gesto){_gesto=false;applyCam();}},120);}
 }
 let _lejos=null;
-function applyCam(){const cw=vw(),ch=vh();svg.setAttribute('viewBox',`${cam.cx-cw/2/cam.k} ${cam.cy-ch/2/cam.k} ${cw/cam.k} ${ch/cam.k}`);
-  const lj=cam.k<.5;if(lj!==_lejos){_lejos=lj;document.body.classList.toggle('lejos',lj);}
+/* v77: el mapa no se deja alejar más allá del aeropuerto ni arrastrar fuera de él.
+   Al menos una cuarta parte de la pantalla sigue mostrando el aeropuerto. */
+function kMinCalc(){const cw=vw(),ch=vh(),hud=document.querySelector('.hud');
+  const lado=matchMedia('(orientation:landscape) and (min-width:560px)').matches;
+  const aw=Math.max(160,cw-((lado&&hud)?hud.offsetWidth:0)),ah=Math.max(140,ch-(lado?40:180));
+  return Math.min(aw/W,ah/H)*.95;}
+function limitaCam(cw,ch){const mx=cw/4/cam.k,my=ch/4/cam.k;
+  cam.cx=Math.max(-mx,Math.min(W+mx,cam.cx));cam.cy=Math.max(-my,Math.min(H+my,cam.cy));}
+function applyCam(){const cw=vw(),ch=vh();limitaCam(cw,ch);
+  if(_gesto){
+    /* la imagen pintada con camBase se lleva a la cámara actual: escala alrededor del centro */
+    const s=cam.k/camBase.k,tx=(camBase.cx-cam.cx)*cam.k,ty=(camBase.cy-cam.cy)*cam.k;
+    camT(mapWrap,'translate3d('+tx+'px,'+ty+'px,0) scale('+s+')');
+  }else{
+    svg.setAttribute('viewBox',`${cam.cx-cw/2/cam.k} ${cam.cy-ch/2/cam.k} ${cw/cam.k} ${ch/cam.k}`);
+    camBase.cx=cam.cx;camBase.cy=cam.cy;camBase.k=cam.k;
+    if(mapWrap.style.transform)mapWrap.style.transform='';
+    const lj=cam.k<.5;if(lj!==_lejos){_lejos=lj;document.body.classList.toggle('lejos',lj);}
+  }
   if(window.__tileCam)window.__tileCam(cw,ch);
-  if(window.__updatePills)window.__updatePills();if(window.__geoCam)window.__geoCam();}
+  if(window.__updatePills)window.__updatePills();if(window.__geoCam)window.__geoCam();
+  if(!_gesto&&_camAns.size)camTFin();}
 /* v75: un solo repintado por cuadro, aunque el dedo o el ratón manden más eventos */
 let _camRaf=0;
 function camPinta(){if(_camRaf)return;_camRaf=requestAnimationFrame(()=>{_camRaf=0;applyCam();});}
@@ -52,8 +95,9 @@ function focusSel(){
   goTo(camBox(boxOf([...state.selected,...allAff.keys()]),95));
 }
 function flash(id){const n=nodes[id];if(!n)return;n.g.classList.add('flash');setTimeout(()=>n.g.classList.remove('flash'),1900);}
-function toWorld(cx,cy){const r=svg.getBoundingClientRect();return{x:cam.cx+(cx-r.left-vw()/2)/cam.k,y:cam.cy+(cy-r.top-vh()/2)/cam.k};}
-function zoomAt(f,cx,cy){const w=toWorld(cx,cy),k=clampK(cam.k*f),r=svg.getBoundingClientRect();cam.k=k;cam.cx=w.x-(cx-r.left-vw()/2)/k;cam.cy=w.y-(cy-r.top-vh()/2)/k;moviendo(true);camPinta();moviendo(false);}
+const R0={left:0,top:0};/* #map es fijo a pantalla completa; durante un gesto su rectángulo va transformado */
+function toWorld(cx,cy){const r=R0;return{x:cam.cx+(cx-r.left-vw()/2)/cam.k,y:cam.cy+(cy-r.top-vh()/2)/cam.k};}
+function zoomAt(f,cx,cy){const w=toWorld(cx,cy),k=clampK(cam.k*f),r=R0;cam.k=k;cam.cx=w.x-(cx-r.left-vw()/2)/k;cam.cy=w.y-(cy-r.top-vh()/2)/k;moviendo(true);camPinta();moviendo(false);}
 
 const EDIT_GROUPS={
   t2:id=>/^F\d+$/.test(id),
@@ -119,7 +163,7 @@ svg.addEventListener('pointermove',e=>{const pr=ptrs.get(e.pointerId);if(!pr)ret
     if(BLDS[i].key===state.editGroup){BLDS[i].x+=wdx;BLDS[i].y+=wdy;if(window.__placeAllBlds)window.__placeAllBlds();}
   }
 }renderMap();}else{cam.cx-=dx/cam.k;cam.cy-=dy/cam.k;moviendo(true);camPinta();}}}
- else if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=svg.getBoundingClientRect();cam.k=clampK(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);cam.cx=pinch.w.x-(mx-r.left-vw()/2)/cam.k;cam.cy=pinch.w.y-(my-r.top-vh()/2)/cam.k;moviendo(true);camPinta();}});
+ else if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=R0;cam.k=clampK(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);cam.cx=pinch.w.x-(mx-r.left-vw()/2)/cam.k;cam.cy=pinch.w.y-(my-r.top-vh()/2)/cam.k;moviendo(true);camPinta();}});
 function endPtr(e,cancel){
   if(ptrs.size===1&&down&&!down.moved&&down.id&&!cancel){
     handleNodeTap(down.id);
