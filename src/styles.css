@@ -1420,7 +1420,18 @@ body.gesto :is(.dock-fab,.icon-btn,.layers-panel,.ocu-panel,.psn-panel,.lchip,.l
 .lp-cfg{display:block;width:100%;text-align:left;border:0;border-radius:12px;background:#e0f2fe;color:#075985;font-weight:800;font-size:.82rem;padding:10px 12px;margin:2px 0 8px;cursor:pointer}
 .lp-cfg small{display:block;font-weight:600;color:#0369a1;font-size:.68rem;margin-top:2px}
 body.dark-mode .lp-cfg{background:#0c4a6e;color:#e0f2fe}body.dark-mode .lp-cfg small{color:#bae6fd}
-/* ===== v81: ocupación en vivo (OpenSky + ADS-B de OPAIN) ===== */
+/* ===== v82: botón del menú inicial en la barra de secciones ===== */
+.modo-row button.m-ini{flex:none;min-width:40px;padding-left:10px;padding-right:10px}
+@media (max-width:520px){.modo-row{flex-wrap:nowrap}.modo-row button:not(.on){flex:none;padding-left:12px;padding-right:12px}.modo-row button:not(.on) .mlbl{display:none}}
+/* ===== v82: solo la línea (sin análisis) ===== */
+body.lin-solo .lin-kpi,body.lin-solo .lin-n,body.lin-solo .lin-mov,body.lin-solo .lin-leg{display:none!important}
+body.lin-solo #showDockBtn,body.lin-solo .hint{display:none!important}
+body.lin-solo .lin-strip{cursor:pointer;touch-action:none}
+.lin-strip{touch-action:pan-y}
+#linSolo.on{background:#0f172a;color:#fff}
+body.dark-mode #linSolo.on{background:#e2e8f0;color:#0f172a}
+@media (max-width:520px){#linSolo .sl{display:none}.lin-row{gap:4px}.lin-row button{padding:6px 8px}}
+/* ===== v83: ocupación en vivo (OpenSky + ADS-B de OPAIN) ===== */
 .vivo-box .vc-ambas{background:#ccfbf1;color:#115e59}
 .vivo-box .vc-solo_os{background:#fef3c7;color:#92400e}
 .vivo-box .vc-solo_op{background:#e0f2fe;color:#075985}

@@ -424,7 +424,7 @@ function linPlay(on){
   const b=$('linPlay');
   if(on){
     b.textContent='⏸';b.setAttribute('aria-label','Pausa');
-    LIN.play=setInterval(()=>{if(LIN.i>=LIN.n-1){linPlay(false);return;}linPaso(1);},700);
+    LIN.play=setInterval(()=>{if(LIN.i>=LIN.n-1){linPlay(false);return;}linPaso(1);},LIN.vel||700); /* v82: velocidad en 26-solo-linea.js */
   }else{b.textContent='▶';b.setAttribute('aria-label','Reproducir');}
 }
 const LIN_PC=()=>matchMedia('(min-width:1024px)').matches;
@@ -578,7 +578,7 @@ $('linOpen').onclick=()=>linAbrir(!LIN.on);
 /* v74: apartado de la semana */
 setTimeout(()=>{
   const sv=$('semVer');
-  if(sv)sv.onclick=()=>{setModo('linea',true);setTimeout(()=>linFuente('semana'),80);};
+  if(sv)sv.onclick=()=>{if(PAGINA&&PAGINA!=='linea'){irPagina('linea','semana');return;}setModo('linea',true);setTimeout(()=>linFuente('semana'),80);};
   const sb=$('semBox');
   if(sb)sb.addEventListener('toggle',()=>{if(sb.open)renderSemana();});
 },0);

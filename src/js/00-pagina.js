@@ -1,0 +1,26 @@
+/* ===== v82: una página por sección =====
+   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu' o 'linea'.
+   Cada página guarda sus propios ajustes de pantalla: las claves de AJ_PAG se guardan con
+   «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
+var PAGINA='/*%PAGINA%*/';
+var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo'};
+var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo'};
+var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'psn_theme_eldorado_v27':1};
+(function(){
+  if(!PAG_NOM[PAGINA]){PAGINA='';return;}
+  try{
+    var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
+    var k=function(x){return AJ_PAG[x]?x+'@'+PAGINA:x;};
+    /* la primera vez cada página arranca con los ajustes que ya se tenían */
+    for(var x in AJ_PAG){if(g.call(localStorage,x+'@'+PAGINA)===null){var v=g.call(localStorage,x);if(v!==null)s.call(localStorage,x+'@'+PAGINA,v);}}
+    S.getItem=function(x){return g.call(this,k(x));};
+    S.setItem=function(x,v){return s.call(this,k(x),v);};
+    S.removeItem=function(x){return r.call(this,k(x));};
+  }catch(e){}
+})();
+/* Lleva a otra página (o al menú inicial).  Con file:// hay que nombrar el index.html. */
+function irPagina(m,hash){
+  var d=PAG_DIR[m];if(d===undefined)return;
+  var f=location.protocol==='file:';
+  location.href='../'+(d?d+'/':'')+(f?'index.html':'')+(hash?'#'+hash:'');
+}

@@ -1,10 +1,10 @@
-/* ===================== v81: OCUPACIÓN EN VIVO (OpenSky + ADS-B de OPAIN) =====================
+/* ===================== v83: OCUPACIÓN EN VIVO (OpenSky + ADS-B de OPAIN) =====================
    OpenSky: el robot de GitHub deja cada 5 min envivo.json en la rama `envivo`.
    OPAIN: archivo (CSV/JSON) o enlace que entregue OPAIN, con PSN o con coordenadas.
    Cada avión se ubica en la PSN más cercana con las posiciones del usuario y se cruzan
    las dos fuentes por PSN: coinciden, solo OpenSky, solo OPAIN o avión distinto. */
 const VIVO_URL='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado-ocupacion/envivo/envivo.json';
-const VIVOK='psn_v81_vivo';
+const VIVOK='psn_v83_vivo';
 const VIVO={on:false,os:null,op:null,opNom:'',opUrl:'',t:null,base:null,cruce:null,err:''};
 try{Object.assign(VIVO,JSON.parse(localStorage.getItem(VIVOK)||'{}'),{t:null,base:null,cruce:null,err:''});}catch(e){}
 const vivoGuarda=()=>{try{localStorage.setItem(VIVOK,JSON.stringify({on:VIVO.on,op:VIVO.op,opNom:VIVO.opNom,opUrl:VIVO.opUrl}));}catch(e){}};
