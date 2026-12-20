@@ -5,7 +5,7 @@
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
 var PAGINA='/*%PAGINA%*/';
 var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion'};
-var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición'};
+var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa'};
 var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'psn_theme_eldorado_v27':1};
 (function(){
   if(!PAG_NOM[PAGINA]){PAGINA='';return;}
@@ -19,7 +19,7 @@ var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'ps
     S.removeItem=function(x){return r.call(this,k(x));};
   }catch(e){}
 })();
-/* Lleva a otra página (o al menú inicial).  Con file:// hay que nombrar el index.html. */
+/* Lleva a otra página (o al menú de inicio).  Con file:// hay que nombrar el index.html. */
 /* v87: las dos herramientas de afuera se abren en la misma pestaña */
 var PAG_EXT={swing:'https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/',estudio:'https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/'};
 function irPagina(m,hash){

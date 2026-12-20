@@ -1,6 +1,6 @@
 # Historial
 
-## v88 — mantenimientos y análisis técnico
+## v90 — mantenimientos y análisis técnico
 - **Nuevo módulo 🔧 Mantenimientos y restricciones temporales**, en Ocupación y en la Línea del
   tiempo. Se anota el motivo (hay 20 sugeridos: mantenimiento preventivo y correctivo de la PSN o
   del puente, pavimento, demarcación, hidrantes, derrames, falla de 400 Hz o de la guía de atraque,
@@ -18,6 +18,23 @@
   hasta tres meses o fechas a la medida), franja de horas y días de la semana, y se descarga en CSV.
   Se abre desde Ocupación, la Línea del tiempo, el botón Menú y el menú principal.
 - El periodo de Ocupación ahora llega hasta 93 días.
+## v89 — guía en cada sección y Edición solo para la visual
+- **Guía interactiva al entrar a cada sección**, igual a la de Swing gate: oscurece la pantalla,
+  resalta cada parte (el menú, el buscador, los sectores, el mapa, los resultados, las
+  herramientas) y explica para qué sirve, con **Saltar, Atrás, Siguiente y Empezar**. Se abre sola
+  la primera vez que entras a Restricciones, Ocupación, Línea del tiempo o Edición del mapa, y se
+  vuelve a ver con **ⓘ** (el antiguo botón «?»). La ventana de colores y palabras útiles ya no
+  sale sola: está en el último paso de la guía.
+- **Las mismas palabras en todas:** «☰ Menú», «🏠 Menú de inicio» (antes «Menú principal»),
+  «ⓘ Guía», «Edición del mapa» y los mismos íconos que en el menú de inicio.
+- **El menú de inicio usa la misma visual de las secciones**: fondo claro, tarjetas blancas y el
+  color de cada sección arriba (en oscuro si el equipo está en modo oscuro).
+- **✏️ Edición del mapa queda solo para cambiar la visual**, pensada para quien desarrolla la
+  aplicación. Ya no trae buscador, sectores, lista de PSN, filtros, resultados ni reglas. Arriba
+  quedan **🏠 Menú de inicio** y los botones de **Zoom y vista** (acercar, alejar, todo, centrar,
+  tema, ubicar, formas, guardar, mover), más **Capas**, **Ajustes** y **Guía**.
+- **✏️ Editar restricciones pasa a la sección Restricciones**, para que el editor de reglas no se
+  pierda al sacarlo de Edición.
 
 ## v87 — el menú lleva a todo
 - El botón **☰ Menú** también trae **Swing gate** y **Estudio de restricciones**.
@@ -28,6 +45,16 @@
 - Arriba queda **un solo botón, «☰ Menú · sección actual»**. Al tocarlo se despliegan
   Restricciones, Ocupación, Línea del tiempo, Edición y 🏠 Menú principal. Se cierra al elegir, al
   tocar fuera o con Esc.
+## v88 — Línea del tiempo pensada para computador y tablet
+- **La barra de tiempo va arriba, de lado a lado**, como en Swing gate: ▶ Reproducir, «Ver a las»
+  con la hora en grande, la barra naranja para recorrer el día, pasos de 15 min, pico y velocidad.
+  En la misma barra quedan los menús: 📊 Análisis, 🗂 Mostrar (ver todo el aeropuerto, cambiar al
+  mapa real o volver al esquema, Capas y Ajustes), ⓘ Guía y el ☰ Menú con las secciones.
+- **El análisis va en una columna fija a la derecha**: fuente (Medido, Día, Semana, Periodo), las
+  cifras, la curva, lo que llegó y salió, la leyenda y el resumen de posiciones. El esquema se
+  encuadra en lo que queda libre, así que ya no queda nada encima del mapa. Con 📊 Análisis se
+  esconde la columna y el esquema ocupa toda la pantalla.
+- En esta página **ya no hay buscador**. En teléfono la línea del tiempo sigue como antes.
 
 ## v85 — edición aparte
 - **Nueva página ✏️ Edición del mapa** (`…/edicion/`). Es la única que trae el menú **Zoom y
@@ -39,6 +66,18 @@
 - El botón **🏠 Menú** para volver al menú principal ahora lleva el nombre a la vista. La barra de
   secciones muestra el nombre solo de la sección en la que estás.
 
+## v83 — ocupación en vivo, cruzando OpenSky con el ADS-B de OPAIN
+- **🔴 En vivo** (arriba en Ocupación): un robot en GitHub pide a OpenSky cada 5 minutos los
+  aviones que hay en El Dorado; la app los pone en la PSN más cercana, con las posiciones que tú
+  hayas ajustado, y se refresca sola cada minuto mientras esté encendido.
+- **Cruce con OPAIN**: carga el ADS-B de OPAIN como archivo (CSV o JSON, con PSN o con latitud y
+  longitud) o pega un enlace que se lea cada minuto. Cada posición queda marcada: **coinciden**
+  (verde azulado), **solo OpenSky** (ámbar), **solo OPAIN** (azul) o **avión distinto** (rojo), y
+  abajo sale la lista de las que no coinciden para ir a cada una.
+- Un avión que estaba quieto y apagó el transpondedor se sigue contando hasta 10 horas, con el
+  borde punteado, hasta que se le vea moverse.
+- Si la foto de OpenSky tiene más de 20 minutos, la app avisa (puede ser que se acabaron las
+  consultas gratis del día).
 ## v82 — una página por sección y menú inicial
 - **Al abrir aparece un menú inicial** con tres opciones: ⚠️ Restricciones, 🛩️ Ocupación y
   ⏱️ Línea del tiempo. Cada una es una página aparte, con su propio enlace:

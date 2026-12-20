@@ -1,4 +1,4 @@
-/* ===================== v88: ANÁLISIS TÉCNICO DE LA OCUPACIÓN =====================
+/* ===================== v90: ANÁLISIS TÉCNICO DE LA OCUPACIÓN =====================
    Un panel grande (#anlPanel) que analiza la ocupación de un periodo que elige el usuario: un día,
    una semana, un mes o hasta tres meses, con franja de horas y días de la semana, y agrupado por
    hora del día, día, semana o mes.  Muestra horarios de máxima ocupación, mapa de calor día × hora,

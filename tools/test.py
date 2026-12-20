@@ -8,7 +8,9 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 U='file://'+R
 def abre(pg,d):
     pg.goto(U+d+'/index.html');pg.wait_for_timeout(1600)
-    pg.evaluate("document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
+    g=pg.evaluate("!!(window.__guia&&__guia.abierta())")
+    pg.evaluate("window.__guia&&__guia.cierra();document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
+    return g
 VPS=[('telefono',{'width':390,'height':800},True),
      ('horizontal',{'width':880,'height':420},True),
      ('computador',{'width':1440,'height':900},False)]
@@ -25,7 +27,9 @@ with sync_playwright() as p:
         menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
         menu=menu==5 and pg.evaluate("PAGINA")=='restr'
-        pg.evaluate("document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
+        guia=pg.evaluate("!!(window.__guia&&__guia.abierta())")   # v89: la guía se abre sola la primera vez
+        pg.evaluate("__guia.cierra();document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
+        guia=guia and pg.is_visible('#openRules')
         esq=pg.evaluate("!window.__geoOn")
         sinZoom=not pg.is_visible('#toolsDock')
         n=pg.evaluate("Object.keys(nodes).length")
@@ -44,8 +48,9 @@ with sync_playwright() as p:
         pg.evaluate("document.getElementById('openLayers').click()");pg.wait_for_timeout(400)
         capas=pg.is_visible('#layersPanel')
         pg.evaluate("document.getElementById('openLayers').click()")
-        abre(pg,'edicion')
-        edz=pg.is_visible('#toolsDock') and pg.evaluate("PAGINA")=='edit'
+        guia=abre(pg,'edicion') and guia
+        # v89: Edición solo con la visual: los botones de Zoom y vista arriba, sin buscador ni reglas
+        edz=pg.is_visible('#toolsMenu') and pg.evaluate("PAGINA")=='edit' and not pg.is_visible('#go') and not pg.is_visible('#zrules')
         menu=menu and sinZoom and edz
         abre(pg,'ocupacion')
         esq=esq and pg.evaluate("!window.__geoOn")
@@ -64,10 +69,10 @@ with sync_playwright() as p:
         anl=pg.evaluate("ANLR?ANLR.mant.lista.length:0")==1 and pg.evaluate("document.querySelectorAll('#anlOut .anl-sec').length")>=6
         pg.evaluate("anlAbrir(false);MANT=[];mantCambio()")
         menu=menu and mant and anl
-        ok=(menu and esq and n>130 and afecta>0 and ocup and lin>0 and oper>300 and pasos==96 and sem>2000 and semp==336 and capas
+        ok=(guia and menu and esq and n>130 and afecta>0 and ocup and lin>0 and oper>300 and pasos==96 and sem>2000 and semp==336 and capas
             and per>2000 and perp==336 and perc>=5 and permn>10 and permx<=137 and not errs)
-        print(('OK  ' if ok else 'FALLA')+'  %-11s manto/análisis=%s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
-              nombre,mant and anl,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
+        print(('OK  ' if ok else 'FALLA')+'  %-11s guía=%s manto/análisis=%s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
+              nombre,guia,mant and anl,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
         if not ok:fallos.append(nombre)
         if '--shot' in sys.argv:pg.screenshot(path=R+'tools/_shot_'+nombre+'.png')
         c.close()

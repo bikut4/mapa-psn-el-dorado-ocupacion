@@ -1,4 +1,4 @@
-/* ===================== v88: MANTENIMIENTOS Y RESTRICCIONES TEMPORALES =====================
+/* ===================== v90: MANTENIMIENTOS Y RESTRICCIONES TEMPORALES =====================
    El usuario anota cierres o limitaciones de posiciones con fecha y hora: mantenimiento preventivo o
    correctivo de la PSN o del puente, obras, salas o puertas cerradas, etc.  Cada una tiene:
      alcance  → PSN sueltas («71, 72, 80-83»), salas o puertas («C5, A1, G2») o un sector entero

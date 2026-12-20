@@ -1462,7 +1462,7 @@ body.dark-mode .modo-lista{background:#1e293b}
 body.dark-mode .modo-row>button.m-tog{background:#38bdf8;color:#0f172a}
 .modo-row.abierto{z-index:80}
 .modo-row>button.m-tog{flex:1 1 auto!important;padding-left:14px!important;padding-right:14px!important}
-/* ===== v88: mantenimientos y restricciones temporales ===== */
+/* ===== v90: mantenimientos y restricciones temporales ===== */
 .mant-ring{fill:#f9731618;stroke:#ea580c;stroke-width:5;stroke-dasharray:4 6;stroke-linecap:round}
 .mant-ring.remota{fill:#a855f714;stroke:#9333ea}
 .mant-ring.maxcat{fill:#eab30814;stroke:#ca8a04}
@@ -1493,7 +1493,7 @@ body.dark-mode .mant-form input:not([type=checkbox]),body.dark-mode .mant-form s
 body.dark-mode .mant-form .mf-chk,body.dark-mode .mant-form .mf-psn{color:#cbd5e1}
 body.dark-mode .mant-it{background:#111827;border-color:#1f2937;border-left-color:#ea580c}
 body.dark-mode .mi-d{color:#9ca3af}body.dark-mode .mi-b button,body.dark-mode .mi-e{background:#1f2937;color:#e5e7eb}
-/* ===== v88: análisis técnico ===== */
+/* ===== v90: análisis técnico ===== */
 .anl-panel{display:none;position:fixed;inset:0;z-index:60;background:#f8fafc;flex-direction:column;color:var(--navy)}
 .anl-panel.open{display:flex}
 .anl-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid #e2e8f0;background:#fff;font-size:1rem}
@@ -1542,6 +1542,120 @@ body.dark-mode .anl-heat i{background:color-mix(in srgb,#7dd3fc calc(var(--t)*10
 body.dark-mode .anl-heat-l i{background:linear-gradient(90deg,#172554,#7dd3fc)}
 body.dark-mode .anl-bar{background:#1f2937}body.dark-mode .anl-ir{background:#0c4a6e;color:#e0f2fe}
 .mant-form>*{min-width:0}.mant-form .psn-chips{flex-wrap:wrap}
+/* ===== v88: Línea del tiempo en computador y tablet: barra arriba y análisis a la derecha ===== */
+:root{--lt-side:clamp(300px,30vw,420px);--lt-top:64px}
+.lt-bar{display:none}
+body.pag-linea #searchWrap{display:none!important}
+body.lt-on .hud,body.lt-on #hudFab,body.lt-on #sheet,body.lt-on #showDockBtn,body.lt-on .hint,
+body.lt-on #linX,body.lt-on #linSolo,body.lt-on #linOpen,body.lt-on .lin-row,body.lt-on .zone-pills .sec-sel{display:none!important}
+body.lt-on .lt-bar{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;align-items:center;flex-wrap:wrap;gap:8px 12px;
+  padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:#111318;color:#f1f5f9;box-shadow:0 4px 18px #0006;font-size:.86rem}
+.lt-bar button{border:1px solid #2a2e36;background:#1b1e24;color:#f1f5f9;border-radius:10px;height:40px;padding:0 13px;font-weight:800;font-size:.86rem;white-space:nowrap;cursor:pointer}
+.lt-bar button:hover{background:#262a32}
+.lt-bar button.on{background:#f1f5f9;color:#111318;border-color:#f1f5f9}
+.lt-g{display:flex;align-items:center;gap:6px}
+.lt-play #linPlay{background:#f1f5f9;color:#111318;border-color:#f1f5f9;min-width:132px;font-size:.92rem}
+.lt-play #linPlay::after{content:' Reproducir'}
+.lt-play #linPlay[aria-label=Pausa]::after{content:' Pausa'}
+.lt-hora{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.lt-hora small{color:#cbd5e1;font-size:.86rem;font-weight:600}
+.lt-hora #linT{font-size:1.45rem;font-weight:900;font-variant-numeric:tabular-nums;color:#fff;min-width:7.2ch}
+.lt-rango{flex:1 1 220px;min-width:180px;display:flex;align-items:center}
+.lt-rango #linRange{width:100%;margin:0;accent-color:#ff5a1f;height:24px;cursor:pointer}
+.lt-pasos #linPrev,.lt-pasos #linNext{width:40px;padding:0}
+.lt-menus{margin-left:auto}
+body.lt-on .lt-bar .modo-row{background:transparent;box-shadow:none;border:0;padding:0;margin:0;pointer-events:auto;-webkit-backdrop-filter:none;backdrop-filter:none;width:auto;flex:none}
+body.lt-on .lt-bar .modo-row>button.m-tog{background:#f1f5f9;color:#111318;border-color:#f1f5f9;height:40px}
+body.lt-on .lt-bar .modo-lista{left:auto;right:0;width:270px;top:calc(100% + 8px)}
+body.lt-on .lt-bar .modo-lista button{height:auto;border:0;background:transparent;color:#0f172a;justify-content:flex-start}
+body.lt-on .lt-bar .modo-lista button.on{background:#0f172a;color:#fff}
+body.dark-mode.lt-on .lt-bar .modo-lista button{color:#f1f5f9}
+.lt-drop{position:fixed;top:calc(var(--lt-top) + 6px);right:14px;z-index:31;display:flex;flex-direction:column;gap:4px;min-width:230px;
+  background:#1b1e24;border:1px solid #2a2e36;border-radius:12px;padding:6px;box-shadow:0 14px 30px #0008}
+.lt-drop[hidden]{display:none}
+.lt-drop button{text-align:left;border:0;background:transparent;height:40px}
+.lt-drop button:hover{background:#2a2e36}
+/* la columna de la derecha (y Capas o Ajustes cuando se abren, en el mismo sitio) */
+body.lt-on #linPanel,body.lt-on #layersPanel,body.lt-on #cfgPanel{left:auto!important;right:0!important;top:var(--lt-top)!important;bottom:0!important;
+  width:var(--lt-side)!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;
+  box-shadow:-6px 0 22px #0f172a26;z-index:20}
+body.lt-on #linPanel .lp-body{padding-top:10px}
+body.lt-on .lin-slot{display:none}
+.lt-side:empty{display:none}
+body.lt-on .lt-side{margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid #e2e8f0}
+body.dark-mode.lt-on .lt-side{border-bottom-color:#334155}
+body.lt-on .lt-side .lin-bar{position:static!important;transform:none;width:auto;box-shadow:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;border-radius:0;bottom:auto!important}
+body.lt-on .lt-side .lin-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+body.lt-on .lt-side .lin-kpi>*{min-width:0}
+body.lt-on .lt-side .lin-strip{height:var(--lin-h,56px)}
+body.lt-on .lt-side .lin-mov{flex-direction:column;font-size:.8rem}
+body.lt-on .lt-side .lin-leg{flex-wrap:wrap}
+body.lt-on .toast{top:calc(var(--lt-top) + 18px);left:calc((100vw - var(--lt-side)) / 2)}
+/* tablet: los textos de los botones se acortan para que la barra no ocupe tanto */
+@media (max-width:1199px){
+  body.lt-on .lt-bar .lt-l,body.lt-on .lt-bar .modo-row .mact{display:none}
+  .lt-hora small{display:none}
+  .lt-rango{min-width:130px}
+  body.lt-on .lt-bar{gap:8px}
+  .lt-play #linPlay{min-width:0}
+}
+@media (max-width:1023px){
+  .lt-play #linPlay::after,.lt-play #linPlay[aria-label=Pausa]::after{content:''}
+  .lt-play #linPlay{width:46px;padding:0}
+  .lt-hora small{display:none}
+  .lt-rango{order:20;flex-basis:100%}
+}
+body.lt-on .lt-side .lin-src{gap:4px}
+body.lt-on .lt-side .lin-src button{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;padding:6px 4px}
+/* ===== v83: ocupación en vivo (OpenSky + ADS-B de OPAIN) ===== */
+.vivo-box .vc-ambas{background:#ccfbf1;color:#115e59}
+.vivo-box .vc-solo_os{background:#fef3c7;color:#92400e}
+.vivo-box .vc-solo_op{background:#e0f2fe;color:#075985}
+.vivo-box .vc-distinto{background:#fee2e2;color:#991b1b}
+.vivo-box .oc-p[class*=vc-]{border-radius:8px}
+.vivo-sum i[class*=vc-]{border-radius:10px}
+.vivo-url{display:block;font-size:.72rem;color:#64748b;margin:2px 0 6px}
+.vivo-url input{display:block;width:100%;margin-top:3px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:.78rem}
+.vivo-err{color:#b91c1c}
+body.dark-mode .vivo-box .vc-ambas{background:#134e4a;color:#99f6e4}
+body.dark-mode .vivo-box .vc-solo_os{background:#4a3a1a;color:#fde68a}
+body.dark-mode .vivo-box .vc-solo_op{background:#0c3550;color:#bae6fd}
+body.dark-mode .vivo-box .vc-distinto{background:#4c1d1d;color:#fecaca}
+body.dark-mode .vivo-url input{background:#111827;border-color:#374151;color:#e5e7eb}
+body.dark-mode .vivo-err{color:#fca5a5}
+/* ===== v89: guía interactiva de cada sección (igual a la de Swing gate) ===== */
+:root{--sec:#0f172a}
+body.pag-restr{--sec:#f59e0b}body.pag-ocu{--sec:#0ea5e9}body.pag-linea{--sec:#8b5cf6}body.pag-edit{--sec:#64748b}
+.g-tour{position:fixed;inset:0;z-index:300}
+.g-tour[hidden]{display:none}
+.g-foco{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,14,20,.58);outline:3px solid var(--sec);pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
+.g-caja{position:fixed;max-width:400px;width:calc(100% - 16px);background:#fff;color:#0f172a;border-radius:20px;padding:20px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.3);border-top:6px solid var(--sec)}
+.g-paso h3{font-size:1.25rem;margin:0 0 6px}
+.g-paso p{margin:0;color:#475569;font-size:1rem;line-height:1.45}
+.g-paso .g-mas{margin-top:10px}
+.g-demo{display:inline-flex;align-items:center;min-height:26px;padding:0 9px;border-radius:9px;background:#0f172a;color:#fff;font-weight:700;font-size:.86rem;margin:1px;vertical-align:middle;white-space:nowrap}
+.g-demo.suave{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+.g-demo.ok{background:var(--ok)}.g-demo.mal{background:var(--bad)}.g-demo.lim{background:var(--warn)}
+.g-demo.cafe{background:#92400e}.g-demo.sala{background:#7dd3fc;color:#0c4a6e}.g-demo.adsb{background:#0d9488}
+.g-puntos{display:flex;gap:6px;justify-content:center;margin:14px 0 12px}
+.g-puntos span{width:8px;height:8px;border-radius:50%;background:#cbd5e1}.g-puntos span.on{background:var(--sec);width:20px;border-radius:4px}
+.g-bot{display:flex;gap:8px;align-items:center}.g-bot span{flex:1}
+.g-b{min-height:42px;padding:0 16px;border-radius:12px;border:0;background:#0f172a;color:#fff;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+.g-b.suave{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+.g-b[hidden]{display:none}
+body.g-on .hint{opacity:0!important}
+body.dark-mode .g-caja{background:#1e293b;color:#f1f5f9}
+body.dark-mode .g-paso p{color:#cbd5e1}
+body.dark-mode .g-demo.suave,body.dark-mode .g-b.suave{background:#0f172a;color:#f1f5f9;border-color:#475569}
+body.dark-mode .g-b{background:#f1f5f9;color:#0f172a}
+/* ===== v89: Edición solo con la visual: «🏠 Menú de inicio» y los botones de Zoom y vista arriba ===== */
+body.pag-edit .search-row,body.pag-edit #quickRow,body.pag-edit #zonePills,body.pag-edit .sug-strip,body.pag-edit #hint,
+body.pag-edit #showDockBtn,body.pag-edit #sheet,body.pag-edit .legend-strip,body.pag-edit #zrules,body.pag-edit #toolsDock,
+body.pag-edit #modoLista,body.pag-edit .filter-drawer,body.pag-edit .occ-drawer{display:none!important}
+body.pag-edit .hud .tools-panel.ed-barra{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px;border-radius:16px;
+  border:1px solid #e2e8f0;max-height:none;overflow:visible;padding:8px}
+body.pag-edit .hud .tools-panel.ed-barra button{width:58px;height:54px}
+body.pag-edit .modo-row>button.m-tog{background:#0f172a;color:#fff}
 </style>
 </head>
 <body>
@@ -1615,13 +1729,13 @@ body.dark-mode .anl-bar{background:#1f2937}body.dark-mode .anl-ir{background:#0c
     <!-- v86: un solo botón «Menú»; las secciones se despliegan debajo -->
     <button class="m-tog" id="modoTog" aria-haspopup="true" aria-expanded="false" title="Abrir el menú de secciones">☰ Menú<span class="mact"></span><span class="mchev">▾</span></button>
     <div class="modo-lista" id="modoLista" role="menu">
-      <button data-m="restr" class="on" title="Restricciones" role="menuitem">⚠<span class="mlbl"> Restricciones</span></button>
-      <button data-m="ocu" title="Análisis de ocupación" role="menuitem">🛩<span class="mlbl"> Ocupación</span></button>
-      <button data-m="linea" title="Línea del tiempo de la ocupación" role="menuitem">⏱<span class="mlbl"> Línea del tiempo</span></button>
-      <button data-m="edit" title="Edición del mapa" role="menuitem">✎<span class="mlbl"> Edición</span></button>
-      <button data-m="swing" class="m-ext" title="Salas y puertas" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
+      <button data-m="restr" class="on" title="Restricciones" role="menuitem">⚠️<span class="mlbl"> Restricciones</span></button>
+      <button data-m="ocu" title="Ocupación" role="menuitem">🛩️<span class="mlbl"> Ocupación</span></button>
+      <button data-m="linea" title="Línea del tiempo" role="menuitem">⏱️<span class="mlbl"> Línea del tiempo</span></button>
+      <button data-m="edit" title="Edición del mapa" role="menuitem">✏️<span class="mlbl"> Edición del mapa</span></button>
+      <button data-m="swing" class="m-ext" title="Swing gate" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
       <button data-m="estudio" class="m-ext" title="Estudio de restricciones" role="menuitem">📐<span class="mlbl"> Estudio de restricciones</span></button>
-      <button data-m="inicio" class="m-ini" title="Volver al menú principal" role="menuitem">🏠<span class="mlbl"> Menú principal</span></button>
+      <button data-m="inicio" class="m-ini" title="Volver al menú de inicio" role="menuitem">🏠<span class="mlbl"> Menú de inicio</span></button>
     </div>
   </div>
   <div class="search-row">
@@ -1632,7 +1746,7 @@ body.dark-mode .anl-bar{background:#1f2937}body.dark-mode .anl-ir{background:#0c
       <div class="search-dropdown" id="searchDropdown" role="listbox"></div>
     </div>
     
-    <button class="icon-btn" id="openHelp" aria-label="Cómo usar este mapa" title="Cómo usar este mapa">?</button>
+    <button class="icon-btn" id="openHelp" aria-label="Cómo usar la app" title="ⓘ Guía: cómo usar la app">ⓘ</button>
   </div>
   <div class="quick-row" id="quickRow">
     <button class="icon-btn pill" id="openOcu" title="Ocupación estimada con datos públicos"><span>🛩</span><span class="plbl">Ocupación</span></button>
@@ -1847,6 +1961,16 @@ body.dark-mode .anl-bar{background:#1f2937}body.dark-mode .anl-ir{background:#0c
   <div class="lp-body">
     <div class="ocu-warn">Estimación hecha con <b>datos públicos</b>. No es la asignación real de OPAIN: sirve para hacerse una idea, no para operar.</div>
     <div class="ocu-stamp" id="ocuStamp"></div>
+    <details class="ocu-sec vivo-box" id="vivoBox" open><summary>🔴 En vivo: OpenSky + ADS-B de OPAIN</summary>
+      <small class="lp-note">Cada 5 minutos un robot trae de <b>OpenSky</b> los aviones que están en El Dorado y la app los ubica en la PSN más cercana. Si cargas el <b>ADS-B de OPAIN</b> (archivo CSV o JSON con PSN, o con latitud y longitud), se cruzan las dos fuentes posición por posición. Un avión quieto que apaga el transpondedor se sigue contando, con borde punteado, hasta que se vea moverse.</small>
+      <div class="lp-actions ocu-act"><button id="vivoOn">🔴 Activar en vivo</button><button id="vivoOpBtn">📂 Cargar ADS-B de OPAIN</button><button id="vivoOpQuita" hidden>✕ Quitar OPAIN</button></div>
+      <input type="file" id="vivoOpFile" accept=".csv,.txt,.json,.tsv" hidden>
+      <label class="vivo-url">Enlace del ADS-B de OPAIN (opcional, se lee cada minuto)<input id="vivoUrl" type="url" placeholder="https://…" autocomplete="off"></label>
+      <div class="ocu-stamp" id="vivoStamp"></div>
+      <div class="ocu-sum vivo-sum" id="vivoSum"></div>
+      <div class="ocu-leg"><span class="vc-ambas">coinciden</span><span class="vc-solo_os">solo OpenSky</span><span class="vc-solo_op">solo OPAIN</span><span class="vc-distinto">avión distinto</span></div>
+      <div id="vivoList"></div>
+    </details>
     <details class="an-box ocu-sec" id="anBox">
       <summary>📊 Análisis de ocupación</summary>
       <div id="anConc"></div>
@@ -1977,7 +2101,7 @@ body.dark-mode .anl-bar{background:#1f2937}body.dark-mode .anl-ir{background:#0c
   </div>
 </div>
 
-<!-- v88: análisis técnico completo de la ocupación -->
+<!-- v90: análisis técnico completo de la ocupación -->
 <div class="anl-panel" id="anlPanel" role="dialog" aria-label="Análisis técnico de la ocupación">
   <div class="anl-head"><b>📊 Análisis técnico de la ocupación</b><button class="lp-x" id="anlX" aria-label="Cerrar">✕</button></div>
   <div class="anl-body">
@@ -2182,9 +2306,9 @@ body.dark-mode .anl-bar{background:#1f2937}body.dark-mode .anl-ir{background:#0c
 <datalist id="reIds"></datalist>
 
 <!-- Modal Guía Rápida -->
-<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Cómo usar este mapa">
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Colores y palabras útiles">
   <div class="mbox">
-    <h2>👋 Cómo usar este mapa</h2>
+    <h2>🎨 Colores y palabras útiles</h2>
     <p class="g-intro">Cada avión del mapa es una <b>posición de estacionamiento (PSN)</b>. Así sabrás qué se puede usar y qué no:</p>
     <div class="g-item"><div class="g-dot" style="background:var(--navy)">1</div>
       <p><b>Ubícate.</b> Toca un botón de sector (Espigón norte, Remotas, Carga…) o busca una posición, una aerolínea o un avión.</p></div>
@@ -2215,7 +2339,7 @@ body.dark-mode .anl-bar{background:#1f2937}body.dark-mode .anl-ir{background:#0c
       <dt>Posición de contacto</dt><dd>Tiene puente de abordaje: los pasajeros caminan directo al avión.</dd>
       <dt>Swing gate</dt><dd>Sala flexible: sirve para vuelos nacionales o internacionales.</dd>
     </dl>
-    <button class="close" id="closeHelp">¡Entendido, empezar!</button>
+    <button class="close" id="closeHelp">Listo</button>
   </div>
 </div>
 
@@ -2227,7 +2351,7 @@ body.dark-mode .anl-bar{background:#1f2937}body.dark-mode .anl-ir{background:#0c
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
 var PAGINA='edit';
 var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion'};
-var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición'};
+var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa'};
 var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'psn_theme_eldorado_v27':1};
 (function(){
   if(!PAG_NOM[PAGINA]){PAGINA='';return;}
@@ -2241,7 +2365,7 @@ var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'ps
     S.removeItem=function(x){return r.call(this,k(x));};
   }catch(e){}
 })();
-/* Lleva a otra página (o al menú inicial).  Con file:// hay que nombrar el index.html. */
+/* Lleva a otra página (o al menú de inicio).  Con file:// hay que nombrar el index.html. */
 /* v87: las dos herramientas de afuera se abren en la misma pestaña */
 var PAG_EXT={swing:'https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/',estudio:'https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/'};
 function irPagina(m,hash){
@@ -5187,9 +5311,10 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 /* ===== visibilidad de los controles ===== */
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
-  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
-  /* v82: página de edición: el mapa con «Zoom y vista» (mover, reglas, formas, guardar) */
-  edit:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  /* v89: el editor de restricciones pasa a Restricciones; Edición queda solo con lo visual */
+  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  /* v89: página de edición: solo la visual del mapa (Zoom y vista, capas, ajustes); sin buscador ni filtros */
+  edit:{ver:['openLayers','openCfg']},
   ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
   /* v72: pestaña dedicada a la línea del tiempo */
   linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']}
@@ -6319,6 +6444,7 @@ const OCU_URL='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado/main/
 let OCU=OCU_EMB;
 const ocuByPsn=()=>{const m=new Map();for(const a of (OCU.aeronaves||[]))if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);return m;};
 const ASG_COL={adsb:'#14b8a6',sala:'#7dd3fc',criterio:'#a16207'};
+const VIVO_COL={ambas:'#14b8a6',solo_os:'#f59e0b',solo_op:'#38bdf8',distinto:'#ef4444'};  /* v83: cruce de fuentes */
 function paintAsg(g){
   const vistos=new Set();
   for(const r of (ASG||[])){
@@ -6341,8 +6467,9 @@ function paintOcu(){
   for(const [pid,a] of m){
     const n=nodes[pid],p=L[pid];if(!n||!p||n.g.style.display==='none')continue;
     if(SECFOCUS&&!enSector(pid,SECFOCUS)&&!state.selected.includes(pid))continue;
-    S('circle',{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring'},g);
-    const tt=S('text',{x:p.x,y:p.y-(n.s/2+40),class:'ocu-lb'},g);tt.textContent=a.cs;
+    const st=(a.cruce?'stroke:'+VIVO_COL[a.cruce]+';':'')+(a.memoria?'stroke-dasharray:4 10;':'');
+    S('circle',st?{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring',style:st}:{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring'},g);
+    const tt=S('text',{x:p.x,y:p.y-(n.s/2+40),class:'ocu-lb'},g);tt.textContent=a.cs||a.matricula||'';
   }
   if(window.__geoOn&&!SECFOCUS)for(const a of (OCU.aeronaves||[])){
     if(a.estado!=='rodando'&&a.estado!=='fuera')continue;
@@ -7685,7 +7812,7 @@ setTimeout(()=>{
 setTimeout(()=>{try{linDock();}catch(e){}},0);
 function init(){const cw=vw(),ch=vh();kMin=kMinCalc();cam.k=Math.min(cw/W,(ch-120)/H)*1.0;cam.k=clampK(cam.k);cam.cx=W/2;cam.cy=H/2+25/cam.k;applyCam();}
 addEventListener('resize',()=>{kMin=kMinCalc();applyCam();try{linDock();}catch(e){}});init();
-try{if(!localStorage.getItem(HELP_KEY))$('helpModal').classList.add('open');}catch(e){}
+/* v89: ya no se abre sola la ayuda de colores; la reemplaza la guía interactiva de cada sección (29-guia.js) */
 window.__v28Sync();
 /* v73: la interfaz se pinta primero y el mapa real se arma en el siguiente cuadro,
    así en teléfonos lentos la aplicación responde de una vez en vez de quedarse en blanco */
@@ -8876,8 +9003,22 @@ menusPinta();
 }
 if(PAGINA){
   document.body.classList.add('pag-'+PAGINA);
-  /* en Edición el menú «Zoom y vista» arranca abierto */
-  if(PAGINA==='edit'){const td=$('toolsDock');if(td)td.classList.add('open');}
+  /* v89: Edición es solo para la visual del mapa (personal que desarrolla la aplicación).
+     Arriba quedan el botón «🏠 Menú de inicio» y los botones de «Zoom y vista», que reemplazan
+     al buscador, los filtros y las demás herramientas.  Capas, Ajustes y la Guía se suman ahí. */
+  if(PAGINA==='edit'){
+    const td=$('toolsDock'),tm=$('toolsMenu'),hud=document.querySelector('.hud');
+    if(td)td.classList.add('open');
+    if(tm&&hud){
+      [['openLayers','🗂','Capas','Fondo del mapa y qué mostrar'],['openCfg','⚙️','Ajustes','Tema, apariencia, tamaños y transparencias'],['__guia','ⓘ','Guía','Cómo usar Edición del mapa']]
+        .forEach(([id,ic,l,t])=>{const b=document.createElement('button');b.type='button';b.id='ed-'+id.replace(/_/g,'');
+          b.dataset.label=l;b.title=t;b.setAttribute('aria-label',t);b.textContent=ic;
+          b.onclick=()=>{if(id==='__guia'){if(window.__guia)window.__guia.abre();}else $(id).click();};tm.append(b);});
+      tm.classList.add('ed-barra');hud.append(tm);
+    }
+    const tog=$('modoTog');tog.innerHTML='🏠 Menú de inicio';tog.title='Volver al menú de inicio';tog.removeAttribute('aria-haspopup');
+    tog.onclick=e=>{e.stopPropagation();irPagina('inicio');};
+  }
   document.title='El Dorado · '+PAG_NOM[PAGINA]+' (PSN)';
   const cb=document.querySelector('#cfgPanel .lp-head b');
   if(cb)cb.textContent='⚙️ Ajustes de '+PAG_NOM[PAGINA];
@@ -8941,7 +9082,405 @@ $('perSolo').onclick=()=>{
   perALinea(PERI<0?0:PERI,true);
   linSolo(true);
 };
-/* ===================== v88: MANTENIMIENTOS Y RESTRICCIONES TEMPORALES =====================
+/* ===== v88: Línea del tiempo en computador y tablet =====
+   En la página de la Línea del tiempo, desde 760 px de ancho:
+   - la barra de tiempo va arriba, de lado a lado (▶ Reproducir, «Ver a las», la barra para
+     recorrer el día, pasos, pico y velocidad) y junta los menús
+     (Análisis, Mostrar → Ver todo/Esquema o mapa real/Capas/Ajustes, Guía y el ☰ Menú de secciones);
+   - no hay buscador;
+   - el análisis (cifras, curva, movimientos, resumen y uso de posiciones) va en una columna fija
+     a la derecha, y el mapa se encuadra en lo que queda libre, sin quedar tapado.
+   En teléfono todo sigue como antes (solo se quita el buscador). */
+(function(){
+if(PAGINA!=='linea')return;
+try{MODOS.linea.ver=MODOS.linea.ver.filter(x=>x!=='searchWrap');applyHud();renderHudList();}catch(e){}
+const MQ=matchMedia('(min-width:760px)');
+const LT=()=>MQ.matches;
+const B=document.body;
+
+/* --- barra de arriba --- */
+const bar=document.createElement('div');
+bar.id='ltBar';bar.className='lt-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Línea del tiempo');
+bar.innerHTML=
+  '<div class="lt-g lt-play"></div>'+
+  '<div class="lt-hora"><small>Ver a las</small></div>'+
+  '<div class="lt-rango"></div>'+
+  '<div class="lt-g lt-pasos"></div>'+
+  '<div class="lt-g lt-menus">'+
+    '<button id="ltAn" title="Mostrar u ocultar el análisis de la derecha">📊<span class="lt-l"> Análisis</span></button>'+
+    '<button id="ltMas" aria-haspopup="true" title="Capas, ajustes y ver todo">🗂<span class="lt-l"> Mostrar</span></button>'+
+    '<button id="ltGuia" title="Cómo usar este mapa">ⓘ<span class="lt-l"> Guía</span></button>'+
+  '</div>'+
+  '<div class="lt-drop" id="ltDrop" hidden role="menu">'+
+    '<button data-a="todo">🗺 Ver todo el aeropuerto</button>'+
+    '<button data-a="geo" id="ltGeo">🛰 Cambiar al mapa real</button>'+
+    '<button data-a="capas">🗂 Capas</button>'+
+    '<button data-a="cfg">⚙️ Ajustes de pantalla</button>'+
+  '</div>';
+B.append(bar);
+const q=s=>bar.querySelector(s);
+/* columna de la derecha: la parte de datos de la barra vieja va arriba del análisis */
+const side=document.createElement('div');side.id='ltSide';side.className='lt-side';
+const lpb=$('linPanel').querySelector('.lp-body');lpb.prepend(side);
+
+/* piezas que se mudan a la barra de arriba; se recuerda dónde estaban para devolverlas */
+const MUDA=[['linPlay','.lt-play'],['linT','.lt-hora'],['linRange','.lt-rango'],['linPrev','.lt-pasos'],['linNext','.lt-pasos'],['linPico','.lt-pasos'],['linVel','.lt-pasos'],['modoRow','.lt-menus']];
+const ORIG=MUDA.map(([id])=>{const e=$(id);return{e,p:e.parentElement,n:e.nextSibling};});
+let activo=null;
+function aplica(){
+  const on=LT();if(on===activo)return;activo=on;
+  B.classList.toggle('lt-on',on);
+  if(on){
+    MUDA.forEach(([id,dest])=>q(dest).append($(id)));
+  }else{
+    for(let i=ORIG.length-1;i>=0;i--){const o=ORIG[i];o.p.insertBefore(o.e,o.n&&o.n.parentElement===o.p?o.n:null);}
+    $('ltDrop').hidden=true;
+  }
+  linDock();mide();
+  try{kMin=kMinCalc();}catch(e){}
+}
+/* alto real de la barra (puede ocupar dos filas en tablet) y ancho de la columna */
+function mide(){
+  const r=document.documentElement.style;
+  if(!LT()){r.removeProperty('--lt-top');return;}
+  r.setProperty('--lt-top',bar.offsetHeight+'px');
+  try{window.__vInval();}catch(e){}
+}
+const ladoW=()=>{const v=getComputedStyle(document.documentElement).getPropertyValue('--lt-side');const p=$('linPanel');return p.offsetWidth||parseFloat(v)||360;};
+const algunoDerecha=()=>['linPanel','layersPanel','cfgPanel'].some(id=>$(id)&&$(id).classList.contains('open'));
+
+/* la barra de datos se queda en la columna */
+const dock0=linDock;
+linDock=function(){
+  if(!LT())return dock0.apply(this,arguments);
+  const b=$('linBar');if(b.parentElement!==side)side.append(b);
+  B.classList.remove('ocu-pc');
+};
+/* el encuadre deja libre la barra de arriba y la columna de la derecha */
+const cb0=camBox;
+camBox=function(b,pad=70){
+  if(!LT())return cb0(b,pad);
+  const cw=vw(),ch=vh();
+  const top=bar.offsetHeight+10,izq=12,der=(algunoDerecha()?ladoW():0)+12,bajo=14;
+  const availW=Math.max(160,cw-izq-der),availH=Math.max(140,ch-top-bajo);
+  const bw=b.x2-b.x1+2*pad,bh=b.y2-b.y1+2*pad;
+  const k=clampK(Math.min(availW/bw,availH/bh));
+  const cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2;
+  return{cx:cx+(cw/2-(izq+availW/2))/k,cy:cy+(ch/2-(top+availH/2))/k,k};
+};
+/* y el alejamiento máximo deja ver todo el aeropuerto en ese espacio */
+const km0=kMinCalc;
+kMinCalc=function(){
+  if(!LT())return km0.apply(this,arguments);
+  const aw=Math.max(160,vw()-ladoW()-24),ah=Math.max(140,vh()-bar.offsetHeight-24);
+  return Math.min(aw/W,ah/H)*.9;
+};
+let _fit=0;
+const reencuadra=()=>{clearTimeout(_fit);_fit=setTimeout(()=>{if(LT()){kMin=kMinCalc();fitAll();}},90);};
+
+/* botón Análisis al día con la columna */
+function sync(){
+  const an=$('linPanel').classList.contains('open');
+  q('#ltAn').classList.toggle('on',an);
+  q('#ltAn').setAttribute('aria-pressed',an);
+  q('#ltGeo').textContent=window.__geoOn?'▦ Volver al esquema':'🛰 Cambiar al mapa real';
+}
+for(const nom of ['openLinPanel','openLayers','openCfg']){
+  const f0=window[nom];if(typeof f0!=='function')continue;
+  window[nom]=function(open){
+    const was=algunoDerecha();
+    const r=f0.apply(this,arguments);
+    sync();
+    if(LT()&&(was!==algunoDerecha()||(nom==='openLinPanel'&&open)))reencuadra();
+    return r;
+  };
+}
+const sg0=setGeo;
+setGeo=function(){const r=sg0.apply(this,arguments);try{sync();}catch(e){}return r;};
+
+q('#ltAn').onclick=()=>openLinPanel(!$('linPanel').classList.contains('open'));
+q('#ltGuia').onclick=()=>$('openHelp').click();
+const drop=$('ltDrop');
+q('#ltMas').onclick=e=>{e.stopPropagation();drop.hidden=!drop.hidden;q('#ltMas').classList.toggle('on',!drop.hidden);};
+drop.onclick=e=>{
+  const a=e.target.closest('button');if(!a)return;
+  drop.hidden=true;q('#ltMas').classList.remove('on');
+  if(a.dataset.a==='todo')fitAll();
+  else if(a.dataset.a==='geo')setGeo(!window.__geoOn);
+  else if(a.dataset.a==='capas')openLayers(!$('layersPanel').classList.contains('open'));
+  else if(a.dataset.a==='cfg')openCfg(!$('cfgPanel').classList.contains('open'));
+};
+document.addEventListener('pointerdown',e=>{if(!drop.hidden&&!drop.contains(e.target)&&e.target!==q('#ltMas')&&!q('#ltMas').contains(e.target)){drop.hidden=true;q('#ltMas').classList.remove('on');}});
+
+MQ.addEventListener('change',()=>{aplica();reencuadra();});
+addEventListener('resize',()=>{mide();});
+try{new ResizeObserver(mide).observe(bar);}catch(e){}
+aplica();sync();
+/* al entrar, en computador y tablet la línea arranca abierta con su análisis */
+setTimeout(()=>{
+  if(!LT())return;
+  try{if(!$('linPanel').classList.contains('open'))openLinPanel(true);}catch(e){}
+  mide();sync();reencuadra();
+},450);
+})();
+/* ===================== v83: OCUPACIÓN EN VIVO (OpenSky + ADS-B de OPAIN) =====================
+   OpenSky: el robot de GitHub deja cada 5 min envivo.json en la rama `envivo`.
+   OPAIN: archivo (CSV/JSON) o enlace que entregue OPAIN, con PSN o con coordenadas.
+   Cada avión se ubica en la PSN más cercana con las posiciones del usuario y se cruzan
+   las dos fuentes por PSN: coinciden, solo OpenSky, solo OPAIN o avión distinto. */
+const VIVO_URL='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado-ocupacion/envivo/envivo.json';
+const VIVOK='psn_v83_vivo';
+const VIVO={on:false,os:null,op:null,opNom:'',opUrl:'',t:null,base:null,cruce:null,err:''};
+try{Object.assign(VIVO,JSON.parse(localStorage.getItem(VIVOK)||'{}'),{t:null,base:null,cruce:null,err:''});}catch(e){}
+const vivoGuarda=()=>{try{localStorage.setItem(VIVOK,JSON.stringify({on:VIVO.on,op:VIVO.op,opNom:VIVO.opNom,opUrl:VIVO.opUrl}));}catch(e){}};
+const VIVO_QUIETO=3,VIVO_EN=45,VIVO_CERCA=90;   /* nudos; metros al centro de la PSN */
+
+function vivoPsn(lat,lon){
+  const w=ll2w(lat,lon);let best=null,d=1e9;
+  for(const id in GEO.pos){const p=GEO.pos[id];if(!p||!P[id])continue;
+    const dd=Math.hypot(p.x-w.x,p.y-w.y)/SC;if(dd<d){d=dd;best=id;}}
+  return {psn:best,dist:Math.round(d)};
+}
+const vivoMat=s=>(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function vivoTipo(a){
+  const m=perModelo(a.tipo||a.modelo);
+  if(m){a.modelo=m;a.cat=catOf(m)||a.cat||null;}
+  return a;
+}
+/* Un avión de cualquier fuente -> registro de ocupación (mismo formato que OCU.aeronaves) */
+function vivoUbica(a,fuente){
+  const r=vivoTipo(Object.assign({},a,{fuente}));
+  if(r.psn&&P[r.psn]){r.estado='en_psn';r.dist=r.dist||0;return r;}
+  if(r.lat==null||r.lon==null||isNaN(r.lat)||isNaN(r.lon))return null;
+  if(r.suelo===false)return null;                           /* en el aire */
+  const u=vivoPsn(r.lat,r.lon);r.dist=u.dist;
+  r.estado=(r.vel||0)>=VIVO_QUIETO?'rodando':u.dist<=VIVO_EN?'en_psn':u.dist<=VIVO_CERCA?'cerca':'fuera';
+  r.psn=r.estado==='en_psn'||r.estado==='cerca'?u.psn:null;
+  if(fuente==='os')r.vel=(r.vel||0)/1.943844;   /* el resto de la app cuenta en m/s */
+  return r;
+}
+const vivoMismo=(a,b)=>(a.icao&&b.icao&&a.icao.toLowerCase()===b.icao.toLowerCase())||
+  (a.matricula&&b.matricula&&vivoMat(a.matricula)===vivoMat(b.matricula))||
+  (a.cs&&b.cs&&vivoMat(a.cs)===vivoMat(b.cs));
+
+/* ---- Lectura del archivo de OPAIN: columnas por nombre, sin importar mayúsculas ni tildes ---- */
+const VIVO_COLS={psn:['psn','posicion','stand','parking','puesto','pos'],lat:['lat','latitud','latitude'],
+  lon:['lon','lng','long','longitud','longitude'],matricula:['matricula','registro','reg','registration','tail'],
+  icao:['icao','hex','icao24','modos','mode_s','direccion'],cs:['vuelo','callsign','indicativo','flight','cs','ident'],
+  tipo:['tipo','modelo','aeronave','type','actype','equipo'],vel:['vel','velocidad','speed','gs','gspeed'],
+  hora:['hora','fecha','time','timestamp','visto','ultima']};
+function vivoFila(o){
+  const k={};for(const c in o)k[perColKey(c)]=o[c];
+  const v=n=>{for(const c of VIVO_COLS[n]){const x=k[perColKey(c)];if(x!=null&&x!=='')return x;}return null;};
+  const num=x=>x==null?null:parseFloat((''+x).replace(',','.'));
+  const r={psn:perPsnStd(v('psn')),lat:num(v('lat')),lon:num(v('lon')),matricula:v('matricula'),
+    icao:v('icao'),cs:(v('cs')||'').toString().trim(),tipo:v('tipo'),vel:num(v('vel'))||0,hora:v('hora')};
+  return (r.psn||(r.lat!=null&&r.lon!=null))?r:null;
+}
+function vivoLeeOpain(txt){
+  txt=(txt||'').replace(/^\uFEFF/,'').trim();
+  let filas=[];
+  if(/^[\[{]/.test(txt)){
+    const j=JSON.parse(txt);
+    filas=Array.isArray(j)?j:(j.aeronaves||j.aircraft||j.ac||j.data||j.filas||[]);
+  }else{
+    const l0=txt.split('\n')[0],c=s=>l0.split(s).length-1;
+    const sep=c('\t')>c(';')&&c('\t')>c(',')?'\t':c(';')>c(',')?';':',';
+    const rows=txt.split(/\r?\n/).filter(x=>x.trim()).map(l=>l.split(sep).map(s=>s.replace(/^"|"$/g,'').trim()));
+    const cab=rows.shift()||[];
+    filas=rows.map(f=>{const o={};cab.forEach((h,i)=>o[h]=f[i]);return o;});
+  }
+  return filas.map(vivoFila).filter(Boolean);
+}
+
+/* ---- Cruce por PSN ---- */
+function vivoCruza(){
+  const os=((VIVO.os&&VIVO.os.aeronaves)||[]).map(a=>vivoUbica(a,'os')).filter(Boolean)
+    .concat(((VIVO.os&&VIVO.os.memoria)||[]).map(a=>{const r=vivoUbica(Object.assign({},a,{vel:0}),'os');if(r)r.memoria=true;return r;}).filter(Boolean));
+  const op=(VIVO.op||[]).map(a=>vivoUbica(a,'op')).filter(Boolean);
+  const porPsn=(L,f)=>{const m=new Map();for(const a of L)if(a.psn&&a.estado!=='rodando'){const o=m.get(a.psn);if(!o||(o.memoria&&!a.memoria)||a.dist<o.dist)m.set(a.psn,a);}return m;};
+  const mOs=porPsn(os),mOp=porPsn(op),ids=new Set([...mOs.keys(),...mOp.keys()]);
+  const res=[],cnt={ambas:0,distinto:0,solo_os:0,solo_op:0};
+  for(const id of ids){
+    const a=mOs.get(id),b=mOp.get(id);
+    const c=a&&b?(vivoMismo(a,b)?'ambas':'distinto'):a?'solo_os':'solo_op';
+    cnt[c]++;
+    const r=Object.assign({},a||{},b||{},{psn:id,estado:'en_psn',cruce:c,os:a||null,op:b||null});
+    if(a&&b){r.cs=b.cs||a.cs;r.tipo=b.tipo||a.tipo;r.modelo=b.modelo||a.modelo;r.cat=b.cat||a.cat;r.matricula=b.matricula||a.matricula;r.memoria=false;}
+    if(r.dist==null)r.dist=0;
+    res.push(r);
+  }
+  const mov=os.filter(a=>a.estado==='rodando'||a.estado==='fuera').concat(op.filter(a=>a.estado==='rodando'));
+  return {aeronaves:res.concat(mov),cnt,nOs:os.length,nOp:op.length};
+}
+function vivoAplica(){
+  if(!VIVO.base)VIVO.base=OCU;
+  const c=vivoCruza();VIVO.cruce=c;
+  const e=VIVO.os&&VIVO.os.epoch;
+  OCU=Object.assign({},VIVO.base,{
+    aeronaves:c.aeronaves,
+    adsb_epoch:e||VIVO.base.adsb_epoch,
+    adsb_hora_local:(VIVO.os&&VIVO.os.hora_local)||(VIVO.op?'archivo de OPAIN':VIVO.base.adsb_hora_local),
+    fuentes:[{nombre:(VIVO.os&&VIVO.os.fuente)||'OpenSky Network (ADS-B)'}].concat(VIVO.op?[{nombre:'ADS-B de OPAIN'+(VIVO.opNom?' ('+VIVO.opNom+')':'')}]:[]).concat((VIVO.base.fuentes||[]).slice(1)),
+    vivo:true});
+  renderOcu();render();vivoPinta();
+}
+function vivoApaga(){
+  clearInterval(VIVO.t);VIVO.t=null;VIVO.on=false;vivoGuarda();
+  if(VIVO.base){OCU=VIVO.base;VIVO.base=null;}
+  VIVO.cruce=null;renderOcu();render();vivoPinta();
+}
+async function vivoTrae(aviso){
+  const pide=async u=>{const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.text();};
+  VIVO.err='';
+  try{const j=JSON.parse(await pide(VIVO_URL));if(j&&Array.isArray(j.aeronaves))VIVO.os=j;else throw new Error('archivo inesperado');}
+  catch(e){VIVO.err='OpenSky: '+(e.message==='HTTP 404'?'el robot todavía no ha dejado la primera foto':e.message);}
+  if(VIVO.opUrl){try{VIVO.op=vivoLeeOpain(await pide(VIVO.opUrl));VIVO.opNom='enlace';}catch(e){VIVO.err+=(VIVO.err?' · ':'')+'OPAIN: '+e.message+' (el enlace debe permitir la lectura desde el navegador)';}}
+  vivoAplica();
+  if(aviso)toast(VIVO.err?'No se pudo traer todo: '+VIVO.err:'En vivo: '+(OCU.adsb_hora_local||''),!!VIVO.err);
+}
+function vivoEnciende(){
+  VIVO.on=true;vivoGuarda();vivoTrae(true);
+  clearInterval(VIVO.t);VIVO.t=setInterval(()=>{if(!document.hidden)vivoTrae(false);},60000);
+}
+const VIVO_TXT={ambas:'Coinciden',distinto:'Avión distinto',solo_os:'Solo OpenSky',solo_op:'Solo OPAIN'};
+function vivoPinta(){
+  const B=$('vivoBox');if(!B)return;
+  $('vivoOn').textContent=VIVO.on?'⏸ Apagar en vivo':'🔴 Activar en vivo';
+  $('vivoOn').classList.toggle('off',VIVO.on);
+  $('vivoOpQuita').hidden=!VIVO.op;
+  $('vivoUrl').value=VIVO.opUrl||'';
+  const c=VIVO.cruce,S=$('vivoSum'),Lst=$('vivoList');
+  const edad=VIVO.os&&VIVO.os.epoch?Math.round((Date.now()/1000-VIVO.os.epoch)/60):null;
+  $('vivoStamp').innerHTML=!VIVO.on?'Apagado. Se muestra la última foto guardada.':
+    'OpenSky: '+(VIVO.os?esc(VIVO.os.hora_local)+(edad!=null?' (hace '+edad+' min)':''):'sin datos')+
+    ' · OPAIN: '+(VIVO.op?VIVO.op.length+' aviones'+(VIVO.opNom?' ('+esc(VIVO.opNom)+')':''):'sin cargar')+
+    (VIVO.err?'<br><span class="vivo-err">'+esc(VIVO.err)+'</span>':'')+
+    (edad!=null&&edad>20?'<br><span class="vivo-err">La foto de OpenSky tiene más de 20 min: el robot pudo quedarse sin consultas del día.</span>':'');
+  if(!c||!VIVO.on){S.innerHTML='';Lst.replaceChildren();return;}
+  S.innerHTML=Object.keys(VIVO_TXT).map(k=>`<i class="vc-${k}"><b>${c.cnt[k]}</b>${VIVO_TXT[k]}</i>`).join('');
+  Lst.replaceChildren();
+  const filas=c.aeronaves.filter(a=>a.cruce&&a.cruce!=='ambas').sort((x,y)=>x.psn.localeCompare(y.psn,undefined,{numeric:true}));
+  if(!filas.length){Lst.innerHTML='<small class="lp-note">'+(VIVO.op?'Las dos fuentes coinciden en todas las posiciones.':'Carga el archivo de OPAIN para ver dónde no coinciden.')+'</small>';}
+  for(const a of filas.slice(0,80)){
+    const r=document.createElement('button');r.className='ocu-row';
+    const d=x=>x?esc(x.cs||x.matricula||x.icao||'sin id')+(x.memoria?' (sin señal, último visto)':''):'—';
+    r.innerHTML=`<span class="oc-p vc-${a.cruce}">${esc(a.psn)}</span><span class="oc-t"><b>${VIVO_TXT[a.cruce]}</b><small>OpenSky: ${d(a.os)} · OPAIN: ${d(a.op)}</small></span>`;
+    r.onclick=()=>{openOcuPanel(false);if(typeof focusPsn==='function')focusPsn(a.psn);};
+    Lst.append(r);
+  }
+}
+$('vivoOn').onclick=()=>VIVO.on?vivoApaga():vivoEnciende();
+$('vivoOpBtn').onclick=()=>$('vivoOpFile').click();
+$('vivoOpFile').onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{const L=vivoLeeOpain(await f.text());
+    if(!L.length)return toast('No encontré aviones en el archivo. Necesita una columna de PSN o de latitud y longitud.',true);
+    VIVO.op=L;VIVO.opNom=f.name;vivoGuarda();
+    if(!VIVO.on)vivoEnciende();else vivoAplica();
+    toast(L.length+' aviones leídos del archivo de OPAIN.');
+  }catch(e){toast('No se pudo leer el archivo ('+e.message+').',true);}
+};
+$('vivoOpQuita').onclick=()=>{VIVO.op=null;VIVO.opNom='';vivoGuarda();VIVO.on?vivoAplica():vivoPinta();};
+$('vivoUrl').onchange=()=>{VIVO.opUrl=$('vivoUrl').value.trim();vivoGuarda();if(VIVO.on)vivoTrae(true);};
+vivoPinta();
+if(VIVO.on)setTimeout(vivoEnciende,1500);
+/* ===== v89: guía interactiva de cada sección (misma forma que la de Swing gate) =====
+   Se abre sola la primera vez que se entra a cada sección y se vuelve a ver con ⓘ.
+   Cada paso resalta una parte de la pantalla y explica para qué sirve.  Todas las secciones usan
+   las mismas palabras: «☰ Menú», «🏠 Menú de inicio», «ⓘ Guía», Saltar / Atrás / Siguiente / Empezar.
+   Un paso es [selector o función, título, texto]; sin selector (o si no se ve) la caja va al centro. */
+(function(){
+  if(!PAGINA)return;
+  const B=(t,c='')=>`<span class="g-demo ${c}">${t}</span>`;
+  const LTON=()=>document.body.classList.contains('lt-on');
+  const MENU=['#modoTog','El menú',`Con ${B('☰ Menú','suave')} pasas a otra sección: Restricciones, Ocupación, Línea del tiempo, Edición del mapa, Swing gate o Estudio de restricciones. Abajo está ${B('🏠 Menú de inicio','suave')}.`];
+  const BUSCA=['#searchWrap','Busca',`Escribe una posición (por ejemplo 29), una aerolínea o un avión y el mapa te lleva a ella.`];
+  const SECT=['#zonePills','Ubícate',`Toca un sector (Espigón norte, Remotas, Carga…) para ir allá, o ${B('🗺 Todo el aeropuerto','suave')} para verlo completo.`];
+  const VOLVER=['#openHelp','Volver a esta guía',`Con ${B('ⓘ','suave')} vuelves a ver esta guía cuando quieras. Ahí mismo están todos los colores y las palabras útiles.`];
+  const VISTA=['#quickRow','Herramientas',`${B('🗂 Capas','suave')} elige qué se ve en el mapa y ${B('⚙️ Ajustes','suave')} cambia la vista (mapa real o esquema, tema y tamaños). Lo que cambies en Ajustes se queda en esta sección.`];
+  const P={
+    restr:[
+      [null,'⚠️ Restricciones',`Aquí ves qué posiciones (PSN) quedan bloqueadas o con límite cuando ocupas una. Te mostramos cada parte en pocos pasos.`],
+      MENU,BUSCA,SECT,
+      ['#nodes','Toca una posición',`Se pinta de ${B('verde','ok')} y el mapa marca sus vecinas: ${B('rojo','mal')} no se puede usar, ${B('naranja','lim')} se usa con límite. Toca varias para ver qué pasa si están ocupadas a la vez.`],
+      ['#showDockBtn','Los resultados',`En ${B('▲ Ver resultados y elegir avión','suave')} están ${B('⚠ Qué bloquea','suave')}, ${B('✈ Mi avión','suave')} (elige el tamaño o el modelo y el resultado se ajusta) y ${B('ℹ Sala y datos','suave')}.`],
+      ['#quickRow','Herramientas',`${B('📋 Lista de PSN','suave')} muestra una posición y solo lo que restringe · ${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('✏️ Editar restricciones','suave')} cambia las reglas · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],
+      VOLVER],
+    ocu:[
+      [null,'🛩️ Ocupación',`Aquí ves qué posiciones parecen ocupadas, con la señal pública de los aviones (ADS-B) y el tablero de vuelos. Es una estimación, no la asignación real.`],
+      MENU,
+      ['#openOcu','Abre la ocupación',`${B('🛩 Ocupación','suave')} trae la foto del momento, la asignación sugerida y el análisis de un periodo. Colores: ${B('café','cafe')} criterio propio, ${B('azul claro','sala')} asumida por la sala y ${B('verde azulado','adsb')} confirmada por ADS-B.`],
+      ['#toggleOcc','Máxima ocupación',`${B('Máx. ocupación','suave')} carga configuraciones de capacidad máxima y cuenta cuántos aviones de cada tamaño caben.`],
+      BUSCA,SECT,
+      ['#quickRow','Herramientas',`${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],
+      VOLVER],
+    linea:[ /* en computador y tablet (v88, clase lt-on) la barra de tiempo va arriba y el análisis a la derecha */
+      [null,'⏱️ Línea del tiempo',`Aquí recorres el día o la semana y ves en el mapa cómo se van ocupando las posiciones, hora por hora.`],
+      MENU,
+      ['#linPlay','Reproduce y elige la hora',`${B('▶ Reproducir','suave')} recorre el día. Desliza la barra para ir a otra hora; con ‹ › vas paso a paso, y la velocidad cambia entre Lento, Normal y Rápido.`,LTON],
+      ['#ltSide','El análisis',`A la derecha están las cifras, la curva, los movimientos y el uso de las posiciones. ${B('📊 Análisis','suave')} lo muestra u oculta.`,LTON],
+      ['#openLin','Abre la línea',`${B('⏱ Línea del tiempo','suave')} abre la curva. Elige de dónde salen los datos (medido, operación del día o la semana), toca ${B('▶','suave')} para reproducir y ${B('▭ Solo la línea','suave')} para dejar solo la curva sobre el mapa.`,()=>!LTON()],
+      ['#nodes','El mapa',`Las posiciones se pintan según la hora elegida. Toca una para ver quién la ocupa.`],
+      ['#ltMas','Mostrar',`${B('🗂 Mostrar','suave')} trae Ver todo el aeropuerto, mapa real o esquema, ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')}.`,LTON],
+      [SECT[0],SECT[1],SECT[2],()=>!LTON()],[VISTA[0],VISTA[1],VISTA[2],()=>!LTON()],
+      [()=>LTON()?'#ltGuia':'#openHelp',VOLVER[1],`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras. Ahí mismo están todos los colores y las palabras útiles.`]],
+    edit:[
+      [null,'✏️ Edición del mapa',`Este módulo es solo para cambiar la visual del mapa, para el personal que desarrolla la aplicación. Lo que cambies aquí se ve en todas las secciones.`],
+      ['#modoTog','Volver al menú',`${B('🏠 Menú de inicio','suave')} te devuelve al menú para entrar a otra sección.`],
+      ['#toolsMenu','Zoom y vista',`${B('+ Acercar','suave')} ${B('− Alejar','suave')} ${B('⤢ Todo','suave')} ${B('◎ Centrar','suave')}: mueve la vista. También puedes usar los dedos o la rueda del ratón.`],
+      ['#zmove','Ubicar posiciones',`${B('✥ Ubicar','suave')} elige una o varias posiciones y muévelas o gíralas con precisión. ${B('✎ Mover','suave')} las arrastra con el dedo.`],
+      ['#openShapes','Calles y edificios',`${B('🏢 Formas','suave')} dibuja y corrige calles de rodaje y edificios.`],
+      ['#ed-openLayers','Capas y ajustes',`${B('🗂 Capas','suave')} elige el fondo y qué se ve en el mapa. ${B('⚙️ Ajustes','suave')} cambia tema, apariencia, tamaños y transparencias.`],
+      ['#zsave','Guardar',`${B('💾 Guardar','suave')} descarga una copia de la aplicación con tus cambios, para compartirla o abrirla en otro equipo.`],
+      ['#ed-guia','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras.`]]
+  }[PAGINA];
+  if(!P)return;
+  const TODOS0=P.slice();
+  const KEY='psn_v89_guia_'+PAGINA;
+  const g=document.createElement('div');g.className='g-tour';g.hidden=true;g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gTit');
+  g.innerHTML=`<div class="g-foco" id="gFoco"></div><div class="g-caja" id="gCaja"><div class="g-paso" id="gPaso"></div><div class="g-puntos" id="gPuntos"></div>
+    <div class="g-bot"><button type="button" class="g-b suave" id="gSaltar">Saltar</button><span></span><button type="button" class="g-b suave" id="gAtras">Atrás</button><button type="button" class="g-b" id="gSig">Siguiente</button></div></div>`;
+  document.body.append(g);
+  const q=id=>document.getElementById(id),foco=q('gFoco'),caja=q('gCaja');
+  let k=0;
+  const objetivo=()=>{let s=P[k][0];if(typeof s==='function')s=s();if(!s)return null;const el=document.querySelector(s);if(!el)return null;
+    const r=el.getBoundingClientRect();if(r.width<2||r.height<2||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return null;
+    for(let e=el;e&&e.nodeType===1;e=e.parentElement){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return null;}
+    return el;};
+  const ubica=()=>{const el=objetivo();
+    if(!el){foco.style.cssText='left:50%;top:50%;width:0;height:0';caja.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%)';return;}
+    const r=el.getBoundingClientRect(),m=6,W=innerWidth,H=innerHeight;
+    const top=Math.max(4,r.top-m),bot=Math.min(H-4,r.bottom+m),lf=Math.max(4,r.left-m),rt=Math.min(W-4,r.right+m);
+    foco.style.cssText=`left:${lf}px;top:${top}px;width:${Math.max(0,rt-lf)}px;height:${Math.max(0,bot-top)}px`;
+    const ch=caja.offsetHeight,cw=caja.offsetWidth;
+    let y=bot+12,x=Math.min(Math.max(8,r.left),W-cw-8);
+    if(y+ch>H-8)y=top-ch-12;
+    if(y<8){ /* no cabe arriba ni abajo: al lado, o abajo de la pantalla si el resaltado es grande */
+      if(lf-cw-12>=8){x=lf-cw-12;y=Math.min(Math.max(8,r.top),H-ch-8);}
+      else if(rt+cw+12<=W-8){x=rt+12;y=Math.min(Math.max(8,r.top),H-ch-8);}
+      else y=Math.max(8,H-ch-8);}
+    caja.style.cssText=`left:${x}px;top:${y}px`;};
+  const pinta=()=>{const [,t,d]=P[k];q('gPaso').innerHTML=`<h3 id="gTit">${t}</h3><p>${d}</p>`+(k===P.length-1?`<p class="g-mas"><button type="button" class="g-b suave" id="gColores">🎨 Ver todos los colores y palabras</button></p>`:'');
+    q('gPuntos').innerHTML=P.map((_,j)=>`<span class="${j===k?'on':''}"></span>`).join('');
+    q('gAtras').hidden=!k;q('gSig').textContent=k===P.length-1?'Empezar':'Siguiente';
+    const c=q('gColores');if(c)c.onclick=()=>{cierra();$('helpModal').classList.add('open');};
+    const el=objetivo();if(el&&el.scrollIntoView&&!(el instanceof SVGElement))try{el.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
+    ubica();setTimeout(()=>{if(!g.hidden)ubica();},350);};
+  const abre=()=>{P.length=0;TODOS0.forEach(x=>{if(!x[3]||x[3]())P.push(x);});try{$('modoRow').classList.remove('abierto');}catch(e){}k=0;g.hidden=false;document.body.classList.add('g-on');pinta();q('gSig').focus();};
+  const cierra=()=>{g.hidden=true;document.body.classList.remove('g-on');try{localStorage.setItem(KEY,'1');}catch(e){}};
+  q('gSig').onclick=()=>{if(k<P.length-1){k++;pinta();}else cierra();};
+  q('gAtras').onclick=()=>{if(k){k--;pinta();}};
+  q('gSaltar').onclick=cierra;
+  addEventListener('resize',()=>{if(!g.hidden)ubica();});
+  document.addEventListener('keydown',e=>{if(g.hidden)return;if(e.key==='Escape')cierra();if(e.key==='ArrowRight')q('gSig').click();if(e.key==='ArrowLeft')q('gAtras').click();});
+  const oh=$('openHelp');if(oh)oh.onclick=abre;
+  window.__guia={abre,cierra,abierta:()=>!g.hidden};
+  /* la primera vez se abre sola (si se llegó con un atajo de otra sección, se deja para la próxima) */
+  let visto=null;try{visto=localStorage.getItem(KEY);}catch(e){}
+  if(!visto&&!location.hash)setTimeout(abre,900);
+})();
+/* ===================== v90: MANTENIMIENTOS Y RESTRICCIONES TEMPORALES =====================
    El usuario anota cierres o limitaciones de posiciones con fecha y hora: mantenimiento preventivo o
    correctivo de la PSN o del puente, obras, salas o puertas cerradas, etc.  Cada una tiene:
      alcance  → PSN sueltas («71, 72, 80-83»), salas o puertas («C5, A1, G2») o un sector entero
@@ -9244,7 +9783,7 @@ function mantEventos(box){
   if(lb){const first=lb.querySelector('details');lb.insertBefore(sec('mantL'),first?first.nextSibling:null);}
   setTimeout(mantRender,0);
 }
-/* ===================== v88: ANÁLISIS TÉCNICO DE LA OCUPACIÓN =====================
+/* ===================== v90: ANÁLISIS TÉCNICO DE LA OCUPACIÓN =====================
    Un panel grande (#anlPanel) que analiza la ocupación de un periodo que elige el usuario: un día,
    una semana, un mes o hasta tres meses, con franja de horas y días de la semana, y agrupado por
    hora del día, día, semana o mes.  Muestra horarios de máxima ocupación, mapa de calor día × hora,
