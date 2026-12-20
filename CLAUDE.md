@@ -134,7 +134,7 @@ CSS: `src/styles.css` está en orden histórico; las secciones nuevas están mar
 
 | Archivo | Qué es | Cómo se renueva |
 |---|---|---|
-| `data/reglas.json` | Posiciones, categorías y las 150 reglas de restricción | A mano o desde el editor de la aplicación |
+| `data/reglas.json` | Posiciones, categorías y las 153 reglas de restricción (revisadas contra la tabla AMS6 en v83) | A mano o desde el editor de la aplicación |
 | `data/geo_mapa.json` | Proyección, calles, edificios y plataformas del mapa real | `tools/build_geo.py`, `tools/osm_net.py` |
 | `data/ocupacion_emb.json` | Foto de ocupación (ADS-B + tablero) | `tools/build_ocu2.py` con red |
 | `data/historico_emb.json` | Movimientos por hora de 19 h | `tools/hist.py` |

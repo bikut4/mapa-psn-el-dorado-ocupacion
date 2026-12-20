@@ -21,9 +21,17 @@
   satélite que ya se vieron quedan guardadas para usarlas sin conexión. Funciona cuando la página
   se abre desde su enlace en línea (GitHub Pages); con doble clic sigue funcionando como siempre.
 - Nueva herramienta `tools/revisa_reglas.py` que busca reglas repetidas, contradictorias o que no
-  limitan nada. Con ella se quitaron **3 reglas que sobraban** (quedan 147, el mapa se comporta
-  igual): la 27→28 estaba dos veces («E,D» y «D,E»), y la 37→38 tenía, además de «cualquier
-  avión», dos reglas para D y para F que ya quedaban cubiertas.
+  limitan nada.
+- **Reglas revisadas contra la tabla oficial AMS6 (Stand Availability)** que entregó Victor. Las
+  categorías y grupos de las 137 posiciones coinciden con la tabla (la 37 admite D y F, no E, como
+  dice la tabla). Se agregaron **4 reglas que faltaban** y se quitó **1 repetida**; quedan 153:
+  - F7 con un C5 de remota: la F6 no recibe C5.
+  - F8 con un C5 de remota: la F7 no recibe C5.
+  - 32 con un F (A380, B747-8): cierra la 29.
+  - 37 con un F: cierra la 35.
+  - La 27→28 estaba dos veces («E,D» y «D,E»).
+  Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
+  normal en ellas.
 
 ## v82 — una página por sección y menú inicial
 - **Al abrir aparece un menú inicial** con tres opciones: ⚠️ Restricciones, 🛩️ Ocupación y
