@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>El Dorado · Posiciones de estacionamiento (PSN)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;
+  display:flex;flex-direction:column;align-items:center;padding:max(28px,env(safe-area-inset-top)) 18px 28px}
+header{text-align:center;max-width:720px;margin-bottom:22px}
+header h1{font-size:1.5rem;margin:0 0 6px;color:#fff}
+header p{margin:0;color:#94a3b8;font-size:.95rem;line-height:1.4}
+.opc{display:grid;gap:14px;width:100%;max-width:960px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+a.card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:#1e293b;border:1px solid #334155;
+  border-radius:18px;padding:20px 20px 18px;transition:transform .12s,border-color .12s,background .12s}
+a.card:hover,a.card:focus-visible{transform:translateY(-2px);border-color:#60a5fa;background:#22304a;outline:none}
+.ico{font-size:2rem;line-height:1}
+.card b{font-size:1.15rem;color:#fff}
+.card span{color:#cbd5e1;font-size:.92rem;line-height:1.4}
+.card .ir{margin-top:auto;padding-top:8px;color:#60a5fa;font-weight:600;font-size:.9rem}
+.c-sg{border-top:4px solid #34d399}.c-est{border-top:4px solid #f472b6}
+h2.sub{width:100%;max-width:960px;margin:26px 0 12px;font-size:1rem;color:#94a3b8;font-weight:700;letter-spacing:.02em}
+.c-restr{border-top:4px solid #f59e0b}.c-ocu{border-top:4px solid #38bdf8}.c-linea{border-top:4px solid #a78bfa}
+footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width:640px;line-height:1.4}
+</style>
+</head>
+<body>
+<header>
+  <h1>✈️ Aeropuerto El Dorado · Posiciones (PSN)</h1>
+  <p>Elige a qué parte quieres entrar. Cada una abre en el esquema y guarda sus propios ajustes de pantalla.</p>
+</header>
+<main class="opc">
+  <a class="card c-restr" href="restricciones/">
+    <div class="ico">⚠️</div><b>Restricciones</b>
+    <span>Elige posiciones en el mapa y mira qué bloquean. Lista de PSN, filtros y editor de reglas.</span>
+    <div class="ir">Entrar →</div>
+  </a>
+  <a class="card c-ocu" href="ocupacion/">
+    <div class="ico">🛩️</div><b>Ocupación</b>
+    <span>Ocupación con datos públicos, asignación sugerida, escenarios de máxima ocupación y análisis de un periodo.</span>
+    <div class="ir">Entrar →</div>
+  </a>
+  <a class="card c-linea" href="linea-del-tiempo/">
+    <div class="ico">⏱️</div><b>Línea del tiempo</b>
+    <span>Recorre el día o la semana y mira cómo avanza la ocupación de las posiciones en el mapa.</span>
+    <div class="ir">Entrar →</div>
+  </a>
+</main>
+<h2 class="sub">Otras herramientas</h2>
+<section class="opc">
+  <a class="card c-sg ext" href="https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/" target="_blank" rel="noopener">
+    <div class="ico">🚪</div><b>Swing gate</b>
+    <span>Salas y puertas: cuándo habilitar cada sala y abrir cada puerta, con su línea del tiempo.</span>
+    <div class="ir">Abrir ↗</div>
+  </a>
+  <a class="card c-est ext" href="https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/" target="_blank" rel="noopener">
+    <div class="ico">📐</div><b>Estudio de restricciones</b>
+    <span>El estudio de restricciones entre posiciones de estacionamiento.</span>
+    <div class="ir">Abrir ↗</div>
+  </a>
+</section>
+<footer>Las reglas, posiciones y datos que cargues se comparten entre las tres partes en este dispositivo.</footer>
+<script>
+/* abierto con doble clic (file://) hay que nombrar el index.html de cada carpeta */
+if(location.protocol==='file:')document.querySelectorAll('a.card:not(.ext)').forEach(function(a){a.href=a.getAttribute('href')+'index.html';});
+</script>
+</body>
+</html>

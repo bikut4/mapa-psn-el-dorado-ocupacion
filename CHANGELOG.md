@@ -1,5 +1,27 @@
 # Historial
 
+## v82 — una página por sección y menú inicial
+- **Al abrir aparece un menú inicial** con tres opciones: ⚠️ Restricciones, 🛩️ Ocupación y
+  ⏱️ Línea del tiempo. Cada una es una página aparte, con su propio enlace:
+  `…/restricciones/`, `…/ocupacion/` y `…/linea-del-tiempo/`.
+- **Cada página tiene sus propios ajustes de pantalla.** Lo que cambies en ⚙️ Ajustes (mapa real o
+  esquema, tema, fluidez, apariencia, controles en pantalla, capas) se queda en esa página y no
+  cambia las otras. La primera vez cada una arranca con los ajustes que ya tenías. Las reglas, las
+  posiciones, las sugeridas y el periodo cargado sí se comparten.
+- El menú también lleva a **Swing gate** y al **Estudio de restricciones**, que se abren en otra
+  pestaña.
+- **Las tres arrancan siempre en el esquema.** El mapa real se activa desde Ajustes.
+- Arriba sigue la barra de secciones, ahora con 🏠 para volver al menú; tocar otra sección abre
+  su página. Los atajos entre secciones («Ver en la línea del tiempo», «Ver la semana») llevan a la
+  página que corresponde y la dejan lista.
+- En el teléfono la barra muestra el nombre solo de la sección en la que estás, para que quepa en
+  una línea.
+- **▭ Solo la línea.** En la línea del tiempo hay un botón que oculta el análisis (el menú, los
+  números y los movimientos) y deja solo la línea sobre el mapa. Se toca o se arrastra sobre la
+  curva para ir a esa hora, ▶ la reproduce y la velocidad cambia entre **Lento, Normal y Rápido**.
+  📊 devuelve el análisis. En Ocupación, dentro del periodo, «▭ Solo la línea» muestra el periodo en
+  la línea sin salir de la página.
+
 ## v80 — el mapa se mueve y se acerca sin trabarse
 - **Al arrastrar, pellizcar o usar la rueda, el mapa ya no se vuelve a dibujar en cada cuadro.**
   Se mueve y se escala la imagen que ya estaba pintada, y al soltar se dibuja una sola vez en el

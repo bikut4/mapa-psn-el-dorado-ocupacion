@@ -1,18 +1,20 @@
 # Mapa de posiciones (PSN) · Aeropuerto El Dorado (SKBO)
 
 Herramienta de consulta de **restricciones entre posiciones de estacionamiento de aeronaves** del
-Aeropuerto Internacional El Dorado, Bogotá. Es un **único archivo HTML** que funciona sin conexión:
-se abre con doble clic en el computador o en el celular, sin instalar nada.
+Aeropuerto Internacional El Dorado, Bogotá. Funciona sin conexión: se abre con doble clic en el
+computador o en el celular, sin instalar nada.
 
-👉 La aplicación es [`index.html`](index.html).
+👉 Se entra por el menú inicial, [`index.html`](index.html), que lleva a tres páginas:
+[Restricciones](restricciones/index.html), [Ocupación](ocupacion/index.html) y
+[Línea del tiempo](linea-del-tiempo/index.html). Cada una es un solo archivo HTML completo.
 
 ## Cómo se trabaja este repositorio
 
-`index.html` es un **archivo armado**: no se edita a mano. El código vive partido en `src/`
+Las tres páginas son **archivos armados**: no se editan a mano. El código vive partido en `src/`
 (hoja de estilos, marcado y 21 piezas de JavaScript) y los datos grandes en `data/`.
 
 ```
-python3 -I tools/build.py        # arma index.html desde src/ y data/
+python3 -I tools/build.py        # arma el menú y las tres páginas desde src/ y data/
 python3 -I tools/test.py         # prueba de humo en teléfono, horizontal y computador
 bash tools/release.sh "mensaje"  # arma, prueba, commit y push
 ```
@@ -20,17 +22,17 @@ bash tools/release.sh "mensaje"  # arma, prueba, commit y push
 En `CLAUDE.md` está la guía completa: qué hay en cada archivo, las decisiones ya tomadas
 (criterios de asignación, colores, tamaños, tabla de salas) y los límites de cada fuente de datos.
 
-## Dos pestañas
+## Tres páginas
 
-La aplicación se divide en dos espacios de trabajo, con un conmutador arriba:
+El menú inicial lleva a tres páginas, cada una con su enlace y sus propios ajustes de pantalla.
+Todas arrancan en el esquema.
 
-- **⚠ Restricciones**: el mapa, la lista de PSN, los filtros y el editor de reglas. Se eligen y se
-  quitan posiciones a mano tocándolas, y se ve qué bloquea cada una.
-- **🛩 Ocupación**: la ocupación tomada de datos públicos (ADS-B, tablero, asignación sugerida,
-  análisis y perfil por hora) junto con los escenarios de máxima ocupación.
-
-Cada pestaña muestra solo sus controles; los sectores del aeropuerto están en una única lista
-desplegable.
+- **⚠ Restricciones** (`restricciones/`): el mapa, la lista de PSN, los filtros y el editor de
+  reglas. Se eligen y se quitan posiciones a mano tocándolas, y se ve qué bloquea cada una.
+- **🛩 Ocupación** (`ocupacion/`): la ocupación tomada de datos públicos (ADS-B, tablero,
+  asignación sugerida, análisis y perfil por hora), los escenarios de máxima ocupación y el periodo
+  a la medida.
+- **⏱ Línea del tiempo** (`linea-del-tiempo/`): recorre el día o la semana en el mapa.
 
 ## Qué hace
 
