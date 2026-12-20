@@ -14,6 +14,11 @@
   página que corresponde y la dejan lista.
 - En el teléfono la barra muestra el nombre solo de la sección en la que estás, para que quepa en
   una línea.
+- **▭ Solo la línea.** En la línea del tiempo hay un botón que oculta el análisis (el menú, los
+  números y los movimientos) y deja solo la línea sobre el mapa. Se toca o se arrastra sobre la
+  curva para ir a esa hora, ▶ la reproduce y la velocidad cambia entre **Lento, Normal y Rápido**.
+  📊 devuelve el análisis. En Ocupación, dentro del periodo, «▭ Solo la línea» muestra el periodo en
+  la línea sin salir de la página.
 
 ## v80 — el mapa se mueve y se acerca sin trabarse
 - **Al arrastrar, pellizcar o usar la rueda, el mapa ya no se vuelve a dibujar en cada cuadro.**

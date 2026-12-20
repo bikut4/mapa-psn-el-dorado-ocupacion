@@ -1433,6 +1433,14 @@ body.dark-mode .lp-cfg{background:#0c4a6e;color:#e0f2fe}body.dark-mode .lp-cfg s
 /* ===== v82: botón del menú inicial en la barra de secciones ===== */
 .modo-row button.m-ini{flex:none;min-width:40px;padding-left:10px;padding-right:10px}
 @media (max-width:520px){.modo-row{flex-wrap:nowrap}.modo-row button:not(.on){flex:none;padding-left:12px;padding-right:12px}.modo-row button:not(.on) .mlbl{display:none}}
+/* ===== v82: solo la línea (sin análisis) ===== */
+body.lin-solo .lin-kpi,body.lin-solo .lin-n,body.lin-solo .lin-mov,body.lin-solo .lin-leg{display:none!important}
+body.lin-solo #showDockBtn,body.lin-solo .hint{display:none!important}
+body.lin-solo .lin-strip{cursor:pointer;touch-action:none}
+.lin-strip{touch-action:pan-y}
+#linSolo.on{background:#0f172a;color:#fff}
+body.dark-mode #linSolo.on{background:#e2e8f0;color:#0f172a}
+@media (max-width:520px){#linSolo .sl{display:none}.lin-row{gap:4px}.lin-row button{padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -1787,7 +1795,7 @@ body.dark-mode .lp-cfg{background:#0c4a6e;color:#e0f2fe}body.dark-mode .lp-cfg s
         <div class="per-mom-h"><b>⏱ Línea del tiempo</b><span id="perMomT"></span></div>
         <div class="per-mom-r"><button id="perMomPrev" aria-label="Paso anterior">◀</button><input type="range" id="perMomR" min="0" max="0" value="0" aria-label="Momento del periodo"><button id="perMomNext" aria-label="Paso siguiente">▶</button></div>
         <div id="perMom"></div>
-        <div class="lp-actions ocu-act"><button id="perMomMapa">🗺 Ver este momento en el mapa</button></div>
+        <div class="lp-actions ocu-act"><button id="perMomMapa">🗺 Ver este momento en el mapa</button><button id="perSolo">▭ Solo la línea</button></div>
       </div>
       <div class="ocu-stamp">Analizar según el nivel de ocupación</div>
       <div class="psn-chips per-chips" id="perNivel">
@@ -1895,6 +1903,8 @@ body.dark-mode .lp-cfg{background:#0c4a6e;color:#e0f2fe}body.dark-mode .lp-cfg s
     <button id="linNext" aria-label="15 minutos adelante">▶</button>
     <b id="linT">—</b>
     <button id="linPico" aria-label="Ir a la hora de mayor ocupación">pico</button>
+    <button id="linVel" title="Velocidad de la reproducción" aria-label="Velocidad">Normal</button>
+    <button id="linSolo" title="Ocultar el análisis y dejar solo la línea" aria-label="Solo la línea">▭<span class="sl"> Solo línea</span></button>
     <button id="linX" aria-label="Cerrar la línea del tiempo">✕</button>
   </div>
   <div class="lin-n" id="linN"></div>
@@ -7338,7 +7348,7 @@ function linPlay(on){
   const b=$('linPlay');
   if(on){
     b.textContent='⏸';b.setAttribute('aria-label','Pausa');
-    LIN.play=setInterval(()=>{if(LIN.i>=LIN.n-1){linPlay(false);return;}linPaso(1);},700);
+    LIN.play=setInterval(()=>{if(LIN.i>=LIN.n-1){linPlay(false);return;}linPaso(1);},LIN.vel||700); /* v82: velocidad en 26-solo-linea.js */
   }else{b.textContent='▶';b.setAttribute('aria-label','Reproducir');}
 }
 const LIN_PC=()=>matchMedia('(min-width:1024px)').matches;
@@ -7932,9 +7942,10 @@ function renderPeriodo(){
   $('perNota').innerHTML='El pico «a la vez» por tamaño cuenta las aeronaves de ese tamaño que estuvieron en tierra al mismo tiempo dentro de la franja; «aptas» son las posiciones que admiten ese tamaño según las reglas cargadas en este mapa. '+
     (D.fuente==='propios'?'Los vuelos son los que tú cargaste; donde el archivo no trae la PSN, la posición es simulada con los criterios de asignación.':'Los vuelos son el banco de pruebas armado con horarios públicos; sirve para dimensionar, no para operar.');
 }
-function perALinea(i){
-  if(PAGINA&&PAGINA!=='linea'){irPagina('linea','per='+i);return;}
-  setModo('linea',false);
+function perALinea(i,aqui){
+  /* aqui: se queda en la página (Ocupación → «Solo la línea») */
+  if(!aqui&&PAGINA&&PAGINA!=='linea'){irPagina('linea','per='+i);return;}
+  if(!aqui)setModo('linea',false);
   LIN.src='rango';LIN.stays=null;
   document.querySelectorAll('#linSrc button').forEach(b=>b.classList.toggle('on',b.dataset.s==='rango'));
   if(!linArma()){toast('No hay periodo construido.',true);return;}
@@ -8730,6 +8741,55 @@ if(PAGINA){
     try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   },700);
 }
+/* ===== v82: «Solo la línea» =====
+   Oculta el análisis (el menú de la línea o el de ocupación y los datos de la barra) y deja la
+   línea sola para recorrerla: tocar o arrastrar sobre la curva lleva a esa hora, ▶ la reproduce
+   y la velocidad cambia entre lento, normal y rápido.  «Mostrar análisis» lo devuelve todo. */
+const LSOLO={on:false,de:null};
+const LVEL=[['Lento',1300],['Normal',700],['Rápido',260]];
+function linVelPinta(){const b=$('linVel');if(!b)return;const v=LVEL.find(x=>x[1]===(LIN.vel||700))||LVEL[1];b.textContent=v[0];}
+$('linVel').onclick=()=>{
+  const k=LVEL.findIndex(x=>x[1]===(LIN.vel||700));
+  LIN.vel=LVEL[(k+1)%LVEL.length][1];linVelPinta();
+  if(LIN.play)linPlay(true);
+};
+linVelPinta();
+function linSolo(on){
+  LSOLO.on=!!on;
+  document.body.classList.toggle('lin-solo',LSOLO.on);
+  const b=$('linSolo');
+  if(b){b.innerHTML=LSOLO.on?'📊<span class="sl"> Análisis</span>':'▭<span class="sl"> Solo línea</span>';b.title=LSOLO.on?'Volver a mostrar el análisis':'Ocultar el análisis y dejar solo la línea';b.classList.toggle('on',LSOLO.on);}
+  if(LSOLO.on){
+    LSOLO.de=$('ocuPanel').classList.contains('open')?'ocu':$('linPanel').classList.contains('open')?'lin':LSOLO.de;
+    openOcuPanel(false);openLinPanel(false);
+  }else{
+    if(LSOLO.de==='ocu'||(PAGINA==='ocu'&&!LSOLO.de))openOcuPanel(true);
+    else if(LSOLO.de==='lin'||PAGINA==='linea')openLinPanel(true);
+  }
+  linDock();
+  try{window.__vInval&&window.__vInval();}catch(e){}
+}
+$('linSolo').onclick=()=>linSolo(!LSOLO.on);
+/* al cerrar la línea con ✕ se sale también del modo «solo» */
+{const x=$('linX'),f=x.onclick;x.onclick=e=>{if(LSOLO.on){LSOLO.de=null;linSolo(false);}f&&f(e);};}
+/* abrir el análisis a mano también sale del modo «solo» */
+for(const id of ['openLin','openOcu'])$(id)&&$(id).addEventListener('click',()=>{if(LSOLO.on){LSOLO.on=false;document.body.classList.remove('lin-solo');linSolo(false);}});
+/* tocar o arrastrar sobre la curva lleva a esa hora */
+{
+  const st=$('linStrip');let arr=false;
+  const ir=e=>{const r=st.getBoundingClientRect();if(!r.width||!LIN.n)return;
+    const i=Math.max(0,Math.min(LIN.n-1,Math.floor((e.clientX-r.left)/r.width*LIN.n)));if(i!==LIN.i)linIr(i);};
+  st.addEventListener('pointerdown',e=>{arr=true;try{st.setPointerCapture(e.pointerId);}catch(_){}linPlay(false);ir(e);e.preventDefault();});
+  st.addEventListener('pointermove',e=>{if(arr)ir(e);});
+  const fin=()=>{arr=false;};st.addEventListener('pointerup',fin);st.addEventListener('pointercancel',fin);
+}
+/* Ocupación: el periodo en la línea, sin salir de la página */
+$('perSolo').onclick=()=>{
+  if(!PERD){toast('Primero arma el periodo.',true);return;}
+  LSOLO.de='ocu';
+  perALinea(PERI<0?0:PERI,true);
+  linSolo(true);
+};
 </script>
 </body>
 </html>

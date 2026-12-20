@@ -424,7 +424,7 @@ function linPlay(on){
   const b=$('linPlay');
   if(on){
     b.textContent='⏸';b.setAttribute('aria-label','Pausa');
-    LIN.play=setInterval(()=>{if(LIN.i>=LIN.n-1){linPlay(false);return;}linPaso(1);},700);
+    LIN.play=setInterval(()=>{if(LIN.i>=LIN.n-1){linPlay(false);return;}linPaso(1);},LIN.vel||700); /* v82: velocidad en 26-solo-linea.js */
   }else{b.textContent='▶';b.setAttribute('aria-label','Reproducir');}
 }
 const LIN_PC=()=>matchMedia('(min-width:1024px)').matches;

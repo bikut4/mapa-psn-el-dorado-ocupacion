@@ -381,9 +381,10 @@ function renderPeriodo(){
   $('perNota').innerHTML='El pico «a la vez» por tamaño cuenta las aeronaves de ese tamaño que estuvieron en tierra al mismo tiempo dentro de la franja; «aptas» son las posiciones que admiten ese tamaño según las reglas cargadas en este mapa. '+
     (D.fuente==='propios'?'Los vuelos son los que tú cargaste; donde el archivo no trae la PSN, la posición es simulada con los criterios de asignación.':'Los vuelos son el banco de pruebas armado con horarios públicos; sirve para dimensionar, no para operar.');
 }
-function perALinea(i){
-  if(PAGINA&&PAGINA!=='linea'){irPagina('linea','per='+i);return;}
-  setModo('linea',false);
+function perALinea(i,aqui){
+  /* aqui: se queda en la página (Ocupación → «Solo la línea») */
+  if(!aqui&&PAGINA&&PAGINA!=='linea'){irPagina('linea','per='+i);return;}
+  if(!aqui)setModo('linea',false);
   LIN.src='rango';LIN.stays=null;
   document.querySelectorAll('#linSrc button').forEach(b=>b.classList.toggle('on',b.dataset.s==='rango'));
   if(!linArma()){toast('No hay periodo construido.',true);return;}
