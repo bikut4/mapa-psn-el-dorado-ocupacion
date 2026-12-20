@@ -389,7 +389,7 @@ function setModo(m,manual){
     :m==='linea'?'Pestaña de la línea del tiempo: recorre el día y mira avanzar la ocupación en el mapa.'
     :'Pestaña de restricciones: elige posiciones en el mapa y mira qué bloquean.');
 }
-document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>b.dataset.m==='inicio'?irPagina('inicio'):setModo(b.dataset.m,true));
+document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>(b.dataset.m==='inicio'||PAG_EXT[b.dataset.m])?irPagina(b.dataset.m):setModo(b.dataset.m,true));
 applyHud();renderHudList();
 applyHud();renderHudList();
 $('hudFab').onclick=()=>{
