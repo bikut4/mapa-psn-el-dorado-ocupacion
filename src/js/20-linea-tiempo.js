@@ -11,7 +11,7 @@ function operMedianoche(){
   /* medianoche de Bogotá en epoch (UTC-5) */
   return Date.UTC(Y,M-1,D,5,0,0)/1000;
 }
-function operPsn(s,cat,taken,blk,largo){
+function operPsn(s,cat,taken,blk,largo,minDia){
   const g=(s.p||'').toUpperCase();
   const cand=T2_PSN[g]?[T2_PSN[g]].concat(Object.values(T2_PSN)):(SALA_PSN[g]||[]).slice();
   for(const x of cand)if(P[x]&&!taken.has(x)&&!(blk.get(x)>0)&&
@@ -21,7 +21,8 @@ function operPsn(s,cat,taken,blk,largo){
   const carga=s.z==='carga';
   const zona=carga?'carga':s.z==='int'?'internacional':s.z==='t2'?'t2':'nacional';
   /* v74: manda la sugerida configurada que esté libre */
-  const sugU=(typeof psnSugerida==='function')?psnSugerida({cd:cod,cat,modelo:s.m||null,zona},cat,taken,blk):null;
+  const zonaP=esGA(s)?'ga':zona;   /* v83: las sugeridas pueden apuntar a aviación general */
+  const sugU=(typeof psnSugerida==='function')?psnSugerida({cd:cod,cat,modelo:s.m||null,zona:zonaP,min:minDia},cat,taken,blk):null;
   if(sugU)return{psn:sugU,origen:'criterio',motivo:'sugerida por configuración'};
   /* la carga va a la plataforma E; la de categoría C o menor, a E18–E28 */
   const zs=carga?(CATS.indexOf(cat)<=CATS.indexOf('C')?['cargaCD','carga']:['carga'])
@@ -33,7 +34,7 @@ function operPsn(s,cat,taken,blk,largo){
       P[id].gate!=='Manto'&&P[id].gate!=='Recinto'&&(carga||!/^E/.test(id))&&
       CATS.indexOf(cat)>=CATS.indexOf(P[id].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[id].max));
     if(!c2.length)continue;
-    const inf={cd:cod,cat,modelo:s.m||null,zona};
+    const inf={cd:cod,cat,modelo:s.m||null,zona:zonaP,min:minDia};
     c2.sort((x,y)=>prefUsuario(y,inf)-prefUsuario(x,inf)||(carga?0:(isContactPos(x)?0:1)-(isContactPos(y)?0:1))||costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
     return{psn:c2[0],origen:'criterio',motivo:(FZONES[z]&&FZONES[z].t)||z};
   }
@@ -99,6 +100,7 @@ function linBuildOper(){
   for(const s of OPER.salidas){
     const dep=operMin(s.h);if(dep==null)continue;
     const mod=s.m||salModelo({v:s.v}),cat=catOf(mod)||'C';
+    if(gaDecide(s,cat)==='fuera')continue;   /* v83 */
     const llg=operMin(s.in);
     const i1=Math.min(n,Math.round(dep/15));
     if(llg!=null&&llg<dep){
@@ -121,12 +123,13 @@ function linBuildOper(){
       if(!it.psn)continue;
       taken.delete(it.psn);linLibera(it.psn,it.cat,blk);
     }else{
-      const r=operPsn(it.s,it.cat,taken,blk,(it.i1-it.i0)*900>=4*3600);
+      const r=operPsn(it.s,it.cat,taken,blk,(it.i1-it.i0)*900>=4*3600,(it.i0*15)%1440);
       if(!r.psn)continue;
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
+      const ga=gaDecide(it.s,it.cat)==='terminal';
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
-        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,
-        motivo:(it.noche?'pernocta · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});
+        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,
+        motivo:(ga?GA_MOTIVO:'')+(it.noche?'pernocta · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});
     }
   }
   const niv=new Array(n).fill(0);
@@ -182,7 +185,8 @@ function linPsnPara(v,taken,blk,pref){
   else if(v.zona==='internacional')zs=['inter','norte','sur'];
   else{const mn=MUELLE_NAL[v.cd];zs=mn?[mn,mn==='sur'?'norte':'sur','inter']:['sur','norte','inter'];}
   const pf=pref[v.cd]||{};
-  const sug=psnSugerida({cd:v.cd,cat,modelo:v.modelo,zona:v.carga?'carga':(v.zona||'nacional')},cat,taken,blk);
+  const inf={cd:v.cd,cat,modelo:v.modelo,zona:esGA(v)?'ga':v.carga?'carga':(v.zona||'nacional'),min:v.ts?minBog(v.ts):undefined};
+  const sug=psnSugerida(inf,cat,taken,blk);
   if(sug)return{id:sug,z:'sugerida'};
   for(const z of zs){
     let best=null,bk=null;
@@ -193,7 +197,7 @@ function linPsnPara(v,taken,blk,pref){
       const p=P[id];
       if(p.gate==='Manto'||p.gate==='Recinto')continue;
       if(CATS.indexOf(cat)<CATS.indexOf(p.min)||CATS.indexOf(cat)>CATS.indexOf(p.max))continue;
-      const k=[-prefUsuario(id,{cd:v.cd,cat,modelo:v.modelo,zona:v.carga?'carga':(v.zona||'nacional')}),
+      const k=[-prefUsuario(id,inf),
                -(pf[id]||0),isContactPos(id)?0:1,costoPsn(id,cat),CATS.indexOf(p.max)-CATS.indexOf(cat)];
       if(!best||linMenor(k,bk)){best=id;bk=k;}
     }
@@ -249,6 +253,7 @@ function linBuild(){
       if(ri<reales.length&&reales[ri].ts<ts+paso){v=Object.assign({},reales[ri]);ri++;if(!v.modelo)v.modelo=null;}
       if(!v)v=linVuelo(rnd,hora);
       if(!v.cat||!CATS.includes(v.cat))v.cat='C';
+      const gd=gaDecide(v,v.cat);if(gd==='fuera')continue;   /* v83 */
       let id=null,origen='criterio',motivo='',z=null,pf=false;
       if(v.psnReal&&linLibre(v.psnReal,v.cat,taken,blk)){id=v.psnReal;origen='adsb';motivo='posición confirmada por ADS-B';}
       if(!id&&v.psnSala&&v.psnSala.length){
@@ -261,8 +266,8 @@ function linBuild(){
         if(!r)continue;
         id=r.id;z=r.z;pf=!!((pref[v.cd]||{})[id]);
       }
-      const s=Object.assign({},v,{psn:id,i0:i,i1:n,origen});
-      s.motivo=motivo||linMotivo(s,z,pf);
+      const s=Object.assign({},v,{psn:id,i0:i,i1:n,origen,ga:gd==='terminal'});
+      s.motivo=(s.ga?GA_MOTIVO:'')+(motivo||linMotivo(s,z,pf));
       taken.set(id,s);linOcupa(id,v.cat,blk);
       stays.push(s);vivos.push(s);
     }
@@ -311,7 +316,7 @@ function paintLinea(g){
     if(vist.has(id))continue;vist.add(id);
     const p=L[id],nn=nodes[id];if(!p||!nn)continue;
     if(SECFOCUS&&!enSector(id,SECFOCUS))continue;
-    S('circle',{cx:p.x,cy:p.y,r:(nn.s/2+22),class:'lin-fill '+(s.origen||'criterio')},g);
+    S('circle',{cx:p.x,cy:p.y,r:(nn.s/2+22),class:'lin-fill '+(s.origen||'criterio')+(s.ga?' ga':'')},g);
     if(!prev.has(id0)){
       S('circle',{cx:p.x,cy:p.y,r:(nn.s/2+30),class:'lin-in'},g);
       const m=S('text',{x:p.x+nn.s/2+34,y:p.y-nn.s/2-6,class:'lin-mk in'},g);m.textContent='↓';
@@ -394,7 +399,7 @@ function linIr(i){
   const kpi=$('linKpi');
   if(kpi)kpi.innerHTML='<i class="az"><b>'+oc.size+'</b>ocupadas</i><i><b>'+cont+'</b>de contacto</i><i><b>'+(oc.size-cont)+'</b>remotas</i>'+
     '<i class="ro"><b>'+blq.size+'</b>cerradas</i><i class="ve"><b>'+Math.max(0,tot-oc.size-blq.size)+'</b>libres</i>'+
-    '<i><b>'+Math.round((oc.size+blq.size)/tot*100)+'%</b>del aeropuerto</i>';
+    '<i><b>'+Math.round((oc.size+blq.size)/tot*100)+'%</b>del aeropuerto</i>'+gaAvisoHtml([...oc.values()],0);
   linMarcaStrip();
   renderMap();
   renderLinUso();

@@ -93,6 +93,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `23-analisis.js` | v79: deslizador del momento dentro del análisis (`PERI`, `perMomIr`, sincronizado con `linIr`), filtro por nivel de ocupación (`PER.nivel`, `perNivelFiltro`), los seis análisis a elegir (`PER.opc`, `perOpcRender`) y el módulo de carga (`perCargaPinta`, `PERFILES`). Envuelve `renderPeriodo`, `perSyncUI` y `linIr` |
 | `25-paginas.js` | v82: título de la página y atajos que llegan por `#` desde otra sección |
 | `26-solo-linea.js` | v82: «Solo la línea» (`linSolo`, clase `lin-solo`), velocidad (`LIN.vel`, `LVEL`), tocar/arrastrar la curva, `perSolo` (periodo en la línea sin salir de Ocupación: `perALinea(i,true)`) |
+| `27-aviacion-general.js` | v83: aviación general (`esGA`, `gaDecide` → `null`/`'fuera'`/`'terminal'`, `gaAvisoHtml`, ajuste `GA_CFG.sacar` en `psn_v83_ga`). Todo con `var` y `gaIni()` porque el mapa se dibuja antes de que corra. Se aplica en `periodoDatos`, `linBuildOper`, la línea medida, `asignar` y `ocuByPsn`; las estancias llevan `ga:true` y se pintan en rosado (`GA_COL`). `minBog(ts)` da el minuto del día en Bogotá |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas
@@ -101,6 +102,15 @@ CSS: `src/styles.css` está en orden histórico; las secciones nuevas están mar
 `--lin-h` (alto de la curva), `--lin-fs`.
 
 ## Decisiones ya tomadas (no hay que volver a preguntarlas)
+
+- **Aviación general** (v83): con «Sacar la aviación general» (de fábrica), la de categoría B queda
+  fuera de todo; la de C o mayor se ubica, en rosado, con la alerta «Se asume aviación general en la
+  terminal». La aviación de Estado (FAC, EJC, ARC, PNC) cuenta como aviación general.
+- **Sugeridas con franja** (v83): `h0`/`h1` en minutos del día (puede cruzar la medianoche); sin hora
+  conocida una sugerida con franja no cuenta. `operPsn` recibe el minuto como sexto parámetro.
+- **App instalable** (v83): `manifest.webmanifest`, `sw.js` (lo arma `build.py` con una versión que
+  cambia con cada armado) e `icons/` (`tools/iconos.py`) en la raíz. Solo se registra en https; las
+  páginas van primero a la red y las teselas se guardan (hasta 2500).
 
 - **Criterios de asignación**: posición ya vista con esa aerolínea → sugeridas configuradas (manda
   la de mayor prioridad libre) → muelle por aerolínea (AV, P5 y VB en el sur/muelle D; LA en el

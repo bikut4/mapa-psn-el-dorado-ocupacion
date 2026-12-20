@@ -1,0 +1,23 @@
+{
+  "name": "El Dorado · Posiciones de estacionamiento (PSN)",
+  "short_name": "PSN El Dorado",
+  "description": "Restricciones entre posiciones, ocupación y línea del tiempo de la plataforma de El Dorado.",
+  "lang": "es-CO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Restricciones", "url": "restricciones/", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Ocupación", "url": "ocupacion/", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Línea del tiempo", "url": "linea-del-tiempo/", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

@@ -1,5 +1,28 @@
 # Historial
 
+## v83 — aviación general, sugeridas por franja horaria y app instalable
+- **Aviación general fuera de las terminales.** En ✏️ Editor → ⭐ Sugeridas y criterios hay un
+  ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
+  vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
+  Policía) o por ser un avión ejecutivo sin aerolínea. Con el ajuste encendido:
+  - la de **categoría B** queda fuera de todo: ocupación, asignación, línea del tiempo, semana y
+    periodo, porque opera en hangares privados;
+  - la de **categoría C o mayor** sí se ubica, pero se pinta en **rosado** y sale la alerta
+    «⚠ Se asume aviación general en la terminal», con los vuelos y las posiciones que tomó.
+  Apagado, se ubica toda, también en rosado y con la alerta. En un archivo propio, la columna de
+  zona o tipo de vuelo con «general», «privado», «ejecutivo», «taxi» o «Estado» la marca como tal.
+- **Sugeridas por franja horaria y por tipo de operación.** Cada sugerida puede tener una franja
+  (desde–hasta, también de noche, como 22:00 a 05:00): fuera de esa franja no cuenta. «Tipo de
+  vuelo» pasa a llamarse «Tipo de operación» y suma **Aviación general** a nacional,
+  internacional, puente aéreo y carga. La hora que se usa es la de llegada a la posición.
+- **Se puede instalar como app** en el celular y en el computador, con su icono, en pantalla
+  completa y **sin internet** (una vez abierta con conexión). Desde el menú inicial sale el botón
+  «📲 Instalar en este dispositivo» (en iPhone: Compartir → Agregar a inicio). Las teselas del
+  satélite que ya se vieron quedan guardadas para usarlas sin conexión. Funciona cuando la página
+  se abre desde su enlace en línea (GitHub Pages); con doble clic sigue funcionando como siempre.
+- Nueva herramienta `tools/revisa_reglas.py` que busca reglas repetidas, contradictorias o que no
+  limitan nada.
+
 ## v82 — una página por sección y menú inicial
 - **Al abrir aparece un menú inicial** con tres opciones: ⚠️ Restricciones, 🛩️ Ocupación y
   ⏱️ Línea del tiempo. Cada una es una página aparte, con su propio enlace:

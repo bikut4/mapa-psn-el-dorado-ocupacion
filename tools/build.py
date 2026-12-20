@@ -23,7 +23,7 @@ js=datos(js)
 # v82: una página por sección, cada una en su carpeta, y el menú inicial en la raíz
 PAGINAS=[('restr','restricciones','Restricciones'),('ocu','ocupacion','Ocupación'),('linea','linea-del-tiempo','Línea del tiempo')]
 TIT='<title>El Dorado · Mapa real de posiciones (PSN)</title>'
-salida={'index.html':leer('src/menu.html')}
+salida={'index.html':leer('src/menu.html'),'manifest.webmanifest':leer('src/pwa/manifest.webmanifest')}
 for m,d,nom in PAGINAS:
     head=leer('src/head.html');assert TIT in head
     head=head.replace(TIT,'<title>El Dorado · '+nom+' (PSN)</title>')
@@ -31,6 +31,10 @@ for m,d,nom in PAGINAS:
     # cada parte ya termina en salto de línea; se pegan tal cual
     salida[d+'/index.html']=(head+'<style>\n'+leer('src/styles.css')+'</style>\n'+
         leer('src/body.html')+'<script>\n'+j+'</script>\n'+leer('src/tail.html'))
+# v83: el trabajador de la app instalable lleva una versión que cambia si cambia cualquier página
+import hashlib
+ver=hashlib.sha1(''.join(salida[k] for k in sorted(salida)).encode('utf-8')).hexdigest()[:10]
+salida['sw.js']=leer('src/pwa/sw.js').replace('/*%VER%*/',ver,1)
 if '--check' in sys.argv:
     malos=[f for f,t in salida.items() if not os.path.exists(R+f) or leer(f)!=t]
     print('IGUAL' if not malos else 'DISTINTO: '+', '.join(malos))
