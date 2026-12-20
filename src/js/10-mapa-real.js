@@ -148,7 +148,7 @@ const tileG=$('tileLayer');
 window.__tileCam=function(cw,ch){
   if(!window.__geoOn||PR.bg==='none')return;
   const k=cam.k;
-  tileG.style.transform='translate3d('+(cw/2-cam.cx*k)+'px,'+(ch/2-cam.cy*k)+'px,0) scale('+k+')';
+  window.__camT(tileG,'translate3d('+(cw/2-cam.cx*k)+'px,'+(ch/2-cam.cy*k)+'px,0) scale('+k+')');
 };
 let tileCur=null,tileCurZ=null,tileMap=new Map(),tileFail=new Set(),tileTimer=0;
 const tileURL=(z,x,y)=>PR.bg==='sat'?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`:`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
@@ -156,7 +156,55 @@ const lonOfTx=(x,z)=>x/Math.pow(2,z)*360-180;
 const latOfTy=(y,z)=>{const n=Math.PI-2*Math.PI*y/Math.pow(2,z);return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)));};
 const txOf=(lon,z)=>(lon+180)/360*Math.pow(2,z);
 const tyOf=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);};
-function resetTiles(){tileG.replaceChildren();tileCur=null;tileCurZ=null;tileMap=new Map();tileFail=new Set();}
+function resetTiles(){tileG.replaceChildren();tileCur=null;tileCurZ=null;tileMap=new Map();tileFail=new Set();tileBase=null;}
+function tileImg(z,tx,ty,ox,oy){
+  const A=ll2w(latOfTy(ty,z),lonOfTx(tx,z)),B=ll2w(latOfTy(ty+1,z),lonOfTx(tx+1,z));
+  const im=document.createElement('img');
+  im.decoding='async';im.loading='eager';im.alt='';
+  im.style.cssText='position:absolute;left:'+(A.x+ox-.5)+'px;top:'+(A.y+oy-.5)+'px;width:'+(B.x-A.x+1)+'px;height:'+(B.y-A.y+1)+'px';
+  im.src=tileURL(z,tx,ty);
+  return im;
+}
+/* v80: fondo fijo de baja resolución (z15, unas 30 teselas) con TODO el aeropuerto, siempre
+   debajo de la capa del acercamiento actual: al arrastrar o acercar nunca queda un hueco
+   blanco mientras llegan las teselas finas. */
+let tileBase=null;const TILE_BASE_Z=15;
+function tileBaseArma(lim,ox,oy){
+  if(tileBase&&tileBase.isConnected)return;
+  tileBase=document.createElement('div');tileBase.style.cssText='position:absolute;left:0;top:0';
+  const z=TILE_BASE_Z;
+  for(let ty=Math.floor(tyOf(lim.n,z));ty<=Math.floor(tyOf(lim.s,z));ty++)
+    for(let tx=Math.floor(txOf(lim.w,z));tx<=Math.floor(txOf(lim.e,z));tx++){
+      const im=tileImg(z,tx,ty,ox,oy);im.addEventListener('error',()=>im.remove());tileBase.append(im);}
+  tileG.prepend(tileBase);
+  tilePrecarga(lim);
+}
+/* v80: precarga.  Con el mapa ya abierto y quieto, se piden en segundo plano todas las teselas
+   del aeropuerto en los acercamientos 16 y 17 (≈460, unos 8 MB); quedan en la memoria del
+   navegador y al acercar aparecen al instante.  Se pausa mientras se mueve el mapa. */
+const TPRE={map:new Map(),cola:[],activos:0,total:0,listos:0,bg:null};
+function tilePrecarga(lim){
+  if(TPRE.bg===PR.bg&&TPRE.total)return;
+  TPRE.bg=PR.bg;TPRE.cola=[];TPRE.listos=0;TPRE.map=new Map();
+  for(const z of [16,17])
+    for(let ty=Math.floor(tyOf(lim.n,z));ty<=Math.floor(tyOf(lim.s,z));ty++)
+      for(let tx=Math.floor(txOf(lim.w,z));tx<=Math.floor(txOf(lim.e,z));tx++)TPRE.cola.push(tileURL(z,tx,ty));
+  TPRE.total=TPRE.cola.length;
+  setTimeout(tilePreSigue,2500);
+}
+function tilePreSigue(){
+  while(TPRE.activos<4&&TPRE.cola.length){
+    if(window.__gesto&&window.__gesto()){setTimeout(tilePreSigue,400);return;}
+    const url=TPRE.cola.shift(),im=new Image();TPRE.activos++;
+    const fin=()=>{TPRE.activos--;TPRE.listos++;tilePreAviso();tilePreSigue();};
+    im.onload=fin;im.onerror=fin;im.src=url;TPRE.map.set(url,im);
+  }
+}
+function tilePreAviso(){
+  const a=$('attrib');if(!a)return;
+  const base=PR.bg==='sat'?'Imágenes © Esri, Maxar, Earthstar Geographics':'© colaboradores de OpenStreetMap';
+  a.textContent=TPRE.listos<TPRE.total?base+' · precargando satélite '+Math.round(100*TPRE.listos/TPRE.total)+' %':base;
+}
 function updateTiles(){clearTimeout(tileTimer);tileTimer=setTimeout(doTiles,100);}
 function doTiles(){
   if(!window.__geoOn||PR.bg==='none'){if(tileG.firstChild)resetTiles();return;}
@@ -172,21 +220,25 @@ function doTiles(){
     y0=Math.max(y0,Math.floor(tyOf(lim.n,z)));y1=Math.min(y1,Math.floor(tyOf(lim.s,z)));
     if(x1<x0||y1<y0)break;
     if((x1-x0+1)*(y1-y0+1)<=64||z<=11)break;z--;}
+  tileBaseArma(lim,ox,oy);
   if(z!==tileCurZ){
-    const old=tileCur;if(old)setTimeout(()=>old.remove(),900);
+    /* v80: la capa anterior se queda hasta que la nueva termine de cargar (o 5 s), así al
+       acercar nunca se ve un hueco */
+    const old=tileCur;
     tileCur=document.createElement('div');tileCur.style.cssText='position:absolute;left:0;top:0';
     tileG.append(tileCur);tileCurZ=z;tileMap=new Map();
+    if(old){const cur=tileCur;let n=0;const quita=()=>{if(old.isConnected)old.remove();};setTimeout(quita,5000);
+      cur.__listo=()=>{if(++n>=cur.__total)quita();};}
   }
-  const keep=new Set();
+  const keep=new Set(),cur=tileCur;
+  if(cur.__total==null)cur.__total=(x1-x0+1)*(y1-y0+1);
   for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){
     const key=z+'/'+tx+'/'+ty;keep.add(key);
     if(tileMap.has(key)||tileFail.has(key))continue;
-    const A=ll2w(latOfTy(ty,z),lonOfTx(tx,z)),B=ll2w(latOfTy(ty+1,z),lonOfTx(tx+1,z));
-    const im=document.createElement('img');
-    im.decoding='async';im.loading='eager';im.alt='';
-    im.style.cssText='position:absolute;left:'+(A.x+ox-.5)+'px;top:'+(A.y+oy-.5)+'px;width:'+(B.x-A.x+1)+'px;height:'+(B.y-A.y+1)+'px';
-    im.addEventListener('error',()=>{im.remove();tileMap.delete(key);tileFail.add(key);});
-    im.src=tileURL(z,tx,ty);
+    const im=tileImg(z,tx,ty,ox,oy);
+    const fin=()=>{if(cur.__listo)cur.__listo();};
+    im.addEventListener('load',fin,{once:true});
+    im.addEventListener('error',()=>{im.remove();tileMap.delete(key);tileFail.add(key);fin();});
     tileCur.append(im);
     tileMap.set(key,im);
   }
@@ -216,6 +268,7 @@ window.__geoCam=function(){
   if(!window.__geoOn)return;
   updateTiles();
   if(window.__edActive&&window.__edActive())renderTwyEdit();
+  if(window.__gesto())return;/* v80: la escala gráfica se actualiza al soltar */
   const mpp=1/(SC*cam.k),target=mpp*110,len=Math.max(1,niceLen(target/2)),px=len/mpp;
   $('sbLine').style.width=px+'px';$('sbTxt').textContent=len>=1000?(len/1000)+' km':len+' m';
 };

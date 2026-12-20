@@ -1416,12 +1416,22 @@ body.dark-mode .carga-c span{background:#134e4a;color:#99f6e4}
 }
 /* v77: el menú tapado por otro se esconde sin cerrarse (ver 23-menus.js) */
 .layers-panel.debajo,.ocu-panel.debajo,.psn-panel.debajo,#linPanel.debajo{visibility:hidden!important;pointer-events:none!important}
+
+/* ===== v80: fluidez — el mapa se mueve como imagen ya pintada (ver 06-camara.js) ===== */
+/* #map es una capa propia: durante el gesto solo se le cambia la transformación.
+   overflow visible deja pintado lo que queda justo fuera de la pantalla, para que al arrastrar
+   no aparezca un borde vacío. */
+#mapWrap{position:fixed;inset:0;z-index:1;transform-origin:50% 50%;will-change:transform}
+#map{overflow:visible}
+/* el desenfoque de fondo de botones y menús obliga a recalcular cada cuadro mientras el mapa
+   se mueve debajo; durante el gesto se cambia por el mismo fondo, sin desenfoque */
+body.gesto :is(.dock-fab,.icon-btn,.layers-panel,.ocu-panel,.psn-panel,.lchip,.lin-bar,.modo-row,.mv-panel,.psn-pop,.sec-chip,.sec-sel,.sel-bar,.sug-chip,.sug-lbl,.tools-panel,.tools-tab,.zpill){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 </head>
 <body>
 
 <div id="tileWrap"><div id="tileLayer"></div></div>
-<svg id="map" xmlns="http://www.w3.org/2000/svg">
+<div id="mapWrap"><svg id="map" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <symbol id="pl" viewBox="0 0 24 24">
       <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
@@ -1477,7 +1487,7 @@ body.dark-mode .carga-c span{background:#134e4a;color:#99f6e4}
   <g id="g-ocu"></g>
   <g id="lines"></g>
   <g id="nodes"></g>
-</svg>
+</svg></div>
 
 <div class="zone-pills" id="zonePills" aria-label="Sectores del aeropuerto"></div>
 <div class="hint" id="hint" role="status">👆 Toca un avión del mapa para ver qué bloquea</div>
@@ -3395,9 +3405,34 @@ addEventListener('orientationchange',window.__vInval);
 try{visualViewport.addEventListener('resize',window.__vInval);}catch(e){}
 /* v75: durante un gesto el mapa suelta los adornos caros (textos de calles, rótulos) */
 let _movTimer=0;
+/* v80: mientras dura un gesto (arrastrar, pellizcar, rueda, ir a una PSN) el mapa NO se vuelve
+   a dibujar: la imagen que ya estaba pintada se mueve y se escala en la tarjeta gráfica, y al
+   soltar se dibuja una sola vez en el sitio nuevo.  Antes cada cuadro redibujaba las 3.400
+   piezas del SVG.  Se apaga en el editor (ahí sí hace falta ver lo que se mueve) o con la capa
+   «Mapa en caché» desactivada. */
+let _gesto=false;const camBase={cx:0,cy:0,k:1},mapWrap=document.getElementById('mapWrap')||svg;
+/* La transformación se entrega como una animación del navegador: así la resuelve la tarjeta
+   gráfica sin que la página vuelva a repartir las 3.400 piezas en capas (con style.transform
+   eso costaba ~18 ms por cuadro; así, menos de 1 ms). */
+const _camAns=new Set();
+function camT(el,t){
+  el.style.transform=t;
+  if(!_gesto||!el.animate)return;
+  const kf=[{transform:t},{transform:t}];
+  try{if(!el.__an){el.__an=el.animate(kf,{duration:1e9,fill:'forwards'});_camAns.add(el);}else el.__an.effect.setKeyframes(kf);}catch(e){}
+}
+function camTFin(){for(const el of _camAns){try{el.__an.cancel();}catch(e){}el.__an=null;}_camAns.clear();}
+window.__camT=camT;window.__gesto=()=>_gesto;
+const cacheOk=()=>!state.edit&&!(window.__edActive&&window.__edActive())&&!(window.__lay&&window.__lay.cache===false);
 function moviendo(on){
-  if(on){clearTimeout(_movTimer);document.body.classList.add('moviendo');}
-  else{clearTimeout(_movTimer);_movTimer=setTimeout(()=>document.body.classList.remove('moviendo'),90);}
+  if(on){clearTimeout(_movTimer);
+    if(!_gesto&&!document.body.classList.contains('moviendo')){
+      if(cacheOk()){_gesto=true;document.body.classList.add('gesto');}
+      else document.body.classList.add('moviendo','gesto');
+    }}
+  else{clearTimeout(_movTimer);_movTimer=setTimeout(()=>{
+    document.body.classList.remove('moviendo','gesto');
+    if(_gesto){_gesto=false;applyCam();}},120);}
 }
 let _lejos=null;
 /* v77: el mapa no se deja alejar más allá del aeropuerto ni arrastrar fuera de él.
@@ -3408,10 +3443,20 @@ function kMinCalc(){const cw=vw(),ch=vh(),hud=document.querySelector('.hud');
   return Math.min(aw/W,ah/H)*.95;}
 function limitaCam(cw,ch){const mx=cw/4/cam.k,my=ch/4/cam.k;
   cam.cx=Math.max(-mx,Math.min(W+mx,cam.cx));cam.cy=Math.max(-my,Math.min(H+my,cam.cy));}
-function applyCam(){const cw=vw(),ch=vh();limitaCam(cw,ch);svg.setAttribute('viewBox',`${cam.cx-cw/2/cam.k} ${cam.cy-ch/2/cam.k} ${cw/cam.k} ${ch/cam.k}`);
-  const lj=cam.k<.5;if(lj!==_lejos){_lejos=lj;document.body.classList.toggle('lejos',lj);}
+function applyCam(){const cw=vw(),ch=vh();limitaCam(cw,ch);
+  if(_gesto){
+    /* la imagen pintada con camBase se lleva a la cámara actual: escala alrededor del centro */
+    const s=cam.k/camBase.k,tx=(camBase.cx-cam.cx)*cam.k,ty=(camBase.cy-cam.cy)*cam.k;
+    camT(mapWrap,'translate3d('+tx+'px,'+ty+'px,0) scale('+s+')');
+  }else{
+    svg.setAttribute('viewBox',`${cam.cx-cw/2/cam.k} ${cam.cy-ch/2/cam.k} ${cw/cam.k} ${ch/cam.k}`);
+    camBase.cx=cam.cx;camBase.cy=cam.cy;camBase.k=cam.k;
+    if(mapWrap.style.transform)mapWrap.style.transform='';
+    const lj=cam.k<.5;if(lj!==_lejos){_lejos=lj;document.body.classList.toggle('lejos',lj);}
+  }
   if(window.__tileCam)window.__tileCam(cw,ch);
-  if(window.__updatePills)window.__updatePills();if(window.__geoCam)window.__geoCam();}
+  if(window.__updatePills)window.__updatePills();if(window.__geoCam)window.__geoCam();
+  if(!_gesto&&_camAns.size)camTFin();}
 /* v75: un solo repintado por cuadro, aunque el dedo o el ratón manden más eventos */
 let _camRaf=0;
 function camPinta(){if(_camRaf)return;_camRaf=requestAnimationFrame(()=>{_camRaf=0;applyCam();});}
@@ -3444,8 +3489,9 @@ function focusSel(){
   goTo(camBox(boxOf([...state.selected,...allAff.keys()]),95));
 }
 function flash(id){const n=nodes[id];if(!n)return;n.g.classList.add('flash');setTimeout(()=>n.g.classList.remove('flash'),1900);}
-function toWorld(cx,cy){const r=svg.getBoundingClientRect();return{x:cam.cx+(cx-r.left-vw()/2)/cam.k,y:cam.cy+(cy-r.top-vh()/2)/cam.k};}
-function zoomAt(f,cx,cy){const w=toWorld(cx,cy),k=clampK(cam.k*f),r=svg.getBoundingClientRect();cam.k=k;cam.cx=w.x-(cx-r.left-vw()/2)/k;cam.cy=w.y-(cy-r.top-vh()/2)/k;moviendo(true);camPinta();moviendo(false);}
+const R0={left:0,top:0};/* #map es fijo a pantalla completa; durante un gesto su rectángulo va transformado */
+function toWorld(cx,cy){const r=R0;return{x:cam.cx+(cx-r.left-vw()/2)/cam.k,y:cam.cy+(cy-r.top-vh()/2)/cam.k};}
+function zoomAt(f,cx,cy){const w=toWorld(cx,cy),k=clampK(cam.k*f),r=R0;cam.k=k;cam.cx=w.x-(cx-r.left-vw()/2)/k;cam.cy=w.y-(cy-r.top-vh()/2)/k;moviendo(true);camPinta();moviendo(false);}
 
 const EDIT_GROUPS={
   t2:id=>/^F\d+$/.test(id),
@@ -3511,7 +3557,7 @@ svg.addEventListener('pointermove',e=>{const pr=ptrs.get(e.pointerId);if(!pr)ret
     if(BLDS[i].key===state.editGroup){BLDS[i].x+=wdx;BLDS[i].y+=wdy;if(window.__placeAllBlds)window.__placeAllBlds();}
   }
 }renderMap();}else{cam.cx-=dx/cam.k;cam.cy-=dy/cam.k;moviendo(true);camPinta();}}}
- else if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=svg.getBoundingClientRect();cam.k=clampK(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);cam.cx=pinch.w.x-(mx-r.left-vw()/2)/cam.k;cam.cy=pinch.w.y-(my-r.top-vh()/2)/cam.k;moviendo(true);camPinta();}});
+ else if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=R0;cam.k=clampK(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);cam.cx=pinch.w.x-(mx-r.left-vw()/2)/cam.k;cam.cy=pinch.w.y-(my-r.top-vh()/2)/cam.k;moviendo(true);camPinta();}});
 function endPtr(e,cancel){
   if(ptrs.size===1&&down&&!down.moved&&down.id&&!cancel){
     handleNodeTap(down.id);
@@ -4600,7 +4646,7 @@ function toggleSector(key,on){
       x=Math.max(6,Math.min(vw()-w-34,x));let guard=0;
       while(guard++<12&&placed.some(r=>x<r.x+r.w+4&&x+w+4>r.x&&y<r.y+r.h+4&&y+h+4>r.y))y+=h+4;
       placed.push({x,y,w,h});
-      el.style.transform=`translate(${x}px,${y}px)`;
+      window.__camT(el,`translate(${x}px,${y}px)`);
     }
   };
   /* el chip activo se apaga cuando el usuario mueve el mapa a mano */
@@ -4783,7 +4829,7 @@ const tileG=$('tileLayer');
 window.__tileCam=function(cw,ch){
   if(!window.__geoOn||PR.bg==='none')return;
   const k=cam.k;
-  tileG.style.transform='translate3d('+(cw/2-cam.cx*k)+'px,'+(ch/2-cam.cy*k)+'px,0) scale('+k+')';
+  window.__camT(tileG,'translate3d('+(cw/2-cam.cx*k)+'px,'+(ch/2-cam.cy*k)+'px,0) scale('+k+')');
 };
 let tileCur=null,tileCurZ=null,tileMap=new Map(),tileFail=new Set(),tileTimer=0;
 const tileURL=(z,x,y)=>PR.bg==='sat'?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`:`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
@@ -4791,7 +4837,55 @@ const lonOfTx=(x,z)=>x/Math.pow(2,z)*360-180;
 const latOfTy=(y,z)=>{const n=Math.PI-2*Math.PI*y/Math.pow(2,z);return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)));};
 const txOf=(lon,z)=>(lon+180)/360*Math.pow(2,z);
 const tyOf=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);};
-function resetTiles(){tileG.replaceChildren();tileCur=null;tileCurZ=null;tileMap=new Map();tileFail=new Set();}
+function resetTiles(){tileG.replaceChildren();tileCur=null;tileCurZ=null;tileMap=new Map();tileFail=new Set();tileBase=null;}
+function tileImg(z,tx,ty,ox,oy){
+  const A=ll2w(latOfTy(ty,z),lonOfTx(tx,z)),B=ll2w(latOfTy(ty+1,z),lonOfTx(tx+1,z));
+  const im=document.createElement('img');
+  im.decoding='async';im.loading='eager';im.alt='';
+  im.style.cssText='position:absolute;left:'+(A.x+ox-.5)+'px;top:'+(A.y+oy-.5)+'px;width:'+(B.x-A.x+1)+'px;height:'+(B.y-A.y+1)+'px';
+  im.src=tileURL(z,tx,ty);
+  return im;
+}
+/* v80: fondo fijo de baja resolución (z15, unas 30 teselas) con TODO el aeropuerto, siempre
+   debajo de la capa del acercamiento actual: al arrastrar o acercar nunca queda un hueco
+   blanco mientras llegan las teselas finas. */
+let tileBase=null;const TILE_BASE_Z=15;
+function tileBaseArma(lim,ox,oy){
+  if(tileBase&&tileBase.isConnected)return;
+  tileBase=document.createElement('div');tileBase.style.cssText='position:absolute;left:0;top:0';
+  const z=TILE_BASE_Z;
+  for(let ty=Math.floor(tyOf(lim.n,z));ty<=Math.floor(tyOf(lim.s,z));ty++)
+    for(let tx=Math.floor(txOf(lim.w,z));tx<=Math.floor(txOf(lim.e,z));tx++){
+      const im=tileImg(z,tx,ty,ox,oy);im.addEventListener('error',()=>im.remove());tileBase.append(im);}
+  tileG.prepend(tileBase);
+  tilePrecarga(lim);
+}
+/* v80: precarga.  Con el mapa ya abierto y quieto, se piden en segundo plano todas las teselas
+   del aeropuerto en los acercamientos 16 y 17 (≈460, unos 8 MB); quedan en la memoria del
+   navegador y al acercar aparecen al instante.  Se pausa mientras se mueve el mapa. */
+const TPRE={map:new Map(),cola:[],activos:0,total:0,listos:0,bg:null};
+function tilePrecarga(lim){
+  if(TPRE.bg===PR.bg&&TPRE.total)return;
+  TPRE.bg=PR.bg;TPRE.cola=[];TPRE.listos=0;TPRE.map=new Map();
+  for(const z of [16,17])
+    for(let ty=Math.floor(tyOf(lim.n,z));ty<=Math.floor(tyOf(lim.s,z));ty++)
+      for(let tx=Math.floor(txOf(lim.w,z));tx<=Math.floor(txOf(lim.e,z));tx++)TPRE.cola.push(tileURL(z,tx,ty));
+  TPRE.total=TPRE.cola.length;
+  setTimeout(tilePreSigue,2500);
+}
+function tilePreSigue(){
+  while(TPRE.activos<4&&TPRE.cola.length){
+    if(window.__gesto&&window.__gesto()){setTimeout(tilePreSigue,400);return;}
+    const url=TPRE.cola.shift(),im=new Image();TPRE.activos++;
+    const fin=()=>{TPRE.activos--;TPRE.listos++;tilePreAviso();tilePreSigue();};
+    im.onload=fin;im.onerror=fin;im.src=url;TPRE.map.set(url,im);
+  }
+}
+function tilePreAviso(){
+  const a=$('attrib');if(!a)return;
+  const base=PR.bg==='sat'?'Imágenes © Esri, Maxar, Earthstar Geographics':'© colaboradores de OpenStreetMap';
+  a.textContent=TPRE.listos<TPRE.total?base+' · precargando satélite '+Math.round(100*TPRE.listos/TPRE.total)+' %':base;
+}
 function updateTiles(){clearTimeout(tileTimer);tileTimer=setTimeout(doTiles,100);}
 function doTiles(){
   if(!window.__geoOn||PR.bg==='none'){if(tileG.firstChild)resetTiles();return;}
@@ -4807,21 +4901,25 @@ function doTiles(){
     y0=Math.max(y0,Math.floor(tyOf(lim.n,z)));y1=Math.min(y1,Math.floor(tyOf(lim.s,z)));
     if(x1<x0||y1<y0)break;
     if((x1-x0+1)*(y1-y0+1)<=64||z<=11)break;z--;}
+  tileBaseArma(lim,ox,oy);
   if(z!==tileCurZ){
-    const old=tileCur;if(old)setTimeout(()=>old.remove(),900);
+    /* v80: la capa anterior se queda hasta que la nueva termine de cargar (o 5 s), así al
+       acercar nunca se ve un hueco */
+    const old=tileCur;
     tileCur=document.createElement('div');tileCur.style.cssText='position:absolute;left:0;top:0';
     tileG.append(tileCur);tileCurZ=z;tileMap=new Map();
+    if(old){const cur=tileCur;let n=0;const quita=()=>{if(old.isConnected)old.remove();};setTimeout(quita,5000);
+      cur.__listo=()=>{if(++n>=cur.__total)quita();};}
   }
-  const keep=new Set();
+  const keep=new Set(),cur=tileCur;
+  if(cur.__total==null)cur.__total=(x1-x0+1)*(y1-y0+1);
   for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){
     const key=z+'/'+tx+'/'+ty;keep.add(key);
     if(tileMap.has(key)||tileFail.has(key))continue;
-    const A=ll2w(latOfTy(ty,z),lonOfTx(tx,z)),B=ll2w(latOfTy(ty+1,z),lonOfTx(tx+1,z));
-    const im=document.createElement('img');
-    im.decoding='async';im.loading='eager';im.alt='';
-    im.style.cssText='position:absolute;left:'+(A.x+ox-.5)+'px;top:'+(A.y+oy-.5)+'px;width:'+(B.x-A.x+1)+'px;height:'+(B.y-A.y+1)+'px';
-    im.addEventListener('error',()=>{im.remove();tileMap.delete(key);tileFail.add(key);});
-    im.src=tileURL(z,tx,ty);
+    const im=tileImg(z,tx,ty,ox,oy);
+    const fin=()=>{if(cur.__listo)cur.__listo();};
+    im.addEventListener('load',fin,{once:true});
+    im.addEventListener('error',()=>{im.remove();tileMap.delete(key);tileFail.add(key);fin();});
     tileCur.append(im);
     tileMap.set(key,im);
   }
@@ -4851,6 +4949,7 @@ window.__geoCam=function(){
   if(!window.__geoOn)return;
   updateTiles();
   if(window.__edActive&&window.__edActive())renderTwyEdit();
+  if(window.__gesto())return;/* v80: la escala gráfica se actualiza al soltar */
   const mpp=1/(SC*cam.k),target=mpp*110,len=Math.max(1,niceLen(target/2)),px=len/mpp;
   $('sbLine').style.width=px+'px';$('sbTxt').textContent=len>=1000?(len/1000)+' km':len+' m';
 };
@@ -5833,17 +5932,19 @@ function fillList(box,kind,arr,q){
   if(!n)box.innerHTML='<small class="lp-note">No hay coincidencias.</small>';
   else if(n>=120)box.insertAdjacentHTML('beforeend','<small class="lp-note">Se muestran 120. Usa el buscador para ver el resto.</small>');
 }
+/* v80: las listas (cientos de filas) se arman solo cuando se abren */
+const edLazy=(d,f)=>{if(d.open)f();else d.addEventListener('toggle',()=>{if(d.open&&!d.__ok){d.__ok=1;f();}});};
 function renderEdLists(){
   const tl=$('twyList');tl.replaceChildren();
   const d1=document.createElement('details');d1.className='ed-det';d1.open=!!edFilter;
   d1.innerHTML=`<summary>Lista de calles (${TAXI.length})</summary><input class="ed-q" type="search" placeholder="Buscar calle (A, B13, Plataforma…)" value="${esc(edFilter)}"><div class="ed-box"></div>`;
-  fillList(d1.querySelector('.ed-box'),'twy',TAXI,edFilter);
+  edLazy(d1,()=>fillList(d1.querySelector('.ed-box'),'twy',TAXI,edFilter));
   d1.querySelector('.ed-q').oninput=e=>{edFilter=e.target.value;const p=e.target.selectionStart;renderEdLists();const nn=$('twyList').querySelector('.ed-q');if(nn){nn.focus();nn.setSelectionRange(p,p);}};
   tl.append(d1);
   const bl=$('bldList');bl.replaceChildren();
   const d2=document.createElement('details');d2.className='ed-det';d2.open=!!edFilterB;
   d2.innerHTML=`<summary>Lista de edificios (${BLDG.length})</summary><input class="ed-q" type="search" placeholder="Buscar edificio…" value="${esc(edFilterB)}"><div class="ed-box"></div>`;
-  fillList(d2.querySelector('.ed-box'),'bld',BLDG,edFilterB);
+  edLazy(d2,()=>fillList(d2.querySelector('.ed-box'),'bld',BLDG,edFilterB));
   d2.querySelector('.ed-q').oninput=e=>{edFilterB=e.target.value;const p=e.target.selectionStart;renderEdLists();const nn=$('bldList').querySelector('.ed-q');if(nn){nn.focus();nn.setSelectionRange(p,p);}};
   bl.append(d2);
 }

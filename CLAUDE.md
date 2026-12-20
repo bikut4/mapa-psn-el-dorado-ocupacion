@@ -125,6 +125,24 @@ terminan en el momento de la consulta (máximo ~18 h) y limita por frecuencia; e
 trabajo suele no tener salida a esos servicios, así que los datos se traen con las herramientas web
 o se dejan como están.
 
+## Rendimiento (v80)
+
+- **Durante un gesto el SVG no se redibuja.** `moviendo(true)` activa `_gesto` (clase `gesto` en
+  `body`) y `applyCam` solo transforma `#mapWrap` (el div que envuelve `#map`); al soltar (120 ms
+  después) pone el `viewBox` una vez. Fuera del gesto el `viewBox` es lo único que cambia.
+- Las transformaciones durante el gesto van con `camT(el,t)` (`window.__camT`), que usa una
+  animación del navegador con `setKeyframes`: con `style.transform` Chrome rehace las capas de la
+  página entera cada cuadro (~18 ms con los rótulos visibles). Úsalo para todo lo que se mueva con
+  el mapa (teselas, nombres de sector). `camTFin` las cancela al soltar.
+- `toWorld`/`zoomAt`/pellizco usan `R0={left:0,top:0}`: no leas `svg.getBoundingClientRect()`
+  durante el gesto, está transformado.
+- En el editor (`state.edit` o `__edActive()`) se usa el camino viejo con la clase `moviendo`.
+- La escala gráfica se actualiza al soltar (`__gesto()` en `__geoCam`).
+- Teselas: capa base fija z15 (`tileBaseArma`), la capa anterior se queda hasta que la nueva cargue,
+  y precarga z16–z17 del aeropuerto (`TPRE`, 4 a la vez, se pausa en el gesto).
+- Para comparar antes/después: medir Layerize+Paint+Layout del hilo principal con un trazo de
+  Playwright (CPU 4x) durante 60 movimientos de arrastre.
+
 ## Rendimiento (v75)
 
 - **El tamaño del lienzo se mide una vez** (`vw()`/`vh()` en `06-camara.js`). No vuelvas a leer

@@ -1,5 +1,21 @@
 # Historial
 
+## v80 — el mapa se mueve y se acerca sin trabarse
+- **Al arrastrar, pellizcar o usar la rueda, el mapa ya no se vuelve a dibujar en cada cuadro.**
+  Se mueve y se escala la imagen que ya estaba pintada, y al soltar se dibuja una sola vez en el
+  sitio nuevo. En un teléfono simulado el trabajo por cuadro bajó de unos 32 ms a unos 7 ms, y los
+  nombres de las PSN ya no desaparecen mientras mueves el mapa. Mientras acercas mucho de un solo
+  gesto la imagen se ve un poco borrosa medio segundo, hasta que la vuelve a dibujar nítida.
+- **El satélite se precarga.** Al abrir queda un fondo de todo el aeropuerto en baja resolución,
+  siempre debajo, para que nunca se vea un hueco blanco. Después, con el mapa quieto, se descargan
+  en segundo plano los acercamientos medios y cercanos de todo el aeropuerto (unas 460 imágenes);
+  abajo a la derecha se ve «precargando satélite N %». Fuera del aeropuerto no se pide nada.
+- Al cambiar de acercamiento, las imágenes anteriores se quedan hasta que llegan las nuevas.
+- Mientras el mapa se mueve, los botones y menús dejan de desenfocar lo que tienen detrás (eso
+  obligaba a recalcular cada cuadro); al soltar vuelve el desenfoque.
+- Las listas de calles y edificios del editor solo se arman cuando las abres.
+- Se juntaron en una sola versión los arreglos de la v77 con la v78–v79.
+
 ## v79 — la línea del tiempo dentro del análisis, seis análisis nuevos y un módulo para cargar tiempos y PSN
 - **📂 Cargar tiempos y PSN asignadas**: apartado propio en Ocupación para subir los archivos del
   AODB, del FIDS o tuyos (uno o varios a la vez, o sumándolos). De cada archivo muestra cuántas

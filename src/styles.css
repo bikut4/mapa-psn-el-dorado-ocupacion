@@ -1406,3 +1406,13 @@ body.dark-mode .carga-c span{background:#134e4a;color:#99f6e4}
 }
 /* v77: el menú tapado por otro se esconde sin cerrarse (ver 23-menus.js) */
 .layers-panel.debajo,.ocu-panel.debajo,.psn-panel.debajo,#linPanel.debajo{visibility:hidden!important;pointer-events:none!important}
+
+/* ===== v80: fluidez — el mapa se mueve como imagen ya pintada (ver 06-camara.js) ===== */
+/* #map es una capa propia: durante el gesto solo se le cambia la transformación.
+   overflow visible deja pintado lo que queda justo fuera de la pantalla, para que al arrastrar
+   no aparezca un borde vacío. */
+#mapWrap{position:fixed;inset:0;z-index:1;transform-origin:50% 50%;will-change:transform}
+#map{overflow:visible}
+/* el desenfoque de fondo de botones y menús obliga a recalcular cada cuadro mientras el mapa
+   se mueve debajo; durante el gesto se cambia por el mismo fondo, sin desenfoque */
+body.gesto :is(.dock-fab,.icon-btn,.layers-panel,.ocu-panel,.psn-panel,.lchip,.lin-bar,.modo-row,.mv-panel,.psn-pop,.sec-chip,.sec-sel,.sel-bar,.sug-chip,.sug-lbl,.tools-panel,.tools-tab,.zpill){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
