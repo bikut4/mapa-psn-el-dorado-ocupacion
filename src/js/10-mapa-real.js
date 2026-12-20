@@ -2,7 +2,7 @@
 const GEO=/*@geo_mapa@*/;
 const SC=GEO.S,CIRC=40075016.686;
 window.__lay={};
-const LAY={rw:true,twy:true,ap:true,bld:true,ocu:true,spot:false,pos:true,lbl:true,lines:true,pills:true,fluido:true};
+const LAY={rw:true,twy:true,ap:true,bld:true,ocu:true,spot:false,pos:true,lbl:true,lines:true,pills:true,fluido:true,cache:true};
 window.__lay=LAY;
 const PKEY='psn_v29_prefs',TWKEY='psn_v29_twy';
 const PR={geo:true,bg:'sat',op:100,dx:0,dy:0};
@@ -296,7 +296,7 @@ function setGeo(on,opt={}){
   const g=$('toggleGeo');g.classList.toggle('active',on);g.setAttribute('aria-pressed',on);
   g.querySelector('.plbl').textContent=on?'Mapa real':'Esquema';g.firstElementChild.textContent=on?'🛰':'▦';
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.geo==='1')===on));
-  $('lpGeo').style.display=on?'':'none';
+  $('lpGeo').style.display=on?'':'none';$('cfgGeo').style.display=on?'':'none';
   applyBgUI();applyLayers();
   if(on)doTiles();else resetTiles();
   render();
@@ -313,16 +313,16 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 /* ===== visibilidad de los controles ===== */
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
-  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','__pop']},
-  ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','__pop']},
+  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
   /* v72: pestaña dedicada a la línea del tiempo */
-  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers']}
+  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']}
 };
 let MODO='restr';
 try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
 if(!MODOS[MODO])MODO='restr';
 const HUDK='psn_v41_hud';
-const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
+const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openCfg','Ajustes de pantalla'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
 let HUDV={};
 try{HUDV=JSON.parse(localStorage.getItem(HUDK)||'{}');}catch(e){}
 function applyHud(){
@@ -386,7 +386,7 @@ $('hudFab').onclick=()=>{
   const off=document.body.classList.toggle('hud-off');
   $('hudFab').textContent=off?'◎':'◉';
   $('hudFab').title=off?'Mostrar los controles':'Ocultar los controles';
-  if(off){openLayers(false);openOcuPanel(false);if(typeof openPsnPanel==='function')openPsnPanel(false);}
+  if(off){openLayers(false);openCfg(false);openOcuPanel(false);if(typeof openPsnPanel==='function')openPsnPanel(false);}
 };
 function openLayers(open){
   const p=$('layersPanel');
@@ -397,5 +397,16 @@ function openLayers(open){
 }
 $('openLayers').onclick=()=>openLayers(!$('layersPanel').classList.contains('open'));
 $('lpClose').onclick=()=>openLayers(false);
+/* v80: Ajustes de pantalla, ventana aparte de Capas.  La lista de botones se arma al abrirla. */
+function openCfg(open){
+  const p=$('cfgPanel');
+  if(open){p.style.top=hudTop();renderHudList();}
+  p.classList.toggle('open',open);
+  syncDock();
+}
+window.openCfg=openCfg;
+$('openCfg').onclick=()=>openCfg(!$('cfgPanel').classList.contains('open'));
+$('cfgClose').onclick=()=>openCfg(false);
+$('lpCfg').onclick=()=>openCfg(true);
 $('openLayers').classList.remove('active');
 

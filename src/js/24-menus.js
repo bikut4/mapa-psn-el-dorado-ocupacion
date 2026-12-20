@@ -3,8 +3,8 @@
    se abría quedaba debajo o tapaba al otro según el orden de la página, y parecía que la
    información se había perdido. Ahora el último que se abre queda al frente, los de abajo se
    esconden sin cerrarse, y al cerrar el de arriba vuelve a verse el anterior tal como estaba. */
-const MENUS={layersPanel:'openLayers',ocuPanel:'openOcuPanel',linPanel:'openLinPanel',psnPanel:'openPsnPanel'};
-const MENU_BTN={layersPanel:'openLayers',ocuPanel:'openOcu',linPanel:'openLin',psnPanel:'openPsn'};
+const MENUS={layersPanel:'openLayers',ocuPanel:'openOcuPanel',linPanel:'openLinPanel',psnPanel:'openPsnPanel',cfgPanel:'openCfg'};
+const MENU_BTN={layersPanel:'openLayers',ocuPanel:'openOcu',linPanel:'openLin',psnPanel:'openPsn',cfgPanel:'openCfg'};
 let MENU_PILA=[];
 function menusPinta(){
   MENU_PILA=MENU_PILA.filter(id=>$(id)&&$(id).classList.contains('open'));
@@ -19,7 +19,7 @@ for(const id in MENUS){
     const out=f0.call(this,open,...r);
     MENU_PILA=MENU_PILA.filter(x=>x!==id);if(open)MENU_PILA.push(id);
     menusPinta();
-    if(!open&&id!=='layersPanel'){try{linDock();}catch(e){}}
+    if(!open&&id!=='layersPanel'&&id!=='cfgPanel'){try{linDock();}catch(e){}}
     return out;
   };
   /* el botón de un menú que está abierto pero tapado lo trae al frente en vez de cerrarlo */

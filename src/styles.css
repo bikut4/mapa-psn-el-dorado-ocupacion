@@ -1416,3 +1416,7 @@ body.dark-mode .carga-c span{background:#134e4a;color:#99f6e4}
 /* el desenfoque de fondo de botones y menús obliga a recalcular cada cuadro mientras el mapa
    se mueve debajo; durante el gesto se cambia por el mismo fondo, sin desenfoque */
 body.gesto :is(.dock-fab,.icon-btn,.layers-panel,.ocu-panel,.psn-panel,.lchip,.lin-bar,.modo-row,.mv-panel,.psn-pop,.sec-chip,.sec-sel,.sel-bar,.sug-chip,.sug-lbl,.tools-panel,.tools-tab,.zpill){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* v80: acceso a Ajustes de pantalla desde Capas */
+.lp-cfg{display:block;width:100%;text-align:left;border:0;border-radius:12px;background:#e0f2fe;color:#075985;font-weight:800;font-size:.82rem;padding:10px 12px;margin:2px 0 8px;cursor:pointer}
+.lp-cfg small{display:block;font-weight:600;color:#0369a1;font-size:.68rem;margin-top:2px}
+body.dark-mode .lp-cfg{background:#0c4a6e;color:#e0f2fe}body.dark-mode .lp-cfg small{color:#bae6fd}

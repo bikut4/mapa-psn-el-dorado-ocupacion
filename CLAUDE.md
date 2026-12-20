@@ -136,7 +136,8 @@ o se dejan como están.
   el mapa (teselas, nombres de sector). `camTFin` las cancela al soltar.
 - `toWorld`/`zoomAt`/pellizco usan `R0={left:0,top:0}`: no leas `svg.getBoundingClientRect()`
   durante el gesto, está transformado.
-- En el editor (`state.edit` o `__edActive()`) se usa el camino viejo con la clase `moviendo`.
+- En el editor (`state.edit` o `__edActive()`) o con `LAY.cache=false` (Ajustes → «Mover el mapa como imagen») se usa el camino viejo con la clase `moviendo`.
+- **Ajustes de pantalla** (`#cfgPanel`, `openCfg` en `10-mapa-real.js`, botón `openCfg` en el HUD y `lpCfg` en Capas): apariencia (`apBox` ya no existe), transparencia y ajuste fino del fondo (`#cfgGeo`), movimiento y `hudList`. Capas (`#layersPanel`) solo lleva vista, fondo, qué mostrar y el editor plegado (`#edBox`).
 - La escala gráfica se actualiza al soltar (`__gesto()` en `__geoCam`).
 - Teselas: capa base fija z15 (`tileBaseArma`), la capa anterior se queda hasta que la nueva cargue,
   y precarga z16–z17 del aeropuerto (`TPRE`, 4 a la vez, se pausa en el gesto).

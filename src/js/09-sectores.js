@@ -162,7 +162,7 @@ window.__v28Sync=function(){
   /* si hay un cajón abierto, el panel inferior se oculta para no taparlo */
   if(drawersOpen()&&state.dockVisible)setDockVisible(false);
 };
-const drawersOpen=()=>fDrawer.classList.contains('open')||occDrawer.classList.contains('open')||$('layersPanel').classList.contains('open')||$('psnPanel').classList.contains('open')||$('ocuPanel').classList.contains('open');
+const drawersOpen=()=>fDrawer.classList.contains('open')||occDrawer.classList.contains('open')||$('layersPanel').classList.contains('open')||$('cfgPanel').classList.contains('open')||$('psnPanel').classList.contains('open')||$('ocuPanel').classList.contains('open');
 function syncDock(){if(drawersOpen())setDockVisible(false);else if(state.selected.length)setDockVisible(true);window.__v28Sync();}
 const _tf=toggleF.onclick,_to=toggleOcc.onclick,_co=$('clearOcc').onclick;
 toggleF.onclick=()=>{_tf();syncDock();};

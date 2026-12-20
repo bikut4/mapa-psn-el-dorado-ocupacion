@@ -15,6 +15,15 @@
   obligaba a recalcular cada cuadro); al soltar vuelve el desenfoque.
 - Las listas de calles y edificios del editor solo se arman cuando las abres.
 - Se juntaron en una sola versión los arreglos de la v77 con la v78–v79.
+- **⚙️ Ajustes de pantalla, en una ventana aparte.** Todo lo que es apariencia salió de Capas:
+  densidad, tamaño de los aviones, letra, transparencia, ancho y alto de los menús, transparencia y
+  ajuste fino del fondo satelital, el modo de movimiento y qué botones se ven en pantalla. Se abre
+  con el botón **⚙️ Ajustes** de la barra o desde el primer botón de Capas, y se puede ocultar como
+  cualquier otro botón.
+- **Capas quedó más corta**: vista, fondo y qué mostrar. El editor de calles y edificios va
+  plegado en «✏️ Editar calles y edificios».
+- Opción nueva en Ajustes: «Mover el mapa como imagen ya pintada». Viene encendida; si la apagas,
+  el mapa se mueve como antes.
 
 ## v79 — la línea del tiempo dentro del análisis, seis análisis nuevos y un módulo para cargar tiempos y PSN
 - **📂 Cargar tiempos y PSN asignadas**: apartado propio en Ocupación para subir los archivos del
