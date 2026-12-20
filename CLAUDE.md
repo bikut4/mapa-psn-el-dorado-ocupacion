@@ -96,6 +96,8 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `23-analisis.js` | v79: deslizador del momento dentro del análisis (`PERI`, `perMomIr`, sincronizado con `linIr`), filtro por nivel de ocupación (`PER.nivel`, `perNivelFiltro`), los seis análisis a elegir (`PER.opc`, `perOpcRender`) y el módulo de carga (`perCargaPinta`, `PERFILES`). Envuelve `renderPeriodo`, `perSyncUI` y `linIr` |
 | `25-paginas.js` | v82: título de la página y atajos que llegan por `#` desde otra sección |
 | `26-solo-linea.js` | v82: «Solo la línea» (`linSolo`, clase `lin-solo`), velocidad (`LIN.vel`, `LVEL`), tocar/arrastrar la curva, `perSolo` (periodo en la línea sin salir de Ocupación: `perALinea(i,true)`) |
+| `27-mantenimientos.js` | v88: mantenimientos y restricciones temporales (`MANT`, clave `psn_v88_mant`, motivos `MANT_MOT`, efectos cerrada / remota (sin puente) / maxcat / aviso). `mantPsn`/`mantVista` los aplican al asignar en `periodoDatos`, `linBuildOper` y `linBuild`; `mantPinta` los marca en el mapa; `mantCambio()` rehace todo al editar. Secciones `#mantO` (Ocupación) y `#mantL` (Línea) |
+| `28-analisis-tecnico.js` | v88: análisis técnico completo (`#anlPanel`, `ANL`, `anlCalcula`, `anlPinta`): periodo de 1 a 93 días (`PER_MAX_DIAS`), franja, días, agrupar por hora/día/semana/mes, picos, mapa de calor, PSN más usadas, cerradas por restricción, mantenimientos comparados contra el periodo sin ellos (`opts.sinMant`, hasta 35 días). Se abre desde Ocupación, Línea, el Menú y `ocupacion/#analisis` |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas

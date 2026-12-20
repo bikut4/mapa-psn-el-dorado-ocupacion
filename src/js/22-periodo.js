@@ -90,7 +90,7 @@ function periodoDatos(t0,nDiasPed,opts){
   const ev=[];items.forEach((it,k)=>{ev.push([it.i0,0,k]);ev.push([it.i1,1,k]);});
   ev.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
   const taken=new Map(),blk=new Map(),stays=[];
-  let sinPsn=0,choque=0;const sinCat={};
+  let sinPsn=0,choque=0;const sinCat={},perdidos=[];
   for(const [,tipo,k] of ev){
     const it=items[k];
     if(tipo===1){if(!it.psn)continue;taken.delete(it.psn);linLibera(it.psn,it.cat,blk);continue;}
@@ -100,8 +100,9 @@ function periodoDatos(t0,nDiasPed,opts){
       if(!taken.has(pr))r={psn:pr,origen:'real',motivo:'posición real del archivo'};
       else{choque++;}
     }
-    if(!r)r=operPsn(it.s,it.cat,taken,blk,(it.i1-it.i0)*paso>=4*3600);
-    if(!r.psn){if(it.i1>porDia){sinPsn++;sinCat[it.cat]=(sinCat[it.cat]||0)+1;}continue;}
+    /* v88: los mantenimientos y restricciones temporales cierran posiciones mientras duran */
+    if(!r)r=mantPsn(blk,t0+it.i0*paso,t0+it.i1*paso,it.cat,b=>operPsn(it.s,it.cat,taken,b,(it.i1-it.i0)*paso>=4*3600),opts.sinMant);
+    if(!r.psn){if(it.i1>porDia){sinPsn++;sinCat[it.cat]=(sinCat[it.cat]||0)+1;perdidos.push({i0:it.i0-porDia,i1:it.i1-porDia,cat:it.cat,v:it.s.v||''});}continue;}
     it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
     stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],
       nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',modelo:it.mod,cat:it.cat,psn:r.psn,
@@ -133,7 +134,7 @@ function periodoDatos(t0,nDiasPed,opts){
     const min=((mi-d*porDia)*paso/60)|0;
     diasR[d].pico=mx;diasR[d].horaPico=('0'+Math.floor(min/60)).slice(-2)+':'+('0'+(min%60)).slice(-2);
   }
-  return{stays:staysR,dias:diasR,n:nR,paso,t0:t0R,niv,dem,sinPsn,sinCat,choque,porDia,nDias:nDiasPed,
+  return{stays:staysR,dias:diasR,n:nR,paso,t0:t0R,niv,dem,sinPsn,sinCat,choque,porDia,nDias:nDiasPed,perdidos,sinMant:!!opts.sinMant,
          fuente:vuelos?'propios':'banco'};
 }
 
@@ -144,12 +145,13 @@ function linBuildRango(){
   LIN.stays=PERD.stays;LIN.t0=PERD.t0;LIN.paso=PERD.paso;LIN.n=PERD.n;LIN.niv=PERD.niv;LIN.blkCache=new Map();
   return true;
 }
+var PER_MAX_DIAS=93;   /* v88: hasta tres meses */
 function perDias(){
   const a=perMedianoche(PER.ini),b=perMedianoche(PER.fin);
   if(a==null||b==null)return null;
   const d=Math.round((b-a)/86400)+1;
   if(d<1)return null;
-  return{t0:a,dias:Math.min(31,d)};
+  return{t0:a,dias:Math.min(PER_MAX_DIAS,d)};
 }
 function perConstruye(){
   const r=perDias();if(!r)return null;
@@ -170,8 +172,9 @@ function perFranjaTxt(){
   return{todo:todo&&ds==='1111111',txt:(todo?'todo el día':a+'–'+b)+dTxt};
 }
 /* qué pasos del periodo caen dentro de la franja */
-function perMask(D){
-  const a=perHM(PER.h0||'00:00'),b=perHM(PER.h1||'24:00'),ds=PER.ds||'1111111';
+function perMask(D){return perMaskDe(D,PER.h0,PER.h1,PER.ds);}
+function perMaskDe(D,h0,h1,ds){
+  const a=perHM(h0||'00:00'),b=perHM(h1||'24:00');ds=ds||'1111111';
   const M=new Uint8Array(D.n);
   const todo=(a%1440)===(b%1440);
   for(let i=0;i<D.n;i++){
@@ -740,7 +743,7 @@ function perCargaArchivo(files,sumar){
     perRotaciones();
     const fs=PERVUE.map(v=>v.f||v.fecha).filter(Boolean).sort();
     PER.ini=fs[0];PER.fin=fs[fs.length-1];
-    if(perDias()&&Math.round((perMedianoche(PER.fin)-perMedianoche(PER.ini))/86400)+1>31){PER.ini=perISO(perMedianoche(PER.fin)-30*86400);}
+    if(perDias()&&Math.round((perMedianoche(PER.fin)-perMedianoche(PER.ini))/86400)+1>PER_MAX_DIAS){PER.ini=perISO(perMedianoche(PER.fin)-(PER_MAX_DIAS-1)*86400);}
     PER.fuente='archivo';perGuarda();perSyncUI();
     toast(vs.length+' filas leídas'+(files.length>1?' de '+files.length+' archivos':'')+(rep?' ('+rep+' repetidas, no se sumaron)':'')+
       ' → '+PERROT.length+' rotaciones, del '+fs[0]+' al '+fs[fs.length-1]+'.');

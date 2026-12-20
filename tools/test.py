@@ -24,7 +24,7 @@ with sync_playwright() as p:
         pg.goto(U+'index.html');pg.wait_for_timeout(300)
         menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
-        menu=menu==4 and pg.evaluate("PAGINA")=='restr'
+        menu=menu==5 and pg.evaluate("PAGINA")=='restr'
         pg.evaluate("document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
         esq=pg.evaluate("!window.__geoOn")
         sinZoom=not pg.is_visible('#toolsDock')
@@ -56,10 +56,18 @@ with sync_playwright() as p:
         per=pg.evaluate("PERD?PERD.stays.length:0"); perp=pg.evaluate("PERD?PERD.n:0")
         perc=pg.evaluate("document.querySelectorAll('#perConc .an-c').length")
         permx=pg.evaluate("PERD?Math.max(...PERD.niv):0"); permn=pg.evaluate("PERD?Math.min(...PERD.niv):0")
+        # v88: un mantenimiento cierra la PSN en la simulación y el análisis técnico corre
+        pg.evaluate("MANT=[{id:'t',motivo:'prev',alc:'psn',lista:'71',ef:'cerrada',ini:mantLocal(PERD.t0),fin:mantLocal(PERD.t0+7*86400)}];mantCambio()")
+        pg.wait_for_timeout(500)
+        mant=pg.evaluate("PERD.stays.filter(s=>s.psn==='71').length")==0
+        pg.evaluate("ANL.rap='7d';anlRapido('7d');anlAbrir(true)");pg.wait_for_timeout(4000)
+        anl=pg.evaluate("ANLR?ANLR.mant.lista.length:0")==1 and pg.evaluate("document.querySelectorAll('#anlOut .anl-sec').length")>=6
+        pg.evaluate("anlAbrir(false);MANT=[];mantCambio()")
+        menu=menu and mant and anl
         ok=(menu and esq and n>130 and afecta>0 and ocup and lin>0 and oper>300 and pasos==96 and sem>2000 and semp==336 and capas
             and per>2000 and perp==336 and perc>=5 and permn>10 and permx<=137 and not errs)
-        print(('OK  ' if ok else 'FALLA')+'  %-11s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
-              nombre,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
+        print(('OK  ' if ok else 'FALLA')+'  %-11s manto/análisis=%s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
+              nombre,mant and anl,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
         if not ok:fallos.append(nombre)
         if '--shot' in sys.argv:pg.screenshot(path=R+'tools/_shot_'+nombre+'.png')
         c.close()
