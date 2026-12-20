@@ -1657,3 +1657,30 @@ body.pag-edit .modo-row>button.m-tog{background:#0f172a;color:#fff}
 body.dens-compacta .modo-row>button.m-tog{font-size:.8rem!important}
 .modo-lista{overflow-y:auto;overscroll-behavior:contain}
 @media (max-height:520px){.modo-row .modo-lista button{padding:6px 12px!important}.modo-lista{gap:1px}}
+
+
+/* ===== v92: una PSN o varias, y tarjeta de la PSN en teléfono y tablet ===== */
+.icon-btn.pill.multi-tog.on{background:#16a34a;color:#fff}
+body.dark-mode .icon-btn.pill.multi-tog.on{background:#16a34a;color:#fff}
+.multi-tog .mt-ico{font-size:1rem;line-height:1}
+/* tablet o teléfono horizontal: flota igual que en computador, pero con botones para el dedo */
+.psn-pop.pp-tactil{width:330px;padding:11px 12px 12px;font-size:.9rem}
+.psn-pop.pp-tactil .pp-x{width:36px;height:36px;font-size:.9rem;border-radius:10px}
+.psn-pop.pp-tactil .pp-n{min-width:44px;height:38px;font-size:1.05rem}
+.psn-pop.pp-tactil .pp-t b{font-size:.92rem}
+.psn-pop.pp-tactil .pp-t small{font-size:.78rem}
+.psn-pop.pp-tactil .pp-cats button{min-height:44px;font-size:1rem;padding:7px 3px}
+.psn-pop.pp-tactil .pp-cats button small{font-size:.62rem}
+.psn-pop.pp-tactil .pp-ms button{min-height:40px;font-size:.86rem}
+.psn-pop.pp-tactil .pp-kv span{font-size:.8rem;padding:4px 9px}
+.psn-pop.pp-tactil .pp-act{margin-top:10px}
+.psn-pop.pp-tactil .pp-act button{min-height:44px;font-size:.84rem;padding:8px 6px}
+.psn-pop.pp-tactil .pp-act #ppQuita{flex:0 0 auto;padding:8px 12px}
+/* teléfono vertical: tarjeta abajo, a lo ancho, se desliza hacia abajo para cerrar */
+.psn-pop.pp-hoja{left:8px!important;right:8px;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;max-width:520px;margin:0 auto;border-radius:20px;background:#fffffff0;touch-action:none;animation:ppSube .2s cubic-bezier(.22,1,.36,1);z-index:21}
+.psn-pop.pp-hoja::after{display:none}
+body.dark-mode .psn-pop.pp-hoja{background:#1f2937f2}
+.pp-grab{width:44px;height:5px;border-radius:9px;background:#94a3b8;opacity:.55;margin:-3px auto 8px}
+@keyframes ppSube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(orientation:landscape){.psn-pop.pp-hoja{right:auto;width:min(400px,56vw);margin:0}
+  .psn-pop.pp-hoja .pp-ms{display:none}}

@@ -106,8 +106,10 @@ function renderPsnList(keepFocusInput){
   if(keepFocusInput){const i=$('psnQ');if(i&&document.activeElement!==i)i.focus();}
 }
 const _syncPop=window.__v28Sync;window.__v28Sync=function(){if(_syncPop)_syncPop();
-  if(!state.selected.length||state.selected.length>3){hidePop();}
-  else if(ESCRITORIO&&HUDV.__pop!==false&&state.psn&&state.psn!==popId)showPop(state.psn);
+  if(!state.selected.length||state.selected.length>3){
+    if(popId&&state.selected.length&&popTactil()&&!state.dockVisible){hidePop();setDockVisible(true);}
+    else hidePop();}
+  else if(popTipo()&&state.psn&&state.psn!==popId&&state.psn!==POPNO)showPop(state.psn);
   else if(popId&&state.psn===popId)showPop(popId);};
 const _sync33=window.__v28Sync;window.__v28Sync=function(){if(_sync33)_sync33();if(focusId&&!state.selected.includes(focusId))clearFocus(true);if($('ocuPanel').classList.contains('open')&&typeof ocuAllSelected==='function'){const b=$('ocuAll'),on=ocuAllSelected(),n=ocuIds().length;b.textContent=on?'✕ Quitar las '+n+' del mapa':'📍 Poner las '+n+' en el mapa';b.classList.toggle('off',on);}};
 
