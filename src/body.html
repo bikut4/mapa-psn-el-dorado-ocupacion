@@ -305,6 +305,15 @@
       <small class="lp-note" id="anNota"></small>
     </details>
     <!-- v76: ocupación de todo el aeropuerto a lo largo del periodo que elija el usuario -->
+    <!-- v79: módulo para cargar archivos con tiempos y PSN asignadas -->
+    <details class="an-box ocu-sec" id="cargaBox">
+      <summary>📂 Cargar tiempos y PSN asignadas</summary>
+      <small class="lp-note">Sube los archivos del AODB, del FIDS o tuyos (CSV, Excel guardado como CSV, o JSON). Puedes subir varios a la vez: llegadas, salidas y traslados en archivos distintos se cruzan por <b>matrícula</b> o por <b>vuelo de llegada</b>. Lo que más sirve: <b>fecha, vuelo, matrícula, tipo, PSN</b> y los tiempos <b>aterrizaje, calzos dentro, calzos fuera y despegue</b>. Con eso salen el tiempo de ingreso a la PSN, los tránsitos y los traslados internos.</small>
+      <div class="lp-actions ocu-act per-arch"><button id="cargaNuevo">📄 Cargar archivos</button><button id="cargaAdd">＋ Sumar archivos</button><button id="cargaTpl">⬇ Plantilla</button><button id="cargaBorra">🗑 Quitar todo</button></div>
+      <div id="cargaRes" class="ocu-stamp"></div>
+      <div id="cargaLista"></div>
+      <div class="lp-actions ocu-act"><button id="cargaVer">📈 Analizar lo cargado</button></div>
+    </details>
     <details class="an-box ocu-sec" id="perBox">
       <summary>📈 Ocupación del aeropuerto en el periodo</summary>
       <small class="lp-note">Toma los datos de la línea del tiempo y analiza el periodo completo: cuántas aeronaves hubo en tierra a cada hora, cuándo fue el pico, qué tamaños y qué sectores se apretaron, qué posiciones nunca se usaron y qué vuelos no encontraron puesto. Elige las fechas que quieras.</small>
@@ -329,13 +338,30 @@
         <button data-f="red" title="Salidas y llegadas de OpenSky (histórico corto)">🌐 Traer de internet</button>
       </div>
       <div class="ocu-stamp" id="perVue"></div>
-      <div class="lp-actions ocu-act per-arch" id="perArch" hidden><button id="perAdd" title="Suma otro archivo (por ejemplo, las salidas a las llegadas) y los cruza">＋ Sumar archivos</button><button id="perNuevo" title="Reemplaza lo cargado">📄 Cargar de nuevo</button><button id="perTpl" title="Archivo de ejemplo con las columnas que entiende">⬇ Plantilla</button><button id="perBorra">🗑 Quitar</button></div>
+      <div class="lp-actions ocu-act per-arch" id="perArch" hidden><button id="perIrCarga">📂 Cargar o revisar archivos</button><button id="perAdd" hidden></button><button id="perNuevo" hidden></button><button id="perTpl" hidden></button><button id="perBorra" hidden></button></div>
       <small class="lp-note">Los archivos se <b>cruzan</b>: una fila por llegada y otra por salida (aunque vengan en archivos distintos) se juntan por <b>matrícula</b> o por <b>vuelo de llegada</b> para saber cuánto estuvo cada avión en tierra. Si el archivo trae la <b>PSN</b>, se usa esa; si trae la sala, se pasa a PSN con la tabla oficial; si no, se simula con los criterios de asignación.</small>
       <div class="lp-actions ocu-act"><button id="perRun">↻ Actualizar el periodo</button><button id="perSim">▶ Simular la franja</button><button id="perVer">⏱ Verlo en la línea del tiempo</button><button id="perCsv">⬇ Descargar la simulación</button></div>
       <input type="file" id="perFile" accept=".csv,.json,.txt,.tsv" multiple hidden>
       <div class="ocu-stamp" id="perEstado"></div>
       <div id="perCurva" class="per-curva"></div>
+      <!-- v79: línea del tiempo dentro del análisis -->
+      <div class="per-mom">
+        <div class="per-mom-h"><b>⏱ Línea del tiempo</b><span id="perMomT"></span></div>
+        <div class="per-mom-r"><button id="perMomPrev" aria-label="Paso anterior">◀</button><input type="range" id="perMomR" min="0" max="0" value="0" aria-label="Momento del periodo"><button id="perMomNext" aria-label="Paso siguiente">▶</button></div>
+        <div id="perMom"></div>
+        <div class="lp-actions ocu-act"><button id="perMomMapa">🗺 Ver este momento en el mapa</button></div>
+      </div>
+      <div class="ocu-stamp">Analizar según el nivel de ocupación</div>
+      <div class="psn-chips per-chips" id="perNivel">
+        <button data-n="todo">Todo</button><button data-n="bajo" title="Momentos con menos de un tercio del máximo">Baja</button><button data-n="medio" title="Entre un tercio y dos tercios del máximo">Media</button><button data-n="alto" title="Más de dos tercios del máximo">Alta</button><button data-n="pico" title="90 % del máximo o más">Pico</button><button data-n="momento" title="Solo los momentos con una ocupación parecida a la del punto elegido en la línea del tiempo">≈ Como este momento</button>
+      </div>
       <div id="perConc"></div>
+      <!-- v79: más análisis, a elegir -->
+      <div class="an-t">Más análisis</div>
+      <div class="psn-chips per-chips" id="perOpc">
+        <button data-o="uso">Uso de cada posición</button><button data-o="dur">Duración en posición</button><button data-o="ing">Ingreso a PSN y tránsitos</button><button data-o="tras">Traslados internos</button><button data-o="tipos">Aeronaves por PSN</button><button data-o="hora">Categorías por hora</button>
+      </div>
+      <div id="perOpcOut" class="per-opc"></div>
       <div class="an-t">Pico simultáneo por tamaño de avión</div>
       <div class="an-tab" id="perCat"></div>
       <div class="an-t">Ocupación por sector</div>

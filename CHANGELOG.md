@@ -1,5 +1,32 @@
 # Historial
 
+## v79 — la línea del tiempo dentro del análisis, seis análisis nuevos y un módulo para cargar tiempos y PSN
+- **📂 Cargar tiempos y PSN asignadas**: apartado propio en Ocupación para subir los archivos del
+  AODB, del FIDS o tuyos (uno o varios a la vez, o sumándolos). De cada archivo muestra cuántas
+  filas sirvieron, de qué fechas, cuántas llegadas, salidas y traslados trae, **qué columnas
+  entendió** y cuáles no usó. Ahora lee por aparte **aterrizaje, calzos dentro, calzos fuera y
+  despegue**, la **PSN de llegada y de salida** y las filas de **traslado/remolque** (matrícula,
+  hora y PSN destino). La plantilla trae todas esas columnas.
+- **Línea del tiempo dentro del análisis**: debajo de la curva hay un deslizador con el momento
+  elegido: ocupadas, contacto y remotas, cerradas por restricción, libres, por tamaño, por sector y
+  qué vuelo está en cada PSN. Va de la mano con la línea del tiempo del mapa: si mueves una, se
+  mueve la otra. «🗺 Ver este momento en el mapa» lo pinta.
+- **El análisis cambia según el nivel de ocupación**: todo, baja, media, alta, pico, o
+  **«≈ Como este momento»**, que analiza solo los ratos con una ocupación parecida a la del punto
+  elegido y se actualiza al mover el deslizador.
+- **Más análisis**, a elegir:
+  - **Uso de cada posición**: las 137 PSN con su porcentaje de uso, horas, vuelos, estancia
+    promedio y tipo de avión más común.
+  - **Duración en posición**: cuánto se quedan los aviones (por tramos, por tamaño y por sector).
+  - **Ingreso a PSN y tránsitos**: tiempo de aterrizaje a calzos, de calzos a despegue (en
+    general, por sector y por hora) y duración de los tránsitos por tamaño y por aerolínea.
+  - **Traslados internos**: cuántos, de qué PSN a cuál, cuánto estuvo el avión antes de moverlo y
+    a qué hora se hacen. Un traslado parte la estancia en dos y el mapa lo muestra así.
+  - **Aeronaves por PSN**: los tipos más comunes en la franja y los tres primeros de cada posición.
+  - **Categorías por hora**: aviones en tierra de cada tamaño, en promedio y máximo, hora por hora.
+- Con el banco de pruebas no hay tiempos de aterrizaje ni traslados; el análisis lo dice y explica
+  qué columnas hacen falta.
+
 ## v78 — vuelos pasados cruzados, por la franja de horas que elijas, y su simulación
 - En **Ocupación → «📈 Ocupación del aeropuerto en el periodo»** ahora, además de las fechas, eliges
   la **franja de horas** (madrugada, pico de la mañana, mediodía, tarde, noche, pernocta que cruza la

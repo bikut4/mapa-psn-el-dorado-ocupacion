@@ -47,7 +47,14 @@ function periodoDatos(t0,nDiasPed,opts){
       let i0=Math.max(0,Math.round((tIn-t0)/paso)),i1=Math.round((tOut-t0)/paso);
       if(i1<=i0)i1=i0+1;      /* una estancia dura al menos un paso: si no, se liberaba antes de ocuparse */
       const d=Math.max(0,Math.min(nDias-1,Math.floor((tOut-t0)/86400)));
-      items.push({s,mod,cat,i0,i1,d});
+      const dur=(tOut-tIn)/60;
+      /* v79: un traslado interno parte la estancia en dos tramos, cada uno en su PSN */
+      if(s.psn1&&s.tw&&s.tw>tIn&&s.tw<tOut){
+        let iw=Math.round((s.tw-t0)/paso);if(iw<=i0)iw=i0+1;if(iw>=i1)i1=iw+1;
+        const t1={s:Object.assign({},s,{psn:s.psn1==='*'?'':s.psn1,tramo:1}),mod,cat,i0,i1:iw,d,dur:(s.tw-tIn)/60,durTot:dur};
+        items.push(t1);
+        items.push({s:Object.assign({},s,{tramo:2}),mod,cat,i0:iw,i1,d,dur:(tOut-s.tw)/60,durTot:dur,prev:t1});
+      }else items.push({s,mod,cat,i0,i1,d,dur,durTot:dur});
       if(!s.soloIn){dias[d].salidas++;if(s.z==='carga')dias[d].carga++;}
       if(s.tIn||s.in){const dl=Math.floor((tIn-t0)/86400);if(dl>=0&&dl<nDias)dias[dl].llegadas++;}
     }
@@ -99,8 +106,11 @@ function periodoDatos(t0,nDiasPed,opts){
     stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],
       nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',modelo:it.mod,cat:it.cat,psn:r.psn,
       i0:Math.max(0,it.i0),i1:it.i1,origen:r.origen,real:!!it.s.real,carga:it.s.z==='carga',dia:it.d,
-      motivo:(it.s.z==='carga'?'carga · ':'')+(r.motivo||'')+(it.s.soloIn?' · llegó '+(it.s.in||'')+', sin salida en los datos':' · sale '+it.s.h)+(it.s.d?' a '+it.s.d:'')+(it.s.mat?' · '+it.s.mat:''),
-      mat:it.s.mat||'',vin:it.s.vin||'',cruce:it.s.cruce||''});
+      motivo:(it.s.z==='carga'?'carga · ':'')+(r.motivo||'')+(it.s.tramo===1?' · remolcado a '+it.s.psn+' a las '+perHMde(it.s.tw):it.s.tramo===2?' · llegó remolcado desde '+((it.prev&&it.prev.psn)||it.s.psn1):'')+(it.s.soloIn?' · llegó '+(it.s.in||'')+', sin salida en los datos':it.s.tramo===1?'':' · sale '+it.s.h)+(it.s.d?' a '+it.s.d:'')+(it.s.mat?' · '+it.s.mat:''),
+      mat:it.s.mat||'',vin:it.s.vin||'',cruce:it.s.cruce||'',
+      dur:it.dur!=null?it.dur:(it.i1-it.i0)*paso/60,durTot:it.durTot!=null?it.durTot:(it.i1-it.i0)*paso/60,
+      tIn:it.s.tIn||null,tOut:it.s.tOut||null,ld:it.s.ld||null,tk:it.s.tk||null,tramo:it.s.tramo||0,
+      desde:it.s.tramo===2?((it.prev&&it.prev.psn)||(it.s.psn1!=='*'?it.s.psn1:'')):'',sinSal:!!(it.s.soloIn||it.s.tramo===1)});
   }
   const nivE=new Array(n).fill(0);
   for(const st of stays)for(let i=Math.max(0,st.i0);i<st.i1&&i<n;i++)nivE[i]++;
@@ -202,8 +212,11 @@ function perHora(D,i){
 }
 function analizaPeriodo(D){
   const n=D.n,niv=D.niv;
-  let M=perMask(D),nM=0;for(let i=0;i<n;i++)nM+=M[i];
+  let M=perMask(D),nM=0;
   const fr=perFranjaTxt();
+  /* v79: además de la franja, el nivel de ocupación (bajo, medio, alto, pico o «como este momento») */
+  const nv=perNivelFiltro(D,M);if(nv){for(let i=0;i<n;i++)if(M[i]&&!nv.ok(niv[i]))M[i]=0;fr.txt+=' · '+nv.txt;fr.todo=false;}
+  for(let i=0;i<n;i++)nM+=M[i];
   if(!nM){M=new Uint8Array(n).fill(1);nM=n;fr.vacia=true;}
   const pre=new Int32Array(n+1);for(let i=0;i<n;i++)pre[i+1]=pre[i]+M[i];
   const dentro=[];for(let i=0;i<n;i++)if(M[i])dentro.push(niv[i]);
@@ -222,8 +235,8 @@ function analizaPeriodo(D){
   for(const s of D.stays){
     const i0=Math.max(0,s.i0),i1=Math.min(n,s.i1),h=pre[i1]-pre[i0];
     if(h>0){uso[s.psn]=(uso[s.psn]||0)+h;vue[s.psn]=(vue[s.psn]||0)+1;}
-    if(s.i1<n&&!/sin salida/.test(s.motivo||'')&&enF(s.i1))salen++;
-    if(s.i0>0&&enF(s.i0))llegan++;
+    if(s.i1<n&&!s.sinSal&&!/sin salida/.test(s.motivo||'')&&enF(s.i1))salen++;
+    if(s.i0>0&&s.tramo!==2&&enF(s.i0))llegan++;
   }
   const aptas=IDS.filter(id=>P[id]&&P[id].gate!=='Manto'&&P[id].gate!=='Recinto');
   const nunca=aptas.filter(id=>!uso[id]);
@@ -413,16 +426,17 @@ function perDescarga(){
   toast(st.length+' estancias descargadas.');
 }
 function perPlantilla(){
-  const csv='﻿fecha;movimiento;vuelo;vuelo_llegada;matricula;hora;tipo;sala;psn;zona\r\n'+
-    '2026-12-01;llegada;AV9311;;N123AV;05:40;A320;;;nal\r\n'+
-    '2026-12-01;salida;AV9312;AV9311;N123AV;06:35;A320;A3;;nal\r\n'+
-    '2026-12-01;llegada;LA4060;;CC-BAW;14:05;B788;;38;int\r\n'+
-    '2026-12-01;salida;LA4061;;CC-BAW;16:20;B788;;38;int\r\n'+
-    '2026-12-01;;QT4010;;N332QT;;B763;;E5;carga\r\n';
+  const csv='﻿fecha;movimiento;vuelo;vuelo_llegada;matricula;aterrizaje;calzos_dentro;calzos_fuera;despegue;hora;tipo;sala;psn;psn_destino;zona\r\n'+
+    '2026-12-01;llegada;AV9311;;N123AV;05:31;05:40;;;;A320;;76;;nal\r\n'+
+    '2026-12-01;salida;AV9312;AV9311;N123AV;;;06:35;06:48;;A320;A3;76;;nal\r\n'+
+    '2026-12-01;llegada;LA4060;;CC-BAW;13:52;14:05;;;;B788;;38;;int\r\n'+
+    '2026-12-01;traslado;;;CC-BAW;;;;;15:10;;;;62;\r\n'+
+    '2026-12-01;salida;LA4061;;CC-BAW;;;20:20;20:34;;B788;;62;;int\r\n'+
+    '2026-12-01;;QT4010;;N332QT;03:12;03:25;07:10;07:24;;B763;;E5;;carga\r\n';
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download='plantilla_vuelos.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
-  toast('Plantilla descargada. Una fila por llegada y otra por salida, o una sola fila con las dos horas.');
+  toast('Plantilla descargada. Una fila por llegada, otra por salida y otra por cada traslado; o una sola fila con las dos horas.');
 }
 
 /* ---------- traer datos ---------- */
@@ -462,50 +476,104 @@ function perModelo(m){
   if(b){const x='7'+b[1]+(b[1]==='3'?(b[2]==='8'||b[2]==='9'?'H':'G'):b[2]);if(catOf(x))return x;}
   return s;
 }
+/* v79: columnas que se reconocen, por campo (sin tildes, sin espacios, en minúscula) */
+const PER_COLS={
+  fecha:['fecha','date','dia','day','fechavuelo','fechaoperacion','fechaprogramada'],
+  mov:['movimiento','tipomovimiento','mov','ad','arrdep','operacion','sentido','direction','llegadasalida'],
+  vuelo:['vuelo','flight','numerovuelo','flightnumber','callsign','identificador','vuelosalida','outbound','nrovuelo','novuelo'],
+  vin:['vuelollegada','inbound','vueloentrada','vueloarribo','vuelolleg','inboundflight'],
+  mat:['matricula','registro','registration','reg','tail','icao24','hex','placa'],
+  salida:['salida','departure','horasalida','std','etd','atd','sobt','fechahorasalida'],
+  obt:['calzosfuera','aobt','offblock','offblocks','horacalzosfuera','retirocalzos','pushback'],
+  tot:['despegue','atot','takeoff','horadespegue','ruedasarriba','airborne'],
+  llegada:['llegada','arrival','horallegada','sta','eta','ata','sibt','fechahorallegada','in'],
+  ibt:['calzosdentro','calzos','aibt','onblock','onblocks','horacalzos','horacalzosdentro','puestacalzos'],
+  ldt:['aterrizaje','aldt','touchdown','landing','horaaterrizaje','ruedasabajo'],
+  hora:['hora','time','horaprogramada','horareal','fechahora','datetime','horalocal','horatraslado','horaremolque'],
+  psn:['posicion','psn','stand','pos','parking','posicionestacionamiento','plataforma','psnasignada','posicionasignada'],
+  psnIn:['psnllegada','standllegada','psnentrada','posicionllegada','psnarribo'],
+  psnOut:['psnsalida','standsalida','posicionsalida'],
+  psnDest:['psndestino','destino','hacia','standdestino','posiciondestino','psnnueva'],
+  psnOrig:['psnorigen','desde','standorigen','posicionorigen','psnanterior'],
+  sala:['sala','gate','puerta','muelle','salaembarque'],
+  tipo:['tipo','equipo','aircraft','actype','equipment','modelo','tipoaeronave','aeronave','icaotype'],
+  zona:['zona','tipovuelo','sector','servicio','naturaleza','clase']};
+const PER_COLNOM={fecha:'fecha',mov:'llegada/salida/traslado',vuelo:'vuelo',vin:'vuelo de llegada',mat:'matrícula',salida:'hora de salida',
+  obt:'calzos fuera',tot:'despegue',llegada:'hora de llegada',ibt:'calzos dentro',ldt:'aterrizaje',hora:'hora',psn:'PSN',psnIn:'PSN de llegada',
+  psnOut:'PSN de salida',psnDest:'PSN destino (traslado)',psnOrig:'PSN origen (traslado)',sala:'sala',tipo:'tipo de avión',zona:'zona'};
+const perColKey=kk=>perSinTilde(kk).toLowerCase().replace(/[\s_\-.()\/]/g,'');
+/* qué columnas de un archivo se entendieron y cuáles no */
+function perDetecta(cab){
+  const cols={},usadas=new Set();
+  for(const c in PER_COLS)for(const h of cab){if(PER_COLS[c].includes(perColKey(h))&&!cols[c]){cols[c]=h;usadas.add(h);break;}}
+  return{cols,sin:cab.filter(h=>h&&!usadas.has(h))};
+}
+const perPsnStd=x=>{x=(x||'').toUpperCase().replace(/^PSN\s*/,'').replace(/\s/g,'');return x&&P[x]?x:'';};
 function perNormVuelo(o){
   /* acepta nombres de columna en español o inglés, del AODB, del FIDS o de una exportación propia */
-  const keys={};for(const kk in o)keys[perSinTilde(kk).toLowerCase().replace(/[\s_\-.()\/]/g,'')]=kk;
-  const g=(...ks)=>{for(const k of ks){if(k in keys){const x=o[keys[k]];if(x!=null&&(''+x).trim()!=='')return(''+x).trim();}}return'';};
-  const f0=g('fecha','date','dia','day','fechavuelo','fechaoperacion','fechaprogramada');
+  const keys={};for(const kk in o)keys[perColKey(kk)]=kk;
+  const G=c=>{for(const k of PER_COLS[c]){if(k in keys){const x=o[keys[k]];if(x!=null&&(''+x).trim()!=='')return(''+x).trim();}}return'';};
+  const f0=G('fecha');
   let fecha='';{
     let m=/(\d{4})-(\d{2})-(\d{2})/.exec(f0);if(m)fecha=m[1]+'-'+m[2]+'-'+m[3];
     else if((m=/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/.exec(f0)))fecha=m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);
   }
-  const movTxt=perSinTilde(g('movimiento','tipomovimiento','mov','ad','arrdep','operacion','sentido','direction','llegadasalida')).toLowerCase();
-  let mov=/^(a|arr|lleg|in|ent|arribo|aterr)/.test(movTxt)?'A':/^(d|dep|sal|out|desp)/.test(movTxt)?'D':'';
-  let v=g('vuelo','flight','numerovuelo','flightnumber','callsign','identificador','vuelosalida','outbound','nrovuelo','novuelo');
-  let vin=g('vuelollegada','inbound','vueloentrada','vueloarribo','vuelolleg','inboundflight');
-  const mat=g('matricula','registro','registration','reg','tail','icao24','hex','placa').toUpperCase().replace(/\s/g,'');
-  let sOut=g('salida','departure','horasalida','std','etd','atd','sobt','aobt','offblock','calzosfuera','fechahorasalida','despegue');
-  let sIn=g('llegada','arrival','horallegada','sta','eta','ata','sibt','aibt','onblock','calzosdentro','calzos','fechahorallegada','aterrizaje','in');
-  const sGen=g('hora','time','horaprogramada','horareal','fechahora','datetime','horalocal');
-  if(!sOut&&!sIn&&sGen){if(mov==='A')sIn=sGen;else sOut=sGen;}
+  const movTxt=perSinTilde(G('mov')).toLowerCase();
+  let mov=/^(t|tow|remol|trasl|reubic|reposic)/.test(movTxt)?'T':/^(a|arr|lleg|in|ent|arribo|aterr)/.test(movTxt)?'A':/^(d|dep|sal|out|desp)/.test(movTxt)?'D':'';
+  if(!mov&&G('psnDest')&&!G('salida')&&!G('llegada'))mov='T';
+  let v=G('vuelo'),vin=G('vin');
+  const mat=G('mat').toUpperCase().replace(/\s/g,'');
+  /* hora en PSN: calzos si los hay; si no, la hora de llegada/salida; si no, aterrizaje/despegue */
+  let sOut=G('obt')||G('salida')||G('tot'),sIn=G('ibt')||G('llegada')||G('ldt');
+  const sLd=G('ldt'),sTk=G('tot'),sGen=G('hora');
+  if(!sOut&&!sIn&&sGen){if(mov==='A')sIn=sGen;else if(mov!=='T')sOut=sGen;}
   if(mov==='A'&&!sIn&&sOut){sIn=sOut;sOut='';}
-  let tOut=perTsCelda(sOut,fecha),tIn=perTsCelda(sIn,fecha);
-  if(!fecha&&(tOut||tIn))fecha=perISO(tOut||tIn);
+  const ts=x=>perTsCelda(x,fecha);
+  let tOut=ts(sOut),tIn=ts(sIn);
+  if(!fecha){const t=tOut||tIn||ts(sGen);if(t)fecha=perISO(t);}
   if(!fecha)return null;
-  if(tOut==null)tOut=perTsCelda(sOut,fecha);
-  if(tIn==null)tIn=perTsCelda(sIn,fecha);
-  if(mov==='A'){if(!vin&&v){vin=v;v='';}tOut=null;}
+  if(tOut==null)tOut=ts(sOut);
+  if(tIn==null)tIn=ts(sIn);
+  const sala0=G('sala').toUpperCase().replace(/\s/g,'');
+  if(mov==='T'){
+    const tt=ts(sGen||sIn||sOut);const dst=perPsnStd(G('psnDest')||G('psn'));
+    if(!tt||!dst||!mat)return null;
+    const r={k:'T',f:fecha,mat,tt,psn:dst,z:'nal'};const po=perPsnStd(G('psnOrig'));if(po)r.po=po;if(v)r.v=v;
+    return r;
+  }
+  let ld=ts(sLd),tk=ts(sTk);
+  if(mov==='A'){if(!vin&&v){vin=v;v='';}tOut=null;tk=null;}
+  if(mov==='D'){tIn=null;ld=null;}
   if(!mov)mov=tOut&&tIn?'R':tOut?'D':tIn?'A':'';
   if(!mov)return null;
-  if(mov==='R'&&tIn>tOut){tIn-=86400;if(tOut-tIn>20*3600)tIn=null;}
+  if(mov==='R'&&tIn>tOut){tIn-=86400;if(ld&&ld>tOut)ld-=86400;if(tOut-tIn>20*3600)tIn=null;}
   if(mov==='R'&&!tIn)mov='D';
   if(mov==='D'&&!tOut)return null;
   if(mov==='A'&&!tIn)return null;
   if(!v&&!vin)return null;
+  /* aterrizaje después de los calzos, o despegue antes de soltarlos: es del día siguiente/anterior */
+  if(ld&&tIn&&ld>tIn+3600)ld-=86400;
+  if(tk&&tOut&&tk<tOut-3600)tk+=86400;
   /* la PSN real se separa de la sala: si el valor es una posición del mapa, manda esa */
-  const pv=g('posicion','psn','stand','pos','parking','posicionestacionamiento','plataforma').toUpperCase().replace(/^PSN\s*/,'').replace(/\s/g,'');
-  let sala=g('sala','gate','puerta','muelle','salaembarque').toUpperCase().replace(/\s/g,'');
+  const pv=G('psn').toUpperCase().replace(/^PSN\s*/,'').replace(/\s/g,'');
+  let sala=sala0;
   let psn=pv&&P[pv]?pv:'';
   if(pv&&!psn&&!sala)sala=pv;
   if(!psn&&sala&&P[sala]&&!SALA_PSN[sala])psn=sala;
-  const m=perModelo(g('tipo','equipo','aircraft','actype','equipment','modelo','tipoaeronave','aeronave','icaotype'))||null;
-  const zz=(g('zona','tipovuelo','sector','servicio','naturaleza','clase')||'').toLowerCase();
+  let pIn=perPsnStd(G('psnIn')),pOut=perPsnStd(G('psnOut'));
+  if(mov==='A'&&!pIn)pIn=psn;
+  if(mov==='D'&&!pOut)pOut=psn;
+  if(mov==='R'){if(!pIn&&!pOut){pIn=pOut=psn;}else{pIn=pIn||psn||pOut;pOut=pOut||psn||pIn;}}
+  const m=perModelo(G('tipo'))||null;
+  const zz=(G('zona')||'').toLowerCase();
   const z=/carg|freight|cao|cgo/.test(zz)?'carga':/int/.test(zz)?'int':/t2|terminal\s*2|puente/.test(zz)?'t2':'nal';
   const r={k:mov,f:fecha,z};
   if(v)r.v=v;if(vin)r.vin=vin;if(mat)r.mat=mat;if(tOut)r.to=tOut;if(tIn)r.ti=tIn;
-  if(sala)r.p=sala;if(psn)r.psn=psn;if(m)r.m=m;
+  if(ld&&mov!=='D')r.ld=ld;if(tk&&mov!=='A')r.tk=tk;
+  if(sala)r.p=sala;if(m)r.m=m;
+  if(mov==='A'){if(pIn)r.psn=pIn;}
+  else if(mov==='D'){if(pOut)r.psn=pOut;}
+  else{if(pOut)r.psn=pOut;if(pIn&&pIn!==pOut)r.pi=pIn;}
   return r;
 }
 /* filas guardadas por versiones anteriores (v76): {v,h,in,fecha,...} */
@@ -521,12 +589,15 @@ function perFilaVieja(s){
 const perEstCorta=cat=>({A:40,B:40,C:50,D:90,E:150,F:150}[cat]||60);
 /* empareja llegadas con salidas: primero por matrícula, después por vuelo de llegada enlazado */
 let PERCRUCE=null,PERROT=null;
+/* v79: qué archivos se cargaron y qué columnas se entendieron de cada uno */
+let PERFILES=null;try{PERFILES=JSON.parse(localStorage.getItem(PERK+'_f')||'null');}catch(e){}
+const perGuardaFil=()=>{try{PERFILES&&PERFILES.length?localStorage.setItem(PERK+'_f',JSON.stringify(PERFILES)):localStorage.removeItem(PERK+'_f');}catch(e){}};
 function perCruza(filas){
-  const rot=[],C={filas:filas.length,mat:0,vuelo:0,fila:0,soloOut:0,soloIn:0,rot:0};
-  const A=[],D=[];
+  const rot=[],C={filas:filas.length,mat:0,vuelo:0,fila:0,soloOut:0,soloIn:0,rot:0,tras:0,trasSin:0};
+  const A=[],D=[],T=[];
   for(const f0 of filas){const f=perFilaVieja(f0);if(!f)continue;
     if(f.k==='R'){rot.push(perRot(null,f,'fila'));C.fila++;}
-    else if(f.k==='A')A.push(f);else if(f.k==='D')D.push(f);}
+    else if(f.k==='A')A.push(f);else if(f.k==='D')D.push(f);else if(f.k==='T')T.push(f);}
   const usada=new Set();
   /* por matrícula: cada salida toma la última llegada del mismo avión, de menos de 24 h antes */
   const porMat={};
@@ -554,6 +625,18 @@ function perCruza(filas){
     else{rot.push(perRot(null,d,'soloOut'));C.soloOut++;}
   }
   for(const a of A)if(!usada.has(a)){rot.push(perRot(a,null,'soloIn'));C.soloIn++;}
+  /* v79: traslados internos (remolques): una fila de traslado con matrícula, hora y PSN destino parte
+     la estancia de ese avión en dos; si la llegada y la salida traen PSN distintas, también hubo traslado */
+  const rPorMat={};for(const r of rot)if(r.mat)(rPorMat[r.mat]=rPorMat[r.mat]||[]).push(r);
+  T.sort((x,y)=>x.tt-y.tt);
+  for(const t of T){
+    const r=(rPorMat[t.mat]||[]).find(r=>r.tIn&&r.tIn<t.tt&&t.tt<r.tOut&&!r.twFila);
+    if(!r){C.trasSin++;continue;}
+    const antes=t.po||r.psn1||(r.psn!==t.psn?r.psn:'')||'*';   /* '*': no se sabe la primera PSN, se simula */
+    if(antes===t.psn){continue;}
+    r.psn1=antes;r.psn=t.psn;r.tw=t.tt;r.twFila=1;
+  }
+  for(const r of rot)if(r.psn1&&r.psn&&r.psn1!==r.psn){C.tras++;if(!r.tw)r.tw=r.tIn?Math.round((r.tIn+r.tOut)/2):null;if(!r.tw)r.psn1='';}
   C.rot=rot.length;
   return{rot,C};
 }
@@ -573,9 +656,11 @@ function perRot(a,d,cruce){
   const soloIn=!d;
   if(soloIn)tOut=a.ti+perEstCorta(cat)*60*((a.z==='carga')?1.6:1);
   const v=(d&&d.v)||(a&&(a.v||a.vin))||'';
+  const pIn=a?(a.psn||''):(d.pi||d.psn||''),pOut=d?(d.psn||''):'';
   return{v:perVueloStd(v),vin:a?(a.vin||a.v||''):(d.vin||''),mat:s.mat||(a&&a.mat)||'',
     h:perHMde(tOut),in:tIn?perHMde(tIn):null,tOut,tIn,fecha:perISO(tOut),
-    p:(d&&d.p)||(a&&a.p)||'',psn:(d&&d.psn)||(a&&a.psn)||'',z:(d&&d.z!=='nal'?d.z:(a&&a.z))||(d&&d.z)||'nal',
+    ld:(a&&a.ld)||(d&&d.ld)||null,tk:(d&&d.tk)||null,
+    p:(d&&d.p)||(a&&a.p)||'',psn:pOut||pIn,psn1:(pIn&&pOut&&pIn!==pOut)?pIn:'',z:(d&&d.z!=='nal'?d.z:(a&&a.z))||(d&&d.z)||'nal',
     m:mod,real:1,cruce,soloIn};
 }
 /* hora de entrada y de salida de una rotación; sin llegada, la regla 40/90 min antes de salir */
@@ -612,6 +697,7 @@ function perLeeCSV(txt){
     const o={};cab.forEach((k,j)=>o[k]=(ok[i][j]||'').trim());
     const v=perNormVuelo(o);if(v)out.push(v);
   }
+  out.cab=cab;out.leidas=ok.length-1;
   return out;
 }
 const perClave=r=>[r.k,r.v||'',r.vin||'',r.mat||'',r.to||'',r.ti||''].join('|');
@@ -628,7 +714,9 @@ function perLeeTexto(t){
   if(t[0]==='['||t[0]==='{'){
     const j=JSON.parse(t);
     const arr=Array.isArray(j)?j:(j.salidas||j.vuelos||j.flights||j.movimientos||j.data||[]);
-    return arr.map(perNormVuelo).filter(Boolean);
+    const out=arr.map(perNormVuelo).filter(Boolean);
+    out.cab=arr[0]&&typeof arr[0]==='object'?Object.keys(arr[0]):[];out.leidas=arr.length;
+    return out;
   }
   return perLeeCSV(t);
 }
@@ -637,10 +725,14 @@ function perCargaArchivo(files,sumar){
   if(!files.length)return;
   Promise.all(files.map(f=>new Promise((ok,mal)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>mal(new Error('no se pudo abrir '+f.name));fr.readAsText(f);})))
   .then(txts=>{
-    let vs=[];
+    let vs=[];const metas=[];
     for(let k=0;k<txts.length;k++){
-      try{vs=vs.concat(perLeeTexto(txts[k]));}catch(e){toast('No pude leer '+files[k].name+': '+e.message,true);return;}
+      try{const r=perLeeTexto(txts[k]);vs=vs.concat(r);
+        const dt=perDetecta(r.cab||[]),fs=r.map(x=>x.f).sort(),tipos={};r.forEach(x=>tipos[x.k]=(tipos[x.k]||0)+1);
+        metas.push({n:files[k].name,leidas:r.leidas||r.length,filas:r.length,ini:fs[0]||'',fin:fs[fs.length-1]||'',cols:dt.cols,sin:dt.sin.slice(0,20),tipos,t:Date.now()});
+      }catch(e){toast('No pude leer '+files[k].name+': '+e.message,true);return;}
     }
+    PERFILES=(sumar?(PERFILES||[]):[]).concat(metas);perGuardaFil();
     if(!vs.length){toast('El archivo no trajo vuelos que pueda entender. Necesito al menos la fecha, el número de vuelo y una hora (de llegada o de salida). Descarga la plantilla para ver el formato.',true);return;}
     const rep=perSumaFilas(vs,sumar);
     perRotaciones();
@@ -748,7 +840,7 @@ setTimeout(()=>{
   $('perAdd').onclick=()=>{__perSumar=!!(PERVUE&&PERVUE.length);$('perFile').click();};
   $('perNuevo').onclick=()=>{__perSumar=false;$('perFile').click();};
   $('perTpl').onclick=perPlantilla;
-  $('perBorra').onclick=()=>{PERVUE=null;PERROT=null;PERCRUCE=null;perGuardaVue();PER.fuente='banco';perGuarda();perSyncUI();perActualiza(true);toast('Datos propios quitados; se vuelve al banco de pruebas.');};
+  $('perBorra').onclick=()=>{PERVUE=null;PERROT=null;PERCRUCE=null;PERFILES=null;perGuardaFil();perGuardaVue();PER.fuente='banco';perGuarda();perSyncUI();perActualiza(true);toast('Datos propios quitados; se vuelve al banco de pruebas.');};
   $('perRun').onclick=()=>perActualiza();
   $('perSim').onclick=perSimula;
   $('perCsv').onclick=perDescarga;
