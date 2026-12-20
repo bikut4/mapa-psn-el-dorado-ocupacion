@@ -20,7 +20,7 @@ a.card:hover,a.card:focus-visible{transform:translateY(-2px);border-color:#60a5f
 .card b{font-size:1.15rem;color:#fff}
 .card span{color:#cbd5e1;font-size:.92rem;line-height:1.4}
 .card .ir{margin-top:auto;padding-top:8px;color:#60a5fa;font-weight:600;font-size:.9rem}
-.c-sg{border-top:4px solid #34d399}.c-est{border-top:4px solid #f472b6}
+.c-edit{border-top:4px solid #94a3b8}.c-sg{border-top:4px solid #34d399}.c-est{border-top:4px solid #f472b6}
 h2.sub{width:100%;max-width:960px;margin:26px 0 12px;font-size:1rem;color:#94a3b8;font-weight:700;letter-spacing:.02em}
 .c-restr{border-top:4px solid #f59e0b}.c-ocu{border-top:4px solid #38bdf8}.c-linea{border-top:4px solid #a78bfa}
 footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width:640px;line-height:1.4}
@@ -34,7 +34,7 @@ footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width
 <main class="opc">
   <a class="card c-restr" href="restricciones/">
     <div class="ico">⚠️</div><b>Restricciones</b>
-    <span>Elige posiciones en el mapa y mira qué bloquean. Lista de PSN, filtros y editor de reglas.</span>
+    <span>Elige posiciones en el mapa y mira qué bloquean. Lista de PSN y filtros.</span>
     <div class="ir">Entrar →</div>
   </a>
   <a class="card c-ocu" href="ocupacion/">
@@ -45,6 +45,11 @@ footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width
   <a class="card c-linea" href="linea-del-tiempo/">
     <div class="ico">⏱️</div><b>Línea del tiempo</b>
     <span>Recorre el día o la semana y mira cómo avanza la ocupación de las posiciones en el mapa.</span>
+    <div class="ir">Entrar →</div>
+  </a>
+  <a class="card c-edit" href="edicion/">
+    <div class="ico">✏️</div><b>Edición del mapa</b>
+    <span>Zoom y vista con todas las herramientas: mover y ubicar posiciones, editar restricciones, calles y edificios, y guardar la versión con tus cambios.</span>
     <div class="ir">Entrar →</div>
   </a>
 </main>
@@ -61,7 +66,7 @@ footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width
     <div class="ir">Abrir ↗</div>
   </a>
 </section>
-<footer>Las reglas, posiciones y datos que cargues se comparten entre las tres partes en este dispositivo.</footer>
+<footer>Las reglas, posiciones y datos que cargues se comparten entre todas las partes en este dispositivo: lo que cambies en Edición se ve en las demás.</footer>
 <script>
 /* abierto con doble clic (file://) hay que nombrar el index.html de cada carpeta */
 if(location.protocol==='file:')document.querySelectorAll('a.card:not(.ext)').forEach(function(a){a.href=a.getAttribute('href')+'index.html';});

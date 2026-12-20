@@ -1431,6 +1431,12 @@ body.lin-solo .lin-strip{cursor:pointer;touch-action:none}
 #linSolo.on{background:#0f172a;color:#fff}
 body.dark-mode #linSolo.on{background:#e2e8f0;color:#0f172a}
 @media (max-width:520px){#linSolo .sl{display:none}.lin-row{gap:4px}.lin-row button{padding:6px 8px}}
+/* ===== v82: «Zoom y vista» y los editores solo en la página de Edición ===== */
+body:not(.pag-edit) #toolsDock,body:not(.pag-edit) #edBox{display:none!important}
+.modo-row button.m-ini{font-weight:800}
+@media (max-width:520px){.modo-row button.m-ini .ilbl{display:inline;font-size:.74rem}}
+/* cinco botones en la barra de secciones: solo la sección actual lleva nombre, para que quepa en una línea */
+.modo-row{flex-wrap:nowrap}.modo-row button:not(.on):not(.m-ini){flex:none;padding-left:12px;padding-right:12px}.modo-row button:not(.on) .mlbl{display:none}
 /* ===== v83: ocupación en vivo (OpenSky + ADS-B de OPAIN) ===== */
 .vivo-box .vc-ambas{background:#ccfbf1;color:#115e59}
 .vivo-box .vc-solo_os{background:#fef3c7;color:#92400e}
