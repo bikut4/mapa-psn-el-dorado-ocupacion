@@ -30,6 +30,18 @@
 - El botón **🏠 Menú** para volver al menú principal ahora lleva el nombre a la vista. La barra de
   secciones muestra el nombre solo de la sección en la que estás.
 
+## v83 — ocupación en vivo, cruzando OpenSky con el ADS-B de OPAIN
+- **🔴 En vivo** (arriba en Ocupación): un robot en GitHub pide a OpenSky cada 5 minutos los
+  aviones que hay en El Dorado; la app los pone en la PSN más cercana, con las posiciones que tú
+  hayas ajustado, y se refresca sola cada minuto mientras esté encendido.
+- **Cruce con OPAIN**: carga el ADS-B de OPAIN como archivo (CSV o JSON, con PSN o con latitud y
+  longitud) o pega un enlace que se lea cada minuto. Cada posición queda marcada: **coinciden**
+  (verde azulado), **solo OpenSky** (ámbar), **solo OPAIN** (azul) o **avión distinto** (rojo), y
+  abajo sale la lista de las que no coinciden para ir a cada una.
+- Un avión que estaba quieto y apagó el transpondedor se sigue contando hasta 10 horas, con el
+  borde punteado, hasta que se le vea moverse.
+- Si la foto de OpenSky tiene más de 20 minutos, la app avisa (puede ser que se acabaron las
+  consultas gratis del día).
 ## v82 — una página por sección y menú inicial
 - **Al abrir aparece un menú inicial** con tres opciones: ⚠️ Restricciones, 🛩️ Ocupación y
   ⏱️ Línea del tiempo. Cada una es una página aparte, con su propio enlace:
