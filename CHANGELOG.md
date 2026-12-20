@@ -1,7 +1,7 @@
 # Historial
 
-## v89 — aviación general, sugeridas por franja horaria y app instalable
-- **Aviación general fuera de las terminales.** En la página ✏️ Edición, editor de restricciones → ⭐ Sugeridas
+## v90 — aviación general, sugeridas por franja horaria y app instalable
+- **Aviación general fuera de las terminales.** En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
   y criterios, hay un ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
   vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
   Policía) o por ser un avión ejecutivo sin aerolínea. Con el ajuste encendido:
@@ -32,6 +32,24 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+
+## v89 — guía en cada sección y Edición solo para la visual
+- **Guía interactiva al entrar a cada sección**, igual a la de Swing gate: oscurece la pantalla,
+  resalta cada parte (el menú, el buscador, los sectores, el mapa, los resultados, las
+  herramientas) y explica para qué sirve, con **Saltar, Atrás, Siguiente y Empezar**. Se abre sola
+  la primera vez que entras a Restricciones, Ocupación, Línea del tiempo o Edición del mapa, y se
+  vuelve a ver con **ⓘ** (el antiguo botón «?»). La ventana de colores y palabras útiles ya no
+  sale sola: está en el último paso de la guía.
+- **Las mismas palabras en todas:** «☰ Menú», «🏠 Menú de inicio» (antes «Menú principal»),
+  «ⓘ Guía», «Edición del mapa» y los mismos íconos que en el menú de inicio.
+- **El menú de inicio usa la misma visual de las secciones**: fondo claro, tarjetas blancas y el
+  color de cada sección arriba (en oscuro si el equipo está en modo oscuro).
+- **✏️ Edición del mapa queda solo para cambiar la visual**, pensada para quien desarrolla la
+  aplicación. Ya no trae buscador, sectores, lista de PSN, filtros, resultados ni reglas. Arriba
+  quedan **🏠 Menú de inicio** y los botones de **Zoom y vista** (acercar, alejar, todo, centrar,
+  tema, ubicar, formas, guardar, mover), más **Capas**, **Ajustes** y **Guía**.
+- **✏️ Editar restricciones pasa a la sección Restricciones**, para que el editor de reglas no se
+  pierda al sacarlo de Edición.
 
 ## v87 — el menú lleva a todo
 - El botón **☰ Menú** también trae **Swing gate** y **Estudio de restricciones**.

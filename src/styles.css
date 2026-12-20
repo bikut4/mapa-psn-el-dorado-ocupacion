@@ -1544,3 +1544,36 @@ body.dark-mode .vivo-box .vc-solo_op{background:#0c3550;color:#bae6fd}
 body.dark-mode .vivo-box .vc-distinto{background:#4c1d1d;color:#fecaca}
 body.dark-mode .vivo-url input{background:#111827;border-color:#374151;color:#e5e7eb}
 body.dark-mode .vivo-err{color:#fca5a5}
+/* ===== v89: guía interactiva de cada sección (igual a la de Swing gate) ===== */
+:root{--sec:#0f172a}
+body.pag-restr{--sec:#f59e0b}body.pag-ocu{--sec:#0ea5e9}body.pag-linea{--sec:#8b5cf6}body.pag-edit{--sec:#64748b}
+.g-tour{position:fixed;inset:0;z-index:300}
+.g-tour[hidden]{display:none}
+.g-foco{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,14,20,.58);outline:3px solid var(--sec);pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
+.g-caja{position:fixed;max-width:400px;width:calc(100% - 16px);background:#fff;color:#0f172a;border-radius:20px;padding:20px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.3);border-top:6px solid var(--sec)}
+.g-paso h3{font-size:1.25rem;margin:0 0 6px}
+.g-paso p{margin:0;color:#475569;font-size:1rem;line-height:1.45}
+.g-paso .g-mas{margin-top:10px}
+.g-demo{display:inline-flex;align-items:center;min-height:26px;padding:0 9px;border-radius:9px;background:#0f172a;color:#fff;font-weight:700;font-size:.86rem;margin:1px;vertical-align:middle;white-space:nowrap}
+.g-demo.suave{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+.g-demo.ok{background:var(--ok)}.g-demo.mal{background:var(--bad)}.g-demo.lim{background:var(--warn)}
+.g-demo.cafe{background:#92400e}.g-demo.sala{background:#7dd3fc;color:#0c4a6e}.g-demo.adsb{background:#0d9488}
+.g-puntos{display:flex;gap:6px;justify-content:center;margin:14px 0 12px}
+.g-puntos span{width:8px;height:8px;border-radius:50%;background:#cbd5e1}.g-puntos span.on{background:var(--sec);width:20px;border-radius:4px}
+.g-bot{display:flex;gap:8px;align-items:center}.g-bot span{flex:1}
+.g-b{min-height:42px;padding:0 16px;border-radius:12px;border:0;background:#0f172a;color:#fff;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+.g-b.suave{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+.g-b[hidden]{display:none}
+body.g-on .hint{opacity:0!important}
+body.dark-mode .g-caja{background:#1e293b;color:#f1f5f9}
+body.dark-mode .g-paso p{color:#cbd5e1}
+body.dark-mode .g-demo.suave,body.dark-mode .g-b.suave{background:#0f172a;color:#f1f5f9;border-color:#475569}
+body.dark-mode .g-b{background:#f1f5f9;color:#0f172a}
+/* ===== v89: Edición solo con la visual: «🏠 Menú de inicio» y los botones de Zoom y vista arriba ===== */
+body.pag-edit .search-row,body.pag-edit #quickRow,body.pag-edit #zonePills,body.pag-edit .sug-strip,body.pag-edit #hint,
+body.pag-edit #showDockBtn,body.pag-edit #sheet,body.pag-edit .legend-strip,body.pag-edit #zrules,body.pag-edit #toolsDock,
+body.pag-edit #modoLista,body.pag-edit .filter-drawer,body.pag-edit .occ-drawer{display:none!important}
+body.pag-edit .hud .tools-panel.ed-barra{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px;border-radius:16px;
+  border:1px solid #e2e8f0;max-height:none;overflow:visible;padding:8px}
+body.pag-edit .hud .tools-panel.ed-barra button{width:58px;height:54px}
+body.pag-edit .modo-row>button.m-tog{background:#0f172a;color:#fff}

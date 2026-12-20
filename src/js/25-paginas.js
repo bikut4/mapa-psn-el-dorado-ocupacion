@@ -11,8 +11,22 @@
 }
 if(PAGINA){
   document.body.classList.add('pag-'+PAGINA);
-  /* en Edición el menú «Zoom y vista» arranca abierto */
-  if(PAGINA==='edit'){const td=$('toolsDock');if(td)td.classList.add('open');}
+  /* v89: Edición es solo para la visual del mapa (personal que desarrolla la aplicación).
+     Arriba quedan el botón «🏠 Menú de inicio» y los botones de «Zoom y vista», que reemplazan
+     al buscador, los filtros y las demás herramientas.  Capas, Ajustes y la Guía se suman ahí. */
+  if(PAGINA==='edit'){
+    const td=$('toolsDock'),tm=$('toolsMenu'),hud=document.querySelector('.hud');
+    if(td)td.classList.add('open');
+    if(tm&&hud){
+      [['openLayers','🗂','Capas','Fondo del mapa y qué mostrar'],['openCfg','⚙️','Ajustes','Tema, apariencia, tamaños y transparencias'],['__guia','ⓘ','Guía','Cómo usar Edición del mapa']]
+        .forEach(([id,ic,l,t])=>{const b=document.createElement('button');b.type='button';b.id='ed-'+id.replace(/_/g,'');
+          b.dataset.label=l;b.title=t;b.setAttribute('aria-label',t);b.textContent=ic;
+          b.onclick=()=>{if(id==='__guia'){if(window.__guia)window.__guia.abre();}else $(id).click();};tm.append(b);});
+      tm.classList.add('ed-barra');hud.append(tm);
+    }
+    const tog=$('modoTog');tog.innerHTML='🏠 Menú de inicio';tog.title='Volver al menú de inicio';tog.removeAttribute('aria-haspopup');
+    tog.onclick=e=>{e.stopPropagation();irPagina('inicio');};
+  }
   document.title='El Dorado · '+PAG_NOM[PAGINA]+' (PSN)';
   const cb=document.querySelector('#cfgPanel .lp-head b');
   if(cb)cb.textContent='⚙️ Ajustes de '+PAG_NOM[PAGINA];

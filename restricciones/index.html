@@ -1562,6 +1562,39 @@ body.dark-mode .vivo-box .vc-solo_op{background:#0c3550;color:#bae6fd}
 body.dark-mode .vivo-box .vc-distinto{background:#4c1d1d;color:#fecaca}
 body.dark-mode .vivo-url input{background:#111827;border-color:#374151;color:#e5e7eb}
 body.dark-mode .vivo-err{color:#fca5a5}
+/* ===== v89: guía interactiva de cada sección (igual a la de Swing gate) ===== */
+:root{--sec:#0f172a}
+body.pag-restr{--sec:#f59e0b}body.pag-ocu{--sec:#0ea5e9}body.pag-linea{--sec:#8b5cf6}body.pag-edit{--sec:#64748b}
+.g-tour{position:fixed;inset:0;z-index:300}
+.g-tour[hidden]{display:none}
+.g-foco{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,14,20,.58);outline:3px solid var(--sec);pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
+.g-caja{position:fixed;max-width:400px;width:calc(100% - 16px);background:#fff;color:#0f172a;border-radius:20px;padding:20px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.3);border-top:6px solid var(--sec)}
+.g-paso h3{font-size:1.25rem;margin:0 0 6px}
+.g-paso p{margin:0;color:#475569;font-size:1rem;line-height:1.45}
+.g-paso .g-mas{margin-top:10px}
+.g-demo{display:inline-flex;align-items:center;min-height:26px;padding:0 9px;border-radius:9px;background:#0f172a;color:#fff;font-weight:700;font-size:.86rem;margin:1px;vertical-align:middle;white-space:nowrap}
+.g-demo.suave{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+.g-demo.ok{background:var(--ok)}.g-demo.mal{background:var(--bad)}.g-demo.lim{background:var(--warn)}
+.g-demo.cafe{background:#92400e}.g-demo.sala{background:#7dd3fc;color:#0c4a6e}.g-demo.adsb{background:#0d9488}
+.g-puntos{display:flex;gap:6px;justify-content:center;margin:14px 0 12px}
+.g-puntos span{width:8px;height:8px;border-radius:50%;background:#cbd5e1}.g-puntos span.on{background:var(--sec);width:20px;border-radius:4px}
+.g-bot{display:flex;gap:8px;align-items:center}.g-bot span{flex:1}
+.g-b{min-height:42px;padding:0 16px;border-radius:12px;border:0;background:#0f172a;color:#fff;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+.g-b.suave{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+.g-b[hidden]{display:none}
+body.g-on .hint{opacity:0!important}
+body.dark-mode .g-caja{background:#1e293b;color:#f1f5f9}
+body.dark-mode .g-paso p{color:#cbd5e1}
+body.dark-mode .g-demo.suave,body.dark-mode .g-b.suave{background:#0f172a;color:#f1f5f9;border-color:#475569}
+body.dark-mode .g-b{background:#f1f5f9;color:#0f172a}
+/* ===== v89: Edición solo con la visual: «🏠 Menú de inicio» y los botones de Zoom y vista arriba ===== */
+body.pag-edit .search-row,body.pag-edit #quickRow,body.pag-edit #zonePills,body.pag-edit .sug-strip,body.pag-edit #hint,
+body.pag-edit #showDockBtn,body.pag-edit #sheet,body.pag-edit .legend-strip,body.pag-edit #zrules,body.pag-edit #toolsDock,
+body.pag-edit #modoLista,body.pag-edit .filter-drawer,body.pag-edit .occ-drawer{display:none!important}
+body.pag-edit .hud .tools-panel.ed-barra{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px;border-radius:16px;
+  border:1px solid #e2e8f0;max-height:none;overflow:visible;padding:8px}
+body.pag-edit .hud .tools-panel.ed-barra button{width:58px;height:54px}
+body.pag-edit .modo-row>button.m-tog{background:#0f172a;color:#fff}
 </style>
 </head>
 <body>
@@ -1635,13 +1668,13 @@ body.dark-mode .vivo-err{color:#fca5a5}
     <!-- v86: un solo botón «Menú»; las secciones se despliegan debajo -->
     <button class="m-tog" id="modoTog" aria-haspopup="true" aria-expanded="false" title="Abrir el menú de secciones">☰ Menú<span class="mact"></span><span class="mchev">▾</span></button>
     <div class="modo-lista" id="modoLista" role="menu">
-      <button data-m="restr" class="on" title="Restricciones" role="menuitem">⚠<span class="mlbl"> Restricciones</span></button>
-      <button data-m="ocu" title="Análisis de ocupación" role="menuitem">🛩<span class="mlbl"> Ocupación</span></button>
-      <button data-m="linea" title="Línea del tiempo de la ocupación" role="menuitem">⏱<span class="mlbl"> Línea del tiempo</span></button>
-      <button data-m="edit" title="Edición del mapa" role="menuitem">✎<span class="mlbl"> Edición</span></button>
-      <button data-m="swing" class="m-ext" title="Salas y puertas" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
+      <button data-m="restr" class="on" title="Restricciones" role="menuitem">⚠️<span class="mlbl"> Restricciones</span></button>
+      <button data-m="ocu" title="Ocupación" role="menuitem">🛩️<span class="mlbl"> Ocupación</span></button>
+      <button data-m="linea" title="Línea del tiempo" role="menuitem">⏱️<span class="mlbl"> Línea del tiempo</span></button>
+      <button data-m="edit" title="Edición del mapa" role="menuitem">✏️<span class="mlbl"> Edición del mapa</span></button>
+      <button data-m="swing" class="m-ext" title="Swing gate" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
       <button data-m="estudio" class="m-ext" title="Estudio de restricciones" role="menuitem">📐<span class="mlbl"> Estudio de restricciones</span></button>
-      <button data-m="inicio" class="m-ini" title="Volver al menú principal" role="menuitem">🏠<span class="mlbl"> Menú principal</span></button>
+      <button data-m="inicio" class="m-ini" title="Volver al menú de inicio" role="menuitem">🏠<span class="mlbl"> Menú de inicio</span></button>
     </div>
   </div>
   <div class="search-row">
@@ -1652,7 +1685,7 @@ body.dark-mode .vivo-err{color:#fca5a5}
       <div class="search-dropdown" id="searchDropdown" role="listbox"></div>
     </div>
     
-    <button class="icon-btn" id="openHelp" aria-label="Cómo usar este mapa" title="Cómo usar este mapa">?</button>
+    <button class="icon-btn" id="openHelp" aria-label="Cómo usar la app" title="ⓘ Guía: cómo usar la app">ⓘ</button>
   </div>
   <div class="quick-row" id="quickRow">
     <button class="icon-btn pill" id="openOcu" title="Ocupación estimada con datos públicos"><span>🛩</span><span class="plbl">Ocupación</span></button>
@@ -2198,9 +2231,9 @@ body.dark-mode .vivo-err{color:#fca5a5}
 <datalist id="reIds"></datalist>
 
 <!-- Modal Guía Rápida -->
-<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Cómo usar este mapa">
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Colores y palabras útiles">
   <div class="mbox">
-    <h2>👋 Cómo usar este mapa</h2>
+    <h2>🎨 Colores y palabras útiles</h2>
     <p class="g-intro">Cada avión del mapa es una <b>posición de estacionamiento (PSN)</b>. Así sabrás qué se puede usar y qué no:</p>
     <div class="g-item"><div class="g-dot" style="background:var(--navy)">1</div>
       <p><b>Ubícate.</b> Toca un botón de sector (Espigón norte, Remotas, Carga…) o busca una posición, una aerolínea o un avión.</p></div>
@@ -2231,7 +2264,7 @@ body.dark-mode .vivo-err{color:#fca5a5}
       <dt>Posición de contacto</dt><dd>Tiene puente de abordaje: los pasajeros caminan directo al avión.</dd>
       <dt>Swing gate</dt><dd>Sala flexible: sirve para vuelos nacionales o internacionales.</dd>
     </dl>
-    <button class="close" id="closeHelp">¡Entendido, empezar!</button>
+    <button class="close" id="closeHelp">Listo</button>
   </div>
 </div>
 
@@ -2243,7 +2276,7 @@ body.dark-mode .vivo-err{color:#fca5a5}
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
 var PAGINA='restr';
 var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion'};
-var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición'};
+var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa'};
 var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'psn_theme_eldorado_v27':1};
 (function(){
   if(!PAG_NOM[PAGINA]){PAGINA='';return;}
@@ -2257,7 +2290,7 @@ var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'ps
     S.removeItem=function(x){return r.call(this,k(x));};
   }catch(e){}
 })();
-/* Lleva a otra página (o al menú inicial).  Con file:// hay que nombrar el index.html. */
+/* Lleva a otra página (o al menú de inicio).  Con file:// hay que nombrar el index.html. */
 /* v87: las dos herramientas de afuera se abren en la misma pestaña */
 var PAG_EXT={swing:'https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/',estudio:'https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/'};
 function irPagina(m,hash){
@@ -5203,9 +5236,10 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 /* ===== visibilidad de los controles ===== */
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
-  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
-  /* v82: página de edición: el mapa con «Zoom y vista» (mover, reglas, formas, guardar) */
-  edit:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  /* v89: el editor de restricciones pasa a Restricciones; Edición queda solo con lo visual */
+  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  /* v89: página de edición: solo la visual del mapa (Zoom y vista, capas, ajustes); sin buscador ni filtros */
+  edit:{ver:['openLayers','openCfg']},
   ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
   /* v72: pestaña dedicada a la línea del tiempo */
   linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']}
@@ -7731,7 +7765,7 @@ setTimeout(()=>{
 setTimeout(()=>{try{linDock();}catch(e){}},0);
 function init(){const cw=vw(),ch=vh();kMin=kMinCalc();cam.k=Math.min(cw/W,(ch-120)/H)*1.0;cam.k=clampK(cam.k);cam.cx=W/2;cam.cy=H/2+25/cam.k;applyCam();}
 addEventListener('resize',()=>{kMin=kMinCalc();applyCam();try{linDock();}catch(e){}});init();
-try{if(!localStorage.getItem(HELP_KEY))$('helpModal').classList.add('open');}catch(e){}
+/* v89: ya no se abre sola la ayuda de colores; la reemplaza la guía interactiva de cada sección (29-guia.js) */
 window.__v28Sync();
 /* v73: la interfaz se pinta primero y el mapa real se arma en el siguiente cuadro,
    así en teléfonos lentos la aplicación responde de una vez en vez de quedarse en blanco */
@@ -8924,8 +8958,22 @@ menusPinta();
 }
 if(PAGINA){
   document.body.classList.add('pag-'+PAGINA);
-  /* en Edición el menú «Zoom y vista» arranca abierto */
-  if(PAGINA==='edit'){const td=$('toolsDock');if(td)td.classList.add('open');}
+  /* v89: Edición es solo para la visual del mapa (personal que desarrolla la aplicación).
+     Arriba quedan el botón «🏠 Menú de inicio» y los botones de «Zoom y vista», que reemplazan
+     al buscador, los filtros y las demás herramientas.  Capas, Ajustes y la Guía se suman ahí. */
+  if(PAGINA==='edit'){
+    const td=$('toolsDock'),tm=$('toolsMenu'),hud=document.querySelector('.hud');
+    if(td)td.classList.add('open');
+    if(tm&&hud){
+      [['openLayers','🗂','Capas','Fondo del mapa y qué mostrar'],['openCfg','⚙️','Ajustes','Tema, apariencia, tamaños y transparencias'],['__guia','ⓘ','Guía','Cómo usar Edición del mapa']]
+        .forEach(([id,ic,l,t])=>{const b=document.createElement('button');b.type='button';b.id='ed-'+id.replace(/_/g,'');
+          b.dataset.label=l;b.title=t;b.setAttribute('aria-label',t);b.textContent=ic;
+          b.onclick=()=>{if(id==='__guia'){if(window.__guia)window.__guia.abre();}else $(id).click();};tm.append(b);});
+      tm.classList.add('ed-barra');hud.append(tm);
+    }
+    const tog=$('modoTog');tog.innerHTML='🏠 Menú de inicio';tog.title='Volver al menú de inicio';tog.removeAttribute('aria-haspopup');
+    tog.onclick=e=>{e.stopPropagation();irPagina('inicio');};
+  }
   document.title='El Dorado · '+PAG_NOM[PAGINA]+' (PSN)';
   const cb=document.querySelector('#cfgPanel .lp-head b');
   if(cb)cb.textContent='⚙️ Ajustes de '+PAG_NOM[PAGINA];
@@ -9292,6 +9340,101 @@ $('vivoOpQuita').onclick=()=>{VIVO.op=null;VIVO.opNom='';vivoGuarda();VIVO.on?vi
 $('vivoUrl').onchange=()=>{VIVO.opUrl=$('vivoUrl').value.trim();vivoGuarda();if(VIVO.on)vivoTrae(true);};
 vivoPinta();
 if(VIVO.on)setTimeout(vivoEnciende,1500);
+/* ===== v89: guía interactiva de cada sección (misma forma que la de Swing gate) =====
+   Se abre sola la primera vez que se entra a cada sección y se vuelve a ver con ⓘ.
+   Cada paso resalta una parte de la pantalla y explica para qué sirve.  Todas las secciones usan
+   las mismas palabras: «☰ Menú», «🏠 Menú de inicio», «ⓘ Guía», Saltar / Atrás / Siguiente / Empezar.
+   Un paso es [selector o función, título, texto]; sin selector (o si no se ve) la caja va al centro. */
+(function(){
+  if(!PAGINA)return;
+  const B=(t,c='')=>`<span class="g-demo ${c}">${t}</span>`;
+  const LTON=()=>document.body.classList.contains('lt-on');
+  const MENU=['#modoTog','El menú',`Con ${B('☰ Menú','suave')} pasas a otra sección: Restricciones, Ocupación, Línea del tiempo, Edición del mapa, Swing gate o Estudio de restricciones. Abajo está ${B('🏠 Menú de inicio','suave')}.`];
+  const BUSCA=['#searchWrap','Busca',`Escribe una posición (por ejemplo 29), una aerolínea o un avión y el mapa te lleva a ella.`];
+  const SECT=['#zonePills','Ubícate',`Toca un sector (Espigón norte, Remotas, Carga…) para ir allá, o ${B('🗺 Todo el aeropuerto','suave')} para verlo completo.`];
+  const VOLVER=['#openHelp','Volver a esta guía',`Con ${B('ⓘ','suave')} vuelves a ver esta guía cuando quieras. Ahí mismo están todos los colores y las palabras útiles.`];
+  const VISTA=['#quickRow','Herramientas',`${B('🗂 Capas','suave')} elige qué se ve en el mapa y ${B('⚙️ Ajustes','suave')} cambia la vista (mapa real o esquema, tema y tamaños). Lo que cambies en Ajustes se queda en esta sección.`];
+  const P={
+    restr:[
+      [null,'⚠️ Restricciones',`Aquí ves qué posiciones (PSN) quedan bloqueadas o con límite cuando ocupas una. Te mostramos cada parte en pocos pasos.`],
+      MENU,BUSCA,SECT,
+      ['#nodes','Toca una posición',`Se pinta de ${B('verde','ok')} y el mapa marca sus vecinas: ${B('rojo','mal')} no se puede usar, ${B('naranja','lim')} se usa con límite. Toca varias para ver qué pasa si están ocupadas a la vez.`],
+      ['#showDockBtn','Los resultados',`En ${B('▲ Ver resultados y elegir avión','suave')} están ${B('⚠ Qué bloquea','suave')}, ${B('✈ Mi avión','suave')} (elige el tamaño o el modelo y el resultado se ajusta) y ${B('ℹ Sala y datos','suave')}.`],
+      ['#quickRow','Herramientas',`${B('📋 Lista de PSN','suave')} muestra una posición y solo lo que restringe · ${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('✏️ Editar restricciones','suave')} cambia las reglas · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],
+      VOLVER],
+    ocu:[
+      [null,'🛩️ Ocupación',`Aquí ves qué posiciones parecen ocupadas, con la señal pública de los aviones (ADS-B) y el tablero de vuelos. Es una estimación, no la asignación real.`],
+      MENU,
+      ['#openOcu','Abre la ocupación',`${B('🛩 Ocupación','suave')} trae la foto del momento, la asignación sugerida y el análisis de un periodo. Colores: ${B('café','cafe')} criterio propio, ${B('azul claro','sala')} asumida por la sala y ${B('verde azulado','adsb')} confirmada por ADS-B.`],
+      ['#toggleOcc','Máxima ocupación',`${B('Máx. ocupación','suave')} carga configuraciones de capacidad máxima y cuenta cuántos aviones de cada tamaño caben.`],
+      BUSCA,SECT,
+      ['#quickRow','Herramientas',`${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],
+      VOLVER],
+    linea:[ /* en computador y tablet (v88, clase lt-on) la barra de tiempo va arriba y el análisis a la derecha */
+      [null,'⏱️ Línea del tiempo',`Aquí recorres el día o la semana y ves en el mapa cómo se van ocupando las posiciones, hora por hora.`],
+      MENU,
+      ['#linPlay','Reproduce y elige la hora',`${B('▶ Reproducir','suave')} recorre el día. Desliza la barra para ir a otra hora; con ‹ › vas paso a paso, y la velocidad cambia entre Lento, Normal y Rápido.`,LTON],
+      ['#ltSide','El análisis',`A la derecha están las cifras, la curva, los movimientos y el uso de las posiciones. ${B('📊 Análisis','suave')} lo muestra u oculta.`,LTON],
+      ['#openLin','Abre la línea',`${B('⏱ Línea del tiempo','suave')} abre la curva. Elige de dónde salen los datos (medido, operación del día o la semana), toca ${B('▶','suave')} para reproducir y ${B('▭ Solo la línea','suave')} para dejar solo la curva sobre el mapa.`,()=>!LTON()],
+      ['#nodes','El mapa',`Las posiciones se pintan según la hora elegida. Toca una para ver quién la ocupa.`],
+      ['#ltMas','Mostrar',`${B('🗂 Mostrar','suave')} trae Ver todo el aeropuerto, mapa real o esquema, ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')}.`,LTON],
+      [SECT[0],SECT[1],SECT[2],()=>!LTON()],[VISTA[0],VISTA[1],VISTA[2],()=>!LTON()],
+      [()=>LTON()?'#ltGuia':'#openHelp',VOLVER[1],`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras. Ahí mismo están todos los colores y las palabras útiles.`]],
+    edit:[
+      [null,'✏️ Edición del mapa',`Este módulo es solo para cambiar la visual del mapa, para el personal que desarrolla la aplicación. Lo que cambies aquí se ve en todas las secciones.`],
+      ['#modoTog','Volver al menú',`${B('🏠 Menú de inicio','suave')} te devuelve al menú para entrar a otra sección.`],
+      ['#toolsMenu','Zoom y vista',`${B('+ Acercar','suave')} ${B('− Alejar','suave')} ${B('⤢ Todo','suave')} ${B('◎ Centrar','suave')}: mueve la vista. También puedes usar los dedos o la rueda del ratón.`],
+      ['#zmove','Ubicar posiciones',`${B('✥ Ubicar','suave')} elige una o varias posiciones y muévelas o gíralas con precisión. ${B('✎ Mover','suave')} las arrastra con el dedo.`],
+      ['#openShapes','Calles y edificios',`${B('🏢 Formas','suave')} dibuja y corrige calles de rodaje y edificios.`],
+      ['#ed-openLayers','Capas y ajustes',`${B('🗂 Capas','suave')} elige el fondo y qué se ve en el mapa. ${B('⚙️ Ajustes','suave')} cambia tema, apariencia, tamaños y transparencias.`],
+      ['#zsave','Guardar',`${B('💾 Guardar','suave')} descarga una copia de la aplicación con tus cambios, para compartirla o abrirla en otro equipo.`],
+      ['#ed-guia','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras.`]]
+  }[PAGINA];
+  if(!P)return;
+  const TODOS0=P.slice();
+  const KEY='psn_v89_guia_'+PAGINA;
+  const g=document.createElement('div');g.className='g-tour';g.hidden=true;g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gTit');
+  g.innerHTML=`<div class="g-foco" id="gFoco"></div><div class="g-caja" id="gCaja"><div class="g-paso" id="gPaso"></div><div class="g-puntos" id="gPuntos"></div>
+    <div class="g-bot"><button type="button" class="g-b suave" id="gSaltar">Saltar</button><span></span><button type="button" class="g-b suave" id="gAtras">Atrás</button><button type="button" class="g-b" id="gSig">Siguiente</button></div></div>`;
+  document.body.append(g);
+  const q=id=>document.getElementById(id),foco=q('gFoco'),caja=q('gCaja');
+  let k=0;
+  const objetivo=()=>{let s=P[k][0];if(typeof s==='function')s=s();if(!s)return null;const el=document.querySelector(s);if(!el)return null;
+    const r=el.getBoundingClientRect();if(r.width<2||r.height<2||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return null;
+    for(let e=el;e&&e.nodeType===1;e=e.parentElement){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return null;}
+    return el;};
+  const ubica=()=>{const el=objetivo();
+    if(!el){foco.style.cssText='left:50%;top:50%;width:0;height:0';caja.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%)';return;}
+    const r=el.getBoundingClientRect(),m=6,W=innerWidth,H=innerHeight;
+    const top=Math.max(4,r.top-m),bot=Math.min(H-4,r.bottom+m),lf=Math.max(4,r.left-m),rt=Math.min(W-4,r.right+m);
+    foco.style.cssText=`left:${lf}px;top:${top}px;width:${Math.max(0,rt-lf)}px;height:${Math.max(0,bot-top)}px`;
+    const ch=caja.offsetHeight,cw=caja.offsetWidth;
+    let y=bot+12,x=Math.min(Math.max(8,r.left),W-cw-8);
+    if(y+ch>H-8)y=top-ch-12;
+    if(y<8){ /* no cabe arriba ni abajo: al lado, o abajo de la pantalla si el resaltado es grande */
+      if(lf-cw-12>=8){x=lf-cw-12;y=Math.min(Math.max(8,r.top),H-ch-8);}
+      else if(rt+cw+12<=W-8){x=rt+12;y=Math.min(Math.max(8,r.top),H-ch-8);}
+      else y=Math.max(8,H-ch-8);}
+    caja.style.cssText=`left:${x}px;top:${y}px`;};
+  const pinta=()=>{const [,t,d]=P[k];q('gPaso').innerHTML=`<h3 id="gTit">${t}</h3><p>${d}</p>`+(k===P.length-1?`<p class="g-mas"><button type="button" class="g-b suave" id="gColores">🎨 Ver todos los colores y palabras</button></p>`:'');
+    q('gPuntos').innerHTML=P.map((_,j)=>`<span class="${j===k?'on':''}"></span>`).join('');
+    q('gAtras').hidden=!k;q('gSig').textContent=k===P.length-1?'Empezar':'Siguiente';
+    const c=q('gColores');if(c)c.onclick=()=>{cierra();$('helpModal').classList.add('open');};
+    const el=objetivo();if(el&&el.scrollIntoView&&!(el instanceof SVGElement))try{el.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
+    ubica();setTimeout(()=>{if(!g.hidden)ubica();},350);};
+  const abre=()=>{P.length=0;TODOS0.forEach(x=>{if(!x[3]||x[3]())P.push(x);});try{$('modoRow').classList.remove('abierto');}catch(e){}k=0;g.hidden=false;document.body.classList.add('g-on');pinta();q('gSig').focus();};
+  const cierra=()=>{g.hidden=true;document.body.classList.remove('g-on');try{localStorage.setItem(KEY,'1');}catch(e){}};
+  q('gSig').onclick=()=>{if(k<P.length-1){k++;pinta();}else cierra();};
+  q('gAtras').onclick=()=>{if(k){k--;pinta();}};
+  q('gSaltar').onclick=cierra;
+  addEventListener('resize',()=>{if(!g.hidden)ubica();});
+  document.addEventListener('keydown',e=>{if(g.hidden)return;if(e.key==='Escape')cierra();if(e.key==='ArrowRight')q('gSig').click();if(e.key==='ArrowLeft')q('gAtras').click();});
+  const oh=$('openHelp');if(oh)oh.onclick=abre;
+  window.__guia={abre,cierra,abierta:()=>!g.hidden};
+  /* la primera vez se abre sola (si se llegó con un atajo de otra sección, se deja para la próxima) */
+  let visto=null;try{visto=localStorage.getItem(KEY);}catch(e){}
+  if(!visto&&!location.hash)setTimeout(abre,900);
+})();
 /* ===== v83: aviación general =====
    La aviación general (y la de Estado: FAC, Ejército, Armada, Policía) opera en hangares privados,
    no en las posiciones de las terminales.  Con «Sacar la aviación general» encendido (de fábrica):

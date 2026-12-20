@@ -11,69 +11,72 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>El Dorado · Posiciones de estacionamiento (PSN)</title>
 <style>
+/* v88: la misma visual de las secciones: fondo claro, tarjetas blancas, letra azul noche */
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef2f7;color:#0f172a;
   display:flex;flex-direction:column;align-items:center;padding:max(28px,env(safe-area-inset-top)) 18px 28px}
 #instalar{margin:18px 0 0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 #instalar button{font:inherit;font-size:1rem;padding:10px 18px;border-radius:12px;border:1px solid #60a5fa;background:#1d4ed8;color:#fff;cursor:pointer}
 #instalar small{color:#94a3b8}
 header{text-align:center;max-width:720px;margin-bottom:22px}
-header h1{font-size:1.5rem;margin:0 0 6px;color:#fff}
-header p{margin:0;color:#94a3b8;font-size:.95rem;line-height:1.4}
+header h1{font-size:1.5rem;margin:0 0 6px;color:#0f172a}
+header p{margin:0;color:#475569;font-size:.95rem;line-height:1.4}
 .opc{display:grid;gap:14px;width:100%;max-width:960px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-a.card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:#1e293b;border:1px solid #334155;
-  border-radius:18px;padding:20px 20px 18px;transition:transform .12s,border-color .12s,background .12s}
-a.card:hover,a.card:focus-visible{transform:translateY(-2px);border-color:#60a5fa;background:#22304a;outline:none}
+a.card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:#fff;border:1px solid #e2e8f0;
+  border-radius:20px;padding:20px 20px 18px;box-shadow:0 6px 20px #0f172a14;transition:transform .12s,box-shadow .12s}
+a.card:hover,a.card:focus-visible{transform:translateY(-2px);box-shadow:0 10px 28px #0f172a24;outline:none}
 .ico{font-size:2rem;line-height:1}
-.card b{font-size:1.15rem;color:#fff}
-.card span{color:#cbd5e1;font-size:.92rem;line-height:1.4}
-.card .ir{margin-top:auto;padding-top:8px;color:#60a5fa;font-weight:600;font-size:.9rem}
-.c-edit{border-top:4px solid #94a3b8}.c-sg{border-top:4px solid #34d399}.c-est{border-top:4px solid #f472b6}
-h2.sub{width:100%;max-width:960px;margin:26px 0 12px;font-size:1rem;color:#94a3b8;font-weight:700;letter-spacing:.02em}
-.c-restr{border-top:4px solid #f59e0b}.c-ocu{border-top:4px solid #38bdf8}.c-linea{border-top:4px solid #a78bfa}
+.card b{font-size:1.15rem;color:#0f172a}
+.card span{color:#475569;font-size:.92rem;line-height:1.4}
+.card .ir{margin-top:auto;padding-top:8px;color:#0f172a;font-weight:800;font-size:.9rem}
+.c-restr{border-top:6px solid #f59e0b!important}.c-ocu{border-top:6px solid #0ea5e9!important}.c-linea{border-top:6px solid #8b5cf6!important}
+.c-edit{border-top:6px solid #64748b!important}.c-sg{border-top:6px solid #10b981!important}.c-est{border-top:6px solid #ec4899!important}
 footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width:640px;line-height:1.4}
+@media (prefers-color-scheme:dark){
+  body{background:#0f172a;color:#e2e8f0}header h1,.card b,.card .ir{color:#f1f5f9}header p,.card span{color:#cbd5e1}
+  a.card{background:#1e293b;border-color:#334155;box-shadow:none}}
 </style>
 </head>
 <body>
 <header>
   <h1>✈️ Aeropuerto El Dorado · Posiciones (PSN)</h1>
-  <p>Elige a qué parte quieres entrar. Cada una abre en el esquema y guarda sus propios ajustes de pantalla.</p>
+  <p>Elige a qué sección quieres entrar. La primera vez cada una te muestra una guía corta; la vuelves a ver con ⓘ.</p>
 </header>
 <main class="opc">
   <a class="card c-restr" href="restricciones/">
     <div class="ico">⚠️</div><b>Restricciones</b>
-    <span>Elige posiciones en el mapa y mira qué bloquean. Lista de PSN y filtros.</span>
-    <div class="ir">Entrar →</div>
+    <span>Elige posiciones en el mapa y mira qué bloquean. Lista de PSN, filtros y editor de restricciones.</span>
+    <div class="ir">Entrar ›</div>
   </a>
   <a class="card c-ocu" href="ocupacion/">
     <div class="ico">🛩️</div><b>Ocupación</b>
     <span>Ocupación con datos públicos, asignación sugerida, escenarios de máxima ocupación y análisis de un periodo.</span>
-    <div class="ir">Entrar →</div>
+    <div class="ir">Entrar ›</div>
   </a>
   <a class="card c-linea" href="linea-del-tiempo/">
     <div class="ico">⏱️</div><b>Línea del tiempo</b>
     <span>Recorre el día o la semana y mira cómo avanza la ocupación de las posiciones en el mapa.</span>
-    <div class="ir">Entrar →</div>
+    <div class="ir">Entrar ›</div>
   </a>
   <a class="card c-edit" href="edicion/">
     <div class="ico">✏️</div><b>Edición del mapa</b>
-    <span>Zoom y vista con todas las herramientas: mover y ubicar posiciones, editar restricciones, calles y edificios, y guardar la versión con tus cambios.</span>
-    <div class="ir">Entrar →</div>
+    <span>Solo la visual del mapa, para el personal que desarrolla la aplicación: zoom y vista, ubicar y mover posiciones, calles y edificios, capas y ajustes.</span>
+    <div class="ir">Entrar ›</div>
   </a>
 
   <a class="card c-sg ext" href="https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/">
     <div class="ico">🚪</div><b>Swing gate</b>
     <span>Salas y puertas: cuándo habilitar cada sala y abrir cada puerta, con su línea del tiempo.</span>
-    <div class="ir">Entrar →</div>
+    <div class="ir">Entrar ›</div>
   </a>
   <a class="card c-est ext" href="https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/">
     <div class="ico">📐</div><b>Estudio de restricciones</b>
     <span>El estudio de restricciones entre posiciones de estacionamiento.</span>
-    <div class="ir">Entrar →</div>
+    <div class="ir">Entrar ›</div>
   </a>
 </main>
 <div id="instalar" hidden><button id="btnInst">📲 Instalar en este dispositivo</button><small id="instTxt"></small></div>
-<footer>Las reglas, posiciones y datos que cargues se comparten entre todas las partes en este dispositivo: lo que cambies en Edición se ve en las demás.</footer>
+<footer>Las reglas, posiciones y datos que cargues se comparten entre todas las secciones en este dispositivo: lo que cambies en Edición del mapa se ve en las demás.</footer>
 <script>
 /* abierto con doble clic (file://) hay que nombrar el index.html de cada carpeta */
 if(location.protocol==='file:')document.querySelectorAll('a.card:not(.ext)').forEach(function(a){a.href=a.getAttribute('href')+'index.html';});
