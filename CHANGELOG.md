@@ -1,5 +1,20 @@
 # Historial
 
+## v82 — una página por sección y menú inicial
+- **Al abrir aparece un menú inicial** con tres opciones: ⚠️ Restricciones, 🛩️ Ocupación y
+  ⏱️ Línea del tiempo. Cada una es una página aparte, con su propio enlace:
+  `…/restricciones/`, `…/ocupacion/` y `…/linea-del-tiempo/`.
+- **Cada página tiene sus propios ajustes de pantalla.** Lo que cambies en ⚙️ Ajustes (mapa real o
+  esquema, tema, fluidez, apariencia, controles en pantalla, capas) se queda en esa página y no
+  cambia las otras. La primera vez cada una arranca con los ajustes que ya tenías. Las reglas, las
+  posiciones, las sugeridas y el periodo cargado sí se comparten.
+- **Las tres arrancan siempre en el esquema.** El mapa real se activa desde Ajustes.
+- Arriba sigue la barra de secciones, ahora con 🏠 para volver al menú; tocar otra sección abre
+  su página. Los atajos entre secciones («Ver en la línea del tiempo», «Ver la semana») llevan a la
+  página que corresponde y la dejan lista.
+- En el teléfono la barra muestra el nombre solo de la sección en la que estás, para que quepa en
+  una línea.
+
 ## v80 — el mapa se mueve y se acerca sin trabarse
 - **Al arrastrar, pellizcar o usar la rueda, el mapa ya no se vuelve a dibujar en cada cuadro.**
   Se mueve y se escala la imagen que ya estaba pintada, y al soltar se dibuja una sola vez en el

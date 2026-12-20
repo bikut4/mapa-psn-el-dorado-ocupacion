@@ -321,6 +321,7 @@ const MODOS={
 let MODO='restr';
 try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
 if(!MODOS[MODO])MODO='restr';
+if(PAGINA)MODO=PAGINA; /* v82: cada página tiene su sección fija */
 const HUDK='psn_v41_hud';
 const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openCfg','Ajustes de pantalla'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
 let HUDV={};
@@ -336,7 +337,7 @@ function applyHud(){
   document.body.classList.toggle('modo-linea',MODO==='linea');
   for(const [id] of HUD_ITEMS){
     const on=HUDV[id]!==false&&perm.includes(id);
-    if(id==='__pop'){if(!on)hidePop();continue;}
+    if(id==='__pop'){if(!on)try{hidePop();}catch(e){}continue;} /* hidePop usa variables que aún no existen al cargar */
     if(id==='__sec'){document.querySelectorAll('.sec-chip,.sec-sel').forEach(e=>e.style.display=on?'':'none');continue;}
     if(id==='__leg'){const e=document.querySelector('.legend-strip');if(e)e.style.visibility=on?'':'hidden';continue;}
     const e=$(id);if(e)e.style.display=on?'':'none';
@@ -348,7 +349,9 @@ function applyHud(){
 }
 function renderHudList(){
   const box=$('hudList');if(!box)return;box.replaceChildren();
+  const perm=(MODOS[MODO]||MODOS.restr).ver;
   for(const [id,lbl] of HUD_ITEMS){
+    if(PAGINA&&!perm.includes(id))continue;
     const l=document.createElement('label');
     const c=document.createElement('input');c.type='checkbox';c.checked=HUDV[id]!==false;
     c.onchange=()=>{HUDV[id]=c.checked;applyHud();};
@@ -357,6 +360,7 @@ function renderHudList(){
 }
 function setModo(m,manual){
   if(!MODOS[m])return;
+  if(PAGINA&&m!==PAGINA){irPagina(m);return;}
   MODO=m;try{localStorage.setItem('psn_v48_modo',m);}catch(e){}
   if(m==='restr'){
     if(typeof openOcuPanel==='function')openOcuPanel(false);
@@ -382,7 +386,7 @@ function setModo(m,manual){
     :m==='linea'?'Pestaña de la línea del tiempo: recorre el día y mira avanzar la ocupación en el mapa.'
     :'Pestaña de restricciones: elige posiciones en el mapa y mira qué bloquean.');
 }
-document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>setModo(b.dataset.m,true));
+document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>b.dataset.m==='inicio'?irPagina('inicio'):setModo(b.dataset.m,true));
 applyHud();renderHudList();
 applyHud();renderHudList();
 $('hudFab').onclick=()=>{

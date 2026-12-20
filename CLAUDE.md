@@ -6,8 +6,17 @@ Léeme antes de tocar nada. Esta guía existe para que cada cambio cueste lo men
 ## Qué es
 
 Consultor de restricciones entre posiciones de estacionamiento (PSN) del aeropuerto El Dorado
-(SKBO/BOG), para OPAIN. Es **una sola página web sin dependencias ni servidor**: `index.html` se
-abre con doble clic y funciona sin internet (salvo la capa satélite y el botón de datos recientes).
+(SKBO/BOG), para OPAIN. Son **páginas web sin dependencias ni servidor** que se abren con doble clic y
+funcionan sin internet (salvo la capa satélite y el botón de datos recientes).
+
+**v82: una página por sección.** `index.html` (raíz) es el **menú inicial** (`src/menu.html`, a mano) y
+hay tres páginas armadas, cada una con la aplicación completa pero con su sección fija:
+`restricciones/index.html`, `ocupacion/index.html` y `linea-del-tiempo/index.html`. La variable
+`PAGINA` (`'restr'`, `'ocu'`, `'linea'`, en `00-pagina.js`) la pone el armado. Cada página guarda sus
+**propios ajustes de pantalla** (las claves de `AJ_PAG` se guardan con `@página`); reglas, posiciones,
+sugeridas y periodo se comparten. Todas arrancan en el **esquema**. Pasar a otra sección navega
+(`irPagina`), y los atajos entre secciones viajan en el `#` (`#semana`, `#per=N`, `#periodo`, ver
+`25-paginas.js`). Si agregas un ajuste de pantalla que deba ser propio de cada página, súmalo a `AJ_PAG`.
 
 - **Entrega:** se publica aquí, en `main`. El usuario prefiere que los cambios se suban al
   repositorio; además se le manda el archivo suelto cuando lo pide ("dame el HTML para local").
@@ -16,7 +25,7 @@ abre con doble clic y funciona sin internet (salvo la capa satélite y el botón
 
 ## Reglas de trabajo (así se ahorra)
 
-1. **No leas `index.html`.** Es un archivo **generado** de 600 KB. Está en el repositorio solo
+1. **No leas `*/index.html`.** Son archivos **generados** de 700 KB. Está en el repositorio solo
    porque es lo que se publica y se descarga.
 2. **Edita en `src/`**, que está partido en piezas pequeñas (ver el mapa de abajo). Para encontrar
    algo: `grep -n "texto" src/js/*.js src/styles.css src/body.html`.
@@ -24,8 +33,8 @@ abre con doble clic y funciona sin internet (salvo la capa satélite y el botón
    `patchNN.py`; ya no hacen falta y cuestan el triple.)
 4. **Arma y prueba** con dos comandos:
    ```
-   python3 -I tools/build.py     # src/ + data/ -> index.html
-   python3 -I tools/test.py      # humo en teléfono, horizontal y computador
+   python3 -I tools/build.py     # src/ + data/ -> menú y tres páginas
+   python3 -I tools/test.py      # humo: menú y cada página en teléfono, horizontal y computador
    ```
 5. **Publica** con uno:
    ```
@@ -41,10 +50,11 @@ abre con doble clic y funciona sin internet (salvo la capa satélite y el botón
 src/head.html        <head> y metadatos
 src/styles.css       todo el CSS (una hoja)
 src/body.html        el marcado: mapa SVG, barra superior, menús, hoja inferior, modales
+src/menu.html        el menú inicial (index.html de la raíz), se copia tal cual
 src/js/NN-nombre.js  el código, en orden de carga (se concatenan por nombre)
 src/tail.html        cierre
 data/*.json          datos que se incrustan donde el código dice /*@nombre@*/
-tools/build.py       arma index.html
+tools/build.py       arma el menú y restricciones/, ocupacion/, linea-del-tiempo/
 tools/test.py        prueba de humo
 tools/release.sh     arma + prueba + commit + push
 tools/split.py       partió el archivo original (no hay que volver a usarlo)
@@ -57,6 +67,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 
 | Archivo | Qué contiene |
 |---|---|
+| `00-pagina.js` | v82: qué página es (`PAGINA`), ajustes propios por página (`AJ_PAG`), `irPagina` |
 | `01-datos.js` | Copia de seguridad entre dispositivos (`CKEYS`, `PRISTINE`), y los datos incrustados: `DATA` (posiciones y reglas), `SCENARIOS`, `EMB` |
 | `02-aeronaves.js` | Siluetas en planta por tipo (`ACFT`, `avSymbol`), envergaduras (`ENVERG`, `ENV_STD`), tamaño por categoría, escala propia por posición (`PSZ`) |
 | `03-layout.js` | Esquema: coordenadas de cada PSN, zonas y edificios (`baseLayout`, `BASE_ZONES`, `BASE_BLDS`) |
@@ -80,6 +91,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `21-init.js` | Encuadre inicial |
 | `22-periodo.js` | Periodo a la medida: `periodoDatos` (arma la ocupación de N días, es también el motor de la semana), análisis completo (`analizaPeriodo`, `renderPeriodo`), curva de ocupación contra demanda, y las tres vías para traer datos: banco de pruebas, archivo propio (CSV/JSON) y OpenSky. v78: franja de horas y días (`perMask`, `PER.h0/h1/ds`), cruce de llegadas con salidas por matrícula o vuelo enlazado (`perNormVuelo` → filas A/D/R en `PERVUE`, `perCruza` → `PERROT`), PSN real del archivo (origen `real`), tipos OACI → IATA (`perModelo`), simulación (`perSimula`) y descarga (`perDescarga`). v79: columnas reconocidas en `PER_COLS` (`perDetecta`), tiempos `ld`/`tk` (aterrizaje/despegue), traslados (filas `T`, `psn1`+`tw` parten la estancia en dos tramos) |
 | `23-analisis.js` | v79: deslizador del momento dentro del análisis (`PERI`, `perMomIr`, sincronizado con `linIr`), filtro por nivel de ocupación (`PER.nivel`, `perNivelFiltro`), los seis análisis a elegir (`PER.opc`, `perOpcRender`) y el módulo de carga (`perCargaPinta`, `PERFILES`). Envuelve `renderPeriodo`, `perSyncUI` y `linIr` |
+| `25-paginas.js` | v82: título de la página y atajos que llegan por `#` desde otra sección |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas

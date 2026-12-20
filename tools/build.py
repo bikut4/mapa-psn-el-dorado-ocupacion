@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Arma index.html desde src/ y data/.  Uso:  python3 -I tools/build.py [--check]"""
+"""Arma el menú (index.html) y las tres páginas desde src/ y data/.  Uso:  python3 -I tools/build.py [--check]"""
 import io,os,sys,glob,re
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 def leer(p):return io.open(R+p,encoding='utf-8').read()
@@ -19,15 +19,23 @@ def datos(txt):
         return crudo if n=='emb' else cadena(crudo)
     return re.sub(r'/\*@([a-z0-9_]+)@\*/',sub,txt)
 js=''.join(leer('src/js/'+os.path.basename(f)) for f in sorted(glob.glob(R+'src/js/*.js')))
-# cada parte ya termina en salto de línea; se pegan tal cual
-out=(leer('src/head.html')+'<style>\n'+leer('src/styles.css')+'</style>\n'+
-     leer('src/body.html')+'<script>\n'+datos(js)+'</script>\n'+leer('src/tail.html'))
+js=datos(js)
+# v82: una página por sección, cada una en su carpeta, y el menú inicial en la raíz
+PAGINAS=[('restr','restricciones','Restricciones'),('ocu','ocupacion','Ocupación'),('linea','linea-del-tiempo','Línea del tiempo')]
+TIT='<title>El Dorado · Mapa real de posiciones (PSN)</title>'
+salida={'index.html':leer('src/menu.html')}
+for m,d,nom in PAGINAS:
+    head=leer('src/head.html');assert TIT in head
+    head=head.replace(TIT,'<title>El Dorado · '+nom+' (PSN)</title>')
+    j=js.replace("'/*%PAGINA%*/'","'"+m+"'",1)
+    # cada parte ya termina en salto de línea; se pegan tal cual
+    salida[d+'/index.html']=(head+'<style>\n'+leer('src/styles.css')+'</style>\n'+
+        leer('src/body.html')+'<script>\n'+j+'</script>\n'+leer('src/tail.html'))
 if '--check' in sys.argv:
-    viejo=leer('index.html')
-    print('IGUAL' if viejo==out else 'DISTINTO: %d vs %d bytes'%(len(viejo),len(out)))
-    if viejo!=out:
-        for i,(a,b) in enumerate(zip(viejo.split('\n'),out.split('\n'))):
-            if a!=b:print('primera diferencia en la línea',i+1);print(' viejo:',a[:120]);print(' nuevo:',b[:120]);break
-    sys.exit(0 if viejo==out else 1)
-io.open(R+'index.html','w',encoding='utf-8').write(out)
-print('index.html armado:',len(out),'bytes')
+    malos=[f for f,t in salida.items() if not os.path.exists(R+f) or leer(f)!=t]
+    print('IGUAL' if not malos else 'DISTINTO: '+', '.join(malos))
+    sys.exit(1 if malos else 0)
+for f,t in salida.items():
+    os.makedirs(os.path.dirname(R+f),exist_ok=True)
+    io.open(R+f,'w',encoding='utf-8').write(t)
+    print(f+' armado:',len(t),'bytes')

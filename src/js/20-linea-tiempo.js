@@ -578,7 +578,7 @@ $('linOpen').onclick=()=>linAbrir(!LIN.on);
 /* v74: apartado de la semana */
 setTimeout(()=>{
   const sv=$('semVer');
-  if(sv)sv.onclick=()=>{setModo('linea',true);setTimeout(()=>linFuente('semana'),80);};
+  if(sv)sv.onclick=()=>{if(PAGINA&&PAGINA!=='linea'){irPagina('linea','semana');return;}setModo('linea',true);setTimeout(()=>linFuente('semana'),80);};
   const sb=$('semBox');
   if(sb)sb.addEventListener('toggle',()=>{if(sb.open)renderSemana();});
 },0);

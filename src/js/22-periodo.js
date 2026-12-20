@@ -382,6 +382,7 @@ function renderPeriodo(){
     (D.fuente==='propios'?'Los vuelos son los que tú cargaste; donde el archivo no trae la PSN, la posición es simulada con los criterios de asignación.':'Los vuelos son el banco de pruebas armado con horarios públicos; sirve para dimensionar, no para operar.');
 }
 function perALinea(i){
+  if(PAGINA&&PAGINA!=='linea'){irPagina('linea','per='+i);return;}
   setModo('linea',false);
   LIN.src='rango';LIN.stays=null;
   document.querySelectorAll('#linSrc button').forEach(b=>b.classList.toggle('on',b.dataset.s==='rango'));
@@ -847,5 +848,5 @@ setTimeout(()=>{
   $('perVer').onclick=()=>{if(!PERD)perActualiza(true);setTimeout(()=>perALinea(PERD?Math.round(PERD.n*0.5):0),120);};
   $('perBox').addEventListener('toggle',()=>{if($('perBox').open&&!PERD)perActualiza(true);});
   const atajo=$('perDesdeLinea');
-  if(atajo)atajo.onclick=()=>{setModo('ocu',false);openOcuPanel(true);$('perBox').open=true;if(!PERD)perActualiza(true);else renderPeriodo();};
+  if(atajo)atajo.onclick=()=>{if(PAGINA&&PAGINA!=='ocu'){irPagina('ocu','periodo');return;}setModo('ocu',false);openOcuPanel(true);$('perBox').open=true;if(!PERD)perActualiza(true);else renderPeriodo();};
 },0);
