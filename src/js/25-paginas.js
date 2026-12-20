@@ -2,7 +2,13 @@
 /* v86: el botón «Menú» abre y cierra la lista de secciones */
 {
   const row=$('modoRow'),tog=$('modoTog');
-  const abre=on=>{row.classList.toggle('abierto',on);tog.setAttribute('aria-expanded',on?'true':'false');};
+  /* v91: al abrir, el desplegable se acomoda para no salirse de la pantalla (izquierda o derecha) */
+  const ubica=()=>{const l=$('modoLista');if(!l)return;l.style.left='';l.style.right='';l.style.maxHeight='';
+    l.style.maxHeight=Math.max(160,innerHeight-l.getBoundingClientRect().top-8)+'px';
+    const r=l.getBoundingClientRect(),m=8;
+    if(r.right>innerWidth-m){l.style.left='auto';l.style.right='0';}
+    const r2=l.getBoundingClientRect();if(r2.left<m){l.style.right='auto';l.style.left='0';}};
+  const abre=on=>{row.classList.toggle('abierto',on);tog.setAttribute('aria-expanded',on?'true':'false');if(on)ubica();};
   tog.onclick=e=>{e.stopPropagation();abre(!row.classList.contains('abierto'));};
   document.querySelectorAll('#modoLista button').forEach(b=>b.addEventListener('click',()=>abre(false)));
   document.addEventListener('pointerdown',e=>{if(!row.contains(e.target))abre(false);});

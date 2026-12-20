@@ -25,7 +25,7 @@ function aeronavesComunes(id){
   return uniq.slice(0,8).map(m=>({m,cat:catOf(m),visto:!!vistos[m]}));
 }
 let popId=null;
-/* v91: la tarjeta también sale en teléfono y tablet.  'pc' = flota junto a la PSN (mouse);
+/* v92: la tarjeta también sale en teléfono y tablet.  'pc' = flota junto a la PSN (mouse);
    'flota' = tablet o teléfono horizontal: flota igual, con botones grandes para el dedo;
    'hoja' = teléfono: va abajo (a lo ancho en vertical, a la izquierda en horizontal) y se cierra
    deslizándola hacia abajo.  En teléfono y tablet la hoja de resultados se esconde mientras está. */
@@ -82,7 +82,7 @@ function showPop(id){
   placePop();
   if(nueva&&tipo==='hoja')popAVista(id);
 }
-/* v91: en teléfono, si la tarjeta de abajo o la barra de arriba tapan la PSN, el mapa se corre un poco */
+/* v92: en teléfono, si la tarjeta de abajo o la barra de arriba tapan la PSN, el mapa se corre un poco */
 function popAVista(id){
   const p=L[id];if(!p)return;
   const el=$('psnPop'),hud=document.querySelector('.hud');
@@ -110,7 +110,7 @@ function placePop(){
   el.style.left=left+'px';el.style.top=top+'px';
 }
 const _ac46=applyCam;applyCam=function(){_ac46();placePop();};
-/* v49: un clic fuera de la tarjeta la cierra.  v91: solo un toque; arrastrar el mapa no la cierra */
+/* v49: un clic fuera de la tarjeta la cierra.  v92: solo un toque; arrastrar el mapa no la cierra */
 let _popDown=null;
 addEventListener('pointerdown',e=>{_popDown=popId?{x:e.clientX,y:e.clientY}:null;},true);
 addEventListener('pointerup',e=>{
@@ -120,15 +120,15 @@ addEventListener('pointerup',e=>{
   if(el&&(el===e.target||el.contains(e.target)))return;
   hidePop(true);
 },true);
-/* v91: la tarjeta de abajo (teléfono) se cierra deslizándola hacia abajo */
+/* v92: la tarjeta de abajo (teléfono) se cierra deslizándola hacia abajo */
 (()=>{const el=$('psnPop');let y0=null;
   el.addEventListener('pointerdown',e=>{if(el.classList.contains('pp-hoja')&&!e.target.closest('button'))y0=e.clientY;});
   el.addEventListener('pointermove',e=>{if(y0!==null){const d=Math.max(0,e.clientY-y0);el.style.transform=d?'translateY('+d+'px)':'';}});
   const fin=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;el.style.transform='';if(d>45)hidePop(true);};
   el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin);
 })();
-/* v91: si se abre la hoja de resultados en teléfono o tablet, la tarjeta de abajo se quita para no tapar */
-const _sdv91=setDockVisible;setDockVisible=function(v){if(v&&popId&&$('psnPop').classList.contains('pp-tactil'))hidePop(true);return _sdv91(v);};
+/* v92: si se abre la hoja de resultados en teléfono o tablet, la tarjeta de abajo se quita para no tapar */
+const _sdv92=setDockVisible;setDockVisible=function(v){if(v&&popId&&$('psnPop').classList.contains('pp-tactil'))hidePop(true);return _sdv92(v);};
 /* v72: panel propio de la línea del tiempo */
 function openLinPanel(open){
   const p=$('linPanel');if(!p)return;

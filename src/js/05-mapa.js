@@ -440,7 +440,7 @@ function showRestrictionPopup(targetId,info){
 }
 $('restrictModal').onclick=e=>{if(e.target===$('restrictModal'))$('restrictModal').classList.remove('open');};
 
-/* v91: en Restricciones se elige una sola PSN, salvo que se active «Varias PSN» (32-una-o-varias.js) */
+/* v92: en Restricciones se elige una sola PSN, salvo que se active «Varias PSN» (32-una-o-varias.js) */
 var POPNO=null; /* tarjeta que el usuario cerró: no se vuelve a abrir sola para esa PSN */
 function selUna(){return PAGINA==='restr'&&!state.multi;}
 function addSelected(id){
@@ -450,7 +450,7 @@ function addSelected(id){
   }
   if(!state.selected.includes(id))state.selected.push(id);
   state.psn=id;POPNO=null;
-  /* v91: en teléfono y tablet la tarjeta de la PSN va primero; la hoja de resultados espera a «Qué bloquea» */
+  /* v92: en teléfono y tablet la tarjeta de la PSN va primero; la hoja de resultados espera a «Qué bloquea» */
   if(!state.dockVisible&&!(popTactil()&&state.selected.length<=3))setDockVisible(true);
   render();
 }

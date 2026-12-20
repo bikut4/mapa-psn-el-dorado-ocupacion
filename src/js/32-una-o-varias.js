@@ -1,4 +1,4 @@
-/* ===== v91: Restricciones arranca eligiendo una sola PSN; «Varias PSN» deja marcar varias a la vez =====
+/* ===== v92: Restricciones arranca eligiendo una sola PSN; «Varias PSN» deja marcar varias a la vez =====
    La lógica está en addSelected/handleNodeTap (05-mapa.js, selUna()).  Este botón solo cambia
    state.multi y no se guarda: cada vez que se abre la página vuelve a «Una PSN». */
 state.multi=PAGINA!=='restr';

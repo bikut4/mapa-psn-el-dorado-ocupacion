@@ -1656,8 +1656,20 @@ body.pag-edit .hud .tools-panel.ed-barra{display:flex;flex-wrap:wrap;justify-con
   border:1px solid #e2e8f0;max-height:none;overflow:visible;padding:8px}
 body.pag-edit .hud .tools-panel.ed-barra button{width:58px;height:54px}
 body.pag-edit .modo-row>button.m-tog{background:#0f172a;color:#fff}
+/* ===== v91: el desplegable del Menú siempre completo =====
+   Con densidad compacta (o letra grande) las reglas viejas de la barra de secciones fijaban cada
+   botón en 44 px y lo cortaban: dentro del desplegable cada opción ocupa todo el ancho y el
+   desplegable crece hasta que quepa el nombre más largo, sin salirse de la pantalla. */
+.modo-lista{width:max-content!important;min-width:100%;max-width:calc(100vw - 16px);box-sizing:border-box}
+.modo-row .modo-lista button{width:100%!important;height:auto!important;flex:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap;font-size:.9rem!important}
+.modo-row .modo-lista button .mlbl{display:inline!important}
+.modo-row>button.m-tog{width:auto!important;overflow:visible!important;text-overflow:clip!important}
+body.dens-compacta .modo-row>button.m-tog{font-size:.8rem!important}
+.modo-lista{overflow-y:auto;overscroll-behavior:contain}
+@media (max-height:520px){.modo-row .modo-lista button{padding:6px 12px!important}.modo-lista{gap:1px}}
 
-/* ===== v91: una PSN o varias, y tarjeta de la PSN en teléfono y tablet ===== */
+
+/* ===== v92: una PSN o varias, y tarjeta de la PSN en teléfono y tablet ===== */
 .icon-btn.pill.multi-tog.on{background:#16a34a;color:#fff}
 body.dark-mode .icon-btn.pill.multi-tog.on{background:#16a34a;color:#fff}
 .multi-tog .mt-ico{font-size:1rem;line-height:1}
@@ -3672,7 +3684,7 @@ function showRestrictionPopup(targetId,info){
 }
 $('restrictModal').onclick=e=>{if(e.target===$('restrictModal'))$('restrictModal').classList.remove('open');};
 
-/* v91: en Restricciones se elige una sola PSN, salvo que se active «Varias PSN» (32-una-o-varias.js) */
+/* v92: en Restricciones se elige una sola PSN, salvo que se active «Varias PSN» (32-una-o-varias.js) */
 var POPNO=null; /* tarjeta que el usuario cerró: no se vuelve a abrir sola para esa PSN */
 function selUna(){return PAGINA==='restr'&&!state.multi;}
 function addSelected(id){
@@ -3682,7 +3694,7 @@ function addSelected(id){
   }
   if(!state.selected.includes(id))state.selected.push(id);
   state.psn=id;POPNO=null;
-  /* v91: en teléfono y tablet la tarjeta de la PSN va primero; la hoja de resultados espera a «Qué bloquea» */
+  /* v92: en teléfono y tablet la tarjeta de la PSN va primero; la hoja de resultados espera a «Qué bloquea» */
   if(!state.dockVisible&&!(popTactil()&&state.selected.length<=3))setDockVisible(true);
   render();
 }
@@ -7116,7 +7128,7 @@ function aeronavesComunes(id){
   return uniq.slice(0,8).map(m=>({m,cat:catOf(m),visto:!!vistos[m]}));
 }
 let popId=null;
-/* v91: la tarjeta también sale en teléfono y tablet.  'pc' = flota junto a la PSN (mouse);
+/* v92: la tarjeta también sale en teléfono y tablet.  'pc' = flota junto a la PSN (mouse);
    'flota' = tablet o teléfono horizontal: flota igual, con botones grandes para el dedo;
    'hoja' = teléfono: va abajo (a lo ancho en vertical, a la izquierda en horizontal) y se cierra
    deslizándola hacia abajo.  En teléfono y tablet la hoja de resultados se esconde mientras está. */
@@ -7173,7 +7185,7 @@ function showPop(id){
   placePop();
   if(nueva&&tipo==='hoja')popAVista(id);
 }
-/* v91: en teléfono, si la tarjeta de abajo o la barra de arriba tapan la PSN, el mapa se corre un poco */
+/* v92: en teléfono, si la tarjeta de abajo o la barra de arriba tapan la PSN, el mapa se corre un poco */
 function popAVista(id){
   const p=L[id];if(!p)return;
   const el=$('psnPop'),hud=document.querySelector('.hud');
@@ -7201,7 +7213,7 @@ function placePop(){
   el.style.left=left+'px';el.style.top=top+'px';
 }
 const _ac46=applyCam;applyCam=function(){_ac46();placePop();};
-/* v49: un clic fuera de la tarjeta la cierra.  v91: solo un toque; arrastrar el mapa no la cierra */
+/* v49: un clic fuera de la tarjeta la cierra.  v92: solo un toque; arrastrar el mapa no la cierra */
 let _popDown=null;
 addEventListener('pointerdown',e=>{_popDown=popId?{x:e.clientX,y:e.clientY}:null;},true);
 addEventListener('pointerup',e=>{
@@ -7211,15 +7223,15 @@ addEventListener('pointerup',e=>{
   if(el&&(el===e.target||el.contains(e.target)))return;
   hidePop(true);
 },true);
-/* v91: la tarjeta de abajo (teléfono) se cierra deslizándola hacia abajo */
+/* v92: la tarjeta de abajo (teléfono) se cierra deslizándola hacia abajo */
 (()=>{const el=$('psnPop');let y0=null;
   el.addEventListener('pointerdown',e=>{if(el.classList.contains('pp-hoja')&&!e.target.closest('button'))y0=e.clientY;});
   el.addEventListener('pointermove',e=>{if(y0!==null){const d=Math.max(0,e.clientY-y0);el.style.transform=d?'translateY('+d+'px)':'';}});
   const fin=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;el.style.transform='';if(d>45)hidePop(true);};
   el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin);
 })();
-/* v91: si se abre la hoja de resultados en teléfono o tablet, la tarjeta de abajo se quita para no tapar */
-const _sdv91=setDockVisible;setDockVisible=function(v){if(v&&popId&&$('psnPop').classList.contains('pp-tactil'))hidePop(true);return _sdv91(v);};
+/* v92: si se abre la hoja de resultados en teléfono o tablet, la tarjeta de abajo se quita para no tapar */
+const _sdv92=setDockVisible;setDockVisible=function(v){if(v&&popId&&$('psnPop').classList.contains('pp-tactil'))hidePop(true);return _sdv92(v);};
 /* v72: panel propio de la línea del tiempo */
 function openLinPanel(open){
   const p=$('linPanel');if(!p)return;
@@ -9078,7 +9090,13 @@ menusPinta();
 /* v86: el botón «Menú» abre y cierra la lista de secciones */
 {
   const row=$('modoRow'),tog=$('modoTog');
-  const abre=on=>{row.classList.toggle('abierto',on);tog.setAttribute('aria-expanded',on?'true':'false');};
+  /* v91: al abrir, el desplegable se acomoda para no salirse de la pantalla (izquierda o derecha) */
+  const ubica=()=>{const l=$('modoLista');if(!l)return;l.style.left='';l.style.right='';l.style.maxHeight='';
+    l.style.maxHeight=Math.max(160,innerHeight-l.getBoundingClientRect().top-8)+'px';
+    const r=l.getBoundingClientRect(),m=8;
+    if(r.right>innerWidth-m){l.style.left='auto';l.style.right='0';}
+    const r2=l.getBoundingClientRect();if(r2.left<m){l.style.right='auto';l.style.left='0';}};
+  const abre=on=>{row.classList.toggle('abierto',on);tog.setAttribute('aria-expanded',on?'true':'false');if(on)ubica();};
   tog.onclick=e=>{e.stopPropagation();abre(!row.classList.contains('abierto'));};
   document.querySelectorAll('#modoLista button').forEach(b=>b.addEventListener('click',()=>abre(false)));
   document.addEventListener('pointerdown',e=>{if(!row.contains(e.target))abre(false);});
@@ -10283,7 +10301,7 @@ function anlAbrir(on){
     }catch(e){}
   };
 }
-/* ===== v91: Restricciones arranca eligiendo una sola PSN; «Varias PSN» deja marcar varias a la vez =====
+/* ===== v92: Restricciones arranca eligiendo una sola PSN; «Varias PSN» deja marcar varias a la vez =====
    La lógica está en addSelected/handleNodeTap (05-mapa.js, selUna()).  Este botón solo cambia
    state.multi y no se guarda: cada vez que se abre la página vuelve a «Una PSN». */
 state.multi=PAGINA!=='restr';
