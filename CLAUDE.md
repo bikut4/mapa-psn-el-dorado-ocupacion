@@ -205,6 +205,7 @@ o se dejan como están.
 - Varias variables globales se declaran con `let`/`const` cerca del final (por ejemplo `POS`, `AP`,
   `PREFU`). Si una función que corre **al cargar** las usa, hay que protegerla con una variable
   `var` auxiliar (como `PSZ` o `APTAM`) o con `try/catch`: `typeof` no sirve para `let` sin inicializar.
+- **Las reglas que manda son las de `data/emb.json`** (clave `psn_v29_rules`), no las de `data/reglas.json`: al abrir, EMB se copia al navegador y el editor las aplica encima. Si cambias reglas en `reglas.json`, cambia también ese bloque y sube `ts` de `emb.json` para que los equipos que ya tenían la copia vieja la reemplacen.
 - **Una estancia tiene que durar al menos un paso.** Si `i1<=i0`, el barrido de eventos libera la
   posición antes de ocuparla y queda tomada para siempre: el pico bajaba día a día sin motivo.
 - `catOf` devuelve `null` para un modelo desconocido (antes reventaba, y eso tumbaba la
