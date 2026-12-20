@@ -13,8 +13,14 @@ funcionan sin internet (salvo la capa satélite y el botón de datos recientes).
 hay cuatro páginas armadas, cada una con la aplicación completa pero con su sección fija:
 `restricciones/index.html`, `ocupacion/index.html`, `linea-del-tiempo/index.html` y (v85)
 `edicion/index.html`. La variable `PAGINA` (`'restr'`, `'ocu'`, `'linea'`, `'edit'`, en `00-pagina.js`)
-la pone el armado. **Solo Edición** muestra «Zoom y vista» (`#toolsDock`), el editor de reglas
-(`openRules`) y el de calles y edificios (`#edBox`); el CSS los esconde fuera de `body.pag-edit`. Cada página guarda sus
+la pone el armado. **Solo Edición** muestra «Zoom y vista» y el editor de calles y edificios (`#edBox`);
+el CSS los esconde fuera de `body.pag-edit`. **v89: Edición es solo para la visual**: `25-paginas.js`
+mueve `#toolsMenu` arriba (clase `ed-barra`, dentro de `.hud`), le suma Capas, Ajustes y Guía, y
+`#modoTog` pasa a ser «🏠 Menú de inicio»; el CSS esconde buscador, sectores, filtros, hoja y
+`#zrules`. El editor de reglas (`openRules`) vive ahora en **Restricciones** (`MODOS.restr`).
+**v89: guía interactiva** en `29-guia.js` (pasos por `PAGINA`, se abre sola la primera vez con la
+clave `psn_v89_guia_<página>`, se vuelve a abrir con `#openHelp` ⓘ o `window.__guia.abre()`). Si
+agregas o mueves un botón importante, súmalo a los pasos de su sección. Cada página guarda sus
 **propios ajustes de pantalla** (las claves de `AJ_PAG` se guardan con `@página`); reglas, posiciones,
 sugeridas y periodo se comparten. Todas arrancan en el **esquema**. Las secciones se eligen desde un solo botón
 «Menú» (`#modoTog`, v86) que despliega `#modoLista`. Pasar a otra sección navega
@@ -98,6 +104,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `26-solo-linea.js` | v82: «Solo la línea» (`linSolo`, clase `lin-solo`), velocidad (`LIN.vel`, `LVEL`), tocar/arrastrar la curva, `perSolo` (periodo en la línea sin salir de Ocupación: `perALinea(i,true)`) |
 | `27-linea-arriba.js` | v88: Línea del tiempo en computador y tablet (desde 760 px): barra de tiempo arriba con los menús (`#ltBar`, clase `lt-on`), análisis en columna a la derecha (`#ltSide` dentro de `#linPanel`), sin buscador. Envuelve `linDock`, `camBox`, `kMinCalc`, `setGeo`, `openLinPanel`, `openLayers`, `openCfg` |
 | `28-envivo.js` | v83: ocupación en vivo (`VIVO`): lee `envivo.json` de la rama `envivo` (lo deja `tools/envivo.py` desde `.github/workflows/envivo.yml` cada 5 min), lee el ADS-B de OPAIN (`vivoLeeOpain`, columnas en `VIVO_COLS`), ubica cada avión en su PSN (`vivoUbica`) y cruza por PSN (`vivoCruza`: ambas / distinto / solo_os / solo_op, colores en `VIVO_COL` de `16-ocupacion.js`) |
+| `29-guia.js` | v89: guía interactiva de cada sección (como la de Swing gate): pasos, resaltado, Saltar/Atrás/Siguiente |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas

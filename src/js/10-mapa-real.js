@@ -313,9 +313,10 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 /* ===== visibilidad de los controles ===== */
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
-  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
-  /* v82: página de edición: el mapa con «Zoom y vista» (mover, reglas, formas, guardar) */
-  edit:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  /* v89: el editor de restricciones pasa a Restricciones; Edición queda solo con lo visual */
+  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  /* v89: página de edición: solo la visual del mapa (Zoom y vista, capas, ajustes); sin buscador ni filtros */
+  edit:{ver:['openLayers','openCfg']},
   ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
   /* v72: pestaña dedicada a la línea del tiempo */
   linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']}
