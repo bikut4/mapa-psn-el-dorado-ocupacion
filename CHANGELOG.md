@@ -1,5 +1,13 @@
 # Historial
 
+## v91 — el Menú se ve completo
+- El desplegable de **☰ Menú** ya no sale cortado. Con la densidad compacta o la letra grande cada
+  opción quedaba de 44 px y solo se veía el ícono y la primera letra. Ahora el desplegable toma el
+  ancho del nombre más largo, se acomoda para no salirse de la pantalla y, si la pantalla es muy
+  baja, se desplaza por dentro.
+- Revisado en las cuatro páginas, en teléfono vertical y horizontal, tableta vertical y horizontal
+  y computador, con densidad normal, compacta y cómoda, y con letra al 100 % y al 130 %.
+
 ## v90 — mantenimientos y análisis técnico
 - **Nuevo módulo 🔧 Mantenimientos y restricciones temporales**, en Ocupación y en la Línea del
   tiempo. Se anota el motivo (hay 20 sugeridos: mantenimiento preventivo y correctivo de la PSN o
