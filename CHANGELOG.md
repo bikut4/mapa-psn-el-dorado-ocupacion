@@ -1,6 +1,6 @@
 # Historial
 
-## v91 — aviación general, sugeridas por franja horaria y app instalable
+## v92 — aviación general, sugeridas por franja horaria y app instalable
 - **Aviación general fuera de las terminales.** En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
   y criterios, hay un ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
   vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
@@ -32,6 +32,14 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+
+## v91 — el Menú se ve completo
+- El desplegable de **☰ Menú** ya no sale cortado. Con la densidad compacta o la letra grande cada
+  opción quedaba de 44 px y solo se veía el ícono y la primera letra. Ahora el desplegable toma el
+  ancho del nombre más largo, se acomoda para no salirse de la pantalla y, si la pantalla es muy
+  baja, se desplaza por dentro.
+- Revisado en las cuatro páginas, en teléfono vertical y horizontal, tableta vertical y horizontal
+  y computador, con densidad normal, compacta y cómoda, y con letra al 100 % y al 130 %.
 
 ## v90 — mantenimientos y análisis técnico
 - **Nuevo módulo 🔧 Mantenimientos y restricciones temporales**, en Ocupación y en la Línea del

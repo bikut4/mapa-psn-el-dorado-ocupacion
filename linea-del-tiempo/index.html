@@ -1675,6 +1675,17 @@ body.pag-edit .hud .tools-panel.ed-barra{display:flex;flex-wrap:wrap;justify-con
   border:1px solid #e2e8f0;max-height:none;overflow:visible;padding:8px}
 body.pag-edit .hud .tools-panel.ed-barra button{width:58px;height:54px}
 body.pag-edit .modo-row>button.m-tog{background:#0f172a;color:#fff}
+/* ===== v91: el desplegable del Menú siempre completo =====
+   Con densidad compacta (o letra grande) las reglas viejas de la barra de secciones fijaban cada
+   botón en 44 px y lo cortaban: dentro del desplegable cada opción ocupa todo el ancho y el
+   desplegable crece hasta que quepa el nombre más largo, sin salirse de la pantalla. */
+.modo-lista{width:max-content!important;min-width:100%;max-width:calc(100vw - 16px);box-sizing:border-box}
+.modo-row .modo-lista button{width:100%!important;height:auto!important;flex:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap;font-size:.9rem!important}
+.modo-row .modo-lista button .mlbl{display:inline!important}
+.modo-row>button.m-tog{width:auto!important;overflow:visible!important;text-overflow:clip!important}
+body.dens-compacta .modo-row>button.m-tog{font-size:.8rem!important}
+.modo-lista{overflow-y:auto;overscroll-behavior:contain}
+@media (max-height:520px){.modo-row .modo-lista button{padding:6px 12px!important}.modo-lista{gap:1px}}
 </style>
 </head>
 <body>
@@ -9052,7 +9063,13 @@ menusPinta();
 /* v86: el botón «Menú» abre y cierra la lista de secciones */
 {
   const row=$('modoRow'),tog=$('modoTog');
-  const abre=on=>{row.classList.toggle('abierto',on);tog.setAttribute('aria-expanded',on?'true':'false');};
+  /* v91: al abrir, el desplegable se acomoda para no salirse de la pantalla (izquierda o derecha) */
+  const ubica=()=>{const l=$('modoLista');if(!l)return;l.style.left='';l.style.right='';l.style.maxHeight='';
+    l.style.maxHeight=Math.max(160,innerHeight-l.getBoundingClientRect().top-8)+'px';
+    const r=l.getBoundingClientRect(),m=8;
+    if(r.right>innerWidth-m){l.style.left='auto';l.style.right='0';}
+    const r2=l.getBoundingClientRect();if(r2.left<m){l.style.right='auto';l.style.left='0';}};
+  const abre=on=>{row.classList.toggle('abierto',on);tog.setAttribute('aria-expanded',on?'true':'false');if(on)ubica();};
   tog.onclick=e=>{e.stopPropagation();abre(!row.classList.contains('abierto'));};
   document.querySelectorAll('#modoLista button').forEach(b=>b.addEventListener('click',()=>abre(false)));
   document.addEventListener('pointerdown',e=>{if(!row.contains(e.target))abre(false);});
