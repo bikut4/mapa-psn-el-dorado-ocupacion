@@ -4,6 +4,7 @@ const OCU_URL='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado/main/
 let OCU=OCU_EMB;
 const ocuByPsn=()=>{const m=new Map();for(const a of (OCU.aeronaves||[]))if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);return m;};
 const ASG_COL={adsb:'#14b8a6',sala:'#7dd3fc',criterio:'#a16207'};
+const VIVO_COL={ambas:'#14b8a6',solo_os:'#f59e0b',solo_op:'#38bdf8',distinto:'#ef4444'};  /* v80: cruce de fuentes */
 function paintAsg(g){
   const vistos=new Set();
   for(const r of (ASG||[])){
@@ -26,8 +27,9 @@ function paintOcu(){
   for(const [pid,a] of m){
     const n=nodes[pid],p=L[pid];if(!n||!p||n.g.style.display==='none')continue;
     if(SECFOCUS&&!enSector(pid,SECFOCUS)&&!state.selected.includes(pid))continue;
-    S('circle',{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring'},g);
-    const tt=S('text',{x:p.x,y:p.y-(n.s/2+40),class:'ocu-lb'},g);tt.textContent=a.cs;
+    const st=(a.cruce?'stroke:'+VIVO_COL[a.cruce]+';':'')+(a.memoria?'stroke-dasharray:4 10;':'');
+    S('circle',st?{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring',style:st}:{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring'},g);
+    const tt=S('text',{x:p.x,y:p.y-(n.s/2+40),class:'ocu-lb'},g);tt.textContent=a.cs||a.matricula||'';
   }
   if(window.__geoOn&&!SECFOCUS)for(const a of (OCU.aeronaves||[])){
     if(a.estado!=='rodando'&&a.estado!=='fuera')continue;

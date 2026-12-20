@@ -1381,3 +1381,19 @@ body.dark-mode .carga-f{background:#111827}
 .carga-c span{background:#ccfbf1;color:#0f766e;border-radius:99px;padding:2px 8px;font-weight:800;font-size:.68rem}
 body.dark-mode .carga-c span{background:#134e4a;color:#99f6e4}
 .carga-x{display:block;color:#b45309!important;margin-top:4px;font-weight:700}
+/* ===== v80: ocupación en vivo (OpenSky + ADS-B de OPAIN) ===== */
+.vivo-box .vc-ambas{background:#ccfbf1;color:#115e59}
+.vivo-box .vc-solo_os{background:#fef3c7;color:#92400e}
+.vivo-box .vc-solo_op{background:#e0f2fe;color:#075985}
+.vivo-box .vc-distinto{background:#fee2e2;color:#991b1b}
+.vivo-box .oc-p[class*=vc-]{border-radius:8px}
+.vivo-sum i[class*=vc-]{border-radius:10px}
+.vivo-url{display:block;font-size:.72rem;color:#64748b;margin:2px 0 6px}
+.vivo-url input{display:block;width:100%;margin-top:3px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:.78rem}
+.vivo-err{color:#b91c1c}
+body.dark-mode .vivo-box .vc-ambas{background:#134e4a;color:#99f6e4}
+body.dark-mode .vivo-box .vc-solo_os{background:#4a3a1a;color:#fde68a}
+body.dark-mode .vivo-box .vc-solo_op{background:#0c3550;color:#bae6fd}
+body.dark-mode .vivo-box .vc-distinto{background:#4c1d1d;color:#fecaca}
+body.dark-mode .vivo-url input{background:#111827;border-color:#374151;color:#e5e7eb}
+body.dark-mode .vivo-err{color:#fca5a5}
