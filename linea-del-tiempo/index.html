@@ -1447,6 +1447,65 @@ body:not(.pag-edit) #toolsDock,body:not(.pag-edit) #edBox{display:none!important
 @media (max-width:520px){.modo-row button.m-ini .ilbl{display:inline;font-size:.74rem}}
 /* cinco botones en la barra de secciones: solo la sección actual lleva nombre, para que quepa en una línea */
 .modo-row{flex-wrap:nowrap}.modo-row button:not(.on):not(.m-ini){flex:none;padding-left:12px;padding-right:12px}.modo-row button:not(.on) .mlbl{display:none}
+/* ===== v86: Línea del tiempo en computador y tablet: barra arriba y análisis a la derecha ===== */
+:root{--lt-side:clamp(300px,30vw,420px);--lt-top:64px}
+.lt-bar{display:none}
+body.pag-linea #searchWrap{display:none!important}
+body.lt-on .hud,body.lt-on #hudFab,body.lt-on #sheet,body.lt-on #showDockBtn,body.lt-on .hint,
+body.lt-on #linX,body.lt-on #linSolo,body.lt-on #linOpen,body.lt-on .lin-row,body.lt-on .zone-pills .sec-sel{display:none!important}
+body.lt-on .lt-bar{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;align-items:center;flex-wrap:wrap;gap:8px 12px;
+  padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:#111318;color:#f1f5f9;box-shadow:0 4px 18px #0006;font-size:.86rem}
+.lt-bar button{border:1px solid #2a2e36;background:#1b1e24;color:#f1f5f9;border-radius:10px;height:40px;padding:0 13px;font-weight:800;font-size:.86rem;white-space:nowrap;cursor:pointer}
+.lt-bar button:hover{background:#262a32}
+.lt-bar button.on{background:#f1f5f9;color:#111318;border-color:#f1f5f9}
+.lt-g{display:flex;align-items:center;gap:6px}
+.lt-play #linPlay{background:#f1f5f9;color:#111318;border-color:#f1f5f9;min-width:132px;font-size:.92rem}
+.lt-play #linPlay::after{content:' Reproducir'}
+.lt-play #linPlay[aria-label=Pausa]::after{content:' Pausa'}
+.lt-hora{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.lt-hora small{color:#cbd5e1;font-size:.86rem;font-weight:600}
+.lt-hora #linT{font-size:1.45rem;font-weight:900;font-variant-numeric:tabular-nums;color:#fff;min-width:7.2ch}
+.lt-rango{flex:1 1 220px;min-width:180px;display:flex;align-items:center}
+.lt-rango #linRange{width:100%;margin:0;accent-color:#ff5a1f;height:24px;cursor:pointer}
+.lt-pasos #linPrev,.lt-pasos #linNext{width:40px;padding:0}
+.lt-menus{margin-left:auto}
+.lt-drop{position:fixed;top:calc(var(--lt-top) + 6px);right:14px;z-index:31;display:flex;flex-direction:column;gap:4px;min-width:230px;
+  background:#1b1e24;border:1px solid #2a2e36;border-radius:12px;padding:6px;box-shadow:0 14px 30px #0008}
+.lt-drop[hidden]{display:none}
+.lt-drop button{text-align:left;border:0;background:transparent;height:40px}
+.lt-drop button:hover{background:#2a2e36}
+/* la columna de la derecha (y Capas o Ajustes cuando se abren, en el mismo sitio) */
+body.lt-on #linPanel,body.lt-on #layersPanel,body.lt-on #cfgPanel{left:auto!important;right:0!important;top:var(--lt-top)!important;bottom:0!important;
+  width:var(--lt-side)!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;
+  box-shadow:-6px 0 22px #0f172a26;z-index:20}
+body.lt-on #linPanel .lp-body{padding-top:10px}
+body.lt-on .lin-slot{display:none}
+.lt-side:empty{display:none}
+body.lt-on .lt-side{margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid #e2e8f0}
+body.dark-mode.lt-on .lt-side{border-bottom-color:#334155}
+body.lt-on .lt-side .lin-bar{position:static!important;transform:none;width:auto;box-shadow:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;border-radius:0;bottom:auto!important}
+body.lt-on .lt-side .lin-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+body.lt-on .lt-side .lin-kpi>*{min-width:0}
+body.lt-on .lt-side .lin-strip{height:var(--lin-h,56px)}
+body.lt-on .lt-side .lin-mov{flex-direction:column;font-size:.8rem}
+body.lt-on .lt-side .lin-leg{flex-wrap:wrap}
+body.lt-on .toast{top:calc(var(--lt-top) + 18px);left:calc((100vw - var(--lt-side)) / 2)}
+/* tablet: los textos de los botones se acortan para que la barra no ocupe tanto */
+@media (max-width:1199px){
+  body.lt-on .lt-bar .lt-l{display:none}
+  .lt-hora small{display:none}
+  .lt-rango{min-width:130px}
+  body.lt-on .lt-bar{gap:8px}
+  .lt-play #linPlay{min-width:0}
+}
+@media (max-width:1023px){
+  .lt-play #linPlay::after,.lt-play #linPlay[aria-label=Pausa]::after{content:''}
+  .lt-play #linPlay{width:46px;padding:0}
+  .lt-hora small{display:none}
+  .lt-rango{order:20;flex-basis:100%}
+}
+body.lt-on .lt-side .lin-src{gap:4px}
+body.lt-on .lt-side .lin-src button{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;padding:6px 4px}
 </style>
 </head>
 <body>
@@ -8804,6 +8863,149 @@ $('perSolo').onclick=()=>{
   perALinea(PERI<0?0:PERI,true);
   linSolo(true);
 };
+/* ===== v86: Línea del tiempo en computador y tablet =====
+   En la página de la Línea del tiempo, desde 760 px de ancho:
+   - la barra de tiempo va arriba, de lado a lado (▶ Reproducir, «Ver a las», la barra para
+     recorrer el día, pasos, pico y velocidad) y junta los menús
+     (Análisis, Mostrar → Ver todo/Esquema o mapa real/Capas/Ajustes, Guía y 🏠 Menú);
+   - no hay buscador;
+   - el análisis (cifras, curva, movimientos, resumen y uso de posiciones) va en una columna fija
+     a la derecha, y el mapa se encuadra en lo que queda libre, sin quedar tapado.
+   En teléfono todo sigue como antes (solo se quita el buscador). */
+(function(){
+if(PAGINA!=='linea')return;
+try{MODOS.linea.ver=MODOS.linea.ver.filter(x=>x!=='searchWrap');applyHud();renderHudList();}catch(e){}
+const MQ=matchMedia('(min-width:760px)');
+const LT=()=>MQ.matches;
+const B=document.body;
+
+/* --- barra de arriba --- */
+const bar=document.createElement('div');
+bar.id='ltBar';bar.className='lt-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Línea del tiempo');
+bar.innerHTML=
+  '<div class="lt-g lt-play"></div>'+
+  '<div class="lt-hora"><small>Ver a las</small></div>'+
+  '<div class="lt-rango"></div>'+
+  '<div class="lt-g lt-pasos"></div>'+
+  '<div class="lt-g lt-menus">'+
+    '<button id="ltAn" title="Mostrar u ocultar el análisis de la derecha">📊<span class="lt-l"> Análisis</span></button>'+
+    '<button id="ltMas" aria-haspopup="true" title="Capas, ajustes y ver todo">☰<span class="lt-l"> Mostrar</span></button>'+
+    '<button id="ltGuia" title="Cómo usar este mapa">ⓘ<span class="lt-l"> Guía</span></button>'+
+    '<button id="ltMenu" title="Volver al menú principal">🏠<span class="lt-l"> Menú</span></button>'+
+  '</div>'+
+  '<div class="lt-drop" id="ltDrop" hidden role="menu">'+
+    '<button data-a="todo">🗺 Ver todo el aeropuerto</button>'+
+    '<button data-a="geo" id="ltGeo">🛰 Cambiar al mapa real</button>'+
+    '<button data-a="capas">🗂 Capas</button>'+
+    '<button data-a="cfg">⚙️ Ajustes de pantalla</button>'+
+  '</div>';
+B.append(bar);
+const q=s=>bar.querySelector(s);
+/* columna de la derecha: la parte de datos de la barra vieja va arriba del análisis */
+const side=document.createElement('div');side.id='ltSide';side.className='lt-side';
+const lpb=$('linPanel').querySelector('.lp-body');lpb.prepend(side);
+
+/* piezas que se mudan a la barra de arriba; se recuerda dónde estaban para devolverlas */
+const MUDA=[['linPlay','.lt-play'],['linT','.lt-hora'],['linRange','.lt-rango'],['linPrev','.lt-pasos'],['linNext','.lt-pasos'],['linPico','.lt-pasos'],['linVel','.lt-pasos']];
+const ORIG=MUDA.map(([id])=>{const e=$(id);return{e,p:e.parentElement,n:e.nextSibling};});
+let activo=null;
+function aplica(){
+  const on=LT();if(on===activo)return;activo=on;
+  B.classList.toggle('lt-on',on);
+  if(on){
+    MUDA.forEach(([id,dest])=>q(dest).append($(id)));
+  }else{
+    for(let i=ORIG.length-1;i>=0;i--){const o=ORIG[i];o.p.insertBefore(o.e,o.n&&o.n.parentElement===o.p?o.n:null);}
+    $('ltDrop').hidden=true;
+  }
+  linDock();mide();
+  try{kMin=kMinCalc();}catch(e){}
+}
+/* alto real de la barra (puede ocupar dos filas en tablet) y ancho de la columna */
+function mide(){
+  const r=document.documentElement.style;
+  if(!LT()){r.removeProperty('--lt-top');return;}
+  r.setProperty('--lt-top',bar.offsetHeight+'px');
+  try{window.__vInval();}catch(e){}
+}
+const ladoW=()=>{const v=getComputedStyle(document.documentElement).getPropertyValue('--lt-side');const p=$('linPanel');return p.offsetWidth||parseFloat(v)||360;};
+const algunoDerecha=()=>['linPanel','layersPanel','cfgPanel'].some(id=>$(id)&&$(id).classList.contains('open'));
+
+/* la barra de datos se queda en la columna */
+const dock0=linDock;
+linDock=function(){
+  if(!LT())return dock0.apply(this,arguments);
+  const b=$('linBar');if(b.parentElement!==side)side.append(b);
+  B.classList.remove('ocu-pc');
+};
+/* el encuadre deja libre la barra de arriba y la columna de la derecha */
+const cb0=camBox;
+camBox=function(b,pad=70){
+  if(!LT())return cb0(b,pad);
+  const cw=vw(),ch=vh();
+  const top=bar.offsetHeight+10,izq=12,der=(algunoDerecha()?ladoW():0)+12,bajo=14;
+  const availW=Math.max(160,cw-izq-der),availH=Math.max(140,ch-top-bajo);
+  const bw=b.x2-b.x1+2*pad,bh=b.y2-b.y1+2*pad;
+  const k=clampK(Math.min(availW/bw,availH/bh));
+  const cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2;
+  return{cx:cx+(cw/2-(izq+availW/2))/k,cy:cy+(ch/2-(top+availH/2))/k,k};
+};
+/* y el alejamiento máximo deja ver todo el aeropuerto en ese espacio */
+const km0=kMinCalc;
+kMinCalc=function(){
+  if(!LT())return km0.apply(this,arguments);
+  const aw=Math.max(160,vw()-ladoW()-24),ah=Math.max(140,vh()-bar.offsetHeight-24);
+  return Math.min(aw/W,ah/H)*.9;
+};
+let _fit=0;
+const reencuadra=()=>{clearTimeout(_fit);_fit=setTimeout(()=>{if(LT()){kMin=kMinCalc();fitAll();}},90);};
+
+/* botón Análisis al día con la columna */
+function sync(){
+  const an=$('linPanel').classList.contains('open');
+  q('#ltAn').classList.toggle('on',an);
+  q('#ltAn').setAttribute('aria-pressed',an);
+  q('#ltGeo').textContent=window.__geoOn?'▦ Volver al esquema':'🛰 Cambiar al mapa real';
+}
+for(const nom of ['openLinPanel','openLayers','openCfg']){
+  const f0=window[nom];if(typeof f0!=='function')continue;
+  window[nom]=function(open){
+    const was=algunoDerecha();
+    const r=f0.apply(this,arguments);
+    sync();
+    if(LT()&&(was!==algunoDerecha()||(nom==='openLinPanel'&&open)))reencuadra();
+    return r;
+  };
+}
+const sg0=setGeo;
+setGeo=function(){const r=sg0.apply(this,arguments);try{sync();}catch(e){}return r;};
+
+q('#ltAn').onclick=()=>openLinPanel(!$('linPanel').classList.contains('open'));
+q('#ltGuia').onclick=()=>$('openHelp').click();
+q('#ltMenu').onclick=()=>irPagina('inicio');
+const drop=$('ltDrop');
+q('#ltMas').onclick=e=>{e.stopPropagation();drop.hidden=!drop.hidden;q('#ltMas').classList.toggle('on',!drop.hidden);};
+drop.onclick=e=>{
+  const a=e.target.closest('button');if(!a)return;
+  drop.hidden=true;q('#ltMas').classList.remove('on');
+  if(a.dataset.a==='todo')fitAll();
+  else if(a.dataset.a==='geo')setGeo(!window.__geoOn);
+  else if(a.dataset.a==='capas')openLayers(!$('layersPanel').classList.contains('open'));
+  else if(a.dataset.a==='cfg')openCfg(!$('cfgPanel').classList.contains('open'));
+};
+document.addEventListener('pointerdown',e=>{if(!drop.hidden&&!drop.contains(e.target)&&e.target!==q('#ltMas')&&!q('#ltMas').contains(e.target)){drop.hidden=true;q('#ltMas').classList.remove('on');}});
+
+MQ.addEventListener('change',()=>{aplica();reencuadra();});
+addEventListener('resize',()=>{mide();});
+try{new ResizeObserver(mide).observe(bar);}catch(e){}
+aplica();sync();
+/* al entrar, en computador y tablet la línea arranca abierta con su análisis */
+setTimeout(()=>{
+  if(!LT())return;
+  try{if(!$('linPanel').classList.contains('open'))openLinPanel(true);}catch(e){}
+  mide();sync();reencuadra();
+},450);
+})();
 </script>
 </body>
 </html>
