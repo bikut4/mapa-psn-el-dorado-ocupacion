@@ -67,11 +67,17 @@
 <!-- HUD Superior -->
 <div class="hud">
   <div class="modo-row" id="modoRow">
-    <button data-m="inicio" class="m-ini" title="Volver al menú principal" aria-label="Volver al menú principal">🏠<span class="ilbl"> Menú</span></button>
-    <button data-m="restr" class="on" title="Restricciones" aria-label="Restricciones">⚠<span class="mlbl"> Restricciones</span></button>
-    <button data-m="ocu" title="Análisis de ocupación" aria-label="Análisis de ocupación">🛩<span class="mlbl"> Ocupación</span></button>
-    <button data-m="linea" title="Línea del tiempo de la ocupación" aria-label="Línea del tiempo">⏱<span class="mlbl"> Línea</span></button>
-    <button data-m="edit" title="Edición del mapa" aria-label="Edición">✎<span class="mlbl"> Edición</span></button>
+    <!-- v86: un solo botón «Menú»; las secciones se despliegan debajo -->
+    <button class="m-tog" id="modoTog" aria-haspopup="true" aria-expanded="false" title="Abrir el menú de secciones">☰ Menú<span class="mact"></span><span class="mchev">▾</span></button>
+    <div class="modo-lista" id="modoLista" role="menu">
+      <button data-m="restr" class="on" title="Restricciones" role="menuitem">⚠<span class="mlbl"> Restricciones</span></button>
+      <button data-m="ocu" title="Análisis de ocupación" role="menuitem">🛩<span class="mlbl"> Ocupación</span></button>
+      <button data-m="linea" title="Línea del tiempo de la ocupación" role="menuitem">⏱<span class="mlbl"> Línea del tiempo</span></button>
+      <button data-m="edit" title="Edición del mapa" role="menuitem">✎<span class="mlbl"> Edición</span></button>
+      <button data-m="swing" class="m-ext" title="Salas y puertas" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
+      <button data-m="estudio" class="m-ext" title="Estudio de restricciones" role="menuitem">📐<span class="mlbl"> Estudio de restricciones</span></button>
+      <button data-m="inicio" class="m-ini" title="Volver al menú principal" role="menuitem">🏠<span class="mlbl"> Menú principal</span></button>
+    </div>
   </div>
   <div class="search-row">
     <div class="search-wrap" id="searchWrap">

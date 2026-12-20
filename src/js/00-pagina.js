@@ -20,7 +20,10 @@ var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'ps
   }catch(e){}
 })();
 /* Lleva a otra página (o al menú inicial).  Con file:// hay que nombrar el index.html. */
+/* v87: las dos herramientas de afuera se abren en la misma pestaña */
+var PAG_EXT={swing:'https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/',estudio:'https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/'};
 function irPagina(m,hash){
+  if(PAG_EXT[m]){location.href=PAG_EXT[m];return;}
   var d=PAG_DIR[m];if(d===undefined)return;
   var f=location.protocol==='file:';
   location.href='../'+(d?d+'/':'')+(f?'index.html':'')+(hash?'#'+hash:'');
