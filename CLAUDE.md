@@ -96,6 +96,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `23-analisis.js` | v79: deslizador del momento dentro del análisis (`PERI`, `perMomIr`, sincronizado con `linIr`), filtro por nivel de ocupación (`PER.nivel`, `perNivelFiltro`), los seis análisis a elegir (`PER.opc`, `perOpcRender`) y el módulo de carga (`perCargaPinta`, `PERFILES`). Envuelve `renderPeriodo`, `perSyncUI` y `linIr` |
 | `25-paginas.js` | v82: título de la página y atajos que llegan por `#` desde otra sección |
 | `26-solo-linea.js` | v82: «Solo la línea» (`linSolo`, clase `lin-solo`), velocidad (`LIN.vel`, `LVEL`), tocar/arrastrar la curva, `perSolo` (periodo en la línea sin salir de Ocupación: `perALinea(i,true)`) |
+| `27-linea-arriba.js` | v88: Línea del tiempo en computador y tablet (desde 760 px): barra de tiempo arriba con los menús (`#ltBar`, clase `lt-on`), análisis en columna a la derecha (`#ltSide` dentro de `#linPanel`), sin buscador. Envuelve `linDock`, `camBox`, `kMinCalc`, `setGeo`, `openLinPanel`, `openLayers`, `openCfg` |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas
