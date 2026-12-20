@@ -1686,6 +1686,33 @@ body.pag-edit .modo-row>button.m-tog{background:#0f172a;color:#fff}
 body.dens-compacta .modo-row>button.m-tog{font-size:.8rem!important}
 .modo-lista{overflow-y:auto;overscroll-behavior:contain}
 @media (max-height:520px){.modo-row .modo-lista button{padding:6px 12px!important}.modo-lista{gap:1px}}
+
+
+/* ===== v92: una PSN o varias, y tarjeta de la PSN en teléfono y tablet ===== */
+.icon-btn.pill.multi-tog.on{background:#16a34a;color:#fff}
+body.dark-mode .icon-btn.pill.multi-tog.on{background:#16a34a;color:#fff}
+.multi-tog .mt-ico{font-size:1rem;line-height:1}
+/* tablet o teléfono horizontal: flota igual que en computador, pero con botones para el dedo */
+.psn-pop.pp-tactil{width:330px;padding:11px 12px 12px;font-size:.9rem}
+.psn-pop.pp-tactil .pp-x{width:36px;height:36px;font-size:.9rem;border-radius:10px}
+.psn-pop.pp-tactil .pp-n{min-width:44px;height:38px;font-size:1.05rem}
+.psn-pop.pp-tactil .pp-t b{font-size:.92rem}
+.psn-pop.pp-tactil .pp-t small{font-size:.78rem}
+.psn-pop.pp-tactil .pp-cats button{min-height:44px;font-size:1rem;padding:7px 3px}
+.psn-pop.pp-tactil .pp-cats button small{font-size:.62rem}
+.psn-pop.pp-tactil .pp-ms button{min-height:40px;font-size:.86rem}
+.psn-pop.pp-tactil .pp-kv span{font-size:.8rem;padding:4px 9px}
+.psn-pop.pp-tactil .pp-act{margin-top:10px}
+.psn-pop.pp-tactil .pp-act button{min-height:44px;font-size:.84rem;padding:8px 6px}
+.psn-pop.pp-tactil .pp-act #ppQuita{flex:0 0 auto;padding:8px 12px}
+/* teléfono vertical: tarjeta abajo, a lo ancho, se desliza hacia abajo para cerrar */
+.psn-pop.pp-hoja{left:8px!important;right:8px;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;max-width:520px;margin:0 auto;border-radius:20px;background:#fffffff0;touch-action:none;animation:ppSube .2s cubic-bezier(.22,1,.36,1);z-index:21}
+.psn-pop.pp-hoja::after{display:none}
+body.dark-mode .psn-pop.pp-hoja{background:#1f2937f2}
+.pp-grab{width:44px;height:5px;border-radius:9px;background:#94a3b8;opacity:.55;margin:-3px auto 8px}
+@keyframes ppSube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(orientation:landscape){.psn-pop.pp-hoja{right:auto;width:min(400px,56vw);margin:0}
+  .psn-pop.pp-hoja .pp-ms{display:none}}
 </style>
 </head>
 <body>
@@ -1779,6 +1806,7 @@ body.dens-compacta .modo-row>button.m-tog{font-size:.8rem!important}
     <button class="icon-btn" id="openHelp" aria-label="Cómo usar la app" title="ⓘ Guía: cómo usar la app">ⓘ</button>
   </div>
   <div class="quick-row" id="quickRow">
+    <button class="icon-btn pill multi-tog" id="toggleMulti" aria-pressed="false" title="Elegir una sola PSN o varias a la vez"><span class="mt-ico">☝</span><span class="plbl">Una PSN</span></button>
     <button class="icon-btn pill" id="openOcu" title="Ocupación estimada con datos públicos"><span>🛩</span><span class="plbl">Ocupación</span></button>
     <button class="icon-btn pill" id="openLin" title="Línea del tiempo de la ocupación"><span>⏱</span><span class="plbl">Línea del tiempo</span></button>
     <button class="icon-btn pill" id="openPsn" title="Lista de posiciones y lo que restringe cada una"><span>📋</span><span class="plbl">Lista de PSN</span></button>
@@ -3680,10 +3708,18 @@ function showRestrictionPopup(targetId,info){
 }
 $('restrictModal').onclick=e=>{if(e.target===$('restrictModal'))$('restrictModal').classList.remove('open');};
 
+/* v92: en Restricciones se elige una sola PSN, salvo que se active «Varias PSN» (32-una-o-varias.js) */
+var POPNO=null; /* tarjeta que el usuario cerró: no se vuelve a abrir sola para esa PSN */
+function selUna(){return PAGINA==='restr'&&!state.multi;}
 function addSelected(id){
+  if(selUna()&&!(state.selected.length===1&&state.selected[0]===id)){
+    state.selected=[];state.scenarioAssign={};state.activeScenario=null;
+    $('toggleOcc').classList.remove('occ-on');
+  }
   if(!state.selected.includes(id))state.selected.push(id);
-  state.psn=id;
-  if(!state.dockVisible)setDockVisible(true);
+  state.psn=id;POPNO=null;
+  /* v92: en teléfono y tablet la tarjeta de la PSN va primero; la hoja de resultados espera a «Qué bloquea» */
+  if(!state.dockVisible&&!(popTactil()&&state.selected.length<=3))setDockVisible(true);
   render();
 }
 function removeSelected(id){
@@ -3728,6 +3764,7 @@ function handleNodeTap(id){
     removeSelected(id);
     return;
   }
+  if(selUna()){avisoNoCabe(id);addSelected(id);return;} /* una sola: la anterior se suelta, no hay choque */
   const allAff=computeAllAffected();
   if(allAff.has(id)){
     const afInfo=allAff.get(id);
@@ -5347,7 +5384,7 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
   /* v89: el editor de restricciones pasa a Restricciones; Edición queda solo con lo visual */
-  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  restr:{ver:['toggleMulti','searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
   /* v89: página de edición: solo la visual del mapa (Zoom y vista, capas, ajustes); sin buscador ni filtros */
   edit:{ver:['openLayers','openCfg']},
   ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
@@ -5359,7 +5396,7 @@ try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
 if(!MODOS[MODO])MODO='restr';
 if(PAGINA)MODO=PAGINA; /* v82: cada página tiene su sección fija */
 const HUDK='psn_v41_hud';
-const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openCfg','Ajustes de pantalla'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
+const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN'],['toggleMulti','Una PSN / Varias PSN'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openCfg','Ajustes de pantalla'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
 let HUDV={};
 try{HUDV=JSON.parse(localStorage.getItem(HUDK)||'{}');}catch(e){}
 /* v80: Mapa real / Esquema se cambia en Ajustes de pantalla; el botón de la barra queda apagado
@@ -6482,8 +6519,10 @@ function renderPsnList(keepFocusInput){
   if(keepFocusInput){const i=$('psnQ');if(i&&document.activeElement!==i)i.focus();}
 }
 const _syncPop=window.__v28Sync;window.__v28Sync=function(){if(_syncPop)_syncPop();
-  if(!state.selected.length||state.selected.length>3){hidePop();}
-  else if(ESCRITORIO&&HUDV.__pop!==false&&state.psn&&state.psn!==popId)showPop(state.psn);
+  if(!state.selected.length||state.selected.length>3){
+    if(popId&&state.selected.length&&popTactil()&&!state.dockVisible){hidePop();setDockVisible(true);}
+    else hidePop();}
+  else if(popTipo()&&state.psn&&state.psn!==popId&&state.psn!==POPNO)showPop(state.psn);
   else if(popId&&state.psn===popId)showPop(popId);};
 const _sync33=window.__v28Sync;window.__v28Sync=function(){if(_sync33)_sync33();if(focusId&&!state.selected.includes(focusId))clearFocus(true);if($('ocuPanel').classList.contains('open')&&typeof ocuAllSelected==='function'){const b=$('ocuAll'),on=ocuAllSelected(),n=ocuIds().length;b.textContent=on?'✕ Quitar las '+n+' del mapa':'📍 Poner las '+n+' en el mapa';b.classList.toggle('off',on);}};
 
@@ -7137,13 +7176,26 @@ function aeronavesComunes(id){
   return uniq.slice(0,8).map(m=>({m,cat:catOf(m),visto:!!vistos[m]}));
 }
 let popId=null;
-function hidePop(){popId=null;$('psnPop').classList.remove('on');}
+/* v92: la tarjeta también sale en teléfono y tablet.  'pc' = flota junto a la PSN (mouse);
+   'flota' = tablet o teléfono horizontal: flota igual, con botones grandes para el dedo;
+   'hoja' = teléfono: va abajo (a lo ancho en vertical, a la izquierda en horizontal) y se cierra
+   deslizándola hacia abajo.  En teléfono y tablet la hoja de resultados se esconde mientras está. */
+function popTipo(){
+  if(HUDV.__pop===false)return null;
+  if(ESCRITORIO||(matchMedia('(pointer:fine)').matches&&innerWidth>=820))return 'pc';
+  if(innerWidth>=760&&innerHeight>=500)return 'flota';
+  return 'hoja';
+}
+function popTactil(){const t=popTipo();return !!t&&t!=='pc';}
+function hidePop(manual){if(manual&&popId)POPNO=popId;popId=null;$('psnPop').classList.remove('on','pp-hoja','pp-tactil');}
 const CAT_CORTO={B:'pequeño',C:'mediano',D:'med-grande',E:'grande',F:'súper'};
 function sugeridas(id,cat,n){
   return aeronavesComunes(id).filter(x=>x.cat===cat).slice(0,n||3);
 }
 function showPop(id){
-  if(!ESCRITORIO||HUDV.__pop===false||!P[id]){hidePop();return;}
+  const tipo=popTipo();
+  if(!tipo||!P[id]){hidePop();return;}
+  const nueva=popId!==id;
   popId=id;
   const p=P[id],si=getSalaInfo(id),el=$('psnPop');
   const aff=computeAffectedFor(id,state.model,state.cat);
@@ -7158,10 +7210,18 @@ function showPop(id){
       <button class="pp-x" id="ppX" aria-label="Cerrar">✕</button></div>
     <div class="pp-cats" id="ppCats">${cats.map(c=>`<button data-c="${c}" class="${sel===c?'on':''}" title="Tamaño ${c}">${c}<small>${CAT_CORTO[c]}</small></button>`).join('')}</div>
     ${sug.length?`<div class="pp-ms" id="ppMs">${sug.map(x=>`<button data-m="${esc(x.m)}" class="${state.model===x.m?'on':''}">${esc(x.m)}${x.visto?'<small>✓ hoy</small>':''}</button>`).join('')}</div>`:''}
-    <div class="pp-kv">${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}${!nb&&!nl?'<span class="ok">libre</span>':''}${asum?'<span>asumido</span>':''}<span class="go" id="ppDet">detalle ›</span></div>`;
+    <div class="pp-kv">${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}${!nb&&!nl?'<span class="ok">libre</span>':''}${asum?'<span>asumido</span>':''}${tipo==='pc'?'<span class="go" id="ppDet">detalle ›</span>':''}</div>
+    ${tipo!=='pc'?`<div class="pp-act"><button class="pri" id="ppDet">⚠ Qué bloquea</button><button id="ppAv">✈ Mi avión</button><button id="ppQuita" title="Quitar esta PSN">Quitar</button></div>`:''}`;
+  if(tipo==='hoja')el.insertAdjacentHTML('afterbegin','<div class="pp-grab" aria-hidden="true"></div>');
   el.classList.add('on');
-  $('ppX').onclick=hidePop;
-  $('ppDet').onclick=()=>{hidePop();setDockVisible(true);setTab('res',false);setOpen(true);};
+  el.classList.toggle('pp-hoja',tipo==='hoja');
+  el.classList.toggle('pp-tactil',tipo!=='pc');
+  $('ppX').onclick=()=>hidePop(true);
+  const abreHoja=t=>{hidePop(true);setDockVisible(true);setTab(t,false);setOpen(true);};
+  $('ppDet').onclick=()=>abreHoja('res');
+  if($('ppAv'))$('ppAv').onclick=()=>abreHoja('air');
+  if($('ppQuita'))$('ppQuita').onclick=()=>{hidePop();removeSelected(id);};
+  if(tipo!=='pc'&&state.dockVisible)setDockVisible(false);
   el.querySelectorAll('#ppCats button').forEach(b=>b.onclick=()=>{
     state.cat=b.dataset.c;state.model=null;render();
   });
@@ -7171,10 +7231,23 @@ function showPop(id){
     render();
   });
   placePop();
+  if(nueva&&tipo==='hoja')popAVista(id);
+}
+/* v92: en teléfono, si la tarjeta de abajo o la barra de arriba tapan la PSN, el mapa se corre un poco */
+function popAVista(id){
+  const p=L[id];if(!p)return;
+  const el=$('psnPop'),hud=document.querySelector('.hud');
+  const hr=hud?hud.getBoundingClientRect():null; /* en horizontal la barra va al lado y no tapa */
+  const arriba=(hr&&hr.left<innerWidth/2?hr.bottom:0)+20, abajo=innerHeight-(el.offsetHeight||200)-24;
+  const y=(p.y-cam.cy)*cam.k+vh()/2, r=((nodes[id]?nodes[id].s/2:22)+18)*cam.k; /* el avión y su número */
+  if(y-r>=arriba&&y+r<=abajo||abajo<=arriba)return;
+  const ty=(arriba+abajo)/2;
+  goTo({cx:cam.cx,cy:p.y-(ty-vh()/2)/cam.k,k:cam.k},300);
 }
 function placePop(){
   if(!popId)return;
   const el=$('psnPop'),p=L[popId],n=nodes[popId];
+  if(el.classList.contains('pp-hoja')){el.style.left=el.style.top='';return;} /* va fija abajo (CSS) */
   if(!p){hidePop();return;}
   const x=(p.x-cam.cx)*cam.k+vw()/2, y=(p.y-cam.cy)*cam.k+vh()/2;
   const r=((n?n.s/2:22)+16)*cam.k;
@@ -7188,13 +7261,25 @@ function placePop(){
   el.style.left=left+'px';el.style.top=top+'px';
 }
 const _ac46=applyCam;applyCam=function(){_ac46();placePop();};
-/* v49: un clic fuera de la tarjeta la cierra */
-addEventListener('pointerdown',e=>{
-  if(!popId)return;
+/* v49: un clic fuera de la tarjeta la cierra.  v92: solo un toque; arrastrar el mapa no la cierra */
+let _popDown=null;
+addEventListener('pointerdown',e=>{_popDown=popId?{x:e.clientX,y:e.clientY}:null;},true);
+addEventListener('pointerup',e=>{
+  const d=_popDown;_popDown=null;
+  if(!popId||!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>8)return;
   const el=$('psnPop');
   if(el&&(el===e.target||el.contains(e.target)))return;
-  hidePop();
+  hidePop(true);
 },true);
+/* v92: la tarjeta de abajo (teléfono) se cierra deslizándola hacia abajo */
+(()=>{const el=$('psnPop');let y0=null;
+  el.addEventListener('pointerdown',e=>{if(el.classList.contains('pp-hoja')&&!e.target.closest('button'))y0=e.clientY;});
+  el.addEventListener('pointermove',e=>{if(y0!==null){const d=Math.max(0,e.clientY-y0);el.style.transform=d?'translateY('+d+'px)':'';}});
+  const fin=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;el.style.transform='';if(d>45)hidePop(true);};
+  el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin);
+})();
+/* v92: si se abre la hoja de resultados en teléfono o tablet, la tarjeta de abajo se quita para no tapar */
+const _sdv92=setDockVisible;setDockVisible=function(v){if(v&&popId&&$('psnPop').classList.contains('pp-tactil'))hidePop(true);return _sdv92(v);};
 /* v72: panel propio de la línea del tiempo */
 function openLinPanel(open){
   const p=$('linPanel');if(!p)return;
@@ -9478,7 +9563,8 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
     restr:[
       [null,'⚠️ Restricciones',`Aquí ves qué posiciones (PSN) quedan bloqueadas o con límite cuando ocupas una. Te mostramos cada parte en pocos pasos.`],
       MENU,BUSCA,SECT,
-      ['#nodes','Toca una posición',`Se pinta de ${B('verde','ok')} y el mapa marca sus vecinas: ${B('rojo','mal')} no se puede usar, ${B('naranja','lim')} se usa con límite. Toca varias para ver qué pasa si están ocupadas a la vez.`],
+      ['#nodes','Toca una posición',`Se pinta de ${B('verde','ok')} y el mapa marca sus vecinas: ${B('rojo','mal')} no se puede usar, ${B('naranja','lim')} se usa con límite. Sale una tarjeta con su tamaño, aviones comunes y ${B('⚠ Qué bloquea','suave')}.`],
+      ['#toggleMulti','Una o varias',`Empiezas con ${B('☝ Una PSN','suave')}: al tocar otra posición, la anterior se suelta. Toca ${B('☰ Varias PSN','suave')} para marcar varias a la vez y ver qué pasa si están ocupadas juntas.`],
       ['#showDockBtn','Los resultados',`En ${B('▲ Ver resultados y elegir avión','suave')} están ${B('⚠ Qué bloquea','suave')}, ${B('✈ Mi avión','suave')} (elige el tamaño o el modelo y el resultado se ajusta) y ${B('ℹ Sala y datos','suave')}.`],
       ['#quickRow','Herramientas',`${B('📋 Lista de PSN','suave')} muestra una posición y solo lo que restringe · ${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('✏️ Editar restricciones','suave')} cambia las reglas · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],
       VOLVER],
@@ -10273,6 +10359,30 @@ function anlAbrir(on){
     }catch(e){}
   };
 }
+/* ===== v92: Restricciones arranca eligiendo una sola PSN; «Varias PSN» deja marcar varias a la vez =====
+   La lógica está en addSelected/handleNodeTap (05-mapa.js, selUna()).  Este botón solo cambia
+   state.multi y no se guarda: cada vez que se abre la página vuelve a «Una PSN». */
+state.multi=PAGINA!=='restr';
+function multiPinta(){
+  const b=$('toggleMulti');if(!b)return;
+  b.classList.toggle('on',!!state.multi);
+  b.setAttribute('aria-pressed',String(!!state.multi));
+  b.querySelector('.mt-ico').textContent=state.multi?'☰':'☝';
+  b.querySelector('.plbl').textContent=state.multi?'Varias PSN':'Una PSN';
+  b.title=state.multi?'Estás eligiendo varias PSN a la vez. Toca para volver a una sola':'Estás eligiendo una sola PSN. Toca para elegir varias a la vez';
+}
+function setMulti(on){
+  state.multi=!!on;
+  if(!state.multi&&state.selected.length>1){
+    const queda=state.psn&&state.selected.includes(state.psn)?state.psn:state.selected[state.selected.length-1];
+    state.selected=[queda];state.psn=queda;state.scenarioAssign={};state.activeScenario=null;
+    render();
+  }
+  multiPinta();
+  toast(state.multi?'☰ Varias PSN: cada posición que toques se suma a las elegidas.':'☝ Una PSN: al tocar otra posición, la anterior se suelta.');
+}
+if($('toggleMulti'))$('toggleMulti').onclick=()=>setMulti(!state.multi);
+multiPinta();
 /* ===== v83: aviación general =====
    La aviación general (y la de Estado: FAC, Ejército, Armada, Policía) opera en hangares privados,
    no en las posiciones de las terminales.  Con «Sacar la aviación general» encendido (de fábrica):

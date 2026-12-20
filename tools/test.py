@@ -35,6 +35,9 @@ with sync_playwright() as p:
         n=pg.evaluate("Object.keys(nodes).length")
         pg.evaluate("handleNodeTap('38');state.cat='E';render()");pg.wait_for_timeout(300)
         afecta=pg.evaluate("computeAllAffected().size")
+        # v92: una sola PSN de entrada; «Varias PSN» suma; la tarjeta sale también con el dedo
+        una=pg.evaluate("handleNodeTap('45');const a=state.selected.length===1;setMulti(true);handleNodeTap('38');const b=state.selected.length===2;setMulti(false);a&&b&&state.selected.length===1&&!!popId")
+        menu=menu and una
         # ajustes propios: lo que se cambia aquí no pasa a las otras páginas
         pg.evaluate("LAY.lbl=false;savePR()")
         abre(pg,'linea-del-tiempo')

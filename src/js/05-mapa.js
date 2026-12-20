@@ -440,10 +440,18 @@ function showRestrictionPopup(targetId,info){
 }
 $('restrictModal').onclick=e=>{if(e.target===$('restrictModal'))$('restrictModal').classList.remove('open');};
 
+/* v92: en Restricciones se elige una sola PSN, salvo que se active «Varias PSN» (32-una-o-varias.js) */
+var POPNO=null; /* tarjeta que el usuario cerró: no se vuelve a abrir sola para esa PSN */
+function selUna(){return PAGINA==='restr'&&!state.multi;}
 function addSelected(id){
+  if(selUna()&&!(state.selected.length===1&&state.selected[0]===id)){
+    state.selected=[];state.scenarioAssign={};state.activeScenario=null;
+    $('toggleOcc').classList.remove('occ-on');
+  }
   if(!state.selected.includes(id))state.selected.push(id);
-  state.psn=id;
-  if(!state.dockVisible)setDockVisible(true);
+  state.psn=id;POPNO=null;
+  /* v92: en teléfono y tablet la tarjeta de la PSN va primero; la hoja de resultados espera a «Qué bloquea» */
+  if(!state.dockVisible&&!(popTactil()&&state.selected.length<=3))setDockVisible(true);
   render();
 }
 function removeSelected(id){
@@ -488,6 +496,7 @@ function handleNodeTap(id){
     removeSelected(id);
     return;
   }
+  if(selUna()){avisoNoCabe(id);addSelected(id);return;} /* una sola: la anterior se suelta, no hay choque */
   const allAff=computeAllAffected();
   if(allAff.has(id)){
     const afInfo=allAff.get(id);
