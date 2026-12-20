@@ -1441,6 +1441,12 @@ body.lin-solo .lin-strip{cursor:pointer;touch-action:none}
 #linSolo.on{background:#0f172a;color:#fff}
 body.dark-mode #linSolo.on{background:#e2e8f0;color:#0f172a}
 @media (max-width:520px){#linSolo .sl{display:none}.lin-row{gap:4px}.lin-row button{padding:6px 8px}}
+/* ===== v82: «Zoom y vista» y los editores solo en la página de Edición ===== */
+body:not(.pag-edit) #toolsDock,body:not(.pag-edit) #edBox{display:none!important}
+.modo-row button.m-ini{font-weight:800}
+@media (max-width:520px){.modo-row button.m-ini .ilbl{display:inline;font-size:.74rem}}
+/* cinco botones en la barra de secciones: solo la sección actual lleva nombre, para que quepa en una línea */
+.modo-row{flex-wrap:nowrap}.modo-row button:not(.on):not(.m-ini){flex:none;padding-left:12px;padding-right:12px}.modo-row button:not(.on) .mlbl{display:none}
 </style>
 </head>
 <body>
@@ -1511,10 +1517,11 @@ body.dark-mode #linSolo.on{background:#e2e8f0;color:#0f172a}
 <!-- HUD Superior -->
 <div class="hud">
   <div class="modo-row" id="modoRow">
-    <button data-m="inicio" class="m-ini" title="Menú inicial" aria-label="Menú inicial">🏠</button>
+    <button data-m="inicio" class="m-ini" title="Volver al menú principal" aria-label="Volver al menú principal">🏠<span class="ilbl"> Menú</span></button>
     <button data-m="restr" class="on" title="Restricciones" aria-label="Restricciones">⚠<span class="mlbl"> Restricciones</span></button>
     <button data-m="ocu" title="Análisis de ocupación" aria-label="Análisis de ocupación">🛩<span class="mlbl"> Ocupación</span></button>
     <button data-m="linea" title="Línea del tiempo de la ocupación" aria-label="Línea del tiempo">⏱<span class="mlbl"> Línea</span></button>
+    <button data-m="edit" title="Edición del mapa" aria-label="Edición">✎<span class="mlbl"> Edición</span></button>
   </div>
   <div class="search-row">
     <div class="search-wrap" id="searchWrap">
@@ -2094,12 +2101,13 @@ body.dark-mode #linSolo.on{background:#e2e8f0;color:#0f172a}
 
 <script>
 /* ===== v82: una página por sección =====
-   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu' o 'linea'.
+   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu', 'linea' o 'edit'.
+   'edit' es la página de edición del mapa: la única con el menú «Zoom y vista» y los editores.
    Cada página guarda sus propios ajustes de pantalla: las claves de AJ_PAG se guardan con
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
 var PAGINA='linea';
-var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo'};
-var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo'};
+var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion'};
+var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición'};
 var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'psn_theme_eldorado_v27':1};
 (function(){
   if(!PAG_NOM[PAGINA]){PAGINA='';return;}
@@ -5056,7 +5064,9 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 /* ===== visibilidad de los controles ===== */
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
-  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
+  /* v82: página de edición: el mapa con «Zoom y vista» (mover, reglas, formas, guardar) */
+  edit:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
   ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
   /* v72: pestaña dedicada a la línea del tiempo */
   linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']}
@@ -5076,7 +5086,8 @@ function applyHud(){
   const perm=(MODOS[MODO]||MODOS.restr).ver;
   document.querySelectorAll('#modoRow button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODO));
   document.body.classList.toggle('modo-ocu',MODO==='ocu');
-  document.body.classList.toggle('modo-restr',MODO==='restr');
+  document.body.classList.toggle('modo-restr',MODO==='restr'||MODO==='edit');
+  document.body.classList.toggle('modo-edit',MODO==='edit');
   document.body.classList.toggle('modo-linea',MODO==='linea');
   for(const [id] of HUD_ITEMS){
     const on=HUDV[id]!==false&&perm.includes(id);
@@ -8727,6 +8738,9 @@ for(const id in MENUS){
 menusPinta();
 /* ===== v82: arranque de cada página ===== */
 if(PAGINA){
+  document.body.classList.add('pag-'+PAGINA);
+  /* en Edición el menú «Zoom y vista» arranca abierto */
+  if(PAGINA==='edit'){const td=$('toolsDock');if(td)td.classList.add('open');}
   document.title='El Dorado · '+PAG_NOM[PAGINA]+' (PSN)';
   const cb=document.querySelector('#cfgPanel .lp-head b');
   if(cb)cb.textContent='⚙️ Ajustes de '+PAG_NOM[PAGINA];
