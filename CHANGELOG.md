@@ -1,8 +1,18 @@
 # Historial
 
+## v85 — edición aparte
+- **Nueva página ✏️ Edición del mapa** (`…/edicion/`). Es la única que trae el menú **Zoom y
+  vista** con todas sus herramientas: acercar y alejar, ubicar y mover posiciones, reglas, formas
+  (calles y edificios), tema y guardar. También el editor de restricciones y el de calles y
+  edificios de Capas. Lo que cambies ahí se ve en las demás páginas.
+- Restricciones, Ocupación y Línea del tiempo ya no muestran **Zoom y vista** ni los editores. El
+  mapa se sigue moviendo y acercando con los dedos, la rueda o «Todo el aeropuerto».
+- El botón **🏠 Menú** para volver al menú principal ahora lleva el nombre a la vista. La barra de
+  secciones muestra el nombre solo de la sección en la que estás.
+
 ## v83 — aviación general, sugeridas por franja horaria y app instalable
-- **Aviación general fuera de las terminales.** En ✏️ Editor → ⭐ Sugeridas y criterios hay un
-  ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
+- **Aviación general fuera de las terminales.** En la página ✏️ Edición, editor de restricciones → ⭐ Sugeridas
+  y criterios, hay un ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
   vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
   Policía) o por ser un avión ejecutivo sin aerolínea. Con el ajuste encendido:
   - la de **categoría B** queda fuera de todo: ocupación, asignación, línea del tiempo, semana y

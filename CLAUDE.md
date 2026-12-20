@@ -10,9 +10,11 @@ Consultor de restricciones entre posiciones de estacionamiento (PSN) del aeropue
 funcionan sin internet (salvo la capa satélite y el botón de datos recientes).
 
 **v82: una página por sección.** `index.html` (raíz) es el **menú inicial** (`src/menu.html`, a mano) y
-hay tres páginas armadas, cada una con la aplicación completa pero con su sección fija:
-`restricciones/index.html`, `ocupacion/index.html` y `linea-del-tiempo/index.html`. La variable
-`PAGINA` (`'restr'`, `'ocu'`, `'linea'`, en `00-pagina.js`) la pone el armado. Cada página guarda sus
+hay cuatro páginas armadas, cada una con la aplicación completa pero con su sección fija:
+`restricciones/index.html`, `ocupacion/index.html`, `linea-del-tiempo/index.html` y (v85)
+`edicion/index.html`. La variable `PAGINA` (`'restr'`, `'ocu'`, `'linea'`, `'edit'`, en `00-pagina.js`)
+la pone el armado. **Solo Edición** muestra «Zoom y vista» (`#toolsDock`), el editor de reglas
+(`openRules`) y el de calles y edificios (`#edBox`); el CSS los esconde fuera de `body.pag-edit`. Cada página guarda sus
 **propios ajustes de pantalla** (las claves de `AJ_PAG` se guardan con `@página`); reglas, posiciones,
 sugeridas y periodo se comparten. Todas arrancan en el **esquema**. Pasar a otra sección navega
 (`irPagina`), y los atajos entre secciones viajan en el `#` (`#semana`, `#per=N`, `#periodo`, ver
@@ -54,7 +56,7 @@ src/menu.html        el menú inicial (index.html de la raíz), se copia tal cua
 src/js/NN-nombre.js  el código, en orden de carga (se concatenan por nombre)
 src/tail.html        cierre
 data/*.json          datos que se incrustan donde el código dice /*@nombre@*/
-tools/build.py       arma el menú y restricciones/, ocupacion/, linea-del-tiempo/
+tools/build.py       arma el menú y restricciones/, ocupacion/, linea-del-tiempo/, edicion/
 tools/test.py        prueba de humo
 tools/release.sh     arma + prueba + commit + push
 tools/split.py       partió el archivo original (no hay que volver a usarlo)

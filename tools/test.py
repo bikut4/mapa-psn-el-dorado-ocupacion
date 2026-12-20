@@ -24,9 +24,10 @@ with sync_playwright() as p:
         pg.goto(U+'index.html');pg.wait_for_timeout(300)
         menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
-        menu=menu==3 and pg.evaluate("PAGINA")=='restr'
+        menu=menu==4 and pg.evaluate("PAGINA")=='restr'
         pg.evaluate("document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
         esq=pg.evaluate("!window.__geoOn")
+        sinZoom=not pg.is_visible('#toolsDock')
         n=pg.evaluate("Object.keys(nodes).length")
         pg.evaluate("handleNodeTap('38');state.cat='E';render()");pg.wait_for_timeout(300)
         afecta=pg.evaluate("computeAllAffected().size")
@@ -43,6 +44,9 @@ with sync_playwright() as p:
         pg.evaluate("document.getElementById('openLayers').click()");pg.wait_for_timeout(400)
         capas=pg.is_visible('#layersPanel')
         pg.evaluate("document.getElementById('openLayers').click()")
+        abre(pg,'edicion')
+        edz=pg.is_visible('#toolsDock') and pg.evaluate("PAGINA")=='edit'
+        menu=menu and sinZoom and edz
         abre(pg,'ocupacion')
         esq=esq and pg.evaluate("!window.__geoOn")
         pg.evaluate("document.getElementById('modoRow').querySelector('[data-m=ocu]').click()");pg.wait_for_timeout(1000)

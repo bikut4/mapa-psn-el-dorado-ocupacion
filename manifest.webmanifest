@@ -18,6 +18,7 @@
   "shortcuts": [
     {"name": "Restricciones", "url": "restricciones/", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
     {"name": "Ocupación", "url": "ocupacion/", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
-    {"name": "Línea del tiempo", "url": "linea-del-tiempo/", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+    {"name": "Línea del tiempo", "url": "linea-del-tiempo/", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Edición", "url": "edicion/", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
   ]
 }
