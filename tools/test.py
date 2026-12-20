@@ -22,7 +22,7 @@ with sync_playwright() as p:
         pg.route('**/*arcgisonline.com/**',lambda r:r.abort())
         pg.route('**/*tile.openstreetmap.org/**',lambda r:r.abort())
         pg.goto(U+'index.html');pg.wait_for_timeout(300)
-        menu=pg.evaluate("document.querySelectorAll('a.card').length")
+        menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
         menu=menu==3 and pg.evaluate("PAGINA")=='restr'
         pg.evaluate("document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
