@@ -1,5 +1,15 @@
 # Historial
 
+## v83 — edición aparte
+- **Nueva página ✏️ Edición del mapa** (`…/edicion/`). Es la única que trae el menú **Zoom y
+  vista** con todas sus herramientas: acercar y alejar, ubicar y mover posiciones, reglas, formas
+  (calles y edificios), tema y guardar. También el editor de restricciones y el de calles y
+  edificios de Capas. Lo que cambies ahí se ve en las demás páginas.
+- Restricciones, Ocupación y Línea del tiempo ya no muestran **Zoom y vista** ni los editores. El
+  mapa se sigue moviendo y acercando con los dedos, la rueda o «Todo el aeropuerto».
+- El botón **🏠 Menú** para volver al menú principal ahora lleva el nombre a la vista. La barra de
+  secciones muestra el nombre solo de la sección en la que estás.
+
 ## v82 — una página por sección y menú inicial
 - **Al abrir aparece un menú inicial** con tres opciones: ⚠️ Restricciones, 🛩️ Ocupación y
   ⏱️ Línea del tiempo. Cada una es una página aparte, con su propio enlace:

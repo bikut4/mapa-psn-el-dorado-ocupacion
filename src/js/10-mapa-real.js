@@ -313,7 +313,9 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 /* ===== visibilidad de los controles ===== */
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
-  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
+  /* v82: página de edición: el mapa con «Zoom y vista» (mover, reglas, formas, guardar) */
+  edit:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
   ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
   /* v72: pestaña dedicada a la línea del tiempo */
   linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']}
@@ -333,7 +335,8 @@ function applyHud(){
   const perm=(MODOS[MODO]||MODOS.restr).ver;
   document.querySelectorAll('#modoRow button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODO));
   document.body.classList.toggle('modo-ocu',MODO==='ocu');
-  document.body.classList.toggle('modo-restr',MODO==='restr');
+  document.body.classList.toggle('modo-restr',MODO==='restr'||MODO==='edit');
+  document.body.classList.toggle('modo-edit',MODO==='edit');
   document.body.classList.toggle('modo-linea',MODO==='linea');
   for(const [id] of HUD_ITEMS){
     const on=HUDV[id]!==false&&perm.includes(id);

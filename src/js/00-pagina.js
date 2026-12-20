@@ -1,10 +1,11 @@
 /* ===== v82: una página por sección =====
-   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu' o 'linea'.
+   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu', 'linea' o 'edit'.
+   'edit' es la página de edición del mapa: la única con el menú «Zoom y vista» y los editores.
    Cada página guarda sus propios ajustes de pantalla: las claves de AJ_PAG se guardan con
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
 var PAGINA='/*%PAGINA%*/';
-var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo'};
-var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo'};
+var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion'};
+var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición'};
 var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'psn_theme_eldorado_v27':1};
 (function(){
   if(!PAG_NOM[PAGINA]){PAGINA='';return;}
