@@ -16,7 +16,8 @@ hay cuatro páginas armadas, cada una con la aplicación completa pero con su se
 la pone el armado. **Solo Edición** muestra «Zoom y vista» (`#toolsDock`), el editor de reglas
 (`openRules`) y el de calles y edificios (`#edBox`); el CSS los esconde fuera de `body.pag-edit`. Cada página guarda sus
 **propios ajustes de pantalla** (las claves de `AJ_PAG` se guardan con `@página`); reglas, posiciones,
-sugeridas y periodo se comparten. Todas arrancan en el **esquema**. Pasar a otra sección navega
+sugeridas y periodo se comparten. Todas arrancan en el **esquema**. Las secciones se eligen desde un solo botón
+«Menú» (`#modoTog`, v86) que despliega `#modoLista`. Pasar a otra sección navega
 (`irPagina`), y los atajos entre secciones viajan en el `#` (`#semana`, `#per=N`, `#periodo`, ver
 `25-paginas.js`). Si agregas un ajuste de pantalla que deba ser propio de cada página, súmalo a `AJ_PAG`.
 

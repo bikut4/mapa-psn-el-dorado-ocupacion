@@ -1447,6 +1447,21 @@ body:not(.pag-edit) #toolsDock,body:not(.pag-edit) #edBox{display:none!important
 @media (max-width:520px){.modo-row button.m-ini .ilbl{display:inline;font-size:.74rem}}
 /* cinco botones en la barra de secciones: solo la sección actual lleva nombre, para que quepa en una línea */
 .modo-row{flex-wrap:nowrap}.modo-row button:not(.on):not(.m-ini){flex:none;padding-left:12px;padding-right:12px}.modo-row button:not(.on) .mlbl{display:none}
+/* ===== v86: un solo botón «Menú» que despliega las secciones ===== */
+.modo-row{position:relative;flex-wrap:nowrap}
+.modo-row>button.m-tog{flex:1 1 auto;justify-content:center;font-weight:800;background:#0f172a;color:#fff}
+.modo-row .mchev{margin-left:6px;opacity:.7;transition:transform .15s}
+.modo-row.abierto .mchev{transform:rotate(180deg)}
+.modo-lista{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;flex-direction:column;gap:4px;padding:6px;
+  background:#fff;border-radius:16px;box-shadow:0 10px 30px #0f172a40}
+.modo-row.abierto .modo-lista{display:flex}
+.modo-lista button{display:flex;align-items:center;gap:4px;justify-content:flex-start;width:100%;flex:none!important;padding:10px 12px!important;border-radius:11px}
+.modo-lista button .mlbl{display:inline!important}
+.modo-lista button.m-ini{border-top:1px solid #0f172a1a;border-radius:0 0 11px 11px}
+body.dark-mode .modo-lista{background:#1e293b}
+body.dark-mode .modo-row>button.m-tog{background:#38bdf8;color:#0f172a}
+.modo-row.abierto{z-index:80}
+.modo-row>button.m-tog{flex:1 1 auto!important;padding-left:14px!important;padding-right:14px!important}
 /* ===== v83: ocupación en vivo (OpenSky + ADS-B de OPAIN) ===== */
 .vivo-box .vc-ambas{background:#ccfbf1;color:#115e59}
 .vivo-box .vc-solo_os{background:#fef3c7;color:#92400e}
@@ -1533,11 +1548,15 @@ body.dark-mode .vivo-err{color:#fca5a5}
 <!-- HUD Superior -->
 <div class="hud">
   <div class="modo-row" id="modoRow">
-    <button data-m="inicio" class="m-ini" title="Volver al menú principal" aria-label="Volver al menú principal">🏠<span class="ilbl"> Menú</span></button>
-    <button data-m="restr" class="on" title="Restricciones" aria-label="Restricciones">⚠<span class="mlbl"> Restricciones</span></button>
-    <button data-m="ocu" title="Análisis de ocupación" aria-label="Análisis de ocupación">🛩<span class="mlbl"> Ocupación</span></button>
-    <button data-m="linea" title="Línea del tiempo de la ocupación" aria-label="Línea del tiempo">⏱<span class="mlbl"> Línea</span></button>
-    <button data-m="edit" title="Edición del mapa" aria-label="Edición">✎<span class="mlbl"> Edición</span></button>
+    <!-- v86: un solo botón «Menú»; las secciones se despliegan debajo -->
+    <button class="m-tog" id="modoTog" aria-haspopup="true" aria-expanded="false" title="Abrir el menú de secciones">☰ Menú<span class="mact"></span><span class="mchev">▾</span></button>
+    <div class="modo-lista" id="modoLista" role="menu">
+      <button data-m="restr" class="on" title="Restricciones" role="menuitem">⚠<span class="mlbl"> Restricciones</span></button>
+      <button data-m="ocu" title="Análisis de ocupación" role="menuitem">🛩<span class="mlbl"> Ocupación</span></button>
+      <button data-m="linea" title="Línea del tiempo de la ocupación" role="menuitem">⏱<span class="mlbl"> Línea del tiempo</span></button>
+      <button data-m="edit" title="Edición del mapa" role="menuitem">✎<span class="mlbl"> Edición</span></button>
+      <button data-m="inicio" class="m-ini" title="Volver al menú principal" role="menuitem">🏠<span class="mlbl"> Menú principal</span></button>
+    </div>
   </div>
   <div class="search-row">
     <div class="search-wrap" id="searchWrap">
@@ -8765,6 +8784,16 @@ for(const id in MENUS){
 }
 menusPinta();
 /* ===== v82: arranque de cada página ===== */
+/* v86: el botón «Menú» abre y cierra la lista de secciones */
+{
+  const row=$('modoRow'),tog=$('modoTog');
+  const abre=on=>{row.classList.toggle('abierto',on);tog.setAttribute('aria-expanded',on?'true':'false');};
+  tog.onclick=e=>{e.stopPropagation();abre(!row.classList.contains('abierto'));};
+  document.querySelectorAll('#modoLista button').forEach(b=>b.addEventListener('click',()=>abre(false)));
+  document.addEventListener('pointerdown',e=>{if(!row.contains(e.target))abre(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')abre(false);});
+  const a=tog.querySelector('.mact');if(a&&PAGINA)a.textContent=' · '+PAG_NOM[PAGINA];
+}
 if(PAGINA){
   document.body.classList.add('pag-'+PAGINA);
   /* en Edición el menú «Zoom y vista» arranca abierto */

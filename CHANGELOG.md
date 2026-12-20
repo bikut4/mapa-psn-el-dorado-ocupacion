@@ -1,5 +1,10 @@
 # Historial
 
+## v86 — un solo botón Menú
+- Arriba queda **un solo botón, «☰ Menú · sección actual»**. Al tocarlo se despliegan
+  Restricciones, Ocupación, Línea del tiempo, Edición y 🏠 Menú principal. Se cierra al elegir, al
+  tocar fuera o con Esc.
+
 ## v85 — edición aparte
 - **Nueva página ✏️ Edición del mapa** (`…/edicion/`). Es la única que trae el menú **Zoom y
   vista** con todas sus herramientas: acercar y alejar, ubicar y mover posiciones, reglas, formas
