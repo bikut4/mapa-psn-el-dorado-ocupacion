@@ -2,7 +2,7 @@
 <body>
 
 <div id="tileWrap"><div id="tileLayer"></div></div>
-<svg id="map" xmlns="http://www.w3.org/2000/svg">
+<div id="mapWrap"><svg id="map" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <symbol id="pl" viewBox="0 0 24 24">
       <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
@@ -58,7 +58,7 @@
   <g id="g-ocu"></g>
   <g id="lines"></g>
   <g id="nodes"></g>
-</svg>
+</svg></div>
 
 <div class="zone-pills" id="zonePills" aria-label="Sectores del aeropuerto"></div>
 <div class="hint" id="hint" role="status">👆 Toca un avión del mapa para ver qué bloquea</div>
@@ -94,6 +94,7 @@
     <span class="plbl">Máx. ocupación</span></button>
     <button class="icon-btn pill" id="toggleGeo" aria-pressed="true" title="Cambiar entre mapa real y esquema"><span>🛰</span><span class="plbl">Mapa real</span></button>
     <button class="icon-btn pill" id="openLayers" title="Mostrar u ocultar capas del mapa"><span>🗂</span><span class="plbl">Capas</span></button>
+    <button class="icon-btn pill" id="openCfg" title="Apariencia, tamaños, transparencias y botones"><span>⚙️</span><span class="plbl">Ajustes</span></button>
     <button class="icon-btn pill" id="openRules" title="Editar todas las restricciones"><span>✏️</span><span class="plbl">Editar restricciones</span></button>
     <span class="qsep"></span>
   </div>
@@ -204,7 +205,7 @@
     <button id="zout" data-label="Alejar" aria-label="Alejar" title="Alejar">−</button>
     <button id="zfit" data-label="Todo" aria-label="Ver todo" title="Ver mapa completo">⤢</button>
     <button id="zsel" data-label="Centrar" aria-label="Centrar" title="Centrar selección">◎</button>
-    <button id="ztheme" data-label="Tema" aria-label="Tema oscuro" title="Alternar modo oscuro / claro">🌙</button>
+    <button id="ztheme" hidden data-label="Tema" aria-label="Tema oscuro" title="Alternar modo oscuro / claro">🌙</button>
     <button id="zmove" data-label="Ubicar" aria-label="Ubicar posiciones" title="Elegir posiciones y moverlas con precisión">✥</button>
     <button id="zrules" data-label="Reglas" aria-label="Lista de restricciones" title="Ver y editar la lista de restricciones">☰</button>
     <button id="openShapes" data-label="Formas" aria-label="Editar calles y edificios" title="Editar calles de rodaje y edificios">🏢</button>
@@ -498,23 +499,10 @@
 <div class="layers-panel" id="layersPanel" role="dialog" aria-label="Capas del mapa">
   <div class="lp-head"><b>🗂 Capas del mapa</b><button class="lp-x" id="lpClose" aria-label="Cerrar">✕</button></div>
   <div class="lp-body">
-    <details class="ocu-sec" id="apBox"><summary>🎨 Apariencia y tamaños</summary>
-      <div class="ap-row"><span>Densidad</span><div class="seg sm ap-seg" id="apDens"><button data-d="compacta">Compacta</button><button data-d="normal">Normal</button><button data-d="comoda">Cómoda</button></div></div>
-      <div class="ap-row"><span>Tamaño de los aviones</span><div class="seg sm ap-seg" id="apTam"><button data-t="cat">Por categoría</button><button data-t="real">Real por tipo</button></div></div>
-      <small class="lp-note" style="margin:-2px 0 8px">Por categoría, todos los de un mismo tamaño OACI se dibujan iguales (B 22 m, C 35 m, D 48 m, E 62 m, F 78 m), así el icono dice de un vistazo qué categoría es. Real por tipo usa la envergadura exacta de cada avión.</small>
-      <div class="ap-row"><span>Tamaño de letra</span><input type="range" id="apFs" min="85" max="135" step="5"><b id="apFsV">100 %</b></div>
-      <div class="ap-row"><span>Transparencia de los menús</span><input type="range" id="apOp" min="55" max="100" step="5"><b id="apOpV">7 %</b></div>
-      <div class="ap-row"><span>Ancho de los menús</span><input type="range" id="apW" min="300" max="680" step="10"><b id="apWV">430 px</b></div>
-      <div class="ap-row"><span>Alto de los menús</span><input type="range" id="apH" min="35" max="92" step="1"><b id="apHV">72 %</b></div>
-      <div class="lp-actions"><button id="apReset">Apariencia de fábrica</button></div>
-      <small class="lp-note">La transparencia afecta solo al fondo de los menús (Capas, Lista de PSN, Ocupación y el editor de posiciones); los botones y la hoja de resultados mantienen su fondo. El ancho se aplica en computador, donde los menús van al costado izquierdo y dejan el mapa libre. El alto de la curva de la línea del tiempo se ajusta en Ocupación.</small>
-    </details>
-    <div class="lp-t">Vista</div>
-    <div class="seg" id="modeSeg"><button data-geo="1">🛰 Mapa real</button><button data-geo="0">▦ Esquema</button></div>
+    <button class="lp-cfg" id="lpCfg" type="button">⚙️ Ajustes de pantalla <small>vista, fluidez, apariencia, transparencias y botones</small></button>
     <div id="lpGeo">
       <div class="lp-t">Fondo del mapa</div>
       <div class="seg" id="bgSeg"><button data-bg="sat">Satélite</button><button data-bg="osm">Calles</button><button data-bg="none">Sin fondo</button></div>
-      <label class="lp-row"><span>Transparencia del fondo</span><input type="range" id="bgOp" min="15" max="100" value="100"></label>
       <small class="lp-note">El fondo se descarga de internet (Esri / OpenStreetMap). Sin conexión se ven las pistas y plataformas dibujadas.</small>
       <div class="lp-t">Qué mostrar</div>
       <label class="lp-chk"><input type="checkbox" data-lay="rw"> Pistas (4)</label>
@@ -527,12 +515,7 @@
       <label class="lp-chk"><input type="checkbox" data-lay="lbl"> Números de posición</label>
       <label class="lp-chk"><input type="checkbox" data-lay="lines"> Líneas de restricción</label>
       <label class="lp-chk"><input type="checkbox" data-lay="pills"> Nombres de sector (vista general)</label>
-      <label class="lp-chk"><input type="checkbox" data-lay="fluido"> Movimiento fluido (oculta los rótulos mientras arrastras)</label>
-      <div class="lp-t">Controles en pantalla</div>
-      <small class="lp-note">Elige qué botones quieres ver. El botón redondo ◉ los oculta todos de golpe para despejar el mapa.</small>
-      <div id="hudList"></div>
-      <div class="lp-t">Ajuste fino del fondo (metros)</div>
-      <div class="lp-nudge"><label>→ Este <input type="number" id="bgDx" step="5" value="0"></label><label>↑ Norte <input type="number" id="bgDy" step="5" value="0"></label></div>
+      <details class="ocu-sec" id="edBox"><summary>✏️ Editar calles y edificios</summary>
       <div class="lp-t">Calles de rodaje <small>(trazado de referencia, editable)</small></div>
       <div id="twyList"></div>
       <div class="lp-actions"><button id="twyAdd">+ Nueva calle</button><button id="twyReset">Restablecer</button></div>
@@ -540,7 +523,39 @@
       <div class="lp-t">Edificios <small>(bloques de referencia, editables)</small></div>
       <div id="bldList"></div>
       <div class="lp-actions"><button id="bldAdd">+ Rectángulo</button><button id="bldDraw">+ Calcar</button><button id="bldReset">Restablecer</button></div>
+      </details>
     </div>
+  </div>
+</div>
+<!-- v80: ajustes de pantalla, en una ventana aparte de Capas -->
+<div class="layers-panel" id="cfgPanel" role="dialog" aria-label="Ajustes de pantalla">
+  <div class="lp-head"><b>⚙️ Ajustes de pantalla</b><button class="lp-x" id="cfgClose" aria-label="Cerrar">✕</button></div>
+  <div class="lp-body">
+    <div class="lp-t">🗺 Vista</div>
+    <div class="seg" id="modeSeg"><button data-geo="1">🛰 Mapa real</button><button data-geo="0">▦ Esquema</button></div>
+    <div class="seg" id="themeSeg" style="margin-top:6px"><button data-t="0">☀️ Claro</button><button data-t="1">🌙 Oscuro</button></div>
+    <div class="lp-t">⚡ Fluidez</div>
+      <label class="lp-chk"><input type="checkbox" data-lay="cache"> Mover el mapa como imagen ya pintada (lo más fluido)</label>
+      <label class="lp-chk"><input type="checkbox" data-lay="fluido"> Ocultar los rótulos al arrastrar cuando lo anterior está apagado o en el editor</label>
+    <div class="lp-t">🎨 Apariencia y tamaños</div>
+      <div class="ap-row"><span>Densidad</span><div class="seg sm ap-seg" id="apDens"><button data-d="compacta">Compacta</button><button data-d="normal">Normal</button><button data-d="comoda">Cómoda</button></div></div>
+      <div class="ap-row"><span>Tamaño de los aviones</span><div class="seg sm ap-seg" id="apTam"><button data-t="cat">Por categoría</button><button data-t="real">Real por tipo</button></div></div>
+      <small class="lp-note" style="margin:-2px 0 8px">Por categoría, todos los de un mismo tamaño OACI se dibujan iguales (B 22 m, C 35 m, D 48 m, E 62 m, F 78 m), así el icono dice de un vistazo qué categoría es. Real por tipo usa la envergadura exacta de cada avión.</small>
+      <div class="ap-row"><span>Tamaño de letra</span><input type="range" id="apFs" min="85" max="135" step="5"><b id="apFsV">100 %</b></div>
+      <div class="ap-row"><span>Transparencia de los menús</span><input type="range" id="apOp" min="55" max="100" step="5"><b id="apOpV">7 %</b></div>
+      <div class="ap-row"><span>Ancho de los menús</span><input type="range" id="apW" min="300" max="680" step="10"><b id="apWV">430 px</b></div>
+      <div class="ap-row"><span>Alto de los menús</span><input type="range" id="apH" min="35" max="92" step="1"><b id="apHV">72 %</b></div>
+      <div class="lp-actions"><button id="apReset">Apariencia de fábrica</button></div>
+      <small class="lp-note">La transparencia afecta solo al fondo de los menús (Capas, Lista de PSN, Ocupación y el editor de posiciones); los botones y la hoja de resultados mantienen su fondo. El ancho se aplica en computador, donde los menús van al costado izquierdo y dejan el mapa libre. El alto de la curva de la línea del tiempo se ajusta en Ocupación.</small>
+    <div id="cfgGeo">
+      <div class="lp-t">Fondo satelital</div>
+      <label class="lp-row"><span>Transparencia del fondo</span><input type="range" id="bgOp" min="15" max="100" value="100"></label>
+      <div class="lp-t">Ajuste fino del fondo (metros)</div>
+      <div class="lp-nudge"><label>→ Este <input type="number" id="bgDx" step="5" value="0"></label><label>↑ Norte <input type="number" id="bgDy" step="5" value="0"></label></div>
+    </div>
+      <div class="lp-t">Controles en pantalla</div>
+      <small class="lp-note">Elige qué botones quieres ver. El botón redondo ◉ los oculta todos de golpe para despejar el mapa.</small>
+      <div id="hudList"></div>
   </div>
 </div>
 <div class="scale-bar" id="scaleBar"><span class="sb-n">N ↑</span><i id="sbLine"></i><b id="sbTxt"></b></div>

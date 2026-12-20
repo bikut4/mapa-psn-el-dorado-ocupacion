@@ -1,4 +1,4 @@
-# v80: ocupación en vivo. Cada 5 minutos pide a OpenSky los aviones en El Dorado
+# v81: ocupación en vivo. Cada 5 minutos pide a OpenSky los aviones en El Dorado
 # y deja envivo.json en la rama "envivo", que la aplicación lee.
 # Para más consultas al día, agregar en Settings > Secrets > Actions:
 #   OPENSKY_CLIENT_ID y OPENSKY_CLIENT_SECRET (cuenta gratis de opensky-network.org).

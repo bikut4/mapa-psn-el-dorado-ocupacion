@@ -16,10 +16,13 @@ function setDark(v){
     btn.title=state.dark?'Cambiar a versión clara':'Cambiar a versión oscura';
     btn.setAttribute('aria-label',state.dark?'Versión clara':'Versión oscura');
   }
+  document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.t==='1')===state.dark));
   try{localStorage.setItem(TKEY,state.dark?'1':'0');}catch(e){}
 }
 try{if(localStorage.getItem(TKEY)==='1')setDark(true);else setDark(false);}catch(e){setDark(false);}
 $('ztheme').onclick=()=>setDark(!state.dark);
+/* v80: el tema se elige en Ajustes de pantalla */
+document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>setDark(b.dataset.t==='1'));
 $('zedit').onclick=()=>setEdit(!state.edit);$('doneL').onclick=()=>setEdit(false);
 $('resetL').onclick=()=>{try{localStorage.removeItem(LKEY);}catch(e){}L=baseLayout();for(let i=0;i<ZONES.length;i++)Object.assign(ZONES[i],BASE_ZONES[i]);
 for(let i=0;i<BLDS.length;i++)Object.assign(BLDS[i],BASE_BLDS[i]);

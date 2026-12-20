@@ -1,6 +1,6 @@
 # Historial
 
-## v80 — ocupación en vivo, cruzando OpenSky con el ADS-B de OPAIN
+## v81 — ocupación en vivo, cruzando OpenSky con el ADS-B de OPAIN
 - **🔴 En vivo** (arriba en Ocupación): un robot en GitHub pide a OpenSky cada 5 minutos los
   aviones que hay en El Dorado; la app los pone en la PSN más cercana, con las posiciones que tú
   hayas ajustado, y se refresca sola cada minuto mientras esté encendido.
@@ -12,6 +12,32 @@
   borde punteado, hasta que se le vea moverse.
 - Si la foto de OpenSky tiene más de 20 minutos, la app avisa (puede ser que se acabaron las
   consultas gratis del día).
+## v80 — el mapa se mueve y se acerca sin trabarse
+- **Al arrastrar, pellizcar o usar la rueda, el mapa ya no se vuelve a dibujar en cada cuadro.**
+  Se mueve y se escala la imagen que ya estaba pintada, y al soltar se dibuja una sola vez en el
+  sitio nuevo. En un teléfono simulado el trabajo por cuadro bajó de unos 32 ms a unos 7 ms, y los
+  nombres de las PSN ya no desaparecen mientras mueves el mapa. Mientras acercas mucho de un solo
+  gesto la imagen se ve un poco borrosa medio segundo, hasta que la vuelve a dibujar nítida.
+- **El satélite se precarga.** Al abrir queda un fondo de todo el aeropuerto en baja resolución,
+  siempre debajo, para que nunca se vea un hueco blanco. Después, con el mapa quieto, se descargan
+  en segundo plano los acercamientos medios y cercanos de todo el aeropuerto (unas 460 imágenes);
+  abajo a la derecha se ve «precargando satélite N %». Fuera del aeropuerto no se pide nada.
+- Al cambiar de acercamiento, las imágenes anteriores se quedan hasta que llegan las nuevas.
+- Mientras el mapa se mueve, los botones y menús dejan de desenfocar lo que tienen detrás (eso
+  obligaba a recalcular cada cuadro); al soltar vuelve el desenfoque.
+- Las listas de calles y edificios del editor solo se arman cuando las abres.
+- Se juntaron en una sola versión los arreglos de la v77 con la v78–v79.
+- **⚙️ Ajustes de pantalla, en una ventana aparte.** Todo lo que es vista, fluidez y apariencia
+  quedó ahí y solo ahí: **mapa real o esquema**, **tema claro u oscuro**, cómo se mueve el mapa,
+  densidad, tamaño de los aviones, letra, transparencia, ancho y alto de los menús, transparencia y
+  ajuste fino del fondo satelital, el modo de movimiento y qué botones se ven en pantalla. Se abre
+  con el botón **⚙️ Ajustes** de la barra o desde el primer botón de Capas, y se puede ocultar como
+  cualquier otro botón.
+- **Capas quedó más corta**: fondo y qué mostrar. El botón «Mapa real» de la barra y el de tema de
+  «Zoom y vista» ya no salen (el de la barra se puede volver a mostrar en Controles en pantalla). El editor de calles y edificios va
+  plegado en «✏️ Editar calles y edificios».
+- Opción nueva en Ajustes: «Mover el mapa como imagen ya pintada». Viene encendida; si la apagas,
+  el mapa se mueve como antes.
 
 ## v79 — la línea del tiempo dentro del análisis, seis análisis nuevos y un módulo para cargar tiempos y PSN
 - **📂 Cargar tiempos y PSN asignadas**: apartado propio en Ocupación para subir los archivos del
@@ -66,6 +92,27 @@
 - OpenSky ahora pasa por el mismo cruce (empareja por el código del avión) y suma las llegadas que
   no tuvieron salida en el rango.
 - La línea del tiempo de un periodo de varios días se rotula por fecha y no por hora.
+## v77 — arreglos de acomodo en horizontal, teléfono y computador
+- El botón **«▲ Ver resultados y elegir avión»** salía medio afuera de la pantalla en el
+  computador y con el teléfono acostado: solo se veía una franja oscura sin letras. Ya se ve
+  completo.
+- Las pestañas de arriba (**Restricciones, Ocupación, Línea**) ya no se cortan en «Restricci…»:
+  cada una toma el ancho de su nombre.
+- En el teléfono el botón **◉** (mostrar u ocultar controles) tapaba la pestaña «Línea». Ahora
+  queda al lado.
+- Con el teléfono acostado, los menús (Ocupación, Capas, Lista de PSN) tapaban el botón ◉, y la
+  pestaña «Zoom y vista» tapaba los botones de la columna derecha. Ya no.
+- **Los menús ya no se tapan entre sí.** Capas, Ocupación, Línea del tiempo y Lista de PSN se abren
+  en el mismo sitio, y al abrir Capas encima de Ocupación parecía que la información se perdía (o
+  el menú nuevo quedaba escondido detrás). Ahora el último que abres queda al frente, el de abajo
+  se guarda tal como estaba y vuelve a aparecer al cerrar el de arriba. Si tocas el botón de un
+  menú que quedó tapado, lo trae al frente en vez de cerrarlo.
+- **El mapa ya no se aleja de más ni se escapa del aeropuerto.** El alejamiento máximo es el que
+  muestra el aeropuerto entero, y al arrastrar siempre queda al menos una cuarta parte de la
+  pantalla sobre el aeropuerto.
+- **El fondo satelital solo se descarga sobre el aeropuerto** (con 300 m de borde). Antes, al
+  arrastrar lejos, seguía pidiendo imágenes de la ciudad sin límite y eso iba llenando la memoria;
+  ahora, fuera del aeropuerto, no pide ninguna. Al abrir pide menos imágenes que antes.
 
 ## v76 — la ocupación de todo el aeropuerto en el periodo que tú elijas
 - Apartado nuevo en Ocupación: **«📈 Ocupación del aeropuerto en el periodo»**. Eliges **desde** y

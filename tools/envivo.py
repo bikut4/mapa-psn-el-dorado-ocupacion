@@ -1,4 +1,4 @@
-"""v80: foto en vivo de El Dorado con OpenSky.
+"""v81: foto en vivo de El Dorado con OpenSky.
 
 La corre el robot de GitHub (.github/workflows/envivo.yml) cada 5 minutos y deja
 envivo.json en la rama `envivo`. La aplicación lo lee y decide en qué PSN está

@@ -2,7 +2,7 @@
 const GEO=/*@geo_mapa@*/;
 const SC=GEO.S,CIRC=40075016.686;
 window.__lay={};
-const LAY={rw:true,twy:true,ap:true,bld:true,ocu:true,spot:false,pos:true,lbl:true,lines:true,pills:true,fluido:true};
+const LAY={rw:true,twy:true,ap:true,bld:true,ocu:true,spot:false,pos:true,lbl:true,lines:true,pills:true,fluido:true,cache:true};
 window.__lay=LAY;
 const PKEY='psn_v29_prefs',TWKEY='psn_v29_twy';
 const PR={geo:true,bg:'sat',op:100,dx:0,dy:0};
@@ -148,7 +148,7 @@ const tileG=$('tileLayer');
 window.__tileCam=function(cw,ch){
   if(!window.__geoOn||PR.bg==='none')return;
   const k=cam.k;
-  tileG.style.transform='translate3d('+(cw/2-cam.cx*k)+'px,'+(ch/2-cam.cy*k)+'px,0) scale('+k+')';
+  window.__camT(tileG,'translate3d('+(cw/2-cam.cx*k)+'px,'+(ch/2-cam.cy*k)+'px,0) scale('+k+')');
 };
 let tileCur=null,tileCurZ=null,tileMap=new Map(),tileFail=new Set(),tileTimer=0;
 const tileURL=(z,x,y)=>PR.bg==='sat'?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`:`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
@@ -156,31 +156,89 @@ const lonOfTx=(x,z)=>x/Math.pow(2,z)*360-180;
 const latOfTy=(y,z)=>{const n=Math.PI-2*Math.PI*y/Math.pow(2,z);return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)));};
 const txOf=(lon,z)=>(lon+180)/360*Math.pow(2,z);
 const tyOf=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);};
-function resetTiles(){tileG.replaceChildren();tileCur=null;tileCurZ=null;tileMap=new Map();tileFail=new Set();}
+function resetTiles(){tileG.replaceChildren();tileCur=null;tileCurZ=null;tileMap=new Map();tileFail=new Set();tileBase=null;}
+function tileImg(z,tx,ty,ox,oy){
+  const A=ll2w(latOfTy(ty,z),lonOfTx(tx,z)),B=ll2w(latOfTy(ty+1,z),lonOfTx(tx+1,z));
+  const im=document.createElement('img');
+  im.decoding='async';im.loading='eager';im.alt='';
+  im.style.cssText='position:absolute;left:'+(A.x+ox-.5)+'px;top:'+(A.y+oy-.5)+'px;width:'+(B.x-A.x+1)+'px;height:'+(B.y-A.y+1)+'px';
+  im.src=tileURL(z,tx,ty);
+  return im;
+}
+/* v80: fondo fijo de baja resolución (z15, unas 30 teselas) con TODO el aeropuerto, siempre
+   debajo de la capa del acercamiento actual: al arrastrar o acercar nunca queda un hueco
+   blanco mientras llegan las teselas finas. */
+let tileBase=null;const TILE_BASE_Z=15;
+function tileBaseArma(lim,ox,oy){
+  if(tileBase&&tileBase.isConnected)return;
+  tileBase=document.createElement('div');tileBase.style.cssText='position:absolute;left:0;top:0';
+  const z=TILE_BASE_Z;
+  for(let ty=Math.floor(tyOf(lim.n,z));ty<=Math.floor(tyOf(lim.s,z));ty++)
+    for(let tx=Math.floor(txOf(lim.w,z));tx<=Math.floor(txOf(lim.e,z));tx++){
+      const im=tileImg(z,tx,ty,ox,oy);im.addEventListener('error',()=>im.remove());tileBase.append(im);}
+  tileG.prepend(tileBase);
+  tilePrecarga(lim);
+}
+/* v80: precarga.  Con el mapa ya abierto y quieto, se piden en segundo plano todas las teselas
+   del aeropuerto en los acercamientos 16 y 17 (≈460, unos 8 MB); quedan en la memoria del
+   navegador y al acercar aparecen al instante.  Se pausa mientras se mueve el mapa. */
+const TPRE={map:new Map(),cola:[],activos:0,total:0,listos:0,bg:null};
+function tilePrecarga(lim){
+  if(TPRE.bg===PR.bg&&TPRE.total)return;
+  TPRE.bg=PR.bg;TPRE.cola=[];TPRE.listos=0;TPRE.map=new Map();
+  for(const z of [16,17])
+    for(let ty=Math.floor(tyOf(lim.n,z));ty<=Math.floor(tyOf(lim.s,z));ty++)
+      for(let tx=Math.floor(txOf(lim.w,z));tx<=Math.floor(txOf(lim.e,z));tx++)TPRE.cola.push(tileURL(z,tx,ty));
+  TPRE.total=TPRE.cola.length;
+  setTimeout(tilePreSigue,2500);
+}
+function tilePreSigue(){
+  while(TPRE.activos<4&&TPRE.cola.length){
+    if(window.__gesto&&window.__gesto()){setTimeout(tilePreSigue,400);return;}
+    const url=TPRE.cola.shift(),im=new Image();TPRE.activos++;
+    const fin=()=>{TPRE.activos--;TPRE.listos++;tilePreAviso();tilePreSigue();};
+    im.onload=fin;im.onerror=fin;im.src=url;TPRE.map.set(url,im);
+  }
+}
+function tilePreAviso(){
+  const a=$('attrib');if(!a)return;
+  const base=PR.bg==='sat'?'Imágenes © Esri, Maxar, Earthstar Geographics':'© colaboradores de OpenStreetMap';
+  a.textContent=TPRE.listos<TPRE.total?base+' · precargando satélite '+Math.round(100*TPRE.listos/TPRE.total)+' %':base;
+}
 function updateTiles(){clearTimeout(tileTimer);tileTimer=setTimeout(doTiles,100);}
 function doTiles(){
   if(!window.__geoOn||PR.bg==='none'){if(tileG.firstChild)resetTiles();return;}
   const cw=vw(),ch=vh(),k=cam.k,ox=PR.dx*SC,oy=-PR.dy*SC;
   const nw=w2ll(cam.cx-cw/2/k-ox,cam.cy-ch/2/k-oy),se=w2ll(cam.cx+cw/2/k-ox,cam.cy+ch/2/k-oy);
   let z=Math.round(Math.log2(CIRC*Math.cos(GEO.lat0*Math.PI/180)*SC*k/256)+.4);z=Math.max(11,Math.min(18,z));
+  const bm=300*SC,a0=w2ll(-bm-ox,-bm-oy),a1=w2ll(W+bm-ox,H+bm-oy);
+  const lim={n:Math.max(a0.lat,a1.lat),s:Math.min(a0.lat,a1.lat),w:Math.min(a0.lon,a1.lon),e:Math.max(a0.lon,a1.lon)};
   let x0,x1,y0,y1;
   for(;;){x0=Math.floor(txOf(nw.lon,z))-0;x1=Math.floor(txOf(se.lon,z));y0=Math.floor(tyOf(nw.lat,z));y1=Math.floor(tyOf(se.lat,z));
+    /* v77: solo se piden las teselas que caen sobre el aeropuerto (con 300 m de borde) */
+    x0=Math.max(x0,Math.floor(txOf(lim.w,z)));x1=Math.min(x1,Math.floor(txOf(lim.e,z)));
+    y0=Math.max(y0,Math.floor(tyOf(lim.n,z)));y1=Math.min(y1,Math.floor(tyOf(lim.s,z)));
+    if(x1<x0||y1<y0)break;
     if((x1-x0+1)*(y1-y0+1)<=64||z<=11)break;z--;}
+  tileBaseArma(lim,ox,oy);
   if(z!==tileCurZ){
-    const old=tileCur;if(old)setTimeout(()=>old.remove(),900);
+    /* v80: la capa anterior se queda hasta que la nueva termine de cargar (o 5 s), así al
+       acercar nunca se ve un hueco */
+    const old=tileCur;
     tileCur=document.createElement('div');tileCur.style.cssText='position:absolute;left:0;top:0';
     tileG.append(tileCur);tileCurZ=z;tileMap=new Map();
+    if(old){const cur=tileCur;let n=0;const quita=()=>{if(old.isConnected)old.remove();};setTimeout(quita,5000);
+      cur.__listo=()=>{if(++n>=cur.__total)quita();};}
   }
-  const keep=new Set();
+  const keep=new Set(),cur=tileCur;
+  if(cur.__total==null)cur.__total=(x1-x0+1)*(y1-y0+1);
   for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){
     const key=z+'/'+tx+'/'+ty;keep.add(key);
     if(tileMap.has(key)||tileFail.has(key))continue;
-    const A=ll2w(latOfTy(ty,z),lonOfTx(tx,z)),B=ll2w(latOfTy(ty+1,z),lonOfTx(tx+1,z));
-    const im=document.createElement('img');
-    im.decoding='async';im.loading='eager';im.alt='';
-    im.style.cssText='position:absolute;left:'+(A.x+ox-.5)+'px;top:'+(A.y+oy-.5)+'px;width:'+(B.x-A.x+1)+'px;height:'+(B.y-A.y+1)+'px';
-    im.addEventListener('error',()=>{im.remove();tileMap.delete(key);tileFail.add(key);});
-    im.src=tileURL(z,tx,ty);
+    const im=tileImg(z,tx,ty,ox,oy);
+    const fin=()=>{if(cur.__listo)cur.__listo();};
+    im.addEventListener('load',fin,{once:true});
+    im.addEventListener('error',()=>{im.remove();tileMap.delete(key);tileFail.add(key);fin();});
     tileCur.append(im);
     tileMap.set(key,im);
   }
@@ -210,6 +268,7 @@ window.__geoCam=function(){
   if(!window.__geoOn)return;
   updateTiles();
   if(window.__edActive&&window.__edActive())renderTwyEdit();
+  if(window.__gesto())return;/* v80: la escala gráfica se actualiza al soltar */
   const mpp=1/(SC*cam.k),target=mpp*110,len=Math.max(1,niceLen(target/2)),px=len/mpp;
   $('sbLine').style.width=px+'px';$('sbTxt').textContent=len>=1000?(len/1000)+' km':len+' m';
 };
@@ -233,11 +292,11 @@ function setGeo(on,opt={}){
   $('geo').style.display=on?'':'none';
   $('zones').style.display=on?'none':'';
   for(const id of IDS)if(nodes[id]&&L[id]){sizeNode(id,tamNodo(id,null));placeNode(id);}
-  kMin=Math.min(vw()/W,(vh()-120)/H)*.8;
+  kMin=kMinCalc();
   const g=$('toggleGeo');g.classList.toggle('active',on);g.setAttribute('aria-pressed',on);
   g.querySelector('.plbl').textContent=on?'Mapa real':'Esquema';g.firstElementChild.textContent=on?'🛰':'▦';
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.geo==='1')===on));
-  $('lpGeo').style.display=on?'':'none';
+  $('lpGeo').style.display=on?'':'none';$('cfgGeo').style.display=on?'':'none';
   applyBgUI();applyLayers();
   if(on)doTiles();else resetTiles();
   render();
@@ -254,18 +313,21 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 /* ===== visibilidad de los controles ===== */
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
-  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','__pop']},
-  ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','__pop']},
+  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
   /* v72: pestaña dedicada a la línea del tiempo */
-  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers']}
+  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']}
 };
 let MODO='restr';
 try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
 if(!MODOS[MODO])MODO='restr';
 const HUDK='psn_v41_hud';
-const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
+const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openCfg','Ajustes de pantalla'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
 let HUDV={};
 try{HUDV=JSON.parse(localStorage.getItem(HUDK)||'{}');}catch(e){}
+/* v80: Mapa real / Esquema se cambia en Ajustes de pantalla; el botón de la barra queda apagado
+   de entrada (se puede volver a mostrar en «Controles en pantalla») */
+if(!('toggleGeo' in HUDV))HUDV.toggleGeo=false;
 function applyHud(){
   const perm=(MODOS[MODO]||MODOS.restr).ver;
   document.querySelectorAll('#modoRow button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODO));
@@ -327,7 +389,7 @@ $('hudFab').onclick=()=>{
   const off=document.body.classList.toggle('hud-off');
   $('hudFab').textContent=off?'◎':'◉';
   $('hudFab').title=off?'Mostrar los controles':'Ocultar los controles';
-  if(off){openLayers(false);openOcuPanel(false);if(typeof openPsnPanel==='function')openPsnPanel(false);}
+  if(off){openLayers(false);openCfg(false);openOcuPanel(false);if(typeof openPsnPanel==='function')openPsnPanel(false);}
 };
 function openLayers(open){
   const p=$('layersPanel');
@@ -338,5 +400,16 @@ function openLayers(open){
 }
 $('openLayers').onclick=()=>openLayers(!$('layersPanel').classList.contains('open'));
 $('lpClose').onclick=()=>openLayers(false);
+/* v80: Ajustes de pantalla, ventana aparte de Capas.  La lista de botones se arma al abrirla. */
+function openCfg(open){
+  const p=$('cfgPanel');
+  if(open){p.style.top=hudTop();renderHudList();}
+  p.classList.toggle('open',open);
+  syncDock();
+}
+window.openCfg=openCfg;
+$('openCfg').onclick=()=>openCfg(!$('cfgPanel').classList.contains('open'));
+$('cfgClose').onclick=()=>openCfg(false);
+$('lpCfg').onclick=()=>openCfg(true);
 $('openLayers').classList.remove('active');
 
