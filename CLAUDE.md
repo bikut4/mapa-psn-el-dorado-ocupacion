@@ -11,7 +11,7 @@ funcionan sin internet (salvo la capa satélite y el botón de datos recientes).
 
 **v82: una página por sección.** `index.html` (raíz) es el **menú inicial** (`src/menu.html`, a mano) y
 hay cuatro páginas armadas, cada una con la aplicación completa pero con su sección fija:
-`restricciones/index.html`, `ocupacion/index.html`, `linea-del-tiempo/index.html` y (v83)
+`restricciones/index.html`, `ocupacion/index.html`, `linea-del-tiempo/index.html` y (v85)
 `edicion/index.html`. La variable `PAGINA` (`'restr'`, `'ocu'`, `'linea'`, `'edit'`, en `00-pagina.js`)
 la pone el armado. **Solo Edición** muestra «Zoom y vista» (`#toolsDock`), el editor de reglas
 (`openRules`) y el de calles y edificios (`#edBox`); el CSS los esconde fuera de `body.pag-edit`. Cada página guarda sus

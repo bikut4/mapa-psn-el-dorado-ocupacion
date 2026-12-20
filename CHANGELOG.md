@@ -1,6 +1,6 @@
 # Historial
 
-## v83 — edición aparte
+## v85 — edición aparte
 - **Nueva página ✏️ Edición del mapa** (`…/edicion/`). Es la única que trae el menú **Zoom y
   vista** con todas sus herramientas: acercar y alejar, ubicar y mover posiciones, reglas, formas
   (calles y edificios), tema y guardar. También el editor de restricciones y el de calles y
