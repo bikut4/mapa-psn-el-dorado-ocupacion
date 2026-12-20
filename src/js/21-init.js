@@ -1,6 +1,6 @@
 function init(){const cw=vw(),ch=vh();kMin=kMinCalc();cam.k=Math.min(cw/W,(ch-120)/H)*1.0;cam.k=clampK(cam.k);cam.cx=W/2;cam.cy=H/2+25/cam.k;applyCam();}
 addEventListener('resize',()=>{kMin=kMinCalc();applyCam();try{linDock();}catch(e){}});init();
-try{if(!localStorage.getItem(HELP_KEY))$('helpModal').classList.add('open');}catch(e){}
+/* v88: ya no se abre sola la ayuda de colores; la reemplaza la guía interactiva de cada sección (27-guia.js) */
 window.__v28Sync();
 /* v73: la interfaz se pinta primero y el mapa real se arma en el siguiente cuadro,
    así en teléfonos lentos la aplicación responde de una vez en vez de quedarse en blanco */

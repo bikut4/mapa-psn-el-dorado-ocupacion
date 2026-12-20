@@ -1,0 +1,90 @@
+/* ===== v88: guía interactiva de cada sección (misma forma que la de Swing gate) =====
+   Se abre sola la primera vez que se entra a cada sección y se vuelve a ver con ⓘ.
+   Cada paso resalta una parte de la pantalla y explica para qué sirve.  Todas las secciones usan
+   las mismas palabras: «☰ Menú», «🏠 Menú de inicio», «ⓘ Guía», Saltar / Atrás / Siguiente / Empezar.
+   Un paso es [selector o función, título, texto]; sin selector (o si no se ve) la caja va al centro. */
+(function(){
+  if(!PAGINA)return;
+  const B=(t,c='')=>`<span class="g-demo ${c}">${t}</span>`;
+  const tel=()=>matchMedia('(max-width:700px)').matches;
+  const MENU=['#modoTog','El menú',`Con ${B('☰ Menú','suave')} pasas a otra sección: Restricciones, Ocupación, Línea del tiempo, Edición del mapa, Swing gate o Estudio de restricciones. Abajo está ${B('🏠 Menú de inicio','suave')}.`];
+  const BUSCA=['#searchWrap','Busca',`Escribe una posición (por ejemplo 29), una aerolínea o un avión y el mapa te lleva a ella.`];
+  const SECT=['#zonePills','Ubícate',`Toca un sector (Espigón norte, Remotas, Carga…) para ir allá, o ${B('🗺 Todo el aeropuerto','suave')} para verlo completo.`];
+  const VOLVER=['#openHelp','Volver a esta guía',`Con ${B('ⓘ','suave')} vuelves a ver esta guía cuando quieras. Ahí mismo están todos los colores y las palabras útiles.`];
+  const VISTA=['#quickRow','Herramientas',`${B('🗂 Capas','suave')} elige qué se ve en el mapa y ${B('⚙️ Ajustes','suave')} cambia la vista (mapa real o esquema, tema y tamaños). Lo que cambies en Ajustes se queda en esta sección.`];
+  const P={
+    restr:[
+      [null,'⚠️ Restricciones',`Aquí ves qué posiciones (PSN) quedan bloqueadas o con límite cuando ocupas una. Te mostramos cada parte en pocos pasos.`],
+      MENU,BUSCA,SECT,
+      ['#nodes','Toca una posición',`Se pinta de ${B('verde','ok')} y el mapa marca sus vecinas: ${B('rojo','mal')} no se puede usar, ${B('naranja','lim')} se usa con límite. Toca varias para ver qué pasa si están ocupadas a la vez.`],
+      ['#showDockBtn','Los resultados',`En ${B('▲ Ver resultados y elegir avión','suave')} están ${B('⚠ Qué bloquea','suave')}, ${B('✈ Mi avión','suave')} (elige el tamaño o el modelo y el resultado se ajusta) y ${B('ℹ Sala y datos','suave')}.`],
+      ['#quickRow','Herramientas',`${B('📋 Lista de PSN','suave')} muestra una posición y solo lo que restringe · ${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('✏️ Editar restricciones','suave')} cambia las reglas · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],
+      VOLVER],
+    ocu:[
+      [null,'🛩️ Ocupación',`Aquí ves qué posiciones parecen ocupadas, con la señal pública de los aviones (ADS-B) y el tablero de vuelos. Es una estimación, no la asignación real.`],
+      MENU,
+      ['#openOcu','Abre la ocupación',`${B('🛩 Ocupación','suave')} trae la foto del momento, la asignación sugerida y el análisis de un periodo. Colores: ${B('café','cafe')} criterio propio, ${B('azul claro','sala')} asumida por la sala y ${B('verde azulado','adsb')} confirmada por ADS-B.`],
+      ['#toggleOcc','Máxima ocupación',`${B('Máx. ocupación','suave')} carga configuraciones de capacidad máxima y cuenta cuántos aviones de cada tamaño caben.`],
+      BUSCA,SECT,
+      ['#quickRow','Herramientas',`${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],
+      VOLVER],
+    linea:[
+      [null,'⏱️ Línea del tiempo',`Aquí recorres el día o la semana y ves en el mapa cómo se van ocupando las posiciones, hora por hora.`],
+      MENU,
+      ['#openLin','Abre la línea',`${B('⏱ Línea del tiempo','suave')} abre la curva. Elige de dónde salen los datos (medido, operación del día o la semana), toca ${B('▶','suave')} para reproducir y ${B('▭ Solo la línea','suave')} para dejar solo la curva sobre el mapa.`],
+      ['#nodes','El mapa',`Las posiciones se pintan según la hora elegida. Toca una para ver quién la ocupa.`],
+      BUSCA,SECT,VISTA,VOLVER],
+    edit:[
+      [null,'✏️ Edición del mapa',`Este módulo es solo para cambiar la visual del mapa, para el personal que desarrolla la aplicación. Lo que cambies aquí se ve en todas las secciones.`],
+      ['#modoTog','Volver al menú',`${B('🏠 Menú de inicio','suave')} te devuelve al menú para entrar a otra sección.`],
+      ['#toolsMenu','Zoom y vista',`${B('+ Acercar','suave')} ${B('− Alejar','suave')} ${B('⤢ Todo','suave')} ${B('◎ Centrar','suave')}: mueve la vista. También puedes usar los dedos o la rueda del ratón.`],
+      ['#zmove','Ubicar posiciones',`${B('✥ Ubicar','suave')} elige una o varias posiciones y muévelas o gíralas con precisión. ${B('✎ Mover','suave')} las arrastra con el dedo.`],
+      ['#openShapes','Calles y edificios',`${B('🏢 Formas','suave')} dibuja y corrige calles de rodaje y edificios.`],
+      ['#ed-openLayers','Capas y ajustes',`${B('🗂 Capas','suave')} elige el fondo y qué se ve en el mapa. ${B('⚙️ Ajustes','suave')} cambia tema, apariencia, tamaños y transparencias.`],
+      ['#zsave','Guardar',`${B('💾 Guardar','suave')} descarga una copia de la aplicación con tus cambios, para compartirla o abrirla en otro equipo.`],
+      ['#ed-guia','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras.`]]
+  }[PAGINA];
+  if(!P)return;
+  const KEY='psn_v88_guia_'+PAGINA;
+  const g=document.createElement('div');g.className='g-tour';g.hidden=true;g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gTit');
+  g.innerHTML=`<div class="g-foco" id="gFoco"></div><div class="g-caja" id="gCaja"><div class="g-paso" id="gPaso"></div><div class="g-puntos" id="gPuntos"></div>
+    <div class="g-bot"><button type="button" class="g-b suave" id="gSaltar">Saltar</button><span></span><button type="button" class="g-b suave" id="gAtras">Atrás</button><button type="button" class="g-b" id="gSig">Siguiente</button></div></div>`;
+  document.body.append(g);
+  const q=id=>document.getElementById(id),foco=q('gFoco'),caja=q('gCaja');
+  let k=0;
+  const objetivo=()=>{let s=P[k][0];if(typeof s==='function')s=s();if(!s)return null;const el=document.querySelector(s);if(!el)return null;
+    const r=el.getBoundingClientRect();if(r.width<2||r.height<2||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return null;
+    for(let e=el;e&&e.nodeType===1;e=e.parentElement){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return null;}
+    return el;};
+  const ubica=()=>{const el=objetivo();
+    if(!el){foco.style.cssText='left:50%;top:50%;width:0;height:0';caja.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%)';return;}
+    const r=el.getBoundingClientRect(),m=6,W=innerWidth,H=innerHeight;
+    const top=Math.max(4,r.top-m),bot=Math.min(H-4,r.bottom+m),lf=Math.max(4,r.left-m),rt=Math.min(W-4,r.right+m);
+    foco.style.cssText=`left:${lf}px;top:${top}px;width:${Math.max(0,rt-lf)}px;height:${Math.max(0,bot-top)}px`;
+    const ch=caja.offsetHeight,cw=caja.offsetWidth;
+    let y=bot+12,x=Math.min(Math.max(8,r.left),W-cw-8);
+    if(y+ch>H-8)y=top-ch-12;
+    if(y<8){ /* no cabe arriba ni abajo: al lado, o abajo de la pantalla si el resaltado es grande */
+      if(lf-cw-12>=8){x=lf-cw-12;y=Math.min(Math.max(8,r.top),H-ch-8);}
+      else if(rt+cw+12<=W-8){x=rt+12;y=Math.min(Math.max(8,r.top),H-ch-8);}
+      else y=Math.max(8,H-ch-8);}
+    caja.style.cssText=`left:${x}px;top:${y}px`;};
+  const pinta=()=>{const [,t,d]=P[k];q('gPaso').innerHTML=`<h3 id="gTit">${t}</h3><p>${d}</p>`+(k===P.length-1?`<p class="g-mas"><button type="button" class="g-b suave" id="gColores">🎨 Ver todos los colores y palabras</button></p>`:'');
+    q('gPuntos').innerHTML=P.map((_,j)=>`<span class="${j===k?'on':''}"></span>`).join('');
+    q('gAtras').hidden=!k;q('gSig').textContent=k===P.length-1?'Empezar':'Siguiente';
+    const c=q('gColores');if(c)c.onclick=()=>{cierra();$('helpModal').classList.add('open');};
+    const el=objetivo();if(el&&el.scrollIntoView&&!(el instanceof SVGElement))try{el.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
+    ubica();setTimeout(()=>{if(!g.hidden)ubica();},350);};
+  const abre=()=>{try{$('modoRow').classList.remove('abierto');}catch(e){}k=0;g.hidden=false;document.body.classList.add('g-on');pinta();q('gSig').focus();};
+  const cierra=()=>{g.hidden=true;document.body.classList.remove('g-on');try{localStorage.setItem(KEY,'1');}catch(e){}};
+  q('gSig').onclick=()=>{if(k<P.length-1){k++;pinta();}else cierra();};
+  q('gAtras').onclick=()=>{if(k){k--;pinta();}};
+  q('gSaltar').onclick=cierra;
+  addEventListener('resize',()=>{if(!g.hidden)ubica();});
+  document.addEventListener('keydown',e=>{if(g.hidden)return;if(e.key==='Escape')cierra();if(e.key==='ArrowRight')q('gSig').click();if(e.key==='ArrowLeft')q('gAtras').click();});
+  const oh=$('openHelp');if(oh)oh.onclick=abre;
+  window.__guia={abre,cierra,abierta:()=>!g.hidden};
+  /* la primera vez se abre sola (si se llegó con un atajo de otra sección, se deja para la próxima) */
+  let visto=null;try{visto=localStorage.getItem(KEY);}catch(e){}
+  if(!visto&&!location.hash)setTimeout(abre,900);
+})();

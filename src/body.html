@@ -70,13 +70,13 @@
     <!-- v86: un solo botón «Menú»; las secciones se despliegan debajo -->
     <button class="m-tog" id="modoTog" aria-haspopup="true" aria-expanded="false" title="Abrir el menú de secciones">☰ Menú<span class="mact"></span><span class="mchev">▾</span></button>
     <div class="modo-lista" id="modoLista" role="menu">
-      <button data-m="restr" class="on" title="Restricciones" role="menuitem">⚠<span class="mlbl"> Restricciones</span></button>
-      <button data-m="ocu" title="Análisis de ocupación" role="menuitem">🛩<span class="mlbl"> Ocupación</span></button>
-      <button data-m="linea" title="Línea del tiempo de la ocupación" role="menuitem">⏱<span class="mlbl"> Línea del tiempo</span></button>
-      <button data-m="edit" title="Edición del mapa" role="menuitem">✎<span class="mlbl"> Edición</span></button>
-      <button data-m="swing" class="m-ext" title="Salas y puertas" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
+      <button data-m="restr" class="on" title="Restricciones" role="menuitem">⚠️<span class="mlbl"> Restricciones</span></button>
+      <button data-m="ocu" title="Ocupación" role="menuitem">🛩️<span class="mlbl"> Ocupación</span></button>
+      <button data-m="linea" title="Línea del tiempo" role="menuitem">⏱️<span class="mlbl"> Línea del tiempo</span></button>
+      <button data-m="edit" title="Edición del mapa" role="menuitem">✏️<span class="mlbl"> Edición del mapa</span></button>
+      <button data-m="swing" class="m-ext" title="Swing gate" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
       <button data-m="estudio" class="m-ext" title="Estudio de restricciones" role="menuitem">📐<span class="mlbl"> Estudio de restricciones</span></button>
-      <button data-m="inicio" class="m-ini" title="Volver al menú principal" role="menuitem">🏠<span class="mlbl"> Menú principal</span></button>
+      <button data-m="inicio" class="m-ini" title="Volver al menú de inicio" role="menuitem">🏠<span class="mlbl"> Menú de inicio</span></button>
     </div>
   </div>
   <div class="search-row">
@@ -87,7 +87,7 @@
       <div class="search-dropdown" id="searchDropdown" role="listbox"></div>
     </div>
     
-    <button class="icon-btn" id="openHelp" aria-label="Cómo usar este mapa" title="Cómo usar este mapa">?</button>
+    <button class="icon-btn" id="openHelp" aria-label="Cómo usar la app" title="ⓘ Guía: cómo usar la app">ⓘ</button>
   </div>
   <div class="quick-row" id="quickRow">
     <button class="icon-btn pill" id="openOcu" title="Ocupación estimada con datos públicos"><span>🛩</span><span class="plbl">Ocupación</span></button>
@@ -618,9 +618,9 @@
 <datalist id="reIds"></datalist>
 
 <!-- Modal Guía Rápida -->
-<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Cómo usar este mapa">
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Colores y palabras útiles">
   <div class="mbox">
-    <h2>👋 Cómo usar este mapa</h2>
+    <h2>🎨 Colores y palabras útiles</h2>
     <p class="g-intro">Cada avión del mapa es una <b>posición de estacionamiento (PSN)</b>. Así sabrás qué se puede usar y qué no:</p>
     <div class="g-item"><div class="g-dot" style="background:var(--navy)">1</div>
       <p><b>Ubícate.</b> Toca un botón de sector (Espigón norte, Remotas, Carga…) o busca una posición, una aerolínea o un avión.</p></div>
@@ -651,7 +651,7 @@
       <dt>Posición de contacto</dt><dd>Tiene puente de abordaje: los pasajeros caminan directo al avión.</dd>
       <dt>Swing gate</dt><dd>Sala flexible: sirve para vuelos nacionales o internacionales.</dd>
     </dl>
-    <button class="close" id="closeHelp">¡Entendido, empezar!</button>
+    <button class="close" id="closeHelp">Listo</button>
   </div>
 </div>
 
