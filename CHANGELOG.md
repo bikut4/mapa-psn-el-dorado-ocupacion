@@ -1,5 +1,23 @@
 # Historial
 
+## v90 — mantenimientos y análisis técnico
+- **Nuevo módulo 🔧 Mantenimientos y restricciones temporales**, en Ocupación y en la Línea del
+  tiempo. Se anota el motivo (hay 20 sugeridos: mantenimiento preventivo y correctivo de la PSN o
+  del puente, pavimento, demarcación, hidrantes, derrames, falla de 400 Hz o de la guía de atraque,
+  sala o puerta cerrada, obras, aeronave inmovilizada, operación especial y otros), a qué afecta
+  (PSN sueltas o rangos como 80-83, salas o puertas, o un sector entero), el efecto (cerrada, sin
+  puente, solo hasta un tamaño de avión, o solo aviso) y el tiempo, que puede repetirse cada día en
+  un horario (trabajos nocturnos).
+- Las simulaciones los respetan: una PSN cerrada no se asigna, una sin puente se usa solo si no hay
+  otra. En el mapa se marcan con 🔧 en el momento de la línea del tiempo, y la línea muestra cuántas
+  PSN están en mantenimiento.
+- **Nuevo 📊 Análisis técnico completo**: horarios de máxima ocupación, los 10 momentos pico, mapa
+  de calor por día y hora, tabla por hora, día, semana o mes, PSN más ocupadas, PSN más afectadas por
+  restricciones y quién las cierra, mantenimientos con su efecto (vuelos que cambiaron de posición o
+  se quedaron sin ella), tamaños, sectores y aerolíneas. Se filtra por periodo (hoy, semana, mes,
+  hasta tres meses o fechas a la medida), franja de horas y días de la semana, y se descarga en CSV.
+  Se abre desde Ocupación, la Línea del tiempo, el botón Menú y el menú principal.
+- El periodo de Ocupación ahora llega hasta 93 días.
 ## v89 — guía en cada sección y Edición solo para la visual
 - **Guía interactiva al entrar a cada sección**, igual a la de Swing gate: oscurece la pantalla,
   resalta cada parte (el menú, el buscador, los sectores, el mapa, los resultados, las

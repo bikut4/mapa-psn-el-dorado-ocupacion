@@ -1462,6 +1462,86 @@ body.dark-mode .modo-lista{background:#1e293b}
 body.dark-mode .modo-row>button.m-tog{background:#38bdf8;color:#0f172a}
 .modo-row.abierto{z-index:80}
 .modo-row>button.m-tog{flex:1 1 auto!important;padding-left:14px!important;padding-right:14px!important}
+/* ===== v90: mantenimientos y restricciones temporales ===== */
+.mant-ring{fill:#f9731618;stroke:#ea580c;stroke-width:5;stroke-dasharray:4 6;stroke-linecap:round}
+.mant-ring.remota{fill:#a855f714;stroke:#9333ea}
+.mant-ring.maxcat{fill:#eab30814;stroke:#ca8a04}
+.mant-ring.aviso{fill:none;stroke:#eab308;stroke-width:3}
+.mant-mk{font-size:26px;text-anchor:middle;pointer-events:none}
+.mant-cnt{font-size:.7rem;font-weight:800;color:#c2410c;margin-left:auto;margin-right:6px}
+.lin-n .mant-n,.lin-mov .mant-n{color:#c2410c;font-weight:800}
+.lin-kpi i.mant-k b{color:#ea580c}
+.mant-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0;padding:10px;border:1.5px solid #fdba74;border-radius:12px;background:#fff7ed}
+.mant-form label,.mf-l{font-size:.7rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.mant-form .mf-w{grid-column:1/-1}
+.mant-form input:not([type=checkbox]),.mant-form select{display:block;width:100%;margin-top:4px;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px;font-size:.84rem;background:#fff;color:var(--navy);font-weight:700;outline:none;box-sizing:border-box}
+.mant-form .mf-chk{display:flex;gap:8px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:.76rem;color:#334155}
+.mant-form .mf-psn{font-size:.74rem;color:#334155;line-height:1.4}
+.mant-form .mf-sel{grid-column:1/-1;border:0;background:#ffedd5;color:#9a3412;border-radius:10px;padding:8px;font-weight:800;font-size:.78rem}
+.mant-form .psn-chips{margin:4px 0 0}
+.mant-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.mant-it{border:1px solid #e2e8f0;border-left:4px solid #ea580c;border-radius:10px;padding:7px 9px;background:#fff}
+.mant-it.fut{border-left-color:#f59e0b}.mant-it.past,.mant-it.off{border-left-color:#94a3b8;opacity:.72}
+.mi-h{display:flex;justify-content:space-between;gap:8px;font-size:.8rem}
+.mi-e{font-size:.66rem;font-weight:800;border-radius:99px;padding:2px 8px;background:#e2e8f0;color:#334155;flex:none;align-self:flex-start}
+.mi-e.on{background:#ffedd5;color:#9a3412}.mi-e.fut{background:#fef3c7;color:#92400e}
+.mi-d{font-size:.72rem;color:#475569;margin-top:2px;line-height:1.35}
+.mi-b{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.mi-b button{border:0;background:#eef2f6;border-radius:8px;padding:5px 8px;font-size:.7rem;font-weight:800;color:#334155}
+body.dark-mode .mant-form{background:#1c1410;border-color:#7c2d12}
+body.dark-mode .mant-form input:not([type=checkbox]),body.dark-mode .mant-form select{background:#0f172a;border-color:#334155;color:#e2e8f0}
+body.dark-mode .mant-form .mf-chk,body.dark-mode .mant-form .mf-psn{color:#cbd5e1}
+body.dark-mode .mant-it{background:#111827;border-color:#1f2937;border-left-color:#ea580c}
+body.dark-mode .mi-d{color:#9ca3af}body.dark-mode .mi-b button,body.dark-mode .mi-e{background:#1f2937;color:#e5e7eb}
+/* ===== v90: análisis técnico ===== */
+.anl-panel{display:none;position:fixed;inset:0;z-index:60;background:#f8fafc;flex-direction:column;color:var(--navy)}
+.anl-panel.open{display:flex}
+.anl-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid #e2e8f0;background:#fff;font-size:1rem}
+.anl-body{overflow:auto;padding:12px 14px 40px;-webkit-overflow-scrolling:touch}
+.anl-body>*{max-width:1240px;margin-left:auto;margin-right:auto}
+.anl-filtros{display:grid;grid-template-columns:1fr;gap:6px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 3px #0f172a14}
+.anl-f .mf-l{display:block;margin-top:6px}
+.anl-f .psn-chips{margin:5px 0 2px}
+.anl-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px auto}
+.anl-k{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px #0f172a14;border-top:3px solid #cbd5e1;min-width:0}
+.anl-k b{display:block;font-size:1.35rem;font-weight:900;line-height:1.1}
+.anl-k span{display:block;font-size:.72rem;font-weight:800;color:#475569;margin-top:3px}
+.anl-k small{display:block;font-size:.68rem;color:#64748b;margin-top:3px;line-height:1.3}
+.anl-k.az{border-top-color:#0284c7}.anl-k.ro{border-top-color:#dc2626}.anl-k.ve{border-top-color:#16a34a}.anl-k.w{border-top-color:#f59e0b}.anl-k.mt{border-top-color:#ea580c}
+.anl-sec{background:#fff;border-radius:14px;padding:4px 12px 12px;margin:10px auto;box-shadow:0 1px 3px #0f172a14}
+.anl-2{display:grid;grid-template-columns:1fr;gap:4px 18px}
+.anl-sv{width:100%;height:auto;display:block;background:#f1f5f9;border-radius:10px}
+.ap-hit{fill:transparent}.ap-g:hover .ap-hit{fill:#0284c712}
+.ap-bar{fill:#38bdf8}.ap-max{stroke:#0f172a;stroke-width:2.5}.ap-lim{stroke:#f59e0b;stroke-width:1.5;stroke-dasharray:5 4}
+.ap-tx{font-size:11px;fill:#64748b;text-anchor:middle;font-weight:700}
+.per-leg .lmx::before{background:#0f172a}
+.anl-heat{display:grid;grid-template-columns:30px repeat(24,1fr);gap:2px;font-size:.62rem;font-weight:800;color:#64748b}
+.anl-heat i{display:block;aspect-ratio:1;min-height:9px;border-radius:3px;background:color-mix(in srgb,#0369a1 calc(var(--t)*100%),#e0f2fe)}
+.anl-heat i.vac{background:repeating-linear-gradient(45deg,#f1f5f9 0 3px,#e2e8f0 3px 6px)}
+.anl-heat .hh{text-align:left}.anl-heat .hd{align-self:center}
+.anl-heat-l{display:flex;align-items:center;gap:6px;font-size:.66rem;color:#64748b;font-weight:700;margin-top:5px}
+.anl-heat-l i{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,#e0f2fe,#0369a1)}
+.anl-tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.anl-t{width:100%;border-collapse:collapse;font-size:.74rem}
+.anl-t th{text-align:left;font-size:.64rem;text-transform:uppercase;letter-spacing:.03em;color:#64748b;font-weight:800;padding:5px 6px;border-bottom:1.5px solid #e2e8f0;white-space:nowrap}
+.anl-t td{padding:5px 6px;border-bottom:1px solid #f1f5f9;vertical-align:middle;white-space:nowrap}
+.anl-t td small{color:#64748b}
+.anl-t tr:hover td{background:#f8fafc}
+.anl-bar{display:inline-block;width:70px;height:7px;background:#f1f5f9;border-radius:4px;vertical-align:middle}
+.anl-bar i{display:block;height:100%;background:#38bdf8;border-radius:4px}
+.anl-ir{border:0;background:#e0f2fe;color:#075985;border-radius:7px;padding:3px 7px;font-size:.7rem;font-weight:800;white-space:nowrap}
+.anl-abre button{background:#0f766e!important;color:#fff!important}
+@media (min-width:700px){.anl-kpis{grid-template-columns:repeat(5,1fr)}.anl-filtros{grid-template-columns:1.2fr 1fr 1fr}}
+@media (min-width:1000px){.anl-2{grid-template-columns:1fr 1fr}}
+body.dark-mode .anl-panel{background:#0b1120;color:#e5e7eb}
+body.dark-mode .anl-head,body.dark-mode .anl-filtros,body.dark-mode .anl-k,body.dark-mode .anl-sec{background:#111827;border-color:#1f2937}
+body.dark-mode .anl-k span{color:#cbd5e1}body.dark-mode .anl-k small,body.dark-mode .anl-t th{color:#9ca3af}
+body.dark-mode .anl-t td{border-color:#1f2937}body.dark-mode .anl-t tr:hover td{background:#1f2937}
+body.dark-mode .anl-sv{background:#0f172a}body.dark-mode .ap-max{stroke:#e5e7eb}
+body.dark-mode .anl-heat i{background:color-mix(in srgb,#7dd3fc calc(var(--t)*100%),#172554)}
+body.dark-mode .anl-heat-l i{background:linear-gradient(90deg,#172554,#7dd3fc)}
+body.dark-mode .anl-bar{background:#1f2937}body.dark-mode .anl-ir{background:#0c4a6e;color:#e0f2fe}
+.mant-form>*{min-width:0}.mant-form .psn-chips{flex-wrap:wrap}
 /* ===== v88: Línea del tiempo en computador y tablet: barra arriba y análisis a la derecha ===== */
 :root{--lt-side:clamp(300px,30vw,420px);--lt-top:64px}
 .lt-bar{display:none}
@@ -2021,6 +2101,25 @@ body.pag-edit .modo-row>button.m-tog{background:#0f172a;color:#fff}
   </div>
 </div>
 
+<!-- v90: análisis técnico completo de la ocupación -->
+<div class="anl-panel" id="anlPanel" role="dialog" aria-label="Análisis técnico de la ocupación">
+  <div class="anl-head"><b>📊 Análisis técnico de la ocupación</b><button class="lp-x" id="anlX" aria-label="Cerrar">✕</button></div>
+  <div class="anl-body">
+    <div class="anl-filtros">
+      <div class="anl-f"><span class="mf-l">Periodo</span><div class="psn-chips per-chips" id="anlRap"></div>
+        <div class="per-form"><label>Desde <input type="date" id="anlIni"></label><label>Hasta <input type="date" id="anlFin"></label></div></div>
+      <div class="anl-f"><span class="mf-l">Franja de horas</span><div class="psn-chips per-chips" id="anlFranja"></div>
+        <div class="per-form"><label>Desde la hora <input type="time" id="anlH0" step="900"></label><label>Hasta la hora <input type="time" id="anlH1" step="900"></label></div></div>
+      <div class="anl-f"><span class="mf-l">Días de la semana</span><div class="psn-chips per-dsem" id="anlDsem"></div>
+        <span class="mf-l">Agrupar por</span><div class="psn-chips per-chips" id="anlAgr"><button data-g="hora">Hora del día</button><button data-g="dia">Día</button><button data-g="semana">Semana</button><button data-g="mes">Mes</button></div>
+        <span class="mf-l">Vuelos</span><div class="psn-chips per-chips" id="anlFuente"><button data-f="banco">🗓 Banco de pruebas</button><button data-f="archivo" title="Los archivos cargados en Ocupación → Cargar tiempos y PSN">📄 Mis archivos</button></div></div>
+    </div>
+    <div class="lp-actions ocu-act"><button id="anlRun">↻ Analizar</button><button id="anlMant">🔧 Mantenimientos</button><button id="anlCsv">⬇ Descargar (CSV)</button></div>
+    <div class="ocu-stamp" id="anlEstado"></div>
+    <div id="anlOut"></div>
+  </div>
+</div>
+
 <!-- v72: pestaña propia de la línea del tiempo -->
 <div class="layers-panel lin-panel" id="linPanel" role="dialog" aria-label="Línea del tiempo de la ocupación">
   <div class="lp-head"><b>⏱ Línea del tiempo</b><button class="lp-x" id="linPanelClose" aria-label="Cerrar">✕</button></div>
@@ -2276,7 +2375,7 @@ function irPagina(m,hash){
   location.href='../'+(d?d+'/':'')+(f?'index.html':'')+(hash?'#'+hash:'');
 }
 const PRISTINE={lang:document.documentElement.getAttribute('lang')||'es',head:document.head.innerHTML,body:document.body.innerHTML};
-const CKEYS=['psn_v29_rules','psn_v31_twy','psn_v31_blds','psn_v30_pos','psn_layout_eldorado_v27_8','psn_v68_pref','psn_v76_per','psn_v76_per_v','psn_v76_per_f'];
+const CKEYS=['psn_v29_rules','psn_v31_twy','psn_v31_blds','psn_v30_pos','psn_layout_eldorado_v27_8','psn_v68_pref','psn_v76_per','psn_v76_per_v','psn_v76_per_f','psn_v88_mant'];
 function __touch(){try{localStorage.setItem('psn_v30_ts',String(Date.now()));}catch(e){}}
 function __snapshot(){let s='';try{for(const k of CKEYS)s+=k+'='+(localStorage.getItem(k)||'')+'\u0001';}catch(e){}return s;}
 const EMB=/*EMB*/{"ts":1797220881486,"date":"2026-12-14T04:01:21.486Z","keys":{"psn_v29_rules":"{\"rules\":[{\"source\":\"20\",\"target\":\"22\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"22\",\"target\":\"20\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"29\",\"target\":\"30\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"29\",\"target\":\"28\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"29\",\"target\":\"32\",\"condition\":\"E\",\"effect\":\"max E\"},{\"source\":\"32\",\"target\":\"33\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"31\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"34\",\"condition\":\"F1,F2\",\"effect\":\"max C\"},{\"source\":\"35\",\"target\":\"37\",\"condition\":\"E\",\"effect\":\"max D\"},{\"source\":\"35\",\"target\":\"36\",\"condition\":\"E\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"36\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"39\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"39\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"37\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"36\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"41\",\"target\":\"42\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"41\",\"target\":\"40\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"43\",\"target\":\"42\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"43\",\"target\":\"45\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"45\",\"target\":\"47\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"45\",\"target\":\"43\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"47\",\"target\":\"48\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"50\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"48\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"47\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"32\",\"target\":\"30\",\"condition\":\"F1,F2\",\"effect\":\"X\"},{\"source\":\"47\",\"target\":\"45\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"35\",\"target\":\"33\",\"condition\":\"E\",\"effect\":\"X\"},{\"source\":\"34\",\"target\":\"33\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"52\",\"target\":\"53\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"52\",\"target\":\"51\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"55\",\"target\":\"56\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"55\",\"target\":\"54\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"58\",\"target\":\"59\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"58\",\"target\":\"57\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"78\",\"target\":\"79\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"78\",\"target\":\"77\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"81\",\"target\":\"82\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"81\",\"target\":\"80\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"47\",\"target\":\"49\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"E1\",\"target\":\"E1B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1\",\"target\":\"E1A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2\",\"target\":\"E2B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2\",\"target\":\"E2A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3\",\"target\":\"E3B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3\",\"target\":\"E3A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4\",\"target\":\"E4B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4\",\"target\":\"E4A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5\",\"target\":\"E5A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5\",\"target\":\"E5B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E6\",\"target\":\"E7\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E6\",\"target\":\"E8\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E8\",\"target\":\"E9\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E23\",\"target\":\"E24\",\"condition\":\"C5,C6\",\"effect\":\"no C5,C6\"},{\"source\":\"26\",\"target\":\"27\",\"condition\":\"Any\",\"effect\":\"max C\"},{\"source\":\"27\",\"target\":\"26\",\"condition\":\"E,D\",\"effect\":\"X\"},{\"source\":\"27\",\"target\":\"28\",\"condition\":\"E,D\",\"effect\":\"X\"},{\"source\":\"34\",\"target\":\"35\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"36\",\"target\":\"39\",\"condition\":\"C5,C6\",\"effect\":\"no 31B,31N\"},{\"source\":\"37\",\"target\":\"39\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"36\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"F3\",\"target\":\"F2\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"F4\",\"target\":\"F3\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"F9\",\"target\":\"F8\",\"condition\":\"C5 remoto\",\"effect\":\"No C5\"},{\"source\":\"F2\",\"target\":\"F1\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"E15A\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"MAX C\"},{\"source\":\"27\",\"target\":\"28\",\"condition\":\"D,E\",\"effect\":\"X\"},{\"source\":\"27\",\"target\":\"30\",\"condition\":\"D,E\",\"effect\":\"X\"},{\"source\":\"30\",\"target\":\"29\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"28\",\"target\":\"29\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"33\",\"target\":\"32\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"31\",\"target\":\"32\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"39\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"36\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"42\",\"target\":\"41\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"40\",\"target\":\"41\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"50\",\"target\":\"49\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"48\",\"target\":\"49\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"53\",\"target\":\"52\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"51\",\"target\":\"52\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"56\",\"target\":\"55\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"54\",\"target\":\"55\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"59\",\"target\":\"58\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"57\",\"target\":\"58\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"79\",\"target\":\"78\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"77\",\"target\":\"78\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"82\",\"target\":\"81\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"80\",\"target\":\"81\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1B\",\"target\":\"E1\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1A\",\"target\":\"E1\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2B\",\"target\":\"E2\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2A\",\"target\":\"E2\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3B\",\"target\":\"E3\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3A\",\"target\":\"E3\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4B\",\"target\":\"E4\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4A\",\"target\":\"E4\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5A\",\"target\":\"E5\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5B\",\"target\":\"E5\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E7\",\"target\":\"E6\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E8\",\"target\":\"E6\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E9\",\"target\":\"E8\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"35\",\"target\":\"34\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E16\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E16\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"G2\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:Salida únicamente hacia la derecha pasando por G6 o hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G5\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G7\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G5\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 cierra paso directo hacia la derecha por G6; sale hacia abajo pasando por G4\"},{\"source\":\"G9\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 cierra paso directo hacia la derecha por G6; sale hacia abajo pasando por G4\"},{\"source\":\"G7\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 cierra paso hacia abajo por G4; sale hacia la derecha pasando por G6\"},{\"source\":\"G7\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 cierra paso hacia abajo por G4; sale hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G5\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G7\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G6\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G4\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G5\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G5\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G7\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 condiciona salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G7\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 condiciona salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G9\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G9\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"}],\"pos\":{\"11\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"11\"},\"12\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"12\"},\"13\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"13\"},\"15\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"15\"},\"17\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"17\"},\"19\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"19\"},\"20\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"20\"},\"22\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"22\"},\"24\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"24\"},\"26\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"27\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"27\"},\"28\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"28\"},\"29\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"29\"},\"30\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"31\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"31\"},\"32\":{\"max\":\"F\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"N/A\",\"gate\":\"32\"},\"33\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"34\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"34\"},\"35\":{\"max\":\"E\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"35\"},\"36\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"36\"},\"37\":{\"max\":\"F\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"F1\",\"F2\"],\"physical\":\"N/A\",\"gate\":\"37\"},\"38\":{\"max\":\"E\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"38\"},\"39\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"39\"},\"40\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"40\"},\"41\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"41\"},\"42\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"43\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"43\"},\"45\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"45\"},\"47\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"47\"},\"48\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"48\"},\"49\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"49\"},\"50\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"51\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"51\"},\"52\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"52\"},\"53\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"53\"},\"54\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"54\"},\"55\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"55\"},\"56\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"56\"},\"57\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"58\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"59\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"60\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"61\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"62\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"63\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"64\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"65\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"no 7M8,7M9,321,32B,32Q,722,72W,73H\",\"gate\":\"Remote\"},\"66\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"67\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"68\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"71\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"71\"},\"72\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"72\"},\"73\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"73\"},\"74\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"74\"},\"75\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"75\"},\"76\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"76\"},\"77\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 40 m/no B737\",\"gate\":\"Remote\"},\"78\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Remote\"},\"79\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"79\"},\"80\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"80\"},\"81\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"81\"},\"82\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max Span: 28 m, Max Length: 30 m\",\"gate\":\"Remote\"},\"83\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"83\"},\"84\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"84\"},\"85\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"85\"},\"86\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"86\"},\"87\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"87\"},\"88\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"88\"},\"89\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"89\"},\"101\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"102\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"103\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"104\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"105\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"106\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"107\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"F1\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F2\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F3\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F4\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F5\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\"],\"physical\":\"Max Span: 29 m, Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F6\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F7\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F8\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F9\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/ no B737\",\"gate\":\"Remote\"},\"F10\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max Span: 28 m, Max Length: 30 m\",\"gate\":\"Remote\"},\"E1A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E1\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E1B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E2A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E2\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E2B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E3A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E3\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E3B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E4A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E4\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E4B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E5A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E5\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E5B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E6\":{\"max\":\"F\",\"min\":\"E\",\"groups\":[\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"Min Span: 61 m\",\"gate\":\"Cargo\"},\"E7\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"Cargo\"},\"E8\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E9\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E10\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E11\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E12\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E13\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E14\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E15\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E15A\":{\"max\":\"F\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\",\"F1\"],\"physical\":\"Max Span: 70 m\",\"gate\":\"Cargo\"},\"E15B\":{\"max\":\"F\",\"min\":\"F\",\"groups\":[\"F2\"],\"physical\":\"Min Span: 70 m\",\"gate\":\"Cargo\"},\"E15C\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max span: 28 m, Max lenght: 30 m\",\"gate\":\"Cargo\"},\"E15D\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max span: 28 m, Max lenght: 30m\",\"gate\":\"Cargo\"},\"E16\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E17\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E18\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E19\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E20\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E21\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E22\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E23\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E24\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E25\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E26\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E27\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E28\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\"],\"physical\":\"Max Span: 29 m, Max lenght: 40 m \",\"gate\":\"Cargo\"},\"G1\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Recinto\"},\"G2\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span:61 m\",\"gate\":\"Manto\"},\"G3\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G4\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G5\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G6\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G7\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G8\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G9\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"}}}","psn_v29_prefs":"{\"geo\":true,\"bg\":\"sat\",\"op\":100,\"dx\":0,\"dy\":0,\"lay\":{\"rw\":true,\"twy\":true,\"ap\":true,\"spot\":false,\"pos\":true,\"lbl\":true,\"lines\":true,\"pills\":true}}","psn_v30_pos":"{\"geo\":{\"11\":{\"x\":6830,\"y\":4056,\"rot\":35},\"12\":{\"x\":6775,\"y\":3997,\"rot\":35},\"13\":{\"x\":6703,\"y\":3955,\"rot\":35},\"15\":{\"x\":6615,\"y\":3900,\"rot\":35},\"17\":{\"x\":6517,\"y\":3823,\"rot\":40},\"19\":{\"x\":6400,\"y\":3742,\"rot\":60},\"20\":{\"x\":6381,\"y\":3615,\"rot\":125},\"22\":{\"x\":6446,\"y\":3513,\"rot\":135},\"24\":{\"x\":6614,\"y\":3539,\"rot\":200},\"26\":{\"x\":6683,\"y\":3596,\"rot\":217},\"27\":{\"x\":6773,\"y\":3666,\"rot\":197},\"28\":{\"x\":6847,\"y\":3738,\"rot\":192},\"29\":{\"x\":6896,\"y\":3700,\"rot\":217},\"30\":{\"x\":6940,\"y\":3710,\"rot\":217},\"31\":{\"x\":6958,\"y\":3834,\"rot\":217},\"32\":{\"x\":7014,\"y\":3792,\"rot\":217},\"33\":{\"x\":7077,\"y\":3813,\"rot\":217},\"34\":{\"x\":7073,\"y\":3903,\"rot\":217},\"35\":{\"x\":7133,\"y\":3894,\"rot\":217},\"36\":{\"x\":7206,\"y\":3913,\"rot\":192},\"37\":{\"x\":7208,\"y\":3999,\"rot\":217},\"38\":{\"x\":7274,\"y\":3934,\"rot\":217},\"39\":{\"x\":7268,\"y\":4001,\"rot\":217},\"40\":{\"x\":7329,\"y\":4059,\"rot\":217},\"41\":{\"x\":7373,\"y\":4059,\"rot\":212},\"42\":{\"x\":7424,\"y\":4071,\"rot\":217},\"43\":{\"x\":7458,\"y\":4151,\"rot\":217},\"45\":{\"x\":7551,\"y\":4232,\"rot\":217},\"47\":{\"x\":7653,\"y\":4293,\"rot\":217},\"48\":{\"x\":7700,\"y\":4371,\"rot\":217},\"49\":{\"x\":7745,\"y\":4371,\"rot\":217},\"50\":{\"x\":7806,\"y\":4380,\"rot\":217},\"51\":{\"x\":7853,\"y\":4482,\"rot\":217},\"52\":{\"x\":7910,\"y\":4459,\"rot\":217},\"53\":{\"x\":7943,\"y\":4490,\"rot\":217},\"54\":{\"x\":7969,\"y\":4589,\"rot\":217},\"55\":{\"x\":8025,\"y\":4567,\"rot\":242},\"56\":{\"x\":8060,\"y\":4602,\"rot\":227},\"57\":{\"x\":8119,\"y\":4632,\"rot\":232},\"58\":{\"x\":8124,\"y\":4679,\"rot\":242},\"59\":{\"x\":8193,\"y\":4689,\"rot\":227},\"60\":{\"x\":8252,\"y\":4745,\"rot\":217},\"61\":{\"x\":8330,\"y\":4794,\"rot\":212},\"65\":{\"x\":8524,\"y\":5109,\"rot\":127},\"66\":{\"x\":8586,\"y\":5035,\"rot\":127},\"67\":{\"x\":8642,\"y\":4968,\"rot\":127},\"68\":{\"x\":8697,\"y\":4901,\"rot\":127},\"71\":{\"x\":6567,\"y\":4287,\"rot\":227},\"72\":{\"x\":6503,\"y\":4232,\"rot\":227},\"73\":{\"x\":6429,\"y\":4182,\"rot\":227},\"74\":{\"x\":6370,\"y\":4132,\"rot\":227},\"75\":{\"x\":6273,\"y\":4074,\"rot\":217},\"76\":{\"x\":6174,\"y\":4002,\"rot\":187},\"77\":{\"x\":6055,\"y\":3988,\"rot\":147},\"78\":{\"x\":6069,\"y\":4067,\"rot\":122},\"79\":{\"x\":6020,\"y\":4065,\"rot\":122},\"80\":{\"x\":5973,\"y\":4141,\"rot\":97},\"81\":{\"x\":5982,\"y\":4177,\"rot\":77},\"82\":{\"x\":5953,\"y\":4230,\"rot\":77},\"83\":{\"x\":6066,\"y\":4262,\"rot\":72},\"84\":{\"x\":6136,\"y\":4308,\"rot\":37},\"85\":{\"x\":6201,\"y\":4359,\"rot\":37},\"86\":{\"x\":6267,\"y\":4408,\"rot\":37},\"87\":{\"x\":6334,\"y\":4455,\"rot\":37},\"88\":{\"x\":6395,\"y\":4502,\"rot\":37},\"89\":{\"x\":6463,\"y\":4549,\"rot\":37},\"101\":{\"x\":6194,\"y\":4635,\"rot\":217},\"102\":{\"x\":6128,\"y\":4589,\"rot\":217},\"103\":{\"x\":6063,\"y\":4540,\"rot\":217},\"104\":{\"x\":5998,\"y\":4491,\"rot\":217},\"105\":{\"x\":5934,\"y\":4442,\"rot\":217},\"106\":{\"x\":5869,\"y\":4393,\"rot\":217},\"107\":{\"x\":5805,\"y\":4345,\"rot\":217},\"F10\":{\"x\":8818,\"y\":4951,\"rot\":307},\"F9\":{\"x\":8776,\"y\":5002,\"rot\":307},\"F8\":{\"x\":8731,\"y\":5068,\"rot\":307},\"F7\":{\"x\":8675,\"y\":5129,\"rot\":307},\"F6\":{\"x\":8633,\"y\":5192,\"rot\":307},\"F5\":{\"x\":8801,\"y\":5328,\"rot\":127},\"F4\":{\"x\":8839,\"y\":5264,\"rot\":127},\"F3\":{\"x\":8883,\"y\":5196,\"rot\":127},\"F2\":{\"x\":8934,\"y\":5135,\"rot\":127},\"F1\":{\"x\":8983,\"y\":5069,\"rot\":127},\"G1\":{\"x\":1851,\"y\":1109,\"rot\":218},\"G6\":{\"x\":1809,\"y\":831,\"rot\":123},\"G2\":{\"x\":1685,\"y\":986,\"rot\":218},\"G5\":{\"x\":1683,\"y\":740,\"rot\":123},\"G3\":{\"x\":1577,\"y\":909,\"rot\":218},\"G9\":{\"x\":1562,\"y\":663,\"rot\":123},\"G8\":{\"x\":1415,\"y\":597,\"rot\":163},\"G7\":{\"x\":1450,\"y\":747,\"rot\":218},\"G4\":{\"x\":1373,\"y\":847,\"rot\":218},\"E2B\":{\"x\":7051,\"y\":5368,\"rot\":36},\"E3\":{\"x\":7190,\"y\":5389,\"rot\":36},\"E4\":{\"x\":7316,\"y\":5488,\"rot\":36},\"E4A\":{\"x\":7244,\"y\":5519,\"rot\":36},\"E4B\":{\"x\":7319,\"y\":5569,\"rot\":36},\"E3B\":{\"x\":7178,\"y\":5458,\"rot\":36},\"E3A\":{\"x\":7099,\"y\":5408,\"rot\":36},\"E2A\":{\"x\":6977,\"y\":5298,\"rot\":36},\"E1B\":{\"x\":6887,\"y\":5240,\"rot\":36},\"E1A\":{\"x\":6813,\"y\":5179,\"rot\":36},\"E5A\":{\"x\":7370,\"y\":5598,\"rot\":36},\"E5B\":{\"x\":7453,\"y\":5660,\"rot\":36},\"E5\":{\"x\":7448,\"y\":5588,\"rot\":36},\"E7\":{\"x\":7594,\"y\":5624,\"rot\":16},\"E9\":{\"x\":7750,\"y\":5736,\"rot\":36},\"E8\":{\"x\":7719,\"y\":5699,\"rot\":36},\"E6\":{\"x\":7670,\"y\":5628,\"rot\":36},\"E10\":{\"x\":7845,\"y\":5770,\"rot\":36},\"E11\":{\"x\":7967,\"y\":5855,\"rot\":36},\"E12\":{\"x\":8082,\"y\":5950,\"rot\":36},\"E13\":{\"x\":8198,\"y\":6038,\"rot\":36},\"E14\":{\"x\":8310,\"y\":6127,\"rot\":36},\"E16\":{\"x\":8509,\"y\":6284,\"rot\":36},\"E17\":{\"x\":8592,\"y\":6364,\"rot\":36},\"E28\":{\"x\":8285,\"y\":6549,\"rot\":216},\"E27\":{\"x\":8340,\"y\":6598,\"rot\":216},\"E26\":{\"x\":8404,\"y\":6646,\"rot\":216},\"E25\":{\"x\":8511,\"y\":6688,\"rot\":216},\"E24\":{\"x\":8575,\"y\":6739,\"rot\":216},\"E22\":{\"x\":8754,\"y\":6707,\"rot\":126},\"E21\":{\"x\":8793,\"y\":6640,\"rot\":126},\"E20\":{\"x\":8849,\"y\":6578,\"rot\":126},\"E19\":{\"x\":8706,\"y\":6463,\"rot\":306},\"E18\":{\"x\":8653,\"y\":6528,\"rot\":306},\"E23\":{\"x\":8655,\"y\":6785,\"rot\":181}},\"esq\":{}}"}}/*EMB_END*/;
@@ -7207,7 +7306,7 @@ function linBuildOper(){
       if(!it.psn)continue;
       taken.delete(it.psn);linLibera(it.psn,it.cat,blk);
     }else{
-      const r=operPsn(it.s,it.cat,taken,blk,(it.i1-it.i0)*900>=4*3600);
+      const r=mantPsn(blk,t0+it.i0*900,t0+it.i1*900,it.cat,b=>operPsn(it.s,it.cat,taken,b,(it.i1-it.i0)*900>=4*3600));
       if(!r.psn)continue;
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
@@ -7336,14 +7435,15 @@ function linBuild(){
       if(!v)v=linVuelo(rnd,hora);
       if(!v.cat||!CATS.includes(v.cat))v.cat='C';
       let id=null,origen='criterio',motivo='',z=null,pf=false;
+      const bm=mantVista(blk,ts,ts+paso,v.cat,true);
       if(v.psnReal&&linLibre(v.psnReal,v.cat,taken,blk)){id=v.psnReal;origen='adsb';motivo='posición confirmada por ADS-B';}
       if(!id&&v.psnSala&&v.psnSala.length){
-        const c=v.psnSala.filter(x=>linLibre(x,v.cat,taken,blk));
+        const c=v.psnSala.filter(x=>linLibre(x,v.cat,taken,bm));
         if(c.length){c.sort((x,y)=>costoPsn(x,v.cat)-costoPsn(y,v.cat)||x.localeCompare(y,undefined,{numeric:true}));
           id=c[0];origen='sala';motivo='banda '+(v.banda||'')+' · posición asumida de la sala';}
       }
       if(!id){
-        const r=linPsnPara(v,taken,blk,pref);
+        const r=linPsnPara(v,taken,bm,pref)||(bm!==blk?linPsnPara(v,taken,mantVista(blk,ts,ts+paso,v.cat,false),pref):null);
         if(!r)continue;
         id=r.id;z=r.z;pf=!!((pref[v.cd]||{})[id]);
       }
@@ -7813,7 +7913,7 @@ function periodoDatos(t0,nDiasPed,opts){
   const ev=[];items.forEach((it,k)=>{ev.push([it.i0,0,k]);ev.push([it.i1,1,k]);});
   ev.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
   const taken=new Map(),blk=new Map(),stays=[];
-  let sinPsn=0,choque=0;const sinCat={};
+  let sinPsn=0,choque=0;const sinCat={},perdidos=[];
   for(const [,tipo,k] of ev){
     const it=items[k];
     if(tipo===1){if(!it.psn)continue;taken.delete(it.psn);linLibera(it.psn,it.cat,blk);continue;}
@@ -7823,8 +7923,9 @@ function periodoDatos(t0,nDiasPed,opts){
       if(!taken.has(pr))r={psn:pr,origen:'real',motivo:'posición real del archivo'};
       else{choque++;}
     }
-    if(!r)r=operPsn(it.s,it.cat,taken,blk,(it.i1-it.i0)*paso>=4*3600);
-    if(!r.psn){if(it.i1>porDia){sinPsn++;sinCat[it.cat]=(sinCat[it.cat]||0)+1;}continue;}
+    /* v88: los mantenimientos y restricciones temporales cierran posiciones mientras duran */
+    if(!r)r=mantPsn(blk,t0+it.i0*paso,t0+it.i1*paso,it.cat,b=>operPsn(it.s,it.cat,taken,b,(it.i1-it.i0)*paso>=4*3600),opts.sinMant);
+    if(!r.psn){if(it.i1>porDia){sinPsn++;sinCat[it.cat]=(sinCat[it.cat]||0)+1;perdidos.push({i0:it.i0-porDia,i1:it.i1-porDia,cat:it.cat,v:it.s.v||''});}continue;}
     it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
     stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],
       nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',modelo:it.mod,cat:it.cat,psn:r.psn,
@@ -7856,7 +7957,7 @@ function periodoDatos(t0,nDiasPed,opts){
     const min=((mi-d*porDia)*paso/60)|0;
     diasR[d].pico=mx;diasR[d].horaPico=('0'+Math.floor(min/60)).slice(-2)+':'+('0'+(min%60)).slice(-2);
   }
-  return{stays:staysR,dias:diasR,n:nR,paso,t0:t0R,niv,dem,sinPsn,sinCat,choque,porDia,nDias:nDiasPed,
+  return{stays:staysR,dias:diasR,n:nR,paso,t0:t0R,niv,dem,sinPsn,sinCat,choque,porDia,nDias:nDiasPed,perdidos,sinMant:!!opts.sinMant,
          fuente:vuelos?'propios':'banco'};
 }
 
@@ -7867,12 +7968,13 @@ function linBuildRango(){
   LIN.stays=PERD.stays;LIN.t0=PERD.t0;LIN.paso=PERD.paso;LIN.n=PERD.n;LIN.niv=PERD.niv;LIN.blkCache=new Map();
   return true;
 }
+var PER_MAX_DIAS=93;   /* v88: hasta tres meses */
 function perDias(){
   const a=perMedianoche(PER.ini),b=perMedianoche(PER.fin);
   if(a==null||b==null)return null;
   const d=Math.round((b-a)/86400)+1;
   if(d<1)return null;
-  return{t0:a,dias:Math.min(31,d)};
+  return{t0:a,dias:Math.min(PER_MAX_DIAS,d)};
 }
 function perConstruye(){
   const r=perDias();if(!r)return null;
@@ -7893,8 +7995,9 @@ function perFranjaTxt(){
   return{todo:todo&&ds==='1111111',txt:(todo?'todo el día':a+'–'+b)+dTxt};
 }
 /* qué pasos del periodo caen dentro de la franja */
-function perMask(D){
-  const a=perHM(PER.h0||'00:00'),b=perHM(PER.h1||'24:00'),ds=PER.ds||'1111111';
+function perMask(D){return perMaskDe(D,PER.h0,PER.h1,PER.ds);}
+function perMaskDe(D,h0,h1,ds){
+  const a=perHM(h0||'00:00'),b=perHM(h1||'24:00');ds=ds||'1111111';
   const M=new Uint8Array(D.n);
   const todo=(a%1440)===(b%1440);
   for(let i=0;i<D.n;i++){
@@ -8463,7 +8566,7 @@ function perCargaArchivo(files,sumar){
     perRotaciones();
     const fs=PERVUE.map(v=>v.f||v.fecha).filter(Boolean).sort();
     PER.ini=fs[0];PER.fin=fs[fs.length-1];
-    if(perDias()&&Math.round((perMedianoche(PER.fin)-perMedianoche(PER.ini))/86400)+1>31){PER.ini=perISO(perMedianoche(PER.fin)-30*86400);}
+    if(perDias()&&Math.round((perMedianoche(PER.fin)-perMedianoche(PER.ini))/86400)+1>PER_MAX_DIAS){PER.ini=perISO(perMedianoche(PER.fin)-(PER_MAX_DIAS-1)*86400);}
     PER.fuente='archivo';perGuarda();perSyncUI();
     toast(vs.length+' filas leídas'+(files.length>1?' de '+files.length+' archivos':'')+(rep?' ('+rep+' repetidas, no se sumaron)':'')+
       ' → '+PERROT.length+' rotaciones, del '+fs[0]+' al '+fs[fs.length-1]+'.');
@@ -9377,6 +9480,724 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
   let visto=null;try{visto=localStorage.getItem(KEY);}catch(e){}
   if(!visto&&!location.hash)setTimeout(abre,900);
 })();
+/* ===================== v90: MANTENIMIENTOS Y RESTRICCIONES TEMPORALES =====================
+   El usuario anota cierres o limitaciones de posiciones con fecha y hora: mantenimiento preventivo o
+   correctivo de la PSN o del puente, obras, salas o puertas cerradas, etc.  Cada una tiene:
+     alcance  → PSN sueltas («71, 72, 80-83»), salas o puertas («C5, A1, G2») o un sector entero
+     efecto   → 'cerrada'  no se puede usar
+                'remota'   sin puente: se usa solo si no hay otra (abordaje remoto)
+                'maxcat'   solo admite hasta cierto tamaño de avión
+                'aviso'    se puede usar, solo queda anotado
+     tiempo   → desde/hasta, o «cada día» entre dos horas dentro de esas fechas
+   Las simulaciones (operación del día, semana, periodo, medido) las respetan al asignar
+   (mantPsn / mantVista) y el mapa las pinta en el momento de la línea del tiempo. */
+var MANTK='psn_v88_mant';
+var MANT=[];
+try{const v=JSON.parse(localStorage.getItem(MANTK)||'[]');if(Array.isArray(v))MANT=v;}catch(e){}
+var MANT_VER=0,__mantIdx=null;
+/* motivo sugerido → [clave, texto, alcance por defecto, efecto por defecto, grupo] */
+var MANT_MOT=[
+  ['prev','Mantenimiento preventivo de la PSN','psn','cerrada','PSN'],
+  ['corr','Mantenimiento correctivo de la PSN','psn','cerrada','PSN'],
+  ['pav','Reparación de pavimento o losas','psn','cerrada','PSN'],
+  ['dem','Demarcación y señalización','psn','cerrada','PSN'],
+  ['lim','Limpieza: derrame de combustible o FOD','psn','cerrada','PSN'],
+  ['hid','Trabajos en hidrantes de combustible','psn','cerrada','PSN'],
+  ['ilu','Falla de iluminación de plataforma','psn','aviso','PSN'],
+  ['vdgs','Falla de la guía de atraque (VDGS): con señalero','psn','aviso','PSN'],
+  ['env','Restricción temporal de tamaño de avión','psn','maxcat','PSN'],
+  ['aog','Aeronave inmovilizada (AOG) o parqueo largo','psn','cerrada','PSN'],
+  ['pbp','Mantenimiento preventivo del puente de abordaje','psn','remota','Puente'],
+  ['pbc','Mantenimiento correctivo o falla del puente','psn','remota','Puente'],
+  ['pca','Falla de 400 Hz o aire acondicionado (PCA)','psn','aviso','Puente'],
+  ['sala','Sala cerrada por obra o remodelación','sala','remota','Sala o puerta'],
+  ['puerta','Puerta de abordaje fuera de servicio','sala','remota','Sala o puerta'],
+  ['seg','Sala restringida por seguridad o evento','sala','remota','Sala o puerta'],
+  ['twy','Trabajos en calle de rodaje o vía vecina','psn','cerrada','Obras'],
+  ['obra','Obras de ampliación','zona','cerrada','Obras'],
+  ['esp','Operación especial (Estado, chárter, VIP)','psn','cerrada','Operación'],
+  ['otro','Otro motivo','psn','cerrada','Otro']
+];
+var MANT_EF={cerrada:'Cerrada (no se puede usar)',remota:'Sin puente: solo abordaje remoto, se usa si no hay otra',maxcat:'Solo hasta un tamaño de avión',aviso:'Se puede usar (solo aviso)'};
+var MANT_EF_CORTO={cerrada:'cerrada',remota:'sin puente',maxcat:'tamaño limitado',aviso:'aviso'};
+const mantMot=k=>MANT_MOT.find(m=>m[0]===k)||MANT_MOT[MANT_MOT.length-1];
+const mantNom=r=>r.motivo==='otro'&&r.otro?r.otro:mantMot(r.motivo)[1];
+const mantGuarda=()=>{try{localStorage.setItem(MANTK,JSON.stringify(MANT));if(typeof __touch==='function')__touch();}catch(e){}};
+
+/* ---------- tiempos: todo en hora de Bogotá (UTC-5 todo el año) ---------- */
+const mantTs=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3],(+(m[4]||0))+5,+(m[5]||0))/1000:null;};
+const mantLocal=ts=>{const d=new Date((ts-18000)*1000);const z=x=>('0'+x).slice(-2);return d.getUTCFullYear()+'-'+z(d.getUTCMonth()+1)+'-'+z(d.getUTCDate())+'T'+z(d.getUTCHours())+':'+z(d.getUTCMinutes());};
+const mantTxtTs=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts*1000));
+/* intervalos [a,b) en segundos de una restricción */
+function mantIntervalos(r){
+  const a=mantTs(r.ini),b=mantTs(r.fin);if(a==null||b==null||b<=a)return [];
+  if(!r.diario)return [[a,b]];
+  const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?(+m[1])*3600+(+m[2])*60:0;};
+  const h0=hm(r.h0),h1=hm(r.h1)||86400,out=[];
+  const d0=mantTs((r.ini||'').slice(0,10));
+  for(let d=d0-86400;d<b&&out.length<400;d+=86400){
+    const x=d+h0,y=d+(h1>h0?h1:h1+86400);
+    const p=Math.max(x,a),q=Math.min(y,b);if(q>p)out.push([p,q]);
+  }
+  return out;
+}
+/* PSN a las que llega una restricción */
+function mantPsns(r){
+  const out=new Set();
+  if(r.alc==='zona'){if(GZ[r.zona])for(const id of IDS)if(GZ[r.zona](id))out.add(id);return [...out];}
+  const tok=String(r.lista||'').toUpperCase().replace(/PSN/g,'').split(/[\s,;]+/).filter(Boolean);
+  for(const t of tok){
+    if(r.alc==='sala'){
+      if(T2_PSN[t])out.add(T2_PSN[t]);
+      for(const id of (SALA_PSN[t]||[]))out.add(id);
+      if(P[t])out.add(t);
+      continue;
+    }
+    const m=/^([A-Z]?)(\d+)-([A-Z]?)(\d+)$/.exec(t);
+    if(m){const pre=m[1]||m[3];for(let k=+m[2];k<=+m[4]&&k-+m[2]<200;k++){const id=pre+k;if(P[id])out.add(id);}continue;}
+    if(P[t])out.add(t);
+  }
+  return [...out];
+}
+/* índice por PSN: psn → [{a,b,ef,max,r}] */
+function mantIdx(){
+  if(__mantIdx)return __mantIdx;
+  const ix=new Map();
+  for(const r of MANT){
+    if(r.off)continue;
+    const iv=mantIntervalos(r);if(!iv.length)continue;
+    for(const id of mantPsns(r)){
+      let a=ix.get(id);if(!a)ix.set(id,a=[]);
+      for(const [p,q] of iv)a.push({a:p,b:q,ef:r.ef||'cerrada',max:r.max||'C',r});
+    }
+  }
+  return __mantIdx=ix;
+}
+const mantHay=()=>mantIdx().size>0;
+/* ¿qué le pasa a esta PSN entre ta y tb? devuelve el efecto más fuerte, o null */
+const MANT_PESO={aviso:1,maxcat:2,remota:3,cerrada:4};
+function mantEn(id,ta,tb){
+  const a=mantIdx().get(id);if(!a)return null;
+  let best=null;
+  for(const x of a)if(x.a<tb&&x.b>ta&&(!best||MANT_PESO[x.ef]>MANT_PESO[best.ef]))best=x;
+  return best;
+}
+/* ¿la PSN queda fuera para este avión? estricto: también saca las «sin puente» */
+function mantFuera(id,ta,tb,cat,estricto){
+  const a=mantIdx().get(id);if(!a)return false;
+  for(const x of a){
+    if(!(x.a<tb&&x.b>ta))continue;
+    if(x.ef==='cerrada')return true;
+    if(x.ef==='remota'&&estricto)return true;
+    if(x.ef==='maxcat'&&CATS.indexOf(cat)>CATS.indexOf(x.max))return true;
+  }
+  return false;
+}
+/* una vista de «blk» que además cuenta como bloqueadas las PSN en mantenimiento */
+function mantVista(blk,ta,tb,cat,estricto){
+  if(!mantHay())return blk;
+  return{get:id=>(blk.get(id)||0)||(mantFuera(id,ta,tb,cat,estricto)?1:0),has:id=>blk.has(id)||mantFuera(id,ta,tb,cat,estricto)};
+}
+/* asigna con los mantenimientos: primero sin las «sin puente»; si no hay otra, se usan */
+function mantPsn(blk,ta,tb,cat,fn,sinMant){
+  if(sinMant||!mantHay())return fn(blk);
+  const r=fn(mantVista(blk,ta,tb,cat,true));
+  if(r&&r.psn)return r;
+  const r2=fn(mantVista(blk,ta,tb,cat,false));
+  if(r2&&r2.psn){const x=mantEn(r2.psn,ta,tb);if(x&&x.ef==='remota')r2.motivo=(r2.motivo?r2.motivo+' · ':'')+'sin puente por '+mantNom(x.r).toLowerCase();}
+  return r2;
+}
+/* PSN afectadas en un instante: Map psn → {ef,max,r} */
+function mantAhora(ts){
+  const o=new Map();
+  for(const [id,a] of mantIdx())for(const x of a)if(x.a<=ts&&ts<x.b){const y=o.get(id);if(!y||MANT_PESO[x.ef]>MANT_PESO[y.ef])o.set(id,x);}
+  return o;
+}
+const mantMomento=()=>(typeof LIN!=='undefined'&&LIN.on&&LIN.n)?LIN.t0+LIN.i*LIN.paso+1:Date.now()/1000;
+
+/* ---------- al cambiar algo, se rehace lo que depende ---------- */
+function mantCambio(){
+  MANT_VER++;__mantIdx=null;mantGuarda();
+  try{SEMANA=null;}catch(e){}
+  try{if(typeof LIN!=='undefined'){LIN.blkCache=new Map();if(LIN.on){LIN.stays=null;linArma();const q=$('linRange');if(q)q.max=LIN.n-1;linPintaStrip();linTicks();linIr(Math.min(LIN.i,LIN.n-1));}}}catch(e){}
+  try{if(PERD){PERD=perConstruye();renderPeriodo();}}catch(e){}
+  try{if($('semBox')&&$('semBox').open)renderSemana();}catch(e){}
+  try{if(typeof anlMarcaViejo==='function')anlMarcaViejo();}catch(e){}
+  mantRender();
+  try{render();}catch(e){}
+}
+
+/* ---------- pintado en el mapa ---------- */
+function mantPinta(g){
+  if(!g||!mantHay())return;
+  const ts=mantMomento();
+  for(const [id0,x] of mantAhora(ts)){
+    const id=(typeof visOf==='function')?visOf(id0):id0;
+    const p=L[id],nn=nodes[id];if(!p||!nn||nn.g.style.display==='none')continue;
+    S('circle',{cx:p.x,cy:p.y,r:(nn.s/2+18),class:'mant-ring '+x.ef},g);
+    const t=S('text',{x:p.x-nn.s/2-14,y:p.y-nn.s/2-4,class:'mant-mk'},g);t.textContent=x.ef==='aviso'?'⚠':x.ef==='remota'?'🚫':'🔧';
+  }
+}
+{
+  const _po=paintOcu;
+  paintOcu=function(){_po();try{if(LAY.ocu&&(PAGINA==='ocu'||PAGINA==='linea'||!PAGINA))mantPinta($('g-ocu'));}catch(e){}};
+  const _li=linIr;
+  linIr=function(i){
+    const out=_li(i);
+    try{
+      if(mantHay()){
+        const m=mantAhora(mantMomento());
+        const n=[...m.values()].filter(x=>x.ef!=='aviso').length;
+        if(m.size){
+          const ln=$('linN');if(ln)ln.insertAdjacentHTML('beforeend','<span class="mant-n">🔧 '+n+' en mantenimiento'+(m.size>n?' · '+(m.size-n)+' con aviso':'')+'</span>');
+          const k=$('linKpi');if(k)k.insertAdjacentHTML('beforeend','<i class="mant-k"><b>'+n+'</b>en manto.</i>');
+        }
+      }
+    }catch(e){}
+    return out;
+  };
+  const _inf=linInfo;
+  linInfo=function(id){
+    const x=mantHay()?mantAhora(mantMomento()).get(id):null;
+    const r=_inf(id);
+    if(x){const mv=$('linMov');const t='<span class="mant-n">🔧 <b>'+esc(id)+'</b> · '+esc(mantNom(x.r))+' · '+esc(MANT_EF_CORTO[x.ef]+(x.ef==='maxcat'?' hasta '+x.max:''))+' · hasta '+mantTxtTs(x.b)+'</span>';
+      if(r)mv.insertAdjacentHTML('afterbegin',t);else mv.innerHTML=t;return true;}
+    return r;
+  };
+}
+
+/* ---------- el módulo (va en Ocupación y en la Línea del tiempo) ---------- */
+var MANT_FORM=null;   /* la restricción que se está editando (copia) */
+function mantNueva(){
+  const ts=mantMomento(),d=Math.floor((ts-18000)/86400)*86400+18000;
+  return{id:'m'+Date.now().toString(36),motivo:'prev',alc:'psn',lista:(state.selected||[]).join(', '),zona:'norte',ef:'cerrada',max:'C',
+    ini:mantLocal(d+8*3600),fin:mantLocal(d+18*3600),diario:false,h0:'23:00',h1:'05:00',nota:'',otro:''};
+}
+function mantCuando(r){
+  const a=mantTs(r.ini),b=mantTs(r.fin);if(a==null||b==null)return 'sin fechas';
+  if(r.diario)return 'cada día '+(r.h0||'00:00')+'–'+(r.h1||'24:00')+' · del '+mantTxtTs(a).replace(/,.*$/,'')+' al '+mantTxtTs(b).replace(/,.*$/,'');
+  return mantTxtTs(a)+' → '+mantTxtTs(b);
+}
+function mantEstado(r){
+  if(r.off)return['off','apagada'];
+  const now=Date.now()/1000,iv=mantIntervalos(r);
+  if(!iv.length)return['off','fechas sin sentido'];
+  if(iv.some(([a,b])=>a<=now&&now<b))return['on','activa ahora'];
+  if(iv[iv.length-1][1]<=now)return['past','ya terminó'];
+  return['fut','programada'];
+}
+function mantFormHTML(f){
+  const grupos=[...new Set(MANT_MOT.map(m=>m[4]))];
+  const opt=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
+  const nps=mantPsns(f);
+  return `<div class="mant-form">
+    <label class="mf-w">Motivo<select data-k="motivo">${grupos.map(g=>`<optgroup label="${esc(g)}">${MANT_MOT.filter(m=>m[4]===g).map(m=>`<option value="${m[0]}"${m[0]===f.motivo?' selected':''}>${esc(m[1])}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    ${f.motivo==='otro'?`<label class="mf-w">¿Cuál?<input data-k="otro" value="${esc(f.otro||'')}" placeholder="Escribe el motivo"></label>`:''}
+    <div class="mf-w"><span class="mf-l">A qué afecta</span><div class="psn-chips per-chips mf-alc">${[['psn','PSN o puente'],['sala','Sala o puerta'],['zona','Sector entero']].map(([k,t])=>`<button data-alc="${k}" class="${f.alc===k?'on':''}">${t}</button>`).join('')}</div></div>
+    ${f.alc==='zona'?`<label class="mf-w">Sector<select data-k="zona">${PER_ZONAS.map(([k,t])=>`<option value="${k}"${k===f.zona?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`
+      :`<label class="mf-w">${f.alc==='sala'?'Salas o puertas (ej. C5, A1, G2)':'PSN (ej. 71, 72, 80-83)'}<input data-k="lista" value="${esc(f.lista||'')}" placeholder="${f.alc==='sala'?'C5, A1':'71, 72'}" autocomplete="off"></label>
+      ${f.alc==='psn'?'<button class="mf-sel" data-a="sel">📍 Usar las PSN elegidas en el mapa</button>':''}`}
+    <div class="mf-w mf-psn">${nps.length?'Afecta a <b>'+nps.length+'</b> PSN: '+nps.slice(0,30).map(esc).join(', ')+(nps.length>30?'…':''):'<i>Todavía no afecta a ninguna PSN.</i>'}</div>
+    <label class="mf-w">Efecto<select data-k="ef">${opt(MANT_EF,f.ef)}</select></label>
+    ${f.ef==='maxcat'?`<label>Tamaño máximo<select data-k="max">${CATS.map(c=>`<option${c===f.max?' selected':''}>${c}</option>`).join('')}</select></label>`:''}
+    <label>Desde<input type="datetime-local" data-k="ini" value="${esc(f.ini||'')}"></label>
+    <label>Hasta<input type="datetime-local" data-k="fin" value="${esc(f.fin||'')}"></label>
+    <label class="mf-w mf-chk"><input type="checkbox" data-k="diario"${f.diario?' checked':''}> Solo en un horario, cada día entre esas fechas (por ejemplo, trabajos nocturnos)</label>
+    ${f.diario?`<label>De la hora<input type="time" data-k="h0" value="${esc(f.h0||'23:00')}"></label><label>A la hora<input type="time" data-k="h1" value="${esc(f.h1||'05:00')}"></label>`:''}
+    <label class="mf-w">Nota (opcional)<input data-k="nota" value="${esc(f.nota||'')}" placeholder="Orden de trabajo, contratista, contacto…"></label>
+    <div class="lp-actions ocu-act mf-w"><button data-a="ok">✓ Guardar</button><button data-a="no">Cancelar</button></div>
+  </div>`;
+}
+function mantRender(){
+  const hosts=document.querySelectorAll('.mant-in');if(!hosts.length)return;
+  const ord=MANT.slice().sort((a,b)=>(mantTs(a.ini)||0)-(mantTs(b.ini)||0));
+  const act=MANT.filter(r=>mantEstado(r)[0]==='on').length,fut=MANT.filter(r=>mantEstado(r)[0]==='fut').length;
+  const m=mantHay()?mantAhora(mantMomento()):new Map();
+  let h=`<div class="ocu-stamp">${MANT.length?`<b>${MANT.length}</b> anotadas · <b>${act}</b> activas ahora · <b>${fut}</b> programadas`:'No hay mantenimientos ni restricciones temporales anotadas.'}${m.size&&typeof LIN!=='undefined'&&LIN.on?' · en el momento de la línea: <b>'+m.size+' PSN</b>':''}</div>`;
+  if(MANT_FORM)h+=mantFormHTML(MANT_FORM);
+  else h+='<div class="lp-actions ocu-act"><button data-a="nueva">＋ Nueva restricción o mantenimiento</button>'+(MANT.some(r=>mantEstado(r)[0]==='past')?'<button data-a="limpia">🗑 Quitar las terminadas</button>':'')+'</div>';
+  h+='<div class="mant-list">';
+  for(const r of ord){
+    const [e,et]=mantEstado(r),ps=mantPsns(r);
+    h+=`<div class="mant-it ${e}" data-id="${esc(r.id)}">
+      <div class="mi-h"><b>${esc(mantNom(r))}</b><span class="mi-e ${e}">${et}</span></div>
+      <div class="mi-d">${esc(MANT_EF_CORTO[r.ef]||r.ef)}${r.ef==='maxcat'?' hasta '+esc(r.max):''} · ${r.alc==='zona'?esc((PER_ZONAS.find(z=>z[0]===r.zona)||[0,r.zona])[1]):(r.alc==='sala'?'sala '+esc(r.lista):'PSN '+esc(ps.join(', ')||r.lista||'—'))}</div>
+      <div class="mi-d">${esc(mantCuando(r))}${r.nota?' · '+esc(r.nota):''}</div>
+      <div class="mi-b"><button data-a="ver">🗺 Ver</button><button data-a="ed">✎ Editar</button><button data-a="dup">⧉ Copiar</button><button data-a="onoff">${r.off?'▶ Activar':'⏸ Apagar'}</button><button data-a="del">🗑</button></div>
+    </div>`;
+  }
+  h+='</div><small class="lp-note">Lo que anotes aquí se tiene en cuenta en la <b>operación del día</b>, la <b>semana</b>, el <b>periodo</b> y el <b>análisis técnico</b>: una PSN <b>cerrada</b> no se asigna, una <b>sin puente</b> se usa solo si no queda otra, y con <b>tamaño limitado</b> solo entran aviones hasta ese tamaño. En el mapa se marcan con 🔧 en el momento de la línea del tiempo (o ahora, si la línea está cerrada). Se guardan en este navegador y viajan en la versión descargada.</small>';
+  hosts.forEach(box=>{box.innerHTML=h;mantEventos(box);});
+  document.querySelectorAll('.mant-cnt').forEach(s=>s.textContent=MANT.length?(act?act+' activas':MANT.length+''):'');
+}
+function mantLeeForm(box){
+  const f=MANT_FORM;if(!f)return;
+  box.querySelectorAll('[data-k]').forEach(el=>{f[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;});
+}
+function mantEventos(box){
+  box.querySelectorAll('[data-k]').forEach(el=>{
+    el.onchange=()=>{
+      const k=el.dataset.k,antes=MANT_FORM.motivo;mantLeeForm(box);
+      if(k==='motivo'&&antes!==MANT_FORM.motivo){const m=mantMot(MANT_FORM.motivo);MANT_FORM.ef=m[3];if(m[2]!=='psn'||MANT_FORM.alc!=='psn')MANT_FORM.alc=m[2];}
+      if(['motivo','ef','diario','lista','zona'].includes(k))mantRender();
+    };
+  });
+  box.querySelectorAll('[data-alc]').forEach(b=>b.onclick=()=>{mantLeeForm(box);MANT_FORM.alc=b.dataset.alc;mantRender();});
+  box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.a,it=b.closest('.mant-it'),r=it?MANT.find(x=>x.id===it.dataset.id):null;
+    if(a==='nueva'){MANT_FORM=mantNueva();mantRender();return;}
+    if(a==='sel'){mantLeeForm(box);MANT_FORM.lista=(state.selected||[]).join(', ');if(!MANT_FORM.lista)toast('Primero toca en el mapa las PSN que quieres cerrar.',true);mantRender();return;}
+    if(a==='no'){MANT_FORM=null;mantRender();return;}
+    if(a==='ok'){
+      mantLeeForm(box);const f=MANT_FORM;
+      if(!mantPsns(f).length){toast('Escribe al menos una PSN, sala o puerta que exista.',true);return;}
+      const ta=mantTs(f.ini),tb=mantTs(f.fin);
+      if(ta==null||tb==null||tb<=ta){toast('Revisa las fechas: «hasta» tiene que ser después de «desde».',true);return;}
+      const k=MANT.findIndex(x=>x.id===f.id);if(k>=0)MANT[k]=f;else MANT.push(f);
+      MANT_FORM=null;mantCambio();toast('Guardado: '+mantNom(f)+' · '+mantPsns(f).length+' PSN.');return;
+    }
+    if(a==='limpia'){MANT=MANT.filter(x=>mantEstado(x)[0]!=='past');mantCambio();return;}
+    if(!r)return;
+    if(a==='ed'){MANT_FORM=Object.assign({},r);mantRender();return;}
+    if(a==='dup'){MANT_FORM=Object.assign({},r,{id:'m'+Date.now().toString(36)});mantRender();return;}
+    if(a==='onoff'){r.off=!r.off;mantCambio();return;}
+    if(a==='del'){MANT=MANT.filter(x=>x!==r);mantCambio();toast('Quitada.');return;}
+    if(a==='ver'){
+      const ids=mantPsns(r).filter(id=>L[id]);if(!ids.length)return;
+      /* en la línea del tiempo, salta al comienzo del cierre si cae dentro de lo que se ve */
+      try{if(LIN.on){const iv=mantIntervalos(r),now=LIN.t0+LIN.i*LIN.paso;const x=iv.find(([p,q])=>q>LIN.t0&&p<LIN.t0+LIN.n*LIN.paso);
+        if(x&&!(x[0]<=now&&now<x[1]))linIr(Math.max(0,Math.ceil((Math.max(x[0],LIN.t0)-LIN.t0)/LIN.paso)));}}catch(e){}
+      state.selected=ids.slice();state.psn=ids[0];render();
+      goTo(camBox(boxOf(ids),140),420);
+    }
+  });
+}
+/* las dos secciones se agregan en Ocupación y en la Línea del tiempo */
+{
+  const sec=id=>{const d=document.createElement('details');d.className='an-box ocu-sec mant-box';d.id=id;
+    d.innerHTML='<summary>🔧 Mantenimientos y restricciones temporales <span class="mant-cnt"></span></summary><small class="lp-note">Cierra o limita posiciones por un tiempo: mantenimiento preventivo o correctivo de la PSN o del puente, obras, salas o puertas cerradas y más.</small><div class="mant-in"></div>';
+    d.addEventListener('toggle',()=>{if(d.open)mantRender();});return d;};
+  const o=$('ocuPanel')&&$('ocuPanel').querySelector('.ocu-stamp#ocuStamp');
+  if(o)o.after(sec('mantO'));
+  const lb=$('linPanel')&&$('linPanel').querySelector('.lp-body');
+  if(lb){const first=lb.querySelector('details');lb.insertBefore(sec('mantL'),first?first.nextSibling:null);}
+  setTimeout(mantRender,0);
+}
+/* ===================== v90: ANÁLISIS TÉCNICO DE LA OCUPACIÓN =====================
+   Un panel grande (#anlPanel) que analiza la ocupación de un periodo que elige el usuario: un día,
+   una semana, un mes o hasta tres meses, con franja de horas y días de la semana, y agrupado por
+   hora del día, día, semana o mes.  Muestra horarios de máxima ocupación, mapa de calor día × hora,
+   tendencia, PSN más ocupadas, PSN cerradas por restricciones entre posiciones (y quién las cierra),
+   mantenimientos y su efecto (comparado contra el mismo periodo sin mantenimientos), tamaños,
+   sectores y aerolíneas.  Usa el mismo armador del periodo (periodoDatos) y la misma fuente
+   (banco de pruebas o archivos propios). */
+var ANLK='psn_v88_anl';
+var ANL={rap:'7d',ini:null,fin:null,h0:'00:00',h1:'24:00',ds:'1111111',agr:'dia'};
+try{Object.assign(ANL,JSON.parse(localStorage.getItem(ANLK)||'{}'));}catch(e){}
+var ANLD=null,ANLR=null,__anlViejo=false;
+const anlGuarda=()=>{try{localStorage.setItem(ANLK,JSON.stringify(ANL));}catch(e){}};
+function anlMarcaViejo(){__anlViejo=true;const p=$('anlPanel');if(p&&p.classList.contains('open'))anlCorre();}
+
+/* ---------- periodos rápidos ---------- */
+const ANL_RAP=[['hoy','Hoy'],['ayer','Ayer'],['7d','Últimos 7 días'],['sem','Esta semana'],['30d','Últimos 30 días'],['mes','Este mes'],['mesant','Mes anterior'],['90d','Últimos 3 meses']];
+function anlRapido(k){
+  const hoy=operMedianoche(),iso=perISO;
+  const loc=new Date((hoy-18000+43200)*1000),Y=loc.getUTCFullYear(),Mo=loc.getUTCMonth(),dw=(loc.getUTCDay()+6)%7;
+  const md=(y,m,d)=>Date.UTC(y,m,d,5)/1000;
+  let a=hoy,b=hoy;
+  if(k==='ayer'){a=b=hoy-86400;}
+  else if(k==='7d')a=hoy-6*86400;
+  else if(k==='sem'){a=hoy-dw*86400;b=a+6*86400;}
+  else if(k==='30d')a=hoy-29*86400;
+  else if(k==='mes'){a=md(Y,Mo,1);b=md(Y,Mo+1,0);}
+  else if(k==='mesant'){a=md(Y,Mo-1,1);b=md(Y,Mo,0);}
+  else if(k==='90d')a=hoy-89*86400;
+  ANL.ini=iso(a);ANL.fin=iso(b);
+}
+if(!ANL.ini||!ANL.fin)anlRapido(ANL.rap||'7d');
+function anlDias(){
+  const a=perMedianoche(ANL.ini),b=perMedianoche(ANL.fin);if(a==null||b==null)return null;
+  const d=Math.round((b-a)/86400)+1;if(d<1)return null;
+  return{t0:a,dias:Math.min(PER_MAX_DIAS,d),pedidos:d};
+}
+
+/* ---------- mantenimientos dentro de un periodo armado ---------- */
+function mantResumen(D,M){
+  const n=D.n,cnt=new Int16Array(n),porPsn=new Map(),porR=new Map(),avisos=new Map();
+  if(!mantHay())return{cnt,porPsn,porR,total:0,avisos};
+  let total=0;
+  for(const [id,a] of mantIdx()){
+    const w=new Uint8Array(n);
+    for(const x of a){
+      const i0=Math.max(0,Math.floor((x.a-D.t0)/D.paso)),i1=Math.min(n,Math.ceil((x.b-D.t0)/D.paso));
+      let k=0;
+      for(let i=i0;i<i1;i++){const p=MANT_PESO[x.ef];if(p>w[i])w[i]=p;if(!M||M[i])k++;}
+      if(k){const o=porR.get(x.r)||{pasos:0,psn:new Set()};o.pasos+=k;o.psn.add(id);porR.set(x.r,o);}
+    }
+    let s=0,av=0;
+    for(let i=0;i<n;i++){if(M&&!M[i])continue;if(w[i]>1){cnt[i]++;s++;}else if(w[i]===1)av++;}
+    if(s)porPsn.set(id,s);if(av)avisos.set(id,av);total+=s;
+  }
+  return{cnt,porPsn,porR,total,avisos};
+}
+function mantSolapa(t0,t1){for(const a of mantIdx().values())for(const x of a)if(x.a<t1&&x.b>t0)return true;return false;}
+
+/* ---------- cálculo ---------- */
+function anlCalcula(D,B){
+  const n=D.n,paso=D.paso,ph=paso/3600,niv=D.niv;
+  let M=perMaskDe(D,ANL.h0,ANL.h1,ANL.ds),nM=0;for(let i=0;i<n;i++)nM+=M[i];
+  let vacia=false;if(!nM){M=new Uint8Array(n).fill(1);nM=n;vacia=true;}
+  const pre=new Int32Array(n+1);for(let i=0;i<n;i++)pre[i+1]=pre[i]+M[i];
+  const pasosEn=s=>{const a=Math.max(0,s.i0),b=Math.min(n,s.i1);return b>a?pre[b]-pre[a]:0;};
+  /* calendario de cada paso */
+  const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const hora=new Uint8Array(n),dow=new Uint8Array(n),grp=new Array(n),gNom={},gOrd=[];
+  for(let i=0;i<n;i++){
+    const loc=D.t0+i*paso-18000,d=new Date(loc*1000);
+    hora[i]=d.getUTCHours();dow[i]=(d.getUTCDay()+6)%7;
+    let k,nom;
+    if(ANL.agr==='hora'){k=('0'+hora[i]).slice(-2);nom=k+':00';}
+    else if(ANL.agr==='semana'){const l=new Date((loc-dow[i]*86400)*1000);k='S'+l.toISOString().slice(0,10);nom='Semana del '+l.getUTCDate()+' '+MES[l.getUTCMonth()].slice(0,3);}
+    else if(ANL.agr==='mes'){k=d.toISOString().slice(0,7);nom=MES[d.getUTCMonth()]+' '+d.getUTCFullYear();}
+    else{k=d.toISOString().slice(0,10);nom=SEM_CORTO[dow[i]]+' '+d.getUTCDate()+' '+MES[d.getUTCMonth()].slice(0,3);}
+    grp[i]=k;if(!(k in gNom)){gNom[k]=nom;gOrd.push(k);}
+  }
+  if(ANL.agr==='hora')gOrd.sort();
+  /* barrido: posiciones cerradas por la restricción de una vecina ocupada, y quién las cierra */
+  const aff=new Map(),afec=(id,cat)=>{const k=id+'|'+cat;let a=aff.get(k);if(!a){a=[];for(const [tg,ef] of computeAffectedFor(id,null,cat))if(ef.kind==='blocked')a.push(tg);aff.set(k,a);}return a;};
+  const ini=new Array(n+1),fin=new Array(n+1);
+  for(const s of D.stays){const a=Math.max(0,s.i0),b=Math.min(n,s.i1);if(b<=a)continue;(ini[a]=ini[a]||[]).push(s);(fin[b]=fin[b]||[]).push(s);}
+  const occ=new Map(),blkN=new Int16Array(n),blkH={},causa={},par={};
+  for(let i=0;i<n;i++){
+    if(fin[i])for(const s of fin[i])if(occ.get(s.psn)===s)occ.delete(s.psn);
+    if(ini[i])for(const s of ini[i])occ.set(s.psn,s);
+    if(!M[i])continue;
+    const bl=new Set();
+    for(const [id,s] of occ){let c=0;for(const tg of afec(id,s.cat))if(!occ.has(tg)){if(!bl.has(tg)){bl.add(tg);par[tg+'|'+id]=(par[tg+'|'+id]||0)+1;}c++;}if(c)causa[id]=(causa[id]||0)+c;}
+    blkN[i]=bl.size;for(const tg of bl)blkH[tg]=(blkH[tg]||0)+1;
+  }
+  const MR=mantResumen(D,M);
+  /* números generales */
+  const dentro=[];let suma=0,pico={v:-1,i:0},valle={v:1e9,i:0},bSum=0,bMax={v:0,i:0},mSum=0,mMax={v:0,i:0};
+  for(let i=0;i<n;i++){if(!M[i])continue;const v=niv[i];dentro.push(v);suma+=v;
+    if(v>pico.v)pico={v,i};if(v<valle.v)valle={v,i};
+    bSum+=blkN[i];if(blkN[i]>bMax.v)bMax={v:blkN[i],i};
+    mSum+=MR.cnt[i];if(MR.cnt[i]>mMax.v)mMax={v:MR.cnt[i],i};}
+  dentro.sort((a,b)=>a-b);
+  const q=p=>dentro[Math.min(dentro.length-1,Math.floor(p*(dentro.length-1)+.5))]||0;
+  const aptas=IDS.filter(id=>P[id]&&P[id].gate!=='Manto'&&P[id].gate!=='Recinto');
+  const capC=(AN&&AN.capacidad_practica&&AN.capacidad_practica.C_total)||aptas.length;
+  let sobre=0,falta=0;for(let i=0;i<n;i++)if(M[i]){if(niv[i]>=capC*.8)sobre++;if((D.dem||niv)[i]>niv[i])falta++;}
+  /* vuelos */
+  let vuelos=0,llegan=0,salen=0,cont=0,rem=0,contH=0,remH=0;
+  const enM=i=>i>=0&&i<n&&M[i];
+  const usoP={},vueP={},durP={},alP={},al={};
+  for(const s of D.stays){
+    const k=pasosEn(s);
+    if(s.i0>0&&s.tramo!==2&&enM(s.i0))llegan++;
+    if(s.i1<n&&!s.sinSal&&enM(s.i1))salen++;
+    if(!k)continue;
+    if(s.tramo!==2)vuelos++;
+    const c=isContactPos(s.psn);if(c){cont++;contH+=k;}else{rem++;remH+=k;}
+    usoP[s.psn]=(usoP[s.psn]||0)+k;vueP[s.psn]=(vueP[s.psn]||0)+1;durP[s.psn]=(durP[s.psn]||0)+(s.dur||(s.i1-s.i0)*paso/60);
+    const cd=s.cd||'?';(alP[s.psn]=alP[s.psn]||{})[cd]=((alP[s.psn]||{})[cd]||0)+1;
+    const A=al[cd]=al[cd]||{cd,nom:s.nom||'',vuelos:0,pasos:0,psn:new Set(),cont:0};
+    if(s.tramo!==2)A.vuelos++;A.pasos+=k;A.psn.add(s.psn);if(c)A.cont+=k;
+  }
+  const sinPsn=(D.perdidos||[]).filter(p=>enM(Math.max(0,Math.min(n-1,p.i0)))).length;
+  /* perfil por hora del día y mapa de calor día × hora */
+  const hS=new Float64Array(24),hN=new Int32Array(24),hMx=new Int32Array(24),hB=new Float64Array(24),hMt=new Float64Array(24);
+  const cS=new Float64Array(168),cN=new Int32Array(168),cMx=new Int32Array(168);
+  const cub={};
+  for(let i=0;i<n;i++){if(!M[i])continue;const h=hora[i],v=niv[i],c=dow[i]*24+h;
+    hS[h]+=v;hN[h]++;if(v>hMx[h])hMx[h]=v;hB[h]+=blkN[i];hMt[h]+=MR.cnt[i];
+    cS[c]+=v;cN[c]++;if(v>cMx[c])cMx[c]=v;
+    const kk=Math.floor((D.t0+i*paso-18000)/3600);if(!cub[kk]||v>cub[kk].v)cub[kk]={v,i};}
+  const picos=Object.values(cub).sort((a,b)=>b.v-a.v||a.i-b.i).slice(0,10);
+  /* grupos */
+  const G={};
+  for(const k of gOrd)G[k]={k,nom:gNom[k],pasos:0,suma:0,max:-1,mi:0,sobre:0,blk:0,mant:0,llegan:0,salen:0,sin:0};
+  for(let i=0;i<n;i++){if(!M[i])continue;const g=G[grp[i]],v=niv[i];g.pasos++;g.suma+=v;if(v>g.max){g.max=v;g.mi=i;}if(v>=capC*.8)g.sobre++;g.blk+=blkN[i];g.mant+=MR.cnt[i];}
+  for(const s of D.stays){if(s.i0>0&&s.tramo!==2&&enM(s.i0))G[grp[s.i0]].llegan++;if(s.i1<n&&!s.sinSal&&enM(s.i1))G[grp[s.i1]].salen++;}
+  for(const p of (D.perdidos||[])){const i=Math.max(0,Math.min(n-1,p.i0));if(M[i])G[grp[i]].sin++;}
+  const grupos=gOrd.map(k=>G[k]).filter(g=>g.pasos);
+  /* tablas de PSN */
+  const psnTop=Object.keys(usoP).sort((a,b)=>usoP[b]-usoP[a]).slice(0,15).map(id=>{
+    const a=alP[id]||{},top=Object.keys(a).sort((x,y)=>a[y]-a[x])[0]||'';
+    return{id,h:usoP[id]*ph,pct:usoP[id]/nM*100,v:vueP[id],dur:durP[id]/vueP[id],al:top,blk:(blkH[id]||0)*ph,mant:(MR.porPsn.get(id)||0)*ph};});
+  const nunca=aptas.filter(id=>!usoP[id]);
+  const blkTop=Object.keys(blkH).sort((a,b)=>blkH[b]-blkH[a]).slice(0,12).map(id=>{
+    let quien='',qm=0;for(const k in par){const [t,s]=k.split('|');if(t===id&&par[k]>qm){qm=par[k];quien=s;}}
+    return{id,h:blkH[id]*ph,pct:blkH[id]/nM*100,quien,qh:qm*ph};});
+  const causaTop=Object.keys(causa).sort((a,b)=>causa[b]-causa[a]).slice(0,10).map(id=>({id,h:causa[id]*ph,occ:(usoP[id]||0)*ph}));
+  const alTop=Object.values(al).filter(a=>a.cd!=='?').sort((a,b)=>b.vuelos-a.vuelos).slice(0,12);
+  /* tamaños y sectores */
+  const cat=perCurvas(D.stays,n,s=>s.cat),zona=perCurvas(D.stays,n,s=>perZonaDe(s.psn));
+  const prom=c=>{let t=0;for(let i=0;i<n;i++)if(M[i])t+=c[i];return t/nM;};
+  const cats=CATS.map(c=>{const cu=cat[c];const m=cu?perMaxI(cu,M):{max:0,i:0};return{c,max:m.max,i:m.i,prom:cu?prom(cu):0,ap:((AN.capacidad||{})[c]||{}).total||0};});
+  const zonas=PER_ZONAS.map(([k,nom])=>{const cu=zona[k],tot=IDS.filter(id=>perZonaDe(id)===k).length;const m=cu?perMaxI(cu,M):{max:0,i:0};
+    let mt=0;for(const [id,s] of MR.porPsn)if(perZonaDe(id)===k)mt+=s;
+    return{k,nom,tot,max:m.max,i:m.i,prom:cu?prom(cu):0,mant:mt*ph};}).filter(z=>z.tot);
+  /* mantenimientos: lista y efecto contra el mismo periodo sin ellos */
+  const mantL=[...MR.porR.entries()].map(([r,o])=>({r,h:o.pasos*ph,psn:[...o.psn]})).sort((a,b)=>b.h-a.h);
+  const porMot={};for(const x of mantL){const k=mantNom(x.r);porMot[k]=(porMot[k]||0)+x.h;}
+  const mantPsnTop=[...MR.porPsn.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(([id,s])=>({id,h:s*ph,pct:s/nM*100,occ:(usoP[id]||0)*ph}));
+  let choques=0;for(const s of D.stays){if(!pasosEn(s))continue;const ta=D.t0+s.i0*paso,tb=D.t0+s.i1*paso;if(mantFuera(s.psn,ta,tb,s.cat,false))choques++;}
+  let comp=null;
+  if(B){
+    const key=s=>(s.vuelo||s.cs||'')+'|'+s.i0+'|'+(s.tramo||0)+'|'+(s.mat||'');
+    const bm=new Map();for(const s of B.stays)bm.set(key(s),s);
+    let mov=0,dir=0,aRem=0;const ej=[];
+    for(const s of D.stays){if(!pasosEn(s))continue;const b=bm.get(key(s));if(!b||b.psn===s.psn)continue;mov++;
+      const ta=D.t0+s.i0*paso,tb=D.t0+s.i1*paso;
+      if(mantEn(b.psn,ta,tb)){dir++;if(ej.length<8)ej.push({v:s.vuelo||s.cs,de:b.psn,a:s.psn,i:s.i0});}
+      if(isContactPos(b.psn)&&!isContactPos(s.psn))aRem++;}
+    const bSin=(B.perdidos||[]).filter(p=>enM(Math.max(0,Math.min(n-1,p.i0)))).length;
+    let bPico=0;for(let i=0;i<n;i++)if(M[i]&&B.niv[i]>bPico)bPico=B.niv[i];
+    comp={mov,dir,aRem,sinExtra:sinPsn-bSin,picoB:bPico,ej};
+  }
+  return{D,M,nM,vacia,ph,pico,valle,prom:suma/nM,med:q(.5),p90:q(.9),capC,aptas:aptas.length,sobre,falta,
+    vuelos,llegan,salen,cont,rem,contH:contH*ph,remH:remH*ph,sinPsn,
+    blk:{prom:bSum/nM,max:bMax},mant:{prom:mSum/nM,max:mMax,horas:MR.total*ph,lista:mantL,porMot,psn:mantPsnTop,choques,avisos:MR.avisos.size,comp},
+    hS,hN,hMx,hB,hMt,cS,cN,cMx,picos,grupos,psnTop,nunca,blkTop,causaTop,alTop,cats,zonas,usadas:Object.keys(usoP).length};
+}
+
+/* ---------- dibujo ---------- */
+const anlN=(x,d)=>(+x).toLocaleString('es-CO',{maximumFractionDigits:d==null?0:d,minimumFractionDigits:0});
+const anlH=x=>x>=100?anlN(x)+' h':anlN(x,1)+' h';
+function anlPerfilSVG(R){
+  const w=720,h=150,mx=Math.max(1,...R.hMx),bw=w/24;
+  let s='';
+  for(let k=0;k<24;k++){
+    const av=R.hN[k]?R.hS[k]/R.hN[k]:0,m=R.hMx[k],x=k*bw;
+    const ya=h-18-(av/mx)*(h-30),ym=h-18-(m/mx)*(h-30);
+    s+=`<g class="ap-g"><title>${('0'+k).slice(-2)}:00 · promedio ${anlN(av,1)} · máximo ${m} aeronaves${R.hN[k]?'':' (fuera de la franja)'}</title>`+
+      `<rect x="${x}" y="0" width="${bw}" height="${h}" class="ap-hit"/>`+
+      (R.hN[k]?`<rect x="${(x+3).toFixed(1)}" y="${ya.toFixed(1)}" width="${(bw-6).toFixed(1)}" height="${Math.max(0,h-18-ya).toFixed(1)}" rx="3" class="ap-bar"/>`+
+      `<line x1="${(x+3).toFixed(1)}" x2="${(x+bw-3).toFixed(1)}" y1="${ym.toFixed(1)}" y2="${ym.toFixed(1)}" class="ap-max"/>`:'')+
+      (k%3===0?`<text x="${(x+bw/2).toFixed(1)}" y="${h-4}" class="ap-tx">${('0'+k).slice(-2)}</text>`:'')+'</g>';
+  }
+  const yl=h-18-(R.capC*.8/mx)*(h-30);
+  if(yl>4)s+=`<line x1="0" x2="${w}" y1="${yl.toFixed(1)}" y2="${yl.toFixed(1)}" class="ap-lim"/><text x="${w-4}" y="${(yl-4).toFixed(1)}" class="ap-tx" text-anchor="end">80 % de la capacidad práctica</text>`;
+  return `<svg viewBox="0 0 ${w} ${h}" class="anl-sv" role="img" aria-label="Ocupación por hora del día">${s}</svg>`;
+}
+function anlCalor(R){
+  let mx=1;for(let c=0;c<168;c++)if(R.cN[c]){const v=R.cS[c]/R.cN[c];if(v>mx)mx=v;}
+  let h='<div class="anl-heat"><span></span>';
+  for(let k=0;k<24;k++)h+=`<span class="hh">${k%3===0?('0'+k).slice(-2):''}</span>`;
+  for(let d=0;d<7;d++){
+    h+=`<span class="hd">${SEM_CORTO[d]}</span>`;
+    for(let k=0;k<24;k++){const c=d*24+k;
+      if(!R.cN[c]){h+='<i class="vac" title="Sin datos en la franja"></i>';continue;}
+      const v=R.cS[c]/R.cN[c],t=v/mx;
+      h+=`<i style="--t:${t.toFixed(3)}" title="${SEM_DIAS[d]} ${('0'+k).slice(-2)}:00 · promedio ${anlN(v,1)} · máximo ${R.cMx[c]}"></i>`;}
+  }
+  return h+'</div><div class="anl-heat-l"><span>menos</span><i></i><span>más aeronaves en tierra</span></div>';
+}
+function anlTabla(cab,filas,cls){
+  return `<div class="anl-tw"><table class="anl-t ${cls||''}"><thead><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${filas.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const anlBar=(v,mx)=>`<span class="anl-bar"><i style="width:${Math.max(2,Math.round(v/Math.max(1e-9,mx)*100))}%"></i></span>`;
+const anlPsn=id=>`<button class="per-pb" data-psn="${esc(id)}">${esc(id)}</button>`;
+const anlIr=(i,txt)=>`<button class="anl-ir" data-i="${i}" title="Verlo en la línea del tiempo">${txt}</button>`;
+function anlPinta(){
+  const out=$('anlOut');if(!out)return;
+  const R=ANLR;if(!R){out.innerHTML='';return;}
+  const D=R.D,r=anlDias(),ph=R.ph;
+  const pct=x=>Math.round(x)+' %';
+  const hp=i=>perHora(D,i);
+  const kpi=(v,t,cls,sub)=>`<div class="anl-k ${cls||''}"><b>${v}</b><span>${t}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  let h=`<div class="ocu-stamp">${D.dias.length} ${D.dias.length===1?'día':'días'} (${perFecha(D.t0)} a ${perFecha(D.t0+(D.nDias-1)*86400)})${r&&r.pedidos>r.dias?' · <b>se recortó a '+PER_MAX_DIAS+' días</b>':''} · franja <b>${esc(anlFranjaTxt())}</b> · ${anlN(R.nM*ph)} h analizadas · fuente: <b>${D.fuente==='propios'?'datos propios':'banco de pruebas'}</b>${R.vacia?' · <b>ninguna hora cae en la franja; se muestra todo</b>':''}</div>`;
+  h+='<div class="anl-kpis">'+
+    kpi(R.pico.v,'pico de aeronaves en tierra a la vez','az',anlIr(R.pico.i,hp(R.pico.i)))+
+    kpi(anlN(R.prom,1),'promedio en tierra','',pct(R.prom/R.capC*100)+' de la capacidad práctica ('+R.capC+')')+
+    kpi(anlN(R.p90),'percentil 90','','el 10 % del tiempo hubo más')+
+    kpi(R.vuelos,'vuelos atendidos','',R.llegan+' llegadas · '+R.salen+' salidas')+
+    kpi(anlH(R.sobre*ph),'por encima del 80 %',R.sobre?'w':'',pct(R.sobre/R.nM*100)+' del tiempo')+
+    kpi(R.sinPsn,'vuelos sin posición',R.sinPsn?'ro':'ve',R.sinPsn?'faltaron puestos '+anlH(R.falta*ph):'todos encontraron puesto')+
+    kpi(anlN(R.blk.prom,1),'PSN cerradas por restricción (prom.)','ro','máximo '+R.blk.max.v+' · '+hp(R.blk.max.i))+
+    kpi(anlH(R.mant.horas),'horas-PSN en mantenimiento','mt',R.mant.lista.length?R.mant.lista.length+' restricciones · máx. '+R.mant.max.v+' PSN a la vez':'ninguna en el periodo')+
+    kpi(R.usadas+' / '+R.aptas,'PSN usadas','',R.nunca.length+' sin usar')+
+    kpi(pct(R.contH/Math.max(1e-9,R.contH+R.remH)*100),'del tiempo en contacto','',anlH(R.remH)+' en remotas')+
+  '</div>';
+  /* conclusiones */
+  const cs=[];
+  const hMax=[...Array(24).keys()].filter(k=>R.hN[k]).sort((a,b)=>R.hS[b]/R.hN[b]-R.hS[a]/R.hN[a]);
+  if(hMax.length){const top=hMax.slice(0,3).map(k=>('0'+k).slice(-2)+':00');const lo=hMax[hMax.length-1];
+    cs.push(['ok',`Las horas más cargadas, en promedio, son <b>${top.join(', ')}</b>; la más tranquila, <b>${('0'+lo).slice(-2)}:00</b>. El pico absoluto fue de <b>${R.pico.v} aeronaves</b> el ${hp(R.pico.i)} (${pct(R.pico.v/R.capC*100)} de la capacidad práctica).`]);}
+  const dSem=[0,1,2,3,4,5,6].map(d=>{let s=0,c=0;for(let k=0;k<24;k++){s+=R.cS[d*24+k];c+=R.cN[d*24+k];}return{d,v:c?s/c:-1};}).filter(x=>x.v>=0).sort((a,b)=>b.v-a.v);
+  if(dSem.length>1)cs.push(['ok',`El día de la semana con más ocupación es el <b>${SEM_DIAS[dSem[0].d]}</b> (${anlN(dSem[0].v,1)} en promedio) y el de menos, el <b>${SEM_DIAS[dSem[dSem.length-1].d]}</b> (${anlN(dSem[dSem.length-1].v,1)}).`]);
+  if(R.blkTop.length)cs.push(['w',`Las restricciones entre posiciones dejan fuera de uso <b>${anlN(R.blk.prom,1)} PSN en promedio</b>. La más afectada es la <b>${esc(R.blkTop[0].id)}</b>: cerrada ${anlH(R.blkTop[0].h)} (${pct(R.blkTop[0].pct)} del tiempo)${R.blkTop[0].quien?', sobre todo por la '+esc(R.blkTop[0].quien):''}. La que más cierra a sus vecinas es la <b>${esc((R.causaTop[0]||{}).id||'—')}</b>.`]);
+  if(R.mant.lista.length){
+    const mt=R.mant,c=mt.comp;
+    let t=`Los mantenimientos y restricciones temporales quitaron <b>${anlH(mt.horas)} de posición</b> (${anlN(mt.prom,1)} PSN cerradas en promedio, hasta ${mt.max.v} a la vez). `;
+    if(c)t+=`Comparado con el mismo periodo sin ellos: <b>${c.mov} vuelos cambiaron de posición</b> (${c.dir} porque su PSN estaba en mantenimiento), <b>${c.aRem} pasaron de contacto a remota</b> y ${c.sinExtra>0?'<b>'+c.sinExtra+' vuelos más se quedaron sin posición</b>':'ningún vuelo más se quedó sin posición'}.`;
+    else t+='(La comparación contra el periodo sin mantenimientos se hace hasta 35 días.)';
+    if(mt.choques)t+=` <b>${mt.choques} estancias</b> quedaron sobre una PSN cerrada (vienen así en los datos).`;
+    cs.push([c&&c.sinExtra>0?'w':'g',t]);
+  }else cs.push(['g','No hay mantenimientos ni restricciones temporales en este periodo. Agrégalos en <b>🔧 Mantenimientos y restricciones temporales</b> para ver cómo afectan.']);
+  if(R.sinPsn)cs.push(['w',`<b>${R.sinPsn} vuelos no encontraron posición</b> y la demanda superó la oferta durante ${anlH(R.falta*ph)}: con esta programación la plataforma no alcanza en esas horas.`]);
+  h+='<div class="anl-sec"><div class="an-t">Conclusiones</div>'+cs.map(([k,t],j)=>`<div class="an-c ${k==='ok'?'':k}"><i>${j+1}</i><span>${t}</span></div>`).join('')+'</div>';
+  /* horarios de máxima ocupación */
+  h+=`<div class="anl-sec"><div class="an-t">Horarios de máxima ocupación</div>${anlPerfilSVG(R)}
+    <div class="per-leg"><span class="l1">promedio por hora</span><span class="lmx">máximo de esa hora</span></div>
+    <div class="anl-2"><div><div class="an-t">Los 10 momentos de mayor ocupación</div>${anlTabla(['#','Cuándo','Aeronaves','% cap.'],R.picos.map((p,j)=>[j+1,anlIr(p.i,hp(p.i)),'<b>'+p.v+'</b>',pct(p.v/R.capC*100)]))}</div>
+    <div><div class="an-t">Promedio por día de la semana y hora</div>${anlCalor(R)}</div></div></div>`;
+  /* tendencia */
+  const gm=Math.max(1,...R.grupos.map(g=>g.max));
+  const agrNom={hora:'Hora del día',dia:'Día',semana:'Semana',mes:'Mes'}[ANL.agr];
+  h+=`<div class="anl-sec"><div class="an-t">Por ${agrNom.toLowerCase()}</div>${anlTabla([agrNom,'Pico','','Cuándo','Prom.','Llegadas','Salidas','≥80 %','Sin PSN','Cerradas por restr.','Manto. (PSN prom.)'],
+    R.grupos.map(g=>[esc(g.nom),'<b>'+g.max+'</b>',anlBar(g.max,gm),anlIr(g.mi,hp(g.mi).replace(/^\S+\s/,'')),anlN(g.suma/g.pasos,1),g.llegan,g.salen,pct(g.sobre/g.pasos*100),g.sin||'—',anlN(g.blk/g.pasos,1),g.mant?anlN(g.mant/g.pasos,1):'—']),'anl-gr')}</div>`;
+  /* PSN más ocupadas */
+  const pm=Math.max(1,...R.psnTop.map(x=>x.h));
+  h+=`<div class="anl-sec"><div class="an-t">Principales PSN ocupadas</div>${anlTabla(['PSN','Horas ocupada','','% del tiempo','Vuelos','Estancia prom.','Aerolínea principal','Cerrada por restr.','En manto.'],
+    R.psnTop.map(x=>[anlPsn(x.id),anlH(x.h),anlBar(x.h,pm),pct(x.pct),x.v,perMin(x.dur),esc(x.al),x.blk?anlH(x.blk):'—',x.mant?anlH(x.mant):'—']))}
+    ${R.nunca.length?`<small class="lp-note">Sin usar en el periodo (${R.nunca.length}): ${R.nunca.slice(0,50).map(esc).join(', ')}${R.nunca.length>50?'…':''}</small>`:''}</div>`;
+  /* afectadas por restricciones */
+  const bm=Math.max(1,...R.blkTop.map(x=>x.h));
+  h+=`<div class="anl-sec"><div class="anl-2"><div><div class="an-t">PSN más afectadas por restricciones entre posiciones</div>${anlTabla(['PSN','Cerrada','','% del tiempo','La cierra sobre todo'],
+    R.blkTop.map(x=>[anlPsn(x.id),anlH(x.h),anlBar(x.h,bm),pct(x.pct),x.quien?anlPsn(x.quien)+' '+anlH(x.qh):'—']))}</div>
+    <div><div class="an-t">PSN que más cierran a sus vecinas</div>${anlTabla(['PSN','Horas-PSN que cierra','Horas ocupada'],R.causaTop.map(x=>[anlPsn(x.id),anlH(x.h),anlH(x.occ)]))}</div></div></div>`;
+  /* mantenimientos */
+  const mt=R.mant;
+  h+=`<div class="anl-sec"><div class="an-t">Mantenimientos y restricciones temporales</div>`;
+  if(mt.lista.length){
+    h+=anlTabla(['Motivo','Efecto','PSN','Cuándo','Horas en la franja'],mt.lista.map(x=>[esc(mantNom(x.r))+(x.r.nota?'<br><small>'+esc(x.r.nota)+'</small>':''),esc(MANT_EF_CORTO[x.r.ef]+(x.r.ef==='maxcat'?' hasta '+x.r.max:'')),x.psn.slice(0,8).map(anlPsn).join(' ')+(x.psn.length>8?' …':''),esc(mantCuando(x.r)),anlH(x.h)]));
+    const mm=Math.max(1,...Object.values(mt.porMot));
+    h+=`<div class="anl-2"><div><div class="an-t">Horas-PSN por motivo</div>${anlTabla(['Motivo','Horas-PSN',''],Object.entries(mt.porMot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[esc(k),anlH(v),anlBar(v,mm)]))}</div>
+      <div><div class="an-t">PSN más tiempo en mantenimiento</div>${anlTabla(['PSN','Horas','% del tiempo','Horas ocupada'],mt.psn.map(x=>[anlPsn(x.id),anlH(x.h),pct(x.pct),anlH(x.occ)]))}</div></div>`;
+    if(mt.comp){const c=mt.comp;
+      h+=`<div class="anl-kpis">${kpi(c.mov,'vuelos que cambiaron de PSN','mt',c.dir+' porque su PSN estaba en manto.')}${kpi(c.aRem,'pasaron de contacto a remota',c.aRem?'w':'')}${kpi((c.sinExtra>0?'+':'')+c.sinExtra,'vuelos sin posición de más',c.sinExtra>0?'ro':'ve')}${kpi(c.picoB+' → '+R.pico.v,'pico sin y con mantenimientos')}</div>`;
+      if(c.ej.length)h+='<small class="lp-note">Ejemplos: '+c.ej.map(e=>esc(e.v)+' de '+esc(e.de)+' a '+esc(e.a)).join(' · ')+'</small>';}
+  }else h+='<small class="lp-note">No hay mantenimientos ni restricciones temporales que toquen este periodo.</small>';
+  h+='</div>';
+  /* tamaños, sectores, aerolíneas */
+  h+=`<div class="anl-sec"><div class="anl-2"><div><div class="an-t">Por tamaño de avión</div>${anlTabla(['Tamaño','Pico','Prom.','Aptas','Uso del pico'],
+      R.cats.map(c=>['<b>'+c.c+'</b>',c.max,anlN(c.prom,1),c.ap||'—',c.ap?pct(c.max/c.ap*100):'—']))}</div>
+    <div><div class="an-t">Por sector</div>${anlTabla(['Sector','PSN','Pico','Prom.','Uso del pico','Manto.'],
+      R.zonas.map(z=>[esc(z.nom),z.tot,z.max,anlN(z.prom,1),pct(z.max/z.tot*100),z.mant?anlH(z.mant):'—']))}</div></div>
+    <div class="an-t">Aerolíneas</div>${anlTabla(['Aerolínea','Vuelos','Horas en tierra','PSN distintas','% en contacto'],
+      R.alTop.map(a=>['<b>'+esc(a.cd)+'</b> '+esc(a.nom||((AL[a.cd]||{}).name||'')),a.vuelos,anlH(a.pasos*ph),a.psn.size,pct(a.cont/Math.max(1,a.pasos)*100)]))}</div>`;
+  h+=`<small class="lp-note">Cómo leerlo: «pico» es el máximo de aeronaves en tierra al mismo tiempo dentro de la franja; la capacidad práctica (${R.capC}) son las posiciones que se pueden usar a la vez con aviones tamaño C. «Cerradas por restricción» son PSN libres que no se pueden usar porque una vecina está ocupada. «Horas-PSN» suma las horas de cada posición (2 PSN cerradas 3 h = 6 horas-PSN). ${D.fuente==='propios'?'Los vuelos son los de tus archivos; donde no traen la PSN, se simula con los criterios de asignación.':'Los vuelos salen del banco de pruebas con horarios públicos: sirve para dimensionar y comparar, no para operar.'}</small>`;
+  out.innerHTML=h;
+  out.querySelectorAll('[data-psn]').forEach(b=>b.onclick=()=>{anlAbrir(false);addSelected(b.dataset.psn);goTo(camBox(boxOf([b.dataset.psn]),160),420);});
+  out.querySelectorAll('.anl-ir').forEach(b=>b.onclick=()=>anlALinea(+b.dataset.i));
+}
+function anlFranjaTxt(){
+  const a=ANL.h0||'00:00',b=ANL.h1||'24:00',ds=ANL.ds||'1111111',todo=(perHM(a)%1440)===(perHM(b)%1440);
+  return (todo?'todo el día':a+'–'+b)+(ds==='1111111'?'':ds==='1111100'?' · lunes a viernes':ds==='0000011'?' · fines de semana':' · '+PER_DSEM.filter((x,i)=>ds[i]==='1').join(' '));
+}
+/* ---------- correr ---------- */
+function anlCorre(rearma){
+  const r=anlDias(),est=$('anlEstado');
+  if(!r){toast('Elige las fechas: desde y hasta.',true);return;}
+  const firma=[ANL.ini,ANL.fin,PER.fuente,MANT_VER,PERVUE?PERVUE.length:0].join('|');
+  if(rearma||__anlViejo||!ANLD||ANLD.__f!==firma){
+    est.textContent='Armando la ocupación de '+r.dias+(r.dias===1?' día':' días')+'…'+(r.dias>31?' (con tres meses puede tardar unos segundos)':'');
+    setTimeout(()=>{
+      const t=performance.now();
+      const rot=PER.fuente!=='banco'?perRotaciones():null,op=rot&&rot.length?{vuelos:rot}:{};
+      const D=periodoDatos(r.t0,r.dias,op);
+      if(!D){est.textContent='No hay datos para armar el periodo.';return;}
+      const B=(mantHay()&&r.dias<=35&&mantSolapa(D.t0,D.t0+D.n*D.paso))?periodoDatos(r.t0,r.dias,Object.assign({},op,{sinMant:true})):null;
+      D.__f=firma;D.__B=B;ANLD=D;__anlViejo=false;
+      ANLR=anlCalcula(D,B);anlPinta();
+      est.textContent='Listo en '+(Math.round(performance.now()-t)/1000).toFixed(1)+' s.';
+    },40);
+    return;
+  }
+  ANLR=anlCalcula(ANLD,ANLD.__B);anlPinta();
+}
+function anlALinea(i){
+  /* la línea del tiempo arma el periodo con PER: se le pasan las fechas y la franja del análisis */
+  Object.assign(PER,{ini:ANL.ini,fin:ANL.fin,h0:ANL.h0,h1:ANL.h1,ds:ANL.ds});perGuarda();
+  try{perSyncUI();}catch(e){}
+  PERD=ANLD;anlAbrir(false);perALinea(i);
+}
+function anlDescarga(){
+  const R=ANLR;if(!R)return;
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"',L=[];
+  const f=x=>String(Math.round(x*10)/10).replace('.',',');
+  L.push(['Análisis técnico de ocupación',ANL.ini+' a '+ANL.fin,anlFranjaTxt()].map(q).join(';'));
+  L.push('');L.push(['Grupo','Pico','Cuándo','Promedio','Llegadas','Salidas','% sobre 80','Sin PSN','Cerradas por restricción (prom)','Mantenimiento (PSN prom)'].map(q).join(';'));
+  for(const g of R.grupos)L.push([g.nom,g.max,perHora(R.D,g.mi),f(g.suma/g.pasos),g.llegan,g.salen,f(g.sobre/g.pasos*100),g.sin,f(g.blk/g.pasos),f(g.mant/g.pasos)].map(q).join(';'));
+  L.push('');L.push(['Hora','Promedio','Máximo'].map(q).join(';'));
+  for(let k=0;k<24;k++)if(R.hN[k])L.push([('0'+k).slice(-2)+':00',f(R.hS[k]/R.hN[k]),R.hMx[k]].map(q).join(';'));
+  L.push('');L.push(['PSN','Horas ocupada','% del tiempo','Vuelos','Estancia prom (min)','Aerolínea','Horas cerrada por restricción','Horas en mantenimiento'].map(q).join(';'));
+  for(const x of R.psnTop)L.push([x.id,f(x.h),f(x.pct),x.v,Math.round(x.dur),x.al,f(x.blk),f(x.mant)].map(q).join(';'));
+  L.push('');L.push(['PSN afectada','Horas cerrada','% del tiempo','La cierra'].map(q).join(';'));
+  for(const x of R.blkTop)L.push([x.id,f(x.h),f(x.pct),x.quien].map(q).join(';'));
+  L.push('');L.push(['Mantenimiento','Efecto','PSN','Cuándo','Horas en la franja','Nota'].map(q).join(';'));
+  for(const x of R.mant.lista)L.push([mantNom(x.r),MANT_EF_CORTO[x.r.ef],x.psn.join(' '),mantCuando(x.r),f(x.h),x.r.nota||''].map(q).join(';'));
+  const b=new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='analisis-ocupacion-'+ANL.ini+'-a-'+ANL.fin+'.csv';
+  document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+/* ---------- panel ---------- */
+function anlSync(){
+  const set=(id,v)=>{const e=$(id);if(e)e.value=v;};
+  set('anlIni',ANL.ini||'');set('anlFin',ANL.fin||'');set('anlH0',ANL.h0||'00:00');set('anlH1',(ANL.h1==='24:00'||!ANL.h1)?'23:59':ANL.h1);
+  document.querySelectorAll('#anlRap button').forEach(b=>b.classList.toggle('on',b.dataset.r===ANL.rap));
+  document.querySelectorAll('#anlFranja button').forEach(b=>b.classList.toggle('on',b.dataset.a===(ANL.h0||'00:00')&&b.dataset.b===(ANL.h1||'24:00')));
+  const ds=ANL.ds||'1111111';document.querySelectorAll('#anlDsem button').forEach((b,i)=>b.classList.toggle('on',ds[i]==='1'));
+  document.querySelectorAll('#anlAgr button').forEach(b=>b.classList.toggle('on',b.dataset.g===ANL.agr));
+  document.querySelectorAll('#anlFuente button').forEach(b=>b.classList.toggle('on',b.dataset.f===(PER.fuente==='banco'?'banco':'archivo')));
+  const fa=document.querySelector('#anlFuente [data-f="archivo"]');if(fa)fa.disabled=!(PERVUE&&PERVUE.length);
+}
+function anlAbrir(on){
+  const p=$('anlPanel');if(!p)return;
+  if(on&&PAGINA&&PAGINA!=='ocu'&&PAGINA!=='linea'){irPagina('ocu','analisis');return;}
+  p.classList.toggle('open',on);document.body.classList.toggle('anl-on',on);
+  if(on){anlSync();if(!ANLR||__anlViejo)anlCorre();}
+}
+{
+  const p=$('anlPanel');
+  if(p){
+    $('anlX').onclick=()=>anlAbrir(false);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&p.classList.contains('open'))anlAbrir(false);});
+    $('anlRap').innerHTML=ANL_RAP.map(([k,t])=>`<button data-r="${k}">${t}</button>`).join('');
+    $('anlFranja').innerHTML=PER_FRANJAS.map(([a,b,t])=>`<button data-a="${a}" data-b="${b}">${t}</button>`).join('');
+    $('anlDsem').innerHTML=PER_DSEM.map((d,i)=>`<button title="${SEM_DIAS[i]}">${d}</button>`).join('');
+    const re=()=>{anlGuarda();anlSync();if(ANLD)anlCorre();};
+    document.querySelectorAll('#anlRap button').forEach(b=>b.onclick=()=>{ANL.rap=b.dataset.r;anlRapido(ANL.rap);anlGuarda();anlSync();anlCorre();});
+    $('anlIni').onchange=()=>{ANL.ini=$('anlIni').value;ANL.rap='';anlGuarda();anlSync();};
+    $('anlFin').onchange=()=>{ANL.fin=$('anlFin').value;ANL.rap='';anlGuarda();anlSync();};
+    $('anlH0').onchange=()=>{ANL.h0=$('anlH0').value||'00:00';re();};
+    $('anlH1').onchange=()=>{const v=$('anlH1').value;ANL.h1=(!v||v==='23:59'||v==='00:00')?'24:00':v;re();};
+    document.querySelectorAll('#anlFranja button').forEach(b=>b.onclick=()=>{ANL.h0=b.dataset.a;ANL.h1=b.dataset.b;re();});
+    document.querySelectorAll('#anlDsem button').forEach((b,i)=>b.onclick=()=>{const d=(ANL.ds||'1111111').split('');d[i]=d[i]==='1'?'0':'1';if(!d.includes('1')){toast('Deja al menos un día.',true);return;}ANL.ds=d.join('');re();});
+    document.querySelectorAll('#anlAgr button').forEach(b=>b.onclick=()=>{ANL.agr=b.dataset.g;re();});
+    document.querySelectorAll('#anlFuente button').forEach(b=>b.onclick=()=>{PER.fuente=b.dataset.f==='banco'?'banco':'archivo';perGuarda();try{perSyncUI();}catch(e){}anlSync();anlCorre(true);});
+    $('anlRun').onclick=()=>anlCorre(true);
+    $('anlCsv').onclick=anlDescarga;
+    $('anlMant').onclick=()=>{anlAbrir(false);const id=PAGINA==='linea'?'mantL':'mantO';if(PAGINA==='linea')openLinPanel(true);else openOcuPanel(true);const d=$(id);if(d){d.open=true;mantRender();d.scrollIntoView({block:'start'});}};
+  }
+  /* botones para abrirlo: en Ocupación, en la Línea del tiempo y en el menú de secciones */
+  const btn=(host,ref)=>{if(!host)return;const d=document.createElement('div');d.className='lp-actions ocu-act anl-abre';d.innerHTML='<button>📊 Abrir el análisis técnico completo</button>';d.firstChild.onclick=()=>anlAbrir(true);ref?host.insertBefore(d,ref):host.append(d);};
+  btn($('ocuPanel')&&$('ocuPanel').querySelector('.lp-body'),$('mantO'));
+  const lb=$('linPanel')&&$('linPanel').querySelector('.lp-body');btn(lb,$('mantL'));
+  const ml=$('modoLista');
+  if(ml){const b=document.createElement('button');b.dataset.m='anl';b.title='Análisis técnico de la ocupación';b.setAttribute('role','menuitem');b.innerHTML='📊<span class="mlbl"> Análisis técnico</span>';
+    b.onclick=e=>{e.stopPropagation();$('modoRow').classList.remove('abierto');anlAbrir(true);};
+    const ref=ml.querySelector('[data-m="edit"]');ml.insertBefore(b,ref);}
+  /* el menú principal y las otras secciones llegan con #analisis */
+  if(PAGINA==='ocu'&&/analisis/.test(location.hash))setTimeout(()=>{anlAbrir(true);try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}},500);
+}
+/* el análisis del periodo (Ocupación) también cuenta los mantenimientos */
+{
+  const _rp=renderPeriodo;
+  renderPeriodo=function(){
+    _rp();
+    try{
+      if(!PERD||!PERA||!mantHay())return;
+      const MR=mantResumen(PERD,PERA.M);if(!MR.total)return;
+      const ph=PERD.paso/3600,top=[...MR.porPsn.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
+      let mx=0;for(let i=0;i<PERD.n;i++)if(PERA.M[i]&&MR.cnt[i]>mx)mx=MR.cnt[i];
+      const t=`Mantenimientos y restricciones temporales: <b>${anlH(MR.total*ph)} de posición fuera de servicio</b> en la franja, hasta <b>${mx} PSN a la vez</b>. Las más afectadas: ${top.map(([id,s])=>'<b>'+esc(id)+'</b> '+anlH(s*ph)).join(', ')}. Ya están descontadas al asignar, así que el pico y los vuelos sin posición de arriba las tienen en cuenta.`;
+      $('perConc').insertAdjacentHTML('beforeend',`<div class="an-c w"><i>🔧</i><span>${t}</span></div>`);
+    }catch(e){}
+  };
+}
 </script>
 </body>
 </html>

@@ -121,7 +121,7 @@ function linBuildOper(){
       if(!it.psn)continue;
       taken.delete(it.psn);linLibera(it.psn,it.cat,blk);
     }else{
-      const r=operPsn(it.s,it.cat,taken,blk,(it.i1-it.i0)*900>=4*3600);
+      const r=mantPsn(blk,t0+it.i0*900,t0+it.i1*900,it.cat,b=>operPsn(it.s,it.cat,taken,b,(it.i1-it.i0)*900>=4*3600));
       if(!r.psn)continue;
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
@@ -250,14 +250,15 @@ function linBuild(){
       if(!v)v=linVuelo(rnd,hora);
       if(!v.cat||!CATS.includes(v.cat))v.cat='C';
       let id=null,origen='criterio',motivo='',z=null,pf=false;
+      const bm=mantVista(blk,ts,ts+paso,v.cat,true);
       if(v.psnReal&&linLibre(v.psnReal,v.cat,taken,blk)){id=v.psnReal;origen='adsb';motivo='posición confirmada por ADS-B';}
       if(!id&&v.psnSala&&v.psnSala.length){
-        const c=v.psnSala.filter(x=>linLibre(x,v.cat,taken,blk));
+        const c=v.psnSala.filter(x=>linLibre(x,v.cat,taken,bm));
         if(c.length){c.sort((x,y)=>costoPsn(x,v.cat)-costoPsn(y,v.cat)||x.localeCompare(y,undefined,{numeric:true}));
           id=c[0];origen='sala';motivo='banda '+(v.banda||'')+' · posición asumida de la sala';}
       }
       if(!id){
-        const r=linPsnPara(v,taken,blk,pref);
+        const r=linPsnPara(v,taken,bm,pref)||(bm!==blk?linPsnPara(v,taken,mantVista(blk,ts,ts+paso,v.cat,false),pref):null);
         if(!r)continue;
         id=r.id;z=r.z;pf=!!((pref[v.cd]||{})[id]);
       }

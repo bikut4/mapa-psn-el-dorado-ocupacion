@@ -22,7 +22,7 @@ a.card:hover,a.card:focus-visible{transform:translateY(-2px);box-shadow:0 10px 2
 .card span{color:#475569;font-size:.92rem;line-height:1.4}
 .card .ir{margin-top:auto;padding-top:8px;color:#0f172a;font-weight:800;font-size:.9rem}
 .c-restr{border-top:6px solid #f59e0b!important}.c-ocu{border-top:6px solid #0ea5e9!important}.c-linea{border-top:6px solid #8b5cf6!important}
-.c-edit{border-top:6px solid #64748b!important}.c-sg{border-top:6px solid #10b981!important}.c-est{border-top:6px solid #ec4899!important}
+.c-edit{border-top:6px solid #64748b!important}.c-anl{border-top:6px solid #14b8a6!important}.c-sg{border-top:6px solid #10b981!important}.c-est{border-top:6px solid #ec4899!important}
 footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width:640px;line-height:1.4}
 @media (prefers-color-scheme:dark){
   body{background:#0f172a;color:#e2e8f0}header h1,.card b,.card .ir{color:#f1f5f9}header p,.card span{color:#cbd5e1}
@@ -50,6 +50,11 @@ footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width
     <span>Recorre el día o la semana y mira cómo avanza la ocupación de las posiciones en el mapa.</span>
     <div class="ir">Entrar ›</div>
   </a>
+  <a class="card c-anl" href="ocupacion/#analisis">
+    <div class="ico">📊</div><b>Análisis técnico</b>
+    <span>Horarios de máxima ocupación, PSN más usadas, cerradas por restricciones y mantenimientos, por días, semanas o meses.</span>
+    <div class="ir">Entrar ›</div>
+  </a>
   <a class="card c-edit" href="edicion/">
     <div class="ico">✏️</div><b>Edición del mapa</b>
     <span>Solo la visual del mapa, para el personal que desarrolla la aplicación: zoom y vista, ubicar y mover posiciones, calles y edificios, capas y ajustes.</span>
@@ -70,7 +75,7 @@ footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width
 <footer>Las reglas, posiciones y datos que cargues se comparten entre todas las secciones en este dispositivo: lo que cambies en Edición del mapa se ve en las demás.</footer>
 <script>
 /* abierto con doble clic (file://) hay que nombrar el index.html de cada carpeta */
-if(location.protocol==='file:')document.querySelectorAll('a.card:not(.ext)').forEach(function(a){a.href=a.getAttribute('href')+'index.html';});
+if(location.protocol==='file:')document.querySelectorAll('a.card:not(.ext)').forEach(function(a){var h=a.getAttribute('href').split('#');a.href=h[0]+'index.html'+(h[1]?'#'+h[1]:'');});
 </script>
 </body>
 </html>
