@@ -1,6 +1,6 @@
 # Historial
 
-## v88 — guía en cada sección y Edición solo para la visual
+## v89 — guía en cada sección y Edición solo para la visual
 - **Guía interactiva al entrar a cada sección**, igual a la de Swing gate: oscurece la pantalla,
   resalta cada parte (el menú, el buscador, los sectores, el mapa, los resultados, las
   herramientas) y explica para qué sirve, con **Saltar, Atrás, Siguiente y Empezar**. Se abre sola
@@ -27,6 +27,16 @@
 - Arriba queda **un solo botón, «☰ Menú · sección actual»**. Al tocarlo se despliegan
   Restricciones, Ocupación, Línea del tiempo, Edición y 🏠 Menú principal. Se cierra al elegir, al
   tocar fuera o con Esc.
+## v88 — Línea del tiempo pensada para computador y tablet
+- **La barra de tiempo va arriba, de lado a lado**, como en Swing gate: ▶ Reproducir, «Ver a las»
+  con la hora en grande, la barra naranja para recorrer el día, pasos de 15 min, pico y velocidad.
+  En la misma barra quedan los menús: 📊 Análisis, 🗂 Mostrar (ver todo el aeropuerto, cambiar al
+  mapa real o volver al esquema, Capas y Ajustes), ⓘ Guía y el ☰ Menú con las secciones.
+- **El análisis va en una columna fija a la derecha**: fuente (Medido, Día, Semana, Periodo), las
+  cifras, la curva, lo que llegó y salió, la leyenda y el resumen de posiciones. El esquema se
+  encuadra en lo que queda libre, así que ya no queda nada encima del mapa. Con 📊 Análisis se
+  esconde la columna y el esquema ocupa toda la pantalla.
+- En esta página **ya no hay buscador**. En teléfono la línea del tiempo sigue como antes.
 
 ## v85 — edición aparte
 - **Nueva página ✏️ Edición del mapa** (`…/edicion/`). Es la única que trae el menú **Zoom y
@@ -38,6 +48,18 @@
 - El botón **🏠 Menú** para volver al menú principal ahora lleva el nombre a la vista. La barra de
   secciones muestra el nombre solo de la sección en la que estás.
 
+## v83 — ocupación en vivo, cruzando OpenSky con el ADS-B de OPAIN
+- **🔴 En vivo** (arriba en Ocupación): un robot en GitHub pide a OpenSky cada 5 minutos los
+  aviones que hay en El Dorado; la app los pone en la PSN más cercana, con las posiciones que tú
+  hayas ajustado, y se refresca sola cada minuto mientras esté encendido.
+- **Cruce con OPAIN**: carga el ADS-B de OPAIN como archivo (CSV o JSON, con PSN o con latitud y
+  longitud) o pega un enlace que se lea cada minuto. Cada posición queda marcada: **coinciden**
+  (verde azulado), **solo OpenSky** (ámbar), **solo OPAIN** (azul) o **avión distinto** (rojo), y
+  abajo sale la lista de las que no coinciden para ir a cada una.
+- Un avión que estaba quieto y apagó el transpondedor se sigue contando hasta 10 horas, con el
+  borde punteado, hasta que se le vea moverse.
+- Si la foto de OpenSky tiene más de 20 minutos, la app avisa (puede ser que se acabaron las
+  consultas gratis del día).
 ## v82 — una página por sección y menú inicial
 - **Al abrir aparece un menú inicial** con tres opciones: ⚠️ Restricciones, 🛩️ Ocupación y
   ⏱️ Línea del tiempo. Cada una es una página aparte, con su propio enlace:

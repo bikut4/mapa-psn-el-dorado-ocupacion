@@ -1452,7 +1452,88 @@ body.dark-mode .modo-lista{background:#1e293b}
 body.dark-mode .modo-row>button.m-tog{background:#38bdf8;color:#0f172a}
 .modo-row.abierto{z-index:80}
 .modo-row>button.m-tog{flex:1 1 auto!important;padding-left:14px!important;padding-right:14px!important}
-/* ===== v88: guía interactiva de cada sección (igual a la de Swing gate) ===== */
+/* ===== v88: Línea del tiempo en computador y tablet: barra arriba y análisis a la derecha ===== */
+:root{--lt-side:clamp(300px,30vw,420px);--lt-top:64px}
+.lt-bar{display:none}
+body.pag-linea #searchWrap{display:none!important}
+body.lt-on .hud,body.lt-on #hudFab,body.lt-on #sheet,body.lt-on #showDockBtn,body.lt-on .hint,
+body.lt-on #linX,body.lt-on #linSolo,body.lt-on #linOpen,body.lt-on .lin-row,body.lt-on .zone-pills .sec-sel{display:none!important}
+body.lt-on .lt-bar{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;align-items:center;flex-wrap:wrap;gap:8px 12px;
+  padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:#111318;color:#f1f5f9;box-shadow:0 4px 18px #0006;font-size:.86rem}
+.lt-bar button{border:1px solid #2a2e36;background:#1b1e24;color:#f1f5f9;border-radius:10px;height:40px;padding:0 13px;font-weight:800;font-size:.86rem;white-space:nowrap;cursor:pointer}
+.lt-bar button:hover{background:#262a32}
+.lt-bar button.on{background:#f1f5f9;color:#111318;border-color:#f1f5f9}
+.lt-g{display:flex;align-items:center;gap:6px}
+.lt-play #linPlay{background:#f1f5f9;color:#111318;border-color:#f1f5f9;min-width:132px;font-size:.92rem}
+.lt-play #linPlay::after{content:' Reproducir'}
+.lt-play #linPlay[aria-label=Pausa]::after{content:' Pausa'}
+.lt-hora{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.lt-hora small{color:#cbd5e1;font-size:.86rem;font-weight:600}
+.lt-hora #linT{font-size:1.45rem;font-weight:900;font-variant-numeric:tabular-nums;color:#fff;min-width:7.2ch}
+.lt-rango{flex:1 1 220px;min-width:180px;display:flex;align-items:center}
+.lt-rango #linRange{width:100%;margin:0;accent-color:#ff5a1f;height:24px;cursor:pointer}
+.lt-pasos #linPrev,.lt-pasos #linNext{width:40px;padding:0}
+.lt-menus{margin-left:auto}
+body.lt-on .lt-bar .modo-row{background:transparent;box-shadow:none;border:0;padding:0;margin:0;pointer-events:auto;-webkit-backdrop-filter:none;backdrop-filter:none;width:auto;flex:none}
+body.lt-on .lt-bar .modo-row>button.m-tog{background:#f1f5f9;color:#111318;border-color:#f1f5f9;height:40px}
+body.lt-on .lt-bar .modo-lista{left:auto;right:0;width:270px;top:calc(100% + 8px)}
+body.lt-on .lt-bar .modo-lista button{height:auto;border:0;background:transparent;color:#0f172a;justify-content:flex-start}
+body.lt-on .lt-bar .modo-lista button.on{background:#0f172a;color:#fff}
+body.dark-mode.lt-on .lt-bar .modo-lista button{color:#f1f5f9}
+.lt-drop{position:fixed;top:calc(var(--lt-top) + 6px);right:14px;z-index:31;display:flex;flex-direction:column;gap:4px;min-width:230px;
+  background:#1b1e24;border:1px solid #2a2e36;border-radius:12px;padding:6px;box-shadow:0 14px 30px #0008}
+.lt-drop[hidden]{display:none}
+.lt-drop button{text-align:left;border:0;background:transparent;height:40px}
+.lt-drop button:hover{background:#2a2e36}
+/* la columna de la derecha (y Capas o Ajustes cuando se abren, en el mismo sitio) */
+body.lt-on #linPanel,body.lt-on #layersPanel,body.lt-on #cfgPanel{left:auto!important;right:0!important;top:var(--lt-top)!important;bottom:0!important;
+  width:var(--lt-side)!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;
+  box-shadow:-6px 0 22px #0f172a26;z-index:20}
+body.lt-on #linPanel .lp-body{padding-top:10px}
+body.lt-on .lin-slot{display:none}
+.lt-side:empty{display:none}
+body.lt-on .lt-side{margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid #e2e8f0}
+body.dark-mode.lt-on .lt-side{border-bottom-color:#334155}
+body.lt-on .lt-side .lin-bar{position:static!important;transform:none;width:auto;box-shadow:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;border-radius:0;bottom:auto!important}
+body.lt-on .lt-side .lin-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+body.lt-on .lt-side .lin-kpi>*{min-width:0}
+body.lt-on .lt-side .lin-strip{height:var(--lin-h,56px)}
+body.lt-on .lt-side .lin-mov{flex-direction:column;font-size:.8rem}
+body.lt-on .lt-side .lin-leg{flex-wrap:wrap}
+body.lt-on .toast{top:calc(var(--lt-top) + 18px);left:calc((100vw - var(--lt-side)) / 2)}
+/* tablet: los textos de los botones se acortan para que la barra no ocupe tanto */
+@media (max-width:1199px){
+  body.lt-on .lt-bar .lt-l,body.lt-on .lt-bar .modo-row .mact{display:none}
+  .lt-hora small{display:none}
+  .lt-rango{min-width:130px}
+  body.lt-on .lt-bar{gap:8px}
+  .lt-play #linPlay{min-width:0}
+}
+@media (max-width:1023px){
+  .lt-play #linPlay::after,.lt-play #linPlay[aria-label=Pausa]::after{content:''}
+  .lt-play #linPlay{width:46px;padding:0}
+  .lt-hora small{display:none}
+  .lt-rango{order:20;flex-basis:100%}
+}
+body.lt-on .lt-side .lin-src{gap:4px}
+body.lt-on .lt-side .lin-src button{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;padding:6px 4px}
+/* ===== v83: ocupación en vivo (OpenSky + ADS-B de OPAIN) ===== */
+.vivo-box .vc-ambas{background:#ccfbf1;color:#115e59}
+.vivo-box .vc-solo_os{background:#fef3c7;color:#92400e}
+.vivo-box .vc-solo_op{background:#e0f2fe;color:#075985}
+.vivo-box .vc-distinto{background:#fee2e2;color:#991b1b}
+.vivo-box .oc-p[class*=vc-]{border-radius:8px}
+.vivo-sum i[class*=vc-]{border-radius:10px}
+.vivo-url{display:block;font-size:.72rem;color:#64748b;margin:2px 0 6px}
+.vivo-url input{display:block;width:100%;margin-top:3px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:.78rem}
+.vivo-err{color:#b91c1c}
+body.dark-mode .vivo-box .vc-ambas{background:#134e4a;color:#99f6e4}
+body.dark-mode .vivo-box .vc-solo_os{background:#4a3a1a;color:#fde68a}
+body.dark-mode .vivo-box .vc-solo_op{background:#0c3550;color:#bae6fd}
+body.dark-mode .vivo-box .vc-distinto{background:#4c1d1d;color:#fecaca}
+body.dark-mode .vivo-url input{background:#111827;border-color:#374151;color:#e5e7eb}
+body.dark-mode .vivo-err{color:#fca5a5}
+/* ===== v89: guía interactiva de cada sección (igual a la de Swing gate) ===== */
 :root{--sec:#0f172a}
 body.pag-restr{--sec:#f59e0b}body.pag-ocu{--sec:#0ea5e9}body.pag-linea{--sec:#8b5cf6}body.pag-edit{--sec:#64748b}
 .g-tour{position:fixed;inset:0;z-index:300}
@@ -1477,7 +1558,7 @@ body.dark-mode .g-caja{background:#1e293b;color:#f1f5f9}
 body.dark-mode .g-paso p{color:#cbd5e1}
 body.dark-mode .g-demo.suave,body.dark-mode .g-b.suave{background:#0f172a;color:#f1f5f9;border-color:#475569}
 body.dark-mode .g-b{background:#f1f5f9;color:#0f172a}
-/* ===== v88: Edición solo con la visual: «🏠 Menú de inicio» y los botones de Zoom y vista arriba ===== */
+/* ===== v89: Edición solo con la visual: «🏠 Menú de inicio» y los botones de Zoom y vista arriba ===== */
 body.pag-edit .search-row,body.pag-edit #quickRow,body.pag-edit #zonePills,body.pag-edit .sug-strip,body.pag-edit #hint,
 body.pag-edit #showDockBtn,body.pag-edit #sheet,body.pag-edit .legend-strip,body.pag-edit #zrules,body.pag-edit #toolsDock,
 body.pag-edit #modoLista,body.pag-edit .filter-drawer,body.pag-edit .occ-drawer{display:none!important}

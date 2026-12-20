@@ -11,7 +11,7 @@
 }
 if(PAGINA){
   document.body.classList.add('pag-'+PAGINA);
-  /* v88: Edición es solo para la visual del mapa (personal que desarrolla la aplicación).
+  /* v89: Edición es solo para la visual del mapa (personal que desarrolla la aplicación).
      Arriba quedan el botón «🏠 Menú de inicio» y los botones de «Zoom y vista», que reemplazan
      al buscador, los filtros y las demás herramientas.  Capas, Ajustes y la Guía se suman ahí. */
   if(PAGINA==='edit'){

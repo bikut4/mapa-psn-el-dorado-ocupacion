@@ -27,7 +27,7 @@ with sync_playwright() as p:
         menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
         menu=menu==4 and pg.evaluate("PAGINA")=='restr'
-        guia=pg.evaluate("!!(window.__guia&&__guia.abierta())")   # v88: la guía se abre sola la primera vez
+        guia=pg.evaluate("!!(window.__guia&&__guia.abierta())")   # v89: la guía se abre sola la primera vez
         pg.evaluate("__guia.cierra();document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
         guia=guia and pg.is_visible('#openRules')
         esq=pg.evaluate("!window.__geoOn")
@@ -49,7 +49,7 @@ with sync_playwright() as p:
         capas=pg.is_visible('#layersPanel')
         pg.evaluate("document.getElementById('openLayers').click()")
         guia=abre(pg,'edicion') and guia
-        # v88: Edición solo con la visual: los botones de Zoom y vista arriba, sin buscador ni reglas
+        # v89: Edición solo con la visual: los botones de Zoom y vista arriba, sin buscador ni reglas
         edz=pg.is_visible('#toolsMenu') and pg.evaluate("PAGINA")=='edit' and not pg.is_visible('#go') and not pg.is_visible('#zrules')
         menu=menu and sinZoom and edz
         abre(pg,'ocupacion')

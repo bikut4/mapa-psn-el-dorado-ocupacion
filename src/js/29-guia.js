@@ -1,4 +1,4 @@
-/* ===== v88: guía interactiva de cada sección (misma forma que la de Swing gate) =====
+/* ===== v89: guía interactiva de cada sección (misma forma que la de Swing gate) =====
    Se abre sola la primera vez que se entra a cada sección y se vuelve a ver con ⓘ.
    Cada paso resalta una parte de la pantalla y explica para qué sirve.  Todas las secciones usan
    las mismas palabras: «☰ Menú», «🏠 Menú de inicio», «ⓘ Guía», Saltar / Atrás / Siguiente / Empezar.
@@ -45,7 +45,7 @@
       ['#ed-guia','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras.`]]
   }[PAGINA];
   if(!P)return;
-  const KEY='psn_v88_guia_'+PAGINA;
+  const KEY='psn_v89_guia_'+PAGINA;
   const g=document.createElement('div');g.className='g-tour';g.hidden=true;g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gTit');
   g.innerHTML=`<div class="g-foco" id="gFoco"></div><div class="g-caja" id="gCaja"><div class="g-paso" id="gPaso"></div><div class="g-puntos" id="gPuntos"></div>
     <div class="g-bot"><button type="button" class="g-b suave" id="gSaltar">Saltar</button><span></span><button type="button" class="g-b suave" id="gAtras">Atrás</button><button type="button" class="g-b" id="gSig">Siguiente</button></div></div>`;
