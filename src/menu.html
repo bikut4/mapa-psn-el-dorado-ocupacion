@@ -28,6 +28,8 @@ a.card:hover,a.card:focus-visible{transform:translateY(-2px);border-color:#60a5f
 .card b{font-size:1.15rem;color:#fff}
 .card span{color:#cbd5e1;font-size:.92rem;line-height:1.4}
 .card .ir{margin-top:auto;padding-top:8px;color:#60a5fa;font-weight:600;font-size:.9rem}
+.c-sg{border-top:4px solid #34d399}.c-est{border-top:4px solid #f472b6}
+h2.sub{width:100%;max-width:960px;margin:26px 0 12px;font-size:1rem;color:#94a3b8;font-weight:700;letter-spacing:.02em}
 .c-restr{border-top:4px solid #f59e0b}.c-ocu{border-top:4px solid #38bdf8}.c-linea{border-top:4px solid #a78bfa}
 footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width:640px;line-height:1.4}
 </style>
@@ -54,11 +56,24 @@ footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width
     <div class="ir">Entrar →</div>
   </a>
 </main>
+<h2 class="sub">Otras herramientas</h2>
+<section class="opc">
+  <a class="card c-sg ext" href="https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/" target="_blank" rel="noopener">
+    <div class="ico">🚪</div><b>Swing gate</b>
+    <span>Salas y puertas: cuándo habilitar cada sala y abrir cada puerta, con su línea del tiempo.</span>
+    <div class="ir">Abrir ↗</div>
+  </a>
+  <a class="card c-est ext" href="https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/" target="_blank" rel="noopener">
+    <div class="ico">📐</div><b>Estudio de restricciones</b>
+    <span>El estudio de restricciones entre posiciones de estacionamiento.</span>
+    <div class="ir">Abrir ↗</div>
+  </a>
+</section>
 <div id="instalar" hidden><button id="btnInst">📲 Instalar en este dispositivo</button><small id="instTxt"></small></div>
 <footer>Las reglas, posiciones y datos que cargues se comparten entre las tres partes en este dispositivo.</footer>
 <script>
 /* abierto con doble clic (file://) hay que nombrar el index.html de cada carpeta */
-if(location.protocol==='file:')document.querySelectorAll('a.card').forEach(function(a){a.href=a.getAttribute('href')+'index.html';});
+if(location.protocol==='file:')document.querySelectorAll('a.card:not(.ext)').forEach(function(a){a.href=a.getAttribute('href')+'index.html';});
 /* v83: instalar como app (Android y computador con Chrome o Edge; en iPhone: Compartir → Agregar a inicio) */
 (function(){
   var box=document.getElementById('instalar'),btn=document.getElementById('btnInst'),txt=document.getElementById('instTxt'),ev=null;

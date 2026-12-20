@@ -31,6 +31,8 @@
   esquema, tema, fluidez, apariencia, controles en pantalla, capas) se queda en esa página y no
   cambia las otras. La primera vez cada una arranca con los ajustes que ya tenías. Las reglas, las
   posiciones, las sugeridas y el periodo cargado sí se comparten.
+- El menú también lleva a **Swing gate** y al **Estudio de restricciones**, que se abren en otra
+  pestaña.
 - **Las tres arrancan siempre en el esquema.** El mapa real se activa desde Ajustes.
 - Arriba sigue la barra de secciones, ahora con 🏠 para volver al menú; tocar otra sección abre
   su página. Los atajos entre secciones («Ver en la línea del tiempo», «Ver la semana») llevan a la
