@@ -9290,7 +9290,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
 (function(){
   if(!PAGINA)return;
   const B=(t,c='')=>`<span class="g-demo ${c}">${t}</span>`;
-  const tel=()=>matchMedia('(max-width:700px)').matches;
+  const LTON=()=>document.body.classList.contains('lt-on');
   const MENU=['#modoTog','El menú',`Con ${B('☰ Menú','suave')} pasas a otra sección: Restricciones, Ocupación, Línea del tiempo, Edición del mapa, Swing gate o Estudio de restricciones. Abajo está ${B('🏠 Menú de inicio','suave')}.`];
   const BUSCA=['#searchWrap','Busca',`Escribe una posición (por ejemplo 29), una aerolínea o un avión y el mapa te lleva a ella.`];
   const SECT=['#zonePills','Ubícate',`Toca un sector (Espigón norte, Remotas, Carga…) para ir allá, o ${B('🗺 Todo el aeropuerto','suave')} para verlo completo.`];
@@ -9312,12 +9312,16 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       BUSCA,SECT,
       ['#quickRow','Herramientas',`${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],
       VOLVER],
-    linea:[
+    linea:[ /* en computador y tablet (v88, clase lt-on) la barra de tiempo va arriba y el análisis a la derecha */
       [null,'⏱️ Línea del tiempo',`Aquí recorres el día o la semana y ves en el mapa cómo se van ocupando las posiciones, hora por hora.`],
       MENU,
-      ['#openLin','Abre la línea',`${B('⏱ Línea del tiempo','suave')} abre la curva. Elige de dónde salen los datos (medido, operación del día o la semana), toca ${B('▶','suave')} para reproducir y ${B('▭ Solo la línea','suave')} para dejar solo la curva sobre el mapa.`],
+      ['#linPlay','Reproduce y elige la hora',`${B('▶ Reproducir','suave')} recorre el día. Desliza la barra para ir a otra hora; con ‹ › vas paso a paso, y la velocidad cambia entre Lento, Normal y Rápido.`,LTON],
+      ['#ltSide','El análisis',`A la derecha están las cifras, la curva, los movimientos y el uso de las posiciones. ${B('📊 Análisis','suave')} lo muestra u oculta.`,LTON],
+      ['#openLin','Abre la línea',`${B('⏱ Línea del tiempo','suave')} abre la curva. Elige de dónde salen los datos (medido, operación del día o la semana), toca ${B('▶','suave')} para reproducir y ${B('▭ Solo la línea','suave')} para dejar solo la curva sobre el mapa.`,()=>!LTON()],
       ['#nodes','El mapa',`Las posiciones se pintan según la hora elegida. Toca una para ver quién la ocupa.`],
-      BUSCA,SECT,VISTA,VOLVER],
+      ['#ltMas','Mostrar',`${B('🗂 Mostrar','suave')} trae Ver todo el aeropuerto, mapa real o esquema, ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')}.`,LTON],
+      [SECT[0],SECT[1],SECT[2],()=>!LTON()],[VISTA[0],VISTA[1],VISTA[2],()=>!LTON()],
+      [()=>LTON()?'#ltGuia':'#openHelp',VOLVER[1],`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras. Ahí mismo están todos los colores y las palabras útiles.`]],
     edit:[
       [null,'✏️ Edición del mapa',`Este módulo es solo para cambiar la visual del mapa, para el personal que desarrolla la aplicación. Lo que cambies aquí se ve en todas las secciones.`],
       ['#modoTog','Volver al menú',`${B('🏠 Menú de inicio','suave')} te devuelve al menú para entrar a otra sección.`],
@@ -9329,6 +9333,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['#ed-guia','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras.`]]
   }[PAGINA];
   if(!P)return;
+  const TODOS0=P.slice();
   const KEY='psn_v89_guia_'+PAGINA;
   const g=document.createElement('div');g.className='g-tour';g.hidden=true;g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gTit');
   g.innerHTML=`<div class="g-foco" id="gFoco"></div><div class="g-caja" id="gCaja"><div class="g-paso" id="gPaso"></div><div class="g-puntos" id="gPuntos"></div>
@@ -9359,7 +9364,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
     const c=q('gColores');if(c)c.onclick=()=>{cierra();$('helpModal').classList.add('open');};
     const el=objetivo();if(el&&el.scrollIntoView&&!(el instanceof SVGElement))try{el.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
     ubica();setTimeout(()=>{if(!g.hidden)ubica();},350);};
-  const abre=()=>{try{$('modoRow').classList.remove('abierto');}catch(e){}k=0;g.hidden=false;document.body.classList.add('g-on');pinta();q('gSig').focus();};
+  const abre=()=>{P.length=0;TODOS0.forEach(x=>{if(!x[3]||x[3]())P.push(x);});try{$('modoRow').classList.remove('abierto');}catch(e){}k=0;g.hidden=false;document.body.classList.add('g-on');pinta();q('gSig').focus();};
   const cierra=()=>{g.hidden=true;document.body.classList.remove('g-on');try{localStorage.setItem(KEY,'1');}catch(e){}};
   q('gSig').onclick=()=>{if(k<P.length-1){k++;pinta();}else cierra();};
   q('gAtras').onclick=()=>{if(k){k--;pinta();}};
