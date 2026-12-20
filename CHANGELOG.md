@@ -21,7 +21,9 @@
   satélite que ya se vieron quedan guardadas para usarlas sin conexión. Funciona cuando la página
   se abre desde su enlace en línea (GitHub Pages); con doble clic sigue funcionando como siempre.
 - Nueva herramienta `tools/revisa_reglas.py` que busca reglas repetidas, contradictorias o que no
-  limitan nada.
+  limitan nada. Con ella se quitaron **3 reglas que sobraban** (quedan 147, el mapa se comporta
+  igual): la 27→28 estaba dos veces («E,D» y «D,E»), y la 37→38 tenía, además de «cualquier
+  avión», dos reglas para D y para F que ya quedaban cubiertas.
 
 ## v82 — una página por sección y menú inicial
 - **Al abrir aparece un menú inicial** con tres opciones: ⚠️ Restricciones, 🛩️ Ocupación y
