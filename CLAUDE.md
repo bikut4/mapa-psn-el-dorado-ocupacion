@@ -10,9 +10,9 @@ Consultor de restricciones entre posiciones de estacionamiento (PSN) del aeropue
 funcionan sin internet (salvo la capa satélite y el botón de datos recientes).
 
 **v82: una página por sección.** `index.html` (raíz) es el **menú inicial** (`src/menu.html`, a mano) y
-hay cuatro páginas armadas, cada una con la aplicación completa pero con su sección fija:
-`restricciones/index.html`, `ocupacion/index.html`, `linea-del-tiempo/index.html` y (v85)
-`edicion/index.html`. La variable `PAGINA` (`'restr'`, `'ocu'`, `'linea'`, `'edit'`, en `00-pagina.js`)
+hay cinco páginas armadas, cada una con la aplicación completa pero con su sección fija:
+`restricciones/index.html`, `ocupacion/index.html`, `linea-del-tiempo/index.html`, (v85)
+`edicion/index.html` y (v99) `tiempo-real/index.html`. La variable `PAGINA` (`'restr'`, `'ocu'`, `'linea'`, `'edit'`, en `00-pagina.js`)
 la pone el armado. **Solo Edición** muestra «Zoom y vista» y el editor de calles y edificios (`#edBox`);
 el CSS los esconde fuera de `body.pag-edit`. **v89: Edición es solo para la visual**: `25-paginas.js`
 mueve `#toolsMenu` arriba (clase `ed-barra`, dentro de `.hud`), le suma Capas, Ajustes y Guía, y
@@ -113,6 +113,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `34-desliza.js` | v94: clase `desliza` en `body` mientras se desplaza cualquier menú (quita el desenfoque, ver «v94» en `styles.css`); en pantallas táctiles los menús van sin `backdrop-filter`. No vuelvas a poner desenfoque en un menú que se desplaza |
 | (v95) tema | Botón fijo `#temaFab` (esquina superior izquierda, todas las páginas y el menú inicial); `setDark` en `07-hoja.js`, clave `psn_theme_eldorado_v27`. Ya no está en Ajustes (`themeSeg` no existe). CSS al final de `styles.css` |
 | (v96) `src/estilo.js` | **Manual de estilo visual**, compartido con Swing gate y el estudio de restricciones (copia idéntica en esos repositorios): 6 paletas (`ESTILO.PALS`), colores propios, clave `psn_v96_estilo`. Pone en `:root` `--bg-app`, `--bg-surface`, `--bg-surface-2`, `--bg-hover`, `--border-color`, `--border-strong`, `--text-primary/secondary/muted`, `--primary`, `--primary-hover`, `--accent`, `--gold`, `--success`, `--danger`, `*-soft`, `--hero-grad`, `--on-primary`. `build.py` lo mete antes del código de cada página y en `/*@@ESTILO@@*/` del menú. **El selector de paletas y todos los tamaños (`psn_v62_ap`, `psn_v55_tam`) viven solo en `src/menu.html`**; en las páginas solo queda `#temaFab` (claro/oscuro, `setDark` llama `ESTILO.aplica`). Tema, apariencia y tamaños ya no están en `AJ_PAG`: valen para todas. **En CSS nuevo usa esas variables, no grises ni azul noche fijos**; los colores del mapa (rojo, naranja, violeta, azul, verde) no se tocan. Las reglas de la sección «v96» de `styles.css` llevan `:root body` delante para ganarle a `body.dark-mode` |
+| `37-tiempo-real.js` | v99: página **Operación en tiempo real** (`PAGINA='vivo'`, carpeta `tiempo-real/`, `MODOS.vivo`): enciende `VIVO` sola, panel `#tvPanel` con la hora de la última foto (`#tvAct`, se pone roja a los 20 min), ocupación ahora (`#tvSum`, `#tvList`) y la distribución del Swing gate (`#tvSwing`, PSN 17/19/20/22/24, sala nal o int según `a.intl` del robot o la aerolínea, `tipoVuelo`). Envuelve `vivoPinta` y `vivoTrae`. El robot guarda las rutas por indicativo en `rutas.json` (ADSBdb) |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas

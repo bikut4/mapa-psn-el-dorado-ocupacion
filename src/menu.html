@@ -39,7 +39,7 @@ a.card:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 a.card::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--c,var(--primary))}
 /* cada sección con un rol del manual: primario, acento, destacado, éxito */
 .c-restr{--c:var(--gold);--c-soft:var(--gold-soft)}.c-ocu{--c:var(--accent);--c-soft:var(--accent-soft)}
-.c-linea{--c:var(--primary);--c-soft:var(--primary-soft)}.c-anl{--c:var(--success);--c-soft:var(--success-soft)}
+.c-linea{--c:var(--primary);--c-soft:var(--primary-soft)}.c-vivo{--c:var(--danger);--c-soft:var(--danger-soft)}.c-anl{--c:var(--success);--c-soft:var(--success-soft)}
 .c-edit{--c:var(--text-muted);--c-soft:var(--bg-surface-2)}.c-sg{--c:var(--success);--c-soft:var(--success-soft)}
 .c-est{--c:var(--primary);--c-soft:var(--primary-soft)}
 /* apariencia: tarjeta normal del manual */
@@ -105,6 +105,11 @@ footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center
   <a class="card c-linea" href="linea-del-tiempo/">
     <div class="ico">⏱️</div><b>Línea del tiempo</b>
     <span>Recorre el día o la semana y mira cómo avanza la ocupación de las posiciones en el mapa.</span>
+    <div class="ir"><i>Entrar ›</i></div>
+  </a>
+  <a class="card c-vivo" href="tiempo-real/">
+    <div class="ico">🔴</div><b>Operación en tiempo real</b>
+    <span>Mapa de ocupación en vivo con los datos públicos de ADS-B, la distribución del Swing gate y la hora de la última actualización.</span>
     <div class="ir"><i>Entrar ›</i></div>
   </a>
   <a class="card c-anl" href="ocupacion/#analisis">
