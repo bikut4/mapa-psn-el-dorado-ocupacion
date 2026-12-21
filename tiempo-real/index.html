@@ -1973,6 +1973,60 @@ body.dark-mode .tv-sg.dud .sg-m,body.dark-mode .tv-sgsum i.dud b{color:#fde68a}
   .tv-panel[data-tab="ocu"] .tv-tabsec,.tv-panel[data-tab="sg"] .tv-tabsec{display:none}
   .tv-panel[data-tab="tab"] .tv-sec.tv-ocu,.tv-panel[data-tab="tab"] .tv-sgsec{display:none}
 }
+/* ===== v104: tiempo real: actualizar, línea del tiempo y módulo del Swing gate ===== */
+.tv-tools{display:flex;gap:6px;flex-wrap:wrap;margin:4px 12px 2px}
+.tv-ref{border:1px solid var(--border-color,#e2e8f0);background:var(--bg-surface-2,#f8fafc);color:var(--text-primary,#0f172a);border-radius:9px;padding:4px 8px;font-weight:700;font-size:.74rem;cursor:pointer;white-space:nowrap}
+.tv-ref.on{background:var(--primary-soft,#dbeafe);border-color:var(--primary,#1d4ed8)}
+.tv-ref:disabled{opacity:.6}
+.tv-act.hist{background:var(--accent-soft,#e0f2fe)}.tv-act.hist .tv-dot{background:var(--primary,#1d4ed8);animation:none}
+.tv-lin{bottom:12px;z-index:30;width:min(640px,94vw);transform:translateX(-50%)}
+.tv-lin .lin-ticks{display:flex}
+.tv-lin .lin-strip i.now{background:var(--danger,#dc2626)}
+.tv-lin .lin-row b{font-size:.8rem}
+.tv-lin .tv-envivo{background:var(--bg-surface-2,#f1f5f9)}
+.tv-lin .tv-envivo.on{background:var(--danger,#dc2626);color:#fff}
+.tv-lin .lin-n{font-size:.66rem;color:var(--text-muted,#64748b);margin-top:4px}
+body.tv-pasado .tv-lin{box-shadow:0 0 0 2px var(--primary,#1d4ed8),0 10px 30px #0f172a3d}
+.tv-sgmod{position:fixed;z-index:29;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--tvlin-alto,0px));width:min(760px,96vw);
+  background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a);border:1px solid var(--border-color,#e2e8f0);border-radius:14px;box-shadow:0 10px 30px #0f172a33;padding:7px 9px 9px}
+.tv-sgmod[hidden]{display:none!important}
+.sgm-h{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.sgm-h small{flex:1;color:var(--text-secondary,#475569);font-size:.7rem}
+.sgm-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sgm{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--border-color,#e2e8f0);border-left:4px solid #94a3b8;border-radius:10px;padding:6px;background:var(--bg-surface-2,#f8fafc);color:inherit;cursor:pointer;font-size:.72rem;min-width:0}
+.sgm.nal{border-left-color:#059669}.sgm.int{border-left-color:#db2777}.sgm.dud{border-left-color:#d97706}.sgm.libre{opacity:.75}
+.sgm-p{font-weight:900;font-size:1rem}
+.sgm-salas{display:flex;gap:4px}
+.sgm-salas i{flex:1;font-style:normal;text-align:center;font-weight:800;border-radius:7px;padding:3px 2px;background:var(--bg-surface,#fff);border:1px dashed var(--border-strong,#cbd5e1);color:var(--text-muted,#64748b)}
+.sgm-salas i small{display:block;font-weight:600;font-size:.6rem}
+.sgm-c.act{background:#059669!important;color:#fff!important;border:1px solid #059669!important}
+.sgm-b.act{background:#db2777!important;color:#fff!important;border:1px solid #db2777!important}
+.sgm-av{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgm-q,.sgm-sal{color:var(--text-secondary,#475569);font-size:.64rem;line-height:1.2}
+@media (min-width:900px){
+  body.pag-vivo .tv-lin,body.pag-vivo .tv-sgmod{left:calc((100vw - min(380px,34vw) - 24px)/2)}
+  body.pag-vivo .tv-sgmod{width:min(760px,calc(100vw - min(380px,34vw) - 48px))}
+  body.pag-vivo .tv-lin{width:min(640px,calc(100vw - min(380px,34vw) - 48px))}
+}
+@media (max-width:899px){
+  .tv-lin{bottom:8px;width:calc(100vw - 16px)}
+  .tv-lin .lin-n,.tv-lin .lin-ticks{display:none}
+  .tv-lin .lin-row{gap:4px}.tv-lin .lin-row button{padding:6px 7px}
+  .tv-lin #tvLinVel{display:none}.tv-lin .lin-row b{font-size:.72rem;white-space:normal}
+  .sgm-salas i small{display:none}.sgm-salas i{padding:2px 1px;font-size:.66rem}.sgm-p{font-size:.85rem}
+  .sgm-salas i:not(.act){display:none}.sgm.libre .sgm-salas i:first-child,.sgm.dud .sgm-salas i:first-child{display:block}
+  .tv-sgmod{width:calc(100vw - 16px);bottom:calc(8px + var(--tvlin-alto,0px));padding:6px}
+  .sgm-h small{display:none}
+  .sgm-row{gap:4px}.sgm{padding:4px}.sgm-q,.sgm-sal,.sgm-av{display:none}
+  .tv-pop.abajo{bottom:calc(66px + var(--menu-bajo,0px))}
+  .tv-head .tv-ref{padding:3px 6px;font-size:.68rem}
+}
+@media (max-width:899px) and (orientation:portrait){
+  .tv-panel{bottom:calc(66px + var(--menu-bajo,0px))!important;max-height:calc(100vh - 150px - var(--menu-bajo,0px))}
+}
+@media (max-width:899px) and (orientation:landscape) and (max-height:500px){
+  .tv-lin,.tv-sgmod{left:8px;transform:none;width:calc(100vw - min(330px,46vw) - 24px)}
+}
 </style>
 </head>
 <body>
@@ -2282,6 +2336,7 @@ body.dark-mode .tv-sg.dud .sg-m,body.dark-mode .tv-sgsum i.dud b{color:#fde68a}
 <!-- v99: operación en tiempo real (solo en tiempo-real/) -->
 <aside class="tv-panel" id="tvPanel" hidden aria-label="Operación en tiempo real">
   <div class="tv-head"><b>🔴 Operación en tiempo real</b><button class="lp-x" id="tvMin" aria-label="Plegar o desplegar">▾</button></div>
+  <div class="tv-tools"><button class="tv-ref" id="tvRef" title="Traer ya la última foto del robot">🔄 Actualizar</button><button class="tv-ref" id="tvLinTog" title="Mostrar u ocultar la línea del tiempo">🕘 Línea del tiempo</button><button class="tv-ref" id="tvSgTog" title="Módulo del Swing gate abajo (solo en el esquema)">🚪 Módulo Swing gate</button></div>
   <div class="tv-act" id="tvAct"></div>
   <small class="tv-rev" id="tvRev"></small>
   <div class="tv-tabs"><button data-tab="ocu" class="on">🛩️ Ocupación</button><button data-tab="sg">🚪 Swing gate</button><button data-tab="tab">🛫 Salidas</button></div>
@@ -2299,6 +2354,25 @@ body.dark-mode .tv-sg.dud .sg-m,body.dark-mode .tv-sgsum i.dud b{color:#fde68a}
     <small class="lp-note tv-nota" id="tvNota"></small>
   </div>
 </aside>
+<!-- v104: línea del tiempo de tiempo real (mismo formato que la de las otras secciones) -->
+<div class="lin-bar tv-lin" id="tvLin" hidden role="group" aria-label="Línea del tiempo de la operación en tiempo real">
+  <div class="lin-kpi" id="tvLinKpi"></div>
+  <div class="lin-strip" id="tvLinStrip"></div>
+  <div class="lin-ticks" id="tvLinTicks"></div>
+  <input type="range" id="tvLinRange" min="0" max="1" step="1" value="1" aria-label="Momento">
+  <div class="lin-row">
+    <button id="tvLinPrev" aria-label="Foto anterior">◀</button>
+    <button id="tvLinPlay" class="pri" aria-label="Reproducir">▶</button>
+    <button id="tvLinNext" aria-label="Foto siguiente">▶</button>
+    <b id="tvLinT">—</b>
+    <button id="tvLinVel" title="Velocidad de la reproducción">Normal</button>
+    <button id="tvLinVivo" class="tv-envivo on" title="Volver a la operación en tiempo real">🔴 En vivo</button>
+    <button id="tvLinX" aria-label="Ocultar la línea del tiempo">✕</button>
+  </div>
+  <div class="lin-n" id="tvLinN"></div>
+</div>
+<!-- v104: módulo del Swing gate (abajo, solo en el esquema) -->
+<div class="tv-sgmod" id="tvSgMod" hidden role="region" aria-label="Funcionamiento del Swing gate"></div>
 <!-- Ocupación estimada -->
 <div class="layers-panel ocu-panel" id="ocuPanel" role="dialog" aria-label="Ocupación estimada">
   <div class="lp-head"><b>🛩 Ocupación estimada</b><button class="lp-x" id="ocuClose" aria-label="Cerrar">✕</button></div>
@@ -9964,6 +10038,9 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['#linPlay','Reproduce y elige la hora',`${B('▶ Reproducir','suave')} recorre el día. Desliza la barra para ir a otra hora; con ‹ › vas paso a paso, y la velocidad cambia entre Lento, Normal y Rápido.`,LTON],
       ['#ltSide','El análisis',`A la derecha están las cifras, la curva, los movimientos y el uso de las posiciones. ${B('📊 Análisis','suave')} lo muestra u oculta.`,LTON],
       ['#openLin','Abre la línea',`${B('⏱ Línea del tiempo','suave')} abre la curva. Elige de dónde salen los datos (medido, operación del día o la semana), toca ${B('▶','suave')} para reproducir y ${B('▭ Solo la línea','suave')} para dejar solo la curva sobre el mapa.`,()=>!LTON()],
+      ['#tvRef','Actualizar',`${B('🔄 Actualizar','suave')} trae ya la última foto del robot, sin esperar el minuto. ${B('🕘 Línea del tiempo','suave')} y ${B('🚪 Módulo Swing gate','suave')} muestran u ocultan esos módulos de abajo.`],
+      ['#tvLin','Línea del tiempo',`Cada foto se guarda. Mueve la línea, toca una barra o usa ◀ ▶ para volver a cualquier momento, ▶ para reproducir, y ${B('🔴 En vivo','mal')} para regresar a ahora.`],
+      ['#tvSgMod','Módulo del Swing gate',`Solo en el esquema: cada PSN de puente flexible con sus dos salas (C nacional y B internacional) y cuál está activa según el vuelo que hay ahí.`],
       ['#nodes','El mapa',`Las posiciones se pintan según la hora elegida. Toca una para ver quién la ocupa.`],
       ['#ltMas','Mostrar',`${B('🗂 Mostrar','suave')} trae Ver todo el aeropuerto, mapa real o esquema, ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')}.`,LTON],
       [SECT[0],SECT[1],SECT[2],()=>!LTON()],[VISTA[0],VISTA[1],VISTA[2],()=>!LTON()],
@@ -10780,7 +10857,7 @@ multiPinta();
 {
   const row=$('modoRow');
   document.body.append(row);row.classList.add('menu-abajo');
-  const QUIEN=['#sheet','#showDockBtn','#linBar','.sug-strip','.legend-strip','#psnPop','#hint'];
+  const QUIEN=['#sheet','#showDockBtn','#linBar','#tvLin','#tvSgMod','.sug-strip','.legend-strip','#psnPop','#hint'];
   let ult=-1;
   const sube=()=>{
     if(document.body.classList.contains('gesto')||document.body.classList.contains('moviendo'))return;
@@ -10931,13 +11008,14 @@ if(PAGINA==='vivo')(function(){
   function pintaAct(){
     const os=VIVO.os,ahora=Date.now()/1000,e=os&&os.epoch;
     const edad=e?ahora-e:null,rev=TV.revisado?ahora-TV.revisado:null;
-    const viejo=edad!=null&&edad>20*60;
-    $('tvAct').className='tv-act'+(viejo?' viejo':'')+(!e?' sin':'');
-    $('tvAct').innerHTML=e?
+    const viejo=edad!=null&&edad>20*60&&!(os&&os._hist);
+    $('tvAct').className='tv-act'+(viejo?' viejo':'')+(!e?' sin':'')+(os&&os._hist?' hist':'');
+    $('tvAct').innerHTML=os&&os._hist?
+      `<span class="tv-dot"></span><div><b>🕘 Viendo las ${hora(e)}</b><small>foto guardada de ${hace(edad).replace('hace ','hace ')} · toca <b>🔴 En vivo</b> en la línea del tiempo para volver</small></div>`:e?
       `<span class="tv-dot"></span><div><b>Actualizado a las ${hora(e)}</b><small>${hace(edad)} · ${esc((os.fuente||'OpenSky').replace(/ \(ADS-B\)$/,''))}${os.red2&&(os.red2.aeronaves||[]).length?' + '+esc(os.red2.fuente.replace(/ \(ADS-B\)$/,'')):''}${VIVO.op?' + OPAIN':''}</small></div>`:
       `<span class="tv-dot"></span><div><b>${VIVO.err?'Sin datos en vivo':'Buscando datos en vivo…'}</b><small>${esc(VIVO.err||'')}</small></div>`;
     const prox=rev!=null?Math.max(0,60-rev):null;
-    $('tvRev').textContent=(rev!=null?'Revisado '+hace(rev)+(prox!=null?' · próxima revisión en '+Math.round(prox)+' s':''):'Revisando…')+
+    $('tvRev').textContent=(os&&os._hist?'Mientras ves una foto pasada la página sigue trayendo las nuevas. ':'')+(rev!=null?'Revisado '+hace(rev)+(prox!=null?' · próxima revisión en '+Math.round(prox)+' s':''):'Revisando…')+
       ' · el robot toma una foto cada 5 min'+(viejo?'. La foto tiene más de 20 min: puede que se hayan acabado las consultas gratis del día.':'');
   }
   function pinta(){
@@ -10977,6 +11055,9 @@ if(PAGINA==='vivo')(function(){
     const b=e.target.closest('[data-p]');if(b&&typeof focusPsn==='function'){focusPsn(b.dataset.p);if(matchMedia('(max-width:899px)').matches)panel.classList.add('min');return;}
     const t=e.target.closest('[data-tab]');if(t){TV.tab=t.dataset.tab;panel.dataset.tab=TV.tab;panel.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===t));panel.classList.remove('min');}
   });
+  /* v104: actualizar a gusto (trae ya la última foto; el robot la toma cada 5 min) */
+  panel.addEventListener('click',e=>{if(e.target.closest('#tvRef')){e.stopPropagation();const b=e.target.closest('#tvRef');b.disabled=true;b.textContent='⏳';
+    Promise.resolve(vivoTrae(true)).then(()=>window.__tvLin&&window.__tvLin.trae()).catch(()=>{}).finally(()=>{b.disabled=false;b.textContent='🔄 Actualizar';pintaAct();});}},true);
   $('tvMin').onclick=()=>panel.classList.toggle('min');
   panel.dataset.tab=TV.tab;
   /* v100: cada avión lleva el color de su operación (aro del mapa, icono y leyenda) */
@@ -11048,7 +11129,7 @@ if(PAGINA==='vivo')(function(){
     THY:'TK',ACA:'AC',BAW:'BA',SKU:'H2',AZU:'AD',CNF:'CF',SAR:'SR',ADA:'ZQ',KRE:'7P',CCA:'CA',QTR:'QR',ANE:'YW',
     LCO:'L7',ABX:'GB',UPS:'5X',FDX:'FX',DHL:'D0',GTI:'5Y',CKS:'K4',AJT:'M6'};
   const hm=ts=>ts?new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ts*1000)):'—';
-  const ahora=()=>Date.now()/1000;
+  const ahora=()=>(VIVO.os&&VIVO.os._hist&&VIVO.os.epoch)||Date.now()/1000;   /* v104: en una foto pasada, la hora de esa foto */
   /* «AVA9301» -> {al:'AV',n:'9301'}; «AV 9301» también */
   function vuelo(cs){
     cs=String(cs||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -11150,7 +11231,7 @@ if(PAGINA==='vivo')(function(){
     const B=(VIVO.os&&VIVO.os.bitacora)||[],r=[];
     for(const e of B){if(e.lat==null)continue;
       if(e._psn===undefined){const u=vivoPsn(e.lat,e.lon);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
-      if(e._psn===id)r.push(e);}
+      if(e._psn===id&&(e.llego||0)<=ahora()+60)r.push(e);}
     return r.sort((a,b)=>(b.llego||0)-(a.llego||0));
   }
   const ruta=(r,i)=>r?(r[i+2]||r[i]):null;
@@ -11167,7 +11248,8 @@ if(PAGINA==='vivo')(function(){
     popId=id;
     const c=VIVO.cruce,a=c?(c.aeronaves||[]).find(z=>z.psn===id&&z.estado!=='rodando'):null;
     const hist=bitaPsn(id),L=salidas();
-    const e=hist.find(z=>!z.salio&&(!a||z.icao===a.icao))||null;
+    const abierta=z=>!z.salio||z.salio>ahora();
+    const e=hist.find(z=>abierta(z)&&(!a||z.icao===a.icao))||null;
     const si=getSalaInfo(id),salas=salasDe(id);
     let h=`<div class="tvf-h"><span class="tvf-n" style="--opc:${(a&&a.opcol)||'#64748b'}">${esc(id)}</span><span><b>${esc(si.shortTag||'')}</b><small>${salas.length?'Sala '+salas.map(esc).join(' / '):esc((si.sala||'').split(' · ')[0])}</small></span><button class="pp-x" id="tvfX" aria-label="Cerrar">✕</button></div><div class="tvf-b">`;
     if(a){
@@ -11201,7 +11283,7 @@ if(PAGINA==='vivo')(function(){
       h+=`<div class="tvf-s"><h4>🕘 Operados aquí (últimas ${20} h)</h4>`+ops.map(z=>{
         const ri=z.ruta_in,ro=z.ruta_out||(ri&&esBog(ri[0])?ri:null);
         const ll=[z.aterrizo?'aterrizó '+hm(z.aterrizo):null,ri&&esBog(ri[1])?'de '+esc(ruta(ri,0)):null].filter(Boolean).join(' ');
-        const sa=[z.salio?(z.como==='sin señal'?'dejó de verse ':'salió ')+hm(z.salio):'sigue',z.despego?'despegó '+hm(z.despego):null,ro?'a '+esc(ruta(ro,1)):null].filter(Boolean).join(' · ');
+        const sa=[z.salio&&z.salio<=ahora()?(z.como==='sin señal'?'dejó de verse ':'salió ')+hm(z.salio):'sigue',z.despego&&z.despego<=ahora()?'despegó '+hm(z.despego):null,ro?'a '+esc(ruta(ro,1)):null].filter(Boolean).join(' · ');
         return `<p class="tvf-op"><b>${esc(z.cs_in||z.matricula||z.icao)}${z.cs_out?' → '+esc(z.cs_out):''}</b> <small>${esc(z.tipo||'')}</small><br><small>🛬 ${hm(z.llego)}${ll?' · '+ll:''}<br>🛫 ${sa}</small></p>`;}).join('')+`</div>`;
     }
     h+=`<small class="tvf-nota">Horas aproximadas (el robot toma una foto cada 5 min). Datos públicos ADS-B, no es la asignación oficial.</small></div>`;
@@ -11267,6 +11349,203 @@ if(PAGINA==='vivo')(function(){
   $('tvTabQuita').onclick=()=>{TAB=null;try{localStorage.removeItem(TK);}catch(e){}tabPinta();if(popId)abreEn(popId);};
   tabPinta();
   window.__tvf={leeTablero,tvfAgrupa,vuelo,proxSalida,salidas};
+})();
+/* ===================== v104: LÍNEA DEL TIEMPO DE OPERACIÓN EN TIEMPO REAL =====================
+   Guarda cada foto que llega y deja volver atrás con una línea del tiempo del mismo formato que
+   la de las otras secciones (.lin-bar: barras de ocupación, horas, deslizador, ◀ ▶ ▶, velocidad).
+   Fotos: historia.json del robot (rama envivo, últimas 24 h, ver tools/envivo.py) y las que esta
+   página va trayendo, guardadas en el navegador (IndexedDB «psn_v104_vivo», 7 días).
+   Mientras se ve una foto pasada (TVT.t), vivoAplica pinta esa foto (VIVO.os con _hist) y la
+   página sigue trayendo las nuevas por debajo; «🔴 En vivo» vuelve a la última. */
+if(PAGINA==='vivo')(function(){
+  const HIST_URL=VIVO_URL.replace(/envivo\.json$/,'historia.json');
+  const DIAS=7,TVLK='psn_v104_lin';
+  const TVT={t:null,i:-1,fotos:[],snap:null,live:null,play:null,vel:1,ocu:new Map()};
+  window.TVT=TVT;
+  const bar=$('tvLin'),rng=$('tvLinRange');
+  const hm=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ts*1000));
+  const dia=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',weekday:'short',day:'numeric'}).format(new Date(ts*1000));
+
+  /* ---------- fotos: formato compacto [icao, cs, lat, lon, vel, tipo, memoria, red2, intl] ---------- */
+  function compacta(os){
+    const f=(a,m,r)=>[a.icao,a.cs||'',a.lat,a.lon,a.vel||0,a.tipo||'',m,r,a.intl==null?null:(a.intl?1:0)];
+    const r2=os.red2||{};
+    return{e:os.epoch,h:os.hora_local,a:[].concat(
+      (os.aeronaves||[]).filter(a=>a.suelo!==false).map(a=>f(a,0,0)),(os.memoria||[]).map(a=>f(a,1,0)),
+      (r2.aeronaves||[]).filter(a=>a.suelo!==false).map(a=>f(a,0,1)),(r2.memoria||[]).map(a=>f(a,1,1)))};
+  }
+  function expande(fo){
+    const os={epoch:fo.e,hora_local:fo.h,fuente:'Foto guardada',aeronaves:[],memoria:[],red2:{fuente:'segunda red',epoch:fo.e,aeronaves:[],memoria:[]},_hist:true,
+      bitacora:(TVT.live&&TVT.live.bitacora)||[]};
+    for(const r of fo.a){
+      const a={icao:r[0],cs:r[1],lat:r[2],lon:r[3],vel:r[4],suelo:true,visto:fo.e};
+      if(r[5])a.tipo=r[5];if(r[8]!=null)a.intl=!!r[8];
+      (r[7]?(r[6]?os.red2.memoria:os.red2.aeronaves):(r[6]?os.memoria:os.aeronaves)).push(a);
+    }
+    if(TVT.live&&TVT.live.red2)os.red2.fuente=TVT.live.red2.fuente;
+    return os;
+  }
+  /* PSN ocupadas en una foto (para las barras), sin rehacer todo el cruce */
+  function ocupadas(fo){
+    if(TVT.ocu.has(fo.e))return TVT.ocu.get(fo.e);
+    const s=new Set();
+    for(const r of fo.a){if((r[4]||0)>=VIVO_QUIETO)continue;const u=vivoPsn(r[2],r[3]);if(u.dist<=VIVO_CERCA)s.add(u.psn);}
+    TVT.ocu.set(fo.e,s.size);return s.size;
+  }
+
+  /* ---------- guardado en el navegador (IndexedDB) ---------- */
+  let dbp=null;
+  const db=()=>dbp||(dbp=new Promise((ok,mal)=>{try{const q=indexedDB.open('psn_v104_vivo',1);
+    q.onupgradeneeded=()=>q.result.createObjectStore('fotos',{keyPath:'e'});q.onsuccess=()=>ok(q.result);q.onerror=()=>mal(q.error);}catch(e){mal(e);}}));
+  async function guardaLocal(fo){try{const d=await db();const tx=d.transaction('fotos','readwrite');tx.objectStore('fotos').put(fo);}catch(e){}}
+  async function leeLocal(){try{const d=await db();return await new Promise(ok=>{const q=d.transaction('fotos','readwrite').objectStore('fotos').getAll();
+    q.onsuccess=()=>{const lim=Date.now()/1000-DIAS*86400,st=d.transaction('fotos','readwrite').objectStore('fotos');
+      ok(q.result.filter(f=>{if(f.e<lim){try{st.delete(f.e);}catch(e){}return false;}return true;}));};q.onerror=()=>ok([]);});}catch(e){return[];}}
+  function mezcla(L){
+    const m=new Map(TVT.fotos.map(f=>[f.e,f]));
+    for(const f of L)if(f&&f.e&&!m.has(f.e))m.set(f.e,f);
+    TVT.fotos=[...m.values()].sort((a,b)=>a.e-b.e);
+  }
+  async function trae(){
+    try{const r=await fetch(HIST_URL+'?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();mezcla(j.fotos||[]);for(const f of j.fotos||[])guardaLocal(f);}}catch(e){}
+    pinta();
+  }
+
+  /* ---------- la foto que se ve ---------- */
+  const _va=vivoAplica;
+  vivoAplica=function(){
+    if(VIVO.os&&!VIVO.os._hist){
+      const nueva=!TVT.live||TVT.live.epoch!==VIVO.os.epoch;
+      TVT.live=VIVO.os;
+      if(nueva&&VIVO.os.epoch){const fo=compacta(VIVO.os);mezcla([fo]);guardaLocal(fo);setTimeout(pinta,0);}
+    }
+    if(TVT.t&&TVT.snap)VIVO.os=TVT.snap;else if(TVT.live)VIVO.os=TVT.live;
+    return _va();
+  };
+  function ir(i){
+    const n=TVT.fotos.length;if(!n)return;
+    i=Math.max(0,Math.min(n,i));
+    if(i>=n||(i===n-1&&TVT.live&&TVT.fotos[n-1].e===TVT.live.epoch)){vivo();return;}
+    TVT.i=i;TVT.t=TVT.fotos[i].e;TVT.snap=expande(TVT.fotos[i]);
+    try{vivoAplica();}catch(e){}
+    pinta();
+  }
+  function vivo(){
+    TVT.t=null;TVT.snap=null;TVT.i=-1;para();
+    if(TVT.live)VIVO.os=TVT.live;
+    try{vivoAplica();}catch(e){}
+    pinta();
+  }
+  const VELS=[[1,'Normal'],[2,'Rápido'],[4,'Muy rápido'],[.5,'Lento']];
+  function para(){clearInterval(TVT.play);TVT.play=null;$('tvLinPlay').textContent='▶';}
+  function juega(){
+    if(TVT.play){para();return;}
+    if(!TVT.t){const n=TVT.fotos.length;if(n<2)return;ir(Math.max(0,n-1-36));}   /* desde 3 h atrás */
+    $('tvLinPlay').textContent='⏸';
+    TVT.play=setInterval(()=>{const n=TVT.fotos.length;if(!TVT.t||TVT.i>=n-1){vivo();return;}ir(TVT.i+1);},Math.round(800/TVT.vel));
+  }
+
+  /* ---------- la barra ---------- */
+  function pinta(){
+    const F=TVT.fotos,n=F.length;
+    if(!n){$('tvLinT').textContent='Aún no hay fotos guardadas';$('tvLinStrip').replaceChildren();return;}
+    const cur=TVT.t?TVT.i:n;
+    rng.max=n;rng.value=cur;
+    /* barras: como mucho 144 (cada barra junta varias fotos si hay muchas) */
+    const paso=Math.max(1,Math.ceil(n/144)),st=$('tvLinStrip');
+    const vals=[];for(let i=0;i<n;i+=paso){let m=0;for(let k=i;k<Math.min(n,i+paso);k++)m=Math.max(m,ocupadas(F[k]));vals.push([i,m]);}
+    const mx=Math.max(1,...vals.map(v=>v[1]));
+    st.replaceChildren(...vals.map(([i,m])=>{const b=document.createElement('i');b.style.height=(8+92*m/mx)+'%';b.dataset.i=i;
+      if(TVT.t&&TVT.i>=i&&TVT.i<i+paso)b.className='now';else if(!TVT.t&&i+paso>=n)b.className='now';
+      b.title=hm(F[i].e)+' · '+m+' PSN con avión';return b;}));
+    /* horas */
+    const t0=F[0].e,t1=F[n-1].e,span=Math.max(1,t1-t0),tk=$('tvLinTicks');
+    const marcas=[];const salto=span>2*86400?6:span>86400?4:span>8*3600?3:1;
+    let h=Math.ceil(t0/3600)*3600;for(;h<=t1;h+=3600){const hh=+new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',hour:'numeric',hour12:false}).format(new Date(h*1000))%24;if(hh%salto===0)marcas.push(h);}
+    tk.innerHTML=marcas.slice(0,9).map(x=>`<span>${hh(x)}</span>`).join('');
+    const f=TVT.t?F[TVT.i]:null;
+    $('tvLinT').textContent=f?`${dia(f.e)} · ${hm(f.e)} · ${ocupadas(f)} PSN`:`🔴 Ahora${TVT.live?' · foto de las '+hm(TVT.live.epoch):''}`;
+    $('tvLinVivo').classList.toggle('on',!TVT.t);
+    $('tvLinN').textContent=`${n} fotos guardadas, desde ${dia(t0)} ${hm(t0)}, una cada 5 min (las del robot de las últimas 24 h y las que esta página ha traído en los últimos ${DIAS} días).`;
+    document.body.classList.toggle('tv-pasado',!!TVT.t);
+  }
+  const hh=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',hour12:true}).format(new Date(ts*1000)).replace(/\s?a\.\s?m\.|\s?p\.\s?m\./,m=>/p/.test(m)?'p':'a');
+  rng.addEventListener('input',()=>{para();ir(+rng.value);});
+  $('tvLinStrip').addEventListener('click',e=>{const b=e.target.closest('i');if(b){para();ir(+b.dataset.i);}});
+  $('tvLinPrev').onclick=()=>{para();ir((TVT.t?TVT.i:TVT.fotos.length)-1);};
+  $('tvLinNext').onclick=()=>{para();if(TVT.t)ir(TVT.i+1);};
+  $('tvLinPlay').onclick=juega;
+  $('tvLinVivo').onclick=vivo;
+  $('tvLinVel').onclick=()=>{const k=VELS.findIndex(v=>v[0]===TVT.vel);const v=VELS[(k+1)%VELS.length];TVT.vel=v[0];$('tvLinVel').textContent=v[1];if(TVT.play){para();juega();}};
+  /* mostrar u ocultar la línea (se recuerda) */
+  function muestra(on){bar.hidden=!on;try{localStorage.setItem(TVLK,on?'1':'0');}catch(e){}$('tvLinTog').classList.toggle('on',on);
+    if(!on&&TVT.t)vivo();setTimeout(()=>{try{window.__menuSube&&window.__menuSube();window.__tvAltos&&window.__tvAltos();}catch(e){}},30);}
+  $('tvLinX').onclick=()=>muestra(false);
+  $('tvLinTog').onclick=()=>muestra(bar.hidden);
+  let ini='1';try{ini=localStorage.getItem(TVLK)||'1';}catch(e){}
+  muestra(ini==='1');
+  window.__tvLin={trae,ir,vivo,pinta};
+  leeLocal().then(L=>{mezcla(L);pinta();trae();});
+  setInterval(()=>{if(!document.hidden)trae();},5*60000);
+  pinta();
+})();
+/* ===================== v104: MÓDULO DEL SWING GATE (tiempo real, abajo, solo en el esquema) =====================
+   Cómo está trabajando ahora cada PSN de puente flexible (17, 19, 20, 22, 24): las dos salas que
+   puede atender (C nacional / B internacional), cuál está activa según el vuelo que hay en la
+   posición y, si hay tablero de salidas, el próximo vuelo y hacia qué sala debe quedar el puente.
+   Se prende y apaga con «🚪 Swing» (clave psn_v104_sgmod); en el mapa real no se muestra. */
+if(PAGINA==='vivo')(function(){
+  const SW=['17','19','20','22','24'],K='psn_v104_sgmod';
+  const mod=$('tvSgMod'),tog=$('tvSgTog');
+  /* de entrada prendido en computador y tablet; en teléfono apagado (se prende con el botón) */
+  let on=innerWidth>=900;try{const v=localStorage.getItem(K);if(v)on=v==='1';}catch(e){}
+  const hm=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ts*1000));
+  const esquema=()=>!document.body.classList.contains('geo-mode');
+  function pinta(){
+    const ver=on&&esquema();
+    mod.hidden=!ver;tog.classList.toggle('on',on);
+    tog.title=esquema()?'Módulo del Swing gate abajo':'El módulo del Swing gate solo se ve en el esquema';
+    altos();
+    if(!ver)return;
+    const c=VIVO.cruce,m=new Map();
+    if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
+    const F=window.__tvf,L=F?F.salidas():[];
+    let h='';
+    for(const id of SW){
+      const s=PSN_SALA[id]||{},a=m.get(id);
+      let t=a?a.tipoOp:null,porque=a?(a.opSeguro?'por la ruta del vuelo':'por la aerolínea (probable)'):'';
+      let ps=null;try{ps=F&&F.proxSalida(id,a,null,L);}catch(e){}
+      /* el tablero dice qué sala usa el próximo vuelo: manda sobre lo probable */
+      if(ps&&ps.s&&ps.s.s){const ts=ps.s.s===s.int?'int':ps.s.s===s.nal?'nal':null;if(ts&&(!a||!a.opSeguro)){t=ts;porque='por el tablero de salidas';}}
+      const cls=t==='int'?'int':t==='nal'?'nal':a?'dud':'libre';
+      h+=`<button class="sgm ${cls}" data-p="${id}">
+        <span class="sgm-p">${id}</span>
+        <span class="sgm-salas"><i class="sgm-c${t==='nal'?' act':''}">${esc(s.nal||'C')}<small>nacional</small></i><i class="sgm-b${t==='int'?' act':''}">${esc(s.int||'B')}<small>internacional</small></i></span>
+        <span class="sgm-av">${a?`<b>${esc(a.cs||a.matricula||'avión')}</b> ${esc(a.tipo||'')} · Cat. ${esc(a.cat||'?')}`:'<b>Libre</b>'}</span>
+        <small class="sgm-q">${t==='int'?'Puente a sala '+esc(s.int||'B'):t==='nal'?'Puente a sala '+esc(s.nal||'C'):a?'Sala por confirmar':'Sin avión'}${porque?' · '+porque:''}</small>
+        ${ps&&ps.s?`<small class="sgm-sal">🛫 ${esc(ps.s.v[0])} ${hm(ps.s.t)} → ${esc(ps.s.d||'?')} (sala ${esc(ps.s.s||'?')})</small>`:''}
+      </button>`;
+    }
+    mod.innerHTML=`<div class="sgm-h"><b>🚪 Swing gate: cómo está trabajando</b><small>Cada posición atiende una sala nacional (C) o una internacional (B) según el vuelo.</small><button class="lp-x" id="sgmX" aria-label="Ocultar el módulo">✕</button></div><div class="sgm-row">${h}</div>`;
+    $('sgmX').onclick=()=>pon(false);
+  }
+  function pon(v){on=v;try{localStorage.setItem(K,v?'1':'0');}catch(e){}pinta();setTimeout(()=>{try{window.__menuSube&&window.__menuSube();}catch(e){}},30);}
+  /* alto de lo que hay abajo (línea + módulo) para que el panel y la ventana no queden debajo */
+  function altos(){
+    let a=0;const lin=$('tvLin');
+    if(lin&&!lin.hidden)a+=lin.getBoundingClientRect().height+8;
+    document.documentElement.style.setProperty('--tvlin-alto',Math.round(a)+'px');
+    if(!mod.hidden)a+=mod.getBoundingClientRect().height+8;
+    document.documentElement.style.setProperty('--tv-abajo',Math.round(a)+'px');
+  }
+  window.__tvAltos=altos;
+  tog.onclick=()=>{if(!esquema()){toast('El módulo del Swing gate solo se ve en el esquema (Ajustes → vista).');if(!on)pon(true);return;}pon(!on);};
+  mod.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&&window.__tvPop)window.__tvPop.abre(b.dataset.p);});
+  const _vp=vivoPinta;vivoPinta=function(){_vp();try{pinta();}catch(e){}};
+  const _sg=setGeo;setGeo=function(){const r=_sg.apply(this,arguments);try{pinta();}catch(e){}return r;};
+  addEventListener('resize',()=>setTimeout(altos,80));
+  setInterval(altos,1500);
+  pinta();
 })();
 </script>
 </body>

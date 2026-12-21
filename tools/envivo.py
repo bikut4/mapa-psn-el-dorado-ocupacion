@@ -132,6 +132,7 @@ def cerca(a, b, m=40):
     return dx * dx + dy * dy < m * m
 
 
+HIST_H = 24            # horas de fotos guardadas en historia.json
 BITA_H = 20            # horas de bitácora que se guardan
 
 
@@ -318,6 +319,18 @@ def main():
            'memoria': sorted(memoria, key=lambda a: a['icao']),
            'red2': red2, 'bitacora': bita, 'fallas': fallas}
     json.dump(out, open(os.path.join(OUT, 'envivo.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
+    # v104: historia de las fotos (24 h) para la línea del tiempo de Operación en tiempo real.
+    # Solo aviones en tierra, compactos: [icao, cs, lat, lon, vel, tipo, memoria, red2, intl]
+    hist = leer('historia.json', {})
+    fotos = [f for f in hist.get('fotos') or [] if ahora - f['e'] < HIST_H * 3600 and f['e'] != ahora]
+    fila = lambda a, m, r: [a['icao'], a.get('cs') or '', a['lat'], a['lon'], a.get('vel') or 0, a.get('tipo') or '',
+                            1 if m else 0, 1 if r else 0, None if a.get('intl') is None else (1 if a['intl'] else 0)]
+    filas = [fila(a, 0, 0) for a in vistos.values() if a.get('suelo')] + [fila(a, 1, 0) for a in memoria]
+    filas += [fila(a, 0, 1) for a in ((red2 or {}).get('aeronaves') or []) if a.get('suelo')]
+    filas += [fila(a, 1, 1) for a in ((red2 or {}).get('memoria') or [])]
+    fotos.append({'e': ahora, 'h': hora, 'a': filas})
+    json.dump({'v': 1, 'fotos': sorted(fotos, key=lambda f: f['e'])}, open(os.path.join(OUT, 'historia.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     json.dump(tipos, open(os.path.join(OUT, 'tipos.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
