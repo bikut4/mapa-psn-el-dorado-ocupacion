@@ -306,6 +306,7 @@
 <!-- v99: operación en tiempo real (solo en tiempo-real/) -->
 <aside class="tv-panel" id="tvPanel" hidden aria-label="Operación en tiempo real">
   <div class="tv-head"><b>🔴 Operación en tiempo real</b><button class="lp-x" id="tvMin" aria-label="Plegar o desplegar">▾</button></div>
+  <div class="tv-tools"><button class="tv-ref" id="tvRef" title="Traer ya la última foto del robot">🔄 Actualizar</button><button class="tv-ref" id="tvLinTog" title="Mostrar u ocultar la línea del tiempo">🕘 Línea del tiempo</button><button class="tv-ref" id="tvSgTog" title="Módulo del Swing gate abajo (solo en el esquema)">🚪 Módulo Swing gate</button></div>
   <div class="tv-act" id="tvAct"></div>
   <small class="tv-rev" id="tvRev"></small>
   <div class="tv-tabs"><button data-tab="ocu" class="on">🛩️ Ocupación</button><button data-tab="sg">🚪 Swing gate</button><button data-tab="tab">🛫 Salidas</button></div>
@@ -323,6 +324,25 @@
     <small class="lp-note tv-nota" id="tvNota"></small>
   </div>
 </aside>
+<!-- v104: línea del tiempo de tiempo real (mismo formato que la de las otras secciones) -->
+<div class="lin-bar tv-lin" id="tvLin" hidden role="group" aria-label="Línea del tiempo de la operación en tiempo real">
+  <div class="lin-kpi" id="tvLinKpi"></div>
+  <div class="lin-strip" id="tvLinStrip"></div>
+  <div class="lin-ticks" id="tvLinTicks"></div>
+  <input type="range" id="tvLinRange" min="0" max="1" step="1" value="1" aria-label="Momento">
+  <div class="lin-row">
+    <button id="tvLinPrev" aria-label="Foto anterior">◀</button>
+    <button id="tvLinPlay" class="pri" aria-label="Reproducir">▶</button>
+    <button id="tvLinNext" aria-label="Foto siguiente">▶</button>
+    <b id="tvLinT">—</b>
+    <button id="tvLinVel" title="Velocidad de la reproducción">Normal</button>
+    <button id="tvLinVivo" class="tv-envivo on" title="Volver a la operación en tiempo real">🔴 En vivo</button>
+    <button id="tvLinX" aria-label="Ocultar la línea del tiempo">✕</button>
+  </div>
+  <div class="lin-n" id="tvLinN"></div>
+</div>
+<!-- v104: módulo del Swing gate (abajo, solo en el esquema) -->
+<div class="tv-sgmod" id="tvSgMod" hidden role="region" aria-label="Funcionamiento del Swing gate"></div>
 <!-- Ocupación estimada -->
 <div class="layers-panel ocu-panel" id="ocuPanel" role="dialog" aria-label="Ocupación estimada">
   <div class="lp-head"><b>🛩 Ocupación estimada</b><button class="lp-x" id="ocuClose" aria-label="Cerrar">✕</button></div>

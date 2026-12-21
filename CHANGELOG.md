@@ -1,6 +1,6 @@
 # Historial
 
-## v104 — aviación general, sugeridas por franja horaria y app instalable
+## v105 — aviación general, sugeridas por franja horaria y app instalable
 - **📊 Análisis técnico: pasajeros y carga por separado.** Una tabla nueva compara las dos
   operaciones: vuelos, llegadas y salidas, pico en tierra y a qué hora, promedio, horas en tierra,
   PSN usadas, % en contacto, vuelos sin posición, cuántas horas-PSN le cierra cada una a sus vecinas
@@ -59,6 +59,16 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+## v104 — tiempo real: actualizar, línea del tiempo y módulo del Swing gate
+- Botón **🔄 Actualizar** para traer la última foto cuando quieras, sin esperar el minuto.
+- **Línea del tiempo** abajo, con el mismo formato de las otras secciones (barras de ocupación,
+  horas, deslizador, ◀ ▶ ▶ y velocidad): se puede volver a cualquier foto guardada y con
+  **🔴 En vivo** se regresa a ahora. Se guardan las fotos del robot de las últimas 24 h
+  (`historia.json`) y las que la página va trayendo, en el navegador, por 7 días.
+- **Módulo del Swing gate** abajo, solo en el esquema: las PSN 17, 19, 20, 22 y 24 con sus dos
+  salas (C nacional, B internacional), cuál está activa según el vuelo y, si hay tablero, el
+  próximo vuelo. Se prende y apaga con **🚪 Módulo Swing gate**.
+
 ## v103 — tiempo real: ventana con los vuelos de cada PSN
 - En **Operación en tiempo real**, tocar una PSN ya no mueve ni cambia el mapa: abre una ventana con
   el avión que está ahí, su **llegada** (hora de aterrizaje y origen) y su **salida** (itinerario,

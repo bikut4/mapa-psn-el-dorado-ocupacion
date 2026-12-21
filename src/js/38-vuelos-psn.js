@@ -18,7 +18,7 @@ if(PAGINA==='vivo')(function(){
     THY:'TK',ACA:'AC',BAW:'BA',SKU:'H2',AZU:'AD',CNF:'CF',SAR:'SR',ADA:'ZQ',KRE:'7P',CCA:'CA',QTR:'QR',ANE:'YW',
     LCO:'L7',ABX:'GB',UPS:'5X',FDX:'FX',DHL:'D0',GTI:'5Y',CKS:'K4',AJT:'M6'};
   const hm=ts=>ts?new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ts*1000)):'—';
-  const ahora=()=>Date.now()/1000;
+  const ahora=()=>(VIVO.os&&VIVO.os._hist&&VIVO.os.epoch)||Date.now()/1000;   /* v104: en una foto pasada, la hora de esa foto */
   /* «AVA9301» -> {al:'AV',n:'9301'}; «AV 9301» también */
   function vuelo(cs){
     cs=String(cs||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -120,7 +120,7 @@ if(PAGINA==='vivo')(function(){
     const B=(VIVO.os&&VIVO.os.bitacora)||[],r=[];
     for(const e of B){if(e.lat==null)continue;
       if(e._psn===undefined){const u=vivoPsn(e.lat,e.lon);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
-      if(e._psn===id)r.push(e);}
+      if(e._psn===id&&(e.llego||0)<=ahora()+60)r.push(e);}
     return r.sort((a,b)=>(b.llego||0)-(a.llego||0));
   }
   const ruta=(r,i)=>r?(r[i+2]||r[i]):null;
@@ -137,7 +137,8 @@ if(PAGINA==='vivo')(function(){
     popId=id;
     const c=VIVO.cruce,a=c?(c.aeronaves||[]).find(z=>z.psn===id&&z.estado!=='rodando'):null;
     const hist=bitaPsn(id),L=salidas();
-    const e=hist.find(z=>!z.salio&&(!a||z.icao===a.icao))||null;
+    const abierta=z=>!z.salio||z.salio>ahora();
+    const e=hist.find(z=>abierta(z)&&(!a||z.icao===a.icao))||null;
     const si=getSalaInfo(id),salas=salasDe(id);
     let h=`<div class="tvf-h"><span class="tvf-n" style="--opc:${(a&&a.opcol)||'#64748b'}">${esc(id)}</span><span><b>${esc(si.shortTag||'')}</b><small>${salas.length?'Sala '+salas.map(esc).join(' / '):esc((si.sala||'').split(' · ')[0])}</small></span><button class="pp-x" id="tvfX" aria-label="Cerrar">✕</button></div><div class="tvf-b">`;
     if(a){
@@ -171,7 +172,7 @@ if(PAGINA==='vivo')(function(){
       h+=`<div class="tvf-s"><h4>🕘 Operados aquí (últimas ${20} h)</h4>`+ops.map(z=>{
         const ri=z.ruta_in,ro=z.ruta_out||(ri&&esBog(ri[0])?ri:null);
         const ll=[z.aterrizo?'aterrizó '+hm(z.aterrizo):null,ri&&esBog(ri[1])?'de '+esc(ruta(ri,0)):null].filter(Boolean).join(' ');
-        const sa=[z.salio?(z.como==='sin señal'?'dejó de verse ':'salió ')+hm(z.salio):'sigue',z.despego?'despegó '+hm(z.despego):null,ro?'a '+esc(ruta(ro,1)):null].filter(Boolean).join(' · ');
+        const sa=[z.salio&&z.salio<=ahora()?(z.como==='sin señal'?'dejó de verse ':'salió ')+hm(z.salio):'sigue',z.despego&&z.despego<=ahora()?'despegó '+hm(z.despego):null,ro?'a '+esc(ruta(ro,1)):null].filter(Boolean).join(' · ');
         return `<p class="tvf-op"><b>${esc(z.cs_in||z.matricula||z.icao)}${z.cs_out?' → '+esc(z.cs_out):''}</b> <small>${esc(z.tipo||'')}</small><br><small>🛬 ${hm(z.llego)}${ll?' · '+ll:''}<br>🛫 ${sa}</small></p>`;}).join('')+`</div>`;
     }
     h+=`<small class="tvf-nota">Horas aproximadas (el robot toma una foto cada 5 min). Datos públicos ADS-B, no es la asignación oficial.</small></div>`;

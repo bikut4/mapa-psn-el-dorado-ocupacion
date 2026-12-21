@@ -37,13 +37,14 @@ if(PAGINA==='vivo')(function(){
   function pintaAct(){
     const os=VIVO.os,ahora=Date.now()/1000,e=os&&os.epoch;
     const edad=e?ahora-e:null,rev=TV.revisado?ahora-TV.revisado:null;
-    const viejo=edad!=null&&edad>20*60;
-    $('tvAct').className='tv-act'+(viejo?' viejo':'')+(!e?' sin':'');
-    $('tvAct').innerHTML=e?
+    const viejo=edad!=null&&edad>20*60&&!(os&&os._hist);
+    $('tvAct').className='tv-act'+(viejo?' viejo':'')+(!e?' sin':'')+(os&&os._hist?' hist':'');
+    $('tvAct').innerHTML=os&&os._hist?
+      `<span class="tv-dot"></span><div><b>🕘 Viendo las ${hora(e)}</b><small>foto guardada de ${hace(edad).replace('hace ','hace ')} · toca <b>🔴 En vivo</b> en la línea del tiempo para volver</small></div>`:e?
       `<span class="tv-dot"></span><div><b>Actualizado a las ${hora(e)}</b><small>${hace(edad)} · ${esc((os.fuente||'OpenSky').replace(/ \(ADS-B\)$/,''))}${os.red2&&(os.red2.aeronaves||[]).length?' + '+esc(os.red2.fuente.replace(/ \(ADS-B\)$/,'')):''}${VIVO.op?' + OPAIN':''}</small></div>`:
       `<span class="tv-dot"></span><div><b>${VIVO.err?'Sin datos en vivo':'Buscando datos en vivo…'}</b><small>${esc(VIVO.err||'')}</small></div>`;
     const prox=rev!=null?Math.max(0,60-rev):null;
-    $('tvRev').textContent=(rev!=null?'Revisado '+hace(rev)+(prox!=null?' · próxima revisión en '+Math.round(prox)+' s':''):'Revisando…')+
+    $('tvRev').textContent=(os&&os._hist?'Mientras ves una foto pasada la página sigue trayendo las nuevas. ':'')+(rev!=null?'Revisado '+hace(rev)+(prox!=null?' · próxima revisión en '+Math.round(prox)+' s':''):'Revisando…')+
       ' · el robot toma una foto cada 5 min'+(viejo?'. La foto tiene más de 20 min: puede que se hayan acabado las consultas gratis del día.':'');
   }
   function pinta(){
@@ -83,6 +84,9 @@ if(PAGINA==='vivo')(function(){
     const b=e.target.closest('[data-p]');if(b&&typeof focusPsn==='function'){focusPsn(b.dataset.p);if(matchMedia('(max-width:899px)').matches)panel.classList.add('min');return;}
     const t=e.target.closest('[data-tab]');if(t){TV.tab=t.dataset.tab;panel.dataset.tab=TV.tab;panel.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===t));panel.classList.remove('min');}
   });
+  /* v104: actualizar a gusto (trae ya la última foto; el robot la toma cada 5 min) */
+  panel.addEventListener('click',e=>{if(e.target.closest('#tvRef')){e.stopPropagation();const b=e.target.closest('#tvRef');b.disabled=true;b.textContent='⏳';
+    Promise.resolve(vivoTrae(true)).then(()=>window.__tvLin&&window.__tvLin.trae()).catch(()=>{}).finally(()=>{b.disabled=false;b.textContent='🔄 Actualizar';pintaAct();});}},true);
   $('tvMin').onclick=()=>panel.classList.toggle('min');
   panel.dataset.tab=TV.tab;
   /* v100: cada avión lleva el color de su operación (aro del mapa, icono y leyenda) */

@@ -5,7 +5,7 @@
 {
   const row=$('modoRow');
   document.body.append(row);row.classList.add('menu-abajo');
-  const QUIEN=['#sheet','#showDockBtn','#linBar','.sug-strip','.legend-strip','#psnPop','#hint'];
+  const QUIEN=['#sheet','#showDockBtn','#linBar','#tvLin','#tvSgMod','.sug-strip','.legend-strip','#psnPop','#hint'];
   let ult=-1;
   const sube=()=>{
     if(document.body.classList.contains('gesto')||document.body.classList.contains('moviendo'))return;

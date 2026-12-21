@@ -7,7 +7,7 @@
    Con el ajuste apagado, todas se ubican en las terminales y se resaltan igual. */
 /* Todo con var y armado en gaIni(): el mapa se dibuja al cargar, antes de que este archivo corra. */
 var GA_K,GA_CFG,GA_COL,GA_MAT,GA_ESTADO,GA_MOD,GA_MOTIVO;
-/* v104: tres formas de tratarla. quitar = fuera de todo, sin excepción; hangar = a sus hangares
+/* v105: tres formas de tratarla. quitar = fuera de todo, sin excepción; hangar = a sus hangares
    mientras quepan (si se llenan, la C o mayor va a la terminal en rosado); contar = en las terminales */
 var GA_MODOS={quitar:'🚫 Quitarla de todo',hangar:'🛩 A sus hangares',contar:'Contarla en las terminales'};
 var GA_MODOS_TIT={quitar:'Toda la aviación general y militar sale de los análisis y de las líneas del tiempo, sin excepción',
@@ -212,7 +212,7 @@ document.addEventListener('change',e=>{
   GA_HANG[z].cap=v;gaHangGuarda();gaRecalcula();
   toast(GA_HANG[z].nom+': '+v+' espacios supuestos.');
 });
-/* ---- v104: el mismo apartado en la Línea del tiempo y en el periodo de Ocupación ---- */
+/* ---- v105: el mismo apartado en la Línea del tiempo y en el periodo de Ocupación ---- */
 function gaPonApartados(){
   const caja=(id)=>{const d=document.createElement('details');d.className='ocu-sec ga-box';d.id=id;d.open=true;
     d.innerHTML='<summary>🛩 Aviación general y militar</summary><div class="psn-chips per-chips ga-modo"></div>'+
