@@ -343,7 +343,7 @@ function applyHud(){
     const on=HUDV[id]!==false&&perm.includes(id);
     if(id==='__pop'){if(!on)try{hidePop();}catch(e){}continue;} /* hidePop usa variables que aún no existen al cargar */
     if(id==='__sec'){document.querySelectorAll('.sec-chip,.sec-sel').forEach(e=>e.style.display=on?'':'none');continue;}
-    if(id==='__leg'){const e=document.querySelector('.legend-strip');if(e)e.style.visibility=on?'':'hidden';continue;}
+    if(id==='__leg'){document.body.classList.toggle('ley-off',!on);continue;} /* v93: la leyenda vive en #leyBar */
     const e=$(id);if(e)e.style.display=on?'':'none';
   }
   const sr=document.querySelector('.search-row');

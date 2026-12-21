@@ -12,6 +12,7 @@
   const SECT=['#zonePills','Ubícate',`Toca un sector (Espigón norte, Remotas, Carga…) para ir allá, o ${B('🗺 Todo el aeropuerto','suave')} para verlo completo.`];
   const VOLVER=['#openHelp','Volver a esta guía',`Con ${B('ⓘ','suave')} vuelves a ver esta guía cuando quieras. Ahí mismo están todos los colores y las palabras útiles.`];
   const VISTA=['#quickRow','Herramientas',`${B('🗂 Capas','suave')} elige qué se ve en el mapa y ${B('⚙️ Ajustes','suave')} cambia la vista (mapa real o esquema, tema y tamaños). Lo que cambies en Ajustes se queda en esta sección.`];
+  const LEY=['#leyBar','Los colores',`Esta franja siempre dice qué significa cada color que ves en el mapa, y cambia sola según lo que tengas abierto. Toca ${B('🎨','suave')} para dejar solo los puntos de color y otra vez para ver los nombres.`];
   const P={
     restr:[
       [null,'⚠️ Restricciones',`Aquí ves qué posiciones (PSN) quedan bloqueadas o con límite cuando ocupas una. Te mostramos cada parte en pocos pasos.`],
@@ -20,7 +21,7 @@
       ['#toggleMulti','Una o varias',`Empiezas con ${B('☝ Una PSN','suave')}: al tocar otra posición, la anterior se suelta. Toca ${B('☰ Varias PSN','suave')} para marcar varias a la vez y ver qué pasa si están ocupadas juntas.`],
       ['#showDockBtn','Los resultados',`En ${B('▲ Ver resultados y elegir avión','suave')} están ${B('⚠ Qué bloquea','suave')}, ${B('✈ Mi avión','suave')} (elige el tamaño o el modelo y el resultado se ajusta) y ${B('ℹ Sala y datos','suave')}.`],
       ['#quickRow','Herramientas',`${B('📋 Lista de PSN','suave')} muestra una posición y solo lo que restringe · ${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('✏️ Editar restricciones','suave')} cambia las reglas · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],
-      VOLVER],
+      LEY,VOLVER],
     ocu:[
       [null,'🛩️ Ocupación',`Aquí ves qué posiciones parecen ocupadas, con la señal pública de los aviones (ADS-B) y el tablero de vuelos. Es una estimación, no la asignación real.`],
       MENU,
@@ -28,7 +29,7 @@
       ['#toggleOcc','Máxima ocupación',`${B('Máx. ocupación','suave')} carga configuraciones de capacidad máxima y cuenta cuántos aviones de cada tamaño caben.`],
       BUSCA,SECT,
       ['#quickRow','Herramientas',`${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],
-      VOLVER],
+      LEY,VOLVER],
     linea:[ /* en computador y tablet (v88, clase lt-on) la barra de tiempo va arriba y el análisis a la derecha */
       [null,'⏱️ Línea del tiempo',`Aquí recorres el día o la semana y ves en el mapa cómo se van ocupando las posiciones, hora por hora.`],
       MENU,
@@ -38,6 +39,7 @@
       ['#nodes','El mapa',`Las posiciones se pintan según la hora elegida. Toca una para ver quién la ocupa.`],
       ['#ltMas','Mostrar',`${B('🗂 Mostrar','suave')} trae Ver todo el aeropuerto, mapa real o esquema, ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')}.`,LTON],
       [SECT[0],SECT[1],SECT[2],()=>!LTON()],[VISTA[0],VISTA[1],VISTA[2],()=>!LTON()],
+      LEY,
       [()=>LTON()?'#ltGuia':'#openHelp',VOLVER[1],`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras. Ahí mismo están todos los colores y las palabras útiles.`]],
     edit:[
       [null,'✏️ Edición del mapa',`Este módulo es solo para cambiar la visual del mapa, para el personal que desarrolla la aplicación. Lo que cambies aquí se ve en todas las secciones.`],
