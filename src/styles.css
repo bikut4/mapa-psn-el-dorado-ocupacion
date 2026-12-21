@@ -1893,3 +1893,53 @@ body #map{background:var(--bg-app)}
 :root body .lt-drop button,:root body.dark-mode .lt-drop button{color:var(--text-primary);background:transparent;border:0;border-radius:10px}
 :root body .lt-drop button:hover,:root body.dark-mode .lt-drop button:hover{background:var(--bg-hover)}
 :root body.lt-on .tema-fab,:root body.dark-mode.lt-on .tema-fab{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32);color:#fff}
+/* ===== v99: operación en tiempo real (página tiempo-real/) ===== */
+body.pag-vivo{--sec:#dc2626}
+body.pag-vivo .search-row,body.pag-vivo #sheet,body.pag-vivo #showDockBtn,body.pag-vivo .sug-strip,
+body.pag-vivo #ocuPanel,body.pag-vivo #linBar,body.pag-vivo #hint{display:none!important}
+.tv-panel{position:fixed;z-index:40;right:12px;top:12px;bottom:74px;width:min(380px,34vw);display:flex;flex-direction:column;
+  background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a);border:1px solid var(--border-color,#e2e8f0);border-radius:18px;
+  box-shadow:0 10px 30px rgba(15,23,42,.18);overflow:hidden;font-size:calc(.86rem * var(--ui-fs,1))}
+.tv-panel[hidden]{display:none!important}
+.tv-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 4px}
+.tv-head b{font-size:1rem}
+.tv-act{display:flex;align-items:center;gap:10px;margin:4px 12px 0;padding:10px 12px;border-radius:14px;background:var(--success-soft,#dcfce7);color:var(--text-primary)}
+.tv-act b{display:block;font-size:1.08rem}.tv-act small{color:var(--text-secondary,#475569)}
+.tv-dot{width:12px;height:12px;border-radius:50%;background:#16a34a;flex:none;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:tvLat 2s infinite}
+.tv-act.viejo{background:var(--danger-soft,#fee2e2)}.tv-act.viejo .tv-dot{background:#dc2626;animation:none}
+.tv-act.sin{background:var(--bg-surface-2,#f1f5f9)}.tv-act.sin .tv-dot{background:#94a3b8;animation:none}
+@keyframes tvLat{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}70%{box-shadow:0 0 0 9px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+.tv-rev{display:block;margin:5px 14px 4px;color:var(--text-muted,#64748b);font-size:.72rem}
+.tv-tabs{display:none;gap:6px;margin:4px 12px}
+.tv-tabs button{flex:1;border:1px solid var(--border-color,#e2e8f0);background:var(--bg-surface-2,#f8fafc);color:inherit;border-radius:10px;padding:7px;font-weight:700}
+.tv-tabs button.on{background:var(--primary,#1d4ed8);color:var(--on-primary,#fff);border-color:transparent}
+.tv-body{overflow:auto;padding:4px 12px 12px;flex:1}
+.tv-sec{margin-top:10px;padding:10px;border:1px solid var(--border-color,#e2e8f0);border-radius:14px;background:var(--bg-surface-2,#f8fafc)}
+.tv-sec h3{margin:0 0 6px;font-size:.92rem}
+.tv-sg{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;border-radius:12px;padding:8px 10px;margin-bottom:6px;background:var(--bg-surface,#fff);color:inherit;border-left:5px solid #94a3b8}
+.tv-sg .sg-p{font-weight:800;font-size:1.05rem;min-width:30px}
+.tv-sg .sg-t{flex:1;min-width:0}.tv-sg .sg-t b{display:block}.tv-sg .sg-t small{color:var(--text-secondary,#475569)}
+.tv-sg .sg-m{font-size:.72rem;font-weight:800;text-align:right;max-width:96px}
+.tv-sg.nal{border-left-color:#0284c7}.tv-sg.nal .sg-m{color:#0369a1}
+.tv-sg.int{border-left-color:#7c3aed}.tv-sg.int .sg-m{color:#6d28d9}
+.tv-sg.dud{border-left-color:#ca8a04}.tv-sg.dud .sg-m{color:#a16207}
+.tv-sg.libre{opacity:.75}
+.tv-sgsum i.nal b{color:#0369a1}.tv-sgsum i.int b{color:#6d28d9}.tv-sgsum i.dud b{color:#a16207}
+.tv-nota{display:block;margin-top:10px}
+body.dark-mode .tv-sg.nal .sg-m,body.dark-mode .tv-sgsum i.nal b{color:#7dd3fc}
+body.dark-mode .tv-sg.int .sg-m,body.dark-mode .tv-sgsum i.int b{color:#c4b5fd}
+body.dark-mode .tv-sg.dud .sg-m,body.dark-mode .tv-sgsum i.dud b{color:#fde68a}
+/* en computador el mapa deja libre la columna del panel */
+@media (min-width:900px){body.pag-vivo .hud{right:calc(min(380px,34vw) + 24px)}}
+/* teléfono y tablet angosta: el panel va abajo, con pestañas, y se puede plegar */
+@media (max-width:899px){
+  .tv-panel{left:8px;right:8px;top:auto;bottom:66px;width:auto;max-height:52vh}
+  .tv-tabs{display:flex}
+  .tv-panel[data-tab="ocu"] .tv-sgsec{display:none}
+  .tv-panel[data-tab="sg"] .tv-sec.tv-ocu{display:none}
+  .tv-panel.min .tv-body,.tv-panel.min .tv-rev{display:none}
+  .tv-panel.min #tvMin{transform:rotate(180deg)}
+}
+@media (max-width:899px) and (orientation:landscape) and (max-height:500px){
+  .tv-panel{left:auto;right:8px;top:8px;bottom:60px;width:min(330px,46vw);max-height:none}
+}

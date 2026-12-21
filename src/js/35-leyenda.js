@@ -28,7 +28,7 @@ function leyItems(){
     it.push(leyItem('#a16207','d','Criterio propio'),leyItem('#7dd3fc','d','Por la sala'),leyItem('#14b8a6','d','Confirmada ADS-B'));
   }else if(vivo){
     it.push(leyItem(VIVO_COL.ambas,'d','Coinciden'),leyItem(VIVO_COL.distinto,'d','Avión distinto'),
-      leyItem(VIVO_COL.solo_os,'d','Solo OpenSky'),leyItem(VIVO_COL.solo_op,'d','Solo OPAIN'));
+      leyItem(VIVO_COL.solo_os,'d','Solo OpenSky'),leyItem(VIVO_COL.solo_op,'d',vivoTxt('solo_op')));
   }else if(ocu){
     it.push(leyItem('#14b8a6','d','Con avión (ADS-B)'));
     if(window.__geoOn)it.push(leyItem('#0f172a','f','Avión rodando'));

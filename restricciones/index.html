@@ -1911,6 +1911,56 @@ body #map{background:var(--bg-app)}
 :root body .lt-drop button,:root body.dark-mode .lt-drop button{color:var(--text-primary);background:transparent;border:0;border-radius:10px}
 :root body .lt-drop button:hover,:root body.dark-mode .lt-drop button:hover{background:var(--bg-hover)}
 :root body.lt-on .tema-fab,:root body.dark-mode.lt-on .tema-fab{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32);color:#fff}
+/* ===== v99: operación en tiempo real (página tiempo-real/) ===== */
+body.pag-vivo{--sec:#dc2626}
+body.pag-vivo .search-row,body.pag-vivo #sheet,body.pag-vivo #showDockBtn,body.pag-vivo .sug-strip,
+body.pag-vivo #ocuPanel,body.pag-vivo #linBar,body.pag-vivo #hint{display:none!important}
+.tv-panel{position:fixed;z-index:40;right:12px;top:12px;bottom:74px;width:min(380px,34vw);display:flex;flex-direction:column;
+  background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a);border:1px solid var(--border-color,#e2e8f0);border-radius:18px;
+  box-shadow:0 10px 30px rgba(15,23,42,.18);overflow:hidden;font-size:calc(.86rem * var(--ui-fs,1))}
+.tv-panel[hidden]{display:none!important}
+.tv-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 4px}
+.tv-head b{font-size:1rem}
+.tv-act{display:flex;align-items:center;gap:10px;margin:4px 12px 0;padding:10px 12px;border-radius:14px;background:var(--success-soft,#dcfce7);color:var(--text-primary)}
+.tv-act b{display:block;font-size:1.08rem}.tv-act small{color:var(--text-secondary,#475569)}
+.tv-dot{width:12px;height:12px;border-radius:50%;background:#16a34a;flex:none;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:tvLat 2s infinite}
+.tv-act.viejo{background:var(--danger-soft,#fee2e2)}.tv-act.viejo .tv-dot{background:#dc2626;animation:none}
+.tv-act.sin{background:var(--bg-surface-2,#f1f5f9)}.tv-act.sin .tv-dot{background:#94a3b8;animation:none}
+@keyframes tvLat{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}70%{box-shadow:0 0 0 9px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+.tv-rev{display:block;margin:5px 14px 4px;color:var(--text-muted,#64748b);font-size:.72rem}
+.tv-tabs{display:none;gap:6px;margin:4px 12px}
+.tv-tabs button{flex:1;border:1px solid var(--border-color,#e2e8f0);background:var(--bg-surface-2,#f8fafc);color:inherit;border-radius:10px;padding:7px;font-weight:700}
+.tv-tabs button.on{background:var(--primary,#1d4ed8);color:var(--on-primary,#fff);border-color:transparent}
+.tv-body{overflow:auto;padding:4px 12px 12px;flex:1}
+.tv-sec{margin-top:10px;padding:10px;border:1px solid var(--border-color,#e2e8f0);border-radius:14px;background:var(--bg-surface-2,#f8fafc)}
+.tv-sec h3{margin:0 0 6px;font-size:.92rem}
+.tv-sg{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;border-radius:12px;padding:8px 10px;margin-bottom:6px;background:var(--bg-surface,#fff);color:inherit;border-left:5px solid #94a3b8}
+.tv-sg .sg-p{font-weight:800;font-size:1.05rem;min-width:30px}
+.tv-sg .sg-t{flex:1;min-width:0}.tv-sg .sg-t b{display:block}.tv-sg .sg-t small{color:var(--text-secondary,#475569)}
+.tv-sg .sg-m{font-size:.72rem;font-weight:800;text-align:right;max-width:96px}
+.tv-sg.nal{border-left-color:#0284c7}.tv-sg.nal .sg-m{color:#0369a1}
+.tv-sg.int{border-left-color:#7c3aed}.tv-sg.int .sg-m{color:#6d28d9}
+.tv-sg.dud{border-left-color:#ca8a04}.tv-sg.dud .sg-m{color:#a16207}
+.tv-sg.libre{opacity:.75}
+.tv-sgsum i.nal b{color:#0369a1}.tv-sgsum i.int b{color:#6d28d9}.tv-sgsum i.dud b{color:#a16207}
+.tv-nota{display:block;margin-top:10px}
+body.dark-mode .tv-sg.nal .sg-m,body.dark-mode .tv-sgsum i.nal b{color:#7dd3fc}
+body.dark-mode .tv-sg.int .sg-m,body.dark-mode .tv-sgsum i.int b{color:#c4b5fd}
+body.dark-mode .tv-sg.dud .sg-m,body.dark-mode .tv-sgsum i.dud b{color:#fde68a}
+/* en computador el mapa deja libre la columna del panel */
+@media (min-width:900px){body.pag-vivo .hud{right:calc(min(380px,34vw) + 24px)}}
+/* teléfono y tablet angosta: el panel va abajo, con pestañas, y se puede plegar */
+@media (max-width:899px){
+  .tv-panel{left:8px;right:8px;top:auto;bottom:66px;width:auto;max-height:52vh}
+  .tv-tabs{display:flex}
+  .tv-panel[data-tab="ocu"] .tv-sgsec{display:none}
+  .tv-panel[data-tab="sg"] .tv-sec.tv-ocu{display:none}
+  .tv-panel.min .tv-body,.tv-panel.min .tv-rev{display:none}
+  .tv-panel.min #tvMin{transform:rotate(180deg)}
+}
+@media (max-width:899px) and (orientation:landscape) and (max-height:500px){
+  .tv-panel{left:auto;right:8px;top:8px;bottom:60px;width:min(330px,46vw);max-height:none}
+}
 </style>
 </head>
 <body>
@@ -1991,6 +2041,7 @@ body #map{background:var(--bg-app)}
       <button data-m="restr" class="on" title="Restricciones" role="menuitem">⚠️<span class="mlbl"> Restricciones</span></button>
       <button data-m="ocu" title="Ocupación" role="menuitem">🛩️<span class="mlbl"> Ocupación</span></button>
       <button data-m="linea" title="Línea del tiempo" role="menuitem">⏱️<span class="mlbl"> Línea del tiempo</span></button>
+      <button data-m="vivo" title="Operación en tiempo real" role="menuitem">🔴<span class="mlbl"> Operación en tiempo real</span></button>
       <button data-m="edit" title="Edición del mapa" role="menuitem">✏️<span class="mlbl"> Edición del mapa</span></button>
       <button data-m="swing" class="m-ext" title="Swing gate" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
       <button data-m="estudio" class="m-ext" title="Estudio de restricciones" role="menuitem">📐<span class="mlbl"> Estudio de restricciones</span></button>
@@ -2215,6 +2266,19 @@ body #map{background:var(--bg-app)}
 <datalist id="twyNames"></datalist>
 <div class="psn-pop" id="psnPop" role="dialog" aria-label="Resumen de la posición"></div>
 <div class="toast" id="toast" role="status"></div>
+<!-- v99: operación en tiempo real (solo en tiempo-real/) -->
+<aside class="tv-panel" id="tvPanel" hidden aria-label="Operación en tiempo real">
+  <div class="tv-head"><b>🔴 Operación en tiempo real</b><button class="lp-x" id="tvMin" aria-label="Plegar o desplegar">▾</button></div>
+  <div class="tv-act" id="tvAct"></div>
+  <small class="tv-rev" id="tvRev"></small>
+  <div class="tv-tabs"><button data-tab="ocu" class="on">🛩️ Ocupación</button><button data-tab="sg">🚪 Swing gate</button></div>
+  <div class="tv-body">
+    <section class="tv-sec tv-ocu"><h3>🛩️ Ocupación ahora</h3><div class="ocu-sum" id="tvSum"></div><div id="tvList"></div></section>
+    <section class="tv-sec tv-sgsec"><h3>🚪 Distribución del Swing gate</h3><div class="ocu-sum tv-sgsum" id="tvSgSum"></div><div id="tvSwing"></div>
+      <small class="lp-note">Las PSN 17, 19, 20, 22 y 24 tienen puente flexible: su sala trabaja como nacional (C) o internacional (B) según el vuelo que esté en la posición.</small></section>
+    <small class="lp-note tv-nota" id="tvNota"></small>
+  </div>
+</aside>
 <!-- Ocupación estimada -->
 <div class="layers-panel ocu-panel" id="ocuPanel" role="dialog" aria-label="Ocupación estimada">
   <div class="lp-head"><b>🛩 Ocupación estimada</b><button class="lp-x" id="ocuClose" aria-label="Cerrar">✕</button></div>
@@ -2725,13 +2789,13 @@ body #map{background:var(--bg-app)}
   aplica();
 })();
 /* ===== v82: una página por sección =====
-   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu', 'linea' o 'edit'.
+   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu', 'linea', 'edit' o (v99) 'vivo'.
    'edit' es la página de edición del mapa: la única con el menú «Zoom y vista» y los editores.
    Cada página guarda sus propios ajustes de pantalla: las claves de AJ_PAG se guardan con
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
 var PAGINA='restr';
-var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion'};
-var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa'};
+var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real'};
+var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa',vivo:'Operación en tiempo real'};
 /* v96: la apariencia (psn_v62_ap), los tamaños de la línea (psn_v55_tam) y claro/oscuro ya no son de cada
    página: se eligen en el menú de inicio (o con el botón 🌙) y valen para todas. */
 var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1};
@@ -5708,7 +5772,9 @@ const MODOS={
   edit:{ver:['openLayers','openCfg']},
   ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
   /* v72: pestaña dedicada a la línea del tiempo */
-  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']}
+  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']},
+  /* v99: operación en tiempo real: solo el mapa en vivo y su panel (36-tiempo-real.js) */
+  vivo:{ver:['openHelp','__sec','__leg','toggleGeo','openLayers','openCfg','__pop']}
 };
 let MODO='restr';
 try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
@@ -5724,7 +5790,7 @@ if(!('toggleGeo' in HUDV))HUDV.toggleGeo=false;
 function applyHud(){
   const perm=(MODOS[MODO]||MODOS.restr).ver;
   document.querySelectorAll('#modoRow button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODO));
-  document.body.classList.toggle('modo-ocu',MODO==='ocu');
+  document.body.classList.toggle('modo-ocu',MODO==='ocu'||MODO==='vivo');
   document.body.classList.toggle('modo-restr',MODO==='restr'||MODO==='edit');
   document.body.classList.toggle('modo-edit',MODO==='edit');
   document.body.classList.toggle('modo-linea',MODO==='linea');
@@ -9936,6 +10002,13 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       [SECT[0],SECT[1],SECT[2],()=>!LTON()],[VISTA[0],VISTA[1],VISTA[2],()=>!LTON()],
       LEY,
       [()=>LTON()?'#ltGuia':'#openHelp',VOLVER[1],`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras. Ahí mismo están todos los colores y las palabras útiles.`]],
+    vivo:[ /* v99 */
+      [null,'🔴 Operación en tiempo real',`Aquí ves la ocupación de ahora, con la señal pública de los aviones (ADS-B). Se actualiza sola: no tienes que tocar nada.`],
+      MENU,
+      ['#tvAct','Última actualización',`Siempre a la vista: a qué hora es la foto y hace cuánto llegó. El robot toma una foto cada 5 minutos y la página la revisa cada minuto. Si se pone en ${B('rojo','mal')}, la foto es vieja.`],
+      ['#tvPanel','Ocupación y Swing gate',`${B('🛩️ Ocupación','suave')} cuenta las posiciones con avión y las lista. ${B('🚪 Swing gate','suave')} muestra las PSN 17, 19, 20, 22 y 24 y si su sala está trabajando como nacional o internacional. Toca una fila para ir a esa posición.`],
+      ['#nodes','El mapa',`Las posiciones con avión llevan un aro. Con borde punteado, el avión apagó la señal y es el último visto ahí.`],
+      LEY,VOLVER],
     edit:[
       [null,'✏️ Edición del mapa',`Este módulo es solo para cambiar la visual del mapa, para el personal que desarrolla la aplicación. Lo que cambies aquí se ve en todas las secciones.`],
       ['#modoTog','Volver al menú',`${B('🏠 Menú de inicio','suave')} te devuelve al menú para entrar a otra sección.`],
@@ -10857,7 +10930,7 @@ function leyItems(){
     it.push(leyItem('#a16207','d','Criterio propio'),leyItem('#7dd3fc','d','Por la sala'),leyItem('#14b8a6','d','Confirmada ADS-B'));
   }else if(vivo){
     it.push(leyItem(VIVO_COL.ambas,'d','Coinciden'),leyItem(VIVO_COL.distinto,'d','Avión distinto'),
-      leyItem(VIVO_COL.solo_os,'d','Solo OpenSky'),leyItem(VIVO_COL.solo_op,'d','Solo OPAIN'));
+      leyItem(VIVO_COL.solo_os,'d','Solo OpenSky'),leyItem(VIVO_COL.solo_op,'d',vivoTxt('solo_op')));
   }else if(ocu){
     it.push(leyItem('#14b8a6','d','Con avión (ADS-B)'));
     if(window.__geoOn)it.push(leyItem('#0f172a','f','Avión rodando'));
@@ -10906,6 +10979,91 @@ window.__ley={pinta:leyPinta,pos:leyPos,items:leyItems};
    todas las aplicaciones; src/estilo.js (va antes de todo el código) pone las variables.
    Dentro de cada sección solo queda el botón claro / oscuro (#temaFab). */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.ir-inicio');if(!a)return;e.preventDefault();irPagina('inicio','apariencia');});
+/* ===================== v99: OPERACIÓN EN TIEMPO REAL (página tiempo-real/) =====================
+   Página propia que arranca ya en vivo: mapa de ocupación con lo último del robot (OpenSky y
+   segunda red, o el archivo de OPAIN si se cargó), la hora de la última actualización siempre a la
+   vista y, en un apartado aparte, la distribución del Swing gate (PSN 17, 19, 20, 22 y 24): si cada
+   una está libre o con avión y si su sala trabaja como nacional (C) o internacional (B).
+   El robot toma una foto cada 5 min; la página la revisa cada minuto (VIVO, 28-envivo.js). */
+if(PAGINA==='vivo')(function(){
+  const SW=['17','19','20','22','24'];
+  /* aerolíneas que en El Dorado solo vuelan nacional; las de afuera son internacionales.
+     Avianca, LATAM y Wingo hacen las dos cosas: sin ruta conocida quedan «por confirmar». */
+  const SOLO_NAL=['NSE','EFY','JEC','SRC','KRE','ARP','ADA','SAR','LCO'];
+  const AMBAS=['AVA','AVR','ARE','RPB','LAE','TPA','AVH','HK'];
+  const TV={revisado:0,tab:'ocu'};
+  LAY.ocu=true;try{applyLayers();}catch(e){}
+  const panel=$('tvPanel');panel.hidden=false;
+  /* en teléfono vertical arranca plegado (se ve la hora de actualización y el mapa); se despliega con ▾ o con las pestañas */
+  if(matchMedia('(max-width:899px) and (orientation:portrait)').matches)panel.classList.add('min');
+
+  function tipoVuelo(a){
+    if(!a)return null;
+    if(a.intl===true)return{t:'int',seguro:true};
+    if(a.intl===false)return{t:'nal',seguro:true};
+    const cs=(a.cs||a.matricula||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(!cs)return{t:'?',seguro:false};
+    if(/^HK/.test(cs)||SOLO_NAL.includes(cs.slice(0,3)))return{t:'nal',seguro:false};
+    if(AMBAS.includes(cs.slice(0,3))||AMBAS.includes(cs.slice(0,2)))return{t:'?',seguro:false};
+    if(/^[A-Z]{3}\d/.test(cs))return{t:'int',seguro:false};
+    return{t:'?',seguro:false};
+  }
+  const hora=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ts*1000));
+  const hace=s=>s<60?'hace '+Math.max(0,Math.round(s))+' s':s<3600?'hace '+Math.round(s/60)+' min':'hace '+(s/3600).toFixed(1).replace('.',',')+' h';
+  const aero=a=>esc(a.cs||a.matricula||a.icao||'sin identificar');
+
+  function pintaAct(){
+    const os=VIVO.os,ahora=Date.now()/1000,e=os&&os.epoch;
+    const edad=e?ahora-e:null,rev=TV.revisado?ahora-TV.revisado:null;
+    const viejo=edad!=null&&edad>20*60;
+    $('tvAct').className='tv-act'+(viejo?' viejo':'')+(!e?' sin':'');
+    $('tvAct').innerHTML=e?
+      `<span class="tv-dot"></span><div><b>Actualizado a las ${hora(e)}</b><small>${hace(edad)} · ${esc((os.fuente||'OpenSky').replace(/ \(ADS-B\)$/,''))}${os.red2&&(os.red2.aeronaves||[]).length?' + '+esc(os.red2.fuente.replace(/ \(ADS-B\)$/,'')):''}${VIVO.op?' + OPAIN':''}</small></div>`:
+      `<span class="tv-dot"></span><div><b>${VIVO.err?'Sin datos en vivo':'Buscando datos en vivo…'}</b><small>${esc(VIVO.err||'')}</small></div>`;
+    const prox=rev!=null?Math.max(0,60-rev):null;
+    $('tvRev').textContent=(rev!=null?'Revisado '+hace(rev)+(prox!=null?' · próxima revisión en '+Math.round(prox)+' s':''):'Revisando…')+
+      ' · el robot toma una foto cada 5 min'+(viejo?'. La foto tiene más de 20 min: puede que se hayan acabado las consultas gratis del día.':'');
+  }
+  function pinta(){
+    const c=VIVO.cruce,L=(c&&c.aeronaves)||[];
+    const enPsn=L.filter(a=>a.psn&&a.estado!=='rodando'),mov=L.filter(a=>a.estado==='rodando');
+    const con=enPsn.filter(a=>P[a.psn]&&!['Remote','Cargo','Manto','Recinto'].includes(P[a.psn].gate)).length;
+    const mem=enPsn.filter(a=>a.memoria).length;
+    $('tvSum').innerHTML=`<i class="on"><b>${enPsn.length}</b>PSN con avión</i><i><b>${con}</b>de contacto</i><i><b>${enPsn.length-con}</b>remotas y otras</i><i><b>${mov.length}</b>rodando</i>`;
+    /* Swing gate */
+    const m=new Map(enPsn.map(a=>[a.psn,a]));
+    let nNal=0,nInt=0,nLib=0;
+    $('tvSwing').innerHTML=SW.map(id=>{
+      const a=m.get(id),s=PSN_SALA[id]||{},tv=tipoVuelo(a);
+      if(!a){nLib++;return `<button class="tv-sg libre" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Libre</b><small>Sala ${esc(s.nal||'?')} (nacional) o ${esc(s.int||'?')} (internacional)</small></span><span class="sg-m">—</span></button>`;}
+      if(tv.t==='nal')nNal++;else if(tv.t==='int')nInt++;
+      const sala=tv.t==='int'?s.int:tv.t==='nal'?s.nal:null;
+      const modo=tv.t==='int'?'Internacional':tv.t==='nal'?'Nacional':'Por confirmar';
+      const det=[aero(a),a.ruta?esc(a.ruta):null,a.tipo?esc(a.tipo):null,a.memoria?'sin señal, último visto':null].filter(Boolean).join(' · ');
+      return `<button class="tv-sg ${tv.t==='int'?'int':tv.t==='nal'?'nal':'dud'}" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>${sala?'Sala '+esc(sala):'Sala '+esc(s.nal||'?')+' o '+esc(s.int||'?')}</b><small>${det}</small></span><span class="sg-m">${modo}${tv.seguro||tv.t==='?'?'':' (probable)'}</span></button>`;
+    }).join('');
+    $('tvSgSum').innerHTML=`<i class="nal"><b>${nNal}</b>nacional</i><i class="int"><b>${nInt}</b>internacional</i><i><b>${nLib}</b>libres</i><i class="dud"><b>${SW.length-nNal-nInt-nLib}</b>por confirmar</i>`;
+    /* lista de PSN con avión */
+    const fil=enPsn.slice().sort((x,y)=>x.psn.localeCompare(y.psn,undefined,{numeric:true}));
+    $('tvList').innerHTML=fil.length?fil.map(a=>`<button class="ocu-row" data-p="${esc(a.psn)}"><span class="oc-p vc-${a.cruce||'ambas'}">${esc(a.psn)}</span><span class="oc-t"><b>${aero(a)}</b><small>${[a.tipo,a.ruta,a.memoria?'sin señal, último visto':null].filter(Boolean).map(esc).join(' · ')||'tipo no publicado'}</small></span></button>`).join('')
+      :'<div class="empty-box">Ningún avión sobre una posición en la última foto.</div>';
+    $('tvNota').innerHTML='Datos públicos de ADS-B: no es la asignación oficial de OPAIN. Un avión que apaga el transpondedor se sigue contando, con borde punteado, hasta que se le vea moverse. '+
+      'Nacional o internacional sale de la ruta del vuelo cuando se conoce; si no, de la aerolínea («probable»).'+(mem?` ${mem} de las posiciones con avión son de aviones sin señal.`:'');
+    pintaAct();
+  }
+  panel.addEventListener('click',e=>{
+    const b=e.target.closest('[data-p]');if(b&&typeof focusPsn==='function'){focusPsn(b.dataset.p);if(matchMedia('(max-width:899px)').matches)panel.classList.add('min');return;}
+    const t=e.target.closest('[data-tab]');if(t){TV.tab=t.dataset.tab;panel.dataset.tab=TV.tab;panel.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===t));panel.classList.remove('min');}
+  });
+  $('tvMin').onclick=()=>panel.classList.toggle('min');
+  panel.dataset.tab=TV.tab;
+  /* cada vez que llega algo nuevo, se vuelve a pintar */
+  const _vp=vivoPinta;vivoPinta=function(){_vp();try{pinta();}catch(e){}};
+  const _vt=vivoTrae;vivoTrae=async function(a){const r=await _vt(a);TV.revisado=Date.now()/1000;try{pinta();}catch(e){}return r;};
+  setInterval(()=>{if(!document.hidden)pintaAct();},1000);
+  setTimeout(()=>{if(!VIVO.on)vivoEnciende();else vivoTrae(false);},400);
+  pinta();
+})();
 /* ===== v83: aviación general =====
    La aviación general (y la de Estado: FAC, Ejército, Armada, Policía) opera en hangares privados,
    no en las posiciones de las terminales.  Con «Sacar la aviación general» encendido (de fábrica):

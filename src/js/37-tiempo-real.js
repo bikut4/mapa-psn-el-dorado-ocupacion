@@ -1,0 +1,85 @@
+/* ===================== v99: OPERACIÓN EN TIEMPO REAL (página tiempo-real/) =====================
+   Página propia que arranca ya en vivo: mapa de ocupación con lo último del robot (OpenSky y
+   segunda red, o el archivo de OPAIN si se cargó), la hora de la última actualización siempre a la
+   vista y, en un apartado aparte, la distribución del Swing gate (PSN 17, 19, 20, 22 y 24): si cada
+   una está libre o con avión y si su sala trabaja como nacional (C) o internacional (B).
+   El robot toma una foto cada 5 min; la página la revisa cada minuto (VIVO, 28-envivo.js). */
+if(PAGINA==='vivo')(function(){
+  const SW=['17','19','20','22','24'];
+  /* aerolíneas que en El Dorado solo vuelan nacional; las de afuera son internacionales.
+     Avianca, LATAM y Wingo hacen las dos cosas: sin ruta conocida quedan «por confirmar». */
+  const SOLO_NAL=['NSE','EFY','JEC','SRC','KRE','ARP','ADA','SAR','LCO'];
+  const AMBAS=['AVA','AVR','ARE','RPB','LAE','TPA','AVH','HK'];
+  const TV={revisado:0,tab:'ocu'};
+  LAY.ocu=true;try{applyLayers();}catch(e){}
+  const panel=$('tvPanel');panel.hidden=false;
+  /* en teléfono vertical arranca plegado (se ve la hora de actualización y el mapa); se despliega con ▾ o con las pestañas */
+  if(matchMedia('(max-width:899px) and (orientation:portrait)').matches)panel.classList.add('min');
+
+  function tipoVuelo(a){
+    if(!a)return null;
+    if(a.intl===true)return{t:'int',seguro:true};
+    if(a.intl===false)return{t:'nal',seguro:true};
+    const cs=(a.cs||a.matricula||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(!cs)return{t:'?',seguro:false};
+    if(/^HK/.test(cs)||SOLO_NAL.includes(cs.slice(0,3)))return{t:'nal',seguro:false};
+    if(AMBAS.includes(cs.slice(0,3))||AMBAS.includes(cs.slice(0,2)))return{t:'?',seguro:false};
+    if(/^[A-Z]{3}\d/.test(cs))return{t:'int',seguro:false};
+    return{t:'?',seguro:false};
+  }
+  const hora=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ts*1000));
+  const hace=s=>s<60?'hace '+Math.max(0,Math.round(s))+' s':s<3600?'hace '+Math.round(s/60)+' min':'hace '+(s/3600).toFixed(1).replace('.',',')+' h';
+  const aero=a=>esc(a.cs||a.matricula||a.icao||'sin identificar');
+
+  function pintaAct(){
+    const os=VIVO.os,ahora=Date.now()/1000,e=os&&os.epoch;
+    const edad=e?ahora-e:null,rev=TV.revisado?ahora-TV.revisado:null;
+    const viejo=edad!=null&&edad>20*60;
+    $('tvAct').className='tv-act'+(viejo?' viejo':'')+(!e?' sin':'');
+    $('tvAct').innerHTML=e?
+      `<span class="tv-dot"></span><div><b>Actualizado a las ${hora(e)}</b><small>${hace(edad)} · ${esc((os.fuente||'OpenSky').replace(/ \(ADS-B\)$/,''))}${os.red2&&(os.red2.aeronaves||[]).length?' + '+esc(os.red2.fuente.replace(/ \(ADS-B\)$/,'')):''}${VIVO.op?' + OPAIN':''}</small></div>`:
+      `<span class="tv-dot"></span><div><b>${VIVO.err?'Sin datos en vivo':'Buscando datos en vivo…'}</b><small>${esc(VIVO.err||'')}</small></div>`;
+    const prox=rev!=null?Math.max(0,60-rev):null;
+    $('tvRev').textContent=(rev!=null?'Revisado '+hace(rev)+(prox!=null?' · próxima revisión en '+Math.round(prox)+' s':''):'Revisando…')+
+      ' · el robot toma una foto cada 5 min'+(viejo?'. La foto tiene más de 20 min: puede que se hayan acabado las consultas gratis del día.':'');
+  }
+  function pinta(){
+    const c=VIVO.cruce,L=(c&&c.aeronaves)||[];
+    const enPsn=L.filter(a=>a.psn&&a.estado!=='rodando'),mov=L.filter(a=>a.estado==='rodando');
+    const con=enPsn.filter(a=>P[a.psn]&&!['Remote','Cargo','Manto','Recinto'].includes(P[a.psn].gate)).length;
+    const mem=enPsn.filter(a=>a.memoria).length;
+    $('tvSum').innerHTML=`<i class="on"><b>${enPsn.length}</b>PSN con avión</i><i><b>${con}</b>de contacto</i><i><b>${enPsn.length-con}</b>remotas y otras</i><i><b>${mov.length}</b>rodando</i>`;
+    /* Swing gate */
+    const m=new Map(enPsn.map(a=>[a.psn,a]));
+    let nNal=0,nInt=0,nLib=0;
+    $('tvSwing').innerHTML=SW.map(id=>{
+      const a=m.get(id),s=PSN_SALA[id]||{},tv=tipoVuelo(a);
+      if(!a){nLib++;return `<button class="tv-sg libre" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Libre</b><small>Sala ${esc(s.nal||'?')} (nacional) o ${esc(s.int||'?')} (internacional)</small></span><span class="sg-m">—</span></button>`;}
+      if(tv.t==='nal')nNal++;else if(tv.t==='int')nInt++;
+      const sala=tv.t==='int'?s.int:tv.t==='nal'?s.nal:null;
+      const modo=tv.t==='int'?'Internacional':tv.t==='nal'?'Nacional':'Por confirmar';
+      const det=[aero(a),a.ruta?esc(a.ruta):null,a.tipo?esc(a.tipo):null,a.memoria?'sin señal, último visto':null].filter(Boolean).join(' · ');
+      return `<button class="tv-sg ${tv.t==='int'?'int':tv.t==='nal'?'nal':'dud'}" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>${sala?'Sala '+esc(sala):'Sala '+esc(s.nal||'?')+' o '+esc(s.int||'?')}</b><small>${det}</small></span><span class="sg-m">${modo}${tv.seguro||tv.t==='?'?'':' (probable)'}</span></button>`;
+    }).join('');
+    $('tvSgSum').innerHTML=`<i class="nal"><b>${nNal}</b>nacional</i><i class="int"><b>${nInt}</b>internacional</i><i><b>${nLib}</b>libres</i><i class="dud"><b>${SW.length-nNal-nInt-nLib}</b>por confirmar</i>`;
+    /* lista de PSN con avión */
+    const fil=enPsn.slice().sort((x,y)=>x.psn.localeCompare(y.psn,undefined,{numeric:true}));
+    $('tvList').innerHTML=fil.length?fil.map(a=>`<button class="ocu-row" data-p="${esc(a.psn)}"><span class="oc-p vc-${a.cruce||'ambas'}">${esc(a.psn)}</span><span class="oc-t"><b>${aero(a)}</b><small>${[a.tipo,a.ruta,a.memoria?'sin señal, último visto':null].filter(Boolean).map(esc).join(' · ')||'tipo no publicado'}</small></span></button>`).join('')
+      :'<div class="empty-box">Ningún avión sobre una posición en la última foto.</div>';
+    $('tvNota').innerHTML='Datos públicos de ADS-B: no es la asignación oficial de OPAIN. Un avión que apaga el transpondedor se sigue contando, con borde punteado, hasta que se le vea moverse. '+
+      'Nacional o internacional sale de la ruta del vuelo cuando se conoce; si no, de la aerolínea («probable»).'+(mem?` ${mem} de las posiciones con avión son de aviones sin señal.`:'');
+    pintaAct();
+  }
+  panel.addEventListener('click',e=>{
+    const b=e.target.closest('[data-p]');if(b&&typeof focusPsn==='function'){focusPsn(b.dataset.p);if(matchMedia('(max-width:899px)').matches)panel.classList.add('min');return;}
+    const t=e.target.closest('[data-tab]');if(t){TV.tab=t.dataset.tab;panel.dataset.tab=TV.tab;panel.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===t));panel.classList.remove('min');}
+  });
+  $('tvMin').onclick=()=>panel.classList.toggle('min');
+  panel.dataset.tab=TV.tab;
+  /* cada vez que llega algo nuevo, se vuelve a pintar */
+  const _vp=vivoPinta;vivoPinta=function(){_vp();try{pinta();}catch(e){}};
+  const _vt=vivoTrae;vivoTrae=async function(a){const r=await _vt(a);TV.revisado=Date.now()/1000;try{pinta();}catch(e){}return r;};
+  setInterval(()=>{if(!document.hidden)pintaAct();},1000);
+  setTimeout(()=>{if(!VIVO.on)vivoEnciende();else vivoTrae(false);},400);
+  pinta();
+})();

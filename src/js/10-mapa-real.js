@@ -319,7 +319,9 @@ const MODOS={
   edit:{ver:['openLayers','openCfg']},
   ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
   /* v72: pestaña dedicada a la línea del tiempo */
-  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']}
+  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']},
+  /* v99: operación en tiempo real: solo el mapa en vivo y su panel (36-tiempo-real.js) */
+  vivo:{ver:['openHelp','__sec','__leg','toggleGeo','openLayers','openCfg','__pop']}
 };
 let MODO='restr';
 try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
@@ -335,7 +337,7 @@ if(!('toggleGeo' in HUDV))HUDV.toggleGeo=false;
 function applyHud(){
   const perm=(MODOS[MODO]||MODOS.restr).ver;
   document.querySelectorAll('#modoRow button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODO));
-  document.body.classList.toggle('modo-ocu',MODO==='ocu');
+  document.body.classList.toggle('modo-ocu',MODO==='ocu'||MODO==='vivo');
   document.body.classList.toggle('modo-restr',MODO==='restr'||MODO==='edit');
   document.body.classList.toggle('modo-edit',MODO==='edit');
   document.body.classList.toggle('modo-linea',MODO==='linea');

@@ -1,6 +1,6 @@
 # Historial
 
-## v99 — aviación general, sugeridas por franja horaria y app instalable
+## v100 — aviación general, sugeridas por franja horaria y app instalable
 - **📊 Análisis técnico: pasajeros y carga por separado.** Una tabla nueva compara las dos
   operaciones: vuelos, llegadas y salidas, pico en tierra y a qué hora, promedio, horas en tierra,
   PSN usadas, % en contacto, vuelos sin posición, cuántas horas-PSN le cierra cada una a sus vecinas
@@ -59,6 +59,19 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+
+## v99 — operación en tiempo real, en su propia página
+- **🔴 Operación en tiempo real**: nueva entrada en el menú de inicio y en ☰ Menú. Arranca sola en
+  vivo, sin tocar nada: el mapa marca las posiciones con avión según la última foto del robot.
+- **La hora de la última actualización siempre en pantalla**: «Actualizado a las 3:45 p. m., hace 2
+  min», cuándo se revisó y cuándo es la próxima revisión. Se pone en rojo si la foto tiene más de
+  20 minutos. El robot toma una foto cada 5 minutos y la página la revisa cada minuto.
+- **Distribución del Swing gate en un apartado aparte**: las PSN 17, 19, 20, 22 y 24, libres o con
+  avión, y si su sala está trabajando como **nacional (C)** o **internacional (B)**. Eso sale de la
+  ruta del vuelo, que el robot ahora busca (origen y destino); si no se conoce, se deduce de la
+  aerolínea y se marca «probable».
+- En teléfono el panel va abajo con dos pestañas (Ocupación y Swing gate) y arranca plegado, para
+  ver el mapa y la hora; en computador va en una columna a la derecha.
 
 ## v96e — vuelve a verse la foto satelital
 - Con la paleta nueva, el fondo del mapa tapaba la foto satelital: al mover el mapa se veía negro
