@@ -34,6 +34,14 @@ for m,d,nom in PAGINAS:
     # cada parte ya termina en salto de línea; se pegan tal cual
     salida[d+'/index.html']=(head+'<style>\n'+leer('src/styles.css')+'</style>\n'+
         leer('src/body.html')+'<script>\n'+EST+j+'</script>\n'+leer('src/tail.html'))
+# v106: copia de la app de Swing gate (bikut4/mapa-psn-el-dorado, swing-gate/index.html) para verla
+# dentro de Operación en tiempo real. Se le agrega un puente: no guarda nada y recibe los vuelos.
+sg=leer('src/vendor/swing-gate.html');assert '</head>' in sg and '</body>' in sg
+sg=sg.replace('<head>','<head>\n'+leer('src/vendor/swing-puente-head.html'),1) if '<head>' in sg else sg.replace('</head>',leer('src/vendor/swing-puente-head.html')+'</head>',1)
+ANC="const pop={psn:null,acc:'des',tipo:'nal'};";assert sg.count(ANC)==1
+sg=sg.replace(ANC,ANC+"\nwindow.__sgSet=function(acc,t){if(acc){st.acc=acc;st.ej=false;st.hoy=true;}if(t!=null)st.t=t;};/* v106: puente con tiempo real */",1)
+k=sg.rfind('</body>');sg=sg[:k]+leer('src/vendor/swing-puente-tail.html')+sg[k:]
+salida['tiempo-real/swing.html']=sg
 # v83: el trabajador de la app instalable lleva una versión que cambia si cambia cualquier página
 import hashlib
 ver=hashlib.sha1(''.join(salida[k] for k in sorted(salida)).encode('utf-8')).hexdigest()[:10]

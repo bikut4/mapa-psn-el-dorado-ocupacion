@@ -133,6 +133,7 @@ def cerca(a, b, m=40):
 
 
 HIST_H = 24            # horas de fotos guardadas en historia.json
+HIST_DIAS = 60         # días que se guardan en historia/AAAA-MM-DD.json
 BITA_H = 20            # horas de bitácora que se guardan
 
 
@@ -329,8 +330,38 @@ def main():
     filas = [fila(a, 0, 0) for a in vistos.values() if a.get('suelo')] + [fila(a, 1, 0) for a in memoria]
     filas += [fila(a, 0, 1) for a in ((red2 or {}).get('aeronaves') or []) if a.get('suelo')]
     filas += [fila(a, 1, 1) for a in ((red2 or {}).get('memoria') or [])]
-    fotos.append({'e': ahora, 'h': hora, 'a': filas})
+    foto = {'e': ahora, 'h': hora, 'a': filas}
+    fotos.append(foto)
     json.dump({'v': 1, 'fotos': sorted(fotos, key=lambda f: f['e'])}, open(os.path.join(OUT, 'historia.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
+    # v106: además, un archivo por día (hora de Bogotá) que se guarda HIST_DIAS días, e índice
+    carpeta = os.path.join(OUT, 'historia')
+    os.makedirs(carpeta, exist_ok=True)
+    dia = datetime.datetime.fromtimestamp(ahora, TZ).strftime('%Y-%m-%d')
+    fd = os.path.join(carpeta, dia + '.json')
+    try:
+        d = json.load(open(fd, encoding='utf-8'))
+    except Exception:
+        d = {'v': 1, 'dia': dia, 'fotos': []}
+    d['fotos'] = sorted([f for f in d['fotos'] if f['e'] != ahora] + [foto], key=lambda f: f['e'])
+    json.dump(d, open(fd, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    hoy = datetime.datetime.fromtimestamp(ahora, TZ).date()
+    indice = []
+    for n in sorted(os.listdir(carpeta)):
+        if not n.endswith('.json') or n == 'indice.json':
+            continue
+        try:
+            viejo = (hoy - datetime.date.fromisoformat(n[:10])).days > HIST_DIAS
+        except ValueError:
+            continue
+        if viejo:
+            os.remove(os.path.join(carpeta, n)); continue
+        try:
+            nf = len(json.load(open(os.path.join(carpeta, n), encoding='utf-8')).get('fotos') or [])
+        except Exception:
+            nf = 0
+        indice.append({'dia': n[:10], 'n': nf})
+    json.dump({'v': 1, 'dias': indice}, open(os.path.join(carpeta, 'indice.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     json.dump(tipos, open(os.path.join(OUT, 'tipos.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))

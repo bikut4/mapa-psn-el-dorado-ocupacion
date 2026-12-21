@@ -1875,7 +1875,7 @@ body #map{background:var(--bg-app)}
 /* ===== v99: hangares de aviación general y de Estado en el análisis ===== */
 .ga-sec .ga-cap{width:64px;min-height:36px;font:inherit;font-weight:700;text-align:center;border-radius:10px;border:1px solid var(--border-color,#cbd5e1);background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a)}
 .ga-sec td small{color:var(--text-muted,#64748b)}
-/* ===== v106: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
+/* ===== v107: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
 .ga-box-in{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px}
 .ga-modo button{white-space:nowrap}
 
@@ -2037,3 +2037,23 @@ body.tv-pasado .tv-lin{box-shadow:0 0 0 2px var(--primary,#1d4ed8),0 10px 30px #
 }
 /* ===== v105: tiempo real: estado de Flightradar24 ===== */
 .tv-fr{color:var(--text-secondary,#475569)}.tv-fr.mal{color:var(--danger,#dc2626)}
+/* ===== v106: módulo del Swing gate con pestañas: resumen, planos 4.70 / 8.70 y vuelos ===== */
+.sgm-h{align-items:center}
+.sgm-tabs{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.sgm-tabs button{border:1px solid var(--border-color,#e2e8f0);background:var(--bg-surface-2,#f8fafc);color:inherit;border-radius:8px;padding:4px 9px;font-weight:700;font-size:.74rem;cursor:pointer}
+.sgm-tabs button.on{background:var(--primary,#1d4ed8);color:var(--on-primary,#fff);border-color:transparent}
+.sgm-row[hidden],.sgm-plano[hidden],.sgm-vue[hidden]{display:none!important}
+.sgm-plano iframe{display:block;width:100%;height:min(52vh,480px);border:0;border-radius:10px;background:var(--bg-surface-2,#f8fafc)}
+.sgm-pn{display:block;margin-top:4px;color:var(--text-muted,#64748b);font-size:.68rem}
+.sgm-vue{max-height:min(38vh,320px);overflow:auto;font-size:.74rem}
+.sgm-vue h5{margin:6px 0 3px;font-size:.74rem;color:var(--text-secondary,#475569)}
+.sgm-op{padding:4px 6px;border-left:4px solid #059669;border-radius:6px;background:var(--bg-surface-2,#f8fafc);margin:3px 0}
+.sgm-op.int{border-left-color:#db2777}
+.sgm-op small{display:block;color:var(--text-secondary,#475569)}
+.sgm-nada{color:var(--text-muted,#64748b)}
+@media (max-width:899px){.sgm-plano iframe{height:42vh}.sgm-tabs button{padding:3px 6px;font-size:.68rem}}
+@media (max-width:899px){
+  .tv-lin #tvLinDia,.tv-lin #tvLinFr{font-size:0}
+  .tv-lin #tvLinDia::before{content:'📅';font-size:.8rem}.tv-lin #tvLinFr::before{content:'⏪';font-size:.8rem}
+}
+.tv-lin #tvLinFr[hidden]{display:none}
