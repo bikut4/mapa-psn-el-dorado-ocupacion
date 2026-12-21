@@ -122,7 +122,7 @@ function vivoEnciende(){
   clearInterval(VIVO.t);VIVO.t=setInterval(()=>{if(!document.hidden)vivoTrae(false);},60000);
 }
 const VIVO_TXT={ambas:'Coinciden',distinto:'Avión distinto',solo_os:'Solo OpenSky',solo_op:'Solo OPAIN'};
-const vivoN2=()=>VIVO.op?'OPAIN':'airplanes.live';   /* v97: nombre de la segunda fuente */
+const vivoN2=()=>VIVO.op?'OPAIN':((VIVO.os&&VIVO.os.red2&&VIVO.os.red2.fuente)||'segunda red').replace(/ \(ADS-B\)$/,'');   /* v97: nombre de la segunda fuente */
 const vivoTxt=k=>k==='solo_op'?'Solo '+vivoN2():VIVO_TXT[k];
 function vivoPinta(){
   const B=$('vivoBox');if(!B)return;
@@ -134,7 +134,7 @@ function vivoPinta(){
   const edad=VIVO.os&&VIVO.os.epoch?Math.round((Date.now()/1000-VIVO.os.epoch)/60):null;
   $('vivoStamp').innerHTML=!VIVO.on?'Apagado. Se muestra la última foto guardada.':
     'OpenSky: '+(VIVO.os?esc(VIVO.os.hora_local)+(edad!=null?' (hace '+edad+' min)':''):'sin datos')+
-    ' · '+(VIVO.op?'OPAIN: '+VIVO.op.length+' aviones'+(VIVO.opNom?' ('+esc(VIVO.opNom)+')':''):VIVO.os&&VIVO.os.red2?'airplanes.live: '+esc(VIVO.os.red2.hora_local)+', '+(VIVO.os.red2.aeronaves||[]).length+' aviones':'segunda red: sin datos')+
+    ' · '+(VIVO.op?'OPAIN: '+VIVO.op.length+' aviones'+(VIVO.opNom?' ('+esc(VIVO.opNom)+')':''):VIVO.os&&VIVO.os.red2?esc(vivoN2())+': '+esc(VIVO.os.red2.hora_local)+', '+(VIVO.os.red2.aeronaves||[]).length+' aviones':'segunda red: sin datos')+
     (VIVO.err?'<br><span class="vivo-err">'+esc(VIVO.err)+'</span>':'')+
     (edad!=null&&edad>20?'<br><span class="vivo-err">La foto de OpenSky tiene más de 20 min: el robot pudo quedarse sin consultas del día.</span>':'');
   $('vivoLeg2').textContent='solo '+vivoN2();

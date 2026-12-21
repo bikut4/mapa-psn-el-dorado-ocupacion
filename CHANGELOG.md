@@ -1,6 +1,6 @@
 # Historial
 
-## v98 — aviación general, sugeridas por franja horaria y app instalable
+## v99 — aviación general, sugeridas por franja horaria y app instalable
 - **Aviación general fuera de las terminales.** (En la leyenda de colores sale como «Aviación general», en rosado.) En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
   y criterios, hay un ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
   vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
@@ -32,6 +32,13 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+
+## v98 — en vivo más confiable
+- La segunda red ya no depende de una sola: si **airplanes.live** no responde (hoy bloquea al
+  robot), se usa **adsb.fi** y, si tampoco, **adsb.lol**. La app muestra cuál se usó.
+- Los aviones que se recuerdan por haber apagado el transpondedor se **limpian solos**: si otro
+  avión se parquea en ese mismo sitio, o si cada 20 minutos OpenSky lo ve volando o en otro lado,
+  deja de contarse en esa PSN. Antes se acumulaban (llegaron a 55).
 
 ## v97 — en vivo con dos redes: OpenSky y airplanes.live
 - El robot de cada 5 minutos ahora trae también **airplanes.live**, otra red pública de antenas
