@@ -44,13 +44,19 @@ def leer(nombre, defecto):
         return defecto
 
 
+def no_avion(cs):
+    """Indicativos que no son aviones: IP… es el inspector de plataforma de OPAIN
+    (un vehículo con transpondedor que recorre la plataforma, no ocupa posición)."""
+    return (cs or '').strip().upper().startswith('IP')
+
+
 def opensky(hdr):
     j = get('https://opensky-network.org/api/states/all?' + urllib.parse.urlencode(BOX), hdr)
     ahora = int(j.get('time') or time.time())
     vistos = {}
     for s in j.get('states') or []:
         icao, cs, lon, lat, suelo, vel = s[0], (s[1] or '').strip(), s[5], s[6], s[8], s[9]
-        if lat is None or lon is None:
+        if lat is None or lon is None or no_avion(cs):
             continue
         vistos[icao] = {'icao': icao, 'cs': cs, 'lat': round(lat, 5), 'lon': round(lon, 5),
                         'vel': round((vel or 0) * 1.943844, 1), 'suelo': bool(suelo),
@@ -93,7 +99,7 @@ def airplanes_live(url):
             continue
         alt = a.get('alt_baro')
         icao = (a.get('hex') or '').lower().lstrip('~')
-        if not icao:
+        if not icao or no_avion(a.get('flight')):
             continue
         d = {'icao': icao, 'cs': (a.get('flight') or '').strip(), 'lat': round(lat, 5), 'lon': round(lon, 5),
              'vel': round(a.get('gs') or 0, 1), 'suelo': alt == 'ground',
@@ -109,7 +115,7 @@ def recuerda(prev, vistos, ahora):
     transpondedor al parquearse) hasta que se vea moverse o pasen MEMORIA_H horas."""
     memoria = []
     for a in (prev.get('aeronaves') or []) + (prev.get('memoria') or []):
-        if a['icao'] in vistos or not a.get('suelo') or a.get('vel', 0) >= QUIETO_KT:
+        if a['icao'] in vistos or no_avion(a.get('cs')) or not a.get('suelo') or a.get('vel', 0) >= QUIETO_KT:
             continue
         if ahora - a.get('visto', 0) > MEMORIA_H * 3600 or any(m['icao'] == a['icao'] for m in memoria):
             continue
