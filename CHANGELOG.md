@@ -1,6 +1,6 @@
 # Historial
 
-## v95 — aviación general, sugeridas por franja horaria y app instalable
+## v96 — aviación general, sugeridas por franja horaria y app instalable
 - **Aviación general fuera de las terminales.** En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
   y criterios, hay un ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
   vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
@@ -32,6 +32,16 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+
+## v95 — botón fijo de claro u oscuro
+- **El cambio entre versión clara y oscura salió de Ajustes** y ahora es un botón redondo y
+  pequeño (🌙 / ☀️) **siempre en la esquina de arriba a la izquierda**, en el menú inicial y en
+  todas las secciones, en teléfono, de lado y en computador. Un toque cambia el tema y se recuerda
+  en todas las páginas.
+- En horizontal y en computador el botón ◉ (ocultar los controles) bajó un poco para quedar justo
+  debajo del tema.
+- El menú inicial ahora usa el mismo tema que se eligió en las secciones (si nunca se eligió,
+  sigue el del equipo).
 
 ## v94 — los menús ya no se quedan en blanco al desplazarse
 - En tablet y teléfono, al bajar o subir dentro de un menú (por ejemplo Ajustes de Ocupación) el
