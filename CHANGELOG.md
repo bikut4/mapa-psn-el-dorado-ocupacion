@@ -1,6 +1,6 @@
 # Historial
 
-## v97 — aviación general, sugeridas por franja horaria y app instalable
+## v98 — aviación general, sugeridas por franja horaria y app instalable
 - **Aviación general fuera de las terminales.** (En la leyenda de colores sale como «Aviación general», en rosado.) En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
   y criterios, hay un ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
   vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
@@ -33,6 +33,13 @@
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
 
+## v97 — en vivo con dos redes: OpenSky y airplanes.live
+- El robot de cada 5 minutos ahora trae también **airplanes.live**, otra red pública de antenas
+  ADS-B, y la app **cruza las dos redes por PSN** sin que tengas que cargar nada: coinciden, solo
+  OpenSky, solo airplanes.live o avión distinto.
+- Si algún día cargas el ADS-B de OPAIN, el cruce se hace contra OPAIN en vez de airplanes.live.
+- Si una de las dos redes no responde, se usa la otra y se conserva la última foto.
+- airplanes.live pide uso no comercial.
 ## v96 — un solo estilo visual para todas las aplicaciones
 - **Todas las aplicaciones se ven igual**, según el manual de estilo: tarjetas redondeadas,
   botones y pestañas en forma de píldora, encabezados de los menús con el degradado de la paleta,

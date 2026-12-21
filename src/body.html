@@ -307,14 +307,14 @@
   <div class="lp-body">
     <div class="ocu-warn">Estimación hecha con <b>datos públicos</b>. No es la asignación real de OPAIN: sirve para hacerse una idea, no para operar.</div>
     <div class="ocu-stamp" id="ocuStamp"></div>
-    <details class="ocu-sec vivo-box" id="vivoBox" open><summary>🔴 En vivo: OpenSky + ADS-B de OPAIN</summary>
-      <small class="lp-note">Cada 5 minutos un robot trae de <b>OpenSky</b> los aviones que están en El Dorado y la app los ubica en la PSN más cercana. Si cargas el <b>ADS-B de OPAIN</b> (archivo CSV o JSON con PSN, o con latitud y longitud), se cruzan las dos fuentes posición por posición. Un avión quieto que apaga el transpondedor se sigue contando, con borde punteado, hasta que se vea moverse.</small>
+    <details class="ocu-sec vivo-box" id="vivoBox" open><summary>🔴 En vivo: OpenSky + airplanes.live</summary>
+      <small class="lp-note">Cada 5 minutos un robot trae de dos redes públicas, <b>OpenSky</b> y <b>airplanes.live</b>, los aviones que están en El Dorado; la app los ubica en la PSN más cercana y cruza las dos redes posición por posición. Si cargas el <b>ADS-B de OPAIN</b> (archivo CSV o JSON con PSN, o con latitud y longitud), el cruce se hace contra OPAIN en lugar de airplanes.live. Un avión quieto que apaga el transpondedor se sigue contando, con borde punteado, hasta que se vea moverse.</small>
       <div class="lp-actions ocu-act"><button id="vivoOn">🔴 Activar en vivo</button><button id="vivoOpBtn">📂 Cargar ADS-B de OPAIN</button><button id="vivoOpQuita" hidden>✕ Quitar OPAIN</button></div>
       <input type="file" id="vivoOpFile" accept=".csv,.txt,.json,.tsv" hidden>
       <label class="vivo-url">Enlace del ADS-B de OPAIN (opcional, se lee cada minuto)<input id="vivoUrl" type="url" placeholder="https://…" autocomplete="off"></label>
       <div class="ocu-stamp" id="vivoStamp"></div>
       <div class="ocu-sum vivo-sum" id="vivoSum"></div>
-      <div class="ocu-leg"><span class="vc-ambas">coinciden</span><span class="vc-solo_os">solo OpenSky</span><span class="vc-solo_op">solo OPAIN</span><span class="vc-distinto">avión distinto</span></div>
+      <div class="ocu-leg"><span class="vc-ambas">coinciden</span><span class="vc-solo_os">solo OpenSky</span><span class="vc-solo_op" id="vivoLeg2">solo airplanes.live</span><span class="vc-distinto">avión distinto</span></div>
       <div id="vivoList"></div>
     </details>
     <details class="an-box ocu-sec" id="anBox">
