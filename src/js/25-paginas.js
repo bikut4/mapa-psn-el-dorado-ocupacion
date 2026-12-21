@@ -25,7 +25,7 @@ if(PAGINA){
     const td=$('toolsDock'),tm=$('toolsMenu'),hud=document.querySelector('.hud');
     if(td)td.classList.add('open');
     if(tm&&hud){
-      [['openLayers','🗂','Capas','Fondo del mapa y qué mostrar'],['openCfg','⚙️','Ajustes','Tema, apariencia, tamaños y transparencias'],['__guia','ⓘ','Guía','Cómo usar Edición del mapa']]
+      [['openLayers','🗂','Capas','Fondo del mapa y qué mostrar'],['openCfg','⚙️','Ajustes','Vista, fluidez y controles en pantalla'],['__guia','ⓘ','Guía','Cómo usar Edición del mapa']]
         .forEach(([id,ic,l,t])=>{const b=document.createElement('button');b.type='button';b.id='ed-'+id.replace(/_/g,'');
           b.dataset.label=l;b.title=t;b.setAttribute('aria-label',t);b.textContent=ic;
           b.onclick=()=>{if(id==='__guia'){if(window.__guia)window.__guia.abre();}else $(id).click();};tm.append(b);});
