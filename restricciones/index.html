@@ -10949,6 +10949,16 @@ if(PAGINA==='vivo')(function(){
   /* v100: en el mapa, las PSN vacías se apagan y las ocupadas muestran la silueta de su avión a la
      escala de su categoría, el color de la operación y la letra de la categoría */
   const TVMARC=new Set();
+  /* v101: en esta sección las categorías se exageran para distinguirlas de un vistazo:
+     B pequeño, C normal y de ahí cada categoría bastante más grande que la anterior */
+  const TV_ESC={A:.6,B:.7,C:1,D:1.45,E:1.9,F:2.35};
+  const TV_MOD={B:'AT7',C:'320',D:'763',E:'788',F:'388'};  /* silueta típica cuando solo se sabe la categoría */
+  function tvTam(id,a){
+    let mod=a.modelo||null;
+    if(!mod&&a.cat&&TV_MOD[a.cat]&&catOf(TV_MOD[a.cat])===a.cat)mod=TV_MOD[a.cat];
+    const d=tamNodo(id,mod),c=a.cat||d.cat,f=TV_ESC[c]||1;
+    return Object.assign({},d,{w:d.w*f,h:d.h*f,env:d.env*f});
+  }
   function marca(){
     const c=VIVO.cruce,m=new Map();
     if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
@@ -10962,7 +10972,7 @@ if(PAGINA==='vivo')(function(){
         if(!t){t=S('text',{class:'tvcat'},g);}
         const cat=a.cat||null;
         const k=(a.modelo||'')+'|'+(cat||'');
-        if(n._tvk!==k){n._tvk=k;try{sizeNode(id,tamNodo(id,a.modelo||null));}catch(e){}}
+        if(n._tvk!==k){n._tvk=k;try{sizeNode(id,tvTam(id,a));}catch(e){}}
         t.textContent=cat?'Cat. '+cat:'Cat. ?';
         t.setAttribute('x',0);t.setAttribute('y',-(n.s/2+8));
         t.style.fill=a.opcol||'';
