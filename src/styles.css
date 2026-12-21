@@ -1875,7 +1875,7 @@ body #map{background:var(--bg-app)}
 /* ===== v99: hangares de aviación general y de Estado en el análisis ===== */
 .ga-sec .ga-cap{width:64px;min-height:36px;font:inherit;font-weight:700;text-align:center;border-radius:10px;border:1px solid var(--border-color,#cbd5e1);background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a)}
 .ga-sec td small{color:var(--text-muted,#64748b)}
-/* ===== v103: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
+/* ===== v104: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
 .ga-box-in{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px}
 .ga-modo button{white-space:nowrap}
 
@@ -1955,3 +1955,29 @@ body.dark-mode .tv-sg.dud .sg-m,body.dark-mode .tv-sgsum i.dud b{color:#fde68a}
 .ocu-sum i.tv-o b{color:var(--opc)}
 .tv-cats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
 .tv-cats span{font-size:.74rem;padding:3px 8px;border-radius:8px;background:var(--bg-surface,#fff);border:1px solid var(--border-color,#e2e8f0)}
+/* ===== v103: tiempo real: ventana de vuelos de cada PSN y tablero de salidas ===== */
+.tv-pop{position:fixed;z-index:45;width:min(330px,92vw);max-height:min(72vh,560px);overflow:auto;background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a);
+  border:1px solid var(--border-color,#e2e8f0);border-radius:14px;box-shadow:0 14px 34px #0f172a40;font-size:.82rem}
+.tv-pop[hidden]{display:none!important}
+.tv-pop.abajo{left:8px;right:8px;width:auto;bottom:66px;top:auto;max-height:60vh}
+.tvf-h{display:flex;align-items:center;gap:9px;padding:9px 10px;border-bottom:1px solid var(--border-color,#e2e8f0);position:sticky;top:0;background:inherit}
+.tvf-h>span:nth-child(2){flex:1;display:flex;flex-direction:column;line-height:1.15}
+.tvf-h small{color:var(--text-secondary,#475569)}
+.tvf-n{min-width:42px;text-align:center;font-weight:800;font-size:1rem;padding:4px 6px;border-radius:9px;color:var(--opc);background:color-mix(in srgb,var(--opc) 16%,var(--bg-surface,#fff))}
+.tvf-b{padding:8px 11px 10px}
+.tvf-av{padding:6px 8px;border-radius:9px;background:var(--bg-surface-2,#f8fafc);margin-bottom:6px}
+.tvf-libre{color:var(--text-muted,#64748b)}
+.tvf-s{margin-top:8px}
+.tvf-s h4{margin:0 0 3px;font-size:.8rem;color:var(--text-secondary,#475569)}
+.tvf-s p{margin:2px 0}
+.tvf-op{padding:5px 0;border-top:1px dashed var(--border-color,#e2e8f0)}
+.tvf-cs{font-size:.72rem;padding:1px 6px;border-radius:6px;background:var(--accent-soft,#e0f2fe);color:var(--text-primary,#0f172a)}
+.tvf-prob{color:var(--gold,#b45309);font-weight:600}
+.tvf-nota{display:block;margin-top:8px;color:var(--text-muted,#64748b);font-size:.7rem}
+.tv-tabsec textarea{width:100%;box-sizing:border-box;margin:6px 0;border:1px solid var(--border-color,#e2e8f0);border-radius:9px;padding:6px;font:inherit;font-size:.78rem;background:var(--bg-surface,#fff);color:inherit}
+.tvf-fila{font-size:.76rem;padding:4px 0;border-top:1px solid var(--border-color,#e2e8f0)}
+.tvf-psn{border:1px solid var(--border-color,#e2e8f0);background:var(--bg-surface-2,#f8fafc);color:inherit;border-radius:6px;padding:0 5px;font-weight:700;cursor:pointer}
+@media (max-width:899px){
+  .tv-panel[data-tab="ocu"] .tv-tabsec,.tv-panel[data-tab="sg"] .tv-tabsec{display:none}
+  .tv-panel[data-tab="tab"] .tv-sec.tv-ocu,.tv-panel[data-tab="tab"] .tv-sgsec{display:none}
+}

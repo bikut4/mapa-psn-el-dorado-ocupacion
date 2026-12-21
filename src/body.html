@@ -301,17 +301,25 @@
 <div class="modal" id="e15Modal" role="dialog" aria-modal="true" aria-label="Elegir cuál E15 se usa"><div class="mbox" id="e15Box"></div></div>
 <datalist id="twyNames"></datalist>
 <div class="psn-pop" id="psnPop" role="dialog" aria-label="Resumen de la posición"></div>
+<div class="tv-pop" id="tvPop" role="dialog" aria-label="Vuelos de la posición" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <!-- v99: operación en tiempo real (solo en tiempo-real/) -->
 <aside class="tv-panel" id="tvPanel" hidden aria-label="Operación en tiempo real">
   <div class="tv-head"><b>🔴 Operación en tiempo real</b><button class="lp-x" id="tvMin" aria-label="Plegar o desplegar">▾</button></div>
   <div class="tv-act" id="tvAct"></div>
   <small class="tv-rev" id="tvRev"></small>
-  <div class="tv-tabs"><button data-tab="ocu" class="on">🛩️ Ocupación</button><button data-tab="sg">🚪 Swing gate</button></div>
+  <div class="tv-tabs"><button data-tab="ocu" class="on">🛩️ Ocupación</button><button data-tab="sg">🚪 Swing gate</button><button data-tab="tab">🛫 Salidas</button></div>
   <div class="tv-body">
     <section class="tv-sec tv-ocu"><h3>🛩️ Ocupación ahora</h3><div class="ocu-sum" id="tvSum"></div><div class="tv-cats" id="tvCats"></div><div id="tvList"></div></section>
     <section class="tv-sec tv-sgsec"><h3>🚪 Distribución del Swing gate</h3><div class="ocu-sum tv-sgsum" id="tvSgSum"></div><div id="tvSwing"></div>
       <small class="lp-note">Las PSN 17, 19, 20, 22 y 24 tienen puente flexible: su sala trabaja como nacional (C) o internacional (B) según el vuelo que esté en la posición.</small></section>
+    <section class="tv-sec tv-tabsec"><h3>🛫 Tablero de salidas (salas)</h3>
+      <div class="ocu-stamp" id="tvTabEst"></div>
+      <small class="lp-note">El tablero de eldorado.aero tiene captcha y el robot no lo puede leer. Copia la tabla de salidas de la página (selecciona y copia) y pégala aquí, o carga un CSV con hora, vuelo, destino y sala. Con eso cada PSN muestra su vuelo de salida.</small>
+      <textarea id="tvTabTxt" rows="3" placeholder="Pega aquí la tabla de salidas…"></textarea>
+      <div class="lp-actions ocu-act"><button id="tvTabLee">📋 Usar lo pegado</button><button id="tvTabArch">📂 Cargar archivo</button><button id="tvTabQuita" hidden>✕ Quitar</button></div>
+      <input type="file" id="tvTabFile" accept=".csv,.txt,.tsv,.json" hidden>
+      <div id="tvTabList"></div></section>
     <small class="lp-note tv-nota" id="tvNota"></small>
   </div>
 </aside>

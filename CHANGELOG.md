@@ -1,6 +1,6 @@
 # Historial
 
-## v103 — aviación general, sugeridas por franja horaria y app instalable
+## v104 — aviación general, sugeridas por franja horaria y app instalable
 - **📊 Análisis técnico: pasajeros y carga por separado.** Una tabla nueva compara las dos
   operaciones: vuelos, llegadas y salidas, pico en tierra y a qué hora, promedio, horas en tierra,
   PSN usadas, % en contacto, vuelos sin posición, cuántas horas-PSN le cierra cada una a sus vecinas
@@ -59,6 +59,20 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+## v103 — tiempo real: ventana con los vuelos de cada PSN
+- En **Operación en tiempo real**, tocar una PSN ya no mueve ni cambia el mapa: abre una ventana con
+  el avión que está ahí, su **llegada** (hora de aterrizaje y origen) y su **salida** (itinerario,
+  destino y sala), y los vuelos que se operaron en esa posición en las últimas 20 horas.
+- El robot ahora lleva una **bitácora** de cada avión: cuándo aterrizó, cuándo quedó en su sitio,
+  cuándo salió de él y cuándo despegó, con el indicativo de llegada y el de salida.
+- Nueva pestaña **🛫 Salidas**: se pega la tabla de salidas de eldorado.aero (o un CSV con hora,
+  vuelo, destino y sala) y cada PSN busca su vuelo por las salas que atiende. El robot no la puede
+  leer solo porque esa página tiene captcha.
+- Regla de anticipación: el avión está en la PSN al menos **50 min** antes de la salida si es
+  categoría C o menor, **70 min** si es D y **90 min** si es E o mayor.
+- **Códigos compartidos**: las filas con la misma hora, destino y sala se toman como un solo vuelo
+  con varios códigos, y se muestra cuál lo opera.
+
 ## v102 — el inspector de plataforma no cuenta como avión
 - Los indicativos que empiezan por **IP** son el inspector de plataforma (personal de OPAIN
   haciendo verificaciones), no aviones: ya no ocupan PSN ni aparecen en la ocupación en vivo,

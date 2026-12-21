@@ -83,7 +83,7 @@ function anlCalcula(D,B){
   const ini=new Array(n+1),fin=new Array(n+1);
   for(const s of D.stays){const a=Math.max(0,s.i0),b=Math.min(n,s.i1);if(b<=a)continue;(ini[a]=ini[a]||[]).push(s);(fin[b]=fin[b]||[]).push(s);}
   const occ=new Map(),blkN=new Int16Array(n),blkH={},causa={},par={};
-  /* v103: cerradas por espigón a cada paso, y quién las cierra (pasajeros o carga, y desde qué espigón) */
+  /* v104: cerradas por espigón a cada paso, y quién las cierra (pasajeros o carga, y desde qué espigón) */
   const ZK=PER_ZONAS.map(z=>z[0]),zDe={},zIdx=k=>ZK.indexOf(k);
   const blkZ=ZK.map(()=>new Int16Array(n)),causaCls={pax:0,carga:0},causaZ={};
   for(let i=0;i<n;i++){
@@ -158,7 +158,7 @@ function anlCalcula(D,B){
   const zonas=PER_ZONAS.map(([k,nom])=>{const cu=zona[k],tot=IDS.filter(id=>perZonaDe(id)===k).length;const m=cu?perMaxI(cu,M):{max:0,i:0};
     let mt=0;for(const [id,s] of MR.porPsn)if(perZonaDe(id)===k)mt+=s;
     return{k,nom,tot,max:m.max,i:m.i,prom:cu?prom(cu):0,mant:mt*ph};}).filter(z=>z.tot);
-  /* v103: pasajeros y carga por separado */
+  /* v104: pasajeros y carga por separado */
   const clsDe=s=>s.carga?'carga':'pax';
   const cls=perCurvas(D.stays,n,clsDe);
   const sep=['pax','carga'].map(k=>{
@@ -172,7 +172,7 @@ function anlCalcula(D,B){
     const zTop=Object.keys(zs).sort((a,b)=>zs[b]-zs[a]).slice(0,3).map(z=>((PER_ZONAS.find(x=>x[0]===z)||[z,z])[1])+' '+Math.round(zs[z]/Math.max(1,pa)*100)+' %');
     return{k,nom:k==='carga'?'Carga':'Pasajeros',vuelos:vu,llegan:ll,salen:sa,max:m.max,i:m.i,prom:cu?prom(cu):0,horas:pa*ph,psn:ps.size,
       cont:pa?cn/pa*100:0,sin,cierra:causaCls[k]*ph,zTop};});
-  /* v103: ocupación y restricciones por espigón */
+  /* v104: ocupación y restricciones por espigón */
   const espig=PER_ZONAS.map(([k,nom],zi)=>{
     const ids=IDS.filter(id=>perZonaDe(id)===k),tot=ids.length;if(!tot)return null;
     const cu=zona[k],m=cu?perMaxI(cu,M):{max:0,i:0};
@@ -320,7 +320,7 @@ function anlPinta(){
       if(c.ej.length)h+='<small class="lp-note">Ejemplos: '+c.ej.map(e=>esc(e.v)+' de '+esc(e.de)+' a '+esc(e.a)).join(' · ')+'</small>';}
   }else h+='<small class="lp-note">No hay mantenimientos ni restricciones temporales que toquen este periodo.</small>';
   h+='</div>';
-  /* v103: pasajeros y carga por separado */
+  /* v104: pasajeros y carga por separado */
   {const [P1,C1]=R.sep;const f=(t,a,b)=>[t,a(P1),a(C1)];
    h+=`<div class="anl-sec"><div class="an-t">✈️ Pasajeros y 📦 carga, por separado</div>${anlTabla(['','✈️ Pasajeros','📦 Carga'],[
      f('Vuelos atendidos',x=>'<b>'+x.vuelos+'</b>'),
@@ -334,7 +334,7 @@ function anlPinta(){
      f('Horas-PSN que cierra a sus vecinas',x=>anlH(x.cierra)),
      f('Dónde se parquea más',x=>x.zTop.map(esc).join('<br>')||'—')],'anl-sep')}
      <small class="lp-note">Carga son los vuelos marcados como carga (en el banco de pruebas, o la zona «carga» de tus archivos); todo lo demás cuenta como pasajeros.</small></div>`;}
-  /* v103: ocupación y restricciones por espigón */
+  /* v104: ocupación y restricciones por espigón */
   h+=`<div class="anl-sec"><div class="an-t">Ocupación y restricciones por espigón</div>${anlTabla(['Espigón','PSN','Pico','Cuándo','Prom.','Uso prom.','Horas pasajeros','Horas carga','Cerradas a la vez (máx.)','Cerradas prom.','Horas-PSN cerradas','Libres en el pico','La más cerrada','La cierra sobre todo','Manto.'],
     R.espig.map(z=>['<b>'+esc(z.nom)+'</b>',z.tot,'<b>'+z.max+'</b>',z.max?anlIr(z.i,hp(z.i)):'—',anlN(z.prom,1),pct(z.uso),anlH(z.horasPax),z.horasCarga?anlH(z.horasCarga):'—',
       z.blkMax?'<b>'+z.blkMax+'</b> · '+anlIr(z.blkI,hp(z.blkI)):'0',anlN(z.blkProm,1),anlH(z.blkH),z.libres,
