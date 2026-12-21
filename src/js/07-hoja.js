@@ -17,6 +17,7 @@ function setDark(v){
     btn.setAttribute('aria-label',state.dark?'Versión clara':'Versión oscura');
   }
   try{localStorage.setItem(TKEY,state.dark?'1':'0');}catch(e){}
+  if(window.ESTILO)ESTILO.aplica(state.dark); /* v96: colores del manual de estilo */
 }
 try{if(localStorage.getItem(TKEY)==='1')setDark(true);else setDark(false);}catch(e){setDark(false);}
 $('ztheme').onclick=()=>setDark(!state.dark);

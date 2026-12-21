@@ -6,7 +6,9 @@
 var PAGINA='/*%PAGINA%*/';
 var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion'};
 var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa'};
-var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1,'psn_v62_ap':1,'psn_v55_tam':1,'psn_theme_eldorado_v27':1};
+/* v96: la apariencia (psn_v62_ap), los tamaños de la línea (psn_v55_tam) y claro/oscuro ya no son de cada
+   página: se eligen en el menú de inicio (o con el botón 🌙) y valen para todas. */
+var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1};
 (function(){
   if(!PAG_NOM[PAGINA]){PAGINA='';return;}
   try{

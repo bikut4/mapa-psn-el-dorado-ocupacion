@@ -477,12 +477,6 @@
       <div id="linUso"></div>
       <small class="lp-note">Dos líneas del tiempo: <b>Medido</b> (últimas 18 h, nivel real de ADS-B) y <b>Operación del día</b> (banco de pruebas con las 446 salidas del día y sus rotaciones, 00:00 a 24:00). Recorre de 15 en 15 min. El mapa resalta las ocupadas y, en rojo, las cerradas por restricción. Las aeronaves en tierra son las que midió el ADS-B; el reparto entre posiciones usa los criterios de la asignación sugerida.</small>
     </details>
-    <details class="ocu-sec" id="tamBox"><summary>📐 Tamaños</summary>
-      <label class="tam-row"><span>Alto de la curva</span><input type="range" id="tamCurva" min="20" max="90" step="2"><b id="tamCurvaV"></b></label>
-      <label class="tam-row"><span>Letra de la línea</span><input type="range" id="tamLetra" min="80" max="140" step="5"><b id="tamLetraV"></b></label>
-      <div class="lp-actions ocu-act"><button id="tamReset">Tamaños de fábrica</button></div>
-      <small class="lp-note">El ancho y el alto de los menús, la letra y la transparencia se ajustan en <b>Capas → Apariencia y tamaños</b>.</small>
-    </details>
   </div>
   <div class="lin-slot" id="linSlot"></div>
 </div>
@@ -570,16 +564,8 @@
     <div class="lp-t">⚡ Fluidez</div>
       <label class="lp-chk"><input type="checkbox" data-lay="cache"> Mover el mapa como imagen ya pintada (lo más fluido)</label>
       <label class="lp-chk"><input type="checkbox" data-lay="fluido"> Ocultar los rótulos al arrastrar cuando lo anterior está apagado o en el editor</label>
-    <div class="lp-t">🎨 Apariencia y tamaños</div>
-      <div class="ap-row"><span>Densidad</span><div class="seg sm ap-seg" id="apDens"><button data-d="compacta">Compacta</button><button data-d="normal">Normal</button><button data-d="comoda">Cómoda</button></div></div>
-      <div class="ap-row"><span>Tamaño de los aviones</span><div class="seg sm ap-seg" id="apTam"><button data-t="cat">Por categoría</button><button data-t="real">Real por tipo</button></div></div>
-      <small class="lp-note" style="margin:-2px 0 8px">Por categoría, todos los de un mismo tamaño OACI se dibujan iguales (B 22 m, C 35 m, D 48 m, E 62 m, F 78 m), así el icono dice de un vistazo qué categoría es. Real por tipo usa la envergadura exacta de cada avión.</small>
-      <div class="ap-row"><span>Tamaño de letra</span><input type="range" id="apFs" min="85" max="135" step="5"><b id="apFsV">100 %</b></div>
-      <div class="ap-row"><span>Transparencia de los menús</span><input type="range" id="apOp" min="55" max="100" step="5"><b id="apOpV">7 %</b></div>
-      <div class="ap-row"><span>Ancho de los menús</span><input type="range" id="apW" min="300" max="680" step="10"><b id="apWV">430 px</b></div>
-      <div class="ap-row"><span>Alto de los menús</span><input type="range" id="apH" min="35" max="92" step="1"><b id="apHV">72 %</b></div>
-      <div class="lp-actions"><button id="apReset">Apariencia de fábrica</button></div>
-      <small class="lp-note">La transparencia afecta solo al fondo de los menús (Capas, Lista de PSN, Ocupación y el editor de posiciones); los botones y la hoja de resultados mantienen su fondo. El ancho se aplica en computador, donde los menús van al costado izquierdo y dejan el mapa libre. El alto de la curva de la línea del tiempo se ajusta en Ocupación.</small>
+    <div class="lp-t">🎨 Colores y tamaños</div>
+      <small class="lp-note">La paleta de colores, la letra, la transparencia, el tamaño de los menús y de los aviones se eligen en el <a href="#" class="ir-inicio">menú de inicio</a> y valen para todas las aplicaciones. Aquí solo queda el botón claro / oscuro (esquina superior izquierda).</small>
     <div id="cfgGeo">
       <div class="lp-t">Fondo satelital</div>
       <label class="lp-row"><span>Transparencia del fondo</span><input type="range" id="bgOp" min="15" max="100" value="100"></label>

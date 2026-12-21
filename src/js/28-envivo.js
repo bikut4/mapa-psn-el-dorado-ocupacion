@@ -72,7 +72,7 @@ function vivoLeeOpain(txt){
 function vivoCruza(){
   const os=((VIVO.os&&VIVO.os.aeronaves)||[]).map(a=>vivoUbica(a,'os')).filter(Boolean)
     .concat(((VIVO.os&&VIVO.os.memoria)||[]).map(a=>{const r=vivoUbica(Object.assign({},a,{vel:0}),'os');if(r)r.memoria=true;return r;}).filter(Boolean));
-  /* v96: la segunda fuente es el archivo de OPAIN si está cargado; si no, la red airplanes.live */
+  /* v97: la segunda fuente es el archivo de OPAIN si está cargado; si no, la red airplanes.live */
   const r2=VIVO.os&&VIVO.os.red2;
   const op=VIVO.op?VIVO.op.map(a=>vivoUbica(a,'op')).filter(Boolean):
     r2?((r2.aeronaves||[]).map(a=>vivoUbica(a,'os')).concat((r2.memoria||[]).map(a=>{const r=vivoUbica(Object.assign({},a,{vel:0}),'os');if(r)r.memoria=true;return r;}))).filter(Boolean):[];
@@ -122,7 +122,7 @@ function vivoEnciende(){
   clearInterval(VIVO.t);VIVO.t=setInterval(()=>{if(!document.hidden)vivoTrae(false);},60000);
 }
 const VIVO_TXT={ambas:'Coinciden',distinto:'Avión distinto',solo_os:'Solo OpenSky',solo_op:'Solo OPAIN'};
-const vivoN2=()=>VIVO.op?'OPAIN':'airplanes.live';   /* v96: nombre de la segunda fuente */
+const vivoN2=()=>VIVO.op?'OPAIN':'airplanes.live';   /* v97: nombre de la segunda fuente */
 const vivoTxt=k=>k==='solo_op'?'Solo '+vivoN2():VIVO_TXT[k];
 function vivoPinta(){
   const B=$('vivoBox');if(!B)return;

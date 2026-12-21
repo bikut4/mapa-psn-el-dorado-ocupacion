@@ -1,4 +1,4 @@
-"""v83: foto en vivo de El Dorado con OpenSky (v96: y airplanes.live).
+"""v83: foto en vivo de El Dorado con OpenSky (v97: y airplanes.live).
 
 La corre el robot de GitHub (.github/workflows/envivo.yml) cada 5 minutos y deja
 envivo.json en la rama `envivo`. La aplicación lo lee y decide en qué PSN está
@@ -59,7 +59,7 @@ def opensky(hdr):
 
 
 def airplanes_live():
-    """v96: segunda red pública (airplanes.live, uso no comercial, máx. 1 consulta/s)."""
+    """v97: segunda red pública (airplanes.live, uso no comercial, máx. 1 consulta/s)."""
     j = get('https://api.airplanes.live/v2/point/4.7016/-74.1469/5')
     ahora = int((j.get('now') or time.time() * 1000) / 1000)
     vistos = {}
