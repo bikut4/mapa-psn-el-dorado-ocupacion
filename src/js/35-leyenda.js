@@ -6,6 +6,7 @@ var LEYK='psn_v93_ley@'+(typeof PAGINA!=='undefined'&&PAGINA?PAGINA:'restr');
 var LEYMIN=false;try{LEYMIN=localStorage.getItem(LEYK)==='min';}catch(e){}
 var _leyTxt='';
 /* forma: f = punto lleno, r = aro, d = aro punteado, t = texto (flecha o símbolo) */
+/* v96b: contacto, remota, elegida, cerrada y con límite salen de la paleta (variables --m-*) */
 const leyItem=(c,f,txt,sim)=>`<span class="ly" title="${txt}"><i class="ly-${f}" style="--c:${c}">${sim||''}</i><em>${txt}</em></span>`;
 function leyItems(){
   const P=(typeof PAGINA!=='undefined'&&PAGINA)||MODO||'restr';
@@ -18,11 +19,11 @@ function leyItems(){
   let mant=false;try{mant=(P!=='restr')&&mantHay();}catch(e){}
   let ocu=false;try{ocu=P==='ocu'&&LAY.ocu&&!lin&&OCU&&(OCU.aeronaves||[]).length>0;}catch(e){}
   /* lo de base: qué es contacto y qué es remota */
-  it.push(leyItem('#2563eb','f','Contacto'),leyItem('#7c3aed','f','Remota'));
+  it.push(leyItem('var(--m-con)','f','Contacto'),leyItem('var(--m-rem)','f','Remota'));
   if(lin){
     it.push(leyItem('#a16207','r','Criterio propio'),leyItem('#0284c7','r','Por la sala'),
-      leyItem('#0d9488','r','Confirmada ADS-B'),leyItem('#16a34a','t','Llega','↓'),
-      leyItem('#64748b','t','Sale','↑'),leyItem('#dc2626','d','Cerrada'));
+      leyItem('#0d9488','r','Confirmada ADS-B'),leyItem('var(--m-ok)','t','Llega','↓'),
+      leyItem('#64748b','t','Sale','↑'),leyItem('var(--m-bad)','d','Cerrada'));
   }else if(asg){
     it.push(leyItem('#a16207','d','Criterio propio'),leyItem('#7dd3fc','d','Por la sala'),leyItem('#14b8a6','d','Confirmada ADS-B'));
   }else if(vivo){
@@ -33,10 +34,10 @@ function leyItems(){
     if(window.__geoOn)it.push(leyItem('#0f172a','f','Avión rodando'));
   }
   if(sel||state.activeScenario){
-    it.push(leyItem('#16a34a','f','Elegida'),leyItem('#dc2626','f','No se puede usar'),leyItem('#d97706','f','Con límite'));
-    if(P==='restr')it.push(leyItem('#7c3aed','r','Solo movimiento'));
+    it.push(leyItem('var(--m-ok)','f','Elegida'),leyItem('var(--m-bad)','f','No se puede usar'),leyItem('var(--m-warn)','f','Con límite'));
+    if(P==='restr')it.push(leyItem('var(--m-rem)','r','Solo movimiento'));
   }
-  if(state.model||state.cat)it.push(leyItem('#16a34a','t','Cabe el avión elegido','✓'));
+  if(state.model||state.cat)it.push(leyItem('var(--m-ok)','t','Cabe el avión elegido','✓'));
   if(mant)it.push(leyItem('#ea580c','d','Mantenimiento'),leyItem('#9333ea','d','Sin puente'),leyItem('#ca8a04','d','Límite de tamaño'));
   return it;
 }
