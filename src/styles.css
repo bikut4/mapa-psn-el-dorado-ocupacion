@@ -1806,3 +1806,56 @@ body #map{background:var(--bg-app)}
 /* botón al presionar */
 :root body .tema-fab{background:var(--bg-surface);border-color:var(--border-strong);color:var(--text-primary)}
 :root body .lp-note a{color:var(--primary-hover);font-weight:700}
+
+/* ===== v96b: el mapa y el esquema también siguen la paleta =====
+   Cada color conserva su papel (contacto, remota, elegida, no se puede usar, con límite), pero el tono
+   sale de la paleta elegida en el menú de inicio: estilo.js pone --m-con, --m-rem, --m-ok, --m-bad,
+   --m-warn y los fondos --m-fondo, --m-zona, --m-edif… (los elige para que no se confundan entre sí). */
+:root{--ok:var(--m-ok,#16a34a);--bad:var(--m-bad,#dc2626);--warn:var(--m-warn,#d97706);--rem:var(--m-rem,#7c3aed);--con:var(--m-con,#0284c7);
+  --ok-txt:color-mix(in srgb,var(--m-ok) 55%,var(--m-texto));--bad-txt:color-mix(in srgb,var(--m-bad) 55%,var(--m-texto));
+  --warn-txt:color-mix(in srgb,var(--m-warn) 55%,var(--m-texto));
+  --ok-bg:color-mix(in srgb,var(--m-ok) 16%,var(--bg-surface));--bad-bg:color-mix(in srgb,var(--m-bad) 14%,var(--bg-surface));
+  --warn-bg:color-mix(in srgb,var(--m-warn) 16%,var(--bg-surface));--rem-bg:color-mix(in srgb,var(--m-rem) 14%,var(--bg-surface));
+  --con-bg:color-mix(in srgb,var(--m-con) 14%,var(--bg-surface))}
+:root body #map,:root body.dark-mode #map{background:var(--m-fondo)}
+:root body .zone rect,:root body.dark-mode .zone rect{fill:var(--m-zona);stroke:var(--m-zona-borde)}
+:root body .zone.cargo rect,:root body.dark-mode .zone.cargo rect{fill:var(--m-zona-carga);stroke:var(--m-zona-carga-borde)}
+:root body .zone.remzone rect,:root body.dark-mode .zone.remzone rect{fill:var(--m-zona-rem);stroke:var(--m-zona-rem-borde)}
+:root body .zone text,:root body.dark-mode .zone text,:root body .taxi text,:root body.dark-mode .taxi text{fill:var(--m-texto-suave)}
+:root body .bld rect,:root body.dark-mode .bld rect{fill:var(--m-edif);stroke:var(--m-edif-borde)}
+:root body .bld text,:root body.dark-mode .bld text{fill:var(--text-secondary)}
+:root body .taxi rect,:root body.dark-mode .taxi rect{fill:var(--m-calle);stroke:var(--m-zona-borde)}
+:root body .manto-roads path,:root body.dark-mode .manto-roads path{stroke:var(--m-zona-borde)}
+/* posiciones */
+:root body .pos .ic{fill:var(--m-icono)}
+:root body .pos.is-con .ic,:root body.dark-mode .pos.is-con .ic{fill:var(--m-con)}
+:root body .pos.is-rem .ic,:root body.dark-mode .pos.is-rem .ic{fill:var(--m-rem)}
+:root body .pos text.lb,:root body.dark-mode .pos text.lb,:root body .pos.is-con text.lb,:root body.dark-mode .pos.is-con text.lb{fill:var(--m-texto);stroke:var(--m-halo)}
+:root body .pos text.sublb,:root body.dark-mode .pos text.sublb{fill:color-mix(in srgb,var(--m-rem) 70%,var(--m-texto));stroke:var(--m-halo)}
+:root body .pos .halo{fill:color-mix(in srgb,var(--m-ok) 22%,transparent);stroke:var(--m-ok)}
+:root body .pos.sel .ic,:root body .pos.is-con.sel .ic,:root body .pos.is-rem.sel .ic{fill:var(--m-ok)}
+:root body .pos.sel text.lb,:root body.dark-mode .pos.sel text.lb{fill:var(--ok-txt)}
+:root body .pos.sel.sel-warn .halo{fill:color-mix(in srgb,var(--m-warn) 26%,transparent);stroke:var(--m-warn)}
+:root body .pos.sel.sel-warn .ic,:root body .pos.is-con.sel.sel-warn .ic{fill:var(--m-warn)}
+:root body .pos.sel.sel-warn text.lb,:root body.dark-mode .pos.sel.sel-warn text.lb,:root body .pos.is-con.sel.sel-warn text.lb{fill:var(--warn-txt)}
+:root body .pos.sel.sel-warn .badge circle{fill:var(--m-warn)}
+:root body .pos.blocked .ic,:root body .pos.is-con.blocked .ic,:root body .pos.is-rem.blocked .ic{fill:var(--m-bad)}
+:root body .pos.blocked text.lb,:root body.dark-mode .pos.blocked text.lb{fill:var(--bad-txt)}
+:root body .pos.limited .ic,:root body .pos.is-con.limited .ic,:root body .pos.is-rem.limited .ic{fill:var(--m-warn)}
+:root body .pos.limited text.lb,:root body.dark-mode .pos.limited text.lb{fill:var(--warn-txt)}
+:root body .pos.move .ic,:root body .pos.move .badge circle{fill:var(--m-rem)}
+:root body .pos.move text.lb,:root body.dark-mode .pos.move text.lb{fill:color-mix(in srgb,var(--m-rem) 60%,var(--m-texto))}
+:root body .conn.move{stroke:var(--m-rem)}
+:root body .conn.tow-dir{stroke:var(--m-con)}
+:root body .tow-lbl,:root body.dark-mode .tow-lbl{fill:color-mix(in srgb,var(--m-rem) 60%,var(--m-texto));stroke:var(--m-halo)}
+:root body .pos.hl .ic,:root body .pos.is-con.hl .ic{fill:var(--m-con)}
+:root body .pos.hl .ring{stroke:var(--m-con)}
+:root body .pos.hl text.lb,:root body.dark-mode .pos.hl text.lb,:root body .pos.is-con.hl text.lb{fill:color-mix(in srgb,var(--m-con) 60%,var(--m-texto))}
+:root body .pos .ring{stroke:var(--m-con)}
+:root body .pos.active-focus .ring{stroke:var(--m-texto)}
+:root body .pos.cabe .ring,:root body .fitb circle{stroke:var(--m-ok)}
+:root body .badge circle,:root body.dark-mode .badge circle,:root body.dark-mode .fitb circle{stroke:var(--m-halo)}
+/* nombres de sector sobre el mapa */
+:root body .zpill,:root body.dark-mode .zpill{background:color-mix(in srgb,var(--text-primary) 82%,var(--primary));color:var(--bg-surface)}
+:root body .zpill.rem,:root body.dark-mode .zpill.rem{background:var(--m-rem);color:#fff}
+:root body .zpill.cargo,:root body.dark-mode .zpill.cargo{background:color-mix(in srgb,var(--m-warn) 45%,#44403c);color:#fff}

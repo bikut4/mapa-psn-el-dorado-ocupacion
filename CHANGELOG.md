@@ -14,6 +14,16 @@
 - Si algún día cargas el ADS-B de OPAIN, el cruce se hace contra OPAIN en vez de airplanes.live.
 - Si una de las dos redes no responde, se usa la otra y se conserva la última foto.
 - airplanes.live pide uso no comercial.
+## v96b — el mapa también cambia con la paleta, y paleta Nebulosa
+- **El mapa y el esquema siguen la paleta elegida**: el fondo, las zonas, los edificios, los nombres
+  de sector y los aviones de cada posición. Cada color conserva lo que significa (contacto, remota,
+  elegida, no se puede usar, con límite), pero toma el tono de la paleta; si dos tonos se parecen
+  demasiado, se cambia uno para que no se confundan. La leyenda de colores cambia igual.
+- Lo mismo en el mapa del estudio de restricciones y en el plano de Swing gate (puertas abiertas,
+  errores y alertas).
+- **Paleta nueva «Nebulosa»**, inspirada en la astronomía: fondo de espacio profundo, violeta de
+  nebulosa, azul de estrella, dorado de sol y verde de aurora.
+
 ## v96 — un solo estilo visual para todas las aplicaciones
 - **Todas las aplicaciones se ven igual**, según el manual de estilo: tarjetas redondeadas,
   botones y pestañas en forma de píldora, encabezados de los menús con el degradado de la paleta,
