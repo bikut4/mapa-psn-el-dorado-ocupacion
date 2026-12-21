@@ -1,5 +1,13 @@
 # Historial
 
+## v94 — los menús ya no se quedan en blanco al desplazarse
+- En tablet y teléfono, al bajar o subir dentro de un menú (por ejemplo Ajustes de Ocupación) el
+  contenido podía quedarse en blanco un momento. Era el desenfoque del fondo detrás del menú, que
+  el navegador tenía que volver a calcular en cada movimiento. En pantallas táctiles los menús ya
+  no desenfocan el fondo (la transparencia que eligió en Ajustes se mantiene); en el computador el
+  desenfoque se quita solo mientras se desplaza y vuelve al soltar.
+- Desplazar una lista dentro de un menú ya no arrastra el mapa ni la página de fondo.
+
 ## v93 — el botón Menú, abajo a la derecha
 
 - El botón **☰ Menú** queda ahora en el mismo lugar en todas las secciones: flotando abajo a la

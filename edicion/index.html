@@ -1706,6 +1706,17 @@ body.dark-mode #modoRow.menu-abajo{background:#1e293bee}
 body.g-on #modoRow.menu-abajo{z-index:75}
 /* lo último de cada menú se puede subir por encima del botón */
 .layers-panel.open .lp-body::after{content:'';display:block;height:64px}
+/* ===== v94: menús sin pantallazos en blanco al desplazarse =====
+   El desenfoque del fondo (backdrop-filter) obliga al navegador a volver a componer todo el menú
+   en cada cuadro del desplazamiento; en tablet y teléfono no alcanza y deja el contenido en blanco
+   hasta que suelta. En pantallas táctiles los menús van sin desenfoque (conservan la transparencia
+   elegida); en computador el desenfoque se quita solo mientras se desplaza (clase desliza). */
+@media (pointer:coarse){
+  :is(.layers-panel,.ocu-panel,.psn-panel,.mv-panel,.psn-pop,.lin-bar,.tools-panel,.tools-tab,.modal,.dock-fab,.sel-bar){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+body.desliza :is(.dock-fab,.icon-btn,.layers-panel,.ocu-panel,.psn-panel,.lchip,.lin-bar,.modo-row,.mv-panel,.psn-pop,.sec-chip,.sec-sel,.sel-bar,.sug-chip,.sug-lbl,.tools-panel,.tools-tab,.zpill,.modal){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* cada lista se desplaza en su propia capa y no arrastra el mapa ni la página */
+:is(.lp-body,.anl-body,.body,.mbox,.re-body,.re-form,.fe-bar,.ed-box,.search-dropdown,.occ-drawer,.sec-menu,.modo-lista,.tools-panel,.per-t,.per-mom-l){overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -10365,6 +10376,17 @@ multiPinta();
   setInterval(sube,450);addEventListener('resize',()=>setTimeout(sube,60));setTimeout(sube,300);
   window.__menuSube=sube;
 }
+/* v94: mientras se desplaza un menú, body.desliza quita el desenfoque del fondo (ver styles.css).
+   Se escucha en captura porque el evento scroll no sube; es pasivo y no hace trabajo por cuadro. */
+(function(){
+  let t=0, on=false;
+  document.addEventListener('scroll', function(e){
+    if(e.target===document||e.target===document.documentElement) return;
+    if(!on){ on=true; document.body.classList.add('desliza'); }
+    clearTimeout(t);
+    t=setTimeout(function(){ on=false; document.body.classList.remove('desliza'); }, 180);
+  }, {capture:true, passive:true});
+})();
 </script>
 </body>
 </html>
