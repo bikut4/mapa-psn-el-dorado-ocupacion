@@ -458,7 +458,8 @@
         <div class="per-form"><label>Desde la hora <input type="time" id="anlH0" step="900"></label><label>Hasta la hora <input type="time" id="anlH1" step="900"></label></div></div>
       <div class="anl-f"><span class="mf-l">Días de la semana</span><div class="psn-chips per-dsem" id="anlDsem"></div>
         <span class="mf-l">Agrupar por</span><div class="psn-chips per-chips" id="anlAgr"><button data-g="hora">Hora del día</button><button data-g="dia">Día</button><button data-g="semana">Semana</button><button data-g="mes">Mes</button></div>
-        <span class="mf-l">Vuelos</span><div class="psn-chips per-chips" id="anlFuente"><button data-f="banco">🗓 Banco de pruebas</button><button data-f="archivo" title="Los archivos cargados en Ocupación → Cargar tiempos y PSN">📄 Mis archivos</button></div></div>
+        <span class="mf-l">Vuelos</span><div class="psn-chips per-chips" id="anlFuente"><button data-f="banco">🗓 Banco de pruebas</button><button data-f="archivo" title="Los archivos cargados en Ocupación → Cargar tiempos y PSN">📄 Mis archivos</button></div>
+        <span class="mf-l">Aviación general y militar</span><div class="psn-chips per-chips" id="anlGa"><button data-g="1" title="Se van a sus hangares y no cuentan en las posiciones de las terminales">🛩 A sus hangares (fuera del análisis)</button><button data-g="0" title="Se cuentan en las terminales, marcadas en rosado">Contarla en las terminales</button></div></div>
     </div>
     <div class="lp-actions ocu-act"><button id="anlRun">↻ Analizar</button><button id="anlMant">🔧 Mantenimientos</button><button id="anlCsv">⬇ Descargar (CSV)</button></div>
     <div class="ocu-stamp" id="anlEstado"></div>
@@ -606,8 +607,8 @@
     </div>
     <div id="rt-pref" hidden>
       <div class="ga-cfg">
-        <label class="lp-chk"><input type="checkbox" id="gaSacar"> <span><b>Sacar la aviación general</b> (opera en hangares privados, no en las terminales)</span></label>
-        <small class="re-help">Se reconoce por la matrícula en vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada, Policía) o por ser un avión ejecutivo sin aerolínea. Encendido: la de categoría B queda fuera de todo, y la de categoría C o mayor se ubica pero se pinta en <b style="color:#db2777">rosado</b> con una alerta de que se está asumiendo aviación general en la terminal. Apagado: se ubica toda, también en rosado.</small>
+        <label class="lp-chk"><input type="checkbox" id="gaSacar"> <span><b>Sacar la aviación general y la militar</b> (operan en sus propios hangares, no en las terminales)</span></label>
+        <small class="re-help">Se reconoce por la matrícula en vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada, Policía) o por ser un avión ejecutivo sin aerolínea. Encendido: se manda a sus hangares (los privados de la zona norte, o CATAM y la plataforma de la Policía para la de Estado) mientras quepan. Si están llenos, la de categoría C o mayor se ubica en la terminal en <b style="color:#db2777">rosado</b> con una alerta. Los espacios de cada hangar se ven y se cambian en 📊 Análisis técnico. Apagado: se ubica toda en las terminales, también en rosado.</small>
       </div>
       <p class="re-help"><b>Las sugeridas no restringen nada.</b> Solo cambian el <b>orden</b> con el que la asignación elige posición: primero las de prioridad alta, luego las medias y al final las bajas. Si ninguna está libre, se sigue con los criterios de siempre.</p>
       <div class="pref-form">

@@ -100,7 +100,6 @@ function linBuildOper(){
   for(const s of OPER.salidas){
     const dep=operMin(s.h);if(dep==null)continue;
     const mod=s.m||salModelo({v:s.v}),cat=catOf(mod)||'C';
-    if(gaDecide(s,cat)==='fuera')continue;   /* v83 */
     const llg=operMin(s.in);
     const i1=Math.min(n,Math.round(dep/15));
     if(llg!=null&&llg<dep){
@@ -113,6 +112,10 @@ function linBuildOper(){
     }
   }
   items.sort((a,b)=>a.i0-b.i0||a.i1-b.i1);
+  /* v99: aviación general y de Estado a sus hangares mientras quepan */
+  const gaL=gaHangNuevo();
+  {const q=items.filter(it=>{const g=gaUbica(it.s,it.cat,it.i0,it.i1,gaL);it.ga=g==='terminal';return g!=='fuera';});
+   items.length=0;items.push(...q);}
   const eventos=[];
   items.forEach((it,k)=>{eventos.push([it.i0,0,k]);eventos.push([it.i1,1,k]);});
   eventos.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
@@ -126,7 +129,7 @@ function linBuildOper(){
       const r=mantPsn(blk,t0+it.i0*900,t0+it.i1*900,it.cat,b=>operPsn(it.s,it.cat,taken,b,(it.i1-it.i0)*900>=4*3600,(it.i0*15)%1440));
       if(!r.psn)continue;
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
-      const ga=gaDecide(it.s,it.cat)==='terminal';
+      const ga=!!it.ga;
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
         modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,
         motivo:(ga?GA_MOTIVO:'')+(it.noche?'pernocta · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});

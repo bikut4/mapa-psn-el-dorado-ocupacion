@@ -113,7 +113,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `34-desliza.js` | v94: clase `desliza` en `body` mientras se desplaza cualquier menú (quita el desenfoque, ver «v94» en `styles.css`); en pantallas táctiles los menús van sin `backdrop-filter`. No vuelvas a poner desenfoque en un menú que se desplaza |
 | (v95) tema | Botón fijo `#temaFab` (esquina superior izquierda, todas las páginas y el menú inicial); `setDark` en `07-hoja.js`, clave `psn_theme_eldorado_v27`. Ya no está en Ajustes (`themeSeg` no existe). CSS al final de `styles.css` |
 | (v96) `src/estilo.js` | **Manual de estilo visual**, compartido con Swing gate y el estudio de restricciones (copia idéntica en esos repositorios): 6 paletas (`ESTILO.PALS`), colores propios, clave `psn_v96_estilo`. Pone en `:root` `--bg-app`, `--bg-surface`, `--bg-surface-2`, `--bg-hover`, `--border-color`, `--border-strong`, `--text-primary/secondary/muted`, `--primary`, `--primary-hover`, `--accent`, `--gold`, `--success`, `--danger`, `*-soft`, `--hero-grad`, `--on-primary`. `build.py` lo mete antes del código de cada página y en `/*@@ESTILO@@*/` del menú. **El selector de paletas y todos los tamaños (`psn_v62_ap`, `psn_v55_tam`) viven solo en `src/menu.html`**; en las páginas solo queda `#temaFab` (claro/oscuro, `setDark` llama `ESTILO.aplica`). Tema, apariencia y tamaños ya no están en `AJ_PAG`: valen para todas. **En CSS nuevo usa esas variables, no grises ni azul noche fijos**; los colores del mapa (rojo, naranja, violeta, azul, verde) no se tocan. Las reglas de la sección «v96» de `styles.css` llevan `:root body` delante para ganarle a `body.dark-mode` |
-| `90-aviacion-general.js` (número alto a propósito: carga de último) | v83: aviación general (`esGA`, `gaDecide` → `null`/`'fuera'`/`'terminal'`, `gaAvisoHtml`, ajuste `GA_CFG.sacar` en `psn_v83_ga`). Todo con `var` y `gaIni()` porque el mapa se dibuja antes de que corra. Se aplica en `periodoDatos`, `linBuildOper`, la línea medida, `asignar` y `ocuByPsn`; las estancias llevan `ga:true` y se pintan en rosado (`GA_COL`). `minBog(ts)` da el minuto del día en Bogotá |
+| `90-aviacion-general.js` (número alto a propósito: carga de último) | v83: aviación general (`esGA`, `gaDecide` → `null`/`'fuera'`/`'terminal'`, `gaAvisoHtml`, ajuste `GA_CFG.sacar` en `psn_v83_ga`). Todo con `var` y `gaIni()` porque el mapa se dibuja antes de que corra. Se aplica en `periodoDatos`, `linBuildOper`, la línea medida, `asignar` y `ocuByPsn`; las estancias llevan `ga:true` y se pintan en rosado (`GA_COL`). `minBog(ts)` da el minuto del día en Bogotá. v99: hangares (`GA_HANG_BASE`, clave `psn_v99_hang`, espacios `GA_UNI`), `gaZona` (ga / estado), `gaUbica(x,cat,i0,i1,L)` con libro `gaHangNuevo()` en `periodoDatos` y `linBuildOper` (`D.gaHang`), `gaHangSeccion` en el análisis técnico y chips `#anlGa` |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas
@@ -123,9 +123,10 @@ CSS: `src/styles.css` está en orden histórico; las secciones nuevas están mar
 
 ## Decisiones ya tomadas (no hay que volver a preguntarlas)
 
-- **Aviación general** (v83): con «Sacar la aviación general» (de fábrica), la de categoría B queda
-  fuera de todo; la de C o mayor se ubica, en rosado, con la alerta «Se asume aviación general en la
-  terminal». La aviación de Estado (FAC, EJC, ARC, PNC) cuenta como aviación general.
+- **Aviación general** (v83, v99): con «Sacar la aviación general» (de fábrica), toda la general va a
+  los hangares privados de la zona norte (B1–B4) y la de Estado a CATAM/Policía mientras quepan; si están
+  llenos, la de C o mayor se ubica en la terminal, en rosado, con la alerta «Se asume aviación general en la
+  terminal». Los espacios son supuestos (no hay dato público) y se cambian en el análisis técnico. La aviación de Estado (FAC, EJC, ARC, PNC) cuenta como aviación general.
 - **Sugeridas con franja** (v83): `h0`/`h1` en minutos del día (puede cruzar la medianoche); sin hora
   conocida una sugerida con franja no cuenta. `operPsn` recibe el minuto como sexto parámetro.
 - **App instalable** (v83): `manifest.webmanifest`, `sw.js` (lo arma `build.py` con una versión que

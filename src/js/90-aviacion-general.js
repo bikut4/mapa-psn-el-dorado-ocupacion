@@ -1,10 +1,10 @@
 /* ===== v83: aviación general =====
    La aviación general (y la de Estado: FAC, Ejército, Armada, Policía) opera en hangares privados,
    no en las posiciones de las terminales.  Con «Sacar la aviación general» encendido (de fábrica):
-   - las de categoría B quedan fuera de todo: ocupación, línea del tiempo, periodo y asignación;
-   - las de categoría C o mayor sí se ubican, pero se pintan en rosado y sale una alerta que dice
-     que se está asumiendo aviación general en la terminal.
-   Con el ajuste apagado, todas se ubican y se resaltan igual. */
+   - v99: toda va a sus hangares (aviación general o de Estado, ver GA_HANG_BASE) mientras quepa;
+   - si los hangares están llenos, la de categoría C o mayor se ubica en la terminal, en rosado, con
+     la alerta de que se está asumiendo aviación general en la terminal.
+   Con el ajuste apagado, todas se ubican en las terminales y se resaltan igual. */
 /* Todo con var y armado en gaIni(): el mapa se dibuja al cargar, antes de que este archivo corra. */
 var GA_K,GA_CFG,GA_COL,GA_MAT,GA_ESTADO,GA_MOD,GA_MOTIVO;
 function gaIni(){
@@ -47,12 +47,78 @@ function gaCat(x,cat){
   const c=mod&&typeof catOf==='function'?catOf(mod):null;
   return c||(x&&x.cat&&CATS.includes(x.cat)?x.cat:null)||cat||'C';
 }
-/* null: no es aviación general · 'fuera': se saca · 'terminal': se ubica, resaltada */
+/* null: no es aviación general · 'fuera': va a sus hangares · 'terminal': se ubica, resaltada.
+   v99: con «Sacar» encendido toda la aviación general y de Estado va a sus hangares (de cualquier
+   tamaño).  Donde se sabe cuánto tiempo se queda (periodo, análisis, operación del día) se usa
+   gaUbica, que además mira si cabe en los hangares: si están llenos, la de C o mayor vuelve a la
+   terminal en rosado. */
 function gaDecide(x,cat){
   if(!esGA(x))return null;
-  const c=gaCat(x,cat);
-  if(GA_CFG.sacar&&CATS.indexOf(c)<CATS.indexOf('C'))return 'fuera';
-  return 'terminal';
+  return GA_CFG.sacar?'fuera':'terminal';
+}
+/* ---- v99: hangares de aviación general y de Estado ----
+   Espacios supuestos a partir de los hangares del mapa (huellas de OpenStreetMap):
+   - aviación general: los hangares privados de la zona norte, a los que se llega por los rodajes
+     B1 a B4 (según OPAIN, la «zona nueva de aviación general»): unos 30.000 m²;
+   - aviación de Estado: CATAM (Fuerza Aérea) con su plataforma, más Policía, Ejército y Armada:
+     unos 11.500 m² de hangares y la plataforma militar (CATAM y la de la Policía en el AIP).
+   Se cuentan en «espacios» del tamaño de un jet ejecutivo (unos 625 m² con margen, 60 % del hangar
+   aprovechable): una B usa 1, una C 2, una D 4, una E 6 y una F 8.  Se pueden cambiar en el análisis. */
+var GA_HK='psn_v99_hang',GA_UNI={A:1,B:1,C:2,D:4,E:6,F:8},GA_HANG=null;
+var GA_HANG_BASE={
+  ga:{nom:'Aviación general',lugar:'hangares privados de la zona norte (rodajes B1 a B4)',cap:30},
+  estado:{nom:'Aviación de Estado',lugar:'CATAM (Fuerza Aérea), Policía, Ejército y Armada',cap:40}};
+function gaHangCfg(){
+  if(GA_HANG)return GA_HANG;
+  GA_HANG=JSON.parse(JSON.stringify(GA_HANG_BASE));
+  try{const g=JSON.parse(localStorage.getItem(GA_HK)||'{}');
+    for(const k in GA_HANG)if(g&&g[k]&&+g[k].cap>=0)GA_HANG[k].cap=Math.round(+g[k].cap);}catch(e){}
+  return GA_HANG;
+}
+function gaHangGuarda(){
+  const o={};for(const k in GA_HANG)o[k]={cap:GA_HANG[k].cap};
+  try{localStorage.setItem(GA_HK,JSON.stringify(o));if(typeof __touch==='function')__touch();}catch(e){}
+}
+/* de quién es el hangar: Estado (FAC, EJC, ARC, PNC) o aviación general */
+function gaZona(x){
+  gaIni();
+  const id=String((x&&(x.cs||x.vuelo||x.v))||'').toUpperCase().replace(/[\s·-]+/g,'');
+  return GA_ESTADO.test(id)?'estado':'ga';
+}
+/* libro de los hangares para un armado: guarda quién está y desde cuándo hasta cuándo */
+function gaHangNuevo(){gaHangCfg();return{reg:[],desb:0,llenoB:0};}
+function gaUso(L,z,i0,i1){
+  /* el máximo de espacios ocupados a la vez en [i0,i1) */
+  const ev=[];
+  for(const r of L.reg)if(r.z===z&&r.i0<i1&&r.i1>i0){ev.push([Math.max(r.i0,i0),r.u]);ev.push([Math.min(r.i1,i1),-r.u]);}
+  ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  let u=0,mx=0;for(const e of ev){u+=e[1];if(u>mx)mx=u;}
+  return mx;
+}
+function gaUbica(x,cat,i0,i1,L){
+  if(!esGA(x))return null;
+  if(!GA_CFG.sacar)return 'terminal';
+  const c=gaCat(x,cat),z=gaZona(x),u=GA_UNI[c]||2,cap=gaHangCfg()[z].cap;
+  const v=String(x.v||x.vuelo||x.cs||'');
+  if(gaUso(L,z,i0,i1)+u<=cap){L.reg.push({z,i0,i1,u,cat:c,v});return 'fuera';}
+  /* hangares llenos: la grande busca posición en la terminal; la B se queda afuera igual */
+  if(CATS.indexOf(c)>=CATS.indexOf('C')){L.desb++;return 'terminal';}
+  L.llenoB++;L.reg.push({z,i0,i1,u,cat:c,v,lleno:true});return 'fuera';
+}
+/* resumen por hangar para el análisis: aeronaves, pico de espacios, a qué hora */
+function gaHangResumen(D){
+  const L=D&&D.gaHang;if(!L)return null;
+  const cfg=gaHangCfg(),out=[];
+  for(const z in cfg){
+    const rs=L.reg.filter(r=>r.z===z);
+    const arr=new Array(D.n).fill(0),nav=new Array(D.n).fill(0);
+    for(const r of rs)for(let i=Math.max(0,r.i0);i<r.i1&&i<D.n;i++){arr[i]+=r.u;nav[i]++;}
+    let mx=0,mi=0,mxN=0;for(let i=0;i<D.n;i++){if(arr[i]>mx){mx=arr[i];mi=i;}if(nav[i]>mxN)mxN=nav[i];}
+    const porCat={};for(const r of rs)porCat[r.cat]=(porCat[r.cat]||0)+1;
+    out.push({z,nom:cfg[z].nom,lugar:cfg[z].lugar,cap:cfg[z].cap,n:rs.length,pico:mx,picoI:mi,picoN:mxN,porCat,
+      lleno:rs.filter(r=>r.lleno).length});
+  }
+  return {zonas:out,desb:L.desb,llenoB:L.llenoB};
 }
 /* alerta para poner encima de cualquier listado: recibe las estancias (o asignaciones) y cuántas
    se dejaron por fuera */
@@ -64,10 +130,10 @@ function gaAvisoHtml(lista,fuera){
   if(ga.length){
     const ej=[...new Set(ga.map(s=>(s.vuelo||s.cs||(s.a&&(s.a.vuelo||s.a.cs))||'')+' en '+s.psn))].slice(0,6);
     h+='<b>⚠ Se asume aviación general en la terminal</b>: '+ga.length+(ga.length===1?' aeronave':' aeronaves')+
-       (GA_CFG.sacar?' de categoría C o mayor':'')+' ('+ej.map(esc).join(', ')+(ga.length>ej.length?'…':'')+
-       '). Normalmente operan en hangares privados; confirma antes de contar con esa posición.';
+       ' ('+ej.map(esc).join(', ')+(ga.length>ej.length?'…':'')+
+       '). '+(GA_CFG.sacar?'Sus hangares estaban llenos a esa hora':'Normalmente operan en hangares privados')+'; confirma antes de contar con esa posición.';
   }
-  if(fuera)h+=(ga.length?'<br>':'')+'<span>Se dejaron por fuera '+fuera+' de aviación general de categoría B (hangares privados).</span>';
+  if(fuera)h+=(ga.length?'<br>':'')+'<span>'+fuera+(fuera===1?' aeronave':' aeronaves')+' de aviación general o de Estado se mandaron a sus hangares y no cuentan en las terminales.</span>';
   return h+'</div>';
 }
 /* ---- ajuste en el editor (pestaña Sugeridas y criterios) ---- */
@@ -81,6 +147,7 @@ function gaRecalcula(){
   try{if(typeof ASG!=='undefined'&&ASG&&typeof asignar==='function'){ASG=asignar();if(typeof renderAsg==='function')renderAsg();}}catch(e){}
   try{if(LIN&&LIN.on&&typeof linFuente==='function')linFuente(LIN.src);}catch(e){}
   try{if(typeof renderPeriodo==='function'&&PERD)renderPeriodo();}catch(e){}
+  try{if(typeof anlMarcaViejo==='function')anlMarcaViejo();}catch(e){}
   try{render();}catch(e){}
 }
 setTimeout(()=>{
@@ -88,9 +155,41 @@ setTimeout(()=>{
   gaPintaAjuste();
   c.onchange=()=>{
     GA_CFG.sacar=c.checked;gaGuarda();gaRecalcula();
-    toast(c.checked?'Aviación general: la de categoría B queda fuera; la de C o mayor se marca en rosado.':
-                    'Aviación general incluida en todo, marcada en rosado.');
+    toast(c.checked?'Aviación general y de Estado: a sus hangares. Si están llenos, la de C o mayor va a la terminal en rosado.':
+                    'Aviación general y de Estado incluida en las terminales, marcada en rosado.');
   };
 },0);
 /* minuto del día en Bogotá (UTC-5) para un instante en segundos */
 function minBog(ts){return Math.floor((((ts-5*3600)%86400)+86400)%86400/60);}
+/* ---- v99: apartado del análisis técnico ---- */
+function gaHangSeccion(D,hp){
+  const R=gaHangResumen(D),cfg=gaHangCfg();
+  let h='<div class="anl-sec ga-sec"><div class="an-t">🛩 Aviación general y de Estado (militar y policía)</div>';
+  if(!GA_CFG.sacar){
+    const n=(D.stays||[]).filter(x=>x.ga).length;
+    return h+'<small class="lp-note">Está <b>contada en las terminales</b>: '+n+(n===1?' estancia':' estancias')+' en rosado. Elige «A sus hangares» arriba para sacarla del análisis.</small></div>';
+  }
+  const pc=(a,b)=>b?Math.round(a/b*100)+' %':'—';
+  h+='<small class="lp-note">Fuera del análisis: se asume que usan sus propios hangares y plataformas. '+
+     (D.gaFuera||0)+(D.gaFuera===1?' aeronave':' aeronaves')+' en el periodo.'+(D.fuente!=='propios'?' El banco de pruebas casi solo trae aerolíneas: con «📄 Mis archivos» se ve la aviación general y militar real.':'')+'</small>';
+  h+='<div class="anl-tw"><table class="anl-t"><thead><tr><th>Dónde</th><th>Aeronaves</th><th>Pico a la vez</th><th>Espacios usados en el pico</th><th>Espacios supuestos</th><th>Uso</th><th>Cuándo</th></tr></thead><tbody>';
+  for(const z of (R?R.zonas:[])){
+    const cats=Object.entries(z.porCat).sort().map(([c,k])=>k+' '+c).join(' · ');
+    h+='<tr><td><b>'+esc(z.nom)+'</b><br><small>'+esc(z.lugar)+'</small></td><td>'+z.n+(cats?'<br><small>'+cats+'</small>':'')+'</td><td>'+z.picoN+'</td><td><b>'+z.pico+'</b></td>'+
+       '<td><input type="number" class="ga-cap" data-z="'+z.z+'" min="0" max="500" step="1" value="'+cfg[z.z].cap+'" aria-label="Espacios supuestos para '+esc(z.nom)+'"></td>'+
+       '<td>'+pc(z.pico,z.cap)+'</td><td>'+(z.n&&hp?esc(hp(z.picoI)):'—')+'</td></tr>';
+  }
+  h+='</tbody></table></div>';
+  if(R&&(R.desb||R.llenoB))h+='<div class="ga-aviso"><b>⚠ Hangares llenos</b>: '+
+    (R.desb?R.desb+(R.desb===1?' aeronave':' aeronaves')+' de categoría C o mayor no cupieron y se ubicaron en la terminal, en rosado. ':'')+
+    (R.llenoB?R.llenoB+' de categoría B se dejaron en los hangares aunque ya no cabían.':'')+'</div>';
+  h+='<small class="lp-note">Cómo se cuenta: un «espacio» es lo que ocupa un jet ejecutivo (unos 625 m² con margen). Una B usa 1, una C 2, una D 4, una E 6 y una F 8. Los espacios supuestos salen de los hangares que se ven en el mapa (unos 30.000 m² en la zona de aviación general, por los rodajes B1 a B4, y unos 11.500 m² de hangares más la plataforma de CATAM para la de Estado), tomando el 60 % como aprovechable. No hay un dato público con el número real de posiciones: <b>cámbialos aquí</b> si tienes el dato de OPAIN. Se reconoce la aviación de Estado por el indicativo (FAC, EJC, ARC, PNC) y la general por la matrícula o por ser un avión ejecutivo sin aerolínea.</small>';
+  return h+'</div>';
+}
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t||!t.classList||!t.classList.contains('ga-cap'))return;
+  const z=t.dataset.z,v=Math.max(0,Math.min(500,Math.round(+t.value||0)));
+  gaHangCfg();if(!GA_HANG[z])return;
+  GA_HANG[z].cap=v;gaHangGuarda();gaRecalcula();
+  toast(GA_HANG[z].nom+': '+v+' espacios supuestos.');
+});

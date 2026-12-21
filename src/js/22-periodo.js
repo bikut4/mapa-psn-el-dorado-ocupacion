@@ -45,7 +45,6 @@ function periodoDatos(t0,nDiasPed,opts){
       const {tIn,tOut}=tt;
       if(tOut<=t0||tIn>=tFin)continue;
       const mod=(s.m&&catOf(s.m))?s.m:salModelo({v:s.v||s.vin||''}),cat=catOf(mod)||'C';
-      if(gaDecide(s,cat)==='fuera'){gaFuera++;continue;}   /* v83: aviación general menor, a sus hangares */
       let i0=Math.max(0,Math.round((tIn-t0)/paso)),i1=Math.round((tOut-t0)/paso);
       if(i1<=i0)i1=i0+1;      /* una estancia dura al menos un paso: si no, se liberaba antes de ocuparse */
       const d=Math.max(0,Math.min(nDias-1,Math.floor((tOut-t0)/86400)));
@@ -69,7 +68,6 @@ function periodoDatos(t0,nDiasPed,opts){
         const dep=operMin(s.h);if(dep==null)continue;
         const jit=s.real?0:Math.round((rnd()-0.5)*12);
         const mod=s.m||salModelo({v:s.v}),cat=catOf(mod)||'C';
-        if(gaDecide(s,cat)==='fuera'){gaFuera++;continue;}
         const llg=operMin(s.in),base=d*porDia;
         const dMin=Math.max(0,Math.min(1439,dep+jit));
         let i1=base+Math.round(dMin/minPaso),i0;
@@ -89,7 +87,22 @@ function periodoDatos(t0,nDiasPed,opts){
       dias.push({idx,nombre:SEM_DIAS[idx]+' '+perFecha(ts),corto:SEM_CORTO[idx],ts,salidas,carga,pico:0,horaPico:''});
     }
   }
-  for(const it of items)it.ga=gaDecide(it.s,it.cat)==='terminal';
+  /* v83/v99: la aviación general y la de Estado van a sus hangares mientras quepan; si están
+     llenos, la de C o mayor busca posición en la terminal y se marca en rosado */
+  const gaL=gaHangNuevo();
+  items.sort((a,b)=>a.i0-b.i0||a.i1-b.i1);
+  const quedan=[];
+  for(const it of items){
+    const g=it.s.tramo===2&&it.prev?(it.prev.__ga||null):gaUbica(it.s,it.cat,it.i0,it.i1,gaL);
+    it.__ga=g;
+    if(g==='fuera'){
+      if(it.s.tramo!==2){gaFuera++;
+        const dd=dias[it.d];if(dd&&!it.s.soloIn&&dd.salidas>0){dd.salidas--;if(it.s.z==='carga'&&dd.carga>0)dd.carga--;}}
+      continue;
+    }
+    it.ga=g==='terminal';quedan.push(it);
+  }
+  items.length=0;items.push(...quedan);
   items.sort((a,b)=>a.i0-b.i0||a.i1-b.i1);
   const ev=[];items.forEach((it,k)=>{ev.push([it.i0,0,k]);ev.push([it.i1,1,k]);});
   ev.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
@@ -138,7 +151,7 @@ function periodoDatos(t0,nDiasPed,opts){
     const min=((mi-d*porDia)*paso/60)|0;
     diasR[d].pico=mx;diasR[d].horaPico=('0'+Math.floor(min/60)).slice(-2)+':'+('0'+(min%60)).slice(-2);
   }
-  return{stays:staysR,dias:diasR,n:nR,paso,t0:t0R,niv,dem,sinPsn,sinCat,choque,porDia,nDias:nDiasPed,perdidos,gaFuera,sinMant:!!opts.sinMant,
+  return{stays:staysR,dias:diasR,n:nR,paso,t0:t0R,niv,dem,sinPsn,sinCat,choque,porDia,nDias:nDiasPed,perdidos,gaFuera,gaHang:{reg:gaL.reg.map(r=>Object.assign({},r,{i0:Math.max(0,r.i0-porDia),i1:Math.min(nDiasPed*porDia,r.i1-porDia)})).filter(r=>r.i1>r.i0),desb:gaL.desb,llenoB:gaL.llenoB},sinMant:!!opts.sinMant,
          fuente:vuelos?'propios':'banco'};
 }
 

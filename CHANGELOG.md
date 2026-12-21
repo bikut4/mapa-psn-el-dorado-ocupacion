@@ -1,7 +1,20 @@
 # Historial
 
 ## v99 — aviación general, sugeridas por franja horaria y app instalable
-- **Aviación general fuera de las terminales.** (En la leyenda de colores sale como «Aviación general», en rosado.) En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
+- **Aviación general y militar a sus hangares.** Con «Sacar la aviación general y la militar»
+  encendido, toda la aviación general (de cualquier tamaño) se manda a los hangares privados de la
+  zona norte, por los rodajes B1 a B4, y la de Estado (FAC, Ejército, Armada, Policía) a CATAM y la
+  plataforma de la Policía. Solo si esos hangares están llenos a esa hora, la de categoría C o
+  mayor busca posición en la terminal, en rosado y con la alerta.
+- **Nuevo apartado en 📊 Análisis técnico: «Aviación general y militar».** Con un toque la dejas
+  **fuera del análisis** (a sus hangares) o la cuentas en las terminales. Muestra cuántas aeronaves
+  fueron a cada hangar, el pico a la vez, a qué hora y qué tan lleno quedó. Los espacios de cada
+  hangar se pueden cambiar ahí mismo.
+- Los espacios supuestos (30 para aviación general y 40 para la de Estado, contados en jets
+  ejecutivos: una B usa 1, una C 2, una D 4, una E 6 y una F 8) salen de los hangares que se ven en
+  el mapa (unos 30.000 m² y 11.500 m² más la plataforma de CATAM). **No hay un dato público con el
+  número real de posiciones**; si OPAIN te lo da, se cambia en el análisis.
+- **Aviación general fuera de las terminales** (primera versión, ver arriba cómo quedó). (En la leyenda de colores sale como «Aviación general», en rosado.) En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
   y criterios, hay un ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
   vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
   Policía) o por ser un avión ejecutivo sin aerolínea. Con el ajuste encendido:
