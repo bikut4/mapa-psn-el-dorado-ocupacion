@@ -1,4 +1,4 @@
-"""v83: foto en vivo de El Dorado con OpenSky (v97: y airplanes.live).
+"""v83: foto en vivo de El Dorado con OpenSky (v97: y una segunda red, airplanes.live o adsb.fi).
 
 La corre el robot de GitHub (.github/workflows/envivo.yml) cada 5 minutos y deja
 envivo.json en la rama `envivo`. La aplicación lo lee y decide en qué PSN está
@@ -58,12 +58,28 @@ def opensky(hdr):
     return ahora, vistos
 
 
-def airplanes_live():
-    """v97: segunda red pública (airplanes.live, uso no comercial, máx. 1 consulta/s)."""
-    j = get('https://api.airplanes.live/v2/point/4.7016/-74.1469/5')
+RED2 = [  # v97: segunda red pública, en orden; se usa la primera que responda (todas de uso no comercial)
+    ('airplanes.live', 'https://api.airplanes.live/v2/point/4.7016/-74.1469/5'),
+    ('adsb.fi', 'https://opendata.adsb.fi/api/v2/lat/4.7016/lon/-74.1469/dist/5'),
+    ('adsb.lol', 'https://api.adsb.lol/v2/point/4.7016/-74.1469/5'),
+]
+
+
+def red2_consulta():
+    fallas = []
+    for nombre, url in RED2:
+        try:
+            return (nombre,) + airplanes_live(url)
+        except Exception as e:
+            fallas.append(nombre + ': ' + str(e)[:80])
+    raise RuntimeError(' / '.join(fallas))
+
+
+def airplanes_live(url):
+    j = get(url)
     ahora = int((j.get('now') or time.time() * 1000) / 1000)
     vistos = {}
-    for a in j.get('ac') or []:
+    for a in j.get('ac') or j.get('aircraft') or []:
         lat, lon = a.get('lat'), a.get('lon')
         if lat is None or lon is None or not (BOX['lamin'] <= lat <= BOX['lamax'] and BOX['lomin'] <= lon <= BOX['lomax']):
             continue
@@ -89,8 +105,34 @@ def recuerda(prev, vistos, ahora):
             continue
         if ahora - a.get('visto', 0) > MEMORIA_H * 3600 or any(m['icao'] == a['icao'] for m in memoria):
             continue
+        # Si otro avión quieto ocupa ahora ese mismo sitio, el recordado ya se fue.
+        if any(v.get('suelo') and v.get('vel', 0) < QUIETO_KT and cerca(v, a) for v in vistos.values()):
+            continue
         memoria.append(a)
     return memoria
+
+
+def cerca(a, b, m=40):
+    dy = (a['lat'] - b['lat']) * 110574
+    dx = (a['lon'] - b['lon']) * 110945 * 0.9966
+    return dx * dx + dy * dy < m * m
+
+
+def siguen_volando(memoria, hdr):
+    """Pregunta a OpenSky por los recordados (1 consulta por lista). Los que aparecen en el aire,
+    o en tierra lejos de donde se les recordaba, ya no están en esa PSN."""
+    if not memoria:
+        return memoria
+    q = '&'.join('icao24=' + a['icao'] for a in memoria[:100])
+    j = get('https://opensky-network.org/api/states/all?' + q, hdr)
+    vivos = {s[0]: s for s in j.get('states') or []}
+    quedan = []
+    for a in memoria:
+        s = vivos.get(a['icao'])
+        if s and (not s[8] or (s[6] is not None and not cerca({'lat': s[6], 'lon': s[5]}, a, 300))):
+            continue
+        quedan.append(a)
+    return quedan
 
 
 def main():
@@ -106,15 +148,23 @@ def main():
         fallas.append('OpenSky: ' + str(e)[:120])
         ahora, vistos = prev.get('epoch') or int(time.time()), {a['icao']: a for a in prev.get('aeronaves') or []}
     memoria = recuerda(prev, vistos, ahora) if not fallas else prev.get('memoria') or []
+    # Cada 20 min (para no gastar las consultas gratis del día) se revisa si los recordados despegaron.
+    if not fallas and memoria and (ahora // 300) % 4 == 0:
+        try:
+            antes = len(memoria)
+            memoria = siguen_volando(memoria, hdr)
+            print(f'recordados: {antes} -> {len(memoria)} tras revisar si despegaron')
+        except Exception as e:
+            fallas.append('revisión de recordados: ' + str(e)[:80])
     p2 = prev.get('red2') or {}
     try:
-        a2, v2 = airplanes_live()
+        n2, a2, v2 = red2_consulta()
         m2 = recuerda(p2, v2, a2)
-        red2 = {'fuente': 'airplanes.live (ADS-B)', 'epoch': a2,
+        red2 = {'fuente': n2 + ' (ADS-B)', 'epoch': a2,
                 'hora_local': datetime.datetime.fromtimestamp(a2, TZ).strftime('%Y-%m-%d %H:%M'),
                 'aeronaves': sorted(v2.values(), key=lambda a: a['icao']), 'memoria': sorted(m2, key=lambda a: a['icao'])}
     except Exception as e:
-        fallas.append('airplanes.live: ' + str(e)[:120])
+        fallas.append('red2: ' + str(e)[:240])
         red2 = p2 or None
     if len(fallas) == 2:
         raise SystemExit('Ninguna red respondió: ' + ' | '.join(fallas))
@@ -147,7 +197,7 @@ def main():
     json.dump(tipos, open(os.path.join(OUT, 'tipos.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     n2 = len((red2 or {}).get('aeronaves') or [])
-    print(f'{hora}: OpenSky {len(vistos)} vistos, {len(memoria)} en memoria | airplanes.live {n2} | fallas {fallas}')
+    print(f'{hora}: OpenSky {len(vistos)} vistos, {len(memoria)} en memoria | {(red2 or {}).get("fuente", "segunda red")} {n2} | fallas {fallas}')
 
 
 if __name__ == '__main__':
