@@ -1,5 +1,13 @@
 # Historial
 
+## v96 — en vivo con dos redes: OpenSky y airplanes.live
+- El robot de cada 5 minutos ahora trae también **airplanes.live**, otra red pública de antenas
+  ADS-B, y la app **cruza las dos redes por PSN** sin que tengas que cargar nada: coinciden, solo
+  OpenSky, solo airplanes.live o avión distinto.
+- Si algún día cargas el ADS-B de OPAIN, el cruce se hace contra OPAIN en vez de airplanes.live.
+- Si una de las dos redes no responde, se usa la otra y se conserva la última foto.
+- airplanes.live pide uso no comercial.
+
 ## v95 — leyenda de colores siempre a la vista
 - **En Restricciones, Ocupación y Línea del tiempo hay una franja pequeña con lo que significa
   cada color del mapa**, siempre visible: en el teléfono va justo debajo de los botones de arriba;

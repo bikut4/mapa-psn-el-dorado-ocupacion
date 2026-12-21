@@ -1,4 +1,4 @@
-"""v83: foto en vivo de El Dorado con OpenSky.
+"""v83: foto en vivo de El Dorado con OpenSky (v96: y airplanes.live).
 
 La corre el robot de GitHub (.github/workflows/envivo.yml) cada 5 minutos y deja
 envivo.json en la rama `envivo`. La aplicación lo lee y decide en qué PSN está
@@ -44,12 +44,7 @@ def leer(nombre, defecto):
         return defecto
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
-    prev = leer('envivo.json', {})
-    tipos = leer('tipos.json', {})
-    tk = token()
-    hdr = {'Authorization': 'Bearer ' + tk} if tk else {}
+def opensky(hdr):
     j = get('https://opensky-network.org/api/states/all?' + urllib.parse.urlencode(BOX), hdr)
     ahora = int(j.get('time') or time.time())
     vistos = {}
@@ -57,24 +52,75 @@ def main():
         icao, cs, lon, lat, suelo, vel = s[0], (s[1] or '').strip(), s[5], s[6], s[8], s[9]
         if lat is None or lon is None:
             continue
-        kt = round((vel or 0) * 1.943844, 1)
         vistos[icao] = {'icao': icao, 'cs': cs, 'lat': round(lat, 5), 'lon': round(lon, 5),
-                        'vel': kt, 'suelo': bool(suelo), 'visto': int(s[4] or ahora),
-                        'alt': s[13] if s[13] is not None else s[7]}
-    # Memoria: el avión que estaba quieto en tierra y ya no aparece sigue ahí
-    # (muchos apagan el transpondedor al parquearse) hasta que se vea moverse o pase MEMORIA_H.
+                        'vel': round((vel or 0) * 1.943844, 1), 'suelo': bool(suelo),
+                        'visto': int(s[4] or ahora), 'alt': s[13] if s[13] is not None else s[7]}
+    return ahora, vistos
+
+
+def airplanes_live():
+    """v96: segunda red pública (airplanes.live, uso no comercial, máx. 1 consulta/s)."""
+    j = get('https://api.airplanes.live/v2/point/4.7016/-74.1469/5')
+    ahora = int((j.get('now') or time.time() * 1000) / 1000)
+    vistos = {}
+    for a in j.get('ac') or []:
+        lat, lon = a.get('lat'), a.get('lon')
+        if lat is None or lon is None or not (BOX['lamin'] <= lat <= BOX['lamax'] and BOX['lomin'] <= lon <= BOX['lomax']):
+            continue
+        alt = a.get('alt_baro')
+        icao = (a.get('hex') or '').lower().lstrip('~')
+        if not icao:
+            continue
+        d = {'icao': icao, 'cs': (a.get('flight') or '').strip(), 'lat': round(lat, 5), 'lon': round(lon, 5),
+             'vel': round(a.get('gs') or 0, 1), 'suelo': alt == 'ground',
+             'visto': ahora - int(a.get('seen_pos') or a.get('seen') or 0), 'alt': None if alt == 'ground' else alt}
+        if a.get('t'): d['tipo'] = a['t']
+        if a.get('r'): d['matricula'] = a['r']
+        vistos[icao] = d
+    return ahora, vistos
+
+
+def recuerda(prev, vistos, ahora):
+    """El avión que estaba quieto en tierra y ya no aparece sigue ahí (muchos apagan el
+    transpondedor al parquearse) hasta que se vea moverse o pasen MEMORIA_H horas."""
     memoria = []
     for a in (prev.get('aeronaves') or []) + (prev.get('memoria') or []):
         if a['icao'] in vistos or not a.get('suelo') or a.get('vel', 0) >= QUIETO_KT:
             continue
-        if ahora - a.get('visto', 0) > MEMORIA_H * 3600:
-            continue
-        if any(m['icao'] == a['icao'] for m in memoria):
+        if ahora - a.get('visto', 0) > MEMORIA_H * 3600 or any(m['icao'] == a['icao'] for m in memoria):
             continue
         memoria.append(a)
+    return memoria
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    prev = leer('envivo.json', {})
+    tipos = leer('tipos.json', {})
+    tk = token()
+    hdr = {'Authorization': 'Bearer ' + tk} if tk else {}
+    fallas = []
+    try:
+        ahora, vistos = opensky(hdr)
+    except Exception as e:                       # sin OpenSky se conserva lo último
+        fallas.append('OpenSky: ' + str(e)[:120])
+        ahora, vistos = prev.get('epoch') or int(time.time()), {a['icao']: a for a in prev.get('aeronaves') or []}
+    memoria = recuerda(prev, vistos, ahora) if not fallas else prev.get('memoria') or []
+    p2 = prev.get('red2') or {}
+    try:
+        a2, v2 = airplanes_live()
+        m2 = recuerda(p2, v2, a2)
+        red2 = {'fuente': 'airplanes.live (ADS-B)', 'epoch': a2,
+                'hora_local': datetime.datetime.fromtimestamp(a2, TZ).strftime('%Y-%m-%d %H:%M'),
+                'aeronaves': sorted(v2.values(), key=lambda a: a['icao']), 'memoria': sorted(m2, key=lambda a: a['icao'])}
+    except Exception as e:
+        fallas.append('airplanes.live: ' + str(e)[:120])
+        red2 = p2 or None
+    if len(fallas) == 2:
+        raise SystemExit('Ninguna red respondió: ' + ' | '.join(fallas))
     # Tipo y matrícula (ADSBdb), con caché para no repetir consultas.
     nuevos = 0
-    for a in list(vistos.values()) + memoria:
+    for a in list(vistos.values()) + memoria + ((red2 or {}).get('aeronaves') or []) + ((red2 or {}).get('memoria') or []):
         ic = a['icao']
         if ic not in tipos and nuevos < 25:
             nuevos += 1
@@ -87,18 +133,21 @@ def main():
                     tipos[ic] = {}      # ADSBdb no lo conoce: no volver a preguntar
             except Exception:
                 pass                    # sin red: se intenta en la próxima foto
-        a.update({k: v for k, v in (tipos.get(ic) or {}).items() if v})
+        for k, v in (tipos.get(ic) or {}).items():
+            if v and not a.get(k):
+                a[k] = v
     hora = datetime.datetime.fromtimestamp(ahora, TZ).strftime('%Y-%m-%d %H:%M')
-    out = {'v': 1, 'fuente': 'OpenSky Network (ADS-B)' + (' con cuenta' if tk else ' anónimo'),
+    out = {'v': 2, 'fuente': 'OpenSky Network (ADS-B)' + (' con cuenta' if tk else ' anónimo'),
            'epoch': ahora, 'hora_local': hora,
            'aeronaves': sorted(vistos.values(), key=lambda a: a['icao']),
-           'memoria': sorted(memoria, key=lambda a: a['icao'])}
+           'memoria': sorted(memoria, key=lambda a: a['icao']),
+           'red2': red2, 'fallas': fallas}
     json.dump(out, open(os.path.join(OUT, 'envivo.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     json.dump(tipos, open(os.path.join(OUT, 'tipos.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
-    en_tierra = sum(1 for a in vistos.values() if a['suelo'])
-    print(f'{hora}: {len(vistos)} vistos, {en_tierra} en tierra, {len(memoria)} en memoria')
+    n2 = len((red2 or {}).get('aeronaves') or [])
+    print(f'{hora}: OpenSky {len(vistos)} vistos, {len(memoria)} en memoria | airplanes.live {n2} | fallas {fallas}')
 
 
 if __name__ == '__main__':
