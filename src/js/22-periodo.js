@@ -119,7 +119,7 @@ function periodoDatos(t0,nDiasPed,opts){
     }
     /* v88: los mantenimientos y restricciones temporales cierran posiciones mientras duran */
     if(!r)r=mantPsn(blk,t0+it.i0*paso,t0+it.i1*paso,it.cat,b=>operPsn(it.s,it.cat,taken,b,(it.i1-it.i0)*paso>=4*3600,Math.floor(((it.i0*paso)%86400)/60)),opts.sinMant);
-    if(!r.psn){if(it.i1>porDia){sinPsn++;sinCat[it.cat]=(sinCat[it.cat]||0)+1;perdidos.push({i0:it.i0-porDia,i1:it.i1-porDia,cat:it.cat,v:it.s.v||''});}continue;}
+    if(!r.psn){if(it.i1>porDia){sinPsn++;sinCat[it.cat]=(sinCat[it.cat]||0)+1;perdidos.push({i0:it.i0-porDia,i1:it.i1-porDia,cat:it.cat,v:it.s.v||'',carga:it.s.z==='carga'});}continue;}
     it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
     stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],
       nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',modelo:it.mod,cat:it.cat,psn:r.psn,

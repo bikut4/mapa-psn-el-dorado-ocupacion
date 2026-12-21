@@ -1,6 +1,15 @@
 # Historial
 
 ## v99 — aviación general, sugeridas por franja horaria y app instalable
+- **📊 Análisis técnico: pasajeros y carga por separado.** Una tabla nueva compara las dos
+  operaciones: vuelos, llegadas y salidas, pico en tierra y a qué hora, promedio, horas en tierra,
+  PSN usadas, % en contacto, vuelos sin posición, cuántas horas-PSN le cierra cada una a sus vecinas
+  y dónde se parquea más.
+- **📊 Análisis técnico: ocupación y restricciones por espigón.** Para cada espigón (muelle norte,
+  espigón norte, remotas norte, muelle sur, remotas sur, T2, carga, mantenimiento): pico y cuándo,
+  promedio, uso, horas de pasajeros y de carga, cuántas posiciones quedaron cerradas a la vez por
+  restricción y cuándo, horas-PSN cerradas, cuántas quedaban libres de verdad en el pico, la PSN
+  más cerrada y desde qué espigón vienen los aviones que más le cierran posiciones.
 - **«🚫 Quitarla de todo».** Nuevo apartado «🛩 Aviación general y militar» en la **Línea del
   tiempo**, en **📈 Ocupación del aeropuerto en el periodo** y en **📊 Análisis técnico**, con tres
   opciones que valen en todas partes: **Quitarla de todo** (no cuenta en ningún análisis ni línea
