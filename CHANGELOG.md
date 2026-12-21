@@ -1,5 +1,17 @@
 # Historial
 
+## v95 — leyenda de colores siempre a la vista
+- **En Restricciones, Ocupación y Línea del tiempo hay una franja pequeña con lo que significa
+  cada color del mapa**, siempre visible: en el teléfono va justo debajo de los botones de arriba;
+  en el computador y de lado, arriba a la izquierda del mapa; en la Línea del tiempo del
+  computador, abajo a la izquierda.
+- **Solo muestra los colores que se están viendo**: contacto y remota siempre; al elegir una PSN,
+  elegida, no se puede usar y con límite; con un avión elegido, ✓ cabe; con la línea del tiempo,
+  criterio propio, por la sala, confirmada ADS-B, llega, sale y cerrada; con ocupación en vivo, el
+  cruce de fuentes; y los mantenimientos cuando hay alguno.
+- Tocar **🎨** la deja en solo los puntos de color (ocupa menos); tocar otra vez, o tocar un color,
+  vuelve a mostrar los nombres. Cada página lo recuerda. Se puede quitar en Ajustes → controles
+  («Leyenda de colores»). La guía de cada sección tiene un paso nuevo que la explica.
 ## v95 — botón fijo de claro u oscuro
 - **El cambio entre versión clara y oscura salió de Ajustes** y ahora es un botón redondo y
   pequeño (🌙 / ☀️) **siempre en la esquina de arriba a la izquierda**, en el menú inicial y en

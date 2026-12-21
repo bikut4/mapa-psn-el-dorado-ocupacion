@@ -1,0 +1,70 @@
+/* ===================== v95: LEYENDA DE COLORES SIEMPRE VISIBLE ===================== */
+/* Una franja pequeña con solo los colores que se están viendo en el mapa en ese momento.
+   Se arma de nuevo en cada render (compara el texto, así que no toca la página si no cambió).
+   Tocar «🎨» la pliega a solo los puntos de color; se guarda por página. */
+var LEYK='psn_v93_ley@'+(typeof PAGINA!=='undefined'&&PAGINA?PAGINA:'restr');
+var LEYMIN=false;try{LEYMIN=localStorage.getItem(LEYK)==='min';}catch(e){}
+var _leyTxt='';
+/* forma: f = punto lleno, r = aro, d = aro punteado, t = texto (flecha o símbolo) */
+const leyItem=(c,f,txt,sim)=>`<span class="ly" title="${txt}"><i class="ly-${f}" style="--c:${c}">${sim||''}</i><em>${txt}</em></span>`;
+function leyItems(){
+  const P=(typeof PAGINA!=='undefined'&&PAGINA)||MODO||'restr';
+  if(P==='edit')return [];
+  const it=[];
+  const sel=(state.selected||[]).length>0;
+  const lin=typeof LIN!=='undefined'&&LIN.on&&(LIN.stays||[]).length>0;
+  let asg=false;try{asg=!!(ASG&&ASG.some(r=>r.psn));}catch(e){}
+  let vivo=null;try{vivo=VIVO&&VIVO.cruce;}catch(e){}
+  let mant=false;try{mant=(P!=='restr')&&mantHay();}catch(e){}
+  let ocu=false;try{ocu=P==='ocu'&&LAY.ocu&&!lin&&OCU&&(OCU.aeronaves||[]).length>0;}catch(e){}
+  /* lo de base: qué es contacto y qué es remota */
+  it.push(leyItem('#2563eb','f','Contacto'),leyItem('#7c3aed','f','Remota'));
+  if(lin){
+    it.push(leyItem('#a16207','r','Criterio propio'),leyItem('#0284c7','r','Por la sala'),
+      leyItem('#0d9488','r','Confirmada ADS-B'),leyItem('#16a34a','t','Llega','↓'),
+      leyItem('#64748b','t','Sale','↑'),leyItem('#dc2626','d','Cerrada'));
+  }else if(asg){
+    it.push(leyItem('#a16207','d','Criterio propio'),leyItem('#7dd3fc','d','Por la sala'),leyItem('#14b8a6','d','Confirmada ADS-B'));
+  }else if(vivo){
+    it.push(leyItem(VIVO_COL.ambas,'d','Coinciden'),leyItem(VIVO_COL.distinto,'d','Avión distinto'),
+      leyItem(VIVO_COL.solo_os,'d','Solo OpenSky'),leyItem(VIVO_COL.solo_op,'d','Solo OPAIN'));
+  }else if(ocu){
+    it.push(leyItem('#14b8a6','d','Con avión (ADS-B)'));
+    if(window.__geoOn)it.push(leyItem('#0f172a','f','Avión rodando'));
+  }
+  if(sel||state.activeScenario){
+    it.push(leyItem('#16a34a','f','Elegida'),leyItem('#dc2626','f','No se puede usar'),leyItem('#d97706','f','Con límite'));
+    if(P==='restr')it.push(leyItem('#7c3aed','r','Solo movimiento'));
+  }
+  if(state.model||state.cat)it.push(leyItem('#16a34a','t','Cabe el avión elegido','✓'));
+  if(mant)it.push(leyItem('#ea580c','d','Mantenimiento'),leyItem('#9333ea','d','Sin puente'),leyItem('#ca8a04','d','Límite de tamaño'));
+  return it;
+}
+function leyPinta(){
+  const b=$('leyBar');if(!b)return;
+  const it=leyItems();
+  const txt=it.length?`<button type="button" class="ly-tog" aria-label="${LEYMIN?'Mostrar los nombres de los colores':'Mostrar solo los colores'}" title="${LEYMIN?'Mostrar los nombres':'Mostrar solo los colores'}">🎨</button>`+it.join(''):'';
+  b.classList.toggle('min',LEYMIN);
+  b.hidden=!it.length;
+  if(txt===_leyTxt)return;
+  _leyTxt=txt;b.innerHTML=txt;
+}
+$('leyBar').addEventListener('click',e=>{
+  if(e.target.closest('.ly-tog')){LEYMIN=!LEYMIN;try{localStorage.setItem(LEYK,LEYMIN?'min':'');}catch(x){}_leyTxt='';leyPinta();leyPos();return;}
+  /* en modo plegado, tocar un color lo despliega para leerlo */
+  if(LEYMIN&&e.target.closest('.ly')){LEYMIN=false;try{localStorage.setItem(LEYK,'');}catch(x){}_leyTxt='';leyPinta();leyPos();}
+});
+/* En teléfono vertical la franja va justo debajo de los controles de arriba */
+function leyPos(){
+  const b=$('leyBar'),h=document.querySelector('.hud');if(!b||!h)return;
+  let top=10;
+  if(!document.body.classList.contains('hud-off')&&getComputedStyle(h).display!=='none'){const r=h.getBoundingClientRect();if(r.bottom>0&&r.height<window.innerHeight*.6)top=Math.round(r.bottom+6);}
+  document.documentElement.style.setProperty('--ley-top',top+'px');
+}
+const _rm93=renderMap;renderMap=function(){_rm93();try{leyPinta();}catch(e){}};
+if(window.ResizeObserver){const h=document.querySelector('.hud');if(h)new ResizeObserver(()=>leyPos()).observe(h);}
+window.addEventListener('resize',leyPos);
+try{const _sm=setModo;setModo=function(){const r=_sm.apply(this,arguments);try{leyPinta();leyPos();}catch(e){}return r;};}catch(e){}
+document.getElementById('hudFab')&&document.getElementById('hudFab').addEventListener('click',()=>setTimeout(leyPos,30));
+setTimeout(()=>{leyPinta();leyPos();},0);
+window.__ley={pinta:leyPinta,pos:leyPos,items:leyItems};
