@@ -297,7 +297,47 @@ footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center
     <div class="btns"><button class="btn" id="volver">↺ Volver a Lavanda y tamaños de fábrica</button></div>
   </div>
 </details>
+<details class="ap" id="frBox">
+  <summary><span style="font-size:1.4rem">🔑</span><span>Flightradar24 (API oficial)<small>Pon aquí la clave de tu cuenta de la API de Flightradar24. Se guarda solo en este computador y la usa Operación en tiempo real.</small></span></summary>
+  <div class="ap-in">
+    <div class="nota"><b>Tu clave no sale de este computador:</b> queda guardada en este navegador, no se sube al repositorio ni viaja en los archivos que descargues. Cada consulta gasta créditos de tu plan de Flightradar24: elige cada cuánto se pide.</div>
+    <div>
+      <div class="etq">Datos de la API</div>
+      <div class="fila"><span>Clave (API token)</span><input id="frTok" type="password" autocomplete="off" spellcheck="false" placeholder="Pega aquí el token de fr24api.flightradar24.com" style="grid-column:2/3;min-height:40px;border:1px solid var(--border-color);border-radius:10px;padding:0 10px;font:inherit;background:var(--bg-surface);color:var(--text-primary)"><button class="btn" id="frVer" type="button">👁</button></div>
+      <div class="fila"><span>Dirección de la API</span><input id="frBase" type="url" spellcheck="false" style="grid-column:2/4;min-height:40px;border:1px solid var(--border-color);border-radius:10px;padding:0 10px;font:inherit;background:var(--bg-surface);color:var(--text-primary)"></div>
+      <div class="fila"><span>Cada cuánto pedir</span><div class="seg" id="frInt"><button data-v="0">Solo con 🔄 Actualizar</button><button data-v="2">2 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button></div></div>
+      <div class="fila"><span>Qué traer</span><div class="seg" id="frQue"><button data-k="pos">✈️ Aviones en tierra ahora</button><button data-k="res">🛬🛫 Llegadas y salidas (horas reales)</button></div></div>
+    </div>
+    <div class="btns"><button class="btn" id="frGuarda" type="button">💾 Guardar</button><button class="btn" id="frProbar" type="button">🧪 Probar conexión</button><button class="btn" id="frBorra" type="button">🗑 Borrar la clave de este computador</button></div>
+    <div class="nota" id="frEst" style="display:none"></div>
+  </div>
+</details>
 <footer>Las reglas, posiciones y datos que cargues se comparten entre todas las secciones en este dispositivo: lo que cambies en Edición del mapa se ve en las demás.</footer>
+<script>
+/* v105: Flightradar24 (API oficial). Clave psn_v105_fr24 en este navegador; la lee 41-fr24.js en tiempo real. */
+(function(){var K='psn_v105_fr24',$=function(i){return document.getElementById(i);};
+var D={token:'',base:'https://fr24api.flightradar24.com/api',int:5,pos:true,res:true};
+var C={};try{C=JSON.parse(localStorage.getItem(K)||'null')||{};}catch(e){}for(var k in D)if(C[k]===undefined)C[k]=D[k];
+function est(t,mal){var e=$('frEst');e.style.display='';e.innerHTML=t;e.style.borderColor=mal?'var(--danger)':'';}
+function pinta(){$('frTok').value=C.token||'';$('frBase').value=C.base||D.base;
+  [].forEach.call(document.querySelectorAll('#frInt button'),function(b){b.classList.toggle('on',+b.dataset.v===+C.int);});
+  [].forEach.call(document.querySelectorAll('#frQue button'),function(b){b.classList.toggle('on',!!C[b.dataset.k]);});
+  if(C.token&&!$('frEst').innerHTML)est('Hay una clave guardada en este computador ('+C.token.slice(0,4)+'…'+C.token.slice(-4)+').');}
+function lee(){C.token=$('frTok').value.trim();C.base=($('frBase').value.trim()||D.base).replace(/\/+$/,'');}
+function guarda(){lee();try{localStorage.setItem(K,JSON.stringify(C));}catch(e){}}
+[].forEach.call(document.querySelectorAll('#frInt button'),function(b){b.onclick=function(){lee();C.int=+b.dataset.v;pinta();};});
+[].forEach.call(document.querySelectorAll('#frQue button'),function(b){b.onclick=function(){lee();C[b.dataset.k]=!C[b.dataset.k];pinta();};});
+$('frVer').onclick=function(){var t=$('frTok');t.type=t.type==='password'?'text':'password';};
+$('frGuarda').onclick=function(){guarda();est(C.token?'Guardado. Abre <b>Operación en tiempo real</b> y verás Flightradar24 junto a OpenSky.':'Guardado sin clave: no se usará Flightradar24.');};
+$('frBorra').onclick=function(){try{localStorage.removeItem(K);}catch(e){}C={};for(var k in D)C[k]=D[k];$('frEst').innerHTML='';pinta();est('Clave borrada de este computador.');};
+$('frProbar').onclick=function(){guarda();if(!C.token){est('Primero pega la clave.',true);return;}est('Probando…');
+  fetch(C.base+'/live/flight-positions/full?bounds=4.735,4.665,-74.19,-74.10',{headers:{'Authorization':'Bearer '+C.token,'Accept':'application/json','Accept-Version':'v1'}})
+  .then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t);}catch(e){}
+    if(!r.ok){est('Flightradar24 respondió '+r.status+': '+((j&&(j.message||j.error))||t.slice(0,140))+(r.status===401?'. Revisa la clave.':r.status===402||r.status===403?'. Revisa que tu plan incluya este dato o que te queden créditos.':''),true);return;}
+    var n=(j&&j.data||[]).length;est('✅ Conectado. Flightradar24 ve <b>'+n+'</b> aviones ahora mismo en El Dorado. Ya lo puedes usar en Operación en tiempo real.');});})
+  .catch(function(e){est('No se pudo llamar a la API desde esta página ('+e.message+'). Si dice «Failed to fetch», el navegador bloqueó la llamada (Flightradar24 no permite llamadas desde una página web) o no hay internet. En ese caso se puede guardar la clave como secreto del repositorio para que la use el robot: pídelo.',true);});};
+pinta();})();
+</script>
 <script>
 /* abierto con doble clic (file://) hay que nombrar el index.html de cada carpeta */
 if(location.protocol==='file:')document.querySelectorAll('a.card:not(.ext)').forEach(function(a){var h=a.getAttribute('href').split('#');a.href=h[0]+'index.html'+(h[1]?'#'+h[1]:'');});

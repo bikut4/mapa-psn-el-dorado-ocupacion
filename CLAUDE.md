@@ -117,6 +117,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `38-vuelos-psn.js` | v103: en tiempo real, tocar una PSN abre `#tvPop` sin seleccionar ni mover el mapa (envuelve `handleNodeTap`): llegada (aterrizaje, origen), salida (tablero pegado en la pestaña 🛫 Salidas, clave `psn_v103_tablero`, `leeTablero`, códigos compartidos con `tvfAgrupa`, anticipación `TVF_ANT` 50/70/90 min) y vuelos operados (bitácora `bitacora` de `envivo.json`, la arma `tools/envivo.py`). eldorado.aero tiene captcha Radware: el robot no lo puede leer |
 | `39-linea-vivo.js` | v104: línea del tiempo de tiempo real (`#tvLin`, `TVT`, `window.__tvLin`): fotos de `historia.json` (robot, 24 h, formato compacto `[icao,cs,lat,lon,vel,tipo,memoria,red2,intl]`) + IndexedDB `psn_v104_vivo` (7 días). Envuelve `vivoAplica`: en una foto pasada `VIVO.os` es la foto (`_hist`) y lo nuevo se guarda en `TVT.live`. Botones `#tvRef` (actualizar), `#tvLinTog` |
 | `40-swing-modulo.js` | v104: módulo del Swing gate abajo (`#tvSgMod`, clave `psn_v104_sgmod`), solo sin `geo-mode`; pone `--tvlin-alto` y `--tv-abajo` |
+| `41-fr24.js` | v105: Flightradar24 con la clave del usuario (menú inicial `#frBox`, clave `psn_v105_fr24` {token, base, int, pos, res}; **no** va en `CKEYS`). `live/flight-positions/full` con bounds -> `VIVO.fr` (segunda fuente del cruce después de OPAIN, `vivoN2`), `flight-summary/full` airports=both:SKBO -> `VIVO.frRes` (`window.__fr24.llegada/salida` para `#tvPop`). Estado en `#tvFr`. Cabeceras `Authorization: Bearer`, `Accept-Version: v1` |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas
@@ -156,7 +157,7 @@ CSS: `src/styles.css` está en orden histórico; las secciones nuevas están mar
 | `data/salidas_emb.json` | Banco de salidas con puerta real | leído de tableros públicos |
 | `data/operacion_emb.json` | Banco de pruebas: 446 salidas del día con rotación | `tools/genoper.py` |
 
-**Límites conocidos de las fuentes**: Flightradar24 prohíbe la extracción automatizada (no se usa);
+**Límites conocidos de las fuentes**: Flightradar24 prohíbe la extracción automatizada de su página (no se usa); su **API oficial** sí, con la clave del usuario (v105, `41-fr24.js`);
 `eldorado.aero` tiene control antibot y no se resuelven captchas; OpenSky solo entrega ventanas que
 terminan en el momento de la consulta (máximo ~18 h) y limita por frecuencia; el contenedor de
 trabajo suele no tener salida a esos servicios, así que los datos se traen con las herramientas web
