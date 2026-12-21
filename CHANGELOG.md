@@ -1,6 +1,6 @@
 # Historial
 
-## v93 — leyenda de colores siempre a la vista
+## v95 — leyenda de colores siempre a la vista
 - **En Restricciones, Ocupación y Línea del tiempo hay una franja pequeña con lo que significa
   cada color del mapa**, siempre visible: en el teléfono va justo debajo de los botones de arriba;
   en el computador y de lado, arriba a la izquierda del mapa; en la Línea del tiempo del
@@ -12,6 +12,21 @@
 - Tocar **🎨** la deja en solo los puntos de color (ocupa menos); tocar otra vez, o tocar un color,
   vuelve a mostrar los nombres. Cada página lo recuerda. Se puede quitar en Ajustes → controles
   («Leyenda de colores»). La guía de cada sección tiene un paso nuevo que la explica.
+## v94 — los menús ya no se quedan en blanco al desplazarse
+- En tablet y teléfono, al bajar o subir dentro de un menú (por ejemplo Ajustes de Ocupación) el
+  contenido podía quedarse en blanco un momento. Era el desenfoque del fondo detrás del menú, que
+  el navegador tenía que volver a calcular en cada movimiento. En pantallas táctiles los menús ya
+  no desenfocan el fondo (la transparencia que eligió en Ajustes se mantiene); en el computador el
+  desenfoque se quita solo mientras se desplaza y vuelve al soltar.
+- Desplazar una lista dentro de un menú ya no arrastra el mapa ni la página de fondo.
+
+## v93 — el botón Menú, abajo a la derecha
+
+- El botón **☰ Menú** queda ahora en el mismo lugar en todas las secciones: flotando abajo a la
+  derecha. La lista de secciones se abre hacia arriba.
+- Si abajo hay algo abierto (la hoja de resultados, la tarjeta de la PSN, la línea del tiempo,
+  las sugeridas o un aviso), el botón sube solo para no taparlo.
+- En Edición, el botón «🏠 Menú de inicio» también va abajo a la derecha.
 
 ## v92 — una PSN o varias, y la tarjeta de la PSN en teléfono y tablet
 - **Restricciones arranca eligiendo una sola PSN**: al tocar otra posición, la anterior se suelta

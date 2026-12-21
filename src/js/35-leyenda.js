@@ -1,4 +1,4 @@
-/* ===================== v93: LEYENDA DE COLORES SIEMPRE VISIBLE ===================== */
+/* ===================== v95: LEYENDA DE COLORES SIEMPRE VISIBLE ===================== */
 /* Una franja pequeña con solo los colores que se están viendo en el mapa en ese momento.
    Se arma de nuevo en cada render (compara el texto, así que no toca la página si no cambió).
    Tocar «🎨» la pliega a solo los puntos de color; se guarda por página. */
