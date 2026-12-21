@@ -158,6 +158,7 @@ footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center
       <div class="fila"><span>Tamaño de los aviones</span><div class="seg" id="apTam"><button data-t="cat">Por categoría</button><button data-t="real">Real por tipo</button></div></div>
       <div class="fila"><span>Alto de la curva</span><input type="range" id="tamCurva" min="20" max="90" step="2"><b id="tamCurvaV"></b></div>
       <div class="fila"><span>Letra de la línea</span><input type="range" id="tamLetra" min="80" max="140" step="5"><b id="tamLetraV"></b></div>
+      <div class="fila"><span>Colores del plano de Swing gate</span><div class="seg" id="sgPal"><button data-v="normal">Normales</button><button data-v="contraste">Alto contraste</button><button data-v="dalt">Daltonismo</button></div></div>
     </div>
     <div class="btns"><button class="btn" id="volver">↺ Volver a Lavanda y tamaños de fábrica</button></div>
   </div>
@@ -208,7 +209,12 @@ function muestra(){
 $('tamCurva').oninput=function(){TAM.curva=+this.value;gTam();};$('tamLetra').oninput=function(){TAM.letra=+this.value;gTam();};
 document.querySelectorAll('#apDens button').forEach(function(x){x.onclick=function(){AP.dens=x.dataset.d;gAp();};});
 document.querySelectorAll('#apTam button').forEach(function(x){x.onclick=function(){AP.tam=x.dataset.t;gAp();};});
-$('volver').onclick=function(){AP=rd('-',AP0);TAM=rd('-',TAM0);gAp();gTam();E.guarda({pal:'lavanda'});try{localStorage.setItem(K,'0');}catch(e){}pon(false);};
+/* Swing gate guarda su vista en swingPerso; aquí solo se toca el color del plano */
+function sgLee(){var o={};try{o=JSON.parse(localStorage.getItem('swingPerso')||'{}')||{};}catch(e){}return o;}
+function sgPinta(){var v=sgLee().pal||'normal';document.querySelectorAll('#sgPal button').forEach(function(x){x.classList.toggle('on',x.dataset.v===v);});}
+document.querySelectorAll('#sgPal button').forEach(function(x){x.onclick=function(){var o=sgLee();o.pal=x.dataset.v;try{localStorage.setItem('swingPerso',JSON.stringify(o));}catch(e){}sgPinta();};});
+sgPinta();
+$('volver').onclick=function(){var so=sgLee();so.pal='normal';try{localStorage.setItem('swingPerso',JSON.stringify(so));}catch(e){}sgPinta();AP=rd('-',AP0);TAM=rd('-',TAM0);gAp();gTam();E.guarda({pal:'lavanda'});try{localStorage.setItem(K,'0');}catch(e){}pon(false);};
 pon(E.oscuroGuardado());muestra();
 if(location.hash==='#apariencia'){$('apBox').open=true;setTimeout(function(){$('apBox').scrollIntoView({behavior:'smooth'});},50);}
 addEventListener('storage',function(e){if(e.key===K)pon(e.newValue==='1');});
