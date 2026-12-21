@@ -2017,3 +2017,5 @@ body.tv-pasado .tv-lin{box-shadow:0 0 0 2px var(--primary,#1d4ed8),0 10px 30px #
 @media (max-width:899px) and (orientation:landscape) and (max-height:500px){
   .tv-lin,.tv-sgmod{left:8px;transform:none;width:calc(100vw - min(330px,46vw) - 24px)}
 }
+/* ===== v105: tiempo real: estado de Flightradar24 ===== */
+.tv-fr{color:var(--text-secondary,#475569)}.tv-fr.mal{color:var(--danger,#dc2626)}
