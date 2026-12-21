@@ -1,6 +1,6 @@
 # Historial
 
-## v105 — aviación general, sugeridas por franja horaria y app instalable
+## v106 — aviación general, sugeridas por franja horaria y app instalable
 - **📊 Análisis técnico: pasajeros y carga por separado.** Una tabla nueva compara las dos
   operaciones: vuelos, llegadas y salidas, pico en tierra y a qué hora, promedio, horas en tierra,
   PSN usadas, % en contacto, vuelos sin posición, cuántas horas-PSN le cierra cada una a sus vecinas
@@ -59,6 +59,15 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+## v105 — Flightradar24 con tu clave
+- En el **menú inicial** hay una sección **🔑 Flightradar24 (API oficial)**: pegas la clave (token)
+  de tu cuenta de la API, eliges cada cuánto pedir (solo con 🔄 Actualizar, 2, 5, 10 o 15 min) y
+  qué traer, y la pruebas con **🧪 Probar conexión**. La clave queda solo en ese computador: no se
+  sube al repositorio ni viaja en los archivos descargados.
+- **Operación en tiempo real** la usa sola: los aviones en tierra de Flightradar24 pasan a ser la
+  segunda fuente del cruce (antes de airplanes.live), y la ventana de cada PSN muestra la **hora
+  real de aterrizaje y el origen**, y la hora real de despegue de los que ya salieron.
+
 ## v104 — tiempo real: actualizar, línea del tiempo y módulo del Swing gate
 - Botón **🔄 Actualizar** para traer la última foto cuando quieras, sin esperar el minuto.
 - **Línea del tiempo** abajo, con el mismo formato de las otras secciones (barras de ocupación,

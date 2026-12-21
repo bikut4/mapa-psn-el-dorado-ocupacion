@@ -77,7 +77,9 @@ function vivoCruza(){
     .concat(((VIVO.os&&VIVO.os.memoria)||[]).map(a=>{const r=vivoUbica(Object.assign({},a,{vel:0}),'os');if(r)r.memoria=true;return r;}).filter(Boolean));
   /* v97: la segunda fuente es el archivo de OPAIN si está cargado; si no, la red airplanes.live */
   const r2=VIVO.os&&VIVO.os.red2;
+  /* v105: después de OPAIN, Flightradar24 (API oficial con la clave del usuario, 41-fr24.js) */
   const op=VIVO.op?VIVO.op.map(a=>vivoUbica(a,'op')).filter(Boolean):
+    VIVO.fr&&VIVO.fr.aeronaves?VIVO.fr.aeronaves.map(a=>vivoUbica(a,'os')).filter(Boolean):
     r2?((r2.aeronaves||[]).map(a=>vivoUbica(a,'os')).concat((r2.memoria||[]).map(a=>{const r=vivoUbica(Object.assign({},a,{vel:0}),'os');if(r)r.memoria=true;return r;}))).filter(Boolean):[];
   const porPsn=(L,f)=>{const m=new Map();for(const a of L)if(a.psn&&a.estado!=='rodando'){const o=m.get(a.psn);if(!o||(o.memoria&&!a.memoria)||a.dist<o.dist)m.set(a.psn,a);}return m;};
   const mOs=porPsn(os),mOp=porPsn(op),ids=new Set([...mOs.keys(),...mOp.keys()]);
@@ -125,7 +127,7 @@ function vivoEnciende(){
   clearInterval(VIVO.t);VIVO.t=setInterval(()=>{if(!document.hidden)vivoTrae(false);},60000);
 }
 const VIVO_TXT={ambas:'Coinciden',distinto:'Avión distinto',solo_os:'Solo OpenSky',solo_op:'Solo OPAIN'};
-const vivoN2=()=>VIVO.op?'OPAIN':((VIVO.os&&VIVO.os.red2&&VIVO.os.red2.fuente)||'segunda red').replace(/ \(ADS-B\)$/,'');   /* v97: nombre de la segunda fuente */
+const vivoN2=()=>VIVO.op?'OPAIN':VIVO.fr&&VIVO.fr.aeronaves?'Flightradar24':((VIVO.os&&VIVO.os.red2&&VIVO.os.red2.fuente)||'segunda red').replace(/ \(ADS-B\)$/,'');   /* v97: nombre de la segunda fuente */
 const vivoTxt=k=>k==='solo_op'?'Solo '+vivoN2():VIVO_TXT[k];
 function vivoPinta(){
   const B=$('vivoBox');if(!B)return;

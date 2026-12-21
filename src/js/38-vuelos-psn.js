@@ -147,9 +147,12 @@ if(PAGINA==='vivo')(function(){
       /* llegada */
       const ri=e&&e.ruta_in;
       const orig=ri&&esBog(ri[1])?ruta(ri,0):(a.origen&&a.destino==='SKBO'?(a.ruta||'').split(' – ')[0]:null);
+      /* v105: con Flightradar24, la hora real de aterrizaje y el origen de ese avión */
+      const fl=window.__fr24&&window.__fr24.llegada(a.icao);
       h+=`<div class="tvf-s"><h4>🛬 Llegada</h4>`+
+        (fl?`<p>Origen: <b>${esc(fl.oi||fl.o||'?')}</b> <small>(${esc(fl.cs||fl.vuelo)} · Flightradar24)</small></p><p>Aterrizó: <b>${hm(fl.ater)}</b></p>`:
         `<p>Origen: <b>${orig?esc(orig):'no se sabe'}</b>${e&&e.cs_in?` <small>(${esc(e.cs_in)})</small>`:''}</p>`+
-        `<p>Aterrizó: <b>${e&&e.aterrizo?hm(e.aterrizo)+' aprox.':'no se vio'}</b></p>`+
+        `<p>Aterrizó: <b>${e&&e.aterrizo?hm(e.aterrizo)+' aprox.':'no se vio'}</b></p>`)+
         `<p>En la PSN desde: <b>${e?(e.llego_ok?'':'antes de ')+hm(e.llego):'—'}</b></p></div>`;
       /* salida */
       const ps=proxSalida(id,a,e,L);
@@ -172,7 +175,7 @@ if(PAGINA==='vivo')(function(){
       h+=`<div class="tvf-s"><h4>🕘 Operados aquí (últimas ${20} h)</h4>`+ops.map(z=>{
         const ri=z.ruta_in,ro=z.ruta_out||(ri&&esBog(ri[0])?ri:null);
         const ll=[z.aterrizo?'aterrizó '+hm(z.aterrizo):null,ri&&esBog(ri[1])?'de '+esc(ruta(ri,0)):null].filter(Boolean).join(' ');
-        const sa=[z.salio&&z.salio<=ahora()?(z.como==='sin señal'?'dejó de verse ':'salió ')+hm(z.salio):'sigue',z.despego&&z.despego<=ahora()?'despegó '+hm(z.despego):null,ro?'a '+esc(ruta(ro,1)):null].filter(Boolean).join(' · ');
+        const sa=[z.salio&&z.salio<=ahora()?(z.como==='sin señal'?'dejó de verse ':'salió ')+hm(z.salio):'sigue',(()=>{const fs=window.__fr24&&window.__fr24.salida(z.icao,z.salio?z.salio-1800:null);if(fs&&fs.desp<=ahora())return 'despegó '+hm(fs.desp)+' a '+esc(fs.di||fs.d||'?')+' (FR24)';return z.despego&&z.despego<=ahora()?'despegó '+hm(z.despego):null;})(),ro?'a '+esc(ruta(ro,1)):null].filter(Boolean).join(' · ');
         return `<p class="tvf-op"><b>${esc(z.cs_in||z.matricula||z.icao)}${z.cs_out?' → '+esc(z.cs_out):''}</b> <small>${esc(z.tipo||'')}</small><br><small>🛬 ${hm(z.llego)}${ll?' · '+ll:''}<br>🛫 ${sa}</small></p>`;}).join('')+`</div>`;
     }
     h+=`<small class="tvf-nota">Horas aproximadas (el robot toma una foto cada 5 min). Datos públicos ADS-B, no es la asignación oficial.</small></div>`;
