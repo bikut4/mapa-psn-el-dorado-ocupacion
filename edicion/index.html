@@ -1947,6 +1947,32 @@ body.dark-mode .tv-sg.dud .sg-m,body.dark-mode .tv-sgsum i.dud b{color:#fde68a}
 .ocu-sum i.tv-o b{color:var(--opc)}
 .tv-cats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
 .tv-cats span{font-size:.74rem;padding:3px 8px;border-radius:8px;background:var(--bg-surface,#fff);border:1px solid var(--border-color,#e2e8f0)}
+/* ===== v103: tiempo real: ventana de vuelos de cada PSN y tablero de salidas ===== */
+.tv-pop{position:fixed;z-index:45;width:min(330px,92vw);max-height:min(72vh,560px);overflow:auto;background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a);
+  border:1px solid var(--border-color,#e2e8f0);border-radius:14px;box-shadow:0 14px 34px #0f172a40;font-size:.82rem}
+.tv-pop[hidden]{display:none!important}
+.tv-pop.abajo{left:8px;right:8px;width:auto;bottom:66px;top:auto;max-height:60vh}
+.tvf-h{display:flex;align-items:center;gap:9px;padding:9px 10px;border-bottom:1px solid var(--border-color,#e2e8f0);position:sticky;top:0;background:inherit}
+.tvf-h>span:nth-child(2){flex:1;display:flex;flex-direction:column;line-height:1.15}
+.tvf-h small{color:var(--text-secondary,#475569)}
+.tvf-n{min-width:42px;text-align:center;font-weight:800;font-size:1rem;padding:4px 6px;border-radius:9px;color:var(--opc);background:color-mix(in srgb,var(--opc) 16%,var(--bg-surface,#fff))}
+.tvf-b{padding:8px 11px 10px}
+.tvf-av{padding:6px 8px;border-radius:9px;background:var(--bg-surface-2,#f8fafc);margin-bottom:6px}
+.tvf-libre{color:var(--text-muted,#64748b)}
+.tvf-s{margin-top:8px}
+.tvf-s h4{margin:0 0 3px;font-size:.8rem;color:var(--text-secondary,#475569)}
+.tvf-s p{margin:2px 0}
+.tvf-op{padding:5px 0;border-top:1px dashed var(--border-color,#e2e8f0)}
+.tvf-cs{font-size:.72rem;padding:1px 6px;border-radius:6px;background:var(--accent-soft,#e0f2fe);color:var(--text-primary,#0f172a)}
+.tvf-prob{color:var(--gold,#b45309);font-weight:600}
+.tvf-nota{display:block;margin-top:8px;color:var(--text-muted,#64748b);font-size:.7rem}
+.tv-tabsec textarea{width:100%;box-sizing:border-box;margin:6px 0;border:1px solid var(--border-color,#e2e8f0);border-radius:9px;padding:6px;font:inherit;font-size:.78rem;background:var(--bg-surface,#fff);color:inherit}
+.tvf-fila{font-size:.76rem;padding:4px 0;border-top:1px solid var(--border-color,#e2e8f0)}
+.tvf-psn{border:1px solid var(--border-color,#e2e8f0);background:var(--bg-surface-2,#f8fafc);color:inherit;border-radius:6px;padding:0 5px;font-weight:700;cursor:pointer}
+@media (max-width:899px){
+  .tv-panel[data-tab="ocu"] .tv-tabsec,.tv-panel[data-tab="sg"] .tv-tabsec{display:none}
+  .tv-panel[data-tab="tab"] .tv-sec.tv-ocu,.tv-panel[data-tab="tab"] .tv-sgsec{display:none}
+}
 </style>
 </head>
 <body>
@@ -2251,17 +2277,25 @@ body.dark-mode .tv-sg.dud .sg-m,body.dark-mode .tv-sgsum i.dud b{color:#fde68a}
 <div class="modal" id="e15Modal" role="dialog" aria-modal="true" aria-label="Elegir cuál E15 se usa"><div class="mbox" id="e15Box"></div></div>
 <datalist id="twyNames"></datalist>
 <div class="psn-pop" id="psnPop" role="dialog" aria-label="Resumen de la posición"></div>
+<div class="tv-pop" id="tvPop" role="dialog" aria-label="Vuelos de la posición" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <!-- v99: operación en tiempo real (solo en tiempo-real/) -->
 <aside class="tv-panel" id="tvPanel" hidden aria-label="Operación en tiempo real">
   <div class="tv-head"><b>🔴 Operación en tiempo real</b><button class="lp-x" id="tvMin" aria-label="Plegar o desplegar">▾</button></div>
   <div class="tv-act" id="tvAct"></div>
   <small class="tv-rev" id="tvRev"></small>
-  <div class="tv-tabs"><button data-tab="ocu" class="on">🛩️ Ocupación</button><button data-tab="sg">🚪 Swing gate</button></div>
+  <div class="tv-tabs"><button data-tab="ocu" class="on">🛩️ Ocupación</button><button data-tab="sg">🚪 Swing gate</button><button data-tab="tab">🛫 Salidas</button></div>
   <div class="tv-body">
     <section class="tv-sec tv-ocu"><h3>🛩️ Ocupación ahora</h3><div class="ocu-sum" id="tvSum"></div><div class="tv-cats" id="tvCats"></div><div id="tvList"></div></section>
     <section class="tv-sec tv-sgsec"><h3>🚪 Distribución del Swing gate</h3><div class="ocu-sum tv-sgsum" id="tvSgSum"></div><div id="tvSwing"></div>
       <small class="lp-note">Las PSN 17, 19, 20, 22 y 24 tienen puente flexible: su sala trabaja como nacional (C) o internacional (B) según el vuelo que esté en la posición.</small></section>
+    <section class="tv-sec tv-tabsec"><h3>🛫 Tablero de salidas (salas)</h3>
+      <div class="ocu-stamp" id="tvTabEst"></div>
+      <small class="lp-note">El tablero de eldorado.aero tiene captcha y el robot no lo puede leer. Copia la tabla de salidas de la página (selecciona y copia) y pégala aquí, o carga un CSV con hora, vuelo, destino y sala. Con eso cada PSN muestra su vuelo de salida.</small>
+      <textarea id="tvTabTxt" rows="3" placeholder="Pega aquí la tabla de salidas…"></textarea>
+      <div class="lp-actions ocu-act"><button id="tvTabLee">📋 Usar lo pegado</button><button id="tvTabArch">📂 Cargar archivo</button><button id="tvTabQuita" hidden>✕ Quitar</button></div>
+      <input type="file" id="tvTabFile" accept=".csv,.txt,.tsv,.json" hidden>
+      <div id="tvTabList"></div></section>
     <small class="lp-note tv-nota" id="tvNota"></small>
   </div>
 </aside>
@@ -9939,8 +9973,8 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       [null,'🔴 Operación en tiempo real',`Aquí ves la ocupación de ahora, con la señal pública de los aviones (ADS-B). Se actualiza sola: no tienes que tocar nada.`],
       MENU,
       ['#tvAct','Última actualización',`Siempre a la vista: a qué hora es la foto y hace cuánto llegó. El robot toma una foto cada 5 minutos y la página la revisa cada minuto. Si se pone en ${B('rojo','mal')}, la foto es vieja.`],
-      ['#tvPanel','Ocupación y Swing gate',`${B('🛩️ Ocupación','suave')} cuenta las posiciones con avión y las lista. ${B('🚪 Swing gate','suave')} muestra las PSN 17, 19, 20, 22 y 24 y si su sala está trabajando como nacional o internacional. Toca una fila para ir a esa posición.`],
-      ['#nodes','El mapa',`Las posiciones con avión llevan un aro. Con borde punteado, el avión apagó la señal y es el último visto ahí.`],
+      ['#tvPanel','Ocupación y Swing gate',`${B('🛩️ Ocupación','suave')} cuenta las posiciones con avión y las lista. ${B('🚪 Swing gate','suave')} muestra las PSN 17, 19, 20, 22 y 24 y si su sala está trabajando como nacional o internacional. Toca una fila para ver sus vuelos. En ${B('🛫 Salidas','suave')} pegas la tabla de salidas de eldorado.aero para que cada PSN muestre su itinerario.`],
+      ['#nodes','El mapa',`Las posiciones con avión llevan un aro. Con borde punteado, el avión apagó la señal y es el último visto ahí. Toca una PSN y se abre una ventana con su llegada (aterrizaje y origen), su salida (itinerario y destino) y lo que se operó ahí; el mapa no se mueve.`],
       LEY,VOLVER],
     edit:[
       [null,'✏️ Edición del mapa',`Este módulo es solo para cambiar la visual del mapa, para el personal que desarrolla la aplicación. Lo que cambies aquí se ve en todas las secciones.`],
@@ -10993,6 +11027,246 @@ if(PAGINA==='vivo')(function(){
   setInterval(()=>{if(!document.hidden)pintaAct();},1000);
   setTimeout(()=>{if(!VIVO.on)vivoEnciende();else vivoTrae(false);},400);
   pinta();
+})();
+/* ===================== v103: VUELOS DE CADA PSN (página tiempo-real/) =====================
+   Al tocar una PSN el mapa no cambia (no se selecciona ni se mueve): se abre una ventana con
+   lo que el robot vio en esa posición (bitácora de envivo.json, ver tools/envivo.py):
+   - Llegada: hora de aterrizaje y origen (ruta del indicativo de llegada, ADSBdb).
+   - Salida: itinerario y destino. Sale del tablero de salidas pegado o cargado por el usuario
+     (las salas de la PSN, PSN_SALA) y, si no hay tablero, de la ruta del indicativo de salida.
+   Regla de anticipación: el avión está en la PSN al menos 50 min antes de la salida si es
+   categoría C o menor, 70 min si es D y 90 min si es E o mayor (TVF_ANT).
+   Códigos compartidos: filas del tablero con la misma hora, destino y sala son un solo vuelo
+   (tvfAgrupa); el operador es el código que coincide con el indicativo del avión. */
+if(PAGINA==='vivo')(function(){
+  const TVF_ANT={A:50,B:50,C:50,D:70,E:90,F:90};
+  window.TVF_ANT=TVF_ANT;
+  /* indicativo OACI -> código IATA del tablero */
+  const IATA={AVA:'AV',TAI:'AV',LRC:'AV',TPU:'AV',ARE:'LA',LAN:'LA',LPE:'LA',TAM:'LA',LNE:'LA',LXP:'LA',
+    RPB:'P5',NSE:'9R',EFY:'VE',JAT:'JA',JAP:'JA',JES:'JA',JZC:'JA',CMP:'CM',AAL:'AA',UAL:'UA',DAL:'DL',JBU:'B6',
+    NKS:'NK',IBE:'IB',AEA:'UX',AFR:'AF',KLM:'KL',DLH:'LH',GLO:'G3',AMX:'AM',VOI:'Y4',VIV:'VB',VVC:'VB',ARG:'AR',
+    THY:'TK',ACA:'AC',BAW:'BA',SKU:'H2',AZU:'AD',CNF:'CF',SAR:'SR',ADA:'ZQ',KRE:'7P',CCA:'CA',QTR:'QR',ANE:'YW',
+    LCO:'L7',ABX:'GB',UPS:'5X',FDX:'FX',DHL:'D0',GTI:'5Y',CKS:'K4',AJT:'M6'};
+  const hm=ts=>ts?new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ts*1000)):'—';
+  const ahora=()=>Date.now()/1000;
+  /* «AVA9301» -> {al:'AV',n:'9301'}; «AV 9301» también */
+  function vuelo(cs){
+    cs=String(cs||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    let m=cs.match(/^([A-Z]{3})0*(\d{1,4})[A-Z]?$/);
+    if(m&&IATA[m[1]])return{al:IATA[m[1]],n:m[2]};
+    m=cs.match(/^([A-Z0-9]{2})0*(\d{1,4})[A-Z]?$/);
+    if(m&&/[A-Z]/.test(m[1]))return{al:m[1],n:m[2]};
+    return null;
+  }
+  const alDe=cs=>{const v=vuelo(cs);if(v)return v.al;const k=String(cs||'').toUpperCase().slice(0,3);return IATA[k]||null;};
+
+  /* ---------- tablero de salidas ---------- */
+  const TK='psn_v103_tablero';
+  let TAB=null;try{TAB=JSON.parse(localStorage.getItem(TK)||'null');}catch(e){}
+  const ESTADOS=/^(programado|a tiempo|en hora|abordando|embarcando|embarque|cancelado|demorado|retrasado|sali[oó]|despeg[oó]|confirmado|cerrado|[uú]ltimo llamado|puerta|sala|vuelo|vuelos|hora|destino|estado|terminal|aerol[ií]nea|operado por|nuevo horario|estimado|ver detalle|on time|boarding|delayed|cancelled|departed|closed|gate|flight|time|status|destination)$/i;
+  const RX_H=/\b([01]?\d|2[0-3])[:.h]([0-5]\d)\s*(a\.?\s?m\.?|p\.?\s?m\.?)?/i;
+  const RX_SALA=/^(?:[A-H]\d{1,2}[A-B]?|T?[GH]\d{1,2})$/;
+  function aMin(h,m,ap){h=+h;m=+m;if(ap){const p=/p/i.test(ap);if(p&&h<12)h+=12;if(!p&&h===12)h=0;}return h*60+m;}
+  /* acepta: CSV/TSV con encabezados, o el texto copiado del tablero (una fila por línea o una celda por línea) */
+  function leeTablero(txt){
+    txt=String(txt||'').replace(/\r/g,'');
+    const lin=txt.split('\n').map(x=>x.trim()).filter(Boolean);
+    if(!lin.length)return[];
+    const sep=lin[0].includes('\t')?'\t':lin[0].includes(';')?';':lin[0].includes(',')?',':null;
+    const cab=sep?lin[0].split(sep).map(x=>x.trim().toLowerCase()):[];
+    const col=k=>cab.findIndex(c=>k.some(x=>c.includes(x)));
+    const iH=col(['hora','time','prog','std']),iV=col(['vuelo','flight']),iD=col(['destino','destination','ciudad']),iS=col(['sala','puerta','gate']);
+    const filas=[];
+    if(sep&&iH>=0&&iV>=0){
+      for(const l of lin.slice(1)){const c=l.split(sep).map(x=>x.trim().replace(/^"|"$/g,''));
+        const h=(c[iH]||'').match(RX_H);if(!h)continue;
+        const vs=(c[iV]||'').toUpperCase().match(/\b[A-Z0-9]{2}\s?\d{1,4}\b/g)||[];
+        filas.push({min:aMin(h[1],h[2],h[3]),v:vs.map(x=>x.replace(/\s/g,'')),d:iD>=0?c[iD]:'',s:iS>=0?(c[iS]||'').toUpperCase().replace(/^SALA\s*|^PUERTA\s*/,''):''});}
+      return filas.filter(f=>f.v.length);
+    }
+    /* texto libre: se parte en celdas; cada hora nueva empieza una fila cuando la anterior ya tiene vuelo */
+    const cel=[];for(const l of lin)for(const c of l.split(/\t|\s{2,}|\|/))if(c.trim())cel.push(c.trim());
+    let f=null;
+    const cierra=()=>{if(f&&f.v.length)filas.push(f);f=null;};
+    for(let c of cel){
+      const h=c.match(RX_H);
+      if(h&&c.replace(RX_H,'').trim().length<3){if(f&&f.v.length&&f.min!=null)cierra();f=f||{v:[],d:'',s:''};if(f.min==null)f.min=aMin(h[1],h[2],h[3]);continue;}
+      f=f||{v:[],d:'',s:'',min:null};
+      const C=c.toUpperCase().replace(/^(SALA|PUERTA|GATE)\s*/,'');
+      if(RX_SALA.test(C)&&!f.s){f.s=C;continue;}
+      const vs=C.match(/\b[A-Z0-9]{2}\s?\d{1,4}\b/g);
+      if(vs&&vs.every(x=>/[A-Z]/.test(x.slice(0,2)))&&C.replace(/\b[A-Z0-9]{2}\s?\d{1,4}\b|[,/·\s]/g,'').length<2){for(const x of vs)f.v.push(x.replace(/\s/g,''));continue;}
+      if(/^[a-záéíóúñü .()'-]{3,}$/i.test(c)&&!ESTADOS.test(c)&&!f.d)f.d=c;
+    }
+    cierra();
+    return filas.filter(x=>x.min!=null);
+  }
+  /* códigos compartidos: misma hora, destino y sala -> un solo vuelo con varios códigos */
+  function tvfAgrupa(filas){
+    const g=new Map();
+    const nd=d=>String(d||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
+    for(const f of filas){const k=f.min+'|'+nd(f.d)+'|'+(f.s||'');
+      const o=g.get(k);if(o){for(const v of f.v)if(!o.v.includes(v))o.v.push(v);o.comp=o.v.length>1;}else g.set(k,{min:f.min,d:f.d,s:f.s,v:f.v.slice(),comp:f.v.length>1});}
+    return [...g.values()];
+  }
+  /* minutos del día -> hora real, tomando el día en que se cargó el tablero (Bogotá) */
+  function epochDe(min,t0){
+    const d=new Date((t0-5*3600)*1000);d.setUTCHours(0,0,0,0);
+    let e=d.getTime()/1000+5*3600+min*60;
+    if(e<t0-10*3600)e+=86400;
+    return e;
+  }
+  function salidas(){
+    const L=[];
+    const os=VIVO.os&&VIVO.os.salidas;            /* si algún día el robot trae el tablero */
+    if(Array.isArray(os))for(const s of os)L.push(s);
+    if(TAB&&TAB.filas)for(const f of tvfAgrupa(TAB.filas))L.push(Object.assign({t:epochDe(f.min,TAB.t)},f));
+    return L.filter(x=>x.t>ahora()-6*3600&&x.t<ahora()+18*3600).sort((a,b)=>a.t-b.t);
+  }
+  const salasDe=id=>{const s=PSN_SALA[id]||{};return[s.nal,s.int].filter(Boolean);};
+  const antDe=cat=>TVF_ANT[cat]||70;
+  /* vuelo del tablero por indicativo (seguro) */
+  function porNumero(cs,L){const v=vuelo(cs);if(!v)return null;
+    return L.find(s=>s.v.some(x=>{const w=vuelo(x);return w&&w.al===v.al&&w.n===v.n;}))||null;}
+  /* el próximo vuelo de las salas de la PSN que encaja con el avión y la regla de anticipación */
+  function proxSalida(id,a,e,L){
+    const cat=(a&&a.cat)||(P[id]&&P[id].max)||'C',ant=antDe(cat);
+    for(const cs of [e&&e.cs_out,a&&a.cs])if(cs){const s=porNumero(cs,L);if(s&&s.t>ahora()-3600)return{s,seguro:true,ant,op:cs};}
+    const salas=salasDe(id);if(!salas.length)return null;
+    const al=alDe((a&&a.cs)||(e&&(e.cs_out||e.cs_in)));
+    const llego=(e&&e.llego)||ahora();
+    const c=L.filter(s=>salas.includes(s.s)&&s.t>ahora()-20*60&&s.t>=llego+ant*60-5*60&&s.t<ahora()+8*3600&&(!al||s.v.some(x=>(vuelo(x)||{}).al===al)));
+    return c.length?{s:c[0],seguro:false,ant}:null;
+  }
+  /* PSN vacía: vuelos de sus salas cuyo avión ya debería estar o está por llegar */
+  function porLlegar(id,L){
+    const salas=salasDe(id);if(!salas.length)return[];
+    const ant=antDe((P[id]&&P[id].max)||'C');
+    return L.filter(s=>salas.includes(s.s)&&s.t>ahora()-10*60&&s.t-ant*60<ahora()+60*60).slice(0,3).map(s=>({s,ant}));
+  }
+
+  /* ---------- bitácora del robot -> por PSN ---------- */
+  function bitaPsn(id){
+    const B=(VIVO.os&&VIVO.os.bitacora)||[],r=[];
+    for(const e of B){if(e.lat==null)continue;
+      if(e._psn===undefined){const u=vivoPsn(e.lat,e.lon);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
+      if(e._psn===id)r.push(e);}
+    return r.sort((a,b)=>(b.llego||0)-(a.llego||0));
+  }
+  const ruta=(r,i)=>r?(r[i+2]||r[i]):null;
+  const esBog=x=>x==='SKBO';
+  function txtVuelo(s,op){
+    const cods=s.v.map(x=>esc(x.replace(/^([A-Z0-9]{2})/,'$1 ')));
+    const o=op?vuelo(op):null;
+    let oper=null;if(o)oper=s.v.find(x=>{const w=vuelo(x);return w&&w.al===o.al;});
+    return `<b>${cods[0]}</b>${s.comp?` <span class="tvf-cs" title="Código compartido: varios códigos, un solo vuelo">código compartido: ${cods.slice(1).join(', ')}</span>`:''}${oper&&s.comp&&oper!==s.v[0]?`<small> · lo opera ${esc(oper.replace(/^([A-Z0-9]{2})/,'$1 '))}</small>`:''}`;
+  }
+  /* ---------- la ventana ---------- */
+  const pop=$('tvPop');let popId=null;
+  function abre(id,x,y){
+    popId=id;
+    const c=VIVO.cruce,a=c?(c.aeronaves||[]).find(z=>z.psn===id&&z.estado!=='rodando'):null;
+    const hist=bitaPsn(id),L=salidas();
+    const e=hist.find(z=>!z.salio&&(!a||z.icao===a.icao))||null;
+    const si=getSalaInfo(id),salas=salasDe(id);
+    let h=`<div class="tvf-h"><span class="tvf-n" style="--opc:${(a&&a.opcol)||'#64748b'}">${esc(id)}</span><span><b>${esc(si.shortTag||'')}</b><small>${salas.length?'Sala '+salas.map(esc).join(' / '):esc((si.sala||'').split(' · ')[0])}</small></span><button class="pp-x" id="tvfX" aria-label="Cerrar">✕</button></div><div class="tvf-b">`;
+    if(a){
+      const t=a.tipoOp==='int'?'Internacional':a.tipoOp==='nal'?'Nacional':'Por confirmar';
+      h+=`<div class="tvf-av"><b>${esc(a.cs||a.matricula||a.icao||'sin identificar')}</b> · ${esc(a.tipo||a.modelo||'modelo ?')} · Cat. ${esc(a.cat||'?')} · <b style="color:${a.opcol||'inherit'}">${t}</b>${a.memoria?' · <i>sin señal, último visto</i>':''}</div>`;
+      /* llegada */
+      const ri=e&&e.ruta_in;
+      const orig=ri&&esBog(ri[1])?ruta(ri,0):(a.origen&&a.destino==='SKBO'?(a.ruta||'').split(' – ')[0]:null);
+      h+=`<div class="tvf-s"><h4>🛬 Llegada</h4>`+
+        `<p>Origen: <b>${orig?esc(orig):'no se sabe'}</b>${e&&e.cs_in?` <small>(${esc(e.cs_in)})</small>`:''}</p>`+
+        `<p>Aterrizó: <b>${e&&e.aterrizo?hm(e.aterrizo)+' aprox.':'no se vio'}</b></p>`+
+        `<p>En la PSN desde: <b>${e?(e.llego_ok?'':'antes de ')+hm(e.llego):'—'}</b></p></div>`;
+      /* salida */
+      const ps=proxSalida(id,a,e,L);
+      const ro=e&&e.ruta_out||(e&&ri&&esBog(ri[0])?ri:null)||(a.origen==='SKBO'?[a.origen,a.destino,null,(a.ruta||'').split(' – ')[1]]:null);
+      h+=`<div class="tvf-s"><h4>🛫 Salida</h4>`;
+      if(ps){const s=ps.s;
+        h+=`<p>${txtVuelo(s,ps.op||(a&&a.cs))} → <b>${esc(s.d||'destino ?')}</b></p><p>Itinerario: <b>${hm(s.t)}</b> · sala ${esc(s.s||'?')}${ps.seguro?'':' <span class="tvf-prob">(probable: misma sala y aerolínea)</span>'}</p>`+
+          `<p><small>Con la regla de ${ps.ant} min el avión debía estar en la PSN desde las ${hm(s.t-ps.ant*60)}</small></p>`;
+      }else if(ro){h+=`<p>Destino: <b>${esc(ruta(ro,1)||'?')}</b>${e&&e.cs_out?` <small>(${esc(e.cs_out)})</small>`:''}</p><p><small>Sin tablero de salidas no se sabe la hora del itinerario.</small></p>`;}
+      else h+=`<p><small>Aún no se sabe. ${L.length?'Ningún vuelo del tablero encaja con esta PSN.':'Pega el tablero de salidas (pestaña 🛫 Salidas) para ver el itinerario.'}</small></p>`;
+      h+=`</div>`;
+    }else{
+      h+=`<div class="tvf-av tvf-libre">Sin avión ahora.</div>`;
+      const pl=porLlegar(id,L);
+      if(pl.length)h+=`<div class="tvf-s"><h4>⏳ Por llegar (salidas de su sala)</h4>`+pl.map(({s,ant})=>`<p>${txtVuelo(s)} → <b>${esc(s.d||'?')}</b> · ${hm(s.t)} · sala ${esc(s.s)}<br><small>el avión debería estar desde las ${hm(s.t-ant*60)} (${ant} min antes)</small></p>`).join('')+`</div>`;
+    }
+    /* vuelos operados hoy en la PSN */
+    const ops=hist.filter(z=>z!==e).slice(0,8);
+    if(ops.length){
+      h+=`<div class="tvf-s"><h4>🕘 Operados aquí (últimas ${20} h)</h4>`+ops.map(z=>{
+        const ri=z.ruta_in,ro=z.ruta_out||(ri&&esBog(ri[0])?ri:null);
+        const ll=[z.aterrizo?'aterrizó '+hm(z.aterrizo):null,ri&&esBog(ri[1])?'de '+esc(ruta(ri,0)):null].filter(Boolean).join(' ');
+        const sa=[z.salio?(z.como==='sin señal'?'dejó de verse ':'salió ')+hm(z.salio):'sigue',z.despego?'despegó '+hm(z.despego):null,ro?'a '+esc(ruta(ro,1)):null].filter(Boolean).join(' · ');
+        return `<p class="tvf-op"><b>${esc(z.cs_in||z.matricula||z.icao)}${z.cs_out?' → '+esc(z.cs_out):''}</b> <small>${esc(z.tipo||'')}</small><br><small>🛬 ${hm(z.llego)}${ll?' · '+ll:''}<br>🛫 ${sa}</small></p>`;}).join('')+`</div>`;
+    }
+    h+=`<small class="tvf-nota">Horas aproximadas (el robot toma una foto cada 5 min). Datos públicos ADS-B, no es la asignación oficial.</small></div>`;
+    pop.innerHTML=h;pop.hidden=false;
+    $('tvfX').onclick=cierra;
+    ubica(x,y);
+  }
+  function ubica(x,y){
+    if(matchMedia('(max-width:899px)').matches){pop.classList.add('abajo');pop.style.left=pop.style.top='';return;}
+    pop.classList.remove('abajo');
+    const r=pop.getBoundingClientRect(),W=innerWidth,H=innerHeight,pan=$('tvPanel').getBoundingClientRect();
+    const der=pan.width&&!$('tvPanel').hidden?pan.left-12:W-12;
+    let l=x+18,t=y-r.height/2;
+    if(l+r.width>der)l=x-18-r.width;
+    l=Math.max(12,Math.min(l,der-r.width));t=Math.max(12,Math.min(t,H-r.height-80));
+    pop.style.left=l+'px';pop.style.top=t+'px';
+  }
+  function cierra(){pop.hidden=true;popId=null;}
+  window.__tvPop={abre:id=>abreEn(id),cierra};
+  function abreEn(id){
+    const n=nodes[id];let x=innerWidth/2,y=innerHeight/2;
+    try{const b=n.g.getBoundingClientRect();if(b.width&&b.right>0&&b.left<innerWidth&&b.bottom>0&&b.top<innerHeight){x=b.left+b.width/2;y=b.top+b.height/2;}}catch(e){}
+    abre(id,x,y);
+  }
+  /* tocar una PSN: solo la ventana, sin seleccionar ni mover el mapa */
+  const _hnt=handleNodeTap;
+  handleNodeTap=function(id){if(!P[id])return _hnt(id);abreEn(id);};
+  /* la lista del panel también abre la ventana en lugar de mover el mapa */
+  $('tvPanel').addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');if(!b)return;
+    ev.stopImmediatePropagation();abreEn(b.dataset.p);
+    if(matchMedia('(max-width:899px)').matches)$('tvPanel').classList.add('min');},true);
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!pop.hidden)cierra();});
+  document.getElementById('map').addEventListener('pointerdown',()=>{if(!pop.hidden&&!matchMedia('(max-width:899px)').matches)cierra();});
+  /* al llegar una foto nueva se rehace la ventana abierta */
+  const _vp=vivoPinta;vivoPinta=function(){_vp();
+    for(const e of (VIVO.os&&VIVO.os.bitacora)||[])delete e._psn;
+    if(popId&&!pop.hidden){const r=pop.getBoundingClientRect();const k=popId;abre(k,r.left-18,r.top+r.height/2);}
+    tabPinta();};
+
+  /* ---------- pestaña del tablero ---------- */
+  function tabPinta(){
+    const L=salidas(),q=$('tvTabQuita');
+    q.hidden=!TAB;
+    $('tvTabEst').innerHTML=TAB?`Tablero cargado a las ${hm(TAB.t)}: <b>${L.length}</b> salidas${L.filter(s=>s.comp).length?`, ${L.filter(s=>s.comp).length} con código compartido`:''}.`+(ahora()-TAB.t>3*3600?' <b class="tvf-prob">Tiene más de 3 h: conviene pegarlo de nuevo.</b>':''):'Sin tablero de salidas.';
+    const prox=L.filter(s=>s.t>ahora()-15*60).slice(0,12);
+    $('tvTabList').innerHTML=prox.map(s=>{const ps=SALA_PSN[s.s]||[];
+      return `<div class="tvf-fila">${hm(s.t)} · ${txtVuelo(s)} → ${esc(s.d||'?')} · sala ${esc(s.s||'?')}${ps.length?' · PSN '+ps.map(p=>`<button class="tvf-psn" data-p="${esc(p)}">${esc(p)}</button>`).join(' '):''}</div>`;}).join('');
+  }
+  function usa(txt){
+    const f=leeTablero(txt);
+    if(!f.length){toast('No encontré salidas en ese texto (hace falta hora, vuelo y sala).',true);return;}
+    TAB={t:Math.round(ahora()),filas:f};
+    try{localStorage.setItem(TK,JSON.stringify(TAB));}catch(e){}
+    toast(`Tablero leído: ${tvfAgrupa(f).length} salidas.`);
+    $('tvTabTxt').value='';tabPinta();if(popId)abreEn(popId);
+  }
+  $('tvTabLee').onclick=()=>usa($('tvTabTxt').value);
+  $('tvTabArch').onclick=()=>$('tvTabFile').click();
+  $('tvTabFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;let t=await f.text();
+    try{const j=JSON.parse(t);const a=Array.isArray(j)?j:(j.salidas||j.filas||[]);
+      t='hora\tvuelo\tdestino\tsala\n'+a.map(r=>[r.h||r.hora,r.v||r.vuelo,r.d||r.destino,r.p||r.s||r.sala||r.puerta].join('\t')).join('\n');}catch(e){}
+    usa(t);ev.target.value='';};
+  $('tvTabQuita').onclick=()=>{TAB=null;try{localStorage.removeItem(TK);}catch(e){}tabPinta();if(popId)abreEn(popId);};
+  tabPinta();
+  window.__tvf={leeTablero,tvfAgrupa,vuelo,proxSalida,salidas};
 })();
 </script>
 </body>
