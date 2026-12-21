@@ -1,7 +1,7 @@
 # Historial
 
 ## v96 — aviación general, sugeridas por franja horaria y app instalable
-- **Aviación general fuera de las terminales.** En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
+- **Aviación general fuera de las terminales.** (En la leyenda de colores sale como «Aviación general», en rosado.) En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
   y criterios, hay un ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
   vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
   Policía) o por ser un avión ejecutivo sin aerolínea. Con el ajuste encendido:
@@ -33,6 +33,18 @@
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
 
+## v95 — leyenda de colores siempre a la vista
+- **En Restricciones, Ocupación y Línea del tiempo hay una franja pequeña con lo que significa
+  cada color del mapa**, siempre visible: en el teléfono va justo debajo de los botones de arriba;
+  en el computador y de lado, arriba a la izquierda del mapa; en la Línea del tiempo del
+  computador, abajo a la izquierda.
+- **Solo muestra los colores que se están viendo**: contacto y remota siempre; al elegir una PSN,
+  elegida, no se puede usar y con límite; con un avión elegido, ✓ cabe; con la línea del tiempo,
+  criterio propio, por la sala, confirmada ADS-B, llega, sale y cerrada; con ocupación en vivo, el
+  cruce de fuentes; y los mantenimientos cuando hay alguno.
+- Tocar **🎨** la deja en solo los puntos de color (ocupa menos); tocar otra vez, o tocar un color,
+  vuelve a mostrar los nombres. Cada página lo recuerda. Se puede quitar en Ajustes → controles
+  («Leyenda de colores»). La guía de cada sección tiene un paso nuevo que la explica.
 ## v95 — botón fijo de claro u oscuro
 - **El cambio entre versión clara y oscura salió de Ajustes** y ahora es un botón redondo y
   pequeño (🌙 / ☀️) **siempre en la esquina de arriba a la izquierda**, en el menú inicial y en

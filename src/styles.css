@@ -1695,6 +1695,33 @@ body.dark-mode .psn-pop.pp-hoja{background:#1f2937f2}
 @keyframes ppSube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media(orientation:landscape){.psn-pop.pp-hoja{right:auto;width:min(400px,56vw);margin:0}
   .psn-pop.pp-hoja .pp-ms{display:none}}
+
+/* ===== v95: leyenda de colores siempre visible (#leyBar, 35-leyenda.js) ===== */
+.legend-strip{display:none!important}
+.ley-bar{position:fixed;z-index:9;left:8px;right:8px;top:var(--ley-top,150px);display:flex;flex-wrap:wrap;gap:4px;align-items:center;overflow:hidden;max-height:76px;scrollbar-width:none;pointer-events:auto;-webkit-user-select:none;user-select:none}
+.ley-bar::-webkit-scrollbar{display:none}
+.ley-bar[hidden],body.ley-off .ley-bar,body.pag-edit .ley-bar,body.edit-on .ley-bar{display:none!important}
+.ley-bar .ly,.ley-bar .ly-tog{flex:none;display:inline-flex;align-items:center;gap:5px;background:#ffffffd9;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:99px;padding:3px 8px;font-size:.66rem;font-weight:700;color:#334155;white-space:nowrap;box-shadow:0 1px 4px #0f172a1f;border:0;line-height:1.2}
+.ley-bar .ly-tog{padding:3px 6px;font-size:.72rem;cursor:pointer}
+.ley-bar .ly em{font-style:normal}
+.ley-bar .ly i{flex:none;width:9px;height:9px;border-radius:50%;box-sizing:border-box;font-style:normal}
+.ley-bar .ly-f{background:var(--c)}
+.ley-bar .ly-r{border:2.5px solid var(--c)}
+.ley-bar .ly-d{border:2px dashed var(--c)}
+.ley-bar .ly-t{width:auto!important;height:auto!important;color:var(--c);font-weight:900;font-size:.8rem;line-height:1}
+.ley-bar.min .ly em{display:none}
+.ley-bar.min .ly{padding:4px 5px;cursor:pointer}
+body.dark-mode .ley-bar .ly,body.dark-mode .ley-bar .ly-tog{background:#111827d9;color:#e2e8f0}
+body.moviendo .ley-bar,body.gesto .ley-bar{pointer-events:none}
+/* computador y horizontal: arriba a la izquierda, al lado del botón ◉, sin tapar la columna de la derecha */
+@media (orientation:landscape) and (min-width:560px){
+  .ley-bar{top:max(14px,env(safe-area-inset-top));left:58px;right:calc(min(42vw,340px) + 10px);flex-wrap:wrap;overflow:visible}
+  body.hud-off .ley-bar{right:60px}
+}
+/* línea del tiempo con la barra arriba: abajo a la izquierda del mapa */
+body.lt-on .ley-bar{top:auto;bottom:10px;left:10px;right:calc(var(--lt-side) + 10px);flex-wrap:wrap;overflow:visible}
+/* la leyenda de la barra de la línea ya está en la franja de colores */
+body:not(.ley-off):not(.pag-edit) .lin-leg{display:none}
 /* ===== v93: ☰ Menú abajo a la derecha, igual en todas las apps ===== */
 #modoRow.menu-abajo{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--menu-bajo,0px));
   z-index:75;width:auto;max-width:calc(100vw - 24px);margin:0;padding:4px;border-radius:99px;background:#ffffffee;box-shadow:0 6px 22px #0f172a40;transition:bottom .18s}
