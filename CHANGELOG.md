@@ -1,5 +1,10 @@
 # Historial
 
+## v96e — vuelve a verse la foto satelital
+- Con la paleta nueva, el fondo del mapa tapaba la foto satelital: al mover el mapa se veía negro
+  (o gris claro) y las capas parecían cortadas. Ahora, con el satélite o las calles encendidas, el
+  mapa vuelve a ser transparente y la foto se ve detrás, en claro y en oscuro.
+
 ## v96d — la barra de la Línea del tiempo sigue la paleta
 - En computador, la barra de arriba de la Línea del tiempo ya no es negra fija: toma el degradado
   de la paleta elegida en el menú de inicio, con botones redondeados, y el menú «Mostrar» usa los

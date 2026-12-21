@@ -1828,6 +1828,8 @@ body #map{background:var(--bg-app)}
   --warn-bg:color-mix(in srgb,var(--m-warn) 16%,var(--bg-surface));--rem-bg:color-mix(in srgb,var(--m-rem) 14%,var(--bg-surface));
   --con-bg:color-mix(in srgb,var(--m-con) 14%,var(--bg-surface))}
 :root body #map,:root body.dark-mode #map{background:var(--m-fondo)}
+/* con la foto satelital encendida el lienzo va transparente, o tapa las teselas (#tileWrap está detrás) */
+:root body.geo-mode.has-bg-on #map,:root body.dark-mode.geo-mode.has-bg-on #map{background:transparent}
 :root body .zone rect,:root body.dark-mode .zone rect{fill:var(--m-zona);stroke:var(--m-zona-borde)}
 :root body .zone.cargo rect,:root body.dark-mode .zone.cargo rect{fill:var(--m-zona-carga);stroke:var(--m-zona-carga-borde)}
 :root body .zone.remzone rect,:root body.dark-mode .zone.remzone rect{fill:var(--m-zona-rem);stroke:var(--m-zona-rem-borde)}
