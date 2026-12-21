@@ -72,7 +72,10 @@ function vivoLeeOpain(txt){
 function vivoCruza(){
   const os=((VIVO.os&&VIVO.os.aeronaves)||[]).map(a=>vivoUbica(a,'os')).filter(Boolean)
     .concat(((VIVO.os&&VIVO.os.memoria)||[]).map(a=>{const r=vivoUbica(Object.assign({},a,{vel:0}),'os');if(r)r.memoria=true;return r;}).filter(Boolean));
-  const op=(VIVO.op||[]).map(a=>vivoUbica(a,'op')).filter(Boolean);
+  /* v97: la segunda fuente es el archivo de OPAIN si está cargado; si no, la red airplanes.live */
+  const r2=VIVO.os&&VIVO.os.red2;
+  const op=VIVO.op?VIVO.op.map(a=>vivoUbica(a,'op')).filter(Boolean):
+    r2?((r2.aeronaves||[]).map(a=>vivoUbica(a,'os')).concat((r2.memoria||[]).map(a=>{const r=vivoUbica(Object.assign({},a,{vel:0}),'os');if(r)r.memoria=true;return r;}))).filter(Boolean):[];
   const porPsn=(L,f)=>{const m=new Map();for(const a of L)if(a.psn&&a.estado!=='rodando'){const o=m.get(a.psn);if(!o||(o.memoria&&!a.memoria)||a.dist<o.dist)m.set(a.psn,a);}return m;};
   const mOs=porPsn(os),mOp=porPsn(op),ids=new Set([...mOs.keys(),...mOp.keys()]);
   const res=[],cnt={ambas:0,distinto:0,solo_os:0,solo_op:0};
@@ -96,7 +99,7 @@ function vivoAplica(){
     aeronaves:c.aeronaves,
     adsb_epoch:e||VIVO.base.adsb_epoch,
     adsb_hora_local:(VIVO.os&&VIVO.os.hora_local)||(VIVO.op?'archivo de OPAIN':VIVO.base.adsb_hora_local),
-    fuentes:[{nombre:(VIVO.os&&VIVO.os.fuente)||'OpenSky Network (ADS-B)'}].concat(VIVO.op?[{nombre:'ADS-B de OPAIN'+(VIVO.opNom?' ('+VIVO.opNom+')':'')}]:[]).concat((VIVO.base.fuentes||[]).slice(1)),
+    fuentes:[{nombre:(VIVO.os&&VIVO.os.fuente)||'OpenSky Network (ADS-B)'}].concat(VIVO.op?[{nombre:'ADS-B de OPAIN'+(VIVO.opNom?' ('+VIVO.opNom+')':'')}]:VIVO.os&&VIVO.os.red2?[{nombre:VIVO.os.red2.fuente}]:[]).concat((VIVO.base.fuentes||[]).slice(1)),
     vivo:true});
   renderOcu();render();vivoPinta();
 }
@@ -119,6 +122,8 @@ function vivoEnciende(){
   clearInterval(VIVO.t);VIVO.t=setInterval(()=>{if(!document.hidden)vivoTrae(false);},60000);
 }
 const VIVO_TXT={ambas:'Coinciden',distinto:'Avión distinto',solo_os:'Solo OpenSky',solo_op:'Solo OPAIN'};
+const vivoN2=()=>VIVO.op?'OPAIN':((VIVO.os&&VIVO.os.red2&&VIVO.os.red2.fuente)||'segunda red').replace(/ \(ADS-B\)$/,'');   /* v97: nombre de la segunda fuente */
+const vivoTxt=k=>k==='solo_op'?'Solo '+vivoN2():VIVO_TXT[k];
 function vivoPinta(){
   const B=$('vivoBox');if(!B)return;
   $('vivoOn').textContent=VIVO.on?'⏸ Apagar en vivo':'🔴 Activar en vivo';
@@ -129,18 +134,19 @@ function vivoPinta(){
   const edad=VIVO.os&&VIVO.os.epoch?Math.round((Date.now()/1000-VIVO.os.epoch)/60):null;
   $('vivoStamp').innerHTML=!VIVO.on?'Apagado. Se muestra la última foto guardada.':
     'OpenSky: '+(VIVO.os?esc(VIVO.os.hora_local)+(edad!=null?' (hace '+edad+' min)':''):'sin datos')+
-    ' · OPAIN: '+(VIVO.op?VIVO.op.length+' aviones'+(VIVO.opNom?' ('+esc(VIVO.opNom)+')':''):'sin cargar')+
+    ' · '+(VIVO.op?'OPAIN: '+VIVO.op.length+' aviones'+(VIVO.opNom?' ('+esc(VIVO.opNom)+')':''):VIVO.os&&VIVO.os.red2?esc(vivoN2())+': '+esc(VIVO.os.red2.hora_local)+', '+(VIVO.os.red2.aeronaves||[]).length+' aviones':'segunda red: sin datos')+
     (VIVO.err?'<br><span class="vivo-err">'+esc(VIVO.err)+'</span>':'')+
     (edad!=null&&edad>20?'<br><span class="vivo-err">La foto de OpenSky tiene más de 20 min: el robot pudo quedarse sin consultas del día.</span>':'');
+  $('vivoLeg2').textContent='solo '+vivoN2();
   if(!c||!VIVO.on){S.innerHTML='';Lst.replaceChildren();return;}
-  S.innerHTML=Object.keys(VIVO_TXT).map(k=>`<i class="vc-${k}"><b>${c.cnt[k]}</b>${VIVO_TXT[k]}</i>`).join('');
+  S.innerHTML=Object.keys(VIVO_TXT).map(k=>`<i class="vc-${k}"><b>${c.cnt[k]}</b>${vivoTxt(k)}</i>`).join('');
   Lst.replaceChildren();
   const filas=c.aeronaves.filter(a=>a.cruce&&a.cruce!=='ambas').sort((x,y)=>x.psn.localeCompare(y.psn,undefined,{numeric:true}));
-  if(!filas.length){Lst.innerHTML='<small class="lp-note">'+(VIVO.op?'Las dos fuentes coinciden en todas las posiciones.':'Carga el archivo de OPAIN para ver dónde no coinciden.')+'</small>';}
+  if(!filas.length){Lst.innerHTML='<small class="lp-note">'+(VIVO.op||(VIVO.os&&VIVO.os.red2)?'Las dos fuentes coinciden en todas las posiciones.':'Todavía no hay segunda fuente para cruzar.')+'</small>';}
   for(const a of filas.slice(0,80)){
     const r=document.createElement('button');r.className='ocu-row';
     const d=x=>x?esc(x.cs||x.matricula||x.icao||'sin id')+(x.memoria?' (sin señal, último visto)':''):'—';
-    r.innerHTML=`<span class="oc-p vc-${a.cruce}">${esc(a.psn)}</span><span class="oc-t"><b>${VIVO_TXT[a.cruce]}</b><small>OpenSky: ${d(a.os)} · OPAIN: ${d(a.op)}</small></span>`;
+    r.innerHTML=`<span class="oc-p vc-${a.cruce}">${esc(a.psn)}</span><span class="oc-t"><b>${vivoTxt(a.cruce)}</b><small>OpenSky: ${d(a.os)} · ${vivoN2()}: ${d(a.op)}</small></span>`;
     r.onclick=()=>{openOcuPanel(false);if(typeof focusPsn==='function')focusPsn(a.psn);};
     Lst.append(r);
   }

@@ -1,5 +1,19 @@
 # Historial
 
+## v98 — en vivo más confiable
+- La segunda red ya no depende de una sola: si **airplanes.live** no responde (hoy bloquea al
+  robot), se usa **adsb.fi** y, si tampoco, **adsb.lol**. La app muestra cuál se usó.
+- Los aviones que se recuerdan por haber apagado el transpondedor se **limpian solos**: si otro
+  avión se parquea en ese mismo sitio, o si cada 20 minutos OpenSky lo ve volando o en otro lado,
+  deja de contarse en esa PSN. Antes se acumulaban (llegaron a 55).
+
+## v97 — en vivo con dos redes: OpenSky y airplanes.live
+- El robot de cada 5 minutos ahora trae también **airplanes.live**, otra red pública de antenas
+  ADS-B, y la app **cruza las dos redes por PSN** sin que tengas que cargar nada: coinciden, solo
+  OpenSky, solo airplanes.live o avión distinto.
+- Si algún día cargas el ADS-B de OPAIN, el cruce se hace contra OPAIN en vez de airplanes.live.
+- Si una de las dos redes no responde, se usa la otra y se conserva la última foto.
+- airplanes.live pide uso no comercial.
 ## v96b — el mapa también cambia con la paleta, y paleta Nebulosa
 - **El mapa y el esquema siguen la paleta elegida**: el fondo, las zonas, los edificios, los nombres
   de sector y los aviones de cada posición. Cada color conserva lo que significa (contacto, remota,
