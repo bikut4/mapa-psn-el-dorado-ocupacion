@@ -1,6 +1,11 @@
 # Historial
 
 ## v99 — aviación general, sugeridas por franja horaria y app instalable
+- **«🚫 Quitarla de todo».** Nuevo apartado «🛩 Aviación general y militar» en la **Línea del
+  tiempo**, en **📈 Ocupación del aeropuerto en el periodo** y en **📊 Análisis técnico**, con tres
+  opciones que valen en todas partes: **Quitarla de todo** (no cuenta en ningún análisis ni línea
+  del tiempo: día, semana, periodo, lo medido), **A sus hangares** (como se explica abajo) o
+  **Contarla en las terminales** (en rosado).
 - **Aviación general y militar a sus hangares.** Con «Sacar la aviación general y la militar»
   encendido, toda la aviación general (de cualquier tamaño) se manda a los hangares privados de la
   zona norte, por los rodajes B1 a B4, y la de Estado (FAC, Ejército, Armada, Policía) a CATAM y la

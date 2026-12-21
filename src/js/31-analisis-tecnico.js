@@ -307,7 +307,7 @@ function anlFranjaTxt(){
 function anlCorre(rearma){
   const r=anlDias(),est=$('anlEstado');
   if(!r){toast('Elige las fechas: desde y hasta.',true);return;}
-  const firma=[ANL.ini,ANL.fin,PER.fuente,MANT_VER,PERVUE?PERVUE.length:0,GA_CFG.sacar,JSON.stringify(gaHangCfg())].join('|');
+  const firma=[ANL.ini,ANL.fin,PER.fuente,MANT_VER,PERVUE?PERVUE.length:0,GA_CFG.modo,JSON.stringify(gaHangCfg())].join('|');
   if(rearma||__anlViejo||!ANLD||ANLD.__f!==firma){
     est.textContent='Armando la ocupación de '+r.dias+(r.dias===1?' día':' días')+'…'+(r.dias>31?' (con tres meses puede tardar unos segundos)':'');
     setTimeout(()=>{
@@ -358,7 +358,7 @@ function anlSync(){
   const ds=ANL.ds||'1111111';document.querySelectorAll('#anlDsem button').forEach((b,i)=>b.classList.toggle('on',ds[i]==='1'));
   document.querySelectorAll('#anlAgr button').forEach(b=>b.classList.toggle('on',b.dataset.g===ANL.agr));
   document.querySelectorAll('#anlFuente button').forEach(b=>b.classList.toggle('on',b.dataset.f===(PER.fuente==='banco'?'banco':'archivo')));
-  document.querySelectorAll('#anlGa button').forEach(b=>b.classList.toggle('on',(b.dataset.g==='1')===!!GA_CFG.sacar));
+  try{gaModosPinta();}catch(e){}
   const fa=document.querySelector('#anlFuente [data-f="archivo"]');if(fa)fa.disabled=!(PERVUE&&PERVUE.length);
 }
 function anlAbrir(on){
@@ -384,7 +384,6 @@ function anlAbrir(on){
     document.querySelectorAll('#anlFranja button').forEach(b=>b.onclick=()=>{ANL.h0=b.dataset.a;ANL.h1=b.dataset.b;re();});
     document.querySelectorAll('#anlDsem button').forEach((b,i)=>b.onclick=()=>{const d=(ANL.ds||'1111111').split('');d[i]=d[i]==='1'?'0':'1';if(!d.includes('1')){toast('Deja al menos un día.',true);return;}ANL.ds=d.join('');re();});
     document.querySelectorAll('#anlAgr button').forEach(b=>b.onclick=()=>{ANL.agr=b.dataset.g;re();});
-    document.querySelectorAll('#anlGa button').forEach(b=>b.onclick=()=>{GA_CFG.sacar=b.dataset.g==='1';gaGuarda();try{gaPintaAjuste();}catch(e){}anlSync();gaRecalcula();});
     document.querySelectorAll('#anlFuente button').forEach(b=>b.onclick=()=>{PER.fuente=b.dataset.f==='banco'?'banco':'archivo';perGuarda();try{perSyncUI();}catch(e){}anlSync();anlCorre(true);});
     $('anlRun').onclick=()=>anlCorre(true);
     $('anlCsv').onclick=anlDescarga;

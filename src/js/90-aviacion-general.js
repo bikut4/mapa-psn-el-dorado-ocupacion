@@ -7,11 +7,20 @@
    Con el ajuste apagado, todas se ubican en las terminales y se resaltan igual. */
 /* Todo con var y armado en gaIni(): el mapa se dibuja al cargar, antes de que este archivo corra. */
 var GA_K,GA_CFG,GA_COL,GA_MAT,GA_ESTADO,GA_MOD,GA_MOTIVO;
+/* v100: tres formas de tratarla. quitar = fuera de todo, sin excepción; hangar = a sus hangares
+   mientras quepan (si se llenan, la C o mayor va a la terminal en rosado); contar = en las terminales */
+var GA_MODOS={quitar:'🚫 Quitarla de todo',hangar:'🛩 A sus hangares',contar:'Contarla en las terminales'};
+var GA_MODOS_TIT={quitar:'Toda la aviación general y militar sale de los análisis y de las líneas del tiempo, sin excepción',
+  hangar:'Se va a sus hangares mientras quepa; si se llenan, la de categoría C o mayor usa la terminal, en rosado',
+  contar:'Se ubica en las posiciones de las terminales, en rosado'};
 function gaIni(){
   if(GA_MOD)return;
   GA_K='psn_v83_ga';GA_CFG={sacar:true};GA_COL='#db2777';
   GA_MOTIVO='aviación general asumida en la terminal · ';
-  try{const g=JSON.parse(localStorage.getItem(GA_K)||'{}');if(g&&typeof g.sacar==='boolean')GA_CFG.sacar=g.sacar;}catch(e){}
+  GA_CFG.modo='hangar';
+  try{const g=JSON.parse(localStorage.getItem(GA_K)||'{}');if(g&&typeof g.sacar==='boolean')GA_CFG.sacar=g.sacar;
+    if(g&&GA_MODOS[g.modo])GA_CFG.modo=g.modo;else GA_CFG.modo=GA_CFG.sacar?'hangar':'contar';}catch(e){}
+  GA_CFG.sacar=GA_CFG.modo!=='contar';
   /* matrículas en vez de número de vuelo: HK4563, HK-4563, N123AB, YV2345, HP1234, C-GABC… */
   GA_MAT=/^(?:(?:HK|HJ|HP|YV|TI|HI|HC|OB|LV|CC|XA|XB|XC|PR|PT|PP|PS|CP|ZP|CX|TG|YS|HR|YN)-?\d{3,5}[A-Z]{0,2}|N\d{1,5}[A-Z]{0,2}|C-?[FG][A-Z]{3})$/;
   /* aviación de Estado (opera en sus propias bases y hangares) */
@@ -21,6 +30,16 @@ function gaIni(){
     'CNJ','CNC','CS2','GRS','GR2','GJ5','LJ4','L35','L55','L60','PA1','PA2','PA3','WWP','D20','FRJ']);
 }
 gaIni();
+function gaModo(m){
+  if(!GA_MODOS[m])return;gaIni();GA_CFG.modo=m;GA_CFG.sacar=m!=='contar';gaGuarda();
+  try{gaPintaAjuste();}catch(e){}gaModosPinta();gaRecalcula();
+  toast(m==='quitar'?'Aviación general y militar: fuera de los análisis y de las líneas del tiempo.':
+        m==='hangar'?'Aviación general y militar: a sus hangares. Si se llenan, la de C o mayor va a la terminal en rosado.':
+        'Aviación general y militar: contada en las terminales, en rosado.');
+}
+function gaModosHtml(){gaIni();return Object.keys(GA_MODOS).map(k=>'<button type="button" data-gm="'+k+'" title="'+GA_MODOS_TIT[k]+'"'+(GA_CFG.modo===k?' class="on"':'')+'>'+GA_MODOS[k]+'</button>').join('');}
+function gaModosPinta(){document.querySelectorAll('.ga-modo').forEach(b=>b.innerHTML=gaModosHtml());}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.ga-modo [data-gm]');if(b){e.preventDefault();gaModo(b.dataset.gm);}});
 function gaGuarda(){try{localStorage.setItem(GA_K,JSON.stringify(GA_CFG));if(typeof __touch==='function')__touch();}catch(e){}}
 /* ¿es aviación general? x puede ser un aterrizaje del ADS-B (cs, vuelo, modelo, matricula) o un
    vuelo del banco o de un archivo (v, m, mat, z). */
@@ -100,7 +119,7 @@ function gaUbica(x,cat,i0,i1,L){
   if(!GA_CFG.sacar)return 'terminal';
   const c=gaCat(x,cat),z=gaZona(x),u=GA_UNI[c]||2,cap=gaHangCfg()[z].cap;
   const v=String(x.v||x.vuelo||x.cs||'');
-  if(gaUso(L,z,i0,i1)+u<=cap){L.reg.push({z,i0,i1,u,cat:c,v});return 'fuera';}
+  if(GA_CFG.modo==='quitar'||gaUso(L,z,i0,i1)+u<=cap){L.reg.push({z,i0,i1,u,cat:c,v});return 'fuera';}
   /* hangares llenos: la grande busca posición en la terminal; la B se queda afuera igual */
   if(CATS.indexOf(c)>=CATS.indexOf('C')){L.desb++;return 'terminal';}
   L.llenoB++;L.reg.push({z,i0,i1,u,cat:c,v,lleno:true});return 'fuera';
@@ -154,7 +173,7 @@ setTimeout(()=>{
   const c=$('gaSacar');if(!c)return;
   gaPintaAjuste();
   c.onchange=()=>{
-    GA_CFG.sacar=c.checked;gaGuarda();gaRecalcula();
+    gaModo(c.checked?(GA_CFG.modo==='contar'?'hangar':GA_CFG.modo):'contar');return;
     toast(c.checked?'Aviación general y de Estado: a sus hangares. Si están llenos, la de C o mayor va a la terminal en rosado.':
                     'Aviación general y de Estado incluida en las terminales, marcada en rosado.');
   };
@@ -167,10 +186,10 @@ function gaHangSeccion(D,hp){
   let h='<div class="anl-sec ga-sec"><div class="an-t">🛩 Aviación general y de Estado (militar y policía)</div>';
   if(!GA_CFG.sacar){
     const n=(D.stays||[]).filter(x=>x.ga).length;
-    return h+'<small class="lp-note">Está <b>contada en las terminales</b>: '+n+(n===1?' estancia':' estancias')+' en rosado. Elige «A sus hangares» arriba para sacarla del análisis.</small></div>';
+    return h+'<small class="lp-note">Está <b>contada en las terminales</b>: '+n+(n===1?' estancia':' estancias')+' en rosado. Elige «Quitarla de todo» o «A sus hangares» arriba para sacarla del análisis.</small></div>';
   }
   const pc=(a,b)=>b?Math.round(a/b*100)+' %':'—';
-  h+='<small class="lp-note">Fuera del análisis: se asume que usan sus propios hangares y plataformas. '+
+  h+='<small class="lp-note">'+(GA_CFG.modo==='quitar'?'<b>Quitada de todo</b>: no cuenta en ningún análisis ni línea del tiempo. Abajo, solo como referencia, cuánto habría ocupado sus hangares. ':'Fuera del análisis: se asume que usan sus propios hangares y plataformas. ')+
      (D.gaFuera||0)+(D.gaFuera===1?' aeronave':' aeronaves')+' en el periodo.'+(D.fuente!=='propios'?' El banco de pruebas casi solo trae aerolíneas: con «📄 Mis archivos» se ve la aviación general y militar real.':'')+'</small>';
   h+='<div class="anl-tw"><table class="anl-t"><thead><tr><th>Dónde</th><th>Aeronaves</th><th>Pico a la vez</th><th>Espacios usados en el pico</th><th>Espacios supuestos</th><th>Uso</th><th>Cuándo</th></tr></thead><tbody>';
   for(const z of (R?R.zonas:[])){
@@ -193,3 +212,17 @@ document.addEventListener('change',e=>{
   GA_HANG[z].cap=v;gaHangGuarda();gaRecalcula();
   toast(GA_HANG[z].nom+': '+v+' espacios supuestos.');
 });
+/* ---- v100: el mismo apartado en la Línea del tiempo y en el periodo de Ocupación ---- */
+function gaPonApartados(){
+  const caja=(id)=>{const d=document.createElement('details');d.className='ocu-sec ga-box';d.id=id;d.open=true;
+    d.innerHTML='<summary>🛩 Aviación general y militar</summary><div class="psn-chips per-chips ga-modo"></div>'+
+      '<small class="lp-note">Se reconoce por la matrícula (HK4563, N123AB), por el indicativo de Estado (FAC, EJC, ARC, PNC) o por ser un avión ejecutivo sin aerolínea. Vale para el día, la semana, el periodo, lo medido y el análisis técnico.</small>';return d;};
+  const lb=$('linPanel')&&$('linPanel').querySelector('.lp-body');
+  if(lb&&!$('gaL')){const f=lb.querySelector('details');lb.insertBefore(caja('gaL'),f?f.nextSibling:null);}
+  const pb=$('perBox');
+  if(pb&&!$('gaO')){const sm=pb.querySelector('summary');
+    const w=document.createElement('div');w.className='ga-box-in';w.id='gaO';w.innerHTML='<span class="mf-l">Aviación general y militar</span><div class="psn-chips per-chips ga-modo"></div>';
+    sm.after(w);}
+  gaModosPinta();
+}
+setTimeout(gaPonApartados,0);
