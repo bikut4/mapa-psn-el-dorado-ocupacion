@@ -1,6 +1,6 @@
 # Historial
 
-## v102 — aviación general, sugeridas por franja horaria y app instalable
+## v103 — aviación general, sugeridas por franja horaria y app instalable
 - **📊 Análisis técnico: pasajeros y carga por separado.** Una tabla nueva compara las dos
   operaciones: vuelos, llegadas y salidas, pico en tierra y a qué hora, promedio, horas en tierra,
   PSN usadas, % en contacto, vuelos sin posición, cuántas horas-PSN le cierra cada una a sus vecinas
@@ -59,6 +59,11 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+## v102 — el inspector de plataforma no cuenta como avión
+- Los indicativos que empiezan por **IP** son el inspector de plataforma (personal de OPAIN
+  haciendo verificaciones), no aviones: ya no ocupan PSN ni aparecen en la ocupación en vivo,
+  en Operación en tiempo real ni en la memoria del robot.
+
 ## v101 — tiempo real: tamaños de categoría bien distintos
 - En **Operación en tiempo real** cada categoría se dibuja con un tamaño claramente distinto para
   reconocerla de un vistazo: B pequeña, C normal, D casi una vez y media, E casi el doble y F más
