@@ -1,12 +1,20 @@
 # Historial
 
-## v93 — los menús ya no se quedan en blanco al desplazarse
+## v94 — los menús ya no se quedan en blanco al desplazarse
 - En tablet y teléfono, al bajar o subir dentro de un menú (por ejemplo Ajustes de Ocupación) el
   contenido podía quedarse en blanco un momento. Era el desenfoque del fondo detrás del menú, que
   el navegador tenía que volver a calcular en cada movimiento. En pantallas táctiles los menús ya
   no desenfocan el fondo (la transparencia que eligió en Ajustes se mantiene); en el computador el
   desenfoque se quita solo mientras se desplaza y vuelve al soltar.
 - Desplazar una lista dentro de un menú ya no arrastra el mapa ni la página de fondo.
+
+## v93 — el botón Menú, abajo a la derecha
+
+- El botón **☰ Menú** queda ahora en el mismo lugar en todas las secciones: flotando abajo a la
+  derecha. La lista de secciones se abre hacia arriba.
+- Si abajo hay algo abierto (la hoja de resultados, la tarjeta de la PSN, la línea del tiempo,
+  las sugeridas o un aviso), el botón sube solo para no taparlo.
+- En Edición, el botón «🏠 Menú de inicio» también va abajo a la derecha.
 
 ## v92 — una PSN o varias, y la tarjeta de la PSN en teléfono y tablet
 - **Restricciones arranca eligiendo una sola PSN**: al tocar otra posición, la anterior se suelta

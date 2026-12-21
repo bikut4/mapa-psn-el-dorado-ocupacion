@@ -1,4 +1,4 @@
-/* v93: mientras se desplaza un menú, body.desliza quita el desenfoque del fondo (ver styles.css).
+/* v94: mientras se desplaza un menú, body.desliza quita el desenfoque del fondo (ver styles.css).
    Se escucha en captura porque el evento scroll no sube; es pasivo y no hace trabajo por cuadro. */
 (function(){
   let t=0, on=false;

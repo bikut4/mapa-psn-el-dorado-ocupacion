@@ -40,7 +40,7 @@ const side=document.createElement('div');side.id='ltSide';side.className='lt-sid
 const lpb=$('linPanel').querySelector('.lp-body');lpb.prepend(side);
 
 /* piezas que se mudan a la barra de arriba; se recuerda dónde estaban para devolverlas */
-const MUDA=[['linPlay','.lt-play'],['linT','.lt-hora'],['linRange','.lt-rango'],['linPrev','.lt-pasos'],['linNext','.lt-pasos'],['linPico','.lt-pasos'],['linVel','.lt-pasos'],['modoRow','.lt-menus']];
+const MUDA=[['linPlay','.lt-play'],['linT','.lt-hora'],['linRange','.lt-rango'],['linPrev','.lt-pasos'],['linNext','.lt-pasos'],['linPico','.lt-pasos'],['linVel','.lt-pasos']]; /* v93: el Menú ya no se muda: va abajo a la derecha */
 const ORIG=MUDA.map(([id])=>{const e=$(id);return{e,p:e.parentElement,n:e.nextSibling};});
 let activo=null;
 function aplica(){
