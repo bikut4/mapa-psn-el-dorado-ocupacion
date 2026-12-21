@@ -1,5 +1,13 @@
 # Historial
 
+## v93 — el botón Menú, abajo a la derecha
+
+- El botón **☰ Menú** queda ahora en el mismo lugar en todas las secciones: flotando abajo a la
+  derecha. La lista de secciones se abre hacia arriba.
+- Si abajo hay algo abierto (la hoja de resultados, la tarjeta de la PSN, la línea del tiempo,
+  las sugeridas o un aviso), el botón sube solo para no taparlo.
+- En Edición, el botón «🏠 Menú de inicio» también va abajo a la derecha.
+
 ## v92 — una PSN o varias, y la tarjeta de la PSN en teléfono y tablet
 - **Restricciones arranca eligiendo una sola PSN**: al tocar otra posición, la anterior se suelta
   y el mapa muestra solo lo que restringe la nueva. El botón **☝ Una PSN / ☰ Varias PSN** (en la
