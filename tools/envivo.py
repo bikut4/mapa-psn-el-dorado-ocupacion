@@ -194,6 +194,34 @@ def main():
         for k, v in (tipos.get(ic) or {}).items():
             if v and not a.get(k):
                 a[k] = v
+    # v99: ruta del vuelo (origen y destino) por indicativo, para saber si es nacional o
+    # internacional (Swing gate). Se guarda 3 días por indicativo.
+    rutas = leer('rutas.json', {})
+    rutas = {k: v for k, v in rutas.items() if ahora - v.get('t', 0) < 3 * 86400}
+    nuevas = 0
+    for a in list(vistos.values()) + memoria + ((red2 or {}).get('aeronaves') or []) + ((red2 or {}).get('memoria') or []):
+        cs = (a.get('cs') or '').strip().upper()
+        if not cs or not cs[:3].isalpha() or len(cs) < 4:
+            continue
+        if cs not in rutas and nuevas < 25:
+            nuevas += 1
+            try:
+                fr = get('https://api.adsbdb.com/v0/callsign/' + cs, timeout=10)['response']['flightroute']
+                o, d = fr.get('origin') or {}, fr.get('destination') or {}
+                rutas[cs] = {'t': ahora, 'o': o.get('icao_code'), 'd': d.get('icao_code'),
+                             'on': o.get('municipality'), 'dn': d.get('municipality')}
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    rutas[cs] = {'t': ahora}
+            except Exception:
+                pass
+        r = rutas.get(cs) or {}
+        if r.get('o') and r.get('d'):
+            a['origen'], a['destino'] = r['o'], r['d']
+            a['ruta'] = (r.get('on') or r['o']) + ' – ' + (r.get('dn') or r['d'])
+            a['intl'] = not (r['o'].startswith('SK') and r['d'].startswith('SK'))
+    json.dump(rutas, open(os.path.join(OUT, 'rutas.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
     hora = datetime.datetime.fromtimestamp(ahora, TZ).strftime('%Y-%m-%d %H:%M')
     out = {'v': 2, 'fuente': 'OpenSky Network (ADS-B)' + (' con cuenta' if tk else ' anónimo'),
            'epoch': ahora, 'hora_local': hora,

@@ -77,6 +77,7 @@
       <button data-m="restr" class="on" title="Restricciones" role="menuitem">⚠️<span class="mlbl"> Restricciones</span></button>
       <button data-m="ocu" title="Ocupación" role="menuitem">🛩️<span class="mlbl"> Ocupación</span></button>
       <button data-m="linea" title="Línea del tiempo" role="menuitem">⏱️<span class="mlbl"> Línea del tiempo</span></button>
+      <button data-m="vivo" title="Operación en tiempo real" role="menuitem">🔴<span class="mlbl"> Operación en tiempo real</span></button>
       <button data-m="edit" title="Edición del mapa" role="menuitem">✏️<span class="mlbl"> Edición del mapa</span></button>
       <button data-m="swing" class="m-ext" title="Swing gate" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
       <button data-m="estudio" class="m-ext" title="Estudio de restricciones" role="menuitem">📐<span class="mlbl"> Estudio de restricciones</span></button>
@@ -301,6 +302,19 @@
 <datalist id="twyNames"></datalist>
 <div class="psn-pop" id="psnPop" role="dialog" aria-label="Resumen de la posición"></div>
 <div class="toast" id="toast" role="status"></div>
+<!-- v99: operación en tiempo real (solo en tiempo-real/) -->
+<aside class="tv-panel" id="tvPanel" hidden aria-label="Operación en tiempo real">
+  <div class="tv-head"><b>🔴 Operación en tiempo real</b><button class="lp-x" id="tvMin" aria-label="Plegar o desplegar">▾</button></div>
+  <div class="tv-act" id="tvAct"></div>
+  <small class="tv-rev" id="tvRev"></small>
+  <div class="tv-tabs"><button data-tab="ocu" class="on">🛩️ Ocupación</button><button data-tab="sg">🚪 Swing gate</button></div>
+  <div class="tv-body">
+    <section class="tv-sec tv-ocu"><h3>🛩️ Ocupación ahora</h3><div class="ocu-sum" id="tvSum"></div><div id="tvList"></div></section>
+    <section class="tv-sec tv-sgsec"><h3>🚪 Distribución del Swing gate</h3><div class="ocu-sum tv-sgsum" id="tvSgSum"></div><div id="tvSwing"></div>
+      <small class="lp-note">Las PSN 17, 19, 20, 22 y 24 tienen puente flexible: su sala trabaja como nacional (C) o internacional (B) según el vuelo que esté en la posición.</small></section>
+    <small class="lp-note tv-nota" id="tvNota"></small>
+  </div>
+</aside>
 <!-- Ocupación estimada -->
 <div class="layers-panel ocu-panel" id="ocuPanel" role="dialog" aria-label="Ocupación estimada">
   <div class="lp-head"><b>🛩 Ocupación estimada</b><button class="lp-x" id="ocuClose" aria-label="Cerrar">✕</button></div>
