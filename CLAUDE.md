@@ -111,6 +111,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `35-leyenda.js` | v95: leyenda de colores siempre visible (`#leyBar`, `leyItems`/`leyPinta`, envuelve `renderMap`). Muestra solo los colores en uso según la página y lo abierto (línea, asignación, en vivo, mantenimientos, selección). 🎨 la pliega (`psn_v93_ley@página`). Si agregas un color nuevo al mapa, súmalo en `leyItems` |
 | `33-menu-abajo.js` | v93: el Menú (`#modoRow`) se muda a `body` con la clase `menu-abajo` y flota abajo a la derecha en todas las páginas; `sube()` calcula `--menu-bajo` para pasar por encima de lo que toque esa esquina (`#sheet`, `#showDockBtn`, `#linBar`, `.sug-strip`, `#psnPop`, `#hint`…). Si agregas algo fijo abajo a la derecha, súmalo a esa lista |
 | `34-desliza.js` | v94: clase `desliza` en `body` mientras se desplaza cualquier menú (quita el desenfoque, ver «v94» en `styles.css`); en pantallas táctiles los menús van sin `backdrop-filter`. No vuelvas a poner desenfoque en un menú que se desplaza |
+| (v95) tema | Botón fijo `#temaFab` (esquina superior izquierda, todas las páginas y el menú inicial); `setDark` en `07-hoja.js`, clave `psn_theme_eldorado_v27`. Ya no está en Ajustes (`themeSeg` no existe). CSS al final de `styles.css` |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas

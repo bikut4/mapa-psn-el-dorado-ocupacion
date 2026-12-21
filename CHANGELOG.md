@@ -12,6 +12,16 @@
 - Tocar **🎨** la deja en solo los puntos de color (ocupa menos); tocar otra vez, o tocar un color,
   vuelve a mostrar los nombres. Cada página lo recuerda. Se puede quitar en Ajustes → controles
   («Leyenda de colores»). La guía de cada sección tiene un paso nuevo que la explica.
+## v95 — botón fijo de claro u oscuro
+- **El cambio entre versión clara y oscura salió de Ajustes** y ahora es un botón redondo y
+  pequeño (🌙 / ☀️) **siempre en la esquina de arriba a la izquierda**, en el menú inicial y en
+  todas las secciones, en teléfono, de lado y en computador. Un toque cambia el tema y se recuerda
+  en todas las páginas.
+- En horizontal y en computador el botón ◉ (ocultar los controles) bajó un poco para quedar justo
+  debajo del tema.
+- El menú inicial ahora usa el mismo tema que se eligió en las secciones (si nunca se eligió,
+  sigue el del equipo).
+
 ## v94 — los menús ya no se quedan en blanco al desplazarse
 - En tablet y teléfono, al bajar o subir dentro de un menú (por ejemplo Ajustes de Ocupación) el
   contenido podía quedarse en blanco un momento. Era el desenfoque del fondo detrás del menú, que

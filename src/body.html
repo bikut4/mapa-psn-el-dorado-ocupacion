@@ -65,6 +65,8 @@
 <div class="ley-bar" id="leyBar" aria-label="Qué significa cada color"></div>
 <div class="hint" id="hint" role="status">👆 Toca un avión del mapa para ver qué bloquea</div>
 
+<!-- v95: tema claro / oscuro, fijo en la esquina superior izquierda de todas las páginas -->
+<button class="tema-fab" id="temaFab" aria-label="Versión oscura" title="Cambiar a versión oscura">🌙</button>
 <button class="hud-fab" id="hudFab" aria-label="Mostrar u ocultar los controles" title="Mostrar u ocultar los controles">◉</button>
 <!-- HUD Superior -->
 <div class="hud">
@@ -565,7 +567,6 @@
   <div class="lp-body">
     <div class="lp-t">🗺 Vista</div>
     <div class="seg" id="modeSeg"><button data-geo="1">🛰 Mapa real</button><button data-geo="0">▦ Esquema</button></div>
-    <div class="seg" id="themeSeg" style="margin-top:6px"><button data-t="0">☀️ Claro</button><button data-t="1">🌙 Oscuro</button></div>
     <div class="lp-t">⚡ Fluidez</div>
       <label class="lp-chk"><input type="checkbox" data-lay="cache"> Mover el mapa como imagen ya pintada (lo más fluido)</label>
       <label class="lp-chk"><input type="checkbox" data-lay="fluido"> Ocultar los rótulos al arrastrar cuando lo anterior está apagado o en el editor</label>
