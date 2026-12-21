@@ -1,6 +1,6 @@
 # Historial
 
-## v94 — aviación general, sugeridas por franja horaria y app instalable
+## v95 — aviación general, sugeridas por franja horaria y app instalable
 - **Aviación general fuera de las terminales.** En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
   y criterios, hay un ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
   vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
@@ -32,6 +32,14 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+
+## v94 — los menús ya no se quedan en blanco al desplazarse
+- En tablet y teléfono, al bajar o subir dentro de un menú (por ejemplo Ajustes de Ocupación) el
+  contenido podía quedarse en blanco un momento. Era el desenfoque del fondo detrás del menú, que
+  el navegador tenía que volver a calcular en cada movimiento. En pantallas táctiles los menús ya
+  no desenfocan el fondo (la transparencia que eligió en Ajustes se mantiene); en el computador el
+  desenfoque se quita solo mientras se desplaza y vuelve al soltar.
+- Desplazar una lista dentro de un menú ya no arrastra el mapa ni la página de fondo.
 
 ## v93 — el botón Menú, abajo a la derecha
 
