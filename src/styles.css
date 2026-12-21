@@ -1876,3 +1876,18 @@ body #map{background:var(--bg-app)}
 /* ===== v100: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
 .ga-box-in{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px}
 .ga-modo button{white-space:nowrap}
+
+
+/* ===== v96d: barra de la Línea del tiempo (computador) con la paleta elegida ===== */
+:root body.lt-on .lt-bar,:root body.dark-mode.lt-on .lt-bar{background:var(--hero-grad);color:var(--on-primary,#fff);box-shadow:var(--shadow-lg,0 4px 18px #0004)}
+:root body .lt-bar button,:root body.dark-mode .lt-bar button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:999px}
+:root body .lt-bar button:hover,:root body.dark-mode .lt-bar button:hover{background:rgba(255,255,255,.26)}
+:root body .lt-bar button.on,:root body .lt-play #linPlay,:root body.lt-on .lt-bar .modo-row>button.m-tog,
+:root body.dark-mode .lt-bar button.on,:root body.dark-mode .lt-play #linPlay,:root body.dark-mode.lt-on .lt-bar .modo-row>button.m-tog{background:#fff;color:var(--primary);border-color:#fff}
+:root body .lt-hora small{color:rgba(255,255,255,.82)}
+:root body .lt-hora #linT{color:#fff}
+:root body .lt-rango #linRange{accent-color:var(--gold,#fff)}
+:root body .lt-drop,:root body.dark-mode .lt-drop{background:var(--bg-surface);border:1px solid var(--border-color);box-shadow:var(--shadow-lg,0 14px 30px #0005)}
+:root body .lt-drop button,:root body.dark-mode .lt-drop button{color:var(--text-primary);background:transparent;border:0;border-radius:10px}
+:root body .lt-drop button:hover,:root body.dark-mode .lt-drop button:hover{background:var(--bg-hover)}
+:root body.lt-on .tema-fab,:root body.dark-mode.lt-on .tema-fab{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32);color:#fff}
