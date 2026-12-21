@@ -1,5 +1,15 @@
 # Historial
 
+## v100 — tiempo real: se distingue lo ocupado, la categoría y si es nacional o internacional
+- En **Operación en tiempo real** las PSN vacías se ven **tenues**, para que resalten las ocupadas.
+- Cada PSN con avión muestra la **silueta de su avión a la escala de su categoría** y la letra
+  encima (**Cat. C**, **Cat. E**…).
+- El color dice el **tipo de operación**: **verde = nacional**, **rosado = internacional**,
+  **naranja = por confirmar** (sin ruta conocida). El aro y el icono llevan ese color, y la
+  leyenda de arriba cambia a esos colores en esta sección.
+- El panel cuenta cuántos aviones hay de cada categoría y cuántos nacionales e internacionales, y
+  en la lista cada avión trae su categoría y su operación.
+
 ## v99 — operación en tiempo real, en su propia página
 - **🔴 Operación en tiempo real**: nueva entrada en el menú de inicio y en ☰ Menú. Arranca sola en
   vivo, sin tocar nada: el mapa marca las posiciones con avión según la última foto del robot.

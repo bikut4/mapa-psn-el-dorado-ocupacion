@@ -27,7 +27,7 @@ function paintOcu(){
   for(const [pid,a] of m){
     const n=nodes[pid],p=L[pid];if(!n||!p||n.g.style.display==='none')continue;
     if(SECFOCUS&&!enSector(pid,SECFOCUS)&&!state.selected.includes(pid))continue;
-    const st=(a.cruce?'stroke:'+VIVO_COL[a.cruce]+';':'')+(a.memoria?'stroke-dasharray:4 10;':'');
+    const st=(a.opcol?'stroke:'+a.opcol+';':a.cruce?'stroke:'+VIVO_COL[a.cruce]+';':'')+(a.memoria?'stroke-dasharray:4 10;':'');
     S('circle',st?{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring',style:st}:{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring'},g);
     const tt=S('text',{x:p.x,y:p.y-(n.s/2+40),class:'ocu-lb'},g);tt.textContent=a.cs||a.matricula||'';
   }
