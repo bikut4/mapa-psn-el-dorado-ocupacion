@@ -46,6 +46,11 @@
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
 
+## v96c — más paletas claras
+- Tres paletas claras nuevas en el menú de inicio: **Institucional** (azul marino y dorado, sobria,
+  pensada para presentaciones técnicas a externos), **Cielo despejado** (azul petróleo y celeste) y
+  **Aurora** (astronomía en claro: violeta y cian). Ahora las paletas claras van primero.
+
 ## v98 — en vivo más confiable
 - La segunda red ya no depende de una sola: si **airplanes.live** no responde (hoy bloquea al
   robot), se usa **adsb.fi** y, si tampoco, **adsb.lol**. La app muestra cuál se usó.
