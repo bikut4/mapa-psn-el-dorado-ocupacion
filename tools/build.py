@@ -23,14 +23,17 @@ js=datos(js)
 # v82: una página por sección, cada una en su carpeta, y el menú inicial en la raíz
 PAGINAS=[('restr','restricciones','Restricciones'),('ocu','ocupacion','Ocupación'),('linea','linea-del-tiempo','Línea del tiempo'),('edit','edicion','Edición')]
 TIT='<title>El Dorado · Mapa real de posiciones (PSN)</title>'
-salida={'index.html':leer('src/menu.html')}
+# v96: el manual de estilo (src/estilo.js) va dentro del menú y de cada página
+EST=leer('src/estilo.js')
+menu=leer('src/menu.html');assert '/*@@ESTILO@@*/' in menu
+salida={'index.html':menu.replace('/*@@ESTILO@@*/',EST)}
 for m,d,nom in PAGINAS:
     head=leer('src/head.html');assert TIT in head
     head=head.replace(TIT,'<title>El Dorado · '+nom+' (PSN)</title>')
     j=js.replace("'/*%PAGINA%*/'","'"+m+"'",1)
     # cada parte ya termina en salto de línea; se pegan tal cual
     salida[d+'/index.html']=(head+'<style>\n'+leer('src/styles.css')+'</style>\n'+
-        leer('src/body.html')+'<script>\n'+j+'</script>\n'+leer('src/tail.html'))
+        leer('src/body.html')+'<script>\n'+EST+j+'</script>\n'+leer('src/tail.html'))
 if '--check' in sys.argv:
     malos=[f for f,t in salida.items() if not os.path.exists(R+f) or leer(f)!=t]
     print('IGUAL' if not malos else 'DISTINTO: '+', '.join(malos))

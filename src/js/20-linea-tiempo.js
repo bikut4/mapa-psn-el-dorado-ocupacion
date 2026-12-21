@@ -487,6 +487,12 @@ function aplicaTam(){
   if(LIN.stays){linPintaStrip();linMarcaStrip();}
   linBarPos();
 }
+/* v96: los tamaños y la apariencia se eligen en el menú de inicio; si cambian en otra pestaña se aplican aquí */
+addEventListener('storage',e=>{
+  try{if(e.key===APK){AP=Object.assign({fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal'},JSON.parse(e.newValue||'{}'));aplicaAp();for(const id in nodes)sizeNode(id,tamNodo(id,null));render();}
+  else if(e.key===TAMK){TAM=Object.assign({curva:0,letra:100,panel:460,alto:72},JSON.parse(e.newValue||'{}'));aplicaTam();}
+  else if(e.key==='psn_theme_eldorado_v27')setDark(e.newValue==='1');}catch(x){}
+});
 function guardaTam(){try{localStorage.setItem(TAMK,JSON.stringify(TAM));}catch(e){}aplicaTam();}
 function linDock(){
   const b=$('linBar'),slot=$('linSlot'),abierto=$('linPanel')&&$('linPanel').classList.contains('open');
@@ -573,7 +579,7 @@ function renderLinUso(){
   const e=$(id);if(!e)return;
   e.oninput=()=>{TAM[id.replace('tam','').toLowerCase()]=+e.value;guardaTam();};
 });
-$('tamReset').onclick=()=>{TAM={curva:0,letra:100,panel:460,alto:72};guardaTam();toast('Tamaños de la línea del tiempo de fábrica.');};
+if($('tamReset'))$('tamReset').onclick=()=>{TAM={curva:0,letra:100,panel:460,alto:72};guardaTam();toast('Tamaños de la línea del tiempo de fábrica.');};
 aplicaTam();
 $('linOpen').onclick=()=>linAbrir(!LIN.on);
 /* v74: apartado de la semana */

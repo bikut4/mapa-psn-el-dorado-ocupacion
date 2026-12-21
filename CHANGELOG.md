@@ -1,5 +1,21 @@
 # Historial
 
+## v96 — un solo estilo visual para todas las aplicaciones
+- **Todas las aplicaciones se ven igual**, según el manual de estilo: tarjetas redondeadas,
+  botones y pestañas en forma de píldora, encabezados de los menús con el degradado de la paleta,
+  letra del sistema más gruesa en títulos y cifras, y los colores sacados de las mismas 14
+  variables. Vale para el menú de inicio, las cinco secciones, Swing gate y el estudio de
+  restricciones.
+- **Los colores se eligen en el menú de inicio**, en «🎨 Apariencia de todas las aplicaciones»:
+  seis paletas (Lavanda, Obsidiana y carmesí, Cyberpunk neón, Astral y esmeralda, Cobalto
+  profundo, Claro minimalista) y cinco colores propios (primario, acento, destacado, éxito y
+  fondo). Ahí mismo quedaron la densidad, el tamaño de letra, la transparencia, el ancho y alto
+  de los menús, el tamaño de los aviones y los tamaños de la línea del tiempo.
+- **Dentro de cada aplicación solo queda el botón 🌙 / ☀️** para pasar de claro a oscuro, y vale
+  para todas a la vez. Ajustes ya no trae apariencia ni tamaños.
+- Los colores del mapa (rojo no se puede usar, naranja con límite, violeta remota, azul
+  contacto, verde elegida) no cambian con la paleta.
+
 ## v95 — leyenda de colores siempre a la vista
 - **En Restricciones, Ocupación y Línea del tiempo hay una franja pequeña con lo que significa
   cada color del mapa**, siempre visible: en el teléfono va justo debajo de los botones de arriba;
