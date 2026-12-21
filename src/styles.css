@@ -1684,3 +1684,21 @@ body.dark-mode .psn-pop.pp-hoja{background:#1f2937f2}
 @keyframes ppSube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media(orientation:landscape){.psn-pop.pp-hoja{right:auto;width:min(400px,56vw);margin:0}
   .psn-pop.pp-hoja .pp-ms{display:none}}
+
+/* ===== v93: botón fijo de tema claro / oscuro (esquina superior izquierda, en todas las páginas) ===== */
+.tema-fab{position:fixed;z-index:31;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
+  width:32px;height:32px;padding:0;border:1px solid #cbd5e1;border-radius:50%;background:#ffffffeb;color:#0f172a;
+  font-size:.9rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0f172a26;display:flex;align-items:center;justify-content:center}
+.tema-fab:hover{background:#fff}
+body.dark-mode .tema-fab,body.dark-mode .tema-fab.on{background:#1e293beb;border-color:#334155;color:#f1f5f9;box-shadow:0 2px 8px #0006}
+/* teléfono vertical: la barra de arriba se corre para dejarle su esquina */
+@media (orientation:portrait),(max-width:559px){
+  .hud{padding-left:max(50px,calc(env(safe-area-inset-left) + 50px))}
+}
+/* horizontal y computador: el botón ◉ baja y queda justo debajo del tema */
+@media (orientation:landscape) and (min-width:560px){
+  .hud-fab{top:calc(max(10px,env(safe-area-inset-top)) + 40px)}
+}
+/* Línea del tiempo con la barra arriba */
+body.lt-on .lt-bar{padding-left:56px}
+body.lt-on .tema-fab{top:max(14px,calc(env(safe-area-inset-top) + 4px));background:#1b1e24;border-color:#2a2e36;color:#f1f5f9}

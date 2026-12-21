@@ -1694,6 +1694,24 @@ body.dark-mode .psn-pop.pp-hoja{background:#1f2937f2}
 @keyframes ppSube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media(orientation:landscape){.psn-pop.pp-hoja{right:auto;width:min(400px,56vw);margin:0}
   .psn-pop.pp-hoja .pp-ms{display:none}}
+
+/* ===== v93: botón fijo de tema claro / oscuro (esquina superior izquierda, en todas las páginas) ===== */
+.tema-fab{position:fixed;z-index:31;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
+  width:32px;height:32px;padding:0;border:1px solid #cbd5e1;border-radius:50%;background:#ffffffeb;color:#0f172a;
+  font-size:.9rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0f172a26;display:flex;align-items:center;justify-content:center}
+.tema-fab:hover{background:#fff}
+body.dark-mode .tema-fab,body.dark-mode .tema-fab.on{background:#1e293beb;border-color:#334155;color:#f1f5f9;box-shadow:0 2px 8px #0006}
+/* teléfono vertical: la barra de arriba se corre para dejarle su esquina */
+@media (orientation:portrait),(max-width:559px){
+  .hud{padding-left:max(50px,calc(env(safe-area-inset-left) + 50px))}
+}
+/* horizontal y computador: el botón ◉ baja y queda justo debajo del tema */
+@media (orientation:landscape) and (min-width:560px){
+  .hud-fab{top:calc(max(10px,env(safe-area-inset-top)) + 40px)}
+}
+/* Línea del tiempo con la barra arriba */
+body.lt-on .lt-bar{padding-left:56px}
+body.lt-on .tema-fab{top:max(14px,calc(env(safe-area-inset-top) + 4px));background:#1b1e24;border-color:#2a2e36;color:#f1f5f9}
 </style>
 </head>
 <body>
@@ -1760,6 +1778,8 @@ body.dark-mode .psn-pop.pp-hoja{background:#1f2937f2}
 <div class="zone-pills" id="zonePills" aria-label="Sectores del aeropuerto"></div>
 <div class="hint" id="hint" role="status">👆 Toca un avión del mapa para ver qué bloquea</div>
 
+<!-- v93: tema claro / oscuro, fijo en la esquina superior izquierda de todas las páginas -->
+<button class="tema-fab" id="temaFab" aria-label="Versión oscura" title="Cambiar a versión oscura">🌙</button>
 <button class="hud-fab" id="hudFab" aria-label="Mostrar u ocultar los controles" title="Mostrar u ocultar los controles">◉</button>
 <!-- HUD Superior -->
 <div class="hud">
@@ -2260,7 +2280,6 @@ body.dark-mode .psn-pop.pp-hoja{background:#1f2937f2}
   <div class="lp-body">
     <div class="lp-t">🗺 Vista</div>
     <div class="seg" id="modeSeg"><button data-geo="1">🛰 Mapa real</button><button data-geo="0">▦ Esquema</button></div>
-    <div class="seg" id="themeSeg" style="margin-top:6px"><button data-t="0">☀️ Claro</button><button data-t="1">🌙 Oscuro</button></div>
     <div class="lp-t">⚡ Fluidez</div>
       <label class="lp-chk"><input type="checkbox" data-lay="cache"> Mover el mapa como imagen ya pintada (lo más fluido)</label>
       <label class="lp-chk"><input type="checkbox" data-lay="fluido"> Ocultar los rótulos al arrastrar cuando lo anterior está apagado o en el editor</label>
@@ -3944,20 +3963,19 @@ const TKEY='psn_theme_eldorado_v27';
 function setDark(v){
   state.dark=!!v;
   document.body.classList.toggle('dark-mode',state.dark);
-  const btn=$('ztheme');
-  if(btn){
+  for(const btn of [$('ztheme'),$('temaFab')]){
+    if(!btn)continue;
     btn.classList.toggle('on',state.dark);
     btn.textContent=state.dark?'☀️':'🌙';
     btn.title=state.dark?'Cambiar a versión clara':'Cambiar a versión oscura';
     btn.setAttribute('aria-label',state.dark?'Versión clara':'Versión oscura');
   }
-  document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.t==='1')===state.dark));
   try{localStorage.setItem(TKEY,state.dark?'1':'0');}catch(e){}
 }
 try{if(localStorage.getItem(TKEY)==='1')setDark(true);else setDark(false);}catch(e){setDark(false);}
 $('ztheme').onclick=()=>setDark(!state.dark);
-/* v80: el tema se elige en Ajustes de pantalla */
-document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>setDark(b.dataset.t==='1'));
+/* v93: el tema se cambia con el botón fijo de la esquina (#temaFab), ya no en Ajustes */
+$('temaFab').onclick=()=>setDark(!state.dark);
 $('zedit').onclick=()=>setEdit(!state.edit);$('doneL').onclick=()=>setEdit(false);
 $('resetL').onclick=()=>{try{localStorage.removeItem(LKEY);}catch(e){}L=baseLayout();for(let i=0;i<ZONES.length;i++)Object.assign(ZONES[i],BASE_ZONES[i]);
 for(let i=0;i<BLDS.length;i++)Object.assign(BLDS[i],BASE_BLDS[i]);
@@ -9500,7 +9518,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
   const BUSCA=['#searchWrap','Busca',`Escribe una posición (por ejemplo 29), una aerolínea o un avión y el mapa te lleva a ella.`];
   const SECT=['#zonePills','Ubícate',`Toca un sector (Espigón norte, Remotas, Carga…) para ir allá, o ${B('🗺 Todo el aeropuerto','suave')} para verlo completo.`];
   const VOLVER=['#openHelp','Volver a esta guía',`Con ${B('ⓘ','suave')} vuelves a ver esta guía cuando quieras. Ahí mismo están todos los colores y las palabras útiles.`];
-  const VISTA=['#quickRow','Herramientas',`${B('🗂 Capas','suave')} elige qué se ve en el mapa y ${B('⚙️ Ajustes','suave')} cambia la vista (mapa real o esquema, tema y tamaños). Lo que cambies en Ajustes se queda en esta sección.`];
+  const VISTA=['#quickRow','Herramientas',`${B('🗂 Capas','suave')} elige qué se ve en el mapa y ${B('⚙️ Ajustes','suave')} cambia la vista (mapa real o esquema) y los tamaños. Lo que cambies en Ajustes se queda en esta sección. El botón 🌙 / ☀️ de la esquina de arriba a la izquierda cambia entre versión clara y oscura.`];
   const P={
     restr:[
       [null,'⚠️ Restricciones',`Aquí ves qué posiciones (PSN) quedan bloqueadas o con límite cuando ocupas una. Te mostramos cada parte en pocos pasos.`],
@@ -9534,7 +9552,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['#toolsMenu','Zoom y vista',`${B('+ Acercar','suave')} ${B('− Alejar','suave')} ${B('⤢ Todo','suave')} ${B('◎ Centrar','suave')}: mueve la vista. También puedes usar los dedos o la rueda del ratón.`],
       ['#zmove','Ubicar posiciones',`${B('✥ Ubicar','suave')} elige una o varias posiciones y muévelas o gíralas con precisión. ${B('✎ Mover','suave')} las arrastra con el dedo.`],
       ['#openShapes','Calles y edificios',`${B('🏢 Formas','suave')} dibuja y corrige calles de rodaje y edificios.`],
-      ['#ed-openLayers','Capas y ajustes',`${B('🗂 Capas','suave')} elige el fondo y qué se ve en el mapa. ${B('⚙️ Ajustes','suave')} cambia tema, apariencia, tamaños y transparencias.`],
+      ['#ed-openLayers','Capas y ajustes',`${B('🗂 Capas','suave')} elige el fondo y qué se ve en el mapa. ${B('⚙️ Ajustes','suave')} cambia apariencia, tamaños y transparencias. El tema claro u oscuro va en el botón 🌙 / ☀️ de la esquina.`],
       ['#zsave','Guardar',`${B('💾 Guardar','suave')} descarga una copia de la aplicación con tus cambios, para compartirla o abrirla en otro equipo.`],
       ['#ed-guia','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras.`]]
   }[PAGINA];

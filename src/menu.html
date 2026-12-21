@@ -24,12 +24,17 @@ a.card:hover,a.card:focus-visible{transform:translateY(-2px);box-shadow:0 10px 2
 .c-restr{border-top:6px solid #f59e0b!important}.c-ocu{border-top:6px solid #0ea5e9!important}.c-linea{border-top:6px solid #8b5cf6!important}
 .c-edit{border-top:6px solid #64748b!important}.c-anl{border-top:6px solid #14b8a6!important}.c-sg{border-top:6px solid #10b981!important}.c-est{border-top:6px solid #ec4899!important}
 footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width:640px;line-height:1.4}
-@media (prefers-color-scheme:dark){
-  body{background:#0f172a;color:#e2e8f0}header h1,.card b,.card .ir{color:#f1f5f9}header p,.card span{color:#cbd5e1}
-  a.card{background:#1e293b;border-color:#334155;box-shadow:none}}
+/* v93: tema claro / oscuro con el mismo botón fijo de las secciones (esquina superior izquierda) */
+html.dark body{background:#0f172a;color:#e2e8f0}html.dark header h1,html.dark .card b,html.dark .card .ir{color:#f1f5f9}html.dark header p,html.dark .card span{color:#cbd5e1}
+html.dark a.card{background:#1e293b;border-color:#334155;box-shadow:none}
+.tema-fab{position:fixed;z-index:31;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
+  width:32px;height:32px;padding:0;border:1px solid #cbd5e1;border-radius:50%;background:#ffffffeb;color:#0f172a;
+  font-size:.9rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0f172a26;display:flex;align-items:center;justify-content:center}
+html.dark .tema-fab{background:#1e293beb;border-color:#334155;color:#f1f5f9;box-shadow:0 2px 8px #0006}
 </style>
 </head>
 <body>
+<button class="tema-fab" id="temaFab" type="button">🌙</button>
 <header>
   <h1>✈️ Aeropuerto El Dorado · Posiciones (PSN)</h1>
   <p>Elige a qué sección quieres entrar. La primera vez cada una te muestra una guía corta; la vuelves a ver con ⓘ.</p>
@@ -76,6 +81,17 @@ footer{margin-top:26px;color:#64748b;font-size:.8rem;text-align:center;max-width
 <script>
 /* abierto con doble clic (file://) hay que nombrar el index.html de cada carpeta */
 if(location.protocol==='file:')document.querySelectorAll('a.card:not(.ext)').forEach(function(a){var h=a.getAttribute('href').split('#');a.href=h[0]+'index.html'+(h[1]?'#'+h[1]:'');});
+</script>
+<script>
+/* v93: el mismo tema que eligió en las secciones (clave psn_theme_eldorado_v27); sin elegir, el del equipo */
+(function(){var K='psn_theme_eldorado_v27',b=document.getElementById('temaFab'),v=null;
+try{v=localStorage.getItem(K);}catch(e){}
+function pon(d){document.documentElement.classList.toggle('dark',d);b.textContent=d?'☀️':'🌙';
+  b.title=d?'Cambiar a versión clara':'Cambiar a versión oscura';b.setAttribute('aria-label',d?'Versión clara':'Versión oscura');
+  var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0f172a':'#eef2f7';}
+pon(v===null?!!(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches):v==='1');
+b.onclick=function(){var d=!document.documentElement.classList.contains('dark');pon(d);try{localStorage.setItem(K,d?'1':'0');}catch(e){}};
+})();
 </script>
 </body>
 </html>

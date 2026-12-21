@@ -1,5 +1,15 @@
 # Historial
 
+## v93 — botón fijo de claro u oscuro
+- **El cambio entre versión clara y oscura salió de Ajustes** y ahora es un botón redondo y
+  pequeño (🌙 / ☀️) **siempre en la esquina de arriba a la izquierda**, en el menú inicial y en
+  todas las secciones, en teléfono, de lado y en computador. Un toque cambia el tema y se recuerda
+  en todas las páginas.
+- En horizontal y en computador el botón ◉ (ocultar los controles) bajó un poco para quedar justo
+  debajo del tema.
+- El menú inicial ahora usa el mismo tema que se eligió en las secciones (si nunca se eligió,
+  sigue el del equipo).
+
 ## v92 — una PSN o varias, y la tarjeta de la PSN en teléfono y tablet
 - **Restricciones arranca eligiendo una sola PSN**: al tocar otra posición, la anterior se suelta
   y el mapa muestra solo lo que restringe la nueva. El botón **☝ Una PSN / ☰ Varias PSN** (en la
