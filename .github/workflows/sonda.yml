@@ -1,0 +1,20 @@
+name: sonda-eldorado
+on:
+  push:
+    branches: [claude/project-thread-tr12ur]
+    paths: ['.github/workflows/sonda.yml']
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+          curl -sSL -A "$UA" -o p.html -w '%{http_code} %{size_download}\n' https://eldorado.aero/vuelos/salidas || true
+          head -c 1500 p.html; echo
+          echo ==== SCRIPTS; grep -oE '<script[^>]*src="[^"]+"' p.html | head -40
+          echo ==== URLS; grep -oE 'https?://[^"'"'"' )<>]+' p.html | sort -u | grep -viE '\.(webp|png|jpg|svg|css|woff2?)' | head -80
+          echo ==== DATA; grep -oE 'data-[a-z-]+="[^"]{0,120}"' p.html | sort -u | head -60
+          for s in $(grep -oE '<script[^>]*src="[^"]+"' p.html | grep -oE 'src="[^"]+"' | cut -d'"' -f2 | head -25); do
+            case $s in http*) u=$s;; //*) u=https:$s;; *) u=https://eldorado.aero$s;; esac
+            echo "==== JS $u"; curl -sSL -A "$UA" "$u" | grep -oE '.{0,90}(api|vuelos|flight|fids|ajax|fetch\()[^"]{0,120}' | grep -viE 'whatsapp|google|facebook' | head -25
+          done
