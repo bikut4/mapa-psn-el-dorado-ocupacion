@@ -1,6 +1,6 @@
 # Historial
 
-## v93 — aviación general, sugeridas por franja horaria y app instalable
+## v94 — aviación general, sugeridas por franja horaria y app instalable
 - **Aviación general fuera de las terminales.** En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
   y criterios, hay un ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
   vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
@@ -32,6 +32,14 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+
+## v93 — el botón Menú, abajo a la derecha
+
+- El botón **☰ Menú** queda ahora en el mismo lugar en todas las secciones: flotando abajo a la
+  derecha. La lista de secciones se abre hacia arriba.
+- Si abajo hay algo abierto (la hoja de resultados, la tarjeta de la PSN, la línea del tiempo,
+  las sugeridas o un aviso), el botón sube solo para no taparlo.
+- En Edición, el botón «🏠 Menú de inicio» también va abajo a la derecha.
 
 ## v92 — una PSN o varias, y la tarjeta de la PSN en teléfono y tablet
 - **Restricciones arranca eligiendo una sola PSN**: al tocar otra posición, la anterior se suelta

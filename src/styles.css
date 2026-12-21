@@ -1695,3 +1695,15 @@ body.dark-mode .psn-pop.pp-hoja{background:#1f2937f2}
 @keyframes ppSube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media(orientation:landscape){.psn-pop.pp-hoja{right:auto;width:min(400px,56vw);margin:0}
   .psn-pop.pp-hoja .pp-ms{display:none}}
+/* ===== v93: ☰ Menú abajo a la derecha, igual en todas las apps ===== */
+#modoRow.menu-abajo{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--menu-bajo,0px));
+  z-index:75;width:auto;max-width:calc(100vw - 24px);margin:0;padding:4px;border-radius:99px;background:#ffffffee;box-shadow:0 6px 22px #0f172a40;transition:bottom .18s}
+#modoRow.menu-abajo>button.m-tog{height:44px;padding:0 18px!important;border-radius:99px;font-size:.92rem}
+#modoRow.menu-abajo .mchev{transform:rotate(180deg)}
+#modoRow.menu-abajo.abierto .mchev{transform:none}
+#modoRow.menu-abajo .modo-lista{top:auto!important;bottom:calc(100% + 8px);left:auto!important;right:0!important}
+body.dark-mode #modoRow.menu-abajo{background:#1e293bee}
+@media (max-width:560px){#modoRow.menu-abajo .mact{display:none}}
+body.g-on #modoRow.menu-abajo{z-index:75}
+/* lo último de cada menú se puede subir por encima del botón */
+.layers-panel.open .lp-body::after{content:'';display:block;height:64px}
