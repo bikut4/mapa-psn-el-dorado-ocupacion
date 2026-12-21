@@ -66,12 +66,20 @@ RED2 = [  # v97: segunda red pública, en orden; se usa la primera que responda 
 
 
 def red2_consulta():
-    fallas = []
+    """Usa la primera red que vea aviones en el aeropuerto; si ninguna ve, la primera que respondió."""
+    fallas, vacia = [], None
     for nombre, url in RED2:
         try:
-            return (nombre,) + airplanes_live(url)
+            r = airplanes_live(url)
         except Exception as e:
             fallas.append(nombre + ': ' + str(e)[:80])
+            continue
+        print(f'{nombre}: {len(r[1])} aviones en el aeropuerto ({r[2]} en la respuesta)')
+        if r[1]:
+            return (nombre, r[0], r[1])
+        vacia = vacia or (nombre, r[0], r[1])
+    if vacia:
+        return vacia
     raise RuntimeError(' / '.join(fallas))
 
 
@@ -93,7 +101,7 @@ def airplanes_live(url):
         if a.get('t'): d['tipo'] = a['t']
         if a.get('r'): d['matricula'] = a['r']
         vistos[icao] = d
-    return ahora, vistos
+    return ahora, vistos, len(j.get('ac') or j.get('aircraft') or [])
 
 
 def recuerda(prev, vistos, ahora):
