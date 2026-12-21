@@ -1,5 +1,12 @@
 # Historial
 
+## v98 — en vivo más confiable
+- La segunda red ya no depende de una sola: si **airplanes.live** no responde (hoy bloquea al
+  robot), se usa **adsb.fi** y, si tampoco, **adsb.lol**. La app muestra cuál se usó.
+- Los aviones que se recuerdan por haber apagado el transpondedor se **limpian solos**: si otro
+  avión se parquea en ese mismo sitio, o si cada 20 minutos OpenSky lo ve volando o en otro lado,
+  deja de contarse en esa PSN. Antes se acumulaban (llegaron a 55).
+
 ## v97 — en vivo con dos redes: OpenSky y airplanes.live
 - El robot de cada 5 minutos ahora trae también **airplanes.live**, otra red pública de antenas
   ADS-B, y la app **cruza las dos redes por PSN** sin que tengas que cargar nada: coinciden, solo
