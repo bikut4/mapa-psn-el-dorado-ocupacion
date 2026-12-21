@@ -1694,8 +1694,31 @@ body.dark-mode .psn-pop.pp-hoja{background:#1f2937f2}
 @keyframes ppSube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media(orientation:landscape){.psn-pop.pp-hoja{right:auto;width:min(400px,56vw);margin:0}
   .psn-pop.pp-hoja .pp-ms{display:none}}
+/* ===== v93: ☰ Menú abajo a la derecha, igual en todas las apps ===== */
+#modoRow.menu-abajo{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--menu-bajo,0px));
+  z-index:75;width:auto;max-width:calc(100vw - 24px);margin:0;padding:4px;border-radius:99px;background:#ffffffee;box-shadow:0 6px 22px #0f172a40;transition:bottom .18s}
+#modoRow.menu-abajo>button.m-tog{height:44px;padding:0 18px!important;border-radius:99px;font-size:.92rem}
+#modoRow.menu-abajo .mchev{transform:rotate(180deg)}
+#modoRow.menu-abajo.abierto .mchev{transform:none}
+#modoRow.menu-abajo .modo-lista{top:auto!important;bottom:calc(100% + 8px);left:auto!important;right:0!important}
+body.dark-mode #modoRow.menu-abajo{background:#1e293bee}
+@media (max-width:560px){#modoRow.menu-abajo .mact{display:none}}
+body.g-on #modoRow.menu-abajo{z-index:75}
+/* lo último de cada menú se puede subir por encima del botón */
+.layers-panel.open .lp-body::after{content:'';display:block;height:64px}
+/* ===== v94: menús sin pantallazos en blanco al desplazarse =====
+   El desenfoque del fondo (backdrop-filter) obliga al navegador a volver a componer todo el menú
+   en cada cuadro del desplazamiento; en tablet y teléfono no alcanza y deja el contenido en blanco
+   hasta que suelta. En pantallas táctiles los menús van sin desenfoque (conservan la transparencia
+   elegida); en computador el desenfoque se quita solo mientras se desplaza (clase desliza). */
+@media (pointer:coarse){
+  :is(.layers-panel,.ocu-panel,.psn-panel,.mv-panel,.psn-pop,.lin-bar,.tools-panel,.tools-tab,.modal,.dock-fab,.sel-bar){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+body.desliza :is(.dock-fab,.icon-btn,.layers-panel,.ocu-panel,.psn-panel,.lchip,.lin-bar,.modo-row,.mv-panel,.psn-pop,.sec-chip,.sec-sel,.sel-bar,.sug-chip,.sug-lbl,.tools-panel,.tools-tab,.zpill,.modal){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* cada lista se desplaza en su propia capa y no arrastra el mapa ni la página */
+:is(.lp-body,.anl-body,.body,.mbox,.re-body,.re-form,.fe-bar,.ed-box,.search-dropdown,.occ-drawer,.sec-menu,.modo-lista,.tools-panel,.per-t,.per-mom-l){overscroll-behavior:contain}
 
-/* ===== v93: botón fijo de tema claro / oscuro (esquina superior izquierda, en todas las páginas) ===== */
+/* ===== v95: botón fijo de tema claro / oscuro (esquina superior izquierda, en todas las páginas) ===== */
 .tema-fab{position:fixed;z-index:31;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
   width:32px;height:32px;padding:0;border:1px solid #cbd5e1;border-radius:50%;background:#ffffffeb;color:#0f172a;
   font-size:.9rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0f172a26;display:flex;align-items:center;justify-content:center}
@@ -1711,6 +1734,8 @@ body.dark-mode .tema-fab,body.dark-mode .tema-fab.on{background:#1e293beb;border
 }
 /* Línea del tiempo con la barra arriba */
 body.lt-on .lt-bar{padding-left:56px}
+/* el viejo botón «Tema» de la barra de Edición ya no hace falta */
+#ztheme{display:none!important}
 body.lt-on .tema-fab{top:max(14px,calc(env(safe-area-inset-top) + 4px));background:#1b1e24;border-color:#2a2e36;color:#f1f5f9}
 </style>
 </head>
@@ -1778,7 +1803,7 @@ body.lt-on .tema-fab{top:max(14px,calc(env(safe-area-inset-top) + 4px));backgrou
 <div class="zone-pills" id="zonePills" aria-label="Sectores del aeropuerto"></div>
 <div class="hint" id="hint" role="status">👆 Toca un avión del mapa para ver qué bloquea</div>
 
-<!-- v93: tema claro / oscuro, fijo en la esquina superior izquierda de todas las páginas -->
+<!-- v95: tema claro / oscuro, fijo en la esquina superior izquierda de todas las páginas -->
 <button class="tema-fab" id="temaFab" aria-label="Versión oscura" title="Cambiar a versión oscura">🌙</button>
 <button class="hud-fab" id="hudFab" aria-label="Mostrar u ocultar los controles" title="Mostrar u ocultar los controles">◉</button>
 <!-- HUD Superior -->
@@ -3974,7 +3999,7 @@ function setDark(v){
 }
 try{if(localStorage.getItem(TKEY)==='1')setDark(true);else setDark(false);}catch(e){setDark(false);}
 $('ztheme').onclick=()=>setDark(!state.dark);
-/* v93: el tema se cambia con el botón fijo de la esquina (#temaFab), ya no en Ajustes */
+/* v95: el tema se cambia con el botón fijo de la esquina (#temaFab), ya no en Ajustes */
 $('temaFab').onclick=()=>setDark(!state.dark);
 $('zedit').onclick=()=>setEdit(!state.edit);$('doneL').onclick=()=>setEdit(false);
 $('resetL').onclick=()=>{try{localStorage.removeItem(LKEY);}catch(e){}L=baseLayout();for(let i=0;i<ZONES.length;i++)Object.assign(ZONES[i],BASE_ZONES[i]);
@@ -9111,6 +9136,7 @@ menusPinta();
   /* v91: al abrir, el desplegable se acomoda para no salirse de la pantalla (izquierda o derecha) */
   const ubica=()=>{const l=$('modoLista');if(!l)return;l.style.left='';l.style.right='';l.style.maxHeight='';
     l.style.maxHeight=Math.max(160,innerHeight-l.getBoundingClientRect().top-8)+'px';
+    if(row.classList.contains('menu-abajo')){l.style.maxHeight=Math.max(160,tog.getBoundingClientRect().top-16)+'px';return;}
     const r=l.getBoundingClientRect(),m=8;
     if(r.right>innerWidth-m){l.style.left='auto';l.style.right='0';}
     const r2=l.getBoundingClientRect();if(r2.left<m){l.style.right='auto';l.style.left='0';}};
@@ -9244,7 +9270,7 @@ const side=document.createElement('div');side.id='ltSide';side.className='lt-sid
 const lpb=$('linPanel').querySelector('.lp-body');lpb.prepend(side);
 
 /* piezas que se mudan a la barra de arriba; se recuerda dónde estaban para devolverlas */
-const MUDA=[['linPlay','.lt-play'],['linT','.lt-hora'],['linRange','.lt-rango'],['linPrev','.lt-pasos'],['linNext','.lt-pasos'],['linPico','.lt-pasos'],['linVel','.lt-pasos'],['modoRow','.lt-menus']];
+const MUDA=[['linPlay','.lt-play'],['linT','.lt-hora'],['linRange','.lt-rango'],['linPrev','.lt-pasos'],['linNext','.lt-pasos'],['linPico','.lt-pasos'],['linVel','.lt-pasos']]; /* v93: el Menú ya no se muda: va abajo a la derecha */
 const ORIG=MUDA.map(([id])=>{const e=$(id);return{e,p:e.parentElement,n:e.nextSibling};});
 let activo=null;
 function aplica(){
@@ -10343,6 +10369,44 @@ function setMulti(on){
 }
 if($('toggleMulti'))$('toggleMulti').onclick=()=>setMulti(!state.multi);
 multiPinta();
+/* ===== v93: el botón ☰ Menú, igual en todas las apps: abajo a la derecha =====
+   #modoRow sale de la barra de arriba y queda flotando en la esquina de abajo a la derecha; la
+   lista se despliega hacia arriba.  Si algo ocupa esa esquina (la hoja de resultados, su botón,
+   la línea del tiempo abajo), el botón se sube por encima: --menu-bajo. */
+{
+  const row=$('modoRow');
+  document.body.append(row);row.classList.add('menu-abajo');
+  const QUIEN=['#sheet','#showDockBtn','#linBar','.sug-strip','.legend-strip','#psnPop','#hint'];
+  let ult=-1;
+  const sube=()=>{
+    if(document.body.classList.contains('gesto')||document.body.classList.contains('moviendo'))return;
+    const tr=$('modoTog').getBoundingClientRect(),izq=innerWidth-Math.max(tr.width,150)-24;
+    let alto=0;
+    for(const s of QUIEN)for(const e of document.querySelectorAll(s)){
+      if(e===row||row.contains(e)||e.offsetParent===null&&getComputedStyle(e).position!=='fixed')continue;
+      if(e.hidden||getComputedStyle(e).display==='none'||getComputedStyle(e).visibility==='hidden')continue;
+      const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;
+      if(r.right<izq||r.top>innerHeight-1||r.bottom<innerHeight-160)continue; /* no toca la esquina */
+      if(r.height>innerHeight*.45)continue; /* algo alto (un menú entero): mejor quedarse abajo */
+      alto=Math.max(alto,innerHeight-r.top+6);
+    }
+    alto=Math.round(alto);
+    if(alto!==ult){ult=alto;document.documentElement.style.setProperty('--menu-bajo',alto+'px');}
+  };
+  setInterval(sube,450);addEventListener('resize',()=>setTimeout(sube,60));setTimeout(sube,300);
+  window.__menuSube=sube;
+}
+/* v94: mientras se desplaza un menú, body.desliza quita el desenfoque del fondo (ver styles.css).
+   Se escucha en captura porque el evento scroll no sube; es pasivo y no hace trabajo por cuadro. */
+(function(){
+  let t=0, on=false;
+  document.addEventListener('scroll', function(e){
+    if(e.target===document||e.target===document.documentElement) return;
+    if(!on){ on=true; document.body.classList.add('desliza'); }
+    clearTimeout(t);
+    t=setTimeout(function(){ on=false; document.body.classList.remove('desliza'); }, 180);
+  }, {capture:true, passive:true});
+})();
 </script>
 </body>
 </html>

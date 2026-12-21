@@ -5,6 +5,7 @@
   /* v91: al abrir, el desplegable se acomoda para no salirse de la pantalla (izquierda o derecha) */
   const ubica=()=>{const l=$('modoLista');if(!l)return;l.style.left='';l.style.right='';l.style.maxHeight='';
     l.style.maxHeight=Math.max(160,innerHeight-l.getBoundingClientRect().top-8)+'px';
+    if(row.classList.contains('menu-abajo')){l.style.maxHeight=Math.max(160,tog.getBoundingClientRect().top-16)+'px';return;}
     const r=l.getBoundingClientRect(),m=8;
     if(r.right>innerWidth-m){l.style.left='auto';l.style.right='0';}
     const r2=l.getBoundingClientRect();if(r2.left<m){l.style.right='auto';l.style.left='0';}};

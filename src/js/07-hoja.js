@@ -20,7 +20,7 @@ function setDark(v){
 }
 try{if(localStorage.getItem(TKEY)==='1')setDark(true);else setDark(false);}catch(e){setDark(false);}
 $('ztheme').onclick=()=>setDark(!state.dark);
-/* v93: el tema se cambia con el botón fijo de la esquina (#temaFab), ya no en Ajustes */
+/* v95: el tema se cambia con el botón fijo de la esquina (#temaFab), ya no en Ajustes */
 $('temaFab').onclick=()=>setDark(!state.dark);
 $('zedit').onclick=()=>setEdit(!state.edit);$('doneL').onclick=()=>setEdit(false);
 $('resetL').onclick=()=>{try{localStorage.removeItem(LKEY);}catch(e){}L=baseLayout();for(let i=0;i<ZONES.length;i++)Object.assign(ZONES[i],BASE_ZONES[i]);

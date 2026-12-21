@@ -1684,8 +1684,31 @@ body.dark-mode .psn-pop.pp-hoja{background:#1f2937f2}
 @keyframes ppSube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media(orientation:landscape){.psn-pop.pp-hoja{right:auto;width:min(400px,56vw);margin:0}
   .psn-pop.pp-hoja .pp-ms{display:none}}
+/* ===== v93: ☰ Menú abajo a la derecha, igual en todas las apps ===== */
+#modoRow.menu-abajo{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--menu-bajo,0px));
+  z-index:75;width:auto;max-width:calc(100vw - 24px);margin:0;padding:4px;border-radius:99px;background:#ffffffee;box-shadow:0 6px 22px #0f172a40;transition:bottom .18s}
+#modoRow.menu-abajo>button.m-tog{height:44px;padding:0 18px!important;border-radius:99px;font-size:.92rem}
+#modoRow.menu-abajo .mchev{transform:rotate(180deg)}
+#modoRow.menu-abajo.abierto .mchev{transform:none}
+#modoRow.menu-abajo .modo-lista{top:auto!important;bottom:calc(100% + 8px);left:auto!important;right:0!important}
+body.dark-mode #modoRow.menu-abajo{background:#1e293bee}
+@media (max-width:560px){#modoRow.menu-abajo .mact{display:none}}
+body.g-on #modoRow.menu-abajo{z-index:75}
+/* lo último de cada menú se puede subir por encima del botón */
+.layers-panel.open .lp-body::after{content:'';display:block;height:64px}
+/* ===== v94: menús sin pantallazos en blanco al desplazarse =====
+   El desenfoque del fondo (backdrop-filter) obliga al navegador a volver a componer todo el menú
+   en cada cuadro del desplazamiento; en tablet y teléfono no alcanza y deja el contenido en blanco
+   hasta que suelta. En pantallas táctiles los menús van sin desenfoque (conservan la transparencia
+   elegida); en computador el desenfoque se quita solo mientras se desplaza (clase desliza). */
+@media (pointer:coarse){
+  :is(.layers-panel,.ocu-panel,.psn-panel,.mv-panel,.psn-pop,.lin-bar,.tools-panel,.tools-tab,.modal,.dock-fab,.sel-bar){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+body.desliza :is(.dock-fab,.icon-btn,.layers-panel,.ocu-panel,.psn-panel,.lchip,.lin-bar,.modo-row,.mv-panel,.psn-pop,.sec-chip,.sec-sel,.sel-bar,.sug-chip,.sug-lbl,.tools-panel,.tools-tab,.zpill,.modal){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* cada lista se desplaza en su propia capa y no arrastra el mapa ni la página */
+:is(.lp-body,.anl-body,.body,.mbox,.re-body,.re-form,.fe-bar,.ed-box,.search-dropdown,.occ-drawer,.sec-menu,.modo-lista,.tools-panel,.per-t,.per-mom-l){overscroll-behavior:contain}
 
-/* ===== v93: botón fijo de tema claro / oscuro (esquina superior izquierda, en todas las páginas) ===== */
+/* ===== v95: botón fijo de tema claro / oscuro (esquina superior izquierda, en todas las páginas) ===== */
 .tema-fab{position:fixed;z-index:31;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
   width:32px;height:32px;padding:0;border:1px solid #cbd5e1;border-radius:50%;background:#ffffffeb;color:#0f172a;
   font-size:.9rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0f172a26;display:flex;align-items:center;justify-content:center}
@@ -1701,4 +1724,6 @@ body.dark-mode .tema-fab,body.dark-mode .tema-fab.on{background:#1e293beb;border
 }
 /* Línea del tiempo con la barra arriba */
 body.lt-on .lt-bar{padding-left:56px}
+/* el viejo botón «Tema» de la barra de Edición ya no hace falta */
+#ztheme{display:none!important}
 body.lt-on .tema-fab{top:max(14px,calc(env(safe-area-inset-top) + 4px));background:#1b1e24;border-color:#2a2e36;color:#f1f5f9}
