@@ -1,6 +1,6 @@
 # Historial
 
-## v100 — aviación general, sugeridas por franja horaria y app instalable
+## v101 — aviación general, sugeridas por franja horaria y app instalable
 - **📊 Análisis técnico: pasajeros y carga por separado.** Una tabla nueva compara las dos
   operaciones: vuelos, llegadas y salidas, pico en tierra y a qué hora, promedio, horas en tierra,
   PSN usadas, % en contacto, vuelos sin posición, cuántas horas-PSN le cierra cada una a sus vecinas
@@ -59,6 +59,15 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+## v100 — tiempo real: se distingue lo ocupado, la categoría y si es nacional o internacional
+- En **Operación en tiempo real** las PSN vacías se ven **tenues**, para que resalten las ocupadas.
+- Cada PSN con avión muestra la **silueta de su avión a la escala de su categoría** y la letra
+  encima (**Cat. C**, **Cat. E**…).
+- El color dice el **tipo de operación**: **verde = nacional**, **rosado = internacional**,
+  **naranja = por confirmar** (sin ruta conocida). El aro y el icono llevan ese color, y la
+  leyenda de arriba cambia a esos colores en esta sección.
+- El panel cuenta cuántos aviones hay de cada categoría y cuántos nacionales e internacionales, y
+  en la lista cada avión trae su categoría y su operación.
 
 ## v99 — operación en tiempo real, en su propia página
 - **🔴 Operación en tiempo real**: nueva entrada en el menú de inicio y en ☰ Menú. Arranca sola en

@@ -16,6 +16,9 @@ if(PAGINA==='vivo')(function(){
   /* en teléfono vertical arranca plegado (se ve la hora de actualización y el mapa); se despliega con ▾ o con las pestañas */
   if(matchMedia('(max-width:899px) and (orientation:portrait)').matches)panel.classList.add('min');
 
+  /* v100: colores de este módulo: el tipo de operación manda sobre contacto/remota */
+  const OPCOL={nal:'#059669',int:'#db2777','?':'#d97706'};
+  window.TV_OPCOL=OPCOL;
   function tipoVuelo(a){
     if(!a)return null;
     if(a.intl===true)return{t:'int',seguro:true};
@@ -48,7 +51,12 @@ if(PAGINA==='vivo')(function(){
     const enPsn=L.filter(a=>a.psn&&a.estado!=='rodando'),mov=L.filter(a=>a.estado==='rodando');
     const con=enPsn.filter(a=>P[a.psn]&&!['Remote','Cargo','Manto','Recinto'].includes(P[a.psn].gate)).length;
     const mem=enPsn.filter(a=>a.memoria).length;
-    $('tvSum').innerHTML=`<i class="on"><b>${enPsn.length}</b>PSN con avión</i><i><b>${con}</b>de contacto</i><i><b>${enPsn.length-con}</b>remotas y otras</i><i><b>${mov.length}</b>rodando</i>`;
+    const nOp=k=>enPsn.filter(a=>a.tipoOp===k).length;
+    const porCat=['A','B','C','D','E','F'].map(k=>[k,enPsn.filter(a=>a.cat===k).length]).filter(x=>x[1]);
+    const sinCat=enPsn.filter(a=>!a.cat).length;
+    $('tvSum').innerHTML=`<i class="on"><b>${enPsn.length}</b>PSN con avión</i><i><b>${con}</b>de contacto</i><i><b>${enPsn.length-con}</b>remotas y otras</i><i><b>${mov.length}</b>rodando</i>`+
+      `<i class="tv-o" style="--opc:${OPCOL.nal}"><b>${nOp('nal')}</b>nacional</i><i class="tv-o" style="--opc:${OPCOL.int}"><b>${nOp('int')}</b>internacional</i><i class="tv-o" style="--opc:${OPCOL['?']}"><b>${nOp('?')}</b>por confirmar</i>`;
+    $('tvCats').innerHTML=porCat.map(([k,v])=>`<span><b>${v}</b> cat. ${k}</span>`).join('')+(sinCat?`<span><b>${sinCat}</b> sin tipo</span>`:'');
     /* Swing gate */
     const m=new Map(enPsn.map(a=>[a.psn,a]));
     let nNal=0,nInt=0,nLib=0;
@@ -64,7 +72,8 @@ if(PAGINA==='vivo')(function(){
     $('tvSgSum').innerHTML=`<i class="nal"><b>${nNal}</b>nacional</i><i class="int"><b>${nInt}</b>internacional</i><i><b>${nLib}</b>libres</i><i class="dud"><b>${SW.length-nNal-nInt-nLib}</b>por confirmar</i>`;
     /* lista de PSN con avión */
     const fil=enPsn.slice().sort((x,y)=>x.psn.localeCompare(y.psn,undefined,{numeric:true}));
-    $('tvList').innerHTML=fil.length?fil.map(a=>`<button class="ocu-row" data-p="${esc(a.psn)}"><span class="oc-p vc-${a.cruce||'ambas'}">${esc(a.psn)}</span><span class="oc-t"><b>${aero(a)}</b><small>${[a.tipo,a.ruta,a.memoria?'sin señal, último visto':null].filter(Boolean).map(esc).join(' · ')||'tipo no publicado'}</small></span></button>`).join('')
+    const OPN={nal:'Nacional',int:'Internacional','?':'Por confirmar'};
+    $('tvList').innerHTML=fil.length?fil.map(a=>`<button class="ocu-row" data-p="${esc(a.psn)}"><span class="oc-p tv-pp" style="--opc:${a.opcol||'#64748b'}">${esc(a.psn)}</span><span class="oc-t"><b>${aero(a)} <em class="tv-cat">Cat. ${esc(a.cat||'?')}</em></b><small><b style="color:${a.opcol||'inherit'}">${OPN[a.tipoOp]||'Por confirmar'}${a.opSeguro||a.tipoOp==='?'?'':' (probable)'}</b>${[a.tipo,a.ruta,a.memoria?'sin señal, último visto':null].filter(Boolean).map(x=>' · '+esc(x)).join('')}</small></span></button>`).join('')
       :'<div class="empty-box">Ningún avión sobre una posición en la última foto.</div>';
     $('tvNota').innerHTML='Datos públicos de ADS-B: no es la asignación oficial de OPAIN. Un avión que apaga el transpondedor se sigue contando, con borde punteado, hasta que se le vea moverse. '+
       'Nacional o internacional sale de la ruta del vuelo cuando se conoce; si no, de la aerolínea («probable»).'+(mem?` ${mem} de las posiciones con avión son de aviones sin señal.`:'');
@@ -76,6 +85,38 @@ if(PAGINA==='vivo')(function(){
   });
   $('tvMin').onclick=()=>panel.classList.toggle('min');
   panel.dataset.tab=TV.tab;
+  /* v100: cada avión lleva el color de su operación (aro del mapa, icono y leyenda) */
+  const _vc=vivoCruza;vivoCruza=function(){const r=_vc();
+    for(const a of r.aeronaves){const t=tipoVuelo(a);a.tipoOp=t.t;a.opSeguro=t.seguro;a.opcol=OPCOL[t.t];}
+    return r;};
+  /* v100: en el mapa, las PSN vacías se apagan y las ocupadas muestran la silueta de su avión a la
+     escala de su categoría, el color de la operación y la letra de la categoría */
+  const TVMARC=new Set();
+  function marca(){
+    const c=VIVO.cruce,m=new Map();
+    if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
+    for(const id in nodes){
+      const n=nodes[id],g=n.g,a=m.get(id);
+      g.classList.toggle('tv-vacia',!a);
+      g.classList.toggle('tv-on',!!a);
+      for(const k of ['nal','int','dud'])g.classList.toggle('tv-'+k,!!a&&(a.tipoOp===k||(k==='dud'&&a.tipoOp==='?')));
+      let t=g.querySelector('text.tvcat');
+      if(a){
+        if(!t){t=S('text',{class:'tvcat'},g);}
+        const cat=a.cat||null;
+        const k=(a.modelo||'')+'|'+(cat||'');
+        if(n._tvk!==k){n._tvk=k;try{sizeNode(id,tamNodo(id,a.modelo||null));}catch(e){}}
+        t.textContent=cat?'Cat. '+cat:'Cat. ?';
+        t.setAttribute('x',0);t.setAttribute('y',-(n.s/2+8));
+        t.style.fill=a.opcol||'';
+        TVMARC.add(id);
+      }else{
+        if(t)t.remove();
+        if(TVMARC.has(id)){TVMARC.delete(id);n._tvk=null;try{sizeNode(id,tamNodo(id,null));}catch(e){}}
+      }
+    }
+  }
+  const _rmTv=renderMap;renderMap=function(){_rmTv();try{marca();}catch(e){}};
   /* cada vez que llega algo nuevo, se vuelve a pintar */
   const _vp=vivoPinta;vivoPinta=function(){_vp();try{pinta();}catch(e){}};
   const _vt=vivoTrae;vivoTrae=async function(a){const r=await _vt(a);TV.revisado=Date.now()/1000;try{pinta();}catch(e){}return r;};

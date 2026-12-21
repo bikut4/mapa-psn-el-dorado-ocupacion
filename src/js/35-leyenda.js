@@ -26,6 +26,11 @@ function leyItems(){
       leyItem('#64748b','t','Sale','↑'),leyItem('var(--m-bad)','d','Cerrada'));
   }else if(asg){
     it.push(leyItem('#a16207','d','Criterio propio'),leyItem('#7dd3fc','d','Por la sala'),leyItem('#14b8a6','d','Confirmada ADS-B'));
+  }else if(vivo&&P==='vivo'){ /* v100: en Operación en tiempo real manda el tipo de operación */
+    const C=window.TV_OPCOL||{};
+    it.length=0;
+    it.push(leyItem(C.nal,'f','Nacional'),leyItem(C.int,'f','Internacional'),leyItem(C['?'],'f','Por confirmar'),
+      leyItem('#94a3b8','r','PSN vacía (tenue)'),leyItem('#64748b','t','Categoría del avión','C'),leyItem('#64748b','d','Sin señal, último visto'));
   }else if(vivo){
     it.push(leyItem(VIVO_COL.ambas,'d','Coinciden'),leyItem(VIVO_COL.distinto,'d','Avión distinto'),
       leyItem(VIVO_COL.solo_os,'d','Solo OpenSky'),leyItem(VIVO_COL.solo_op,'d',vivoTxt('solo_op')));
