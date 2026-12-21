@@ -1,5 +1,11 @@
 # Historial
 
+## v101 — tiempo real: tamaños de categoría bien distintos
+- En **Operación en tiempo real** cada categoría se dibuja con un tamaño claramente distinto para
+  reconocerla de un vistazo: B pequeña, C normal, D casi una vez y media, E casi el doble y F más
+  del doble. Si solo se conoce la categoría y no el modelo, se usa la silueta típica de esa
+  categoría. Las demás secciones siguen a escala real.
+
 ## v100 — tiempo real: se distingue lo ocupado, la categoría y si es nacional o internacional
 - En **Operación en tiempo real** las PSN vacías se ven **tenues**, para que resalten las ocupadas.
 - Cada PSN con avión muestra la **silueta de su avión a la escala de su categoría** y la letra
