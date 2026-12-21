@@ -1,5 +1,10 @@
 # Historial
 
+## v102 — el inspector de plataforma no cuenta como avión
+- Los indicativos que empiezan por **IP** son el inspector de plataforma (personal de OPAIN
+  haciendo verificaciones), no aviones: ya no ocupan PSN ni aparecen en la ocupación en vivo,
+  en Operación en tiempo real ni en la memoria del robot.
+
 ## v101 — tiempo real: tamaños de categoría bien distintos
 - En **Operación en tiempo real** cada categoría se dibuja con un tamaño claramente distinto para
   reconocerla de un vistazo: B pequeña, C normal, D casi una vez y media, E casi el doble y F más

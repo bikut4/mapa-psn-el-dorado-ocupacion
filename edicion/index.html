@@ -9746,7 +9746,10 @@ function vivoTipo(a){
   return a;
 }
 /* Un avión de cualquier fuente -> registro de ocupación (mismo formato que OCU.aeronaves) */
+/* v102: IP… es el inspector de plataforma (vehículo de OPAIN), no un avión: no ocupa PSN */
+function vivoNoAvion(a){return /^IP/i.test(String(a&&a.cs||'').trim());}
 function vivoUbica(a,fuente){
+  if(vivoNoAvion(a))return null;
   const r=vivoTipo(Object.assign({},a,{fuente}));
   if(r.psn&&P[r.psn]){r.estado='en_psn';r.dist=r.dist||0;return r;}
   if(r.lat==null||r.lon==null||isNaN(r.lat)||isNaN(r.lon))return null;
