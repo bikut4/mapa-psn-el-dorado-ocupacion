@@ -1,5 +1,10 @@
 # Historial
 
+## v96d — la barra de la Línea del tiempo sigue la paleta
+- En computador, la barra de arriba de la Línea del tiempo ya no es negra fija: toma el degradado
+  de la paleta elegida en el menú de inicio, con botones redondeados, y el menú «Mostrar» usa los
+  colores claros u oscuros de esa paleta.
+
 ## v96c — más paletas claras
 - Tres paletas claras nuevas en el menú de inicio: **Institucional** (azul marino y dorado, sobria,
   pensada para presentaciones técnicas a externos), **Cielo despejado** (azul petróleo y celeste) y
