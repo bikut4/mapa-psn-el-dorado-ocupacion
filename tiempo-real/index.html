@@ -1893,7 +1893,7 @@ body #map{background:var(--bg-app)}
 /* ===== v99: hangares de aviación general y de Estado en el análisis ===== */
 .ga-sec .ga-cap{width:64px;min-height:36px;font:inherit;font-weight:700;text-align:center;border-radius:10px;border:1px solid var(--border-color,#cbd5e1);background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a)}
 .ga-sec td small{color:var(--text-muted,#64748b)}
-/* ===== v101: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
+/* ===== v102: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
 .ga-box-in{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px}
 .ga-modo button{white-space:nowrap}
 
@@ -10464,7 +10464,7 @@ function anlCalcula(D,B){
   const ini=new Array(n+1),fin=new Array(n+1);
   for(const s of D.stays){const a=Math.max(0,s.i0),b=Math.min(n,s.i1);if(b<=a)continue;(ini[a]=ini[a]||[]).push(s);(fin[b]=fin[b]||[]).push(s);}
   const occ=new Map(),blkN=new Int16Array(n),blkH={},causa={},par={};
-  /* v101: cerradas por espigón a cada paso, y quién las cierra (pasajeros o carga, y desde qué espigón) */
+  /* v102: cerradas por espigón a cada paso, y quién las cierra (pasajeros o carga, y desde qué espigón) */
   const ZK=PER_ZONAS.map(z=>z[0]),zDe={},zIdx=k=>ZK.indexOf(k);
   const blkZ=ZK.map(()=>new Int16Array(n)),causaCls={pax:0,carga:0},causaZ={};
   for(let i=0;i<n;i++){
@@ -10539,7 +10539,7 @@ function anlCalcula(D,B){
   const zonas=PER_ZONAS.map(([k,nom])=>{const cu=zona[k],tot=IDS.filter(id=>perZonaDe(id)===k).length;const m=cu?perMaxI(cu,M):{max:0,i:0};
     let mt=0;for(const [id,s] of MR.porPsn)if(perZonaDe(id)===k)mt+=s;
     return{k,nom,tot,max:m.max,i:m.i,prom:cu?prom(cu):0,mant:mt*ph};}).filter(z=>z.tot);
-  /* v101: pasajeros y carga por separado */
+  /* v102: pasajeros y carga por separado */
   const clsDe=s=>s.carga?'carga':'pax';
   const cls=perCurvas(D.stays,n,clsDe);
   const sep=['pax','carga'].map(k=>{
@@ -10553,7 +10553,7 @@ function anlCalcula(D,B){
     const zTop=Object.keys(zs).sort((a,b)=>zs[b]-zs[a]).slice(0,3).map(z=>((PER_ZONAS.find(x=>x[0]===z)||[z,z])[1])+' '+Math.round(zs[z]/Math.max(1,pa)*100)+' %');
     return{k,nom:k==='carga'?'Carga':'Pasajeros',vuelos:vu,llegan:ll,salen:sa,max:m.max,i:m.i,prom:cu?prom(cu):0,horas:pa*ph,psn:ps.size,
       cont:pa?cn/pa*100:0,sin,cierra:causaCls[k]*ph,zTop};});
-  /* v101: ocupación y restricciones por espigón */
+  /* v102: ocupación y restricciones por espigón */
   const espig=PER_ZONAS.map(([k,nom],zi)=>{
     const ids=IDS.filter(id=>perZonaDe(id)===k),tot=ids.length;if(!tot)return null;
     const cu=zona[k],m=cu?perMaxI(cu,M):{max:0,i:0};
@@ -10701,7 +10701,7 @@ function anlPinta(){
       if(c.ej.length)h+='<small class="lp-note">Ejemplos: '+c.ej.map(e=>esc(e.v)+' de '+esc(e.de)+' a '+esc(e.a)).join(' · ')+'</small>';}
   }else h+='<small class="lp-note">No hay mantenimientos ni restricciones temporales que toquen este periodo.</small>';
   h+='</div>';
-  /* v101: pasajeros y carga por separado */
+  /* v102: pasajeros y carga por separado */
   {const [P1,C1]=R.sep;const f=(t,a,b)=>[t,a(P1),a(C1)];
    h+=`<div class="anl-sec"><div class="an-t">✈️ Pasajeros y 📦 carga, por separado</div>${anlTabla(['','✈️ Pasajeros','📦 Carga'],[
      f('Vuelos atendidos',x=>'<b>'+x.vuelos+'</b>'),
@@ -10715,7 +10715,7 @@ function anlPinta(){
      f('Horas-PSN que cierra a sus vecinas',x=>anlH(x.cierra)),
      f('Dónde se parquea más',x=>x.zTop.map(esc).join('<br>')||'—')],'anl-sep')}
      <small class="lp-note">Carga son los vuelos marcados como carga (en el banco de pruebas, o la zona «carga» de tus archivos); todo lo demás cuenta como pasajeros.</small></div>`;}
-  /* v101: ocupación y restricciones por espigón */
+  /* v102: ocupación y restricciones por espigón */
   h+=`<div class="anl-sec"><div class="an-t">Ocupación y restricciones por espigón</div>${anlTabla(['Espigón','PSN','Pico','Cuándo','Prom.','Uso prom.','Horas pasajeros','Horas carga','Cerradas a la vez (máx.)','Cerradas prom.','Horas-PSN cerradas','Libres en el pico','La más cerrada','La cierra sobre todo','Manto.'],
     R.espig.map(z=>['<b>'+esc(z.nom)+'</b>',z.tot,'<b>'+z.max+'</b>',z.max?anlIr(z.i,hp(z.i)):'—',anlN(z.prom,1),pct(z.uso),anlH(z.horasPax),z.horasCarga?anlH(z.horasCarga):'—',
       z.blkMax?'<b>'+z.blkMax+'</b> · '+anlIr(z.blkI,hp(z.blkI)):'0',anlN(z.blkProm,1),anlH(z.blkH),z.libres,
@@ -11090,6 +11090,16 @@ if(PAGINA==='vivo')(function(){
   /* v100: en el mapa, las PSN vacías se apagan y las ocupadas muestran la silueta de su avión a la
      escala de su categoría, el color de la operación y la letra de la categoría */
   const TVMARC=new Set();
+  /* v101: en esta sección las categorías se exageran para distinguirlas de un vistazo:
+     B pequeño, C normal y de ahí cada categoría bastante más grande que la anterior */
+  const TV_ESC={A:.6,B:.7,C:1,D:1.45,E:1.9,F:2.35};
+  const TV_MOD={B:'AT7',C:'320',D:'763',E:'788',F:'388'};  /* silueta típica cuando solo se sabe la categoría */
+  function tvTam(id,a){
+    let mod=a.modelo||null;
+    if(!mod&&a.cat&&TV_MOD[a.cat]&&catOf(TV_MOD[a.cat])===a.cat)mod=TV_MOD[a.cat];
+    const d=tamNodo(id,mod),c=a.cat||d.cat,f=TV_ESC[c]||1;
+    return Object.assign({},d,{w:d.w*f,h:d.h*f,env:d.env*f});
+  }
   function marca(){
     const c=VIVO.cruce,m=new Map();
     if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
@@ -11103,7 +11113,7 @@ if(PAGINA==='vivo')(function(){
         if(!t){t=S('text',{class:'tvcat'},g);}
         const cat=a.cat||null;
         const k=(a.modelo||'')+'|'+(cat||'');
-        if(n._tvk!==k){n._tvk=k;try{sizeNode(id,tamNodo(id,a.modelo||null));}catch(e){}}
+        if(n._tvk!==k){n._tvk=k;try{sizeNode(id,tvTam(id,a));}catch(e){}}
         t.textContent=cat?'Cat. '+cat:'Cat. ?';
         t.setAttribute('x',0);t.setAttribute('y',-(n.s/2+8));
         t.style.fill=a.opcol||'';
@@ -11131,7 +11141,7 @@ if(PAGINA==='vivo')(function(){
    Con el ajuste apagado, todas se ubican en las terminales y se resaltan igual. */
 /* Todo con var y armado en gaIni(): el mapa se dibuja al cargar, antes de que este archivo corra. */
 var GA_K,GA_CFG,GA_COL,GA_MAT,GA_ESTADO,GA_MOD,GA_MOTIVO;
-/* v101: tres formas de tratarla. quitar = fuera de todo, sin excepción; hangar = a sus hangares
+/* v102: tres formas de tratarla. quitar = fuera de todo, sin excepción; hangar = a sus hangares
    mientras quepan (si se llenan, la C o mayor va a la terminal en rosado); contar = en las terminales */
 var GA_MODOS={quitar:'🚫 Quitarla de todo',hangar:'🛩 A sus hangares',contar:'Contarla en las terminales'};
 var GA_MODOS_TIT={quitar:'Toda la aviación general y militar sale de los análisis y de las líneas del tiempo, sin excepción',
@@ -11336,7 +11346,7 @@ document.addEventListener('change',e=>{
   GA_HANG[z].cap=v;gaHangGuarda();gaRecalcula();
   toast(GA_HANG[z].nom+': '+v+' espacios supuestos.');
 });
-/* ---- v101: el mismo apartado en la Línea del tiempo y en el periodo de Ocupación ---- */
+/* ---- v102: el mismo apartado en la Línea del tiempo y en el periodo de Ocupación ---- */
 function gaPonApartados(){
   const caja=(id)=>{const d=document.createElement('details');d.className='ocu-sec ga-box';d.id=id;d.open=true;
     d.innerHTML='<summary>🛩 Aviación general y militar</summary><div class="psn-chips per-chips ga-modo"></div>'+

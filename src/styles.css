@@ -1875,7 +1875,7 @@ body #map{background:var(--bg-app)}
 /* ===== v99: hangares de aviación general y de Estado en el análisis ===== */
 .ga-sec .ga-cap{width:64px;min-height:36px;font:inherit;font-weight:700;text-align:center;border-radius:10px;border:1px solid var(--border-color,#cbd5e1);background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a)}
 .ga-sec td small{color:var(--text-muted,#64748b)}
-/* ===== v101: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
+/* ===== v102: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
 .ga-box-in{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px}
 .ga-modo button{white-space:nowrap}
 

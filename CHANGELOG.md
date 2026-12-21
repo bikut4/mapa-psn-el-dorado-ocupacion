@@ -1,6 +1,6 @@
 # Historial
 
-## v101 — aviación general, sugeridas por franja horaria y app instalable
+## v102 — aviación general, sugeridas por franja horaria y app instalable
 - **📊 Análisis técnico: pasajeros y carga por separado.** Una tabla nueva compara las dos
   operaciones: vuelos, llegadas y salidas, pico en tierra y a qué hora, promedio, horas en tierra,
   PSN usadas, % en contacto, vuelos sin posición, cuántas horas-PSN le cierra cada una a sus vecinas
@@ -59,6 +59,12 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+## v101 — tiempo real: tamaños de categoría bien distintos
+- En **Operación en tiempo real** cada categoría se dibuja con un tamaño claramente distinto para
+  reconocerla de un vistazo: B pequeña, C normal, D casi una vez y media, E casi el doble y F más
+  del doble. Si solo se conoce la categoría y no el modelo, se usa la silueta típica de esa
+  categoría. Las demás secciones siguen a escala real.
+
 ## v100 — tiempo real: se distingue lo ocupado, la categoría y si es nacional o internacional
 - En **Operación en tiempo real** las PSN vacías se ven **tenues**, para que resalten las ocupadas.
 - Cada PSN con avión muestra la **silueta de su avión a la escala de su categoría** y la letra
