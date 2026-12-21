@@ -1,5 +1,17 @@
 # Historial
 
+## v106 — Swing gate con planos 4.70 y 8.70, y la línea del tiempo guarda más
+- El **módulo del Swing gate** de Operación en tiempo real ahora tiene pestañas: **Resumen**,
+  **Plano 4.70**, **Plano 8.70** y **Llegan y salen**. Los planos son los de la app de Swing gate,
+  con las **puertas abiertas y cerradas** que ella calcula para los vuelos de ahora (o de la foto
+  que estés viendo en la línea del tiempo). No cambia nada de lo que tengas guardado en esa app.
+- Los vuelos que llegan salen de la bitácora del robot (y de Flightradar24 si pusiste la clave);
+  los que salen, del tablero de salidas pegado o de lo que el robot vio salir.
+- **Línea del tiempo**: el robot guarda ahora un archivo por día y conserva **60 días**; el
+  navegador guarda lo que trae hasta **180 días**. **📅 Día anterior** carga el día de antes, y con
+  la clave de Flightradar24 aparece **⏪ Horas pasadas (FR24)** para traer horas que ya pasaron
+  (gasta créditos).
+
 ## v105 — Flightradar24 con tu clave
 - En el **menú inicial** hay una sección **🔑 Flightradar24 (API oficial)**: pegas la clave (token)
   de tu cuenta de la API, eliges cada cuánto pedir (solo con 🔄 Actualizar, 2, 5, 10 o 15 min) y

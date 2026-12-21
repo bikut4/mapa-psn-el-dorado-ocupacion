@@ -1,0 +1,25 @@
+<script>
+/* v106: Swing gate dentro de Operación en tiempo real (tiempo-real/swing.html#embebido).
+   Esta copia no guarda nada: así no pisa los vuelos que el usuario tiene en la app de Swing gate
+   (mismo sitio, mismo almacenamiento) y no abre la guía. */
+(function(){if(!/embebido/.test(location.hash))return;
+  document.documentElement.classList.add('sg-emb');
+  var g=Storage.prototype.getItem,s=Storage.prototype.setItem,NO={swingSemana3:1,swingNivel:1,swingVista:1};
+  Storage.prototype.getItem=function(k){if(k==='swingGuia')return '2';if(NO[k])return null;return g.apply(this,arguments);};
+  Storage.prototype.setItem=function(k){if(NO[k]||k==='swingGuia')return;return s.apply(this,arguments);};
+})();
+</script>
+<style>
+html.sg-emb body{margin:0!important;padding:0!important;background:transparent}
+html.sg-emb main{padding:4px 6px!important;max-width:none!important;margin:0!important}
+html.sg-emb main>*:not(.sg-ver){display:none!important}
+html.sg-emb.sg-n470 .sg-ver.sg-v870,html.sg-emb.sg-n870 .sg-ver.sg-v470{display:none!important}
+html.sg-emb .sg-ver{display:block!important;border:0!important;margin:0!important;padding:0!important;background:none!important}
+html.sg-emb .sg-ver>summary{display:none!important}
+html.sg-emb #temaFab,html.sg-emb #appMenu,html.sg-emb .tema-fab,html.sg-emb .ley,html.sg-emb .leyFija{display:none!important}
+html.sg-emb section.plan.conj,html.sg-emb .guia,html.sg-emb .top h1,html.sg-emb .top p,html.sg-emb #play,html.sg-emb .reloj>span,html.sg-emb #t,
+html.sg-emb #guiaBtn,html.sg-emb #temaBtn,html.sg-emb .menuW,html.sg-emb #nivSel [data-n=conj],html.sg-emb #nivSel [data-n=todo],html.sg-emb footer{display:none!important}
+html.sg-emb .reloj{margin:0 0 4px!important}
+html.sg-emb .nivel{margin:6px 0 2px!important;font-size:15px!important}
+html.sg-emb .plan{margin-top:4px!important}
+</style>
