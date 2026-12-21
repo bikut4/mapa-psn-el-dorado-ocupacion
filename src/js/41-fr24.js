@@ -78,7 +78,12 @@ if(PAGINA==='vivo')(function(){
       return R.filter(x=>x.hex===icao&&x.d==='SKBO'&&x.ater).sort((a,b)=>b.ater-a.ater)[0]||null;},
     salida(icao,desde){const R=VIVO.frRes;if(!R||!icao)return null;icao=icao.toLowerCase();
       return R.filter(x=>x.hex===icao&&x.o==='SKBO'&&x.desp&&(!desde||x.desp>=desde)).sort((a,b)=>a.desp-b.desp)[0]||null;},
-    trae,cfg};
+    trae,cfg,
+    /* v106: aviones en El Dorado en una hora pasada (historic/flight-positions/full) */
+    async historico(t){const c=cfg();if(!c)throw new Error('sin clave');
+      const L=await pide(c,'/historic/flight-positions/full',{timestamp:Math.round(t),bounds:[B.n,B.s,B.w,B.e].join(',')});
+      return L.map(avion).filter(a=>a.icao&&a.lat!=null);}};
+  try{$('tvLinFr').hidden=!cfg();}catch(e){}
   setTimeout(()=>trae(true),900);
   pinta();
 })();

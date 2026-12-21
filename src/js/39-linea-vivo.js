@@ -7,7 +7,9 @@
    página sigue trayendo las nuevas por debajo; «🔴 En vivo» vuelve a la última. */
 if(PAGINA==='vivo')(function(){
   const HIST_URL=VIVO_URL.replace(/envivo\.json$/,'historia.json');
-  const DIAS=7,TVLK='psn_v104_lin';
+  /* v106: el navegador guarda las fotos hasta 180 días (tanto como se pueda); el robot deja un
+     archivo por día en historia/AAAA-MM-DD.json (60 días) con su índice historia/indice.json */
+  const DIAS=180,TVLK='psn_v104_lin',DIA_URL=d=>VIVO_URL.replace(/envivo\.json$/,'historia/'+d+'.json'),IDX_URL=VIVO_URL.replace(/envivo\.json$/,'historia/indice.json');
   const TVT={t:null,i:-1,fotos:[],snap:null,live:null,play:null,vel:1,ocu:new Map()};
   window.TVT=TVT;
   const bar=$('tvLin'),rng=$('tvLinRange');
@@ -54,8 +56,28 @@ if(PAGINA==='vivo')(function(){
     for(const f of L)if(f&&f.e&&!m.has(f.e))m.set(f.e,f);
     TVT.fotos=[...m.values()].sort((a,b)=>a.e-b.e);
   }
+  const pideJ=async u=>{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();};
+  const nuevas=L=>{const k=new Set(TVT.fotos.map(f=>f.e));const n=(L||[]).filter(f=>f&&f.e&&!k.has(f.e));mezcla(n);for(const f of n)guardaLocal(f);return n.length;};
+  TVT.dias=[];TVT.diasCargados=new Set();
   async function trae(){
-    try{const r=await fetch(HIST_URL+'?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();mezcla(j.fotos||[]);for(const f of j.fotos||[])guardaLocal(f);}}catch(e){}
+    try{nuevas((await pideJ(HIST_URL)).fotos);}catch(e){}
+    /* días guardados por el robot: hoy y ayer de entrada, los demás con «📅 Día anterior» */
+    try{TVT.dias=((await pideJ(IDX_URL)).dias||[]).map(d=>d.dia).sort();
+      for(const d of TVT.dias.slice(-2))await cargaDia(d,true);}catch(e){}
+    pinta();
+  }
+  async function cargaDia(d,quedo){
+    if(TVT.diasCargados.has(d)&&!quedo)return 0;
+    try{const n=nuevas((await pideJ(DIA_URL(d))).fotos);TVT.diasCargados.add(d);return n;}catch(e){return -1;}
+  }
+  async function diaAnterior(){
+    const b=$('tvLinDia');b.disabled=true;b.textContent='⏳';
+    const t0=TVT.fotos.length?TVT.fotos[0].e:Date.now()/1000;
+    const d0=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota'}).format(new Date(t0*1000));
+    const cand=TVT.dias.filter(d=>d<=d0&&!TVT.diasCargados.has(d)).sort().reverse()[0];
+    let n=0;if(cand)n=await cargaDia(cand);
+    b.disabled=false;b.textContent='📅 Día anterior';
+    toast(cand?(n>0?`Se cargaron ${n} fotos del ${cand}.`:`El ${cand} no trajo fotos nuevas.`):'No hay días más viejos guardados por el robot. Lo que esta página ya trajo queda guardado en este navegador.');
     pinta();
   }
 
@@ -114,7 +136,7 @@ if(PAGINA==='vivo')(function(){
     const f=TVT.t?F[TVT.i]:null;
     $('tvLinT').textContent=f?`${dia(f.e)} · ${hm(f.e)} · ${ocupadas(f)} PSN`:`🔴 Ahora${TVT.live?' · foto de las '+hm(TVT.live.epoch):''}`;
     $('tvLinVivo').classList.toggle('on',!TVT.t);
-    $('tvLinN').textContent=`${n} fotos guardadas, desde ${dia(t0)} ${hm(t0)}, una cada 5 min (las del robot de las últimas 24 h y las que esta página ha traído en los últimos ${DIAS} días).`;
+    $('tvLinN').textContent=`${n} fotos guardadas, desde ${dia(t0)} ${hm(t0)}, del robot (cada 5 min cuando GitHub lo deja correr) y las que esta página ha traído; quedan guardadas en este navegador.`;
     document.body.classList.toggle('tv-pasado',!!TVT.t);
   }
   const hh=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',hour12:true}).format(new Date(ts*1000)).replace(/\s?a\.\s?m\.|\s?p\.\s?m\./,m=>/p/.test(m)?'p':'a');
@@ -124,6 +146,8 @@ if(PAGINA==='vivo')(function(){
   $('tvLinNext').onclick=()=>{para();if(TVT.t)ir(TVT.i+1);};
   $('tvLinPlay').onclick=juega;
   $('tvLinVivo').onclick=vivo;
+  $('tvLinDia').onclick=diaAnterior;
+  $('tvLinFr').onclick=()=>frPasado();
   $('tvLinVel').onclick=()=>{const k=VELS.findIndex(v=>v[0]===TVT.vel);const v=VELS[(k+1)%VELS.length];TVT.vel=v[0];$('tvLinVel').textContent=v[1];if(TVT.play){para();juega();}};
   /* mostrar u ocultar la línea (se recuerda) */
   function muestra(on){bar.hidden=!on;try{localStorage.setItem(TVLK,on?'1':'0');}catch(e){}$('tvLinTog').classList.toggle('on',on);
@@ -132,7 +156,27 @@ if(PAGINA==='vivo')(function(){
   $('tvLinTog').onclick=()=>muestra(bar.hidden);
   let ini='1';try{ini=localStorage.getItem(TVLK)||'1';}catch(e){}
   muestra(ini==='1');
-  window.__tvLin={trae,ir,vivo,pinta};
+  /* v106: horas pasadas desde Flightradar24 (posiciones históricas, gasta créditos): una foto cada 15 min */
+  async function frPasado(){
+    const F=window.__fr24,c=F&&F.cfg();
+    if(!c){toast('Para traer horas pasadas pon la clave de Flightradar24 en el menú inicial.',true);return;}
+    const h=+prompt('¿Cuántas horas hacia atrás traer de Flightradar24? (una foto cada 15 min; cada foto gasta créditos)','6');
+    if(!h||h<0)return;
+    const b=$('tvLinFr');b.disabled=true;
+    const fin=Math.floor(Date.now()/1000/900)*900,ini=fin-Math.min(h,72)*3600,ya=new Set(TVT.fotos.map(f=>Math.round(f.e/300)));
+    let n=0,mal='';
+    for(let t=ini;t<fin;t+=900){
+      if(ya.has(Math.round(t/300)))continue;
+      b.textContent='⏳ '+new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit'}).format(new Date(t*1000));
+      try{const L=await F.historico(t);
+        const fo={e:t,h:'',fr:1,a:L.filter(a=>a.suelo).map(a=>[a.icao,a.cs||'',a.lat,a.lon,a.vel||0,a.tipo||'',0,0,a.intl==null?null:(a.intl?1:0)])};
+        nuevas([fo]);n++;}catch(e){mal=e.message;break;}
+    }
+    b.disabled=false;b.textContent='⏪ Horas pasadas (FR24)';
+    toast(mal?`Flightradar24: ${mal}${n?` (alcanzaron a llegar ${n} fotos)`:''}`:`Llegaron ${n} fotos de Flightradar24.`,!!mal);
+    pinta();
+  }
+  window.__tvLin={trae,ir,vivo,pinta,diaAnterior,frPasado};
   leeLocal().then(L=>{mezcla(L);pinta();trae();});
   setInterval(()=>{if(!document.hidden)trae();},5*60000);
   pinta();

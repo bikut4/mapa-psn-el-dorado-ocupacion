@@ -1,0 +1,21 @@
+<script>
+/* v106: recibe de Operación en tiempo real los vuelos (llegando y saliendo) y la hora a mostrar */
+(function(){if(!/embebido/.test(location.hash))return;
+  /* la app arma sus secciones al cargar: se marcan las que llevan cada plano y se dejan abiertas */
+  function marca(){[['plano','sg-v470'],['plano870','sg-v870']].forEach(function(x){var el=document.getElementById(x[0]);if(!el)return;
+    var c=el.closest('main>*');if(!c)return;c.classList.add('sg-ver',x[1]);if(c.tagName==='DETAILS')c.open=true;
+    var d=el.closest('details');if(d)d.open=true;});}
+  function nivel(n){var r=document.documentElement;r.classList.toggle('sg-n470',n!=='870');r.classList.toggle('sg-n870',n==='870');
+    var b=document.querySelector('#nivSel [data-n="'+n+'"]');if(b&&!b.classList.contains('on'))b.click();marca();}
+  addEventListener('message',function(ev){var d=ev.data;if(!d||!d.sgEmb)return;
+    try{
+      if(d.nivel)nivel(d.nivel);
+      window.__sgSet(d.acc?d.acc.map(function(a,i){var o={};for(var k in a)o[k]=a[k];o.r=o.r||('vivo'+i);o.f=o.f||'vivo';return o;}):null,d.t);
+      pintar();
+      parent.postMessage({sgEmbOk:1,alto:document.documentElement.scrollHeight},'*');
+    }catch(e){parent.postMessage({sgEmbErr:String(e&&e.message||e)},'*');}
+  });
+  nivel('470');
+  parent.postMessage({sgEmbListo:1},'*');
+})();
+</script>
