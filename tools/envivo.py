@@ -132,6 +132,66 @@ def cerca(a, b, m=40):
     return dx * dx + dy * dy < m * m
 
 
+BITA_H = 20            # horas de bitácora que se guardan
+
+
+def bitacora(prev, todos, memoria, ahora):
+    """v103: bitácora de cada avión en tierra: cuándo aterrizó, cuándo quedó quieto en su sitio
+    (llegada a la PSN), cuándo salió de él y cuándo despegó, con el indicativo con que llegó y
+    el con que salió (las aerolíneas lo cambian al vuelo de salida antes del remolque).
+    Cada foto es cada 5 min, así que las horas son aproximadas (± 3 min)."""
+    t0 = prev.get('epoch') or ahora
+    medio = (t0 + ahora) // 2 if ahora - t0 < 900 else ahora
+    antes = {a['icao']: a for a in (prev.get('aeronaves') or [])}
+    bita = [e for e in prev.get('bitacora') or [] if ahora - (e.get('salio') or e.get('llego') or 0) < BITA_H * 3600]
+    abiertas = {e['icao']: e for e in bita if not e.get('salio')}
+    recordados = {a['icao'] for a in memoria}
+    for ic, a in todos.items():
+        cs = (a.get('cs') or '').strip().upper()
+        p = antes.get(ic)
+        # aterrizaje: en la foto anterior iba en el aire y ahora está en tierra
+        if a.get('suelo'):
+            if p and not p.get('suelo'):
+                a['aterrizo'] = medio
+            elif p and p.get('aterrizo'):
+                a['aterrizo'] = p['aterrizo']
+        quieto = a.get('suelo') and (a.get('vel') or 0) < QUIETO_KT
+        e = abiertas.get(ic)
+        if quieto:
+            if e and not cerca(e, a, 150):            # lo remolcaron a otro sitio
+                e['salio'] = medio; e['como'] = 'remolque'; e = None
+            if not e:
+                e = {'icao': ic, 'llego': medio if p else ahora, 'llego_ok': bool(p),
+                     'lat': a['lat'], 'lon': a['lon'], 'cs_in': cs}
+                if a.get('aterrizo'):
+                    e['aterrizo'] = a['aterrizo']
+                bita.append(e); abiertas[ic] = e
+            if cs and cs != e.get('cs_in'):
+                e['cs_out'] = cs
+            for k in ('tipo', 'matricula'):
+                if a.get(k):
+                    e[k] = a[k]
+        elif e:
+            if cs and cs != e.get('cs_in'):
+                e['cs_out'] = cs
+            if not a.get('suelo') or not cerca(e, a, 60):  # rodando lejos de su sitio o ya en el aire
+                e['salio'] = medio; e['como'] = 'despegue' if not a.get('suelo') else 'rodaje'
+                if not a.get('suelo'):
+                    e['despego'] = medio
+                abiertas.pop(ic, None)
+    for ic, e in list(abiertas.items()):
+        if ic not in todos and ic not in recordados:
+            e['salio'] = medio; e['como'] = 'sin señal'
+    # despegue de los que salieron rodando en una foto anterior
+    for e in bita:
+        a = todos.get(e['icao'])
+        if e.get('salio') and not e.get('despego') and a and not a.get('suelo') and ahora - e['salio'] < 3600:
+            e['despego'] = medio
+            if (a.get('cs') or '').strip().upper() not in ('', e.get('cs_in')):
+                e['cs_out'] = (a.get('cs') or '').strip().upper()
+    return bita
+
+
 def siguen_volando(memoria, hdr):
     """Pregunta a OpenSky por los recordados (1 consulta por lista). Los que aparecen en el aire,
     o en tierra lejos de donde se les recordaba, ya no están en esa PSN."""
@@ -226,6 +286,29 @@ def main():
             a['origen'], a['destino'] = r['o'], r['d']
             a['ruta'] = (r.get('on') or r['o']) + ' – ' + (r.get('dn') or r['d'])
             a['intl'] = not (r['o'].startswith('SK') and r['d'].startswith('SK'))
+    # v103: bitácora (llegadas y salidas de cada sitio), con OpenSky y la segunda red juntas
+    todos = {a['icao']: a for a in ((red2 or {}).get('aeronaves') or [])}
+    todos.update(vistos)
+    bita = bitacora(prev, todos, memoria + ((red2 or {}).get('memoria') or []), ahora)
+    for e in bita:
+        for k, cs in (('in', e.get('cs_in')), ('out', e.get('cs_out'))):
+            r = rutas.get(cs or '') or {}
+            if r.get('o') and r.get('d'):
+                e['ruta_' + k] = [r['o'], r['d'], r.get('on') or r['o'], r.get('dn') or r['d']]
+    for e in bita:                                # rutas de los indicativos de salida aún sin consultar
+        cs = e.get('cs_out')
+        if cs and cs not in rutas and nuevas < 25 and cs[:3].isalpha():
+            nuevas += 1
+            try:
+                fr = get('https://api.adsbdb.com/v0/callsign/' + cs, timeout=10)['response']['flightroute']
+                o, d = fr.get('origin') or {}, fr.get('destination') or {}
+                rutas[cs] = {'t': ahora, 'o': o.get('icao_code'), 'd': d.get('icao_code'),
+                             'on': o.get('municipality'), 'dn': d.get('municipality')}
+            except urllib.error.HTTPError as ex:
+                if ex.code == 404:
+                    rutas[cs] = {'t': ahora}
+            except Exception:
+                pass
     json.dump(rutas, open(os.path.join(OUT, 'rutas.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     hora = datetime.datetime.fromtimestamp(ahora, TZ).strftime('%Y-%m-%d %H:%M')
@@ -233,13 +316,13 @@ def main():
            'epoch': ahora, 'hora_local': hora,
            'aeronaves': sorted(vistos.values(), key=lambda a: a['icao']),
            'memoria': sorted(memoria, key=lambda a: a['icao']),
-           'red2': red2, 'fallas': fallas}
+           'red2': red2, 'bitacora': bita, 'fallas': fallas}
     json.dump(out, open(os.path.join(OUT, 'envivo.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     json.dump(tipos, open(os.path.join(OUT, 'tipos.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     n2 = len((red2 or {}).get('aeronaves') or [])
-    print(f'{hora}: OpenSky {len(vistos)} vistos, {len(memoria)} en memoria | {(red2 or {}).get("fuente", "segunda red")} {n2} | fallas {fallas}')
+    print(f'{hora}: OpenSky {len(vistos)} vistos, {len(memoria)} en memoria | {(red2 or {}).get("fuente", "segunda red")} {n2} | bitácora {len(bita)} ({sum(1 for e in bita if not e.get('salio'))} en su sitio) | fallas {fallas}')
 
 
 if __name__ == '__main__':
