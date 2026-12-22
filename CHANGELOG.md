@@ -4,6 +4,10 @@
 - El robot empezó a guardar fotos por día el 21 de diciembre, por eso **📅 Día anterior** decía que
   no había nada. Ahora, si no hay fotos más viejas, muestra esos días **estimados** con las
   llegadas y salidas reales de la última semana (barras rayadas) y lo explica en el aviso.
+- El robot ya corrió, pero **OpenSky le negó los vuelos pasados** (error 403): el robot entra sin
+  cuenta y esa consulta exige una cuenta (gratis) de OpenSky. Mientras tanto, si tienes la clave de
+  Flightradar24 en el menú inicial, el botón **✈ Traer 7 días de Flightradar24** (en el periodo y al
+  pedir el día anterior) trae la semana real y la guarda solo en este navegador.
 - El robot ahora también corre cada vez que se publica un cambio, además de su horario (GitHub
   atrasa mucho el horario de cada 5 minutos).
 

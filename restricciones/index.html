@@ -11784,7 +11784,9 @@ if(PAGINA==='vivo')(function(){
     let ne=0;try{if(window.__semr){await __semr.trae(true);ne=__semr.fotosVivo();}}catch(e){}
     if(ne>0){toast(`El robot guarda fotos desde el ${TVT.dias[0]||'21 de diciembre'}. Para los días anteriores se muestran ${ne} momentos estimados con las llegadas y salidas reales de la última semana (barras rayadas).`);
       const F=TVT.fotos;if(F.length)ir(0);}
-    else toast(`El robot guarda fotos desde el ${TVT.dias[0]||'21 de diciembre'}; no hay días más viejos. La operación real de la última semana (OpenSky) aún no ha llegado: el robot la trae en su próxima corrida.`,true);
+    else if(window.__semr&&__semr.frCfg()){toast(`El robot guarda fotos desde el ${TVT.dias[0]||'21 de diciembre'}. ${SEMR.robErr||''}. Puedes traer la semana de Flightradar24 con tu clave.`);
+      const n2=await __semr.botonFr();if(n2&&TVT.fotos.length)ir(0);}
+    else toast(`El robot guarda fotos desde el ${TVT.dias[0]||'21 de diciembre'}; no hay días más viejos. ${SEMR.robErr?SEMR.robErr+'. ':''}Para ver la semana pasada: pon la clave de Flightradar24 en el menú inicial, o crea una cuenta gratis de OpenSky para el robot.`,true);
     pinta();
   }
 
@@ -12141,16 +12143,71 @@ if(PAGINA==='vivo')(function(){
 var SEMR={j:null,err:'',rot:null,C:null,filas:null,prom:null};
 const SEMR_URL=VIVO_URL.replace(/envivo\.json$/,'semana.json');
 const SEMR_CARGA=/^(LCO|LAE|ABX|UPS|FDX|DHL|DAE|GTI|CKS|AJT|KRE|CLX|BCS|TPA|MAA|CWC|SWN|GEC|BOX|LTG|CAO|QAC|ATN|KYE)/;
+/* v113: semana traída de Flightradar24 con la clave del usuario (solo en este navegador, no viaja) */
+const SEMR_FRK='psn_v113_semfr';
+function semrFrLee(){try{return JSON.parse(localStorage.getItem(SEMR_FRK)||'null');}catch(e){return null;}}
+const semrFrCfg=()=>{try{const c=JSON.parse(localStorage.getItem('psn_v105_fr24')||'null');return c&&c.token?c:null;}catch(e){return null;}};
+/* junta el archivo del robot y lo traído de Flightradar24: por día manda el que tenga vuelos */
+function semrJunta(rob,fr){
+  const dias={};
+  for(const src of [fr,rob])if(src&&src.dias)for(const d in src.dias){const D=src.dias[d];if((D.ll||[]).length+(D.sa||[]).length)dias[d]=D;}
+  if(!Object.keys(dias).length)return null;
+  return{v:1,dias,fuente:[rob&&Object.keys(rob.dias||{}).length?'OpenSky (robot)':null,fr?'Flightradar24':null].filter(Boolean).join(' + ')};
+}
 function semrTrae(forzar){
   if(SEMR.prom&&!forzar)return SEMR.prom;
   /* primero el índice (pequeño): solo si el robot ya dejó semana.json se pide (sin error 404 antes) */
   const IDX=VIVO_URL.replace(/envivo\.json$/,'historia/indice.json');
   SEMR.prom=fetch(IDX+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
-    .then(ix=>{if(!ix||!ix.semana||!ix.semana.dias)throw new Error('el robot aún no ha dejado la operación de los últimos días');
-      return fetch(SEMR_URL+'?t='+Date.now(),{cache:'no-store'});}).then(r=>{if(!r.ok)throw new Error(r.status===404?'el robot aún no ha dejado la operación de los últimos días':'respuesta '+r.status);return r.json();})
-    .then(j=>{SEMR.j=j;SEMR.err='';SEMR.rot=null;SEMR.filas=null;return j;})
+    .then(ix=>ix&&ix.semana?fetch(SEMR_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null):null)
+    .then(rob=>{
+      SEMR.rob=rob;
+      const f=rob&&(rob.fallas||[]).join(' ');
+      SEMR.robErr=!rob?'el robot aún no ha dejado la operación de los últimos días':
+        (!Object.keys(rob.dias||{}).length?(/403|401/.test(f||'')?'OpenSky no deja al robot traer vuelos pasados sin una cuenta (gratis) de OpenSky':'OpenSky no entregó vuelos pasados'+(f?' ('+f.slice(0,80)+')':'')):'');
+      const j=semrJunta(rob,semrFrLee());
+      SEMR.j=j;SEMR.rot=null;SEMR.filas=null;SEMR.err=j?'':SEMR.robErr;
+      if(!j){SEMR.prom=null;return null;}
+      return j;})
     .catch(e=>{SEMR.err=e.message;SEMR.prom=null;return null;});
   return SEMR.prom;
+}
+/* trae 7 días de llegadas y salidas de SKBO de Flightradar24 (flight-summary/light, un día por consulta; gasta créditos) */
+async function semrTraeFr(dias){
+  const c=semrFrCfg();if(!c)throw new Error('pon primero la clave de Flightradar24 en el menú inicial');
+  dias=dias||7;
+  const base=(c.base||'https://fr24api.flightradar24.com/api').replace(/\/+$/,'');
+  const ep=x=>{if(!x)return null;const t=Date.parse(/Z|[+-]\d\d:?\d\d$/.test(x)?x:x+'Z');return isNaN(t)?null:Math.round(t/1000);};
+  const iso=t=>new Date(t*1000).toISOString().slice(0,19);
+  const hoy=perISO(Date.now()/1000),out={v:1,fuente:'Flightradar24',t:Math.round(Date.now()/1000),dias:{}},vistos=new Set();
+  for(let k=dias;k>=0;k--){
+    const d=perISO(perMedianoche(hoy)-k*86400+3600),a=perMedianoche(d),b=Math.min(a+86400,Math.floor(Date.now()/1000)-60);
+    if(b<=a)continue;
+    const u=base+'/flight-summary/light?'+new URLSearchParams({airports:'both:SKBO',flight_datetime_from:iso(a),flight_datetime_to:iso(b),limit:'20000'});
+    const r=await fetch(u,{headers:{'Authorization':'Bearer '+c.token,'Accept':'application/json','Accept-Version':'v1'}});
+    const t=await r.text();let j=null;try{j=JSON.parse(t);}catch(e){}
+    if(!r.ok)throw new Error('Flightradar24 respondió '+r.status+((j&&(j.message||j.error))?': '+(j.message||j.error):'')+(r.status===402||r.status===429?' (sin créditos o demasiadas consultas)':''));
+    for(const f of (j&&j.data)||[]){
+      if(f.fr24_id&&vistos.has(f.fr24_id))continue;if(f.fr24_id)vistos.add(f.fr24_id);
+      const hex=String(f.hex||'').toLowerCase()||('fr'+(f.reg||f.fr24_id||'')),cs=f.callsign||f.flight||'',ty=f.type||'',rg=f.reg||'';
+      const dst=f.dest_icao_actual||f.dest_icao;
+      const ld=ep(f.datetime_landed),tk=ep(f.datetime_takeoff);
+      if(dst==='SKBO'&&ld){const dd=perISO(ld);(out.dias[dd]=out.dias[dd]||{ll:[],sa:[]}).ll.push([hex,cs,ld,f.orig_icao||'',ty,rg,null]);}
+      if(f.orig_icao==='SKBO'&&tk){const dd=perISO(tk);(out.dias[dd]=out.dias[dd]||{ll:[],sa:[]}).sa.push([hex,cs,tk,dst||'',ty,rg,null]);}
+    }
+  }
+  try{localStorage.setItem(SEMR_FRK,JSON.stringify(out));}catch(e){throw new Error('no cupo en la memoria del navegador');}
+  await semrTrae(true);
+  return semrDias().length;
+}
+async function semrBotonFr(){
+  if(!semrFrCfg()){toast('Para traer la semana de Flightradar24 pon la clave en el menú inicial (🔑 Flightradar24).',true);return 0;}
+  if(!confirm('¿Traer de Flightradar24 las llegadas y salidas de El Dorado de los últimos 7 días? Son 8 consultas y gastan créditos de tu cuenta.'))return 0;
+  toast('Trayendo la semana de Flightradar24…');
+  try{const n=await semrTraeFr(7);PER.fuente='robot';PER.auto=true;semrPeriodo();perGuarda();try{perSyncUI();}catch(e){}semrRefresca();
+    try{window.TVT&&semrFotosVivo();}catch(e){}
+    toast(`Listo: ${n} días de operación real de Flightradar24 (guardados solo en este navegador).`);return n;}
+  catch(e){toast('No se pudo: '+e.message,true);return 0;}
 }
 /* días que trae el archivo (fecha de Bogotá), con cuántos vuelos */
 function semrDias(){const J=SEMR.j;if(!J||!J.dias)return[];
@@ -12213,6 +12270,9 @@ function semrEstado(){
   const D=semrDias();
   el.innerHTML=SEMR.j&&D.length?`🛰 Operación real del robot: <b>${D.length}</b> días, del ${D[0].d} al ${D[D.length-1].d}${SEMR.C?` · ${SEMR.rot.length} rotaciones (${SEMR.C.mat} llegada+salida del mismo avión)`:''}. Fuente: OpenSky; la hora de llegada es la última señal en el aire y la de salida la primera, así que la PSN se estima con los criterios de asignación (o la real, si el robot vio dónde parqueó).`
     :SEMR.err?`🛰 Operación real: ${esc(SEMR.err)}.`:'🛰 Buscando la operación real del robot…';
+  if(SEMR.j&&D.length)el.innerHTML=el.innerHTML.replace('Operación real del robot','Operación real ('+esc(SEMR.j.fuente||'robot')+')').replace('Fuente: OpenSky; la hora','La hora');
+  if(semrFrCfg())el.innerHTML+=` <button class="tv-ref" id="semrFr" type="button">✈ Traer 7 días de Flightradar24</button>`;
+  const bf=$('semrFr');if(bf)bf.onclick=()=>semrBotonFr();
 }
 
 /* botones «🛰 Operación real» del periodo y del análisis técnico (en captura: el manejador viejo no se entera) */
@@ -12261,7 +12321,7 @@ setTimeout(()=>{
       setTimeout(go,4000);setInterval(()=>{if(!document.hidden)go();},30*60000);}
   });
 },1200);
-window.__semr={trae:semrTrae,usa:semrUsa,rot:semrRot,dias:semrDias,fotosVivo:semrFotosVivo};
+window.__semr={trae:semrTrae,usa:semrUsa,rot:semrRot,dias:semrDias,fotosVivo:semrFotosVivo,traeFr:semrTraeFr,botonFr:semrBotonFr,frCfg:semrFrCfg};
 /* ===================== v112: OPERACIÓN EN TIEMPO REAL EN CELULAR: TABLERO DE PSN =====================
    En pantalla pequeña el esquema queda diminuto. Aquí se arma una vista que se lee de un vistazo:
    cada sector (Muelle norte, Espigón norte, Espigón sur, Remotas, Puente aéreo, Carga…) con su
