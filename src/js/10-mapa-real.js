@@ -321,7 +321,9 @@ const MODOS={
   /* v72: pestaña dedicada a la línea del tiempo */
   linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']},
   /* v99: operación en tiempo real: solo el mapa en vivo y su panel (36-tiempo-real.js) */
-  vivo:{ver:['openHelp','__sec','__leg','toggleGeo','openLayers','openCfg','__pop']}
+  vivo:{ver:['openHelp','__sec','__leg','toggleGeo','openLayers','openCfg','__pop']},
+  /* v121: plataforma, calles de rodaje y spots (45-plataforma.js) */
+  plat:{ver:['openHelp','__leg','openLayers','openCfg']}
 };
 let MODO='restr';
 try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}

@@ -1,5 +1,7 @@
 </head>
 <body>
+<!-- v122: si el visor no deja correr la aplicación (vista previa del celular), este aviso aparece a los 3 s; 00-pagina.js lo quita -->
+<div id="sinApp" role="alert"><b>Esta vista previa no puede abrir el mapa</b><p>El visor de archivos no deja correr la aplicación. Abre el archivo con <b>Chrome</b>: descárgalo, tócalo en Descargas y elige «Abrir con» → Chrome. También puedes entrar por el enlace publicado.</p><a href="https://bikut4.github.io/mapa-psn-el-dorado-ocupacion/">Abrir la versión publicada</a></div>
 
 <div id="tileWrap"><div id="tileLayer"></div></div>
 <div id="mapWrap"><svg id="map" xmlns="http://www.w3.org/2000/svg">
@@ -78,6 +80,7 @@
       <button data-m="ocu" title="Ocupación" role="menuitem">🛩️<span class="mlbl"> Ocupación</span></button>
       <button data-m="linea" title="Línea del tiempo" role="menuitem">⏱️<span class="mlbl"> Línea del tiempo</span></button>
       <button data-m="vivo" title="Operación en tiempo real" role="menuitem">🔴<span class="mlbl"> Operación en tiempo real</span></button>
+      <button data-m="plat" title="Plataforma y spots" role="menuitem">🛞<span class="mlbl"> Plataforma y spots</span></button>
       <button data-m="edit" title="Edición del mapa" role="menuitem">✏️<span class="mlbl"> Edición del mapa</span></button>
       <button data-m="swing" class="m-ext" title="Swing gate" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
       <button data-m="estudio" class="m-ext" title="Estudio de restricciones" role="menuitem">📐<span class="mlbl"> Estudio de restricciones</span></button>
@@ -303,6 +306,21 @@
 <div class="psn-pop" id="psnPop" role="dialog" aria-label="Resumen de la posición"></div>
 <div class="tv-pop" id="tvPop" role="dialog" aria-label="Vuelos de la posición" hidden></div>
 <div class="toast" id="toast" role="status"></div>
+<!-- v121: plataforma, calles de rodaje y spots (solo en plataforma/, 45-plataforma.js) -->
+<aside class="tv-panel pl-panel" id="plPanel" hidden aria-label="Plataforma y spots">
+  <div class="tv-head"><b>🛞 Plataforma y spots</b><span><button class="tv-ref" id="plTodo" title="Quitar la ruta y ver toda la plataforma">Ver todo</button><button class="lp-x" id="plMin" aria-label="Plegar o desplegar">▾</button></span></div>
+  <div class="tv-tabs" id="plModo"><button data-m="sal" class="on">🛫 Salida</button><button data-m="tras">🔁 Traslado</button><button data-m="lleg">🛬 Llegada</button></div>
+  <div class="tv-body" id="plBody">
+    <div id="plForm"></div>
+    <div id="plRes" aria-live="polite"></div>
+    <details class="pl-sec" id="plEdSec"><summary id="plEdTit">✏️ Corregir los spots</summary>
+      <small class="lp-note">Marca los spots a los que sale esta PSN. Se guarda en este equipo y viaja con la copia que descargas.</small>
+      <div class="pl-psns" id="plEd"></div><button class="pl-b" id="plEdQuita" hidden>Volver a la propuesta</button></details>
+    <details class="pl-sec" id="plTabSec"><summary>📋 Tabla PSN y spots</summary><button class="pl-b" id="plCsv">⬇ Descargar para Excel (CSV)</button><div id="plTab"></div></details>
+    <details class="pl-sec" id="plCerrSec"><summary id="plCerrTit">🚧 Calles cerradas</summary><small class="lp-note">Toca una calle para cerrarla o abrirla y la ruta se vuelve a calcular. La L empieza cerrada porque en la imagen de 2018 sale tapada en gris.</small><div class="pl-psns" id="plCerr"></div></details>
+    <small class="lp-note tv-nota">Propuesta para analizar movimientos, no una autorización de rodaje. La asociación entre PSN y spots se dedujo de la cercanía y del sentido de cada spot. No tiene en cuenta el sentido obligatorio de las calles, los límites por envergadura ni el tráfico del momento.</small>
+  </div>
+</aside>
 <!-- v99: operación en tiempo real (solo en tiempo-real/) -->
 <aside class="tv-panel" id="tvPanel" hidden aria-label="Operación en tiempo real">
   <div class="tv-head"><b>🔴 Operación en tiempo real</b><button class="lp-x" id="tvMin" aria-label="Plegar o desplegar">▾</button></div>

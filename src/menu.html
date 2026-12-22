@@ -44,7 +44,7 @@ a.card:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 a.card::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--c,var(--primary))}
 /* cada sección con un rol del manual: primario, acento, destacado, éxito */
 .c-restr{--c:var(--gold);--c-soft:var(--gold-soft)}.c-ocu{--c:var(--accent);--c-soft:var(--accent-soft)}
-.c-linea{--c:var(--primary);--c-soft:var(--primary-soft)}.c-vivo{--c:var(--danger);--c-soft:var(--danger-soft)}.c-anl{--c:var(--success);--c-soft:var(--success-soft)}
+.c-linea{--c:var(--primary);--c-soft:var(--primary-soft)}.c-plat{--c:var(--gold);--c-soft:var(--gold-soft)}.c-vivo{--c:var(--danger);--c-soft:var(--danger-soft)}.c-anl{--c:var(--success);--c-soft:var(--success-soft)}
 .c-edit{--c:var(--text-muted);--c-soft:var(--bg-surface-2)}.c-sg{--c:var(--success);--c-soft:var(--success-soft)}
 .c-est{--c:var(--primary);--c-soft:var(--primary-soft)}
 /* apariencia: tarjeta normal del manual */
@@ -125,6 +125,11 @@ footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center
     <span>Horarios de máxima ocupación, PSN más usadas, cerradas por restricciones y mantenimientos, por días, semanas o meses.</span>
     <div class="ir"><i>Entrar ›</i></div>
   </a>
+  <a class="card c-plat" href="plataforma/">
+    <div class="ico">🛞</div><b>Plataforma y spots</b>
+    <span>Calles de rodaje y spots: a qué spot sale cada PSN, por dónde rueda hasta la pista y cómo se traslada un avión de una PSN a otra.</span>
+    <div class="ir"><i>Entrar ›</i></div>
+  </a>
   <a class="card c-edit" href="edicion/">
     <div class="ico">✏️</div><b>Edición del mapa</b>
     <span>Solo la visual del mapa, para el personal que desarrolla la aplicación: zoom y vista, ubicar y mover posiciones, calles y edificios, capas y ajustes.</span>
@@ -145,7 +150,7 @@ footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center
 <div id="instalar" hidden><button id="btnInst">📲 Instalar en este dispositivo</button><small id="instTxt"></small></div>
 
 <details class="ap" id="apBox">
-  <summary><span style="font-size:1.4rem">🎨</span><span>Apariencia de todas las aplicaciones<small>Colores, letra y tamaños. Lo que elijas aquí se ve en las cinco secciones, en Swing gate y en el estudio de restricciones.</small></span></summary>
+  <summary><span style="font-size:1.4rem">🎨</span><span>Apariencia de todas las aplicaciones<small>Colores, letra y tamaños. Lo que elijas aquí se ve en las seis secciones, en Swing gate y en el estudio de restricciones.</small></span></summary>
   <div class="ap-in">
     <div><div class="etq">Paleta</div><div class="pals" id="pals"></div></div>
     <div>
