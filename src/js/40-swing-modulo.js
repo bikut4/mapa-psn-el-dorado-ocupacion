@@ -59,7 +59,15 @@ if(PAGINA==='vivo')(function(){
     /* embarques del tablero de salidas en las salas del Swing gate */
     const sala2={};for(const p in SGP)for(const k in SGP[p])sala2[SGP[p][k]]={p,k};
     sala2.C7=sala2.C7A;sala2.B7=sala2.B7A;
+    const desHechos=new Set(ops.filter(o=>o.acc==='des').map(o=>o.psn+'|'+o.ini));
     for(const s of L){const x=sala2[s.s];if(!x)continue;
+      /* v108: el desembarque del avión que va a salir (rotación: con qué vuelo llegó) */
+      let rt=null;try{rt=F.rotacion(s);}catch(e){}
+      const l=rt&&rt.lleg,lt=l&&(l.llego||(l.ater&&l.ater+8*60));
+      if(lt&&lt<=T&&lt>=d0-3600&&(!rt.psn||rt.psn===x.p)){const ini=Math.max(0,mm(lt)),k=x.p+'|'+ini;
+        const oi=l.orig&&String(l.orig).length===4?!/^SK/.test(l.orig):null;
+        if(![...desHechos].some(z=>z.split('|')[0]===x.p&&Math.abs(+z.split('|')[1]-ini)<25)){desHechos.add(k);
+          ops.push({psn:x.p,acc:'des',tipo:tipoOk(x.p,oi?'int':'nal'),ini,dur:20,v:`${l.cs||rt.reg||rt.icao} · desembarque${l.orig?' · de '+l.orig:''} · luego sale ${s.v[0]}`});}}
       if(s.v.some(v=>vistos.has(v)))continue;
       const a=m.get(x.p),ant=(a&&a.cat&&window.TVF_ANT&&TVF_ANT[a.cat])||40;
       const fin=mm(s.t),ini=Math.max(0,fin-ant);if(fin<=0||ini>=1440)continue;

@@ -1,5 +1,17 @@
 # Historial
 
+## v108 — Del avión que sale al vuelo con que llegó (desembarques)
+- Para cada salida del tablero, la app busca **qué avión la opera** y, con ese avión, **con qué
+  vuelo llegó**: indicativo, origen, hora de aterrizaje y hora en que entró a la PSN.
+- El avión se encuentra, en este orden: un avión que ya usa el indicativo de la salida, la
+  bitácora del robot, Flightradar24 (con tu clave, trae matrícula y aterrizaje real) y, si nada
+  de eso, el avión que está en la PSN de la sala asignada (sale como «probable»).
+- Se ve con 🔁 en la pestaña 🛫 Salidas (con cuántas salidas quedaron cruzadas), en la lista de
+  PSN ocupadas por el tablero y en la ventana de cada PSN. Si la salida la opera otro avión
+  distinto al que está en la posición, la ventana lo avisa.
+- El módulo del **Swing gate** suma esos **desembarques** (vuelo de llegada y origen, nacional o
+  internacional) a los planos 4.70 y 8.70 y a «Llegan y salen».
+
 ## v107 — Posiciones ocupadas según el tablero de salidas
 - En **Operación en tiempo real → 🛫 Salidas** ya se puede pegar el texto de las tarjetas de
   eldorado.aero tal como se copia (destino, hora, sala, vuelo, Terminal, estado). Antes se

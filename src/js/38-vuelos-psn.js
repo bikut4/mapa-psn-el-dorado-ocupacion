@@ -122,6 +122,52 @@ if(PAGINA==='vivo')(function(){
     return L.filter(s=>salas.includes(s.s)&&s.t>ahora()-10*60&&s.t-ant*60<ahora()+60*60).slice(0,3).map(s=>({s,ant}));
   }
 
+  /* v108: rotación. Para cada salida del tablero se busca el avión que la opera y, con ese avión,
+     el vuelo con el que llegó (su desembarque). El avión sale de, en orden:
+       1. un avión visto (ADS-B o Flightradar24) que ya usa el indicativo de la salida;
+       2. la bitácora del robot (el indicativo con el que salió de la PSN);
+       3. Flightradar24 (resumen de vuelos: hex y matrícula del vuelo de salida);
+       4. el avión que está en la PSN de la sala asignada (probable).
+     La llegada sale de Flightradar24 (aterrizaje real) o de la bitácora (indicativo de llegada,
+     ruta y hora aproximada). Devuelve {icao, reg, tipo, psn, como, seguro, lleg:{cs, orig, ater, llego, fuente}} o null. */
+  const mismo=(x,cs)=>{const a=vuelo(x),b=vuelo(cs);return a&&b&&a.al===b.al&&a.n===b.n;};
+  const esDe=(s,cs)=>!!cs&&s.v.some(x=>mismo(x,cs));
+  function rotacion(s,TB){
+    const t=ahora(),B=(VIVO.os&&VIVO.os.bitacora)||[],R=VIVO.frRes||[];
+    const vistos=[].concat((VIVO.cruce&&VIVO.cruce.aeronaves)||[],(VIVO.fr&&VIVO.fr.aeronaves)||[]);
+    let av=null;
+    const a1=vistos.find(a=>esDe(s,a.cs));
+    if(a1)av={icao:a1.icao,reg:a1.matricula,tipo:a1.tipo,psn:a1.psn||null,como:'ya usa el indicativo '+a1.cs,seguro:true};
+    if(!av){const e=B.filter(e=>esDe(s,e.cs_out)&&(e.llego||0)<=s.t+3600).sort((a,b)=>(b.llego||0)-(a.llego||0))[0];
+      if(e)av={icao:e.icao,reg:e.matricula,tipo:e.tipo,psn:e._psn||null,como:'bitácora: salió como '+e.cs_out,seguro:true};}
+    if(!av){const f=R.find(x=>x.o==='SKBO'&&(esDe(s,x.vuelo)||esDe(s,x.cs))&&(!x.desp||Math.abs(x.desp-s.t)<4*3600));
+      if(f&&f.hex)av={icao:f.hex,reg:f.reg,tipo:f.tipo,psn:null,como:'Flightradar24: vuelo '+(f.vuelo||f.cs),seguro:true};}
+    if(!av&&TB){for(const [id,b] of TB)if(b.s.t===s.t&&b.s.v[0]===s.v[0]&&b.adsb){const a=vistos.find(z=>z.psn===id&&z.estado!=='rodando');
+      if(a)av={icao:a.icao,reg:a.matricula,tipo:a.tipo,psn:id,como:'está en la PSN de la sala '+s.s,seguro:false};break;}}
+    if(!av||!av.icao)return av;
+    const icao=String(av.icao).toLowerCase();
+    let lleg=null;
+    const fl=R.filter(x=>x.hex===icao&&x.d==='SKBO'&&x.ater&&x.ater<=s.t).sort((a,b)=>b.ater-a.ater)[0];
+    if(fl&&s.t-fl.ater<18*3600)lleg={cs:fl.vuelo||fl.cs,orig:fl.oi||fl.o,ater:fl.ater,fuente:'Flightradar24'};
+    const e=B.filter(e=>String(e.icao).toLowerCase()===icao&&(e.llego||0)<=s.t&&s.t-(e.llego||0)<18*3600).sort((a,b)=>(b.llego||0)-(a.llego||0))[0];
+    if(e){if(e._psn===undefined&&e.lat!=null){const u=vivoPsn(e.lat,e.lon);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
+      if(!av.psn&&e._psn)av.psn=e._psn;
+      const ri=e.ruta_in,orig=ri&&esBog(ri[1])?ruta(ri,0):null;
+      if(lleg){lleg.llego=e.llego;lleg.psn=e._psn;if(!lleg.cs&&e.cs_in)lleg.cs=e.cs_in;}
+      else if(e.cs_in||e.aterrizo||orig)lleg={cs:e.cs_in&&!esDe(s,e.cs_in)?e.cs_in:(e.cs_in||null),orig,ater:e.aterrizo||null,llego:e.llego,psn:e._psn,fuente:'robot, ADS-B'};}
+    if(!lleg){const a=vistos.find(z=>String(z.icao).toLowerCase()===icao&&z.destino==='SKBO'&&!esDe(s,z.cs));
+      if(a)lleg={cs:a.cs,orig:(a.ruta||'').split(' – ')[0]||a.origen,ater:null,llego:null,psn:a.psn,fuente:'ruta del indicativo'};}
+    av.lleg=lleg;
+    return av;
+  }
+  /* todas las salidas del tablero con su rotación (para la lista, el Swing gate y los conteos) */
+  function rotaciones(){let TB=null;try{TB=tabOcupa();}catch(e){}
+    return salidas().map(s=>({s,r:rotacion(s,TB)}));}
+  const txtLleg=r=>{if(!r)return '';const l=r.lleg;
+    const av=esc(r.reg||r.icao||'avión');
+    if(!l)return `Avión ${av}${r.seguro?'':' (probable)'}: no se encontró con qué vuelo llegó`;
+    return `Avión ${av}${r.seguro?'':' (probable)'} llegó${l.cs?' como <b>'+esc(String(l.cs).replace(/^([A-Z]{2})(\d)/,'$1 $2'))+'</b>':''}${l.orig?' de <b>'+esc(l.orig)+'</b>':''}${l.ater?' · aterrizó '+hm(l.ater):''}${l.llego?' · en PSN'+(l.psn?' '+esc(l.psn):'')+' '+hm(l.llego):''} <small>(${esc(l.fuente)})</small>`;};
+
   /* v107: ocupación por el tablero. Si un vuelo tiene sala asignada, la PSN de esa sala se da por
      ocupada desde la anticipación (50 min cat. C o menor, 70 D, 90 E o mayor) hasta la hora de salida
      (con 10 min de gracia por la salida del avión). Si la sala tiene dos PSN, se usa la que tenga avión
@@ -192,13 +238,17 @@ if(PAGINA==='vivo')(function(){
       if(ps){const s=ps.s;
         h+=`<p>${txtVuelo(s,ps.op||(a&&a.cs))} → <b>${esc(s.d||'destino ?')}</b></p><p>Itinerario: <b>${hm(s.t)}</b> · sala ${esc(s.s||'?')}${ps.seguro?'':' <span class="tvf-prob">(probable: misma sala y aerolínea)</span>'}</p>`+
           `<p><small>Con la regla de ${ps.ant} min el avión debía estar en la PSN desde las ${hm(s.t-ps.ant*60)}</small></p>`;
+        /* v108: con qué vuelo llegó el avión que sale (desembarque) */
+        const rt=rotacion(s);if(rt&&rt.lleg&&!fl&&!(e&&e.cs_in))h+=`<p class="tvf-rot">🔁 ${txtLleg(rt)}</p>`;
+        else if(rt&&rt.icao&&a&&String(rt.icao).toLowerCase()!==String(a.icao).toLowerCase())h+=`<p class="tvf-rot tvf-prob">🔁 Ojo: esa salida la opera otro avión (${esc(rt.reg||rt.icao)}, ${esc(rt.como)}).</p>`;
       }else if(ro){h+=`<p>Destino: <b>${esc(ruta(ro,1)||'?')}</b>${e&&e.cs_out?` <small>(${esc(e.cs_out)})</small>`:''}</p><p><small>Sin tablero de salidas no se sabe la hora del itinerario.</small></p>`;}
       else h+=`<p><small>Aún no se sabe. ${L.length?'Ningún vuelo del tablero encaja con esta PSN.':'Pega el tablero de salidas (pestaña 🛫 Salidas) para ver el itinerario.'}</small></p>`;
       h+=`</div>`;
     }else{
       h+=`<div class="tvf-av tvf-libre">Sin avión ahora.</div>`;
       const pl=porLlegar(id,L);
-      if(pl.length)h+=`<div class="tvf-s"><h4>⏳ Por llegar (salidas de su sala)</h4>`+pl.map(({s,ant})=>`<p>${txtVuelo(s)} → <b>${esc(s.d||'?')}</b> · ${hm(s.t)} · sala ${esc(s.s)}<br><small>el avión debería estar desde las ${hm(s.t-ant*60)} (${ant} min antes)</small></p>`).join('')+`</div>`;
+      if(pl.length)h+=`<div class="tvf-s"><h4>⏳ Por llegar (salidas de su sala)</h4>`+pl.map(({s,ant})=>{const rt=rotacion(s);
+        return `<p>${txtVuelo(s)} → <b>${esc(s.d||'?')}</b> · ${hm(s.t)} · sala ${esc(s.s)}<br><small>el avión debería estar desde las ${hm(s.t-ant*60)} (${ant} min antes)</small>${rt?`<br><small class="tvf-rot">🔁 ${txtLleg(rt)}${rt.psn&&rt.psn!==id?' · <b>está en la PSN '+esc(rt.psn)+'</b>':''}</small>`:''}</p>`;}).join('')+`</div>`;
     }
     /* vuelos operados hoy en la PSN */
     const ops=hist.filter(z=>z!==e).slice(0,8);
@@ -252,8 +302,12 @@ if(PAGINA==='vivo')(function(){
     q.hidden=!TAB;
     $('tvTabEst').innerHTML=TAB?`Tablero cargado a las ${hm(TAB.t)}: <b>${L.length}</b> salidas${L.filter(s=>s.comp).length?`, ${L.filter(s=>s.comp).length} con código compartido`:''}.`+(ahora()-TAB.t>3*3600?' <b class="tvf-prob">Tiene más de 3 h: conviene pegarlo de nuevo.</b>':''):'Sin tablero de salidas.';
     const prox=L.filter(s=>s.t>ahora()-15*60).slice(0,12);
-    $('tvTabList').innerHTML=prox.map(s=>{const ps=SALA_PSN[s.s]||[];
-      return `<div class="tvf-fila">${hm(s.t)} · ${txtVuelo(s)} → ${esc(s.d||'?')} · sala ${esc(s.s||'?')}${ps.length?' · PSN '+ps.map(p=>`<button class="tvf-psn" data-p="${esc(p)}">${esc(p)}</button>`).join(' '):s.s?' · <span class="tvf-prob">sala sin PSN en la tabla oficial</span>':''}${s.e?' · '+esc(s.e):''}</div>`;}).join('');
+    let TB=null;try{TB=tabOcupa();}catch(e){}
+    const RT=new Map(prox.map(s=>[s,rotacion(s,TB)]));
+    const nR=[...RT.values()].filter(r=>r&&r.lleg).length;
+    if(TAB&&prox.length)$('tvTabEst').innerHTML+=` 🔁 Desembarque cruzado en <b>${nR}</b> de ${prox.length} próximas salidas${nR<prox.length?' (el resto aún no tiene avión visto, o le falta la clave de Flightradar24 en el menú inicial)':''}.`;
+    $('tvTabList').innerHTML=prox.map(s=>{const ps=SALA_PSN[s.s]||[],rt=RT.get(s);
+      return `<div class="tvf-fila">${hm(s.t)} · ${txtVuelo(s)} → ${esc(s.d||'?')} · sala ${esc(s.s||'?')}${ps.length?' · PSN '+ps.map(p=>`<button class="tvf-psn" data-p="${esc(p)}">${esc(p)}</button>`).join(' '):s.s?' · <span class="tvf-prob">sala sin PSN en la tabla oficial</span>':''}${s.e?' · '+esc(s.e):''}${rt?`<br><small class="tvf-rot">🔁 ${txtLleg(rt)}</small>`:''}</div>`;}).join('');
   }
   function usa(txt){
     const f=leeTablero(txt);
@@ -271,7 +325,7 @@ if(PAGINA==='vivo')(function(){
     usa(t);ev.target.value='';};
   $('tvTabQuita').onclick=()=>{TAB=null;try{localStorage.removeItem(TK);}catch(e){}tabPinta();repinta();if(popId)abreEn(popId);};
   tabPinta();
-  window.__tvf={leeTablero,tvfAgrupa,vuelo,proxSalida,salidas,tabOcupa,tabSinPsn};
+  window.__tvf={leeTablero,tvfAgrupa,vuelo,proxSalida,salidas,tabOcupa,tabSinPsn,rotacion,rotaciones,txtLleg};
   /* el tablero no cambia solo, pero el reloj sí: cada minuto se rehace quién ya debería estar en la PSN */
   setInterval(()=>{if(TAB&&!document.hidden)repinta();},60000);
   if(TAB)setTimeout(repinta,0);
