@@ -1,5 +1,10 @@
 # Historial
 
+## v129 — El editor de textos incluye Swing gate y el Estudio de restricciones
+- La lista del editor suma los textos y la guía de Swing gate y los textos del Estudio de restricciones.
+- En esas dos aplicaciones, **☰ Menú → 🔤 Editar textos** también deja tocar un texto y cambiarlo.
+- La barra de edición se mueve arriba o abajo con **⇅**, por si tapa el texto que quieres cambiar.
+
 ## v128 — Editor de textos
 - Entrada nueva **🔤 Editor de textos** en el menú de inicio: la lista de los textos de la aplicación (menús,
   botones, avisos, leyendas y los pasos de cada guía), con buscador y por sección. Escribes encima y

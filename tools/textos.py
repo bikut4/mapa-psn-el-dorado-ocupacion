@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """v128: saca de src/ la lista de textos que se ven en pantalla, para el editor de textos (textos/).
 Lo usa tools/build.py en cada armado, así los textos nuevos salen solos en el editor.
-Ver la lista:  python3 -I tools/textos.py"""
-import re,html,os,glob,io
+Ver la lista:  python3 -I tools/textos.py
+Traer los del estudio de restricciones (otro repositorio, ya armado):
+  python3 -I tools/textos.py --estudio ../restricciones-psn-el-dorado"""
+import re,html,os,glob,io,json,sys
 M='\ue000'                      # hueco: un dato que pone el código
 ATR=re.compile(r'''\b(title|placeholder|aria-label|data-label|alt)\s*=\s*("([^"]*)"|'([^']*)')''')
 # ---------- lector mínimo de JavaScript: solo interesan las cadenas y cómo se unen ----------
@@ -96,7 +98,7 @@ def cadenas(el,sale):
         CMP=('===','!==','==','!=','case')
         if hay:sale(txt,a in CMP or d in CMP)
 # ---------- de una cadena a los textos que se ven ----------
-NOTXT=re.compile(r'^(https?:|\.\.?/|#|\.[a-z]|\[|--|M-?[\d'+M+r']|rgba?\(|translate|scale|rotate|matrix|data:|text/|application/|image/|\$|var\(|calc\()|[{};]|=>|!important|:not\(|\w\[|__|(^|\s)[#.][a-z][\w-]*(\s|,|>|$)|^\d*(px|ms|%)|linear-gradient|\d(px|em|rem|vw|vh)\b|^(Escape|Enter|Arrow\w+|Home|End|Page\w+|Delete|Backspace|Tab|Shift|Bearer.*|Accept.*|Authorization|Content-Type|SVG\w+|Set|Map|America/\w+|DM Sans.*)$')
+NOTXT=re.compile(r'^\s*[a-z-]+="|^(https?:|\.\.?/|#|\.[a-z]|\[|--|M-?[\d'+M+r']|rgba?\(|translate|scale|rotate|matrix|data:|text/|application/|image/|\$|var\(|calc\()|[{};]|=>|!important|:not\(|\w\[|__|(^|\s)[#.][a-z][\w-]*(\s|,|>|$)|^\d*(px|ms|%)|linear-gradient|\d(px|em|rem|vw|vh)\b|^(Escape|Enter|Arrow\w+|Home|End|Page\w+|Delete|Backspace|Tab|Shift|Bearer.*|Accept.*|Authorization|Content-Type|SVG\w+|Set|Map|America/\w+|DM Sans.*)$')
 def pon(t,plano,sale):
     t=re.sub(r'\s+',' ',html.unescape(t)).strip()
     t=re.sub('(?:'+M+r'\s*)+(?='+M+')','',t)
@@ -140,6 +142,10 @@ def sin_pasos(s):
 def pasos_js(s):
     a,b=s.index(PASOS[0]),s.index(PASOS[1]);assert s.count(PASOS[1])==1
     return 'function(){'+s[a:b].replace('  const P={','  return {',1)+'};}'
+SWP=("{const B=(t,c='')=>",' let k=0,nivAntes')   # los pasos de la guía de Swing gate
+def pasos_swing(s):
+    assert s.count(SWP[0])==1 and s.count(SWP[1])==1
+    a,b=s.index(SWP[0]),s.index(SWP[1]);return 'function(){'+s[a+1:b]+'return P;}'
 def saca_html(s,sale):
     for sc in re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S):de_js(sc.replace('/*@@ESTILO@@*/','').replace('/*@@TEXTOS@@*/',''),sale)
     s=re.sub(r'<!--.*?-->','',s,flags=re.S);s=re.sub(r'<(script|style|title)\b.*?</\1>','',s,flags=re.S)
@@ -161,9 +167,19 @@ def catalogo(R):
         if b.startswith('29-guia'):s=sin_pasos(s)
         try:de_js(s,en(SEC.get(b[:2],'Otros')))
         except (IndexError,ValueError) as e:print('textos.py: no pude leer',b,'(',e,') — sus textos no salen en la lista')
+    s=leer('src/vendor/swing-gate.html');a,b=s.index(SWP[0]),s.index(SWP[1])
+    saca_html((s[:a]+'{let k=0,nivAntes'+s[b+len(SWP[1]):]).replace(leer('src/textos.js'),''),en('Swing gate'))
+    for t in json.loads(leer('src/vendor/estudio-textos.json')):en('Estudio de restricciones')(t)
     return [{'s':k,'t':v} for k,v in cat.items()]
 if __name__=='__main__':
     R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
+    if '--estudio' in sys.argv:
+        E=os.path.abspath(sys.argv[sys.argv.index('--estudio')+1])+'/';r=[]
+        leer=lambda p:io.open(E+p,encoding='utf-8').read()
+        f=lambda t:t in r or r.append(t)
+        saca_html(re.sub(r'/\*@\w+@\*/','',leer('src/pagina.html')),f);de_js(leer('dist/app/app.js'),f)
+        io.open(R+'src/vendor/estudio-textos.json','w',encoding='utf-8').write(json.dumps(r,ensure_ascii=False,indent=0)+'\n')
+        print(len(r),'textos del estudio');sys.exit()
     c=catalogo(R)
     for x in c:
         print('\n##',x['s'],len(x['t']))

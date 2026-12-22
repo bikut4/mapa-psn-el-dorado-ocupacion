@@ -41,7 +41,7 @@ for m,d,nom in PAGINAS:
     salida[d+'/index.html']=(head+'<style>\n'+leer('src/styles.css')+'</style>\n'+
         leer('src/body.html')+'<script>\n'+EST+TXJ+j+'</script>\n'+leer('src/tail.html'))
 ed=leer('src/textos.html')
-for a,b in (('/*@@ESTILO@@*/',EST),('/*@@TEXTOS@@*/',TXJ),('/*@@CATALOGO@@*/[]',incr(textos.catalogo(R))),('/*@@PASOS@@*/null',textos.pasos_js(leer('src/js/29-guia.js')))):
+for a,b in (('/*@@ESTILO@@*/',EST),('/*@@TEXTOS@@*/',TXJ),('/*@@CATALOGO@@*/[]',incr(textos.catalogo(R))),('/*@@PASOS@@*/null',textos.pasos_js(leer('src/js/29-guia.js'))),('/*@@PASOSW@@*/null',textos.pasos_swing(leer('src/vendor/swing-gate.html')))):
     assert ed.count(a)==1,a;ed=ed.replace(a,b)
 salida['textos/index.html']=ed
 # v106: copia de la app de Swing gate (bikut4/mapa-psn-el-dorado, swing-gate/index.html) para verla

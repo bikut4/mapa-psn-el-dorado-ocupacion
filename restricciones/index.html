@@ -3149,7 +3149,8 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
   aplica();
 })();
 /* ===== v128: textos editables =====
-   Una sola pieza que llevan el menú de inicio, todas las secciones y el editor (textos/).
+   Una sola pieza que llevan el menú de inicio, todas las secciones, el editor (textos/), Swing gate y
+   el estudio de restricciones (copia idéntica en los tres repositorios, como estilo.js).
    No cambia el código: vigila lo que se escribe en pantalla y, si ese texto tiene un cambio
    guardado, lo muestra cambiado.  Sin cambios guardados no vigila nada (cero costo).
    - Cambios de este equipo: clave psn_v128_textos {t:{texto original: texto nuevo}, g:{guía}}.
@@ -3248,10 +3249,11 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
   function cambio(){compila();aplica();avisos.forEach(function(f){try{f();}catch(e){}});}
 
   /* ---- guía: pastillas <span class="g-demo x"> como [texto|x] ---- */
-  var aTexto=function(h){return h.replace(/<span class="g-demo ?([^"]*)">([\s\S]*?)<\/span>/g,function(a,c,t){return '['+t+(c&&c!=='suave'?'|'+c:'')+']';}).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');};
+  var RXC=/<div class="cols">[\s\S]*$/; /* la tabla de colores de Swing gate no se edita: se conserva al final */
+  var aTexto=function(h){return h.replace(RXC,'').replace(/<span class="(?:g-)?demo ?([^"]*)">([\s\S]*?)<\/span>/g,function(a,c,t){return '['+t+(c==='suave'?'':'|'+(c||'pri'))+']';}).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').trim();};
   var hx=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
-  var aHtml=function(s){return hx(s).replace(/\[([^\[\]|]+)(?:\|(\w*))?\]/g,function(a,t,c){return '<span class="g-demo '+(c===undefined?'suave':c)+'">'+t+'</span>';});};
-  function paso(pag,t,d){var x=G[pag+'|'+t];return x?[hx(x.t),aHtml(x.d)]:[t,d];}
+  var aHtml=function(s,cl){return hx(s).replace(/\[([^\[\]|]+)(?:\|(\w*))?\]/g,function(a,t,c){return '<span class="'+(cl||'g-demo')+' '+(c===undefined?'suave':c==='pri'?'':c)+'">'+t+'</span>';});};
+  function paso(pag,t,d){var x=G[pag+'|'+t];return x?[hx(x.t),aHtml(x.d,pag==='swing'?'demo':'')+((RXC.exec(d)||[''])[0])]:[t,d];}
 
   /* ---- guardar, volver al original, copiar ---- */
   function pon(k,v){k=norm(k);
@@ -3286,8 +3288,9 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
   }
 
   /* ===== tocar un texto en pantalla para cambiarlo ===== */
-  var ui=null,on=false,pausa=false,CSS='.tx-ui{position:fixed;z-index:2000;font:14px/1.4 system-ui,sans-serif;color:var(--text-primary,#0f172a);text-align:left}'+
+  var ui=null,on=false,pausa=false,CSS='.tx-ui{position:fixed;z-index:2147483600;font:14px/1.4 system-ui,sans-serif;color:var(--text-primary,#0f172a);text-align:left}'+
     '.tx-bar{top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;padding:8px 10px;border-radius:16px;background:var(--bg-surface,#fff);border:2px solid var(--primary,#3b8cf2);box-shadow:0 8px 26px rgba(0,0,0,.28)}'+
+    '.tx-bar.abajo{top:auto;bottom:max(8px,env(safe-area-inset-bottom))}'+
     '.tx-ui button,.tx-ui a.tx-b{font:700 13px system-ui,sans-serif;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--border-strong,#cbd5e1);background:var(--bg-surface-2,#f1f5f9);color:var(--text-primary,#0f172a);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}'+
     '.tx-ui button.pri{background:var(--primary,#3b8cf2);color:var(--on-primary,#fff);border-color:transparent}'+
     '.tx-velo{inset:0;background:rgba(2,6,23,.45);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}'+
@@ -3309,6 +3312,7 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
     ui.append(el('b','',pausa?'⏸ Usando la aplicación':'🔤 Toca un texto para cambiarlo'));
     ui.append(boton(pausa?'▶ Seguir':'⏸ Pausar',function(){pausa=!pausa;marca(null);barra();},pausa?'pri':''));
     var a=el('a','tx-b','📋 Lista');a.href=TXT.base+'textos/'+(location.protocol==='file:'?'index.html':'');ui.append(a);
+    var mv=boton('⇅',function(){ui.classList.toggle('abajo');});mv.title='Mover esta barra arriba o abajo';mv.setAttribute('aria-label',mv.title);ui.append(mv);
     ui.append(boton('✕ Terminar',function(){tocar(false);}));}
   var ult=null;
   function marca(e){if(ult)ult.classList.remove('tx-marca');ult=e;if(e)e.classList.add('tx-marca');}
@@ -3335,7 +3339,7 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
   function abre(o){
     var F=[],vis={};
     var suma=function(nom,orig,r){var k=r?r.k:norm(orig);if(vis[k])return;vis[k]=1;F.push({nom:nom,k:k,base:norm(orig),nuevo:!r});};
-    var gp=window.__guia&&window.__guia.paso&&o.e.closest('#gPaso')&&!o.e.closest('button')?window.__guia.paso():null;
+    var gp=window.__guia&&window.__guia.paso&&o.e.closest('#gPaso,#guiaPaso')&&!o.e.closest('button')?window.__guia.paso():null;
     if(!gp){
       o.t.forEach(function(n){var r=NOD.get(n);suma('Texto en pantalla',r?r.o:n.data,r);});
       for(var e=o.e,i=0;e&&i<3;i++,e=e.parentElement){if(i&&!/^(BUTTON|A|LABEL)$/.test(e.nodeName))continue;
