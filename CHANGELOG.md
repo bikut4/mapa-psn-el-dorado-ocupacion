@@ -1,5 +1,16 @@
 # Historial
 
+## v149 — Foto aérea nítida del aeropuerto como fondo del mapa
+- En **Capas → Fondo del mapa** hay tres opciones nuevas con la foto aérea oficial de Bogotá de 2025: **clara** (la más
+  limpia), **natural** y **marcas** (con más contraste, para leer los números de PSN, los spots y las líneas del piso).
+  Se tomó con cielo nublado, así que casi no tiene sombras, y su detalle es de 5 cm por píxel.
+- Con esa foto se puede **acercar tres veces más** que antes, y de cerca los aviones del mapa quedan traslúcidos para ver el piso.
+- **Foto despejada** (en Capas) esconde las pistas, calles y edificios dibujados para que no tapen la foto.
+- El fondo sigue **arrancando apagado**; al prenderlo solo se descarga lo que estás viendo. El botón «Ver fondo» abre la
+  foto clara mientras no elijas otra.
+- La punta noroccidental (cabecera 14R) no entró en ese vuelo: ahí se ve el satélite de Esri.
+- Fuente: Ortoimagen Bogotá D.C. 2025, SDP / IDECA – UAECD, licencia CC BY 4.0.
+
 ## v148 — Traslado remolcado o por sus propios medios
 - En **Traslado** eliges si el avión va **🚜 Remolcado** o **✈️ Por sus propios medios**. Cambian la ruta, los pasos y el tiempo.
 - Si por sus propios medios no está permitido en alguna PSN o calle, sale un aviso con la fuente y un botón para

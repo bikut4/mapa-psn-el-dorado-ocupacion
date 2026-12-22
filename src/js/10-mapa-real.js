@@ -273,7 +273,7 @@ function doTiles(){
     const old=tileCur;
     tileCur=document.createElement('div');tileCur.style.cssText='position:absolute;left:0;top:0';
     tileG.append(tileCur);tileCurZ=z;tileMap=new Map();
-    if(old){const cur=tileCur;let n=0;const quita=()=>{if(old.isConnected)old.remove();};setTimeout(quita,5000);
+    if(old){const cur=tileCur;let n=0;const quita=()=>{if(old.isConnected)old.remove();};setTimeout(quita,ae?15000:5000);
       cur.__listo=()=>{if(++n>=cur.__total)quita();};}
   }
   const keep=new Set(),cur=tileCur;

@@ -6743,7 +6743,7 @@ function doTiles(){
     const old=tileCur;
     tileCur=document.createElement('div');tileCur.style.cssText='position:absolute;left:0;top:0';
     tileG.append(tileCur);tileCurZ=z;tileMap=new Map();
-    if(old){const cur=tileCur;let n=0;const quita=()=>{if(old.isConnected)old.remove();};setTimeout(quita,5000);
+    if(old){const cur=tileCur;let n=0;const quita=()=>{if(old.isConnected)old.remove();};setTimeout(quita,ae?15000:5000);
       cur.__listo=()=>{if(++n>=cur.__total)quita();};}
   }
   const keep=new Set(),cur=tileCur;
@@ -11242,7 +11242,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['#toolsMenu','Zoom y vista',`${B('+ Acercar','suave')} ${B('− Alejar','suave')} ${B('⤢ Todo','suave')} ${B('◎ Centrar','suave')}: mueve la vista. También puedes usar los dedos o la rueda del ratón.`],
       ['#zmove','Ubicar posiciones',`${B('✥ Ubicar','suave')} elige una o varias posiciones y muévelas o gíralas con precisión. ${B('✎ Mover','suave')} las arrastra con el dedo.`],
       ['#openShapes','Calles y edificios',`${B('🏢 Formas','suave')} dibuja y corrige calles de rodaje y edificios.`],
-      ['#ed-openLayers','Capas y ajustes',`${B('🛰 Ver fondo','suave')} prende o quita la foto de atrás (siempre arranca apagada). ${B('🗂 Capas','suave')} elige el tipo de fondo y qué se ve en el mapa. ${B('⚙️ Ajustes','suave')} cambia la vista, la fluidez y los controles. Los colores y tamaños se eligen en el menú de inicio; aquí solo queda el botón 🌙 / ☀️ de la esquina para claro u oscuro.`],
+      ['#ed-openLayers','Capas y ajustes',`${B('📷 Ver fondo','suave')} prende o quita la foto de atrás (siempre arranca apagada). ${B('🗂 Capas','suave')} elige el fondo (la foto aérea de 2025 clara, natural o con las marcas resaltadas, el satélite o las calles) y qué se ve en el mapa. ${B('⚙️ Ajustes','suave')} cambia la vista, la fluidez y los controles. Los colores y tamaños se eligen en el menú de inicio; aquí solo queda el botón 🌙 / ☀️ de la esquina para claro u oscuro.`],
       ['#zsave','Guardar',`${B('💾 Guardar','suave')} descarga una copia de la aplicación con tus cambios, para compartirla o abrirla en otro equipo.`],
       ['#ed-guia','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras.`]]
   }[PAGINA];
