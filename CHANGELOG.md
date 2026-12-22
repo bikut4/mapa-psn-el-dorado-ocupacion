@@ -1,5 +1,12 @@
 # Historial
 
+## v113 — Días pasados en Operación en tiempo real
+- El robot empezó a guardar fotos por día el 21 de diciembre, por eso **📅 Día anterior** decía que
+  no había nada. Ahora, si no hay fotos más viejas, muestra esos días **estimados** con las
+  llegadas y salidas reales de la última semana (barras rayadas) y lo explica en el aviso.
+- El robot ahora también corre cada vez que se publica un cambio, además de su horario (GitHub
+  atrasa mucho el horario de cada 5 minutos).
+
 ## v112 — Operación en tiempo real en el celular: tablero de PSN por sector
 - En el celular, Operación en tiempo real abre en una **lista por sector** (Muelle norte, Espigón
   norte, Espigón sur, Puente aéreo, Remotas, Carga, Mantenimiento) con cuántas PSN están ocupadas

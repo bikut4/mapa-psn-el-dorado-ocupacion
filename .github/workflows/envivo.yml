@@ -7,6 +7,10 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+  # v113: también corre cada vez que se publica algo en main (GitHub atrasa mucho el horario
+  # de 5 min en repositorios con poca actividad; así cada publicación trae una foto nueva)
+  push:
+    branches: [main]
 permissions:
   contents: write
 concurrency:

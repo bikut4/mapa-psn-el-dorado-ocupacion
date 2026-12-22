@@ -11778,7 +11778,13 @@ if(PAGINA==='vivo')(function(){
     const cand=TVT.dias.filter(d=>d<=d0&&!TVT.diasCargados.has(d)).sort().reverse()[0];
     let n=0;if(cand)n=await cargaDia(cand);
     b.disabled=false;b.textContent='📅 Día anterior';
-    toast(cand?(n>0?`Se cargaron ${n} fotos del ${cand}.`:`El ${cand} no trajo fotos nuevas.`):'No hay días más viejos guardados por el robot. Lo que esta página ya trajo queda guardado en este navegador.');
+    if(cand){toast(n>0?`Se cargaron ${n} fotos del ${cand}.`:`El ${cand} no trajo fotos nuevas.`);pinta();return;}
+    /* v113: sin fotos del robot más viejas (empezó a guardarlas el 21 de diciembre), se usa la
+       operación real de la última semana (OpenSky) para estimar esas horas */
+    let ne=0;try{if(window.__semr){await __semr.trae(true);ne=__semr.fotosVivo();}}catch(e){}
+    if(ne>0){toast(`El robot guarda fotos desde el ${TVT.dias[0]||'21 de diciembre'}. Para los días anteriores se muestran ${ne} momentos estimados con las llegadas y salidas reales de la última semana (barras rayadas).`);
+      const F=TVT.fotos;if(F.length)ir(0);}
+    else toast(`El robot guarda fotos desde el ${TVT.dias[0]||'21 de diciembre'}; no hay días más viejos. La operación real de la última semana (OpenSky) aún no ha llegado: el robot la trae en su próxima corrida.`,true);
     pinta();
   }
 
