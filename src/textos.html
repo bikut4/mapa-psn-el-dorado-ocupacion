@@ -71,7 +71,7 @@ h2{font-size:1rem;margin:18px 4px 8px;color:var(--text-secondary)}
 (function(){
 var CAT=/*@@CATALOGO@@*/[],PASOS=/*@@PASOS@@*/null,PASOSW=/*@@PASOSW@@*/null;
 var $=function(i){return document.getElementById(i);},FILE=location.protocol==='file:',ix=FILE?'index.html':'';
-var NOM={restr:['restricciones','⚠️ Restricciones'],ocu:['ocupacion','🛩️ Ocupación'],linea:['linea-del-tiempo','⏱️ Línea del tiempo'],vivo:['tiempo-real','🔴 Operación en tiempo real'],plat:['plataforma','🛞 Plataforma y spots'],edit:['edicion','✏️ Edición del mapa'],swing:['https://bikut4.github.io/mapa-psn-el-dorado/swing-gate','🚪 Swing gate']};
+var NOM={restr:['restricciones','⚠️ Restricciones'],ocu:['ocupacion','🛩️ Ocupación'],linea:['linea-del-tiempo','⏱️ Línea del tiempo'],vivo:['tiempo-real','🔴 Operación en tiempo real'],plat:['plataforma','🛞 Plataforma y spots'],notam:['notam','📢 NOTAM del aeropuerto'],edit:['edicion','✏️ Edición del mapa'],swing:['https://bikut4.github.io/mapa-psn-el-dorado/swing-gate','🚪 Swing gate']};
 var EST='https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/'; /* las dos que viven en otros repositorios */
 var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
 var mt;function msg(t){var m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(mt);mt=setTimeout(function(){m.hidden=true;},4500);}

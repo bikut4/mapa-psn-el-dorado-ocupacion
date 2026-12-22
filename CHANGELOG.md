@@ -7,6 +7,21 @@
 - Los NOTAM vigentes que cierran o limitan calles y spots entran solos a las rutas y a la simulación.
 - Corrección: lo que cierra la G entre la N y la P para categoría D es el **spot** 36, no la PSN 36.
 
+## v133 — NOTAM del aeropuerto
+- Sección nueva **📢 NOTAM del aeropuerto**: eliges un día y ves qué calles, spots, pistas o PSN están
+  cerradas o con límite, a qué hora y por cuánto tiempo, con el análisis del día en palabras.
+- La lista es también el selector del mapa: marcas cuáles ver, y al tocar uno el mapa se acerca y muestra
+  la vigencia, la duración, lo que le queda, la afectación y el texto. La barra de hora muestra qué está
+  activo en ese momento. Todo en hora de Bogotá, con la hora UTC del NOTAM al lado.
+- Cada NOTAM muestra también el **límite base de la AIP** para esa calle, spot o PSN, y si el NOTAM lo cambia.
+- **🔄 Verificar los NOTAM del día**: abre la lista oficial de la Aerocivil, cargas los PDF que descargas (o
+  pegas el texto) y la página toma solo los de El Dorado. Avisa cuando falta la verificación de hoy.
+- **🗂️ Historial de consultas**: cada verificación queda guardada con su fecha y lo que cambió, y los días
+  pasados se analizan con la lista que había ese día.
+- Si alguno queda sin ubicar, eliges en qué calle, spot o PSN va.
+- La lista incluida viene de una página pública que se actualizó por última vez el 23 de octubre de 2026:
+  la página lo avisa hasta que cargues la oficial.
+
 ## v132 — Restricciones de calles y spots, y cuánto dura cada movimiento
 - **🚧 Límites**, pestaña nueva en Plataforma y spots: 42 restricciones de calles de rodaje, spots y PSN, cada
   una con su fuente y su fecha (AIP vigente desde el 1 de octubre de 2026 y Plan Operativo de OPAIN de 2019).
