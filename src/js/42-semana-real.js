@@ -89,15 +89,20 @@ function semrFilas(){
   const J=SEMR.j;if(!J||!J.dias)return[];
   const zona=(cs,ap)=>SEMR_CARGA.test(cs)?'carga':(ap&&ap.length===4&&!/^SK/.test(ap))?'int':'nal';
   const psnDe=(q,cs)=>{if(!q)return'';try{const u=vivoPsn(q[0],q[1],cs);return u.dist<=VIVO_CERCA?u.psn:'';}catch(e){return'';}};
-  const F=[];
+  const F=[];let nSala=0,nSal=0;
   for(const d in J.dias){const D=J.dias[d];
     for(const [ic,cs,t,ap,tipo,reg,q] of D.ll||[]){if(!cs||!t)continue;
       const o={k:'A',f:perISO(t),z:zona(cs,ap),vin:cs,mat:String(ic).toUpperCase(),ld:t,ti:t+8*60};
       const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q,cs);if(p)o.psn=p;F.push(o);}
     for(const [ic,cs,t,ap,tipo,reg,q] of D.sa||[]){if(!cs||!t)continue;
       const o={k:'D',f:perISO(t),z:zona(cs,ap),v:cs,mat:String(ic).toUpperCase(),tk:t,to:t-12*60};
-      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q,cs);if(p)o.psn=p;F.push(o);}
+      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q,cs);if(p)o.psn=p;
+      /* v119: la sala que tuvo esa salida (tablero pegado, archivo de salas o muestra) */
+      let sl=null;try{sl=salhSala(cs,t);}catch(e){}
+      if(sl){o.p=sl.s;nSala++;if(o.z==='nal'&&/^B/.test(sl.s))o.z='int';}
+      nSal++;F.push(o);}
   }
+  SEMR.nSala=nSala;SEMR.nSal=nSal;
   SEMR.filas=F;return F;
 }
 function semrRot(){if(!SEMR.j)return null;if(!SEMR.rot){const r=perCruza(semrFilas());SEMR.rot=r.rot;SEMR.C=r.C;}return SEMR.rot;}
@@ -143,8 +148,15 @@ function semrEstado(){
   el.innerHTML=SEMR.j&&D.length?`🛰 Operación real del robot: <b>${D.length}</b> días, del ${D[0].d} al ${D[D.length-1].d}${SEMR.C?` · ${SEMR.rot.length} rotaciones (${SEMR.C.mat} llegada+salida del mismo avión)`:''}. Fuente: OpenSky; la hora de llegada es la última señal en el aire y la de salida la primera, así que la PSN se estima con los criterios de asignación (o la real, si el robot vio dónde parqueó).`
     :SEMR.err?`🛰 Operación real: ${esc(SEMR.err)}.`:'🛰 Buscando la operación real del robot…';
   if(SEMR.j&&D.length)el.innerHTML=el.innerHTML.replace('Operación real del robot','Operación real ('+esc(SEMR.j.fuente||'robot')+')').replace('Fuente: OpenSky; la hora','La hora');
+  try{if(SEMR.j&&D.length){if(!SEMR.filas)semrFilas();const C=salhCuenta();
+    el.innerHTML+=`<br>🚪 Salas: <b>${SEMR.nSala||0}</b> de ${SEMR.nSal||0} salidas tienen la sala que tuvieron asignada (tablero pegado, archivo o muestra); esas van a la PSN de su sala, el resto se estima con los criterios. Salas guardadas: ${C.n}${C.dias.length?' ('+C.dias[0]+(C.dias.length>1?' a '+C.dias[C.dias.length-1]:'')+')':''}. <button class="tv-ref" id="semrSalas" type="button">📥 Cargar salas</button><input type="file" id="semrSalasF" accept=".csv,.txt,.json,text/csv,application/json" hidden>`;}}catch(e){}
   if(semrFrCfg())el.innerHTML+=` <button class="tv-ref" id="semrFr" type="button">✈ Traer 7 días de Flightradar24</button>`;
   const bf=$('semrFr');if(bf)bf.onclick=()=>semrBotonFr();
+  const bs=$('semrSalas'),fs=$('semrSalasF');
+  if(bs&&fs){bs.onclick=()=>{toast('Archivo de salas: una fila por salida con fecha, hora, vuelo y sala (por ejemplo 2026-12-18; 14:35; AV 4847; D12). CSV o JSON.');fs.click();};
+    fs.onchange=async()=>{const f=fs.files&&fs.files[0];if(!f)return;const n=salhArchivo(await f.text());fs.value='';
+      if(!n){toast('No encontré salidas con fecha, hora, vuelo y sala en ese archivo.',true);return;}
+      SEMR.rot=null;SEMR.filas=null;toast(`Listo: ${n} salas nuevas guardadas. Se vuelve a armar el periodo.`);semrRefresca();};}
 }
 
 /* botones «🛰 Operación real» del periodo y del análisis técnico (en captura: el manejador viejo no se entera) */

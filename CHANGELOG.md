@@ -1,5 +1,13 @@
 # Historial
 
+## v119 — Salas reales cruzadas con la operación de los días pasados
+- Cada tablero de salidas que pegas en Operación en tiempo real ahora también se guarda por fecha
+  (60 días, en este navegador). Con eso, y con la muestra del tablero público del 14 de diciembre,
+  cada salida de la operación real (OpenSky) que tenga su sala conocida se asigna a la **PSN de su
+  sala** (azul claro, «asumida por la sala»); el resto se sigue estimando con los criterios.
+- En el periodo de Ocupación se ve cuántas salidas quedaron con sala real. Si algún día consigues un
+  archivo con las salas, el botón **📥 Cargar salas** lo recibe (fecha, hora, vuelo y sala).
+
 ## v118 — Salas y Swing gate en la Línea del tiempo
 - En la Línea del tiempo, dentro del análisis, hay una sección nueva **🚪 Salas y Swing gate** que
   sigue la hora elegida mientras recorres el día: cuántas salas trabajan como nacionales y cuántas

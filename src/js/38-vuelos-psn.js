@@ -309,11 +309,16 @@ if(PAGINA==='vivo')(function(){
     $('tvTabList').innerHTML=prox.map(s=>{const ps=SALA_PSN[s.s]||[],rt=RT.get(s);
       return `<div class="tvf-fila">${hm(s.t)} · ${txtVuelo(s)} → ${esc(s.d||'?')} · sala ${esc(s.s||'?')}${ps.length?' · PSN '+ps.map(p=>`<button class="tvf-psn" data-p="${esc(p)}">${esc(p)}</button>`).join(' '):s.s?' · <span class="tvf-prob">sala sin PSN en la tabla oficial</span>':''}${s.e?' · '+esc(s.e):''}${rt?`<br><small class="tvf-rot">🔁 ${txtLleg(rt)}</small>`:''}</div>`;}).join('');
   }
+  /* v119: cada tablero pegado se guarda también por fecha, para cruzar después las salas con la
+     operación real de los días pasados (36-salas-hist.js) */
+  function archiva(){try{if(TAB&&TAB.filas)salhGuarda(tvfAgrupa(TAB.filas).map(x=>({t:epochDe(x.min,TAB.t),v:x.v,s:x.s,d:x.d})),'tablero');}catch(e){}}
+  setTimeout(archiva,1500);
   function usa(txt){
     const f=leeTablero(txt);
     if(!f.length){toast('No encontré salidas en ese texto (hace falta hora, vuelo y sala).',true);return;}
     TAB={t:Math.round(ahora()),filas:f};
     try{localStorage.setItem(TK,JSON.stringify(TAB));}catch(e){}
+    archiva();
     toast(`Tablero leído: ${tvfAgrupa(f).length} salidas.`);
     $('tvTabTxt').value='';tabPinta();repinta();if(popId)abreEn(popId);
   }
