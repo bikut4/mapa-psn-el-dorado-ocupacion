@@ -12,6 +12,7 @@
 <title>El Dorado · Posiciones de estacionamiento (PSN)</title>
 <script>
 /*@@ESTILO@@*/
+/*@@TEXTOS@@*/
 </script>
 <style>
 /* v96: manual de estilo visual. Los colores vienen de las variables que pone estilo.js (arriba). */
@@ -139,6 +140,11 @@ footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center
     <div class="ir"><i>Entrar ›</i></div>
   </a>
 
+  <a class="card c-edit" href="textos/">
+    <div class="ico">🔤</div><b>Editor de textos</b>
+    <span>Cambia cualquier texto de la aplicación: menús, botones, avisos, leyendas y las guías de entrenamiento. Siempre puedes volver al original.</span>
+    <div class="ir"><i>Entrar ›</i></div>
+  </a>
   <a class="card c-sg ext" href="https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/">
     <div class="ico">🚪</div><b>Swing gate</b>
     <span>Salas y puertas: cuándo habilitar cada sala y abrir cada puerta, con su línea del tiempo.</span>
@@ -335,5 +341,6 @@ if(location.hash==='#apariencia'){$('apBox').open=true;setTimeout(function(){$('
 addEventListener('storage',function(e){if(e.key===K)pon(e.newValue==='1');});
 })();
 </script>
+<script>TXT.inicia('');</script>
 </body>
 </html>
