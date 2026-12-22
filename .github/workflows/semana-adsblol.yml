@@ -1,0 +1,73 @@
+# v116: operación real de los últimos días desde el archivo histórico abierto de adsb.lol
+# (gratis, sin cuenta). adsb.lol publica cada día un archivo con el recorrido de todos los aviones;
+# tools/semana_adsblol.py lo lee en flujo y deja semana_adsblol.json en la rama "envivo".
+name: Semana real (adsb.lol)
+on:
+  schedule:
+    - cron: '40 9 * * *'      # 4:40 a. m. de Bogotá, cuando ya está publicado el día anterior
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/semana_adsblol.py', '.github/workflows/semana-adsblol.yml']
+permissions:
+  contents: write
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: semana-adsblol
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer lo ya leído
+        run: |
+          mkdir -p sal/historia
+          git fetch --depth=1 origin envivo 2>/dev/null && git show FETCH_HEAD:semana_adsblol.json > sal/semana_adsblol.json 2>/dev/null || rm -f sal/semana_adsblol.json
+      - name: Leer los días de adsb.lol
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -I tools/semana_adsblol.py sal 8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: semana-adsblol
+          path: sal/semana_adsblol.json
+          retention-days: 2
+  publicar:
+    needs: leer
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    # mismo grupo que el robot de 5 min: no se pisan al publicar en la rama envivo
+    concurrency:
+      group: envivo
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: semana-adsblol
+          path: nuevo
+      - name: Publicar en la rama envivo
+        run: |
+          git fetch --depth=1 origin envivo:envivo
+          git worktree add vivo envivo
+          cp nuevo/semana_adsblol.json vivo/semana_adsblol.json
+          python3 -I - <<'PY'
+          import json
+          J = json.load(open('vivo/semana_adsblol.json', encoding='utf-8'))
+          ds = sorted(d for d, v in J['dias'].items() if v['ll'] or v['sa'])
+          p = 'vivo/historia/indice.json'
+          try:
+              ix = json.load(open(p, encoding='utf-8'))
+          except Exception:
+              ix = {'v': 1, 'dias': []}
+          ix['semana2'] = {'epoch': J.get('epoch'), 'dias': len(ds), 'desde': ds[0] if ds else None, 'hasta': ds[-1] if ds else None}
+          json.dump(ix, open(p, 'w', encoding='utf-8'), separators=(',', ':'))
+          print('semana2:', ix['semana2'], 'fallas:', J.get('fallas'))
+          PY
+          cd vivo
+          git config user.name "robot-envivo"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A semana_adsblol.json historia/indice.json
+          git commit -q --amend -m "Foto en vivo" 2>/dev/null || git commit -q -m "Foto en vivo"
+          git push -q --force origin HEAD:envivo

@@ -1,5 +1,14 @@
 # Historial
 
+## v116 — Semana pasada sin cuenta, con el archivo abierto de adsb.lol
+- El robot seguía entrando a OpenSky sin cuenta, y OpenSky no entrega vuelos pasados así. Ahora hay un
+  segundo robot que lee cada día el **archivo histórico abierto de adsb.lol** (gratis, sin cuenta):
+  saca de ahí los aviones que estuvieron en tierra en El Dorado, con hora de aterrizaje, de despegue y
+  el lugar donde se quedaron quietos (la PSN real). Con eso se llenan la semana de la línea del tiempo,
+  el periodo de Ocupación y los días anteriores de Operación en tiempo real.
+- Si hay datos de Flightradar24 o de OpenSky para un día, se usan esos primero; adsb.lol completa el
+  resto.
+
 ## v115 — Operación en tiempo real de primera en el menú
 - En el menú inicial la tarjeta **🔴 Operación en tiempo real** pasa a ser la primera: en el celular
   quedaba de cuarta y había que bajar para verla.

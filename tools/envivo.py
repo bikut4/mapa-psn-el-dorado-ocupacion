@@ -361,7 +361,15 @@ def main():
         except Exception:
             nf = 0
         indice.append({'dia': n[:10], 'n': nf})
-    json.dump({'v': 1, 'dias': indice}, open(os.path.join(carpeta, 'indice.json'), 'w', encoding='utf-8'),
+    # v116: se conservan las demás claves (semana, semana2) que dejan otros programas
+    try:
+        ix = json.load(open(os.path.join(carpeta, 'indice.json'), encoding='utf-8'))
+        if not isinstance(ix, dict):
+            ix = {}
+    except Exception:
+        ix = {}
+    ix.update({'v': 1, 'dias': indice})
+    json.dump(ix, open(os.path.join(carpeta, 'indice.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     json.dump(tipos, open(os.path.join(OUT, 'tipos.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
