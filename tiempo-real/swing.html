@@ -2698,9 +2698,11 @@ document.getElementById('claveBot').addEventListener('click',function(){document
       var l=LAB[g.dataset.psn];if(!l)return;
       var c=g.querySelector('circle');if(!c)return;
       var x=+c.getAttribute('cx'),y=+c.getAttribute('cy');
+      /* v145: debajo (o encima) de todo lo que ya dibuja la PSN, número incluido, para no montarse */
+      var bb=null;try{bb=g.getBBox();}catch(e){}
       var t=document.createElementNS('http://www.w3.org/2000/svg','text');
       /* abajo del avión, salvo en la fila de abajo (va encima); en los bordes se alinea hacia adentro */
-      var yy=y>420?y-(l.b?50:36):y+40,an=x<140?'start':x>1000?'end':'middle',xx=x<140?Math.max(4,x-20):x>1000?Math.min(1136,x+20):x;
+      var yy=y>420?(bb?bb.y-(l.b?18:6):y-(l.b?50:36)):(bb?bb.y+bb.height+12:y+40),an=x<140?'start':x>1000?'end':'middle',xx=x<140?Math.max(4,x-20):x>1000?Math.min(1136,x+20):x;
       x=xx;
       t.setAttribute('class','sg-lab '+(l.k||''));t.setAttribute('x',x);t.setAttribute('y',yy);
       t.setAttribute('text-anchor',an);

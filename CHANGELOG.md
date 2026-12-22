@@ -1,5 +1,17 @@
 # Historial
 
+## v145 — Swing gate: embarques y desembarques simulados con los vuelos de la hora
+- En los planos 4.70 y 8.70 de Tiempo real, cada avión que está en una PSN del Swing gate ahora tiene
+  su desembarque (al llegar a la PSN) y su embarque (antes de salir), tomados de las fotos guardadas.
+  Los pasillos muestran el recorrido y las puertas que hay que abrir y cerrar salen de esos vuelos.
+  Antes, en las fotos pasadas o estimadas, no llegaba ningún vuelo y decía «Abrir: ninguna».
+- Si no se sabe si el vuelo es nacional o internacional, se supone por el número de vuelo (4 cifras,
+  nacional; 1 a 3, internacional), y en «Llegan y salen» queda marcado como «supuesto».
+- Todo cambia solo con el esquema: con cada foto nueva y al mover o reproducir la línea del tiempo.
+- Arreglos: el aviso de la fecha ya no tapa el módulo del Swing gate (en Tiempo real la fecha va en
+  «Actualizado a las…»), el vuelo ya no se monta sobre el número de la PSN en los planos, la hora no se
+  corta y el ✕ de la línea del tiempo ya no se sale de su caja.
+
 ## v144 — Informe de NOTAM en un archivo suelto
 
 - Hay un archivo HTML aparte, para abrir en tu equipo sin internet, que solo hace el informe diario de NOTAM: eliges
