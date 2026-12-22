@@ -1,5 +1,11 @@
 # Historial
 
+## v126 — Siempre se ve qué fecha se está mirando
+- En la Línea del tiempo, Ocupación, Tiempo real y el análisis técnico aparece arriba un aviso con el
+  día, la fecha y la hora de lo que está en el mapa: el momento de la línea (y el rango si son varios
+  días), la foto en vivo o la foto pasada, el periodo y el momento elegido, o el rango analizado.
+  Cambia al mover la línea. En Tiempo real también va junto a «Actualizado a las…».
+
 ## v125 — Avisos de restricción más discretos y a tu medida
 - Los avisos ✕ (no se puede usar) y ! (con límite) son más pequeños, y el círculo de la PSN elegida
   es más delgado y casi transparente: se entienden sin tapar las posiciones vecinas.
