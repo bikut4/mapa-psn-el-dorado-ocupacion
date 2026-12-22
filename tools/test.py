@@ -108,6 +108,11 @@ with sync_playwright() as p:
         if lim is not True:errs.append('restricciones: '+str(lim))
         plat=plat and varias
         menu=menu and plat and pg.is_visible('#plPanel')
+        # v135: ingreso remolcado: aviso en Plataforma y en la tarjeta de la PSN (se revisan sin repetir la de salida)
+        rem=pg.evaluate("""(()=>{const n=(id,c,o)=>INGR.de(id,c,o).map(x=>x.n+(x.ya?'!':'')).join();document.querySelector('#plModo [data-m=lleg]').click();handleNodeTap('E20');
+          return [n('24'),n('26'),n('E18'),n('36'),n('36','C',new Set(['34'])),n('32','F'),n('47'),n('F1'),n('E1'),document.querySelectorAll('#plRes .ingr').length].join(' ');})()""")
+        abre(pg,'restricciones');pg.evaluate("handleNodeTap('24')");pg.wait_for_timeout(400)
+        if rem!='0 0 0 1,2 1!,2 1!,2 2 2  1' or 'Ingreso remolcado' not in pg.inner_text('#psnPop'):errs.append('remolque: '+rem)
         # v133: NOTAM: lee el texto, calcula las horas del día en Bogotá, dibuja y comparte los cierres
         abre(pg,'notam')
         notam=pg.evaluate("""(()=>{const N=__notam;const v=N.D.length>0||NOTAM.todos().length>5;

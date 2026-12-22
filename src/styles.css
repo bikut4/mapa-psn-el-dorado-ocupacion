@@ -2330,6 +2330,11 @@ body.pag-plat #mapWrap,body.pag-plat #tileLayer{will-change:auto}
 .plr-tx small.plr-ced{color:var(--text-primary);background:var(--gold-soft);border-radius:7px;padding:4px 7px;margin-top:5px;font-weight:700}
 .plr-ord{line-height:1.7}.plr-ord a{color:var(--primary)}
 
+/* ===== v135: aviso de ingreso remolcado (tarjeta de la PSN, tiempo real y Plataforma) ===== */
+.ingr{margin:7px 0 0;padding:7px 9px;border-radius:9px;border-left:3px solid var(--gold);background:var(--gold-soft);color:var(--text-primary);font-size:.78rem;line-height:1.35;white-space:normal}
+.ingr small{display:block;color:var(--text-secondary);font-size:.7rem;margin-top:2px}.ingr a{color:var(--primary)}
+.ingr.n2{background:none;border-left-color:var(--border-strong);color:var(--text-secondary);padding:3px 9px}
+.ingr.ya{border-left-color:var(--danger);background:var(--danger-soft)}
 /* ===== v133: NOTAM (página notam/) ===== */
 body.pag-notam .search-wrap,body.pag-notam #sheet,body.pag-notam #showDockBtn,body.pag-notam .sug-strip,body.pag-notam #hint,
 body.pag-notam .zone-pills,body.pag-notam #modeSeg,body.pag-notam #selBar,body.pag-notam #g-spot,body.pag-notam #g-ocu,body.pag-notam .twy-name,

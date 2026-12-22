@@ -9,7 +9,7 @@
    - par:   las PSN de p no pueden empujar a la vez.   - rem: entra (e) o sale (s) con remolque.   - nota: solo avisa.
    Los cambios del usuario van en psn_v132_plreg {off:[id], ed:{id:regla}, mias:[regla]} y viajan con la copia (CKEYS). */
 if(PAGINA==='plat')window.__plReg=(function(){
-  const DAT=/*@plataforma_reglas@*/;
+  const DAT=INGR.DAT; /* v135: los datos los incrusta 19b-ingreso-remolcado.js */
   const K='psn_v132_plreg',FU=DAT.fuentes,CT=['A','B','C','D','E','F'];
   let U={off:[],ed:{},mias:[]},VER=1,RED=null,LISTA=[],TR=new Map(),ACT=null;
   try{const s=JSON.parse(localStorage.getItem(K)||'{}');if(Array.isArray(s.off))U.off=s.off;if(s.ed&&typeof s.ed==='object')U.ed=s.ed;if(Array.isArray(s.mias))U.mias=s.mias;}catch(e){}
@@ -68,7 +68,7 @@ if(PAGINA==='plat')window.__plReg=(function(){
         else if(a)continue;
         s.add(i>>1);}}
     TR.set(k,s);return s;}
-  const tramosDe=r=>r.k==='calle'?r.c.map(c=>tramo(c,r.e)):r.vc?[tramo(r.vc,r.ve)]:[];
+  const tramosDe=r=>r.k==='calle'||(r.k==='rem'&&r.c)?r.c.map(c=>tramo(c,r.e)):r.vc?[tramo(r.vc,r.ve)]:[];
 
   /* ---------- lo que pesa para un avión ----------
      ctx: {cat, rem = va remolcado, oc = PSN ocupadas}. Se arma una vez por combinación. */
@@ -87,17 +87,17 @@ if(PAGINA==='plat')window.__plReg=(function(){
   /* desde qué categoría pesa la restricción (dm) */
   const pesa=(r,cat)=>!r.dm||!pasa(cat,CT[CT.indexOf(r.dm)-1]);
   const deSpot=(s,cat)=>de('spot').filter(r=>tiene(r.s,s)&&!pasa(cat,r.max));
-  const remol=(id,mov)=>de('rem').find(r=>tiene(r.p,id)&&(r.mov||'es').includes(mov));
+  const remol=(id,mov)=>de('rem').find(r=>!r.si&&INGR.toca(r,id)&&(r.mov||'es').includes(mov));
   /* lo que hay que saber de un movimiento: PSN, spot, tramos por donde pasa */
   function avisos({psn,dest,llega,spot,r,cat}){
     const o=[],us=r?new Set(r.t.map(i=>i>>1)):new Set(),cs=new Set(r?r.t.map(i=>RED.E[i].ref):[]),ent=llega?psn:dest,sal=llega?null:psn;
     const toca=q=>q.vc&&[...tramo(q.vc,q.ve)].some(u=>us.has(u));
     for(const q of act()){
       if(cat&&!pesa(q,cat))continue;
-      if(q.k==='rem'&&((sal&&tiene(q.p,sal)&&(q.mov||'es').includes('s'))||(ent&&tiene(q.p,ent)&&(q.mov||'es').includes('e'))))o.push(q);
+      if(q.k==='rem'&&sal&&INGR.toca(q,sal)&&(q.mov||'es').includes('s'))o.push(q);
       else if(q.k==='par'&&sal&&tiene(q.p,sal))o.push(q);
       else if(q.k==='uso'&&((spot&&(tiene(q.s,spot)||tiene(q.vs,spot)))||[sal,ent].some(p=>p&&tiene(q.vp,p))||toca(q)))o.push(q);
-      else if(q.k==='ocupa'&&([sal,ent].some(p=>p&&(tiene(q.p,p)||tiene(q.vp,p)))||toca(q)))o.push(q);
+      else if(q.k==='ocupa'&&!q.rem&&([sal,ent].some(p=>p&&(tiene(q.p,p)||tiene(q.vp,p)))||toca(q)))o.push(q);
       else if(q.k==='nota'&&((spot&&tiene(q.s,spot))||[sal,ent].some(p=>p&&tiene(q.p,p))||(q.c&&q.f==='notam'&&q.c.some(c=>cs.has(c)))))o.push(q);
     }
     return o.sort((a,b)=>nivel(a)-nivel(b));}
@@ -115,7 +115,7 @@ if(PAGINA==='plat')window.__plReg=(function(){
     if(r.k==='uso')return `Mientras se usa ${spt(r.s)}, no se usa${(r.vs||[]).length+(r.vp||[]).length+(r.vc?1:0)>1?'n':''} ${vict(r)}${r.dm?' desde categoría '+r.dm:''}.`;
     if(r.k==='ocupa')return `Con la PSN ${r.p.join(' o la ')} ocupada, `+(r.rem?`${psn(r.vp)} se usa con remolque.`:`no se usa${(r.vs||[]).length+(r.vp||[]).length+(r.vc?1:0)>1?'n':''} ${vict(r)}${r.dm?' desde categoría '+r.dm:''}.`);
     if(r.k==='par')return `${May(psn(r.p))} no pueden empujar a la vez.`;
-    if(r.k==='rem')return `${May(psn(r.p))}: ${(r.mov||'es')==='es'?'entrada y salida':r.mov==='e'?'entrada':'salida'} con remolque.`;
+    if(r.k==='rem')return `${[r.p&&psn(r.p),r.c&&(r.c.length>1?'las PSN de las calles ':'las PSN de la calle ')+y(r.c)].filter(Boolean).map(May).join(' y ')}: ${r.si?'si el avión se detiene al entrar, sigue con remolque.':''}`+(r.si?'':`${(r.mov||'es')==='es'?'entrada y salida':r.mov==='e'?'entrada':'salida'} con remolque${r.dm?' desde categoría '+r.dm:''}.`);
     return r.n||'';}
   const publicada=r=>r.f&&FU[r.f]&&!r.edit;
   /* qué tanto pesa la fuente, a la vista */
@@ -135,7 +135,7 @@ if(PAGINA==='plat')window.__plReg=(function(){
 
   /* ---------- pestaña Límites ---------- */
   const box=$('plReg');let VE=null,FIL='',FO=null,CAB='';
-  const usa=(r,t,x)=>t==='c'?tiene(r.c,x)||r.vc===x:t==='s'?tiene(r.s,x)||tiene(r.vs,x):tiene(r.p,x)||tiene(r.vp,x);
+  const usa=(r,t,x)=>t==='c'?tiene(r.c,x)||r.vc===x:t==='s'?tiene(r.s,x)||tiene(r.vs,x):tiene(r.p,x)||tiene(r.vp,x)||(r.k==='rem'&&INGR.toca(r,x));
   const GR=[['calle','Calles de rodaje'],['spot','Spots'],['uso','Cuando un spot está en uso'],['ocupa','Cuando una PSN está ocupada'],['par','Empujes que no van a la vez'],['rem','Con remolque'],['nota','Otros avisos']];
   const cedida=r=>{const x=CED.get(r.id);if(!x)return '';const p=x.por,q=p.f==='notam'?'el NOTAM '+p.num:'la '+FU[p.f].c.replace(/,.*/,'');
     return `<small class="plr-ced">${x.todo?'No se aplica: manda '+esc(q):`En ${r.k==='calle'?(x.x.length>1?'las calles ':'la ')+y(x.x):spt(x.x)} manda `+esc(q)}${x.n?'. '+esc(May(x.n)):''}.</small>`;};
@@ -166,7 +166,7 @@ if(PAGINA==='plat')window.__plReg=(function(){
       uso:()=>tx('s','Spot en uso','28')+vic,
       ocupa:()=>tx('p','PSN ocupada','25')+vic+`<label class="pl-sel">Pesa desde la categoría<select data-r="dm">${opt([['','Todas'],...CT.slice(1).map(c=>[c,c])],f.dm||'')}</select></label>`,
       par:()=>tx('p','PSN','11, 71'),
-      rem:()=>tx('p','PSN','24')+`<label class="pl-sel">Movimiento<select data-r="mov">${opt([['es','Entrada y salida'],['e','Solo entrada'],['s','Solo salida']],f.mov||'es')}</select></label>`,
+      rem:()=>tx('p','PSN','24')+tx('c','O todas las que entran por la calle (opcional)','G')+`<label class="pl-sel">Movimiento<select data-r="mov">${opt([['es','Entrada y salida'],['e','Solo entrada'],['s','Solo salida']],f.mov||'es')}</select></label><div class="pl-dos"><label class="pl-sel">Cuándo<select data-r="si">${opt([['','Siempre'],['1','Si se detiene al entrar']],f.si?'1':'')}</select></label><label class="pl-sel">Desde la categoría<select data-r="dm">${opt([['','Todas'],...CT.slice(1).map(c=>[c,c])],f.dm||'')}</select></label></div>`,
       nota:()=>tx('p','PSN (opcional)','')+tx('s','Spots (opcional)','')+tx('c','Calles (opcional)','')};
     return `<div class="pl-res plr-form"><div class="pl-tit">${f.id?'Editar restricción':'Nueva restricción'}</div>
       <label class="pl-sel">Tipo<select data-r="k">${opt(Object.entries(KN),f.k)}</select></label>${C[f.k]()}
@@ -188,7 +188,7 @@ if(PAGINA==='plat')window.__plReg=(function(){
       if(f.vc){const c=String(f.vc).trim().toUpperCase();if(CAL.has(c))r.vc=c;else mal.push('calle '+c);tr('ve0','ve1','ve');}
       if(!v&&!f.vc)hay=0;if(f.k==='ocupa'){if(f.dm)r.dm=f.dm;if(f.rem&&r.vp&&!r.vc)r.rem=1;}}
     else if(f.k==='par')hay=lis('p',ps,'PSN')>1;
-    else if(f.k==='rem'){hay=lis('p',ps,'PSN');r.mov=f.mov||'es';}
+    else if(f.k==='rem'){hay=lis('p',ps,'PSN')+lis('c',x=>!!DAT.acceso[x],'PSN en la calle');r.mov=f.mov||'es';if(f.si){r.si=1;r.mov='e';}if(f.dm)r.dm=f.dm;}
     else{lis('p',ps,'PSN');lis('s',sp,'spot');lis('c',cal,'calle');hay=!!String(f.n||'').trim();}
     if(String(f.n||'').trim())r.n=f.n.trim();if(String(f.fn||'').trim())r.fn=f.fn.trim();
     if(mal.length)return{err:'No encuentro '+y(mal)+'.'};
