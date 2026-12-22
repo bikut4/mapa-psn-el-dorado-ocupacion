@@ -42,7 +42,7 @@ if(PAGINA==='vivo')(function(){
     const c=VIVO.cruce,m=new Map();if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
     for(const e of B){
       if(e.lat==null)continue;
-      if(e._psn===undefined){const u=vivoPsn(e.lat,e.lon);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
+      if(e._psn===undefined){const u=vivoPsn(e.lat,e.lon,e.cs);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
       const p=e._psn;if(!p||!SGP[p]||(e.llego||0)>T)continue;
       const a=m.get(p),aqui=a&&a.icao===e.icao&&(!e.salio||e.salio>T);
       /* desembarque */
