@@ -92,14 +92,18 @@ with sync_playwright() as p:
           document.querySelector('#plModo [data-m=sal]').click();return ok&&document.getElementById('plLienzo').hidden;})()""")
         # v132: restricciones: una calle cerrada por el usuario cambia la ruta, y el estimado sale con hora pico
         lim=pg.evaluate("""(async()=>{const G=__plReg,b=G.todas(),on=q=>document.querySelector('#plReg '+q),tab=m=>document.querySelector('#plModo [data-m='+m+']').click();
-          const frases=b.length>=40&&b.every(r=>G.frase(r).length>8&&G.publicada(r)&&G.fuente(r).includes('https://'));
+          const frases=b.length>=40&&b.filter(r=>r.f!=='notam').every(r=>G.frase(r).length>8&&G.publicada(r)&&G.fuente(r).includes('https://'));
           const antes=__plat.opciones('81','32L')[0].c.includes('N');tab('reg');on('[data-nueva]').click();
           const pon=(k,v)=>{const e=on('[data-r='+k+']');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));};
           pon('c','N');pon('max','');pon('duro','1');on('[data-guarda]').click();const cerrada=!__plat.opciones('81','32L')[0].c.includes('N');
           tab('reg');on('[data-del]').click();const vuelve=__plat.opciones('81','32L')[0].c.includes('N')===antes;
           tab('tras');handleNodeTap('47');handleNodeTap('101');for(let i=0;i<200&&!__platTiempos.memo.size;i++)await new Promise(r=>setTimeout(r,100));
           const r=[...__platTiempos.memo.values()][0],d=!!r&&r.pico.m>300&&r.pico.m<7200&&r.h.length===24;
-          return [frases,antes,cerrada,vuelve,d].every(Boolean)||[frases,antes,cerrada,vuelve,d].join();})()""")
+          // v134: el NOTAM manda sobre la AIP, y la AIP sobre el Plan de 2019
+          const v0=window.NOTAM;window.NOTAM={calles:()=>[{ref:'E',efecto:'limitada',max:'C',tramo:null,num:'X1/26',texto:'x',fin:4e9}],spots:()=>[{ref:'16',efecto:'cerrada',max:'',tramo:null,num:'X2/26',texto:'x',fin:4e9}]};
+          tab('reg');const orden=G.act().some(r=>r.f==='notam'&&r.c&&r.c[0]==='E')&&!G.act().some(r=>r.id==='c-e'&&r.c.includes('E'))&&G.act().some(r=>r.id==='c-e'&&r.c.includes('P'))&&G.deSpot('16','C').length===1&&!G.act().some(r=>r.id==='s-41');
+          window.NOTAM=v0;tab('sal');const limpio=!G.todas().some(r=>/^X[12].26/.test(r.num||''));
+          return [frases,antes,cerrada,vuelve,d,orden,limpio].every(Boolean)||[frases,antes,cerrada,vuelve,d,orden,limpio].join();})()""")
         if lim is not True:errs.append('restricciones: '+str(lim))
         plat=plat and varias
         menu=menu and plat and pg.is_visible('#plPanel')
