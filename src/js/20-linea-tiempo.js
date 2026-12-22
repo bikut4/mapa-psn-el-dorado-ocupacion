@@ -17,7 +17,9 @@ function operPsn(s,cat,taken,blk,largo,minDia){
   for(const x of cand)if(P[x]&&!taken.has(x)&&!(blk.get(x)>0)&&
     CATS.indexOf(cat)>=CATS.indexOf(P[x].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[x].max))
     return{psn:x,origen:(x===cand[0]?'sala':'criterio'),motivo:'sala '+g};
-  const cod=(s.v||'').split(' ')[0],mn=MUELLE_NAL[cod];
+  let cod=(s.v||'').split(' ')[0];
+  if(!AL[cod]){try{cod=codeOf({cs:String(s.v||'').toUpperCase()})||cod;}catch(e){}}   /* v114: indicativo OACI (JES123 -> JA) */
+  const mn=MUELLE_NAL[cod];
   const carga=s.z==='carga';
   const zona=carga?'carga':s.z==='int'?'internacional':s.z==='t2'?'t2':'nacional';
   /* v74: manda la sugerida configurada que esté libre */
@@ -26,7 +28,7 @@ function operPsn(s,cat,taken,blk,largo,minDia){
   if(sugU)return{psn:sugU,origen:'criterio',motivo:'sugerida por configuración'};
   /* la carga va a la plataforma E; la de categoría C o menor, a E18–E28 */
   const zs=carga?(CATS.indexOf(cat)<=CATS.indexOf('C')?['cargaCD','carga']:['carga'])
-    :s.z==='t2'?['puente','sur']:s.z==='int'?['inter','norte','sur']
+    :(s.z==='t2'||(PUENTE_AL[cod]&&s.z!=='int'))?['puente',...(mn?[mn]:[]),'sur','norte']:s.z==='int'?['inter','norte','sur']
     :(mn?[mn,mn==='sur'?'norte':'sur','inter']:['sur','norte','inter']);
   for(const z of zs){
     const c2=IDS.filter(id=>!taken.has(id)&&!(blk.get(id)>0)&&P[id]&&
@@ -35,7 +37,7 @@ function operPsn(s,cat,taken,blk,largo,minDia){
       CATS.indexOf(cat)>=CATS.indexOf(P[id].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[id].max));
     if(!c2.length)continue;
     const inf={cd:cod,cat,modelo:s.m||null,zona:zonaP,min:minDia};
-    c2.sort((x,y)=>prefUsuario(y,inf)-prefUsuario(x,inf)||(carga?0:(isContactPos(x)?0:1)-(isContactPos(y)?0:1))||costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
+    c2.sort((x,y)=>prefUsuario(y,inf)-prefUsuario(x,inf)||prefF(cod,x)-prefF(cod,y)||(carga?0:(isContactPos(x)?0:1)-(isContactPos(y)?0:1))||costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
     return{psn:c2[0],origen:'criterio',motivo:(FZONES[z]&&FZONES[z].t)||z};
   }
   /* v76: una aeronave que se queda varias horas no ocupa una posición de contacto toda la noche:

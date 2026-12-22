@@ -30,7 +30,7 @@ function leyItems(){
     const C=window.TV_OPCOL||{};
     it.length=0;
     it.push(leyItem(C.nal,'f','Nacional'),leyItem(C.int,'f','Internacional'),leyItem(C['?'],'f','Por confirmar'),
-      leyItem('#94a3b8','r','PSN vacía (tenue)'),...((window.__tvf&&__tvf.tabOcupa&&__tvf.tabOcupa().size)?[leyItem('#059669','d','Ocupada por el tablero')]:[]),leyItem('#64748b','t','Categoría del avión','C'),leyItem('#64748b','d','Sin señal, último visto'));
+      leyItem('#94a3b8','r','PSN vacía (tenue)'),...((window.__tvf&&__tvf.tabOcupa&&__tvf.tabOcupa().size)?[leyItem('#059669','d','Ocupada por el tablero')]:[]),...((window.__tvBloq&&__tvBloq().size)?[leyItem('#dc2626','r','Cerrada por restricción (✕ PSN que la cierra)')]:[]),leyItem('#64748b','t','Categoría del avión','C'),leyItem('#64748b','d','Sin señal, último visto'));
   }else if(vivo){
     it.push(leyItem(VIVO_COL.ambas,'d','Coinciden'),leyItem(VIVO_COL.distinto,'d','Avión distinto'),
       leyItem(VIVO_COL.solo_os,'d','Solo OpenSky'),leyItem(VIVO_COL.solo_op,'d',vivoTxt('solo_op')));

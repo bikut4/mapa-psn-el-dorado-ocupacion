@@ -1,5 +1,5 @@
 /* ===== asignación automática de llegadas ===== */
-const ICAO2IATA={AVA:'AV',AVR:'AV',ARE:'LA',LAN:'LA',LPE:'LA',TAM:'LA',JEC:'JA',JAT:'JA',EFY:'VE',NSE:'9R',RPB:'P5',CMP:'CM',GLG:'G3',AAL:'AA',UAL:'UA',DAL:'DL',ACA:'AC',IBE:'IB',AMX:'AM',VIV:'VB',DWI:'DM',UAE:'EK',ARG:'AR',AEA:'UX',AFR:'AF',DLH:'LH',KLM:'KL',VOI:'Y4',THY:'TK',ROI:'9V',PUE:'PU',EDW:'WK',QTR:'QR',FFT:'F9',
+const ICAO2IATA={AVA:'AV',AVR:'AV',ARE:'LA',LAN:'LA',LPE:'LA',TAM:'LA',JEC:'JA',JAT:'JA',JES:'JA',JAP:'JA',JZC:'JA',EFY:'VE',NSE:'9R',RPB:'P5',CMP:'CM',GLG:'G3',AAL:'AA',UAL:'UA',DAL:'DL',ACA:'AC',IBE:'IB',AMX:'AM',VIV:'VB',DWI:'DM',UAE:'EK',ARG:'AR',AEA:'UX',AFR:'AF',DLH:'LH',KLM:'KL',VOI:'Y4',THY:'TK',ROI:'9V',PUE:'PU',EDW:'WK',QTR:'QR',FFT:'F9',
  TPA:'QT',LCO:'UC',KRE:'KRE',ASO:'6N',UPS:'5X',FDX:'FX',BOX:'D0',GTI:'5Y',CLX:'CV',AJT:'M6',CKS:'K4',ETH:'ET',MPH:'MP'};
 const AL=Object.fromEntries(BOG_AIRLINES.map(a=>[a.code,a]));
 function codeOf(a){
@@ -45,12 +45,16 @@ function ventanaSalida(b){
 }
 const MUELLE_NAL={AV:'sur',P5:'sur',VB:'sur',LA:'norte'};
 const MUELLE_TXT={sur:'muelle D',norte:'muelle C'};
+/* v114: JetSMART (JA), Clic (VE) y SATENA (9R) van siempre primero a las PSN F (Puente Aéreo) */
+const PUENTE_AL={JA:1,VE:1,'9R':1};
+const esF=id=>/^F\d+$/.test(id);
+const prefF=(cod,id)=>cod&&PUENTE_AL[cod]&&esF(id)?0:1;
 function zonasDe(a){
   const c=codeOf(a),al=c&&AL[c];
   if(esCarga(a))return ['carga'];
   const z=[];
   const mn=c&&MUELLE_NAL[c];
-  if(a.zona==='t2')z.push('puente');
+  if(a.zona==='t2'||(PUENTE_AL[c]&&a.zona!=='internacional'))z.push('puente');
   else if(a.zona==='internacional')z.push('inter');
   else if(a.zona==='nacional'){
     if(mn)z.push(mn,mn==='sur'?'norte':'sur');
@@ -160,6 +164,7 @@ function asignar(){
       cand.sort((x,y)=>{
         const ux=prefUsuario(x,info),uy=prefUsuario(y,info);if(ux!==uy)return uy-ux;
         const px=(pf[x]||0),py=(pf[y]||0);if(px!==py)return py-px;
+        const fx0=prefF(cod,x),fy0=prefF(cod,y);if(fx0!==fy0)return fx0-fy0;
         const cx=isContactPos(x)?0:1,cy=isContactPos(y)?0:1;if(cx!==cy)return cx-cy;
         const kx=costoPsn(x,cat),ky=costoPsn(y,cat);if(kx!==ky)return kx-ky;
         const fx=CATS.indexOf(P[x].max)-CATS.indexOf(cat),fy=CATS.indexOf(P[y].max)-CATS.indexOf(cat);

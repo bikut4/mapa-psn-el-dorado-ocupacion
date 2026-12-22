@@ -83,15 +83,15 @@ function semrFilas(){
   if(SEMR.filas)return SEMR.filas;
   const J=SEMR.j;if(!J||!J.dias)return[];
   const zona=(cs,ap)=>SEMR_CARGA.test(cs)?'carga':(ap&&ap.length===4&&!/^SK/.test(ap))?'int':'nal';
-  const psnDe=q=>{if(!q)return'';try{const u=vivoPsn(q[0],q[1]);return u.dist<=VIVO_CERCA?u.psn:'';}catch(e){return'';}};
+  const psnDe=(q,cs)=>{if(!q)return'';try{const u=vivoPsn(q[0],q[1],cs);return u.dist<=VIVO_CERCA?u.psn:'';}catch(e){return'';}};
   const F=[];
   for(const d in J.dias){const D=J.dias[d];
     for(const [ic,cs,t,ap,tipo,reg,q] of D.ll||[]){if(!cs||!t)continue;
       const o={k:'A',f:perISO(t),z:zona(cs,ap),vin:cs,mat:String(ic).toUpperCase(),ld:t,ti:t+8*60};
-      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q);if(p)o.psn=p;F.push(o);}
+      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q,cs);if(p)o.psn=p;F.push(o);}
     for(const [ic,cs,t,ap,tipo,reg,q] of D.sa||[]){if(!cs||!t)continue;
       const o={k:'D',f:perISO(t),z:zona(cs,ap),v:cs,mat:String(ic).toUpperCase(),tk:t,to:t-12*60};
-      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q);if(p)o.psn=p;F.push(o);}
+      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q,cs);if(p)o.psn=p;F.push(o);}
   }
   SEMR.filas=F;return F;
 }

@@ -2115,3 +2115,14 @@ body.tv-cel-solo #tvPanel{display:none!important}
 .tvc-hora{font-size:.78rem;font-weight:700;color:#059669;margin-bottom:2px}
 .tvc-hora.viejo{color:var(--danger,#dc2626)}.tvc-hora.hist{color:var(--primary,#1d4ed8)}
 @media (max-width:899px){body.pag-vivo.hud-fab-on .quick-row{margin-right:46px}}
+
+/* ===== v114: restricciones en tiempo real (PSN cerradas o con límite por una vecina ocupada) ===== */
+:root body.pag-vivo .pos.tv-blk{opacity:1}
+:root body.pag-vivo .pos.tv-blk .ic{fill:#dc2626!important}
+:root body.pag-vivo .pos.tv-blk text.lb{fill:#dc2626}
+:root body.pag-vivo .pos.tv-lim{opacity:.8}
+:root body.pag-vivo .pos.tv-lim .ic{fill:#ea580c!important}
+.tvc-p.blk{color:#dc2626;background:color-mix(in srgb,#dc2626 12%,var(--bg-surface,#fff));border:2px solid #dc2626}
+.tvc-p.lim{color:#ea580c;border:2px dashed #ea580c;background:var(--bg-surface,#fff)}
+.tvc-ley .blk{color:#dc2626}
+.tv-sg.tv-sgblk{border-color:#dc2626;color:#dc2626}

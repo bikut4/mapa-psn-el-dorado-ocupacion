@@ -60,15 +60,19 @@ if(PAGINA==='vivo')(function(){
     const TB=tabOc(),tbSolo=[...TB].filter(([id])=>!enPsn.some(a=>a.psn===id)),tbConf=TB.size-tbSolo.length;
     const sinPsn=(window.__tvf&&__tvf.tabSinPsn)?__tvf.tabSinPsn():[];
     $('tvSum').innerHTML=(TB.size||sinPsn.length?`<i class="on"><b>${enPsn.length+tbSolo.length}</b>PSN ocupadas en total</i><i class="tv-tb"><b>${tbSolo.length}</b>solo por el tablero</i><i class="tv-tb ok"><b>${tbConf}</b>tablero + ADS-B</i>`:'')+`<i class="on"><b>${enPsn.length}</b>PSN con avión</i><i><b>${con}</b>de contacto</i><i><b>${enPsn.length-con}</b>remotas y otras</i><i><b>${mov.length}</b>rodando</i>`+
+      (()=>{const BQ=bloqueos(new Map(enPsn.map(a=>[a.psn,a])),TB);const nb=[...BQ.values()].filter(q=>q.k==='blk').length,nl=BQ.size-nb;
+        return `<i class="tv-o" style="--opc:#dc2626"><b>${nb}</b>cerradas por restricción</i>`+(nl?`<i class="tv-o" style="--opc:#ea580c"><b>${nl}</b>con límite</i>`:'');})()+
       `<i class="tv-o" style="--opc:${OPCOL.nal}"><b>${nOp('nal')}</b>nacional</i><i class="tv-o" style="--opc:${OPCOL.int}"><b>${nOp('int')}</b>internacional</i><i class="tv-o" style="--opc:${OPCOL['?']}"><b>${nOp('?')}</b>por confirmar</i>`;
     $('tvCats').innerHTML=porCat.map(([k,v])=>`<span><b>${v}</b> cat. ${k}</span>`).join('')+(sinCat?`<span><b>${sinCat}</b> sin tipo</span>`:'');
     /* Swing gate */
-    const m=new Map(enPsn.map(a=>[a.psn,a]));
+    const m=new Map(enPsn.map(a=>[a.psn,a])),BQ0=bloqueos(m,TB);
     let nNal=0,nInt=0,nLib=0;
     $('tvSwing').innerHTML=SW.map(id=>{
       const a=m.get(id),s=PSN_SALA[id]||{},tv=a&&a.opTab?{t:a.tipoOp,seguro:true}:tipoVuelo(a),b=TB.get(id);
       if(!a&&b){if(b.tipo==='int')nInt++;else nNal++;
         return `<button class="tv-sg ${b.tipo} tv-tbrow" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Sala ${esc(b.s.s)} · por el tablero</b><small>${esc(b.s.v.join(' / '))} → ${esc(b.s.d||'?')} · sale ${hora(b.s.t)}</small></span><span class="sg-m">${b.tipo==='int'?'Internacional':'Nacional'}</span></button>`;}
+      const q=!a&&!b?BQ0.get(id):null;
+      if(q&&q.k==='blk')return `<button class="tv-sg libre tv-sgblk" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Cerrada por restricción</b><small>por el avión en la ${esc(q.por.join(', '))}</small></span><span class="sg-m">✕</span></button>`;
       if(!a){nLib++;return `<button class="tv-sg libre" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Libre</b><small>Sala ${esc(s.nal||'?')} (nacional) o ${esc(s.int||'?')} (internacional)</small></span><span class="sg-m">—</span></button>`;}
       if(tv.t==='nal')nNal++;else if(tv.t==='int')nInt++;
       const sala=tv.t==='int'?s.int:tv.t==='nal'?s.nal:null;
@@ -124,14 +128,38 @@ if(PAGINA==='vivo')(function(){
     for(const a of ((VIVO.cruce&&VIVO.cruce.aeronaves)||[])){const b=a.psn&&M.get(a.psn);
       if(b&&(!a.opSeguro||a.opTab)){a.tipoOp=b.tipo;a.opSeguro=true;a.opTab=true;a.opcol=OPCOL[b.tipo];}}
     return M;};
+  /* v114: restricciones en tiempo real. Cada PSN ocupada (ADS-B o tablero) cierra o limita a sus
+     vecinas con las mismas reglas de Restricciones, según la categoría del avión que hay en ella. */
+  function bloqueos(m,TB){
+    const out=new Map();
+    const pon=(src,cat)=>{let mp;try{mp=computeAffectedFor(src,null,cat||null);}catch(e){return;}
+      for(const [tg,ef] of mp){if(m.has(tg)||TB.has(tg)||!P[tg])continue;
+        const k=ef.kind==='blocked'?'blk':ef.kind==='limited'?'lim':null;if(!k)continue;
+        const prev=out.get(tg);
+        if(!prev||(prev.k==='lim'&&k==='blk'))out.set(tg,{k,por:[src],head:ef.head,text:ef.text});
+        else if(prev.k===k&&!prev.por.includes(src))prev.por.push(src);}};
+    for(const [id,a] of m)pon(id,a.cat);
+    for(const [id,b] of TB)if(!m.has(id))pon(id,b.cat);
+    return out;
+  }
+  window.__tvBloq=function(){
+    const c=VIVO.cruce,m=new Map();let TB=new Map();
+    if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
+    try{TB=tabOc();}catch(e){}
+    return bloqueos(m,TB);
+  };
   function marca(){
     const c=VIVO.cruce,m=new Map(),TB=tabOc();
     if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
+    const BQ=bloqueos(m,TB);
     for(const id in nodes){
       const n=nodes[id],g=n.g,a=m.get(id),b=TB.get(id);
       /* v107: con avión por ADS-B y sala en el tablero, el tablero dice si es nacional o internacional */
       const op=a?(a.tipoOp==='?'&&b?b.tipo:a.tipoOp):b?b.tipo:null;
-      g.classList.toggle('tv-vacia',!a&&!b);
+      const q=BQ.get(id);
+      g.classList.toggle('tv-vacia',!a&&!b&&!q);
+      g.classList.toggle('tv-blk',!!q&&q.k==='blk');
+      g.classList.toggle('tv-lim',!!q&&q.k==='lim');
       g.classList.toggle('tv-on',!!a);
       g.classList.toggle('tv-tab',!a&&!!b);
       g.classList.toggle('tv-tabok',!!a&&!!b);
@@ -152,6 +180,12 @@ if(PAGINA==='vivo')(function(){
         t.setAttribute('x',0);t.setAttribute('y',-(n.s/2+8));
         t.style.fill=OPCOL[op]||a.opcol||'';
         TVMARC.add(id);
+      }else if(q){
+        if(!t){t=S('text',{class:'tvcat'},g);}
+        t.textContent=(q.k==='blk'?'✕ ':'⚠ ')+q.por[0];
+        t.setAttribute('x',0);t.setAttribute('y',-(n.s/2+8));
+        t.style.fill=q.k==='blk'?'#dc2626':'#ea580c';
+        if(TVMARC.has(id)){TVMARC.delete(id);n._tvk=null;try{sizeNode(id,tamNodo(id,null));}catch(e){}}
       }else{
         if(t)t.remove();
         if(TVMARC.has(id)){TVMARC.delete(id);n._tvk=null;try{sizeNode(id,tamNodo(id,null));}catch(e){}}

@@ -1,5 +1,15 @@
 # Historial
 
+## v114 — Restricciones en tiempo real y PSN F para JetSMART, Clic y SATENA
+- En **Operación en tiempo real** cada PSN ocupada (por ADS-B o por el tablero) cierra a sus vecinas
+  con las mismas reglas de Restricciones, según la categoría del avión que tiene. Las cerradas se ven
+  en rojo con «✕» y la PSN que las cierra, tanto en el esquema como en el tablero del celular; las que
+  quedan con límite, en naranja. El resumen cuenta cuántas hay cerradas y el Swing gate dice cuál está
+  cerrada y por quién.
+- Cuando la última posición de un avión queda entre varias PSN, se elige primero la de contacto.
+- JetSMART (JA), Clic (VE) y SATENA (9R) van siempre primero a las PSN F del Puente Aéreo, al asignar
+  y al estimar (también en los días estimados de la semana). Sus indicativos en vivo son JEC, EFY y NSE.
+
 ## v113 — Días pasados en Operación en tiempo real
 - El robot empezó a guardar fotos por día el 21 de diciembre, por eso **📅 Día anterior** decía que
   no había nada. Ahora, si no hay fotos más viejas, muestra esos días **estimados** con las

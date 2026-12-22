@@ -40,7 +40,7 @@ if(PAGINA==='vivo')(function(){
   function ocupadas(fo){
     if(TVT.ocu.has(fo.e))return TVT.ocu.get(fo.e);
     const s=new Set();
-    for(const r of fo.a){if((r[4]||0)>=VIVO_QUIETO)continue;const u=vivoPsn(r[2],r[3]);if(u.dist<=VIVO_CERCA)s.add(u.psn);}
+    for(const r of fo.a){if((r[4]||0)>=VIVO_QUIETO)continue;const u=vivoPsn(r[2],r[3],r[1]);if(u.dist<=VIVO_CERCA)s.add(u.psn);}
     TVT.ocu.set(fo.e,s.size);return s.size;
   }
 

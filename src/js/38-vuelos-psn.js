@@ -150,7 +150,7 @@ if(PAGINA==='vivo')(function(){
     const fl=R.filter(x=>x.hex===icao&&x.d==='SKBO'&&x.ater&&x.ater<=s.t).sort((a,b)=>b.ater-a.ater)[0];
     if(fl&&s.t-fl.ater<18*3600)lleg={cs:fl.vuelo||fl.cs,orig:fl.oi||fl.o,ater:fl.ater,fuente:'Flightradar24'};
     const e=B.filter(e=>String(e.icao).toLowerCase()===icao&&(e.llego||0)<=s.t&&s.t-(e.llego||0)<18*3600).sort((a,b)=>(b.llego||0)-(a.llego||0))[0];
-    if(e){if(e._psn===undefined&&e.lat!=null){const u=vivoPsn(e.lat,e.lon);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
+    if(e){if(e._psn===undefined&&e.lat!=null){const u=vivoPsn(e.lat,e.lon,e.cs);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
       if(!av.psn&&e._psn)av.psn=e._psn;
       const ri=e.ruta_in,orig=ri&&esBog(ri[1])?ruta(ri,0):null;
       if(lleg){lleg.llego=e.llego;lleg.psn=e._psn;if(!lleg.cs&&e.cs_in)lleg.cs=e.cs_in;}
@@ -196,7 +196,7 @@ if(PAGINA==='vivo')(function(){
   function bitaPsn(id){
     const B=(VIVO.os&&VIVO.os.bitacora)||[],r=[];
     for(const e of B){if(e.lat==null)continue;
-      if(e._psn===undefined){const u=vivoPsn(e.lat,e.lon);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
+      if(e._psn===undefined){const u=vivoPsn(e.lat,e.lon,e.cs);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
       if(e._psn===id&&(e.llego||0)<=ahora()+60)r.push(e);}
     return r.sort((a,b)=>(b.llego||0)-(a.llego||0));
   }
