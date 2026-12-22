@@ -6,10 +6,24 @@
 - La lista es también el selector del mapa: marcas cuáles ver, y al tocar uno el mapa se acerca y muestra
   la vigencia, la duración, lo que le queda, la afectación y el texto. La barra de hora muestra qué está
   activo en ese momento. Todo en hora de Bogotá, con la hora UTC del NOTAM al lado.
-- **📥 Actualizar la lista**: cargas los PDF oficiales de la Aerocivil o pegas el texto, y la página toma
-  solo los de El Dorado. Si alguno queda sin ubicar, eliges en qué calle, spot o PSN va.
+- **🔄 Verificar los NOTAM del día**: abre la lista oficial de la Aerocivil, cargas los PDF que descargas (o
+  pegas el texto) y la página toma solo los de El Dorado. Avisa cuando falta la verificación de hoy.
+- **🗂️ Historial de consultas**: cada verificación queda guardada con su fecha y lo que cambió, y los días
+  pasados se analizan con la lista que había ese día.
+- Si alguno queda sin ubicar, eliges en qué calle, spot o PSN va.
 - La lista incluida viene de una página pública que se actualizó por última vez el 23 de octubre de 2026:
   la página lo avisa hasta que cargues la oficial.
+
+## v132 — Restricciones de calles y spots, y cuánto dura cada movimiento
+- **🚧 Límites**, pestaña nueva en Plataforma y spots: 42 restricciones de calles de rodaje, spots y PSN, cada
+  una con su fuente y su fecha (AIP vigente desde el 1 de octubre de 2026 y Plan Operativo de OPAIN de 2019).
+- Ahí mismo se apagan, se cambian, se agregan y se restauran. Lo que agregues sin fuente queda como supuesto.
+- Las rutas evitan las calles y spots que no admiten el avión. Si no hay otro camino, avisan que pasa
+  remolcado. Ahora se puede elegir la **categoría del avión**.
+- **🔀 Varias** también las cumple: por ejemplo, con el spot 28 en uso esperan el 26, 27, 29 y 30.
+- **⏱️ Cuánto dura**: cada salida, traslado y llegada muestra un estimado con calles libres, en hora normal y en
+  hora pico, con la espera por otros aviones y una gráfica por hora. Los supuestos se ven y se cambian.
+- Las posiciones F ahora salen con remolque, como dice el Plan Operativo. Antes se suponía que salían rodando.
 
 ## v131 — Plataforma y spots ya no se cierra en la tablet
 - Al acercar el mapa en una tablet, la página llegaba a usar cerca de 1 GB de memoria y el navegador la

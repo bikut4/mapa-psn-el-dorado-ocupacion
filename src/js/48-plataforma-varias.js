@@ -8,11 +8,12 @@
    - Los aviones se pintan en un canvas ENCIMA del mapa (#plLienzo). No los pases al SVG: cada cuadro
      redibujaría el mapa entero y en celular se ahoga (ver v123). */
 if(PAGINA==='plat')(function(){
-  const M=__plat.motor,ST=__plat.ST,PLT=__plat.PLT,red=()=>__plat.red;
+  const M=__plat.motor,ST=__plat.ST,PLT=__plat.PLT,RG=window.__plReg,red=()=>__plat.red;
   const KC='psn_v125_sim',KO='psn_v125_ops',DIA=86400;
   const COL={L:'#22c55e',S:'#f97316',T:'#a855f7'},ICO={L:'🛬',S:'🛫',T:'🔁'},NOM={L:'Llegada',S:'Salida',T:'Traslado'};
   const HOLG=15,COLA=70*SC,ROLL=55,TOPE=1800; /* s entre dos aviones por un punto; m entre los de la cola; s en pista; espera máxima */
-  const C={src:'banco',dir:'14',lle:'amb',sal:'amb',esp:true,v:15,emp:5,sep:90,x:30};
+  const C={src:'banco',dir:'14',lle:'amb',sal:'amb',esp:true,v:15,emp:5,sep:90,x:30,
+    vt:8,tr:'rem',con:5,len:10}; /* v132: nudos remolcado, traslado remolcado o rodando ('rod'), min para enganchar el tractor, % más lento en hora pico */
   try{const s=JSON.parse(localStorage.getItem(KC)||'{}');for(const k in C)if(typeof s[k]===typeof C[k])C[k]=s[k];}catch(e){}
   if(!['banco','real','mias'].includes(C.src))C.src='banco';
   let MIAS=[];try{MIAS=JSON.parse(localStorage.getItem(KO)||'[]');}catch(e){}
@@ -27,17 +28,18 @@ if(PAGINA==='plat')(function(){
   const pistasDe=q=>q==='amb'?[PIS('n'),PIS('s')]:[PIS(q)];
 
   /* ---------- de dónde salen los vuelos ---------- */
-  let OPS=[],FUERA=0,REAL={dia:'',dias:[],stays:null};
+  let OPS=[],FUERA=0,OCUP={}, /* OCUP: a qué horas está ocupada cada PSN */REAL={dia:'',dias:[],stays:null};
   const deEstancias=(L,m)=>{const o=[];
     for(const s of L){
       if(!PLT.psn[s.psn]||!M.LISTA.includes(s.psn)){FUERA++;continue;}
       const {ll,sa,vl,vs}=m(s),b={psn:s.psn,mod:s.modelo,cat:s.cat};
+      (OCUP[s.psn]=OCUP[s.psn]||[]).push([ll==null?0:ll+600,sa==null?DIA:sa]);
       if(ll!=null&&ll>=0&&ll<DIA)o.push({...b,k:'L',v:vl,t:ll});
       if(sa!=null&&sa>=0&&sa<DIA)o.push({...b,k:'S',v:vs,t:sa});
     }
     return o;};
   function vuelos(){
-    FUERA=0;let o=[];
+    FUERA=0;OCUP={};let o=[];
     if(C.src==='banco'){if(linBuildOper())o=deEstancias(LIN.stays,s=>({ll:s.mLl==null?null:s.mLl*60,sa:s.mSa==null?null:s.mSa*60,vl:s.vuelo,vs:s.vuelo}));}
     else if(C.src==='real'&&REAL.stays){const t0=REAL.t0;
       o=deEstancias(REAL.stays,s=>({ll:s.tIn?(s.ld||s.tIn-480)-t0:null,sa:s.sinSal||!s.tOut?null:s.tOut-t0,vl:s.vin||s.vuelo||'',vs:s.vuelo||''}));}
@@ -61,20 +63,35 @@ if(PAGINA==='plat')(function(){
   function via(r){ /* recorrido con distancias acumuladas, en metros */
     if(r.pts)return r;const {N,E}=red();r.pts=[N[E[r.t[0]].f],...r.t.map(i=>N[E[i].t])];r.cum=[0];
     for(const i of r.t)r.cum.push(r.cum[r.cum.length-1]+E[i].l/SC);return r;}
+  const ocupadas=t=>RG.de('ocupa').flatMap(r=>r.p).filter(p=>(OCUP[p]||[]).some(([a,b])=>a<=t&&t<b));
+  const ctxOp=o=>RG.ctx(o.cat||'C',o.k==='T'&&C.tr==='rem',ocupadas(o.t).filter(p=>p!==o.psn&&p!==o.dest));
   function rutas(o,rwy){
-    const kk=[o.k,o.psn,o.dest||'',rwy||''].join('|');if(RUT.has(kk))return RUT.get(kk);
+    const cx=ctxOp(o),kk=[o.k,o.psn,o.dest||'',rwy||'',cx.k].join('|');if(RUT.has(kk))return RUT.get(kk);
     const R=red();let L=[];
     if(o.k==='L'){const n=R.ent[o.psn];
-      for(const x of M.EXIT[rwy]){const r=M.camino(M.esperas([x],false),e=>e.t===n,'n'+n);if(r){L=[{r,x}];break;}}
+      for(const x of M.EXIT[rwy]){const r=M.camino(M.esperas([x],false),e=>e.t===n,'n'+n,cx);if(r){L=[{r,x,mal:RG.enRuta(r,cx)}];break;}}
     }else{
       let fin,k;
       if(o.k==='T'){const n=R.ent[o.dest];fin=e=>e.t===n;k='n'+n;}
       else{const h=HX[rwy]||(HX[rwy]=new Set(M.esperas(M.RWYS[rwy],true)));fin=(e,i)=>h.has(i);k=rwy;}
-      const T=M.opcionesDe(o.psn,fin,k).filter(x=>x.r),P=T.filter(x=>!x.alt);
-      L=(P.length?P:T).slice(0,2).map(x=>({r:x.r,s:x.s,d:x.d,emp:x.emp,tapa:x.s?enSpot(o.psn,x.s):[R.ent[o.psn]]}));
+      const T=M.opcionesDe(o.psn,fin,k,cx).filter(x=>x.r),B=T.filter(x=>!x.mal.length&&!x.pas.length),P=(B.length?B:T).filter(x=>!x.alt);
+      L=(P.length?P:B.length?B:T).slice(0,B.length?2:1).map(x=>deOp(o.psn,x));
     }
-    L.forEach(x=>via(x.r));RUT.set(kk,L);return L;
+    L.forEach(x=>{via(x.r);x.reg=ventanas(o,x);});RUT.set(kk,L);return L;
   }
+  const deOp=(id,x)=>({r:x.r,s:x.s,d:x.d,emp:x.emp,tapa:x.s?enSpot(id,x.s):[red().ent[id]],mal:[...x.mal.map(r=>({r,m:0})),...x.pas]});
+  /* v132: en qué parte del movimiento pesa cada restricción: rol T = la causa, V = la que espera, P = una de las que no van a la vez */
+  function ventanas(o,x){
+    const w=[],sal=o.k==='L'?null:o.psn,ent=o.k==='L'?o.psn:o.dest,n0=red().E[x.r.t[0]].f,n1=red().E[x.r.t[x.r.t.length-1]].t;
+    for(const r of RG.act()){
+      if(r.k==='par'){if(sal&&r.p.includes(sal))w.push({r,rol:'P',q:'emp',n:n0});continue;}
+      if(r.k!=='uso')continue;const p=r.vp||[];
+      if(x.s&&r.s.includes(x.s))w.push({r,rol:'T',q:'emp',n:n0});
+      else if((x.s&&(r.vs||[]).includes(x.s))||(sal&&p.includes(sal)))w.push({r,rol:'V',q:'emp',n:n0});
+      if(ent&&p.includes(ent))w.push({r,rol:'V',q:'ent',n:n1});
+      if(r.vc){const s=RG.tramo(r.vc,r.ve);let a=-1,b=-1;x.r.t.forEach((i,j)=>{if(s.has(i>>1)){if(a<0)a=j;b=j;}});if(a>=0)w.push({r,rol:'V',q:'cal',a,b,n:red().E[x.r.t[a]].f});}
+    }
+    return w;}
 
   /* ---------- tramos: la calle entre dos cruces, para pintar lo ocupado ---------- */
   let TRAMO=null,TPATH={},VEC=[]; /* VEC: puntos a menos de 30 m, por si dos calles van casi pegadas */
@@ -87,28 +104,32 @@ if(PAGINA==='plat')(function(){
   }
 
   /* ---------- tiempos y coincidencias ---------- */
-  let NOD,TRA,PISTA;
+  let NOD,TRA,REGS,PISTA;
   const mps=()=>C.v*.5144;
   function visitas(o,x,t0){ /* t0 = empieza a moverse en plataforma (empuje o salida de la pista) */
-    const {E}=red(),v=o.k==='T'?mps()*.55:mps(),n=[],e=[];let a=t0,b=t0;
-    if(o.k!=='L'){const auto=/^F/.test(o.psn)||!x.s;
-      b=t0+(o.k==='T'?Math.max(60,x.emp.m/1.2):auto?Math.max(40,x.emp.m/2.5):Math.max(C.emp*60,x.emp.m/1.5+30));
+    const {E}=red(),rem=o.k==='T'&&C.tr==='rem',v=(rem?C.vt*.5144:mps())/(o.lento||1),n=[],e=[];let a=t0,b=t0;
+    if(o.k!=='L'){const auto=M.auto(o.psn)||!x.s;
+      b=t0+(rem?Math.max(60,x.emp.m/1.2):auto?Math.max(40,x.emp.m/2.5):Math.max(C.emp*60,x.emp.m/1.5+30));
       for(const i of x.tapa)n.push({n:i,a,b,fijo:1});}
     const r=x.r;
     r.t.forEach((i,j)=>{const ta=b+r.cum[j]/v,tb=b+r.cum[j+1]/v,w=E[i];e.push({u:i>>1,d:i&1,a:ta,b:tb,i});
       if(j<r.t.length-1||o.k!=='S')n.push({n:w.t,a:tb,b:tb+(j===r.t.length-1?20:0),i});});
-    return{n,e,a,b,c:b+r.m/v,v};
+    const c=b+r.m/v,g=(x.reg||(x.reg=ventanas(o,x))).map(w=>({r:w.r.id,rol:w.rol,n:w.n,psn:o.psn,...(w.q==='emp'?{a,b}:w.q==='ent'?{a:c-20,b:c+15}:{a:b+r.cum[w.a]/v,b:b+r.cum[w.b+1]/v})}));
+    return{n,e,g,a,b,c,v};
   }
   /* primera coincidencia (o todas) con lo que ya está programado */
-  function choca(V,todas){
-    const {E}=red(),H=todas?new Map():null;
+  function choca(V,todas,antes){ /* antes: solo contra los que empezaron hasta esa hora; los que vienen después ceden */
+    const {E}=red(),fuera=y=>antes!=null&&y.o.ini>antes,H=todas?new Map():null;
     const anota=(o,tipo,nodo,t,falta,i)=>{const c={o,tipo,nodo,t,falta,ref:i!=null?E[i].ref:''};if(!todas)return c;
-      const p=['pegado','cruce','spot','frente'],y=H.get(o);if(!y||p.indexOf(tipo)>p.indexOf(y.tipo))H.set(o,c);return null;};
-    for(const x of V.e){const L=TRA.get(x.u);if(L)for(const y of L)if(x.d!==y.d&&x.a<y.b&&y.a<x.b){
+      const p=['pegado','cruce','spot','regla','frente'],y=H.get(o);if(!y||p.indexOf(tipo)>p.indexOf(y.tipo))H.set(o,c);return null;};
+    for(const x of V.e){const L=TRA.get(x.u);if(L)for(const y of L)if(!fuera(y)&&x.d!==y.d&&x.a<y.b&&y.a<x.b){
       const c=anota(y.o,'frente',E[x.i].t,Math.max(x.a,y.a),y.b-x.a+1,x.i);if(c)return c;}}
-    for(const x of V.n)for(const k of VEC[x.n]){const L=NOD.get(k);if(L)for(const y of L)if(x.a<y.b+HOLG&&y.a<x.b+HOLG){
+    for(const x of V.n)for(const k of VEC[x.n]){const L=NOD.get(k);if(L)for(const y of L)if(!fuera(y)&&x.a<y.b+HOLG&&y.a<x.b+HOLG){
       const tipo=x.fijo||y.fijo?'spot':(x.i===y.i?'pegado':'cruce');
       const c=anota(y.o,tipo,x.n,Math.max(x.a,y.a),y.b+HOLG-x.a+1,x.i!=null?x.i:y.i);if(c)return c;}}
+    for(const x of V.g){const L=REGS.get(x.r);if(L)for(const y of L)if(!fuera(y)&&(x.rol==='P'||x.rol!==y.rol)&&x.a<y.b+HOLG&&y.a<x.b+HOLG){
+      const q=anota(y.o,'regla',x.n,Math.max(x.a,y.a),y.b+HOLG-x.a+1,null);if(q){q.regla=x.r;return q;}
+      const z=H&&H.get(y.o);if(z&&z.tipo==='regla')z.regla=x.r;}}
     return todas?[...H.values()]:null;
   }
   const mete=(m,k,x)=>{const l=m.get(k);if(l)l.push(x);else m.set(k,[x]);};
@@ -136,9 +157,10 @@ if(PAGINA==='plat')(function(){
       if(!m||k<m.k-20)m={...q,d,V,por,h,k,falla};
     }
     if(!m)return false;
-    o.rwy=m.w;o.x=m.x;o.d=m.d;o.V=m.V;o.por=m.d>=1?m.por:null;o.hit=(C.esp&&!m.falla)?[]:choca(m.V,true);
+    o.ini=o.k==='L'?o.tp+ROLL:o.t;o.rwy=m.w;o.x=m.x;o.d=m.d;o.V=m.V;o.por=m.d>=1?m.por:null;o.hit=(C.esp&&!m.falla)?[]:choca(m.V,true);
     if(m.h){ocupaPista(m.w,m.h);o.tp=m.h.t;}
-    for(const v of m.V.n){v.o=o;mete(NOD,v.n,v);}for(const v of m.V.e){v.o=o;mete(TRA,v.u,v);}
+    for(const v of m.V.n){v.o=o;mete(NOD,v.n,v);}for(const v of m.V.e){v.o=o;mete(TRA,v.u,v);}for(const v of m.V.g){v.o=o;mete(REGS,v.r,v);}
+    o.lim=limites(o);
     o.t0=o.k==='L'?o.tp:o.t;o.t1=o.k==='S'?o.tp+ROLL:m.V.c+15;
     /* calles que ocupa, seguidas */
     const {E}=red(),z=[];
@@ -147,11 +169,27 @@ if(PAGINA==='plat')(function(){
     if(o.k==='S'&&z.length)z[z.length-1].b=Math.max(z[z.length-1].b,o.tp);
     o.z=z;return true;
   }
+  /* v132: restricciones que este movimiento no cumple tal como quedó */
+  function limites(o){
+    const oc=ocupadas(o.t).filter(p=>p!==o.psn),q=[o.psn,o.dest];
+    return[...o.x.mal.map(x=>x.r),...RG.de('ocupa').filter(r=>r.vp&&r.vp.some(p=>q.includes(p))&&r.p.some(p=>oc.includes(p)))];}
+  /* v132: un avión de prueba a la hora t, sin meterlo en el día: cuánto espera (d) y cuánto hace cola en la pista (q) */
+  function sondea(o,x,t){
+    via(x.r);let d=0,V=visitas(o,x,t);
+    for(let n=0;;n++){const c=choca(V,false,t);if(!c)break;d+=Math.max(5,c.falta);if(d>TOPE||n>80)return null;V=visitas(o,x,t+d);}
+    return{d,q:o.k==='S'?fila1(o.rwy,V.c)-V.c:0,m:V.c-V.a};}
+  function fila1(w,c){ /* hora de despegue de quien llega a la cola en c: detrás de los que ya estaban y sin quitarle el turno a un aterrizaje */
+    let t=c;const L=[];for(const o of OPS)if(o.rwy===w){if(o.k==='L')L.push(o.tp);else if(o.k==='S'&&o.V.c<=c)t=Math.max(t,o.tp+C.sep);}
+    for(const a of L.sort((x,y)=>x-y))if(Math.abs(a-t)<C.sep)t=a+C.sep;
+    return t;}
+  /* lo mismo con las calles libres: segundos de empuje y de rodaje */
+  function mide(o,x){via(x.r);const V=visitas(o,x,0);return{emp:V.b-V.a,rod:V.c-V.b};}
+  const cambia=(k,v)=>{C[k]=v;guardaC();if(k!=='con'&&k!=='len')FIRMA='';opciones();};
   let LISTO=false,TURNO=0,EV=[],SINR=0,FIRMA='';
   const pausa=()=>new Promise(r=>setTimeout(r,0));
   /* arma el día por partes, para no congelar el celular */
   async function arma(){
-    const yo=++TURNO;LISTO=false;SEL=null;NOD=new Map();TRA=new Map();PISTA={};RUT=new Map();HX={};SINR=0;tramos();
+    const yo=++TURNO;LISTO=false;SEL=null;NOD=new Map();TRA=new Map();REGS=new Map();PISTA={};RUT=new Map();HX={};SINR=0;tramos();
     $('plsRes').textContent='Calculando…';lienzo();
     const O=vuelos().sort((a,b)=>a.t-b.t),ok=[];let t=performance.now();
     const cede=async()=>{if(performance.now()-t<24)return true;await pausa();t=performance.now();return yo===TURNO;};
@@ -190,10 +228,10 @@ if(PAGINA==='plat')(function(){
       const p=porLinea([r.pts[r.pts.length-1],[P0.x,P0.y]],Math.min(1,(t-V.c)/15));p.fase='entra';return p;
     }
     const emp=o.x.emp.pts,e1=emp[1]||r.pts[0];
-    const h0=/^F/.test(o.psn)||!o.x.s?rumbo([P0.x,P0.y],e1):rumbo(e1,[P0.x,P0.y]);
+    const h0=M.auto(o.psn)||!o.x.s?rumbo([P0.x,P0.y],e1):rumbo(e1,[P0.x,P0.y]);
     if(t<V.a)return{x:P0.x,y:P0.y,h:h0,fase:'turno'};
     if(t<V.b){
-      const auto=/^F/.test(o.psn)||!o.x.s,dur=auto?V.b-V.a:Math.min((V.b-V.a)*.75,Math.max(30,o.x.emp.m/1.5)),f=Math.min(1,(t-V.a)/dur);
+      const auto=M.auto(o.psn)||!o.x.s,dur=auto?V.b-V.a:Math.min((V.b-V.a)*.75,Math.max(30,o.x.emp.m/1.5)),f=Math.min(1,(t-V.a)/dur);
       const L=o.x.s?[[P0.x,P0.y],e1,r.pts[0]]:[[P0.x,P0.y],r.pts[0]],p=porLinea(L,f);
       const u=o.x.s?M.U[o.x.d]:null,h1=u?Math.atan2(u[1],u[0]):p.h;p.h=lerpA(h0,h1,f*f*(3-2*f));p.fase=f<1?'empuje':'spot';return p;}
     if(t<V.c||o.k==='T'){
@@ -277,13 +315,14 @@ if(PAGINA==='plat')(function(){
   /* ---------- panel ---------- */
   const pon=(id,h)=>{const e=$(id);if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
   const FASE={pista:o=>(o.k==='L'?'Aterrizando por la ':'Despegando por la ')+o.rwy,entra:o=>'Entrando a la PSN '+(o.k==='T'?o.dest:o.psn),
-    empuje:o=>/^F/.test(o.psn)||!o.x.s?'Saliendo de la PSN':'Empuje hasta el spot '+o.x.s,spot:o=>'Encendiendo en el spot '+o.x.s,
+    empuje:o=>M.auto(o.psn)||!o.x.s?'Saliendo de la PSN':'Empuje hasta el spot '+o.x.s,spot:o=>'Encendiendo en el spot '+o.x.s,
     cola:o=>'En espera para la '+o.rwy+(o.s.q?', '+(o.s.q+1)+'.º en la cola':''),
     turno:o=>'Espera su turno'+(o.k==='L'?' al dejar la pista':' en la PSN')+(o.por?' por '+nomV(o.por.o):''),
     rueda:o=>{const r=red().E[o.x.r.t[o.s.j]].ref;return 'Rodando'+(r?' por '+r:'');}};
   const nomV=o=>esc(o.v||NOM[o.k]+' '+o.psn);
   const deA=o=>o.k==='L'?o.rwy+' → '+o.psn:o.k==='S'?o.psn+' → '+o.rwy:o.psn+' → '+o.dest;
-  const TIPO={frente:'de frente',cruce:'en un cruce',pegado:'muy seguidos',spot:'con el spot o el empuje ocupado'};
+  const TIPO={frente:'de frente',cruce:'en un cruce',pegado:'muy seguidos',spot:'con el spot o el empuje ocupado',regla:'por una restricción'};
+  const porQue=c=>c.regla?` (${esc(RG.frase(RG.todas().find(r=>r.id===c.regla)||{}))})`:donde(c);
   const donde=c=>c.ref?' en '+esc(c.ref):'';
   const fila=(o,txt,att)=>`<button ${att} class="${o===SEL?'on':''}" style="--c:${COL[o.k]}"><b>${ICO[o.k]} ${nomV(o)}</b><small>${deA(o)}</small><span>${txt}</span></button>`;
   function calles(h){ /* minutos con al menos un avión y máximo a la vez, en la hora h */
@@ -309,9 +348,12 @@ if(PAGINA==='plat')(function(){
       const E1=EV.filter(e=>e.t>=h*3600&&e.t<h*3600+3600),esp=E1.filter(e=>e.c===e.o.por),hi=E1.length-esp.length;
       $('plmCoiT').textContent=(C.esp?'Quién espera':'Coincidencias')+' · '+hh+(E1.length?' ('+E1.length+')':'');
       pon('plmCoi',E1.length?E1.slice(0,60).map(e=>{const i=EV.indexOf(e);
-        return e.c===e.o.por?fila(e.o,`${hms(e.t)} · Espera <b>${dura(e.o.d)}</b> ${e.o.k==='L'?'al dejar la pista':'en la PSN'} para no coincidir ${TIPO[e.c.tipo]} con ${nomV(e.c.o)}${donde(e.c)}.`,`data-e="${i}"`)
-          :fila(e.o,`${hms(e.t)} · Coincide ${TIPO[e.c.tipo]} con ${nomV(e.c.o)} (${deA(e.c.o)})${donde(e.c)}.`,`data-e="${i}"`);}).join('')+(E1.length>60?`<small class="lp-note">Y ${E1.length-60} más en esta hora.</small>`:'')
-        :`<p class="pl-vacio">${C.esp?'En esta hora nadie tiene que esperar.':'En esta hora no coincide nadie.'}</p>`);}
+        return e.c===e.o.por?fila(e.o,`${hms(e.t)} · Espera <b>${dura(e.o.d)}</b> ${e.o.k==='L'?'al dejar la pista':'en la PSN'} para no coincidir ${TIPO[e.c.tipo]} con ${nomV(e.c.o)}${porQue(e.c)}.`,`data-e="${i}"`)
+          :fila(e.o,`${hms(e.t)} · Coincide ${TIPO[e.c.tipo]} con ${nomV(e.c.o)} (${deA(e.c.o)})${porQue(e.c)}.`,`data-e="${i}"`);}).join('')+(E1.length>60?`<small class="lp-note">Y ${E1.length-60} más en esta hora.</small>`:'')
+        :`<p class="pl-vacio">${C.esp?'En esta hora nadie tiene que esperar.':'En esta hora no coincide nadie.'}</p>`);
+      const W=OPS.filter(o=>o.lim.length&&o.t0>=h*3600&&o.t0<h*3600+3600);
+      $('plmRegT').textContent='Restricciones que no se cumplen · '+hh+(W.length?' ('+W.length+')':'');
+      pon('plmReg',W.length?W.slice(0,40).map(o=>fila(o,`${hms(o.t0)} · cat. ${o.cat}. ${o.lim.map(r=>esc(RG.frase(r))).join(' ')}`,`data-o="${o.i}"`)).join(''):'<p class="pl-vacio">En esta hora todos cumplen los límites.</p>');}
     const K=[...HC];for(const r of ref.keys())if(!K.some(x=>x.r===r))K.push({r,oc:0,mx:1,n:1});
     pon('plmCal',K.length?`<table class="plm-tab"><thead><tr><th>Calle</th><th>Ocupada en la hora</th><th title="Máximo de aviones a la vez">Máx.</th><th>Ahora</th></tr></thead><tbody>${K.slice(0,TODAS?99:8).map(x=>`<tr class="${ref.has(x.r)?'oc':''}"><td><b>${esc(x.r)}</b></td><td><i style="--w:${Math.round(x.oc)}%"></i><span>${Math.round(x.oc)} %</span></td><td>${x.mx}</td><td>${ref.get(x.r)||'—'}</td></tr>`).join('')}</tbody></table>${K.length>8?`<button class="pl-b" data-mascal>${TODAS?'Ver menos':'Ver las '+K.length+' calles'}</button>`:''}`:'<p class="pl-vacio">Ninguna calle se usa en esta hora.</p>');
     selec();
@@ -326,7 +368,8 @@ if(PAGINA==='plat')(function(){
     const o=SEL,c=nombres(o);
     pon('plmSel',`<div class="pl-res plm-sel" style="--c:${COL[o.k]}"><div class="pl-tit">${ICO[o.k]} ${nomV(o)} · ${deA(o)}</div>
       <p>${o.k==='L'?`Aterriza a las <b>${hms(o.tp)}</b> y deja la pista por <b>${o.x.x}</b>`:`Sale de la PSN a las <b>${hms(o.V.a)}</b>${o.x.s?' por el spot '+`<span class="pl-chip">${o.x.s}</span>`:''}`}. Rueda por <b>${c||'la calle de acceso'}</b> y ${o.k==='S'?`despega a las <b>${hms(o.tp)}</b>`:`llega a la PSN a las <b>${hms(o.V.c+15)}</b>`}.</p>
-      ${o.d>=1?`<p>⏳ Esperó ${dura(o.d)}${o.por?' por '+nomV(o.por.o)+donde(o.por.c||o.por):''}.</p>`:''}${o.k==='S'&&o.tp-o.V.c>=30?`<p>⏳ ${dura(o.tp-o.V.c)} en el punto de espera de la pista.</p>`:''}
+      ${o.d>=1?`<p>⏳ Esperó ${dura(o.d)}${o.por?' por '+nomV(o.por.o)+porQue(o.por):''}.</p>`:''}${o.k==='S'&&o.tp-o.V.c>=30?`<p>⏳ ${dura(o.tp-o.V.c)} en el punto de espera de la pista.</p>`:''}
+      ${o.lim.length?`<div class="pl-aviso">🚧 Categoría ${o.cat}. ${o.lim.map(r=>esc(RG.frase(r))).join(' ')}</div>`:''}
       <button class="pl-b" data-suelta>✕ Soltar</button></div>`);
   }
   const nombres=o=>o.z.filter((z,i)=>(z.b-z.a>12||o.z.length===1)&&(!i||o.z[i-1].r!==z.r)).map(z=>z.r).filter((r,i,a)=>r!==a[i-1]).join(' · ');
@@ -347,6 +390,8 @@ if(PAGINA==='plat')(function(){
       +grupo('Despegan por',[bot('sal','amb','Las dos'),bot('sal','n',PIS('n')),bot('sal','s',PIS('s'))])
       +grupo('Velocidad de rodaje',[10,15,20].map(v=>bot('v',v,v+' nudos')))
       +grupo('Empuje y encendido',[3,5,7].map(v=>bot('emp',v,v+' min')))
+      +grupo('Los traslados van',[bot('tr','rem','Remolcados'),bot('tr','rod','Rodando')])
+      +(C.tr==='rem'?grupo('Velocidad con remolque',[5,8,10].map(v=>bot('vt',v,v+' nudos'))):'')
       +grupo('Separación en la misma pista',[60,90,120].map(v=>bot('sep',v,dura(v))))
       +`<small class="lp-note tv-nota">${LISTO?`Se simulan <b>${OPS.length}</b> movimientos.${FUERA?` ${FUERA} estancias quedaron por fuera porque su PSN no está en este mapa.`:''}${SINR?` ${SINR} no tienen ruta con las calles abiertas.`:''} `:''}${C.src==='banco'?'En el día de ejemplo la llegada lleva el número del vuelo que ese avión saca después. ':C.src==='real'?'Las horas salen de la señal de cada avión y son aproximadas; la PSN es la que se vio o, si no, la que propone la asignación. ':''}Con «Las dos», cada avión usa la pista que le quede más rápido. Es una simulación para analizar, no reemplaza las instrucciones de la torre.</small>`);
   }
@@ -420,14 +465,19 @@ if(PAGINA==='plat')(function(){
     const on=activa();cv.hidden=!on;
     if(!on){if(JUEGA)para();fecha();return;}
     try{leyPinta();}catch(e){}
-    const f=ST.cerr.join()+JSON.stringify(M.ED());
-    if(f===FIRMA){muestra(true);return;}
-    FIRMA=f;opciones();mias();muestra(true);
-    if(C.src==='real'&&!REAL.stays)traeReal().catch(x=>{C.src='banco';toast('No se pudieron traer los vuelos reales: '+x.message+'. Se usa el día de ejemplo.',true);}).then(arma);
-    else setTimeout(arma,30);
+    if(firma()===FIRMA){muestra(true);return;}
+    opciones();mias();muestra(true);asegura();
+  }
+  const firma=()=>ST.cerr.join()+JSON.stringify(M.ED())+RG.ver;
+  /* v132: deja el día armado con las calles, spots y restricciones de ahora; también lo pide 48b-plataforma-tiempos.js */
+  let ARMA=null;
+  function asegura(){
+    if(firma()===FIRMA&&ARMA)return ARMA;
+    FIRMA=firma();LISTO=false;TURNO++;
+    return ARMA=(C.src==='real'&&!REAL.stays?traeReal().catch(x=>{C.src='banco';toast('No se pudieron traer los vuelos reales: '+x.message+'. Se usa el día de ejemplo.',true);}):pausa()).then(arma);
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&JUEGA)para();});
   addEventListener('resize',()=>{if(activa())requestAnimationFrame(lienzo);});
-  window.__platVarias={sinc,C,arma,va,estado,get T(){return T;},get listo(){return LISTO;},get ops(){return OPS;},get ev(){return EV;},get mias(){return MIAS;},anda,para,calles,get sinRuta(){return SINR;},get puntos(){return PUNTOS;}};
+  window.__platVarias={sinc,asegura,sondea,mide,cambia,deOp,firma,C,arma,va,estado,get T(){return T;},get listo(){return LISTO;},get ops(){return OPS;},get ev(){return EV;},get mias(){return MIAS;},anda,para,calles,get sinRuta(){return SINR;},get puntos(){return PUNTOS;}};
   if(activa())sinc();
 })();

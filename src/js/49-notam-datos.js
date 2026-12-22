@@ -7,10 +7,12 @@
    - data/notam.json: última lista leída (con la fecha en que la fuente la actualizó).
    - psn_v133_notam {modo:'suma'|'solo',ts,fuente,lista}: lo que cargó el usuario (PDF o texto pegado).
    - psn_v133_notam_ubi {num:[[tipo,id]…]}: ubicación puesta a mano por el usuario.
+   - psn_v133_notam_hist {t:{num:NOTAM},c:[{ts,f,m,l:[num…]}]}: cada consulta que hizo el usuario (qué lista había);
+     cada texto se guarda una sola vez.  Un día pasado se analiza con la lista que había ese día (deDia).
    Las horas del NOTAM vienen en UTC; aquí todo queda en segundos y se muestra en hora de Bogotá. */
 var NOTAM=(function(){
   const EMBN=/*@notam@*/;
-  const KL='psn_v133_notam',KU='psn_v133_notam_ubi';
+  const KL='psn_v133_notam',KU='psn_v133_notam_ubi',KH='psn_v133_notam_hist',MAXH=400;
   const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}};
   /* ---------- fechas ---------- */
   function fecha(s){ /* 2610180000 o 2026-10-18 00:00 */
@@ -169,8 +171,13 @@ var NOTAM=(function(){
     return{lista:o.filter(x=>!baja.has(x.n)),fuera,malos,baja:[...baja]};
   }
   /* ---------- la lista vigente, con las versiones en inglés y español juntas ---------- */
-  let G=null;
-  function crudos(){const u=lee(KL,null);if(!u||!Array.isArray(u.lista))return EMBN.lista;if(u.modo==='solo')return u.lista;
+  let G=null,VIS=null; /* VIS: consulta pasada que se está viendo */
+  const hist=()=>{const h=lee(KH,null);return h&&h.t&&Array.isArray(h.c)?h:{t:{},c:[]};};
+  const deCon=ts=>{const h=hist(),c=h.c.find(x=>x.ts===ts);return c?c.l.map(n=>h.t[n]).filter(Boolean):null;};
+  /* la última consulta hecha hasta el final de ese día; null si no hay */
+  const deDia=fin=>{const c=hist().c.filter(x=>x.ts<fin).pop();return c?c.ts:null;};
+  function vista(ts){if(ts===VIS)return;VIS=ts;G=null;}
+  function crudos(){const v=VIS&&deCon(VIS);if(v)return v;const u=lee(KL,null);if(!u||!Array.isArray(u.lista))return EMBN.lista;if(u.modo==='solo')return u.lista;
     const n=new Set(u.lista.map(x=>x.n).concat(u.baja||[]));/* si se va una versión (español o inglés), se va la pareja */
     const pa=x=>x.par||(EMBN.lista.find(y=>y.par===x.n)||{}).n;return u.lista.concat(EMBN.lista.filter(x=>!n.has(x.n)&&!n.has(pa(x))));}
   function todos(){
@@ -189,11 +196,18 @@ var NOTAM=(function(){
   function guarda(l,modo,fuente,baja){
     let u=lee(KL,null);
     if(modo==='suma'&&u&&u.lista){const n=new Set(l.map(x=>x.n).concat(baja||[]));l=l.concat(u.lista.filter(x=>!n.has(x.n)));baja=(baja||[]).concat(u.baja||[]);if(u.modo==='solo')modo='solo';}
-    localStorage.setItem(KL,JSON.stringify({modo,ts:Math.floor(Date.now()/1000),fuente,lista:l,baja:baja||[]}));G=null;try{__touch();}catch(e){}
+    localStorage.setItem(KL,JSON.stringify({modo,ts:Math.floor(Date.now()/1000),fuente,lista:l,baja:baja||[]}));G=null;VIS=null;
+    /* la consulta queda en el historial; si el navegador no tiene espacio se sueltan las más viejas */
+    const h=hist(),ya=crudos(),ts=Math.floor(Date.now()/1000);let guardo=true;
+    ya.forEach(x=>{h.t[x.n]=x;});h.c=h.c.filter(x=>x.ts!==ts);h.c.push({ts,f:fuente,m:modo,l:ya.map(x=>x.n)});h.c=h.c.slice(-MAXH);
+    for(;;){const us=new Set(h.c.flatMap(c=>c.l));for(const n in h.t)if(!us.has(n))delete h.t[n];
+      try{localStorage.setItem(KH,JSON.stringify(h));break;}catch(e){if(h.c.length<2){guardo=false;break;}h.c.splice(0,Math.ceil(h.c.length/4));}}try{__touch();}catch(e){}
+    return guardo;
   }
+  const olvidaCon=ts=>{const h=hist();h.c=h.c.filter(x=>x.ts!==ts);const us=new Set(h.c.flatMap(c=>c.l));for(const n in h.t)if(!us.has(n))delete h.t[n];localStorage.setItem(KH,JSON.stringify(h));if(VIS===ts)vista(null);try{__touch();}catch(e){}};
   function quita(){localStorage.removeItem(KL);G=null;try{__touch();}catch(e){}}
   function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}
   const pide=(tp,t0,t1)=>{const o=[];for(const n of todos()){if(n.ef!=='cerrada'&&n.ef!=='limitada')continue;
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
-  return{todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),spots:(a,b)=>pide('spot',a,b),olvida:()=>{G=null;}};
+  return{hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),spots:(a,b)=>pide('spot',a,b),olvida:()=>{G=null;}};
 })();

@@ -310,7 +310,7 @@
 <!-- v121: plataforma, calles de rodaje y spots (solo en plataforma/, 45-plataforma.js) -->
 <aside class="tv-panel pl-panel" id="plPanel" hidden aria-label="Plataforma y spots">
   <div class="tv-head"><b>🛞 Plataforma y spots</b><span><button class="tv-ref" id="plTodo" title="Quitar la ruta y ver toda la plataforma">Ver todo</button><button class="lp-x" id="plMin" aria-label="Plegar o desplegar">▾</button></span></div>
-  <div class="tv-tabs" id="plModo"><button data-m="sal" class="on">🛫 Salida</button><button data-m="tras">🔁 Traslado</button><button data-m="lleg">🛬 Llegada</button><button data-m="multi">🔀 Varias</button></div>
+  <div class="tv-tabs" id="plModo"><button data-m="sal" class="on">🛫 Salida</button><button data-m="tras">🔁 Traslado</button><button data-m="lleg">🛬 Llegada</button><button data-m="multi">🔀 Varias</button><button data-m="reg">🚧 Límites</button></div>
   <!-- v129: varias operaciones a la vez; el reloj queda a la vista aunque el panel esté plegado -->
   <div class="pl-sim" id="plSim" hidden>
     <div class="pls-top"><b id="plsHora">00:00</b><span id="plsRes" aria-live="off"></span></div>
@@ -323,9 +323,11 @@
       <div class="pl-sub">En movimiento ahora</div><div id="plmAhora" class="plm-ops"></div>
       <div class="pl-sub" id="plmCalT">Calles de rodaje</div><div id="plmCal"></div>
       <div class="pl-sub" id="plmCoiT">Coincidencias</div><div id="plmCoi" class="plm-ops"></div>
+      <div class="pl-sub" id="plmRegT">Restricciones</div><div id="plmReg" class="plm-ops"></div>
       <details class="pl-sec" id="plmMias"><summary id="plmMiasT">➕ Mis operaciones</summary><div id="plmForm"></div><div id="plmLista" class="plm-ops"></div></details>
       <details class="pl-sec" id="plmCfg"><summary>⚙️ Qué se simula</summary><div id="plmOpc"></div></details>
     </div>
+    <div id="plReg" hidden></div>
     <div id="plForm"></div>
     <div id="plRes" aria-live="polite"></div>
     <details class="pl-sec" id="plEdSec"><summary id="plEdTit">✏️ Corregir los spots</summary>
@@ -333,7 +335,7 @@
       <div class="pl-psns" id="plEd"></div><button class="pl-b" id="plEdQuita" hidden>Volver a la propuesta</button></details>
     <details class="pl-sec" id="plTabSec"><summary>📋 Tabla PSN y spots</summary><button class="pl-b" id="plCsv">⬇ Descargar para Excel (CSV)</button><div id="plTab"></div></details>
     <details class="pl-sec" id="plCerrSec"><summary id="plCerrTit">🚧 Calles cerradas</summary><small class="lp-note">Toca una calle para cerrarla o abrirla y la ruta se vuelve a calcular. La L empieza cerrada porque en la imagen de 2018 sale tapada en gris.</small><div class="pl-psns" id="plCerr"></div></details>
-    <small class="lp-note tv-nota">Propuesta para analizar movimientos, no una autorización de rodaje. La asociación entre PSN y spots se dedujo de la cercanía y del sentido de cada spot. No tiene en cuenta el sentido obligatorio de las calles, los límites por envergadura ni el tráfico del momento.</small>
+    <small class="lp-note tv-nota" id="plNota">Propuesta para analizar movimientos, no una autorización de rodaje. La asociación entre PSN y spots se dedujo de la cercanía y del sentido de cada spot. Usa las restricciones de «🚧 Límites»; el sentido de rodaje lo define la torre.</small>
   </div>
 </aside>
 <!-- v133: NOTAM (solo en notam/, 50-notam.js) -->
@@ -348,13 +350,19 @@
     <div class="nt-fil" id="ntFil" role="group" aria-label="Filtrar por lo que afectan"></div>
     <div id="ntLista"></div>
     <details class="pl-sec" id="ntOtros"><summary id="ntOtrosT">Otros días</summary><div id="ntOtrosL"></div></details>
-    <details class="pl-sec" id="ntCarga"><summary>📥 Actualizar la lista de NOTAM</summary>
-      <small class="lp-note">1. Abre la <a href="https://www.aerocivil.gov.co/publicaciones/3708/listas-de-verificacion-y-listas-de-notam-validos/" target="_blank" rel="noopener">lista oficial de la Aerocivil</a> y descarga «Charlie2» (serie C, por aeródromo) y «Alfa2» (serie A).<br>2. Carga los PDF aquí, o copia el texto y pégalo. Solo se toman los de SKBO.</small>
-      <textarea id="ntTxt" rows="4" placeholder="Pega aquí uno o varios NOTAM…"></textarea>
+    <details class="pl-sec" id="ntCarga"><summary>🔄 Verificar los NOTAM del día</summary>
+      <a class="pl-b nt-of" id="ntOf" href="https://www.aerocivil.gov.co/publicaciones/3708/listas-de-verificacion-y-listas-de-notam-validos/" target="_blank" rel="noopener">1. Abrir la lista oficial de la Aerocivil ↗</a>
+      <small class="lp-note">Descarga «Charlie2» (serie C, por aeródromo) y «Alfa2» (serie A).</small>
+      <button class="pl-b nt-of" id="ntArch">2. Cargar los PDF descargados</button>
+      <small class="lp-note">Puedes escoger los dos a la vez. Solo se toman los de SKBO, y la consulta queda en el historial.</small>
+      <details class="pl-sec"><summary>📋 O pega el texto ▾</summary>
+        <textarea id="ntTxt" rows="4" placeholder="Pega aquí uno o varios NOTAM…"></textarea>
+        <button class="pl-b" id="ntLee">📋 Usar lo pegado</button></details>
       <label class="nt-chk"><input type="checkbox" id="ntSolo" checked> Es la lista completa: reemplaza la que está</label>
-      <div class="lp-actions ocu-act"><button id="ntLee">📋 Usar lo pegado</button><button id="ntArch">📂 Cargar PDF o texto</button><button id="ntQuita" hidden>✕ Volver a la incluida</button></div>
+      <button class="pl-b" id="ntQuita" hidden>✕ Volver a la lista incluida</button>
       <input type="file" id="ntFile" accept=".pdf,.txt,.csv,.html,text/plain,application/pdf" multiple hidden>
       <div id="ntCargaR" role="status"></div></details>
+    <details class="pl-sec" id="ntHist"><summary id="ntHistT">🗂️ Historial de consultas</summary><div id="ntHistL"></div></details>
     <small class="lp-note tv-nota" id="ntNota"></small>
   </div>
 </aside>

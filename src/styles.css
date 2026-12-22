@@ -2295,6 +2295,35 @@ body.pag-plat #mapWrap,body.pag-plat #tileLayer{will-change:auto}
 }
 @media (min-width:900px) and (max-width:1500px){body.pag-plat .hud{padding-top:44px}}
 
+/* ===== v132: Plataforma: restricciones (pestaña Límites) y cuánto dura cada movimiento ===== */
+.pl-panel .tv-tabs button{padding:5px 2px;font-size:.76rem;min-width:0;white-space:normal;line-height:1.25}
+.plr-top{display:flex;flex-wrap:wrap;gap:6px}.plr-top .pl-b{min-height:40px}
+.pl-b.plr-ok{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.plr-nota{margin:6px 0;font-size:.8rem;line-height:1.4;color:var(--text-secondary)}
+.plr-it{border:1.5px solid var(--border-color);border-radius:12px;background:var(--bg-surface);padding:8px 10px;margin-bottom:6px}
+.plr-it.ve{border-color:var(--primary);background:var(--primary-soft)}
+.plr-it.off .plr-tx{opacity:.5;text-decoration:line-through}
+.plr-tx{display:block;width:100%;border:0;background:none;color:var(--text-primary);font:inherit;text-align:left;padding:0;cursor:pointer;line-height:1.35}
+.plr-tx b{font-size:.86rem}.plr-tx small{display:block;margin-top:2px;color:var(--text-secondary);font-size:.76rem}
+.plr-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin-top:6px}
+.plr-pie small{color:var(--text-secondary);font-size:.74rem}.plr-pie span{display:flex;gap:4px}
+.plr-pie button{border:1px solid var(--border-color);background:var(--bg-surface-2);color:var(--text-primary);border-radius:8px;min-height:36px;padding:0 9px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer}
+.plr-pie a,.pl-lim a,#plReg .lp-note a{color:var(--primary)}
+.plr-sup{color:var(--danger)}
+.plr-form{margin:6px 0}
+.pl-lim ul{margin:0;padding:0;list-style:none}
+.pl-lim li{padding:7px 10px;border-left:3px solid var(--border-strong);background:var(--bg-surface-2);border-radius:0 9px 9px 0;margin-bottom:5px;font-size:.82rem;line-height:1.4}
+.pl-lim .mal li{border-left-color:var(--danger);background:var(--danger-soft)}
+.pl-lim li i{font-style:normal;color:var(--text-secondary)}.pl-lim li small{display:block;color:var(--text-secondary);font-size:.72rem;margin-top:2px}
+.pl-lim summary,.pl-sup summary{cursor:pointer;font-weight:700;font-size:.82rem;min-height:36px;display:flex;align-items:center}
+.pl-dt{width:100%;border-collapse:collapse;font-size:.84rem}
+.pl-dt th{text-align:left;font-size:.72rem;color:var(--text-secondary);font-weight:700;padding:2px 4px}
+.pl-dt td{padding:6px 4px;border-top:1px solid var(--border-color);vertical-align:top}
+.pl-dt td:nth-child(2){white-space:nowrap}.pl-dt small{display:block;color:var(--text-secondary);font-size:.73rem;line-height:1.3}
+.pl-dh{display:block;width:100%;max-width:420px;margin-top:6px}.pl-dh rect{fill:var(--border-strong)}.pl-dh rect.p{fill:var(--gold)}.pl-dh text{font-size:8px;fill:var(--text-secondary)}
+.pl-lim-c{fill:none;stroke:#dc2626;stroke-width:26;stroke-linecap:round;stroke-opacity:.75}
+.pl-lim summary::after,.pl-sup summary::after{content:'▾';margin-left:6px;color:var(--text-secondary)}.pl-lim details[open] summary::after,.pl-sup[open] summary::after{content:'▴'}
+
 /* ===== v133: NOTAM (página notam/) ===== */
 body.pag-notam .search-wrap,body.pag-notam #sheet,body.pag-notam #showDockBtn,body.pag-notam .sug-strip,body.pag-notam #hint,
 body.pag-notam .zone-pills,body.pag-notam #modeSeg,body.pag-notam #selBar,body.pag-notam #g-spot,body.pag-notam #g-ocu,body.pag-notam .twy-name,
@@ -2332,6 +2361,10 @@ body.pag-notam #mapWrap,body.pag-notam #tileLayer{will-change:auto}
 .nt-det dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0}.nt-det dt{font-weight:700;color:var(--text-secondary)}.nt-det dd{margin:0}
 .nt-raw{background:var(--bg-surface-2);border-radius:9px;padding:8px 10px;font:600 .78rem/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
 .nt-ubi{display:flex;gap:6px;margin-top:6px}.nt-ubi select{flex:1;min-width:0;min-height:40px;border:1px solid var(--border-strong);border-radius:9px;background:var(--bg-surface);color:var(--text-primary);font:inherit}
+.nt-of{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:44px;text-decoration:none;background:var(--primary)!important;color:var(--on-primary)!important;border-color:transparent}
+.nt-ok{margin:8px 0;padding:8px 11px;border-radius:12px;background:var(--success-soft);color:var(--text-primary);line-height:1.4}
+.nt-h{border:1px solid var(--border-color);border-radius:11px;padding:8px 10px;margin-bottom:6px;line-height:1.4;font-size:.84rem}.nt-h.on{border-color:var(--primary);background:var(--primary-soft)}
+.nt-h small{display:block;color:var(--text-secondary)}.nt-h .pl-b{margin:6px 6px 0 0}
 #ntTxt{width:100%;box-sizing:border-box;margin:8px 0 4px;border:1px solid var(--border-strong);border-radius:9px;padding:8px;font:inherit;font-size:.85rem;background:var(--bg-surface);color:var(--text-primary)}
 .nt-chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:.84rem}.nt-chk input{width:20px;height:20px}
 .nt-l0,.nt-l{fill:none;stroke-linecap:round;stroke-linejoin:round}

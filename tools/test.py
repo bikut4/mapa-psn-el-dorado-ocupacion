@@ -77,7 +77,8 @@ with sync_playwright() as p:
         menu=menu and mant and anl
         # v121: Plataforma: todas las PSN tienen ruta a las cuatro pistas, y el traslado y la llegada responden
         abre(pg,'plataforma')
-        plat=pg.evaluate("""(()=>{let mal=0;for(const r of ['14L','32R','14R','32L'])for(const id in __plat.PLT.psn){const o=__plat.opciones(id,r);if(!o.length||!o.every(x=>x.m>0))mal++;}
+        plat=pg.evaluate("""(()=>{let mal=0;for(const r of ['14L','32R','14R','32L'])for(const id in __plat.PLT.psn){const o=__plat.opciones(id,r);if(!o.length||!(o[0].m>0)||!o.every(x=>x.m>0||(id==='81'&&x.s==='36')))mal++;}
+          // v132: la P entre K y G está prohibida para categoría E: desde la 81 no se sale por el spot 36
           const a=__plat.opciones('31','32R')[0].s==='15'&&__plat.opciones('31','14L')[0].s==='16'&&__plat.opciones('107','14L')[0].s==='33';
           document.querySelector('#plModo [data-m=tras]').click();handleNodeTap('45');handleNodeTap('104');const t=__plat.ruta().m>500;
           document.querySelector('#plModo [data-m=lleg]').click();const l=__plat.ruta().m>100;return mal===0&&a&&t&&l&&!!window.__geoOn;})()""")
@@ -90,6 +91,17 @@ with sync_playwright() as p:
           V.anda();const t=V.T;await new Promise(r=>setTimeout(r,500));const anda=V.T>t+3;V.para();
           const ok=O.length>800&&V.sinRuta===0&&viva&&orden&&sep&&anda&&O.filter(o=>o.hit.length).length<O.length*.01&&!document.getElementById('plLienzo').hidden;
           document.querySelector('#plModo [data-m=sal]').click();return ok&&document.getElementById('plLienzo').hidden;})()""")
+        # v132: restricciones: una calle cerrada por el usuario cambia la ruta, y el estimado sale con hora pico
+        lim=pg.evaluate("""(async()=>{const G=__plReg,b=G.todas(),on=q=>document.querySelector('#plReg '+q),tab=m=>document.querySelector('#plModo [data-m='+m+']').click();
+          const frases=b.length>=40&&b.every(r=>G.frase(r).length>8&&G.publicada(r)&&G.fuente(r).includes('https://'));
+          const antes=__plat.opciones('81','32L')[0].c.includes('N');tab('reg');on('[data-nueva]').click();
+          const pon=(k,v)=>{const e=on('[data-r='+k+']');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));};
+          pon('c','N');pon('max','');pon('duro','1');on('[data-guarda]').click();const cerrada=!__plat.opciones('81','32L')[0].c.includes('N');
+          tab('reg');on('[data-del]').click();const vuelve=__plat.opciones('81','32L')[0].c.includes('N')===antes;
+          tab('tras');handleNodeTap('47');handleNodeTap('101');for(let i=0;i<200&&!__platTiempos.memo.size;i++)await new Promise(r=>setTimeout(r,100));
+          const r=[...__platTiempos.memo.values()][0],d=!!r&&r.pico.m>300&&r.pico.m<7200&&r.h.length===24;
+          return [frases,antes,cerrada,vuelve,d].every(Boolean)||[frases,antes,cerrada,vuelve,d].join();})()""")
+        if lim is not True:errs.append('restricciones: '+str(lim))
         plat=plat and varias
         menu=menu and plat and pg.is_visible('#plPanel')
         # v133: NOTAM: lee el texto, calcula las horas del día en Bogotá, dibuja y comparte los cierres
@@ -101,7 +113,11 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           const l=NOTAM.lista(t);N.usa(t,'prueba');N.irDia(Date.UTC(2026,11,22,5)/1000);
           const p=N.D.find(x=>x.n.num==='C9001/26'),a=N.D.length===2&&l.fuera.length===1&&p.r.length===1&&p.r[0][0]===Date.UTC(2026,11,22,5)/1000&&p.r[0][1]===Date.UTC(2026,11,22,10)/1000&&p.n.el[0].tramo.join()==='D,B';
           const c=NOTAM.calles(Date.UTC(2026,11,22,6)/1000,Date.UTC(2026,11,22,7)/1000),d=c.length===2&&c.some(x=>x.ref==='B10'&&x.max==='C');
-          const m=document.querySelectorAll('#g-notam-pin .nt-pin').length===2;NOTAM.quita();return v&&a&&d&&m&&!!window.__geoOn;})()""")
+          const m=document.querySelectorAll('#g-notam-pin .nt-pin').length===2;
+          N.irDia(Math.floor((Date.now()/1000-18000)/86400)*86400+18000);N.usa(t.replace('C9002','C9004'),'prueba 2');const H=NOTAM.hist(),h=H.c.length>=1&&H.c[H.c.length-1].l.includes('C9004/26');
+          localStorage.setItem('psn_v133_notam_hist',JSON.stringify({t:H.t,c:[{ts:Date.UTC(2026,11,20,12)/1000,f:'x',m:'solo',l:['C9001/26']},{ts:Date.UTC(2026,11,21,12)/1000,f:'x',m:'solo',l:['C9001/26','C9004/26']}]}));
+          const h2=NOTAM.deDia(Date.UTC(2026,11,21,5)/1000)===Date.UTC(2026,11,20,12)/1000&&NOTAM.deDia(1)===null;NOTAM.vista(Date.UTC(2026,11,20,12)/1000);const h3=NOTAM.todos().length===1;NOTAM.vista(null);
+          localStorage.removeItem('psn_v133_notam_hist');NOTAM.quita();return v&&a&&d&&m&&h&&h2&&h3&&!!window.__geoOn;})()""")
         menu=menu and notam and pg.is_visible('#ntPanel')
         # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
         pg.goto(U+'textos/index.html');pg.wait_for_timeout(300)
