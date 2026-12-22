@@ -344,6 +344,7 @@
   <div class="nt-dia" id="ntDia"><button id="ntAnt" aria-label="Día anterior">‹</button><label><span id="ntFecha"></span><input type="date" id="ntCal" aria-label="Día que se analiza"></label><button id="ntSig" aria-label="Día siguiente">›</button><button id="ntHoy">Hoy</button></div>
   <div class="tv-body" id="ntBody">
     <div class="nt-horas" id="ntHoras"><button id="ntTodoDia" class="on">Todo el día</button><input type="range" id="ntHora" min="0" max="1435" step="5" value="720" aria-label="Hora de Bogotá"><b id="ntHoraT"></b></div>
+    <button class="pl-b nt-of" id="ntInfo">📋 Análisis de este día</button>
     <div id="ntAviso"></div>
     <div id="ntRes" aria-live="polite"></div>
     <div class="pl-sub nt-sel"><span id="ntListaT">NOTAM del día</span><span><button class="pl-b" id="ntTodos">Todos</button><button class="pl-b" id="ntNinguno">Ninguno</button></span></div>
@@ -555,6 +556,13 @@
     <div class="lp-actions"><button id="ocuRef">↻ Buscar datos más recientes</button></div>
     <small class="lp-note" id="ocuSrc"></small>
   </div>
+</div>
+
+<!-- v135: consulta y análisis de los NOTAM del día elegido -->
+<div class="anl-panel" id="ntInf" role="dialog" aria-label="Análisis de los NOTAM del día">
+  <div class="anl-head"><b>📢 Análisis de los NOTAM</b><button class="lp-x" id="ntInfX" aria-label="Cerrar">✕</button></div>
+  <div class="ni-bar"><button id="ntInfAnt" aria-label="Día anterior">‹</button><input type="date" id="ntInfCal" aria-label="Día que se consulta"><button id="ntInfSig" aria-label="Día siguiente">›</button><button id="ntInfHoy">Hoy</button><span id="ntInfE" role="status"></span><span class="ni-ac"><button id="ntInfCop">📋 Copiar</button><button id="ntInfImp">🖨️ Imprimir o PDF</button></span></div>
+  <div class="anl-body" id="ntInfB"><div id="ntInfC"></div></div>
 </div>
 
 <!-- v90: análisis técnico completo de la ocupación -->

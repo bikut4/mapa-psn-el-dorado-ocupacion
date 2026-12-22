@@ -2407,6 +2407,29 @@ body.pag-notam #mapWrap,body.pag-notam #tileLayer{will-change:auto}
 @media (min-width:900px) and (max-width:1500px){body.pag-notam .hud{padding-top:44px}}
 @media (max-width:899px) and (orientation:portrait){body.pag-notam .nt-panel{max-height:48vh}}
 @media (max-width:899px) and (orientation:landscape) and (max-height:500px){body.pag-notam .hud{right:calc(min(330px,46vw) + 16px);bottom:auto;padding-top:58px}body.pag-notam .fecha-vis{left:calc(50% - min(330px,46vw)/2 - 4px)}}
+
+/* ===== v135: análisis de los NOTAM del día (#ntInf) ===== */
+body.nt-inf #modoRow{display:none!important}
+#ntInf .anl-body>*{max-width:900px}#ntInfB[aria-busy] #ntInfC{opacity:.45}
+.ni-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;background:var(--bg-surface);border-bottom:1px solid var(--border-color)}
+.ni-bar button,.ni-bar input{min-height:42px;min-width:42px;padding:0 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-surface-2);color:var(--text-primary);font:inherit;font-weight:700}
+.ni-bar button{cursor:pointer}.ni-bar input{flex:1 1 130px;max-width:190px;min-width:0}
+#ntInfE{flex:1 1 200px;font-size:.84rem;color:var(--text-secondary)}.ni-ac{display:flex;gap:6px}
+.ni-t{font-size:1.25rem;margin:4px 0 10px;color:var(--text-primary)}
+.ni-s{margin:14px 0;color:var(--text-primary)}.ni-s h3{font-size:1rem;margin:0 0 8px}
+.ni-c{border:1px solid var(--border-color);border-left:6px solid var(--c);border-radius:12px;background:var(--bg-surface);padding:11px 13px;margin-bottom:9px;line-height:1.45}
+.ni-c h4{margin:0;font-size:.98rem}.ni-c p{margin:7px 0}.ni-c small{color:var(--text-secondary)}
+.ni-c dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0}.ni-c dt{font-weight:700;color:var(--text-secondary)}.ni-c dd{margin:0}
+.ni-h{display:grid;grid-template-columns:minmax(90px,30%) 1fr;gap:10px;align-items:center;font-size:.84rem;margin:5px 14px 5px 0}
+.ni-e{position:relative;height:16px}.ni-e i{position:absolute;transform:translateX(-50%);font-style:normal;font-size:.72rem;color:var(--text-secondary)}
+.ni-b{position:relative;height:14px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--border-strong) 0 1px,transparent 1px 25%),var(--bg-surface);overflow:hidden}.ni-b i{position:absolute;top:0;bottom:0;background:var(--c)}
+@media print{
+  html,body.nt-inf{height:auto!important;overflow:visible!important;background:#fff!important}
+  body.nt-inf>*:not(#ntInf){display:none!important}
+  body.nt-inf #ntInf{position:static;display:block;background:#fff;color:#111;--text-primary:#111;--text-secondary:#444;--bg-surface:#fff;--bg-surface-2:#f1f5f9}
+  body.nt-inf .ni-bar,body.nt-inf #ntInfX,body.nt-inf .ni-no{display:none!important}
+  body.nt-inf #ntInfB{overflow:visible}.ni-c,.ni-h{break-inside:avoid}.nt-et,.ni-b i,.ni-c{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -2754,6 +2777,7 @@ body.pag-notam #mapWrap,body.pag-notam #tileLayer{will-change:auto}
   <div class="nt-dia" id="ntDia"><button id="ntAnt" aria-label="Día anterior">‹</button><label><span id="ntFecha"></span><input type="date" id="ntCal" aria-label="Día que se analiza"></label><button id="ntSig" aria-label="Día siguiente">›</button><button id="ntHoy">Hoy</button></div>
   <div class="tv-body" id="ntBody">
     <div class="nt-horas" id="ntHoras"><button id="ntTodoDia" class="on">Todo el día</button><input type="range" id="ntHora" min="0" max="1435" step="5" value="720" aria-label="Hora de Bogotá"><b id="ntHoraT"></b></div>
+    <button class="pl-b nt-of" id="ntInfo">📋 Análisis de este día</button>
     <div id="ntAviso"></div>
     <div id="ntRes" aria-live="polite"></div>
     <div class="pl-sub nt-sel"><span id="ntListaT">NOTAM del día</span><span><button class="pl-b" id="ntTodos">Todos</button><button class="pl-b" id="ntNinguno">Ninguno</button></span></div>
@@ -2965,6 +2989,13 @@ body.pag-notam #mapWrap,body.pag-notam #tileLayer{will-change:auto}
     <div class="lp-actions"><button id="ocuRef">↻ Buscar datos más recientes</button></div>
     <small class="lp-note" id="ocuSrc"></small>
   </div>
+</div>
+
+<!-- v135: consulta y análisis de los NOTAM del día elegido -->
+<div class="anl-panel" id="ntInf" role="dialog" aria-label="Análisis de los NOTAM del día">
+  <div class="anl-head"><b>📢 Análisis de los NOTAM</b><button class="lp-x" id="ntInfX" aria-label="Cerrar">✕</button></div>
+  <div class="ni-bar"><button id="ntInfAnt" aria-label="Día anterior">‹</button><input type="date" id="ntInfCal" aria-label="Día que se consulta"><button id="ntInfSig" aria-label="Día siguiente">›</button><button id="ntInfHoy">Hoy</button><span id="ntInfE" role="status"></span><span class="ni-ac"><button id="ntInfCop">📋 Copiar</button><button id="ntInfImp">🖨️ Imprimir o PDF</button></span></div>
+  <div class="anl-body" id="ntInfB"><div id="ntInfC"></div></div>
 </div>
 
 <!-- v90: análisis técnico completo de la ocupación -->
@@ -10882,7 +10913,8 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
     notam:[ /* v133 */
       [null,'📢 NOTAM del aeropuerto',`Aquí ves los avisos oficiales (NOTAM) que afectan a El Dorado: qué cierran o limitan, a qué hora y por cuánto tiempo.`],
       MENU,
-      ['#ntDia','Elige el día',`Con ${B('‹','suave')} y ${B('›','suave')} cambias de día, o tocas la fecha. Todo el análisis y el mapa cambian a ese día, en hora de Bogotá.`],
+      ['#ntDia','Elige el día',`Con ${B('‹','suave')} y ${B('›','suave')} cambias de día, o tocas la fecha para elegirla en el calendario. Al elegirla se hace la consulta y se abre el análisis de ese día, en hora de Bogotá.`],
+      ['#ntInfo','El análisis del día',`${B('📋 Análisis de este día','suave')} describe cada NOTAM vigente: qué afecta, a qué hora y cuánto dura. Lo puedes copiar, imprimir o guardar en PDF.`],
       ['#ntHoras','La hora',`Por defecto ves todo el día. Mueve la barra para ver qué está activo a una hora exacta.`],
       ['#ntLista','La lista',`Marca o desmarca cada NOTAM para verlo u ocultarlo en el mapa. Tócalo para acercarte y leer el texto original y la afectación.`],
       ['#ntCarga','Verificar cada día',`${B('🔄 Verificar los NOTAM del día','suave')} abre la lista oficial de la Aerocivil. Descargas los PDF y los cargas aquí: la página los interpreta sola.`],
@@ -14643,7 +14675,7 @@ if(PAGINA==='plat')window.__platTiempos=(function(){
      cada texto se guarda una sola vez.  Un día pasado se analiza con la lista que había ese día (deDia).
    Las horas del NOTAM vienen en UTC; aquí todo queda en segundos y se muestra en hora de Bogotá. */
 var NOTAM=(function(){
-  const EMBN=JSON.parse('{"act":"2026-10-23T14:00Z","consulta":"2026-12-22T06:18Z","fuente":"WX Aeroccidente","url":"https://www.aeroccidente.com/wx/notam.php?station=SKBO","lista":[\n{"n":"C4397/26","par":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C E INFERIOR"},\n{"n":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C AND BLW"},\n{"n":"C4440/26","par":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 Y TWY B16 LTD, AUTH INICIO DE ENG SOLO EN SPOT 5"},\n{"n":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 AND TWY B16 LTD, AUTH ENG START ONLY ON SPOT 5"},\n{"n":"C4490/26","par":"A3181/26","c":"PERM","tit":"Zona restringida SKR45 con límites nuevos","e":"ZONA RESTRINGIDA SKR45 CAMBIA BDRY LATERALES: RADIO 0.5NM CENTRO 043840.695W0740544.365W.","res":1,"nota":"En la fuente la latitud sale con W; se lee como N. Va del suelo a 1.000 ft (AIP ENR 5.1 y 6.2).","ll":[4.644638,-74.095657,926]},\n{"n":"A3181/26","c":"PERM","e":"RESTRICTED AREA SKR45 CHANGED LATERAL BDRY RADIUS 0.5NM CENTER 043840.695W0740544.365W. GND TIL 1000FT","res":1},\n{"n":"C4227/26","par":"A2973/26","c":"PERM","tit":"Salidas normalizadas (SID): obstáculos actualizados","e":"Actualiza los datos de 12 árboles (BO9013 a BO9093) que son obstáculo para las salidas SID de las pistas 14L, 14R, 32L y 32R. Reemplaza al C4226/26. Ref. AIP AD 2.24.","res":1},\n{"n":"A2973/26","c":"PERM","e":"Versión en inglés del C4227/26. NOTAM A2964/26 IS RPLC.","res":1},\n{"n":"C5572/25","par":"A3801/25","c":"PERM","tit":"Llegadas STAR RNAV 1: equipo obligatorio","e":"STAR PBN SKBO: cambia la especificación de navegación RNAV 1. Se requiere GNSS o DME/DME/IRU-INS; DME/DME sin IRU/INS no está autorizado. Ref. AIP GEN 3.2 y AD 2.24.","res":1},\n{"n":"A3801/25","c":"PERM","e":"PBN STAR SKBO RNAV 1 NAV SPECIFICATION MODIFIED. (Versión en inglés del C5572/25)","res":1},\n{"n":"C5573/25","par":"A3802/25","c":"PERM","tit":"Salidas SID RNAV 1: equipo obligatorio","e":"SID PBN SKBO: cambia la especificación RNAV 1. Se requiere GNSS o DME/DME/IRU-INS; con solo DME/DME/IRU-INS hay que poder actualizar la posición al iniciar la carrera de despegue. Se requiere vigilancia ATS. Ref. AIP GEN 3.2 y AD 2.24.","res":1},\n{"n":"A3802/25","c":"PERM","e":"PBN SID SKBO. (Versión en inglés del C5573/25)","res":1},\n{"n":"C3898/26","c":"PERM","tit":"Helipuerto Primavera Life (SQZL)","e":"Instalación del helipuerto PRIMAVERA LIFE, indicador de lugar SQZL, tránsito nacional, VFR y aviación general. Ref. AIP ENR 1.10 y AD 1.3.","res":1}\n]}');
+  const EMBN=JSON.parse('{"act":"2026-10-23T14:00Z","consulta":"2026-12-22T06:18Z","fuente":"WX Aeroccidente","url":"https://www.aeroccidente.com/wx/notam.php?station=SKBO","lista":[\n{"n":"C4397/26","par":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C E INFERIOR"},\n{"n":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C AND BLW"},\n{"n":"C4440/26","par":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 Y TWY B16 LTD, AUTH INICIO DE ENG SOLO EN SPOT 5"},\n{"n":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 AND TWY B16 LTD, AUTH ENG START ONLY ON SPOT 5"},\n{"n":"C4490/26","par":"A3181/26","c":"PERM","tit":"Zona restringida SKR45 con límites nuevos","e":"Cambian los límites laterales de la zona restringida SKR45: radio de 0,5 millas náuticas con centro en 04°38\'40.695\\" N, 074°05\'44.365\\" W.","res":1,"nota":"En la fuente la latitud sale con W; se lee como N. Va del suelo a 1.000 ft (AIP ENR 5.1 y 6.2).","ll":[4.644638,-74.095657,926]},\n{"n":"A3181/26","c":"PERM","e":"RESTRICTED AREA SKR45 CHANGED LATERAL BDRY RADIUS 0.5NM CENTER 043840.695W0740544.365W. GND TIL 1000FT","res":1},\n{"n":"C4227/26","par":"A2973/26","c":"PERM","tit":"Salidas normalizadas (SID): obstáculos actualizados","e":"Actualiza los datos de 12 árboles (BO9013 a BO9093) que son obstáculo para las salidas SID de las pistas 14L, 14R, 32L y 32R. Reemplaza al C4226/26. Ref. AIP AD 2.24.","res":1},\n{"n":"A2973/26","c":"PERM","e":"Versión en inglés del C4227/26. NOTAM A2964/26 IS RPLC.","res":1},\n{"n":"C5572/25","par":"A3801/25","c":"PERM","tit":"Llegadas STAR RNAV 1: equipo obligatorio","e":"STAR PBN SKBO: cambia la especificación de navegación RNAV 1. Se requiere GNSS o DME/DME/IRU-INS; DME/DME sin IRU/INS no está autorizado. Ref. AIP GEN 3.2 y AD 2.24.","res":1},\n{"n":"A3801/25","c":"PERM","e":"PBN STAR SKBO RNAV 1 NAV SPECIFICATION MODIFIED. (Versión en inglés del C5572/25)","res":1},\n{"n":"C5573/25","par":"A3802/25","c":"PERM","tit":"Salidas SID RNAV 1: equipo obligatorio","e":"SID PBN SKBO: cambia la especificación RNAV 1. Se requiere GNSS o DME/DME/IRU-INS; con solo DME/DME/IRU-INS hay que poder actualizar la posición al iniciar la carrera de despegue. Se requiere vigilancia ATS. Ref. AIP GEN 3.2 y AD 2.24.","res":1},\n{"n":"A3802/25","c":"PERM","e":"PBN SID SKBO. (Versión en inglés del C5573/25)","res":1},\n{"n":"C3898/26","c":"PERM","tit":"Helipuerto Primavera Life (SQZL)","e":"Instalación del helipuerto PRIMAVERA LIFE, indicador de lugar SQZL, tránsito nacional, VFR y aviación general. Ref. AIP ENR 1.10 y AD 1.3.","res":1}\n]}');
   const KL='psn_v133_notam',KU='psn_v133_notam_ubi',KH='psn_v133_notam_hist',MAXH=400;
   const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}};
   /* ---------- fechas ---------- */
@@ -14837,11 +14869,13 @@ var NOTAM=(function(){
     return guardo;
   }
   const olvidaCon=ts=>{const h=hist();h.c=h.c.filter(x=>x.ts!==ts);const us=new Set(h.c.flatMap(c=>c.l));for(const n in h.t)if(!us.has(n))delete h.t[n];localStorage.setItem(KH,JSON.stringify(h));if(VIS===ts)vista(null);try{__touch();}catch(e){}};
+  /* v135: lista más nueva publicada en el sitio (data/notam.json); devuelve si cambió */
+  function renueva(d){if(!d||!Array.isArray(d.lista)||!d.lista.length||!(Date.parse(d.consulta)>Date.parse(EMBN.consulta)))return false;Object.assign(EMBN,d);G=null;return true;}
   function quita(){localStorage.removeItem(KL);G=null;try{__touch();}catch(e){}}
   function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}
   const pide=(tp,t0,t1)=>{const o=[];for(const n of todos()){if(n.ef!=='cerrada'&&n.ef!=='limitada')continue;
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
-  return{hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),spots:(a,b)=>pide('spot',a,b),olvida:()=>{G=null;}};
+  return{renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),spots:(a,b)=>pide('spot',a,b),olvida:()=>{G=null;}};
 })();
 /* ===================== v133: NOTAM DEL AEROPUERTO (página notam/) =====================
    Mapa real con lo que cierran o limitan los NOTAM (calles, spots, PSN, pistas, ayudas y puntos con
@@ -14860,6 +14894,7 @@ if(PAGINA==='notam')(function(){
   const BOG=-5*3600,DIA=86400;
   const hoy0=()=>Math.floor((Date.now()/1000+BOG)/DIA)*DIA-BOG; /* medianoche de Bogotá, en segundos */
   const ST={dia:hoy0(),min:null,oculto:new Set(),fil:'',abierto:null,con:null}; /* con: consulta del historial escogida a mano */
+  const diaIso=d=>new Date((d+BOG)*1000).toISOString().slice(0,10);
   const dos=n=>String(n).padStart(2,'0');
   const hb=t=>{const m=Math.round((t+BOG)/60);return dos(Math.floor(m/60)%24)+':'+dos(m%60);};
   const hbF=(t,d0)=>t>=d0+DIA?'24:00':hb(t);
@@ -15110,7 +15145,7 @@ if(PAGINA==='notam')(function(){
   }
   function pinta(enc){
     delDia();
-    $('ntFecha').textContent=fvDia(ST.dia);$('ntCal').value=new Date((ST.dia+BOG)*1000).toISOString().slice(0,10);
+    $('ntFecha').textContent=fvDia(ST.dia);$('ntCal').value=diaIso(ST.dia);
     $('ntHoy').disabled=ST.dia===hoy0();$('ntTodoDia').classList.toggle('on',ST.min===null);$('ntHoraT').textContent=ST.min===null?'--:--':dos(Math.floor(ST.min/60))+':'+dos(ST.min%60);
     aviso();historial();pon('ntRes',analisis());
     const cu={};D.forEach(x=>tipoDe(x.n).forEach(t=>{cu[t]=(cu[t]||0)+1;}));if(ST.fil&&!cu[ST.fil])ST.fil='';
@@ -15226,10 +15261,91 @@ if(PAGINA==='notam')(function(){
   };
   $('ntQuita').onclick=()=>{NOTAM.quita();$('ntCargaR').textContent='';ST.abierto=null;ST.oculto.clear();pinta(true);};
 
+  /* ---------- v135: consulta y análisis del día elegido (#ntInf) ----------
+     Al elegir la fecha se busca en el sitio si hay una lista más nueva, se toma la que corresponde a ese día
+     (la consulta guardada, si es un día pasado) y se arma el informe.  La página de la Aerocivil no se consulta
+     sola: su robots.txt no lo permite. */
+  const INF=$('ntInf');let QC={ts:0,red:''},turno=0;
+  const MIN0=Date.UTC(2020,0,1)/1000;
+  async function trae(){
+    if(!/^https?:$/.test(location.protocol))return'local';
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
+    try{const r=await fetch('../data/notam.json?t='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)return'sin';return NOTAM.renueva(await r.json())?'nueva':'igual';}
+    catch(e){return'sin';}finally{clearTimeout(t);}
+  }
+  async function consulta(d){
+    const yo=++turno;ST.min=null;if(d!==ST.dia){ST.dia=d;ST.con=null;}ST.abierto=null;ST.oculto.clear();
+    INF.classList.add('open');document.body.classList.add('nt-inf');$('ntInfCal').value=diaIso(d);
+    $('ntInfB').setAttribute('aria-busy','true');$('ntInfE').textContent='🔄 Consultando los NOTAM del '+fvDia(d)+'…';
+    const red=await trae();if(yo!==turno)return; /* eligieron otra fecha mientras tanto */
+    QC={ts:Date.now()/1000,red};pinta(true);informe();$('ntInfB').scrollTop=0;
+  }
+  function cierraInf(){turno++;INF.classList.remove('open');document.body.classList.remove('nt-inf');pinta(true);}
+  /* de qué lista salió y cuánto confiar en ella: [frase, si hay que advertir] */
+  function origen(){
+    const s=NOTAM.estado(),u=s.mio,v=NOTAM.viendo,o=[];let mal=false;
+    if(v)o.push(`Se usó la consulta guardada del <b>${fvLarga(v)}</b>, como estaba la lista ese día.`);
+    else{
+      if(u&&u.modo==='solo'){const viejo=u.ts<hoy0();mal=viejo;o.push(`Lista oficial que cargaste el <b>${fvLarga(u.ts)}</b> (${esc(u.fuente)}).`+(viejo?' Falta la verificación de hoy.':''));}
+      else{mal=true;o.push(`Lista de ${esc(s.emb.fuente)}, actualizada por la fuente el <b>${largaF(s.emb.act)}</b>${u?', más lo que cargaste el '+fvLarga(u.ts):''}. Está por confirmar con la lista oficial.`);}
+      if(ST.dia<hoy0()){mal=true;o.push('No hay una consulta guardada de ese día: pueden faltar NOTAM que ya vencieron.');}
+      else if(ST.dia>hoy0())o.push('Es un día futuro: pueden publicarse NOTAM nuevos antes de esa fecha.');
+      if(QC.red==='nueva')o.push('Se encontró una lista más nueva y ya está aplicada.');
+      if(QC.red==='sin')o.push('Sin conexión con el sitio: se usó la lista guardada en este equipo.');
+    }
+    return[o.join(' '),mal];
+  }
+  /* qué pasa, en una o dos frases sencillas */
+  function describe(n){
+    const E=afecta(n).filter(e=>e.t!=='punto'),art={calle:['la calle ','las calles '],spot:['el spot ','los spots '],psn:['la PSN ','las PSN '],pista:['la pista ','las pistas '],ayuda:['la ayuda de la cabecera ','las ayudas de las cabeceras ']};
+    if(n.res||!E.length)return n.texto;
+    const q=junta(Object.keys(art).map(t=>{const l=E.filter(e=>e.t===t);return l.length?art[t][l.length>1?1:0]+junta(l.map(e=>e.id+(e.tramo?' (entre '+e.tramo.join(' y ')+')':''))):'';}).filter(Boolean));
+    const v=E.length>1,per=n.el.filter(e=>e.rol==='permitido').map(e=>e.id);
+    let t=q[0].toUpperCase()+q.slice(1)+' '+{cerrada:v?'no se pueden usar':'no se puede usar',limitada:v?'se pueden usar, pero con límite':'se puede usar, pero con límite',fuera:v?'están fuera de servicio':'está fuera de servicio',obra:v?'tienen una obra en curso':'tiene una obra en curso',aviso:v?'tienen un aviso':'tiene un aviso'}[n.ef];
+    if(n.cat)t+=': solo aviones de categoría '+n.cat+' o menor';else if(n.env)t+=': solo aviones de hasta '+String(n.env).replace('.',',')+' m de envergadura';
+    if(per.length)t+=(n.cat||n.env?'. ':': ')+(n.cat||n.env?(n.motor?'El':'La'):(n.motor?'el':'la'))+(n.motor?' encendido de motores':' operación')+' solo se permite en '+(per.length>1?'los spots ':'el spot ')+junta(per);
+    return t+'.';
+  }
+  const vig=n=>n.ini?fvLarga(n.ini)+' → '+(n.fin===Infinity?(n.sinFecha?'sin fecha de fin legible':n.ufn?'hasta nuevo aviso':'permanente'):fvLarga(n.fin)+(n.est?' (fin estimado)':'')):'Permanente';
+  const queda=n=>{const f=ST.dia+DIA;return n.fin===Infinity?'Sin fecha de fin.':(n.ini?dur(n.fin-n.ini)+' en total. ':'')+(n.fin<=f?'Termina ese día.':'Después de ese día le quedan '+dur(n.fin-f)+'.');};
+  const GR=[['cerrada','Cerrado'],['limitada','Con límite'],['fuera','Fuera de servicio'],['obra','Obras'],['aviso','Avisos de procedimientos']];
+  function informe(){
+    const [o,mal]=origen(),op=D.filter(x=>x.n.ef!=='aviso');
+    $('ntInfE').textContent=`Consulta hecha el ${fvLarga(QC.ts)} · ${D.length} ${D.length===1?'NOTAM vigente':'NOTAM vigentes'}`;
+    let h=`<h2 class="ni-t">Análisis de los NOTAM del ${fvDia(ST.dia)}</h2><div class="${mal?'pl-aviso':'nt-ok'}">${o}${mal?' <button class="pl-b ni-no" data-ni="verif">🔄 Verificar con la lista oficial</button>':''}</div>`;
+    h+=`<section class="ni-s"><h3>Resumen del día</h3>${analisis()}</section>`;
+    if(op.length)h+=`<section class="ni-s"><h3>Horas de cada afectación</h3><div class="ni-h"><span></span><span class="ni-e">${[0,6,12,18,24].map(k=>'<i style="left:'+k/24*100+'%">'+dos(k)+'</i>').join('')}</span></div>${op.map(x=>`<div class="ni-h"><span>${esc(titulo(x.n).replace(/: .*/,''))}</span><span class="ni-b" style="--c:${COL[x.n.ef]}" title="${ratosT(x)}">${x.r.map(([a,f])=>`<i style="left:${(a-ST.dia)/DIA*100}%;width:${Math.max(.6,(f-a)/DIA*100)}%"></i>`).join('')}</span></div>`).join('')}</section>`;
+    for(const [ef,nom] of GR){const l=D.filter(x=>x.n.ef===ef);if(!l.length)continue;
+      h+=`<section class="ni-s"><h3>${nom} (${l.length})</h3>${l.map(x=>{const n=x.n,b=base(n);return`<article class="ni-c" style="--c:${COL[ef]}"><h4><span class="nt-et${ef==='limitada'?' osc':''}">${NEF[ef]}</span> ${esc(titulo(n))}</h4><small>NOTAM ${n.nums.join(' / ')}</small>
+        <p>${esc(describe(n))}</p><dl><dt>Ese día</dt><dd>${ratosT(x)}${total(x)>=DIA-60?'':' ('+dur(total(x))+')'}${n.horNo?' ⚠️ No pude interpretar su horario, confírmalo: '+esc(n.d):''}</dd><dt>Vigencia</dt><dd>${vig(n)}</dd><dt>Duración</dt><dd>${queda(n)}</dd></dl>
+        ${ef==='aviso'&&!n.ubicado||!efectos(n).length?'':`<b>Qué afecta</b><ul class="nt-con">${efectos(n).map(t=>'<li>'+t+'</li>').join('')}</ul>`}${b.length?`<b>Límite de la AIP, sin el NOTAM</b><ul class="nt-con">${b.map(t=>'<li>'+t+'</li>').join('')}</ul>`:''}
+        ${n.res?'<small>Texto resumido: el completo está en la lista oficial.</small>':`<b>Texto original</b><div class="nt-raw">${esc(n.nums[0]+'  '+n.texto)}</div>`}
+        ${n.ubicado?`<button class="pl-b ni-no" data-ni="mapa" data-n="${n.num}">🗺️ Ver en el mapa</button>`:''}</article>`;}).join('')}</section>`;}
+    h+='<small class="lp-note">Horas en hora de Bogotá. La afectación se deduce del texto: es una ayuda para planear y no reemplaza el NOTAM oficial.</small>';
+    $('ntInfC').innerHTML=h;$('ntInfB').removeAttribute('aria-busy');
+  }
+  /* el informe en texto, para pegarlo en un correo o en WhatsApp */
+  function informeTxt(){
+    const pl=h=>new DOMParser().parseFromString(h,'text/html').body.textContent.replace(/\s+/g,' ').trim(),o=[`NOTAM DE EL DORADO · ${fvDia(ST.dia)}`,`Consulta: ${fvLarga(QC.ts)}`,pl(origen()[0]),''];
+    if(!D.length)o.push('No hay NOTAM vigentes para ese día en la lista usada.');
+    for(const [ef,nom] of GR){const l=D.filter(x=>x.n.ef===ef);if(!l.length)continue;o.push(nom.toUpperCase());
+      for(const x of l)o.push(`• ${titulo(x.n)} (${x.n.nums.join(' / ')})`,`  ${describe(x.n)}`,`  Ese día: ${ratosT(x)}. Vigencia: ${vig(x.n)}.`);o.push('');}
+    return o.join('\n').trim();
+  }
+  $('ntInfX').onclick=cierraInf;$('ntInfo').onclick=()=>consulta(ST.dia);
+  $('ntInfAnt').onclick=()=>consulta(ST.dia-DIA);$('ntInfSig').onclick=()=>consulta(ST.dia+DIA);$('ntInfHoy').onclick=()=>consulta(hoy0());
+  $('ntInfImp').onclick=()=>window.print();
+  $('ntInfCop').onclick=async()=>{try{await navigator.clipboard.writeText(informeTxt());toast('Análisis copiado.');}catch(e){toast('El navegador no dejó copiar.',true);}};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&INF.classList.contains('open'))cierraInf();});
+  INF.addEventListener('click',e=>{const b=e.target.closest('[data-ni]');if(!b)return;
+    if(b.dataset.ni==='mapa'){cierraInf();panel.classList.remove('min');abre(b.dataset.n,true);}
+    else{cierraInf();const x=$('ntCarga');panel.classList.remove('min');x.open=true;x.scrollIntoView({block:'start'});}});
+
   /* ---------- botones ---------- */
   const irDia=d=>{ST.dia=d;ST.con=null;ST.abierto=null;pinta(true);};
   $('ntAnt').onclick=()=>irDia(ST.dia-DIA);$('ntSig').onclick=()=>irDia(ST.dia+DIA);$('ntHoy').onclick=()=>irDia(hoy0());
-  $('ntCal').onchange=e=>{const t=Date.parse(e.target.value+'T00:00:00Z')/1000;if(isFinite(t))irDia(t-BOG);};
+  /* elegir la fecha hace la consulta; al escribirla con el teclado se espera a que el año esté completo */
+  $('ntCal').onchange=$('ntInfCal').onchange=e=>{const t=Date.parse(e.target.value+'T00:00:00Z')/1000;if(isFinite(t)&&t>=MIN0)consulta(t-BOG);};
   $('ntTodoDia').onclick=()=>{ST.min=null;pinta(false);};
   let cuadro=0;$('ntHora').oninput=e=>{ST.min=+e.target.value;cancelAnimationFrame(cuadro);cuadro=requestAnimationFrame(()=>pinta(false));};
   $('ntTodos').onclick=()=>{ST.oculto.clear();pinta(true);};
@@ -15256,7 +15372,7 @@ if(PAGINA==='notam')(function(){
   handleNodeTap=function(id){const x=D.filter(z=>enHora(z)&&psnDe(z.n).includes(id));if(x.length)abre(x[0].n.num,true);else toast('PSN '+id+': ningún NOTAM de este día la nombra ni toca su salida.');};
 
   panel.hidden=false;LAY.ocu=false;try{applyLayers();render();}catch(e){}
-  window.__notam={ST,colores:()=>{const v=D.filter(x=>!ST.oculto.has(x.n.num)&&x.n.ubicado),o=new Set(v.filter(enHora).map(x=>x.n.ef));if(v.some(x=>!enHora(x)))o.add('no');if(v.some(x=>x.n.el.some(e=>e.rol==='permitido')))o.add('ok');return o;},pinta,abre,irDia,usa,pdfTexto,geo,titulo,efectos,base,get D(){return D;}};
+  window.__notam={ST,colores:()=>{const v=D.filter(x=>!ST.oculto.has(x.n.num)&&x.n.ubicado),o=new Set(v.filter(enHora).map(x=>x.n.ef));if(v.some(x=>!enHora(x)))o.add('no');if(v.some(x=>x.n.el.some(e=>e.rol==='permitido')))o.add('ok');return o;},pinta,abre,irDia,consulta,informeTxt,describe,usa,pdfTexto,geo,titulo,efectos,base,get D(){return D;}};
   nombresCalles();pinta(false);setTimeout(()=>encuadra(CAJA,0),500);
 })();
 /* ===== v83: aviación general =====
