@@ -1,5 +1,10 @@
 # Historial
 
+## v130 — El editor de textos incluye Swing gate y el Estudio de restricciones
+- La lista del editor suma los textos y la guía de Swing gate y los textos del Estudio de restricciones.
+- En esas dos aplicaciones, **☰ Menú → 🔤 Editar textos** también deja tocar un texto y cambiarlo.
+- La barra de edición se mueve arriba o abajo con **⇅**, por si tapa el texto que quieres cambiar.
+
 ## v129 — Varias operaciones a la vez en Plataforma
 - En **🛞 Plataforma y spots** hay un apartado nuevo, **🔀 Varias**: el día completo con las llegadas y
   las salidas moviéndose a la vez por sus calles y spots. Tiene reloj, reproducción y tres velocidades.
