@@ -1,5 +1,14 @@
 # Historial
 
+## v143 — Botón para quitar el fondo del mapa
+- En todas las secciones con mapa real (Restricciones, Ocupación, Línea del tiempo, Tiempo real,
+  Plataforma, NOTAM y Edición) hay un botón **🛰 Ver fondo / Quitar fondo** junto a Capas.
+- El fondo (foto satelital o calles) **siempre arranca apagado** y no se descarga ninguna imagen
+  hasta que lo prendas: la página abre más rápido y gasta menos datos. Si la última vez elegiste
+  Calles, el botón prende Calles.
+- Sin fondo se siguen viendo las pistas, calles de rodaje, edificios, spots, PSN y aviones. En el
+  esquema no aparece, porque ahí no hay fondo.
+
 ## v142 — Plataforma con los NOTAM del día que elijas
 - En **Salida**, **Traslado** y **Llegada** eliges el **día y la hora**, y las rutas, los avisos y los tiempos usan los NOTAM
   vigentes en ese momento. Al abrir, siempre está en el momento actual.

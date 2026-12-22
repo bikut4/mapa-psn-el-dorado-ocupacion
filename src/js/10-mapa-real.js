@@ -7,7 +7,11 @@ window.__lay=LAY;
 const PKEY='psn_v29_prefs',TWKEY='psn_v29_twy';
 const PR={geo:true,bg:'sat',op:100,dx:0,dy:0};
 try{const s=JSON.parse(localStorage.getItem(PKEY)||'{}');Object.assign(PR,s);if(s.lay)Object.assign(LAY,s.lay);}catch(e){}
-const savePR=()=>{try{localStorage.setItem(PKEY,JSON.stringify({geo:!!window.__geoOn,bg:PR.bg,op:PR.op,dx:PR.dx,dy:PR.dy,lay:LAY}));}catch(e){}};
+/* v143: el fondo (foto satelital o calles) arranca SIEMPRE apagado, para no descargar nada al abrir.
+   PR.tipo guarda cuál se eligió la última vez; PR.bg es lo que se ve ahora ('none' = sin fondo).
+   El botón #bgFab (en la barra de botones, solo en el mapa real) lo prende y lo apaga. */
+PR.tipo=PR.tipo||(PR.bg&&PR.bg!=='none'?PR.bg:'sat');PR.bg='none';
+const savePR=()=>{try{localStorage.setItem(PKEY,JSON.stringify({geo:!!window.__geoOn,tipo:PR.tipo,op:PR.op,dx:PR.dx,dy:PR.dy,lay:LAY}));}catch(e){}};
 const DEFV=GEO.netv||1;
 let TAXI=JSON.parse(JSON.stringify(GEO.taxi)),BLDG=JSON.parse(JSON.stringify(GEO.blds||[]));
 window.__netUpd=0;
@@ -253,6 +257,9 @@ function applyBgUI(){
   document.body.classList.toggle('has-bg-on',on);
   $('attrib').textContent=PR.bg==='sat'?'Imágenes © Esri, Maxar, Earthstar Geographics':'© colaboradores de OpenStreetMap';
   document.querySelectorAll('#bgSeg button').forEach(b=>b.classList.toggle('on',b.dataset.bg===PR.bg));
+  const f=$('bgFab');if(f){f.classList.toggle('on',on);f.setAttribute('aria-pressed',on);
+    f.innerHTML='<span>'+(PR.tipo==='osm'?'🗺':'🛰')+'</span><span class="plbl">'+(on?'Quitar fondo':'Ver fondo')+'</span>';
+    f.title=on?'Quitar el fondo del mapa (deja de descargar imágenes)':'Mostrar el fondo del mapa ('+(PR.tipo==='osm'?'calles':'foto satelital')+')';}
   $('bgOp').value=PR.op;$('bgDx').value=PR.dx;$('bgDy').value=PR.dy;
 }
 function applyLayers(){
@@ -306,7 +313,10 @@ function setGeo(on,opt={}){
 }
 $('toggleGeo').onclick=()=>setGeo(!window.__geoOn);
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>setGeo(b.dataset.geo==='1'));
-document.querySelectorAll('#bgSeg button').forEach(b=>b.onclick=()=>{PR.bg=b.dataset.bg;resetTiles();applyBgUI();doTiles();savePR();});
+function ponFondo(bg){if(bg!=='none')PR.tipo=bg;PR.bg=bg;resetTiles();applyBgUI();doTiles();savePR();}
+window.__fondo=ponFondo;
+document.querySelectorAll('#bgSeg button').forEach(b=>b.onclick=()=>ponFondo(b.dataset.bg));
+$('bgFab').onclick=e=>{e.stopPropagation();ponFondo(PR.bg==='none'?(PR.tipo||'sat'):'none');};
 $('bgOp').oninput=e=>{PR.op=+e.target.value;tileG.style.opacity=PR.op/100;savePR();};
 const nudge=()=>{PR.dx=+$('bgDx').value||0;PR.dy=+$('bgDy').value||0;resetTiles();doTiles();savePR();};
 $('bgDx').onchange=nudge;$('bgDy').onchange=nudge;
@@ -315,25 +325,25 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
   /* v89: el editor de restricciones pasa a Restricciones; Edición queda solo con lo visual */
-  restr:{ver:['toggleMulti','searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','openCfg','__pop']},
+  restr:{ver:['toggleMulti','searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','bgFab','openLayers','openCfg','__pop']},
   /* v89: página de edición: solo la visual del mapa (Zoom y vista, capas, ajustes); sin buscador ni filtros */
-  edit:{ver:['openLayers','openCfg']},
-  ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','openCfg','__pop']},
+  edit:{ver:['bgFab','openLayers','openCfg']},
+  ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','bgFab','openLayers','openCfg','__pop']},
   /* v72: pestaña dedicada a la línea del tiempo */
-  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers','openCfg']},
+  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','bgFab','openLayers','openCfg']},
   /* v99: operación en tiempo real: solo el mapa en vivo y su panel (36-tiempo-real.js) */
-  vivo:{ver:['openHelp','__sec','__leg','toggleGeo','openLayers','openCfg','__pop']},
+  vivo:{ver:['openHelp','__sec','__leg','toggleGeo','bgFab','openLayers','openCfg','__pop']},
   /* v121: plataforma, calles de rodaje y spots (45-plataforma.js) */
-  plat:{ver:['openHelp','__leg','openLayers','openCfg']},
+  plat:{ver:['openHelp','__leg','bgFab','openLayers','openCfg']},
   /* v133: NOTAM (50-notam.js) */
-  notam:{ver:['openHelp','__leg','openLayers','openCfg']}
+  notam:{ver:['openHelp','__leg','bgFab','openLayers','openCfg']}
 };
 let MODO='restr';
 try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
 if(!MODOS[MODO])MODO='restr';
 if(PAGINA)MODO=PAGINA; /* v82: cada página tiene su sección fija */
 const HUDK='psn_v41_hud';
-const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN'],['toggleMulti','Una PSN / Varias PSN'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openCfg','Ajustes de pantalla'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
+const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN'],['toggleMulti','Una PSN / Varias PSN'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['bgFab','Ver / quitar el fondo (mapa real)'],['openLayers','Capas'],['openCfg','Ajustes de pantalla'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
 let HUDV={};
 try{HUDV=JSON.parse(localStorage.getItem(HUDK)||'{}');}catch(e){}
 /* v80: Mapa real / Esquema se cambia en Ajustes de pantalla; el botón de la barra queda apagado
