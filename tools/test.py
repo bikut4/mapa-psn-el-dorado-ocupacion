@@ -23,6 +23,7 @@ with sync_playwright() as p:
         pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.on('console',lambda m:m.type=='error' and 'net::' not in m.text and errs.append(m.text[:200]))
         pg.route('**/*arcgisonline.com/**',lambda r:r.abort())
+        pg.route('**/*catastrobogota.gov.co/**',lambda r:r.abort())
         pg.route('**/*tile.openstreetmap.org/**',lambda r:r.abort())
         # v119: la prueba no depende de lo que el robot tenga hoy en la rama envivo (semana real, fotos)
         pg.route('**/raw.githubusercontent.com/**',lambda r:r.fulfill(status=200,content_type='application/json',body='{}'))

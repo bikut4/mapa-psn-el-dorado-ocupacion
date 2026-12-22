@@ -2480,3 +2480,11 @@ body:not(.geo-mode) #bgFab{display:none!important}
 /* ===== v148: traslado remolcado o por sus propios medios ===== */
 .pl-seg2{grid-template-columns:1fr 1fr}.pl-seg2 button{min-height:42px}
 .pl-prop ul{margin:6px 0;padding-left:18px}.pl-prop li{margin:4px 0}.pl-prop small{color:var(--text-secondary)}
+
+/* ===== v149: fondos con la ortofoto de 2025 ===== */
+.bg-seg{display:grid;grid-template-columns:repeat(3,1fr)}.bg-seg button{line-height:1.2;min-height:44px}
+/* foto despejada: lo dibujado no tapa la foto; de cerca, los aviones del mapa quedan traslúcidos para ver las marcas del piso */
+body.foto-limpia #g-rw,body.foto-limpia #g-twy,body.foto-limpia #g-apron,body.foto-limpia #g-bld{visibility:hidden}
+body.foto-limpia.foto-cerca #nodes .ic{fill-opacity:.22}
+/* con acercamientos grandes no se guarda la foto entera ampliada en la memoria (igual que en Plataforma, v131) */
+body.foto-aerea #mapWrap,body.foto-aerea #tileLayer{will-change:auto}
