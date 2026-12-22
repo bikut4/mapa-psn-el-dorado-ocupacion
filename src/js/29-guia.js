@@ -101,8 +101,11 @@
     const c=q('gColores');if(c)c.onclick=()=>{cierra();$('helpModal').classList.add('open');};
     const el=objetivo();if(el&&el.scrollIntoView&&!(el instanceof SVGElement))try{el.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
     ubica();setTimeout(()=>{if(!g.hidden)ubica();},350);};
-  const abre=()=>{P.length=0;TODOS0.forEach(x=>{if(!x[3]||x[3]())P.push(x);});try{$('modoRow').classList.remove('abierto');}catch(e){}k=0;g.hidden=false;document.body.classList.add('g-on');pinta();q('gSig').focus();};
-  const cierra=()=>{g.hidden=true;document.body.classList.remove('g-on');try{localStorage.setItem(KEY,'1');}catch(e){}};
+  const abre=()=>{P.length=0;TODOS0.forEach(x=>{if(!x[3]||x[3]())P.push(x);});try{$('modoRow').classList.remove('abierto');}catch(e){}k=0;g.hidden=false;document.body.classList.add('g-on');marca();pinta();q('gSig').focus();};
+  /* v127: la marca se guarda apenas se abre (no al cerrarla): si se sale de la página, se recarga o se
+     usa «atrás» a mitad de la guía, ya no vuelve a salir sola en este dispositivo */
+  const marca=()=>{try{localStorage.setItem(KEY,'1');}catch(e){}};
+  const cierra=()=>{g.hidden=true;document.body.classList.remove('g-on');marca();};
   q('gSig').onclick=()=>{if(k<P.length-1){k++;pinta();}else cierra();};
   q('gAtras').onclick=()=>{if(k){k--;pinta();}};
   q('gSaltar').onclick=cierra;

@@ -1,5 +1,10 @@
 # Historial
 
+## v127 — Las guías salen solas una sola vez
+- La guía de cada sección se abre sola **solo la primera vez que entras a esa sección en este
+  equipo**. Antes, si salías de la página, la recargabas o tocabas «atrás» sin terminar la guía, se
+  volvía a abrir cada vez. Ahora queda marcada apenas aparece. Para verla otra vez, toca **ⓘ Guía**.
+
 ## v126 — Siempre se ve qué fecha se está mirando
 - En la Línea del tiempo, Ocupación, Tiempo real y el análisis técnico aparece arriba un aviso con el
   día, la fecha y la hora de lo que está en el mapa: el momento de la línea (y el rango si son varios
