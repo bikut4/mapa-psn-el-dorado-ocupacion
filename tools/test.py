@@ -148,6 +148,13 @@ with sync_playwright() as p:
           pon('E');const ok=l=>l.length>0&&l.length<todas&&l.every(i=>'EF'.includes(P[i].max)),r=[ok(ids('plPsn')),ok(ids('plDest')),!__plat.ST.psn,q('plForm').textContent.includes('no admite')];
           handleNodeTap(chica);r.push(!__plat.ST.psn);pon('');r.push(ids('plPsn').length===todas);__plat.ST.psn=__plat.ST.dest=null;return r.map(Number).join('');})()""")
         if cat!='111111':errs.append('lista por categoría: '+cat)
+        # v148: traslado remolcado o por propios medios: cambia los pasos y avisa donde solo se permite con remolque
+        tr=pg.evaluate("""(()=>{const q=s=>document.querySelector(s),R=()=>q('#plRes').textContent;q('#plModo [data-m=tras]').click();
+          const va=(a,b,t)=>{__plat.ST.psn=a;__plat.ST.dest=b;__plat.pinta(false);q('#plForm [data-tr='+t+']').click();};
+          va('47','24','rod');const r=[R().includes('no se puede hacer completo'),R().includes('enciende motores')];q('#plRes [data-tr=rem]').click();
+          r.push(R().includes('Va remolcado'),!R().includes('no se puede hacer completo'),__platVarias.C.tr==='rem');va('47','101','rod');r.push(!R().includes('no se puede hacer completo'),R().includes('Rueda por'));
+          va('47','101','rem');__plat.ST.psn=__plat.ST.dest=null;return r.map(Number).join('');})()""")
+        if tr!='1111111':errs.append('traslado: '+tr)
         # v135: ingreso remolcado: aviso en Plataforma y en la tarjeta de la PSN (se revisan sin repetir la de salida)
         rem=pg.evaluate("""(()=>{const n=(id,c,o)=>INGR.de(id,c,o).map(x=>x.n+(x.ya?'!':'')).join();document.querySelector('#plModo [data-m=lleg]').click();handleNodeTap('E20');
           return [n('24'),n('26'),n('E18'),n('36'),n('36','C',new Set(['34'])),n('32','F'),n('47'),n('F1'),n('E1'),document.querySelectorAll('#plRes .ingr').length].join(' ');})()""")

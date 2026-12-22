@@ -2476,3 +2476,7 @@ body:not(.geo-mode) #bgFab{display:none!important}
   body.pag-vivo .sgm-pn{font-size:.62rem;line-height:1.2;max-height:2.5em;overflow:hidden}
   body.pag-vivo .sgm-h{min-height:0}
 }
+
+/* ===== v148: traslado remolcado o por sus propios medios ===== */
+.pl-seg2{grid-template-columns:1fr 1fr}.pl-seg2 button{min-height:42px}
+.pl-prop ul{margin:6px 0;padding-left:18px}.pl-prop li{margin:4px 0}.pl-prop small{color:var(--text-secondary)}

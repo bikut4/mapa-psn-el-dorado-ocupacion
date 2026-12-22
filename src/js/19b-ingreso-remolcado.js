@@ -32,7 +32,7 @@ var INGR=(function(){
     }
     o.sort((a,b)=>a.n-b.n);
     return o.length&&o[0].n===0?o.filter(x=>x.n<2):o;}
-  const html=(id,cat,oc)=>de(id,cat,oc).map(x=>`<div class="ingr n${x.n}${x.ya?' ya':''}">${x.n<2?'<b>🚜 Ingreso remolcado</b> ':'🚜 '}<span>${esc(x.t)}${x.ya?' <b>Aplica ahora.</b>':''}</span><small>${x.f}</small></div>`).join('');
+  const html=(id,cat,oc,rem)=>de(id,cat,oc).filter(x=>!rem||x.n<2).map(x=>`<div class="ingr n${x.n}${x.ya?' ya':''}">${x.n<2?'<b>🚜 Ingreso remolcado</b> ':'🚜 '}<span>${esc(x.t)}${x.ya?' <b>Aplica ahora.</b>':''}</span><small>${x.f}</small></div>`).join('');
   /* para una lista: solo si toca con lo que se sabe */
   const corto=(id,cat,oc)=>de(id,cat,oc).some(x=>x.n===0||x.ya)?'🚜 entra remolcado':'';
   return{DAT,de,html,corto,toca,momento:f=>{MOM=f;}};
