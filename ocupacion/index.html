@@ -6647,8 +6647,8 @@ window.__tileCam=function(cw,ch){
 };
 let tileCur=null,tileCurZ=null,tileMap=new Map(),tileFail=new Set(),tileTimer=0;
 /* cuadro z/x/y de la aérea: el servicio no trae cuadros hechos, se le pide el rectángulo exacto.
-   En pantallas finas (celular) cada cuadro va a 512 px, que es donde se aprovechan los 5 cm. */
-const AEREA_PX=(window.devicePixelRatio||1)>1.3?512:256;
+   Los cuadros van a 512 px: con la cuarta parte de los pedidos se ve igual de nítido (ver el cálculo de z en doTiles). */
+const AEREA_PX=512;
 function aereaURL(z,x,y,regla){
   const M=CIRC/2,t=CIRC/Math.pow(2,z);
   return AEREA_URL+'?bbox='+[x*t-M,M-(y+1)*t,(x+1)*t-M,M-y*t].map(v=>v.toFixed(3)).join(',')+
@@ -6664,7 +6664,9 @@ function tileImg(z,tx,ty,ox,oy,bg=PR.bg){
   const A=ll2w(latOfTy(ty,z),lonOfTx(tx,z)),B=ll2w(latOfTy(ty+1,z),lonOfTx(tx+1,z));
   const im=document.createElement('img');
   im.decoding='async';im.loading='eager';im.alt='';
-  im.style.cssText='position:absolute;left:'+(A.x+ox-.5)+'px;top:'+(A.y+oy-.5)+'px;width:'+(B.x-A.x+1)+'px;height:'+(B.y-A.y+1)+'px';
+  /* cada cuadro monta apenas sobre el vecino para que no se vea la unión; de cerca medio metro ya corría las líneas (v149) */
+  const m=Math.min(.5,(B.x-A.x)*.002);
+  im.style.cssText='position:absolute;left:'+(A.x+ox-m)+'px;top:'+(A.y+oy-m)+'px;width:'+(B.x-A.x+2*m)+'px;height:'+(B.y-A.y+2*m)+'px';
   if(FONDOS[bg]&&FONDOS[bg].aerea&&/^http/.test(location.protocol))im.crossOrigin='anonymous'; /* así la copia sin internet ocupa lo justo */
   im.src=tileURL(z,tx,ty,bg);
   return im;
@@ -6682,7 +6684,7 @@ function tileBaseArma(lim,ox,oy){
       for(let tx=Math.floor(txOf(h.w,q));tx<=Math.floor(txOf(h.e,q));tx++){
         const im=tileImg(q,tx,ty,PR.dx*SC,-PR.dy*SC,'sat');im.addEventListener('error',()=>im.remove());tileBase.append(im);}
   }
-  const z=TILE_BASE_Z;
+  const z=esAerea()?TILE_BASE_Z-1:TILE_BASE_Z;
   for(let ty=Math.floor(tyOf(lim.n,z));ty<=Math.floor(tyOf(lim.s,z));ty++)
     for(let tx=Math.floor(txOf(lim.w,z));tx<=Math.floor(txOf(lim.e,z));tx++){
       const im=tileImg(z,tx,ty,ox,oy);im.addEventListener('error',()=>im.remove());tileBase.append(im);}
@@ -6723,7 +6725,8 @@ function doTiles(){
   if(!window.__geoOn||PR.bg==='none'){if(tileG.firstChild)resetTiles();return;}
   const cw=vw(),ch=vh(),k=cam.k,ae=esAerea(),ox=(ae?PR.ax:PR.dx)*SC,oy=-(ae?PR.ay:PR.dy)*SC;
   const nw=w2ll(cam.cx-cw/2/k-ox,cam.cy-ch/2/k-oy),se=w2ll(cam.cx+cw/2/k-ox,cam.cy+ch/2/k-oy);
-  let z=Math.round(Math.log2(CIRC*Math.cos(GEO.lat0*Math.PI/180)*SC*k/256)+.4);z=Math.max(11,Math.min(FONDOS[PR.bg].z,z));
+  const ppm=CIRC*Math.cos(GEO.lat0*Math.PI/180)*SC*k;
+  let z=ae?Math.round(Math.log2(ppm*Math.min(2,window.devicePixelRatio||1)/AEREA_PX)+.15):Math.round(Math.log2(ppm/256)+.4);z=Math.max(11,Math.min(FONDOS[PR.bg].z,z));
   const bm=300*SC,a0=w2ll(-bm-ox,-bm-oy),a1=w2ll(W+bm-ox,H+bm-oy);
   const lim={n:Math.max(a0.lat,a1.lat),s:Math.min(a0.lat,a1.lat),w:Math.min(a0.lon,a1.lon),e:Math.max(a0.lon,a1.lon)};
   let x0,x1,y0,y1;
