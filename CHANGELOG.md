@@ -1,5 +1,12 @@
 # Historial
 
+## v134 — En Plataforma mandan los NOTAM y la AIP
+- En **🚧 Límites** cada restricción muestra de dónde sale y cuánto pesa: primero el NOTAM vigente, luego la AIP y
+  por último el Plan Operativo de 2019, que queda marcado como de menor confianza.
+- Si dos fuentes se contradicen se aplica la que manda, y la otra dice por qué no se aplica.
+- Los NOTAM vigentes que cierran o limitan calles y spots entran solos a las rutas y a la simulación.
+- Corrección: lo que cierra la G entre la N y la P para categoría D es el **spot** 36, no la PSN 36.
+
 ## v132 — Restricciones de calles y spots, y cuánto dura cada movimiento
 - **🚧 Límites**, pestaña nueva en Plataforma y spots: 42 restricciones de calles de rodaje, spots y PSN, cada
   una con su fuente y su fecha (AIP vigente desde el 1 de octubre de 2026 y Plan Operativo de OPAIN de 2019).
