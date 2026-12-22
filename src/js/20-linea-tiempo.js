@@ -390,7 +390,7 @@ function linIr(i){
   $('linRange').value=LIN.i;
   const oc=linEn(LIN.i),blq=linBloqueadas(LIN.i);
   let cont=0;for(const id of oc.keys())if(isContactPos(id))cont++;
-  $('linT').textContent=linTxt(LIN.t0+LIN.i*LIN.paso);
+  {const ts=LIN.t0+LIN.i*LIN.paso;$('linT').textContent=linTxt(ts).replace(/^(\S+)/,'$1 '+new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short'}).format(new Date(ts*1000)).replace('.',''));}
   $('linN').innerHTML='<span class="azul">'+oc.size+' ocupadas</span><span>'+cont+' de contacto</span><span>'+(oc.size-cont)+' remotas</span>'+(blq.size?'<span class="rojo">'+blq.size+' cerradas por restricción</span>':'<span>ninguna cerrada</span>');
   const prev=LIN.i>0?linEn(LIN.i-1):new Map();
   const ent=[...oc.entries()].filter(([id])=>!prev.has(id));

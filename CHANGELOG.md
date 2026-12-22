@@ -1,5 +1,11 @@
 # Historial
 
+## v125 — Siempre se ve qué fecha se está mirando
+- En la Línea del tiempo, Ocupación, Tiempo real y el análisis técnico aparece arriba un aviso con el
+  día, la fecha y la hora de lo que está en el mapa: el momento de la línea (y el rango si son varios
+  días), la foto en vivo o la foto pasada, el periodo y el momento elegido, o el rango analizado.
+  Cambia al mover la línea. En Tiempo real también va junto a «Actualizado a las…».
+
 ## v124 — Sin círculos de ocupación; PSN vacías tenues en todos los apartados
 - Se quitaron los círculos que avisaban ocupación (los de asignación, los punteados, los de llegada y
   salida de la línea del tiempo y el punteado del tablero en tiempo real). Solo quedan los de
