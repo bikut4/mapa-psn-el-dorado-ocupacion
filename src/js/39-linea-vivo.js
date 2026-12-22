@@ -84,7 +84,9 @@ if(PAGINA==='vivo')(function(){
     let ne=0;try{if(window.__semr){await __semr.trae(true);ne=__semr.fotosVivo();}}catch(e){}
     if(ne>0){toast(`El robot guarda fotos desde el ${TVT.dias[0]||'21 de diciembre'}. Para los días anteriores se muestran ${ne} momentos estimados con las llegadas y salidas reales de la última semana (barras rayadas).`);
       const F=TVT.fotos;if(F.length)ir(0);}
-    else toast(`El robot guarda fotos desde el ${TVT.dias[0]||'21 de diciembre'}; no hay días más viejos. La operación real de la última semana (OpenSky) aún no ha llegado: el robot la trae en su próxima corrida.`,true);
+    else if(window.__semr&&__semr.frCfg()){toast(`El robot guarda fotos desde el ${TVT.dias[0]||'21 de diciembre'}. ${SEMR.robErr||''}. Puedes traer la semana de Flightradar24 con tu clave.`);
+      const n2=await __semr.botonFr();if(n2&&TVT.fotos.length)ir(0);}
+    else toast(`El robot guarda fotos desde el ${TVT.dias[0]||'21 de diciembre'}; no hay días más viejos. ${SEMR.robErr?SEMR.robErr+'. ':''}Para ver la semana pasada: pon la clave de Flightradar24 en el menú inicial, o crea una cuenta gratis de OpenSky para el robot.`,true);
     pinta();
   }
 
