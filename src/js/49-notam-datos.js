@@ -205,7 +205,7 @@ var NOTAM=(function(){
     return guardo;
   }
   const olvidaCon=ts=>{const h=hist();h.c=h.c.filter(x=>x.ts!==ts);const us=new Set(h.c.flatMap(c=>c.l));for(const n in h.t)if(!us.has(n))delete h.t[n];localStorage.setItem(KH,JSON.stringify(h));if(VIS===ts)vista(null);try{__touch();}catch(e){}};
-  /* v135: lista más nueva publicada en el sitio (data/notam.json); devuelve si cambió */
+  /* v136: lista más nueva publicada en el sitio (data/notam.json); devuelve si cambió */
   function renueva(d){if(!d||!Array.isArray(d.lista)||!d.lista.length||!(Date.parse(d.consulta)>Date.parse(EMBN.consulta)))return false;Object.assign(EMBN,d);G=null;return true;}
   function quita(){localStorage.removeItem(KL);G=null;try{__touch();}catch(e){}}
   function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}

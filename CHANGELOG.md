@@ -1,6 +1,6 @@
 # Historial
 
-## v135 — Análisis de los NOTAM del día que elijas
+## v136 — Análisis de los NOTAM del día que elijas
 - En **📢 NOTAM**, al elegir una fecha en el calendario se hace la consulta y se abre el **análisis de ese día**:
   resumen, horas de cada afectación y, por cada NOTAM vigente, qué dice en palabras sencillas, qué afecta, a qué
   hora, su vigencia, cuánto le queda, el límite de la AIP y el texto original.

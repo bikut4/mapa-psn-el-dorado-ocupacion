@@ -122,7 +122,7 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           localStorage.setItem('psn_v133_notam_hist',JSON.stringify({t:H.t,c:[{ts:Date.UTC(2026,11,20,12)/1000,f:'x',m:'solo',l:['C9001/26']},{ts:Date.UTC(2026,11,21,12)/1000,f:'x',m:'solo',l:['C9001/26','C9004/26']}]}));
           const h2=NOTAM.deDia(Date.UTC(2026,11,21,5)/1000)===Date.UTC(2026,11,20,12)/1000&&NOTAM.deDia(1)===null;NOTAM.vista(Date.UTC(2026,11,20,12)/1000);const h3=NOTAM.todos().length===1;NOTAM.vista(null);
           localStorage.removeItem('psn_v133_notam_hist');NOTAM.quita();return v&&a&&d&&m&&h&&h2&&h3&&!!window.__geoOn;})()""")
-        # v135: elegir la fecha hace la consulta y abre el análisis de ese día
+        # v136: elegir la fecha hace la consulta y abre el análisis de ese día
         pg.evaluate("NOTAM.guarda(NOTAM.lista('C9001/26 NOTAMN A) SKBO B) 2612200000 C) 2612302359 D) DLY 0500-1000 E) TWY P CLSD ENTRE TWY D Y TWY B').lista,'solo','prueba')")
         pg.evaluate("(()=>{const c=document.getElementById('ntCal');c.value='2026-12-25';c.dispatchEvent(new Event('change'));})()")
         pg.wait_for_function("document.querySelectorAll('#ntInfC .ni-c').length===1",timeout=9000)

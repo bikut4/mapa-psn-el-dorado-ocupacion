@@ -2390,7 +2390,7 @@ body.pag-notam #mapWrap,body.pag-notam #tileLayer{will-change:auto}
 @media (max-width:899px) and (orientation:portrait){body.pag-notam .nt-panel{max-height:48vh}}
 @media (max-width:899px) and (orientation:landscape) and (max-height:500px){body.pag-notam .hud{right:calc(min(330px,46vw) + 16px);bottom:auto;padding-top:58px}body.pag-notam .fecha-vis{left:calc(50% - min(330px,46vw)/2 - 4px)}}
 
-/* ===== v135: análisis de los NOTAM del día (#ntInf) ===== */
+/* ===== v136: análisis de los NOTAM del día (#ntInf) ===== */
 body.nt-inf #modoRow{display:none!important}
 #ntInf .anl-body>*{max-width:900px}#ntInfB[aria-busy] #ntInfC{opacity:.45}
 .ni-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;background:var(--bg-surface);border-bottom:1px solid var(--border-color)}

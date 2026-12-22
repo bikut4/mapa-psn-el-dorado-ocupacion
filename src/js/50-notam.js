@@ -382,7 +382,7 @@ if(PAGINA==='notam')(function(){
   };
   $('ntQuita').onclick=()=>{NOTAM.quita();$('ntCargaR').textContent='';ST.abierto=null;ST.oculto.clear();pinta(true);};
 
-  /* ---------- v135: consulta y análisis del día elegido (#ntInf) ----------
+  /* ---------- v136: consulta y análisis del día elegido (#ntInf) ----------
      Al elegir la fecha se busca en el sitio si hay una lista más nueva, se toma la que corresponde a ese día
      (la consulta guardada, si es un día pasado) y se arma el informe.  La página de la Aerocivil no se consulta
      sola: su robots.txt no lo permite. */
