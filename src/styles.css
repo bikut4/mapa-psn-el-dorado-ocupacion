@@ -2284,3 +2284,13 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 /* con el panel de Plataforma al lado, la fecha se centra en el mapa que queda libre */
 @media (min-width:900px){body.pag-plat .fecha-vis{left:calc(50% - min(380px,34vw)/2 - 6px)}}
 @media (max-width:899px) and (orientation:landscape) and (max-height:500px){body.pag-plat .fecha-vis{left:calc(50% - min(330px,46vw)/2 - 4px)}}
+
+/* ===== v131: Plataforma en tablet =====
+   will-change en #mapWrap y #tileLayer guardaba el mapa entero en la tarjeta gráfica al tamaño más grande
+   que hubiera tenido: al acercar en una tablet pasaba de 1 GB y el navegador cerraba la página. */
+body.pag-plat #mapWrap,body.pag-plat #tileLayer{will-change:auto}
+@media (min-width:600px) and (max-width:899px) and (orientation:portrait){
+  body.pag-plat .pl-panel,body.pag-plat.pl-multi .pl-panel{max-height:40vh}
+  .plm-ops{grid-template-columns:1fr 1fr}.plm-ops>.pl-vacio,.plm-ops>.lp-note,.plm-ops>.pl-b{grid-column:1/-1}
+}
+@media (min-width:900px) and (max-width:1500px){body.pag-plat .hud{padding-top:44px}}

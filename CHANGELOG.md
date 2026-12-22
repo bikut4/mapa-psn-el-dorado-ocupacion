@@ -1,5 +1,12 @@
 # Historial
 
+## v131 — Plataforma y spots ya no se cierra en la tablet
+- Al acercar el mapa en una tablet, la página llegaba a usar cerca de 1 GB de memoria y el navegador la
+  trababa o la cerraba. Ahora usa mucho menos y el mapa se mueve más suelto, también en **🔀 Varias**.
+- En tablet vertical el panel ocupa menos alto y las listas van en dos columnas, para ver más mapa. En
+  tablet horizontal los botones ya no tapan la leyenda de colores.
+- Se quitó una cápsula blanca vacía que salía arriba del mapa.
+
 ## v130 — El editor de textos incluye Swing gate y el Estudio de restricciones
 - La lista del editor suma los textos y la guía de Swing gate y los textos del Estudio de restricciones.
 - En esas dos aplicaciones, **☰ Menú → 🔤 Editar textos** también deja tocar un texto y cambiarlo.
