@@ -74,13 +74,29 @@ if(PAGINA==='vivo')(function(){
       ops.push({psn:x.p,acc:'emb',tipo:x.k,ini,dur:Math.max(5,fin-ini),v:`${s.v.join(' / ')} · ${s.d||'?'} · ${hm(s.t)}`});}
     return{ops:ops.sort((a,b)=>a.ini-b.ini),t:mm(T)};
   }
+  /* v117: qué avión y qué vuelo hay en cada PSN del Swing gate (lo que se escribe en los planos) */
+  function etiquetas(){
+    const c=VIVO.cruce,m=new Map(),out={};
+    if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
+    const F=window.__tvf,L=F?F.salidas():[];
+    let TB=null;try{TB=F&&F.tabOcupa?F.tabOcupa():null;}catch(e){}
+    for(const p in SGP){
+      const a=m.get(p),b=TB&&TB.get(p);
+      let ps=null;try{ps=F&&F.proxSalida(p,a,null,L);}catch(e){}
+      const sal=ps&&ps.s?`🛫 ${ps.s.v[0]} ${hm(ps.s.t)}`:'';
+      if(a){const k=a.tipoOp==='int'?'int':a.tipoOp==='nal'?'nal':'dud';
+        out[p]={k,a:`${a.cs||a.matricula||a.icao||'avión'}${a.modelo||a.tipo?' · '+(a.modelo||a.tipo):''}`,b:sal||(a.cat?'Cat. '+a.cat:'')};}
+      else if(b)out[p]={k:b.tipo==='int'?'int':'nal',a:'📋 '+b.s.v[0],b:'sale '+hm(b.s.t)+' · sin avión visto'};
+    }
+    return out;
+  }
   /* ---------- el marco con la app de Swing gate ---------- */
   let ifListo=false,ifCargado=false,ultEnvio='';
   function manda(){
     if(!ifListo)return;
-    const {ops,t}=sgOps(),k=JSON.stringify(ops)+'|'+t+'|'+tab;
+    const {ops,t}=sgOps(),lab=etiquetas(),k=JSON.stringify(ops)+'|'+t+'|'+tab+'|'+JSON.stringify(lab);
     if(k===ultEnvio)return;ultEnvio=k;
-    try{$('sgmIf').contentWindow.postMessage({sgEmb:1,acc:ops,t,nivel:tab==='870'?'870':'470'},'*');}catch(e){}
+    try{$('sgmIf').contentWindow.postMessage({sgEmb:1,acc:ops,lab,t,nivel:tab==='870'?'870':'470'},'*');}catch(e){}
     $('sgmPn').textContent=`${ops.length} vuelos de hoy en el Swing gate, a las ${hm(ahora())}: las puertas abiertas y cerradas las calcula la app de Swing gate.`;
   }
   addEventListener('message',e=>{const d=e.data;if(!d)return;
