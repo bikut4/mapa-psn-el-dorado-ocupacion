@@ -1,6 +1,6 @@
 # Historial
 
-## v107 — aviación general, sugeridas por franja horaria y app instalable
+## v108 — aviación general, sugeridas por franja horaria y app instalable
 - **📊 Análisis técnico: pasajeros y carga por separado.** Una tabla nueva compara las dos
   operaciones: vuelos, llegadas y salidas, pico en tierra y a qué hora, promedio, horas en tierra,
   PSN usadas, % en contacto, vuelos sin posición, cuántas horas-PSN le cierra cada una a sus vecinas
@@ -59,6 +59,21 @@
   - La 27→28 estaba dos veces («E,D» y «D,E»).
   Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
   normal en ellas.
+## v107 — Posiciones ocupadas según el tablero de salidas
+- En **Operación en tiempo real → 🛫 Salidas** ya se puede pegar el texto de las tarjetas de
+  eldorado.aero tal como se copia (destino, hora, sala, vuelo, Terminal, estado). Antes se
+  descuadraban los destinos; ahora también se leen salas como C4D o C4E.
+- Si un vuelo tiene **sala asignada**, la PSN de esa sala se da por **ocupada** desde
+  **50 min** antes de la salida (cat. C o menor), **70 min** (cat. D) o **90 min** (cat. E o mayor),
+  hasta la hora de salida (con 10 min de gracia). Se toma la categoría del avión que se ve en la
+  PSN; si no hay, la mayor que admite la posición.
+- En el mapa esas PSN dejan de verse tenues y quedan con **borde punteado**, el color nacional o
+  internacional de la sala y la hora de salida (📋05:05). Si además hay un avión
+  visto por ADS-B, se cuenta como «tablero + ADS-B».
+- El panel suma **PSN ocupadas en total**, **solo por el tablero** y **tablero + ADS-B**, y lista
+  las que salen solo del tablero. Las salas que no están en la tabla oficial sala → PSN (como
+  C4D y C4E, abordaje por bus) se avisan aparte, sin inventar la posición.
+
 ## v106 — Swing gate con planos 4.70 y 8.70, y la línea del tiempo guarda más
 - El **módulo del Swing gate** de Operación en tiempo real ahora tiene pestañas: **Resumen**,
   **Plano 4.70**, **Plano 8.70** y **Llegan y salen**. Los planos son los de la app de Swing gate,

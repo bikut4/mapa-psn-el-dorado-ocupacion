@@ -48,7 +48,7 @@
       [null,'🔴 Operación en tiempo real',`Aquí ves la ocupación de ahora, con la señal pública de los aviones (ADS-B). Se actualiza sola: no tienes que tocar nada.`],
       MENU,
       ['#tvAct','Última actualización',`Siempre a la vista: a qué hora es la foto y hace cuánto llegó. El robot toma una foto cada 5 minutos y la página la revisa cada minuto. Si se pone en ${B('rojo','mal')}, la foto es vieja.`],
-      ['#tvPanel','Ocupación y Swing gate',`${B('🛩️ Ocupación','suave')} cuenta las posiciones con avión y las lista. ${B('🚪 Swing gate','suave')} muestra las PSN 17, 19, 20, 22 y 24 y si su sala está trabajando como nacional o internacional. Toca una fila para ver sus vuelos. En ${B('🛫 Salidas','suave')} pegas la tabla de salidas de eldorado.aero para que cada PSN muestre su itinerario.`],
+      ['#tvPanel','Ocupación y Swing gate',`${B('🛩️ Ocupación','suave')} cuenta las posiciones con avión y las lista. ${B('🚪 Swing gate','suave')} muestra las PSN 17, 19, 20, 22 y 24 y si su sala está trabajando como nacional o internacional. Toca una fila para ver sus vuelos. En ${B('🛫 Salidas','suave')} pegas la tabla de salidas de eldorado.aero para que cada PSN muestre su itinerario. Con el tablero pegado, la PSN de cada sala asignada se marca ocupada (borde punteado 📋) desde 50, 70 o 90 min antes de la salida, según la categoría.`],
       ['#nodes','El mapa',`Las posiciones con avión llevan un aro. Con borde punteado, el avión apagó la señal y es el último visto ahí. Toca una PSN y se abre una ventana con su llegada (aterrizaje y origen), su salida (itinerario y destino) y lo que se operó ahí; el mapa no se mueve.`],
       LEY,VOLVER],
     edit:[
