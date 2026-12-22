@@ -1,5 +1,11 @@
 # Historial
 
+## v147 — Plataforma: solo las PSN donde cabe la categoría elegida
+- Al elegir la **categoría del avión**, las listas de **Salida**, **Traslado**, **Llegada** y **Varias** solo muestran las PSN
+  que la admiten. La categoría quedó de primera, y en el mapa las demás PSN se ven tenues.
+- Si la PSN que tenías elegida no admite esa categoría, se quita y sale un aviso.
+- Los spots que no admiten esa categoría tampoco salen como opción.
+
 ## v146 — Swing gate bien acomodado en celular y tablet
 - Tablet o celular de pie: el panel de Operación en tiempo real ya no tapa el módulo del Swing gate,
   va encima de él.
