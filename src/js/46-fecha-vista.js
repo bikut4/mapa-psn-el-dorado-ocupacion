@@ -1,4 +1,4 @@
-/* v125: aclaración de la fecha que se está viendo, en todos los apartados con tiempo.
+/* v126: aclaración de la fecha que se está viendo, en todos los apartados con tiempo.
    Un aviso fijo (#fechaVis) arriba, debajo de la barra superior, dice a qué día y hora corresponde
    lo que está en el mapa: el momento de la Línea del tiempo, la foto de Tiempo real (en vivo o
    pasada), el periodo y el momento de Ocupación, o el rango del análisis técnico. Cambia al mover

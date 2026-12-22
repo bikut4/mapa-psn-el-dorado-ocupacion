@@ -1,10 +1,19 @@
 # Historial
 
-## v125 — Siempre se ve qué fecha se está mirando
+## v126 — Siempre se ve qué fecha se está mirando
 - En la Línea del tiempo, Ocupación, Tiempo real y el análisis técnico aparece arriba un aviso con el
   día, la fecha y la hora de lo que está en el mapa: el momento de la línea (y el rango si son varios
   días), la foto en vivo o la foto pasada, el periodo y el momento elegido, o el rango analizado.
   Cambia al mover la línea. En Tiempo real también va junto a «Actualizado a las…».
+
+## v125 — Avisos de restricción más discretos y a tu medida
+- Los avisos ✕ (no se puede usar) y ! (con límite) son más pequeños, y el círculo de la PSN elegida
+  es más delgado y casi transparente: se entienden sin tapar las posiciones vecinas.
+- En el menú de inicio, **🎨 Apariencia → Avisos y posiciones en el mapa**, con una muestra en vivo:
+  tamaño de los avisos, grosor del círculo de la elegida, con o sin latido, tamaño de los números de
+  PSN, escala de los aviones, qué tan visibles quedan las PSN vacías y colores propios para «no se
+  puede usar» y «con límite» (o los de la paleta). Un botón deja todo como venía. Vale para todas las
+  secciones.
 
 ## v124 — Sin círculos de ocupación; PSN vacías tenues en todos los apartados
 - Se quitaron los círculos que avisaban ocupación (los de asignación, los punteados, los de llegada y

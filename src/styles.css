@@ -2226,7 +2226,22 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 /* tiempo real: lo ocupado solo por el tablero ya no va punteado */
 :root body.pag-vivo .pos.tv-tab .ic{stroke-dasharray:none;fill-opacity:.8}
 
-/* ===== v125: aclaración de la fecha que se está viendo ===== */
+/* ===== v125: avisos de restricción más discretos y a la medida (Apariencia, menú de inicio) =====
+   --bdg-k escala los avisos ✕ / ! / ✓ (0,72 de fábrica, antes 1), --halo-w el grosor del círculo de la
+   PSN elegida, --lb-k la letra de los números, --vac-op la opacidad de las PSN vacías. body.sin-pulso
+   quita el latido. Los colores de alerta propios los pone aplicaAp en --m-bad / --m-warn. */
+:root body .pos .badge>*,:root body .pos .fitb>*{transform:scale(var(--bdg-k,.72))}
+:root body .badge circle,:root body.dark-mode .badge circle,:root body .fitb circle,:root body.dark-mode .fitb circle{stroke-width:2.5}
+:root body .pos .halo{stroke-width:var(--halo-w,3.5);fill:color-mix(in srgb,var(--m-ok) 8%,transparent)}
+:root body .pos.sel.sel-warn .halo{stroke-width:var(--halo-w,3.5);fill:color-mix(in srgb,var(--m-warn) 10%,transparent)}
+:root body.sin-pulso .pos .halo{animation:none}
+:root body .pos text.lb{font-size:calc(17px*var(--lb-k,1))}
+:root body .pos.sel text.lb,:root body .pos.sel.sel-warn text.lb{font-size:calc(19px*var(--lb-k,1))}
+:root body .pos text.sublb{font-size:calc(10px*var(--lb-k,1))}
+:root body.pag-vivo .pos.tv-vacia,
+:root body.atenua .pos:not(.ocu-on):not(.sel):not(.blocked):not(.limited):not(.move){opacity:var(--vac-op,.22)}
+
+/* ===== v126: aclaración de la fecha que se está viendo ===== */
 :root body .fecha-vis{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:9;pointer-events:none;
   background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:999px;
   padding:4px 12px;font-size:calc(var(--ui-fs,14px)*.9);font-weight:600;white-space:nowrap;max-width:calc(100vw - 24px);

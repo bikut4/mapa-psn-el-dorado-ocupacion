@@ -184,6 +184,7 @@ const ENVERG={'318':34.1,'319':34.1,'31N':35.8,'320':35.8,'321':35.8,'32N':35.8,
 const ENV_CAT={B:24,C:35.8,D:47.6,E:60.5,F:79.8};
 /* v63: envergadura estándar de cada categoría OACI, para que el tamaño del icono diga la categoría */
 const ENV_STD={B:22,C:35,D:48,E:62,F:78};
+var APAV=1;        /* v125: escala de los aviones elegida en el menú de inicio (Apariencia) */
 var APTAM='cat';   /* 'cat' = tamaño estándar por categoría, 'real' = envergadura exacta */
 function catDeAvion(id,modelo){
   /* v71: solo se dibuja la categoría elegida si la posición la admite */
