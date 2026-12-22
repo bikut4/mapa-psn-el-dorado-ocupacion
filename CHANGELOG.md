@@ -8,6 +8,13 @@
 - **📋 Copiar** lo deja listo para pegar en un correo o en WhatsApp, y **🖨️ Imprimir o PDF** lo guarda.
 - **🗺️ Ver en el mapa** en cada NOTAM lleva a la calle, el spot o la PSN que afecta.
 
+## v135 — Aviso de ingreso remolcado en cada PSN
+- Al tocar una PSN en Restricciones, Ocupación, Línea del tiempo, Tiempo real y Plataforma sale **🚜 Ingreso
+  remolcado** cuando la AIP lo exige, con la fuente. Es solo un aviso: no bloquea nada.
+- Siempre: 24, 26 y E18 a E25. La 36, si la 34 o la 39 están ocupadas. La 32 y la 37, con categoría F.
+- En las demás que lo piden solo si el avión se detiene al entrar, sale un aviso más discreto.
+- En Ocupación, la lista de asignados marca los vuelos que entran remolcados.
+
 ## v134 — En Plataforma mandan los NOTAM y la AIP
 - En **🚧 Límites** cada restricción muestra de dónde sale y cuánto pesa: primero el NOTAM vigente, luego la AIP y
   por último el Plan Operativo de 2019, que queda marcado como de menor confianza.

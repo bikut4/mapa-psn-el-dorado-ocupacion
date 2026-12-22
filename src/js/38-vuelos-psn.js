@@ -217,7 +217,7 @@ if(PAGINA==='vivo')(function(){
     const abierta=z=>!z.salio||z.salio>ahora();
     const e=hist.find(z=>abierta(z)&&(!a||z.icao===a.icao))||null;
     const si=getSalaInfo(id),salas=salasDe(id);
-    let h=`<div class="tvf-h"><span class="tvf-n" style="--opc:${(a&&a.opcol)||'#64748b'}">${esc(id)}</span><span><b>${esc(si.shortTag||'')}</b><small>${salas.length?'Sala '+salas.map(esc).join(' / '):esc((si.sala||'').split(' · ')[0])}</small></span><button class="pp-x" id="tvfX" aria-label="Cerrar">✕</button></div><div class="tvf-b">`;
+    let h=`<div class="tvf-h"><span class="tvf-n" style="--opc:${(a&&a.opcol)||'#64748b'}">${esc(id)}</span><span><b>${esc(si.shortTag||'')}</b><small>${salas.length?'Sala '+salas.map(esc).join(' / '):esc((si.sala||'').split(' · ')[0])}</small></span><button class="pp-x" id="tvfX" aria-label="Cerrar">✕</button></div><div class="tvf-b">${INGR.html(id,a&&a.cat,new Set(((c&&c.aeronaves)||[]).filter(z=>z.psn&&z.estado!=='rodando').map(z=>z.psn)))}`;
     if(a){
       const t=a.tipoOp==='int'?'Internacional':a.tipoOp==='nal'?'Nacional':'Por confirmar';
       h+=`<div class="tvf-av"><b>${esc(a.cs||a.matricula||a.icao||'sin identificar')}</b> · ${esc(a.tipo||a.modelo||'modelo ?')} · Cat. ${esc(a.cat||'?')} · <b style="color:${a.opcol||'inherit'}">${t}</b>${a.memoria?' · <i>sin señal, último visto</i>':''}</div>`;

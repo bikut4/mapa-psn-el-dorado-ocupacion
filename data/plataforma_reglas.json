@@ -1,6 +1,7 @@
 {"fuentes":{
 "aip":{"r":1,"n":"AIP Colombia, AD 2 SKBO","f":"AIRAC 73/26, vigente desde el 1 oct 2026","c":"AIP, 1 oct 2026","u":"https://aerocartas.com/colombia/aeropuertos/skbo/aip/","nota":"Leída en la copia de aerocartas.com: el sitio de la Aerocivil no se pudo consultar."},
 "plan":{"r":2,"n":"Plan Operativo de El Dorado, PLN-OPS-001 enmienda 16 (OPAIN)","f":"mayo de 2019","c":"OPAIN, may 2019","u":"https://www.opain.co/archivos/PLAN%20OPERATIVO%202019.pdf","nota":"Es de 2019: confirma que siga vigente."}},
+"acceso":{"D":["11","12","13","15","17","19"],"C":["24","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","45","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64"],"B11":["65","66","67","68","F10","F9","F8","F7","F6","F1","F2","F3","F4","F5"],"F":["71","72","73","74","75","76"],"G":["82","83","84","85","86","87","88","89","101","102","103","104","105","106","107"],"J":["E6","E7","E8","E9","E10","E11","E12","E13","E14","E15A","E15B","E15","E15C","E15D","E16","E17","E18","E19","E20","E21","E22","E23","E24","E25","E26","E27","E28"]},
 "reglas":[
 {"id":"c-b14","k":"calle","c":["B1","B2","B3","B4"],"max":"B","f":"aip","ap":"AD 2.8"},
 {"id":"c-b12","k":"calle","c":["B12","B14","B16"],"max":"B","f":"aip","ap":"AD 2.8"},
@@ -37,6 +38,10 @@
 {"id":"p-6","k":"par","p":["56","57"],"f":"aip","ap":"AD 2.20"},
 {"id":"p-7","k":"par","p":["59","60"],"f":"aip","ap":"AD 2.20"},
 {"id":"r-24","k":"rem","p":["24"],"mov":"es","f":"aip","ap":"AD 2.20"},
+{"id":"r-26","k":"rem","p":["26"],"mov":"e","f":"aip","ap":"AD 2.20","n":"Se entra por la C entre la P y la B6, y ahí solo se permite el acceso de aviones remolcados."},
+{"id":"r-cf","k":"rem","p":["32","37"],"mov":"e","dm":"F","f":"aip","ap":"AD 2.20","n":"Remolcado desde la B, por la C."},
+{"id":"r-para","k":"rem","c":["C","D","F","G","J"],"mov":"e","si":1,"f":"aip","ap":"AD 2.20","n":"Está prohibido poner potencia para continuar. También aplica en la E y la B18."},
+{"id":"r-para11","k":"rem","c":["B11"],"mov":"e","si":1,"f":"plan","ap":"2.3 h","n":"Está prohibido poner potencia para continuar."},
 {"id":"r-25","k":"rem","p":["25"],"mov":"e","f":"aip","ap":"AD 2.20"},
 {"id":"r-f","k":"rem","p":["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10"],"mov":"s","f":"plan","ap":"2.4 y Tabla 2.6","n":"Ninguna posición está habilitada para salir por sus propios medios; categorías A y B, solo coordinando con la torre."},
 {"id":"r-e18","k":"rem","p":["E18","E19","E20","E21","E22","E23","E24","E25"],"mov":"es","f":"aip","ap":"AD 2.20","n":"Entran y salen por la J, al lado de la E17, y encienden motores allí."},

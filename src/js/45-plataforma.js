@@ -257,7 +257,9 @@ if(PAGINA==='plat')(function(){
     if(ST.modo==='lleg'){LLE=llegada();}
     else if(ST.psn&&(ST.modo==='sal'||(ST.dest&&ST.dest!==ST.psn))){OPS=opciones();ACT=OPS.find(o=>o.s===ST.elige)||OPS[0]||null;}
   }
-  function resHtml(){
+  /* v135: aviso de ingreso remolcado de la PSN tocada (la de destino en un traslado) */
+  const resHtml=()=>{const id=ST.modo==='tras'&&ST.dest||ST.psn;return(id&&!ST.verSpot?INGR.html(id,ST.cat).replace(/🚜 /g,`🚜 PSN ${id}: `):'')+resHtml0();};
+  function resHtml0(){
     if(ST.verSpot)return spotHtml(ST.verSpot);
     if(!ST.psn)return `<p class="pl-vacio">👆 Toca una PSN en el mapa para ver su spot y su ruta, o toca un spot amarillo para ver qué PSN lo usan.</p>`;
     if(ST.modo==='tras'&&!ST.dest)return `<p class="pl-vacio">Sale de la <b>PSN ${ST.psn}</b>. Ahora toca la PSN de destino.</p>`;
