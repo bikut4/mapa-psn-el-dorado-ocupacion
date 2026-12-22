@@ -2445,3 +2445,7 @@ button.nt-al{cursor:pointer}.nt-al>span{display:block;font-size:.86rem;margin-to
 .pln-fr b{flex:none;font-variant-numeric:tabular-nums}.pln-fr i{font-style:normal;font-weight:800;display:block}
 #plnDet{margin-top:8px}#plnDet summary{cursor:pointer;font-weight:700;font-size:.8rem;padding:6px 0;color:var(--text-primary)}
 .pl-not{margin:10px 0}.pln-top .pl-b{margin:0 0 0 auto}
+
+/* ===== v143: botón para prender y apagar el fondo del mapa (en la barra, solo en el mapa real) ===== */
+body:not(.geo-mode) #bgFab{display:none!important}
+:root body #bgFab.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary,#fff)}
