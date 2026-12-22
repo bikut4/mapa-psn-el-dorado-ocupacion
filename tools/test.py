@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg.goto(U+'index.html');pg.wait_for_timeout(300)
         menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
-        menu=menu==6 and pg.evaluate("PAGINA")=='restr'
+        menu=menu==7 and pg.evaluate("PAGINA")=='restr'
         guia=pg.evaluate("!!(window.__guia&&__guia.abierta())")   # v89: la guía se abre sola la primera vez
         pg.evaluate("__guia.cierra();document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
         guia=guia and pg.is_visible('#openRules')
@@ -74,10 +74,17 @@ with sync_playwright() as p:
         anl=pg.evaluate("ANLR?ANLR.mant.lista.length:0")==1 and pg.evaluate("document.querySelectorAll('#anlOut .anl-sec').length")>=6
         pg.evaluate("anlAbrir(false);MANT=[];mantCambio()")
         menu=menu and mant and anl
+        # v121: Plataforma: todas las PSN tienen ruta a las cuatro pistas, y el traslado y la llegada responden
+        abre(pg,'plataforma')
+        plat=pg.evaluate("""(()=>{let mal=0;for(const r of ['14L','32R','14R','32L'])for(const id in __plat.PLT.psn){const o=__plat.opciones(id,r);if(!o.length||!o.every(x=>x.m>0))mal++;}
+          const a=__plat.opciones('31','32R')[0].s==='15'&&__plat.opciones('31','14L')[0].s==='16'&&__plat.opciones('107','14L')[0].s==='33';
+          document.querySelector('#plModo [data-m=tras]').click();handleNodeTap('45');handleNodeTap('104');const t=__plat.ruta().m>500;
+          document.querySelector('#plModo [data-m=lleg]').click();const l=__plat.ruta().m>100;return mal===0&&a&&t&&l&&!!window.__geoOn;})()""")
+        menu=menu and plat and pg.is_visible('#plPanel')
         ok=(guia and menu and esq and n>130 and afecta>0 and ocup and lin>0 and oper>300 and pasos==96 and sem>2000 and semp==336 and capas
             and per>2000 and perp==336 and perc>=5 and permn>10 and permx<=137 and not errs)
-        print(('OK  ' if ok else 'FALLA')+'  %-11s guía=%s manto/análisis=%s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
-              nombre,guia,mant and anl,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
+        print(('OK  ' if ok else 'FALLA')+'  %-11s plataforma=%s guía=%s manto/análisis=%s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
+              nombre,plat,guia,mant and anl,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
         if not ok:fallos.append(nombre)
         if '--shot' in sys.argv:pg.screenshot(path=R+'tools/_shot_'+nombre+'.png')
         c.close()

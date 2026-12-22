@@ -6,6 +6,6 @@ window.__v28Sync();
    así en teléfonos lentos la aplicación responde de una vez en vez de quedarse en blanco */
 render();applyCam();
 requestAnimationFrame(()=>{
-  try{setGeo(PAGINA?false:PR.geo,{instant:true}); /* v82: todas las páginas arrancan en el esquema */render();applyCam();}
+  try{setGeo(PAGINA==='plat'||(PAGINA?false:PR.geo),{instant:true}); /* v82: todas las páginas arrancan en el esquema; v121: Plataforma solo existe en el mapa real */render();applyCam();}
   catch(e){try{setGeo(false,{instant:true});render();}catch(e2){}}
 });

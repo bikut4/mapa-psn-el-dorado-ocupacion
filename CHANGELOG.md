@@ -1,5 +1,14 @@
 # Historial
 
+## v121 — Plataforma y spots
+- Sección nueva **🛞 Plataforma y spots**, con su entrada en el menú: el mapa real con las calles de
+  rodaje y los 37 spots, cada uno con la flecha hacia donde queda mirando el avión.
+- **Salida**: tocas una PSN, eliges la pista y ves a qué spot sale, por qué calles rueda y cuánto
+  recorre. **Traslado**: la ruta de una PSN a otra. **Llegada**: de la salida de pista a la PSN.
+- Tocar un spot muestra qué PSN lo usan. También está la tabla completa, que se descarga para Excel.
+- La asociación entre PSN y spots es una **propuesta** hecha por cercanía y sentido; las dudosas
+  avisan y todas se corrigen en pantalla. Puedes cerrar una calle y la ruta se vuelve a calcular.
+
 ## v120 — Vuelo de llegada en la cola y de salida en la nariz
 - En los mapas, cada avión lleva ahora el vuelo con el que **llegó junto a la cola** (en cursiva) y el
   vuelo con el que **sale junto a la nariz** (en negrita), según hacia dónde apunta la posición.

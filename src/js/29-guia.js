@@ -52,6 +52,13 @@
       ['#tvPanel','Ocupación y Swing gate',`${B('🛩️ Ocupación','suave')} cuenta las posiciones con avión y las lista. ${B('🚪 Swing gate','suave')} muestra las PSN 17, 19, 20, 22 y 24 y si su sala está trabajando como nacional o internacional. Toca una fila para ver sus vuelos. En ${B('🛫 Salidas','suave')} pegas la tabla de salidas de eldorado.aero para que cada PSN muestre su itinerario. Con el tablero pegado, la PSN de cada sala asignada se marca ocupada (borde punteado 📋) desde 50, 70 o 90 min antes de la salida, según la categoría, y 🔁 muestra con qué vuelo llegó el avión que va a salir (su desembarque).`],
       ['#nodes','El mapa',`Las posiciones con avión llevan un aro. Con borde punteado, el avión apagó la señal y es el último visto ahí. Toca una PSN y se abre una ventana con su llegada (aterrizaje y origen), su salida (itinerario y destino) y lo que se operó ahí; el mapa no se mueve.`],
       LEY,VOLVER],
+    plat:[ /* v121 */
+      [null,'🛞 Plataforma y spots',`Aquí ves a qué spot sale cada PSN, hacia dónde queda mirando el avión y por qué calles de rodaje se mueve.`],
+      MENU,
+      ['#plModo','Tres movimientos',`${B('🛫 Salida','suave')} de la PSN a la pista, ${B('🔁 Traslado','suave')} de una PSN a otra y ${B('🛬 Llegada','suave')} de la pista a la PSN.`],
+      ['#nodes','Toca el mapa',`Toca una PSN para ver su ruta. En Traslado, la primera es el origen y la segunda el destino. Toca un spot amarillo para ver qué PSN lo usan.`],
+      ['#plPanel','El resultado',`Muestra el spot recomendado, las otras opciones y las calles en orden. Si la asociación es dudosa te avisa, y en ${B('✏️ Corregir los spots','suave')} la cambias. En ${B('🚧 Calles cerradas','suave')} pruebas la ruta sin una calle.`],
+      LEY,VOLVER],
     edit:[
       [null,'✏️ Edición del mapa',`Este módulo es solo para cambiar la visual del mapa, para el personal que desarrolla la aplicación. Lo que cambies aquí se ve en todas las secciones.`],
       ['#modoTog','Volver al menú',`${B('🏠 Menú de inicio','suave')} te devuelve al menú para entrar a otra sección.`],
