@@ -12,7 +12,7 @@ function leyItems(){
   const P=(typeof PAGINA!=='undefined'&&PAGINA)||MODO||'restr';
   if(P==='edit')return [];
   const it=[];
-  if(P==='plat'&&document.body.classList.contains('pl-multi'))return [leyItem('#22c55e','f','Llega'),leyItem('#f97316','f','Sale'),leyItem('#a855f7','f','Traslado'),leyItem('#facc15','f','Calle ocupada'),leyItem('#dc2626','r','Coinciden dos aviones')]; /* v125 */
+  if(P==='plat'&&document.body.classList.contains('pl-multi'))return [leyItem('#22c55e','f','Llega'),leyItem('#f97316','f','Sale'),leyItem('#a855f7','f','Traslado'),leyItem('#facc15','f','Calle ocupada'),leyItem('#dc2626','r','Coinciden dos aviones')]; /* v126 */
   if(P==='plat')return [leyItem('#facc15','f','Spot y sentido'),leyItem('#f97316','d','Empuje hasta el spot'),leyItem('#06b6d4','f','Rodaje'),leyItem('#22c55e','r','Entrada o salida de la PSN')]; /* v121 */
   const sel=(state.selected||[]).length>0;
   const lin=typeof LIN!=='undefined'&&LIN.on&&(LIN.stays||[]).length>0;

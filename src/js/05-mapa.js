@@ -50,7 +50,7 @@ function buildMap(){
     if(!L[id])continue;
     const s=SIZE[P[id].max]||42,isRem=isRemotePos(id),isCon=isContactPos(id);
     const g=S('g',{class:'pos'+(isRem?' is-rem':'')+(isCon?' is-con':''),'data-id':id},nodesG);
-    S('circle',{class:'halo',r:s/2+17},g);
+    S('circle',{class:'halo',r:s/2+9},g);
     S('circle',{class:'ring',r:s/2+15},g);
     S('circle',{class:'hit',r:s/2+14},g);
     const ig=S('g',{class:'rot'},g);
@@ -68,7 +68,7 @@ function buildMap(){
 }
 /* v58: tamaño del icono, a escala real sobre el mapa */
 function tamNodo(id,modelo){
-  const p=P[id];const f=PSZ[id]||1;
+  const p=P[id];const f=(PSZ[id]||1)*APAV;
   const cat=catDeAvion(id,modelo);
   const av=avDe(modelo,modelo?null:cat);
   const sym=avSymbol(av.k);
@@ -87,7 +87,7 @@ function sizeNode(id,dim){
   const w=dim.w,h=dim.h||dim.w,s=Math.max(w,h);
   n.s=s;n.dim=dim;const g=n.g;
   const at=(sel,a,v)=>{const e=g.querySelector(sel);if(e)e.setAttribute(a,v);};
-  at('.halo','r',s/2+17);at('.ring','r',s/2+15);at('.hit','r',s/2+14);at('.mvring','r',s/2+22);
+  at('.halo','r',s/2+9);at('.ring','r',s/2+15);at('.hit','r',s/2+14);at('.mvring','r',s/2+22);
   const u=g.querySelector('use.ic');
   if(u){u.setAttribute('x',-w/2);u.setAttribute('y',-h/2);u.setAttribute('width',w);u.setAttribute('height',h);
         if(dim.sym&&u.getAttribute('href')!=='#'+dim.sym)u.setAttribute('href','#'+dim.sym);}

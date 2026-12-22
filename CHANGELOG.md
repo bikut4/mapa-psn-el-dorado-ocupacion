@@ -1,6 +1,6 @@
 # Historial
 
-## v125 — Varias operaciones a la vez en Plataforma
+## v126 — Varias operaciones a la vez en Plataforma
 - En **🛞 Plataforma y spots** hay un apartado nuevo, **🔀 Varias**: el día completo con las llegadas y
   las salidas moviéndose a la vez por sus calles y spots. Tiene reloj, reproducción y tres velocidades.
 - Se ve qué tramos de calle están ocupados en cada momento, qué tan ocupada está cada calle en la hora y
@@ -9,6 +9,15 @@
   esperas**, para ver todas las coincidencias. En la pista salen y llegan con una separación mínima.
 - Se simula el día de ejemplo, un día de vuelos reales o solo tus operaciones. Puedes agregar
   llegadas, salidas y traslados propios, y cambiar el sentido, las pistas y los tiempos.
+
+## v125 — Avisos de restricción más discretos y a tu medida
+- Los avisos ✕ (no se puede usar) y ! (con límite) son más pequeños, y el círculo de la PSN elegida
+  es más delgado y casi transparente: se entienden sin tapar las posiciones vecinas.
+- En el menú de inicio, **🎨 Apariencia → Avisos y posiciones en el mapa**, con una muestra en vivo:
+  tamaño de los avisos, grosor del círculo de la elegida, con o sin latido, tamaño de los números de
+  PSN, escala de los aviones, qué tan visibles quedan las PSN vacías y colores propios para «no se
+  puede usar» y «con límite» (o los de la paleta). Un botón deja todo como venía. Vale para todas las
+  secciones.
 
 ## v124 — Sin círculos de ocupación; PSN vacías tenues en todos los apartados
 - Se quitaron los círculos que avisaban ocupación (los de asignación, los punteados, los de llegada y

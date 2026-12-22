@@ -2244,7 +2244,22 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 /* tiempo real: lo ocupado solo por el tablero ya no va punteado */
 :root body.pag-vivo .pos.tv-tab .ic{stroke-dasharray:none;fill-opacity:.8}
 
-/* ===== v125: varias operaciones a la vez (plataforma/) ===== */
+/* ===== v125: avisos de restricción más discretos y a la medida (Apariencia, menú de inicio) =====
+   --bdg-k escala los avisos ✕ / ! / ✓ (0,72 de fábrica, antes 1), --halo-w el grosor del círculo de la
+   PSN elegida, --lb-k la letra de los números, --vac-op la opacidad de las PSN vacías. body.sin-pulso
+   quita el latido. Los colores de alerta propios los pone aplicaAp en --m-bad / --m-warn. */
+:root body .pos .badge>*,:root body .pos .fitb>*{transform:scale(var(--bdg-k,.72))}
+:root body .badge circle,:root body.dark-mode .badge circle,:root body .fitb circle,:root body.dark-mode .fitb circle{stroke-width:2.5}
+:root body .pos .halo{stroke-width:var(--halo-w,3.5);fill:color-mix(in srgb,var(--m-ok) 8%,transparent)}
+:root body .pos.sel.sel-warn .halo{stroke-width:var(--halo-w,3.5);fill:color-mix(in srgb,var(--m-warn) 10%,transparent)}
+:root body.sin-pulso .pos .halo{animation:none}
+:root body .pos text.lb{font-size:calc(17px*var(--lb-k,1))}
+:root body .pos.sel text.lb,:root body .pos.sel.sel-warn text.lb{font-size:calc(19px*var(--lb-k,1))}
+:root body .pos text.sublb{font-size:calc(10px*var(--lb-k,1))}
+:root body.pag-vivo .pos.tv-vacia,
+:root body.atenua .pos:not(.ocu-on):not(.sel):not(.blocked):not(.limited):not(.move){opacity:var(--vac-op,.22)}
+
+/* ===== v126: varias operaciones a la vez (plataforma/) ===== */
 #plLienzo{position:fixed;inset:0;z-index:1;pointer-events:none}#plLienzo[hidden],.pl-sim[hidden],#plMulti[hidden]{display:none}
 .pl-panel .tv-tabs{gap:4px}.pl-panel .tv-tabs button{padding:7px 3px;font-size:.8rem;white-space:nowrap}
 .pl-sim{padding:4px 12px 8px;border-bottom:1px solid var(--border-color)}
@@ -2586,7 +2601,7 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 <aside class="tv-panel pl-panel" id="plPanel" hidden aria-label="Plataforma y spots">
   <div class="tv-head"><b>🛞 Plataforma y spots</b><span><button class="tv-ref" id="plTodo" title="Quitar la ruta y ver toda la plataforma">Ver todo</button><button class="lp-x" id="plMin" aria-label="Plegar o desplegar">▾</button></span></div>
   <div class="tv-tabs" id="plModo"><button data-m="sal" class="on">🛫 Salida</button><button data-m="tras">🔁 Traslado</button><button data-m="lleg">🛬 Llegada</button><button data-m="multi">🔀 Varias</button></div>
-  <!-- v125: varias operaciones a la vez; el reloj queda a la vista aunque el panel esté plegado -->
+  <!-- v126: varias operaciones a la vez; el reloj queda a la vista aunque el panel esté plegado -->
   <div class="pl-sim" id="plSim" hidden>
     <div class="pls-top"><b id="plsHora">00:00</b><span id="plsRes" aria-live="off"></span></div>
     <div class="pls-tira"><svg id="plsTira" viewBox="0 0 288 30" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="plsT" min="0" max="86399" step="1" aria-label="Hora del día"></div>
@@ -3413,6 +3428,7 @@ const ENVERG={'318':34.1,'319':34.1,'31N':35.8,'320':35.8,'321':35.8,'32N':35.8,
 const ENV_CAT={B:24,C:35.8,D:47.6,E:60.5,F:79.8};
 /* v63: envergadura estándar de cada categoría OACI, para que el tamaño del icono diga la categoría */
 const ENV_STD={B:22,C:35,D:48,E:62,F:78};
+var APAV=1;        /* v125: escala de los aviones elegida en el menú de inicio (Apariencia) */
 var APTAM='cat';   /* 'cat' = tamaño estándar por categoría, 'real' = envergadura exacta */
 function catDeAvion(id,modelo){
   /* v71: solo se dibuja la categoría elegida si la posición la admite */
@@ -4079,7 +4095,7 @@ function buildMap(){
     if(!L[id])continue;
     const s=SIZE[P[id].max]||42,isRem=isRemotePos(id),isCon=isContactPos(id);
     const g=S('g',{class:'pos'+(isRem?' is-rem':'')+(isCon?' is-con':''),'data-id':id},nodesG);
-    S('circle',{class:'halo',r:s/2+17},g);
+    S('circle',{class:'halo',r:s/2+9},g);
     S('circle',{class:'ring',r:s/2+15},g);
     S('circle',{class:'hit',r:s/2+14},g);
     const ig=S('g',{class:'rot'},g);
@@ -4097,7 +4113,7 @@ function buildMap(){
 }
 /* v58: tamaño del icono, a escala real sobre el mapa */
 function tamNodo(id,modelo){
-  const p=P[id];const f=PSZ[id]||1;
+  const p=P[id];const f=(PSZ[id]||1)*APAV;
   const cat=catDeAvion(id,modelo);
   const av=avDe(modelo,modelo?null:cat);
   const sym=avSymbol(av.k);
@@ -4116,7 +4132,7 @@ function sizeNode(id,dim){
   const w=dim.w,h=dim.h||dim.w,s=Math.max(w,h);
   n.s=s;n.dim=dim;const g=n.g;
   const at=(sel,a,v)=>{const e=g.querySelector(sel);if(e)e.setAttribute(a,v);};
-  at('.halo','r',s/2+17);at('.ring','r',s/2+15);at('.hit','r',s/2+14);at('.mvring','r',s/2+22);
+  at('.halo','r',s/2+9);at('.ring','r',s/2+15);at('.hit','r',s/2+14);at('.mvring','r',s/2+22);
   const u=g.querySelector('use.ic');
   if(u){u.setAttribute('x',-w/2);u.setAttribute('y',-h/2);u.setAttribute('width',w);u.setAttribute('height',h);
         if(dim.sym&&u.getAttribute('href')!=='#'+dim.sym)u.setAttribute('href','#'+dim.sym);}
@@ -8267,7 +8283,7 @@ function linBuildOper(){
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
       const ga=!!it.ga;
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
-        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',mLl:it.mLl,mSa:it.mSa, /* v125: minuto exacto de aterrizaje y de salida, para la simulación de plataforma */
+        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',mLl:it.mLl,mSa:it.mSa, /* v126: minuto exacto de aterrizaje y de salida, para la simulación de plataforma */
         motivo:(ga?GA_MOTIVO:'')+(it.noche?'pernocta · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});
     }
   }
@@ -8577,7 +8593,10 @@ const LIN_PC=()=>matchMedia('(min-width:1024px)').matches;
 /* v55: tamaños ajustables de la línea del tiempo y del menú */
 /* v62: apariencia general */
 const APK='psn_v62_ap';
-let AP={fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal'};
+/* v125: avisos ✕/! (bdg), círculo de la elegida (halo), latido (pulso), números (lbl), aviones (av),
+   PSN vacías (vac) y colores propios de las alertas (cBad, cWarn; vacío = el de la paleta) */
+const AP0={fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal',bdg:100,halo:100,pulso:1,lbl:100,av:100,vac:22,cBad:'',cWarn:''};
+let AP=Object.assign({},AP0);
 try{const t=JSON.parse(localStorage.getItem(APK)||'null');if(t)AP=Object.assign(AP,t);}catch(e){}
 function aplicaAp(){
   const r=document.documentElement.style;
@@ -8585,6 +8604,13 @@ function aplicaAp(){
   r.setProperty('--panel-op',(AP.op/100).toFixed(2));
   r.setProperty('--panel-w',AP.w+'px');
   r.setProperty('--panel-vh',AP.h);
+  r.setProperty('--bdg-k',(.72*(AP.bdg||100)/100).toFixed(3));
+  r.setProperty('--halo-w',(3.5*(AP.halo||100)/100).toFixed(2));
+  r.setProperty('--lb-k',((AP.lbl||100)/100).toFixed(2));
+  r.setProperty('--vac-op',((AP.vac==null?22:AP.vac)/100).toFixed(2));
+  document.body.classList.toggle('sin-pulso',!AP.pulso);
+  apColores();
+  const nav=(AP.av||100)/100;if(nav!==APAV){APAV=nav;try{for(const id in nodes)sizeNode(id,tamNodo(id,null));}catch(e){}}
   const p=(id,v)=>{const e=$(id);if(e)e.value=v;};
   const t=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
   p('apFs',AP.fs);p('apOp',AP.op);p('apW',AP.w);p('apH',AP.h);
@@ -8599,6 +8625,13 @@ function aplicaAp(){
   try{if(typeof markSector==='function')markSector();}catch(e){}
   if(window.__pillsRemide)window.__pillsRemide();
 }
+function apColores(){
+  const r=document.documentElement.style,ok=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+  if(ok(AP.cBad))r.setProperty('--m-bad',AP.cBad);
+  if(ok(AP.cWarn))r.setProperty('--m-warn',AP.cWarn);
+}
+/* estilo.js vuelve a poner los colores de la paleta al cambiar claro/oscuro: los propios van encima */
+document.addEventListener('estilo',()=>{try{apColores();}catch(e){}});
 function guardaAp(){try{localStorage.setItem(APK,JSON.stringify(AP));}catch(e){}aplicaAp();}
 setTimeout(()=>{
   [['apFs','fs'],['apOp','op'],['apW','w'],['apH','h']].forEach(([id,k])=>{
@@ -8615,7 +8648,7 @@ setTimeout(()=>{
     try{if(typeof syncDock==='function')syncDock();if(typeof markSector==='function')markSector();}catch(e){}
     toast(b.dataset.d==='compacta'?'Controles compactos: más mapa a la vista.':b.dataset.d==='comoda'?'Controles cómodos: botones y letra más grandes.':'Controles en tamaño normal.');
   });
-  const rb=$('apReset');if(rb)rb.onclick=()=>{AP={fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal'};guardaAp();try{render();}catch(e){}toast('Apariencia de fábrica.');};
+  const rb=$('apReset');if(rb)rb.onclick=()=>{AP=Object.assign({},AP0);guardaAp();try{render();}catch(e){}toast('Apariencia de fábrica.');};
   aplicaAp();
 },0);
 const TAMK='psn_v55_tam';
@@ -8634,7 +8667,7 @@ function aplicaTam(){
 }
 /* v96: los tamaños y la apariencia se eligen en el menú de inicio; si cambian en otra pestaña se aplican aquí */
 addEventListener('storage',e=>{
-  try{if(e.key===APK){AP=Object.assign({fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal'},JSON.parse(e.newValue||'{}'));aplicaAp();for(const id in nodes)sizeNode(id,tamNodo(id,null));render();}
+  try{if(e.key===APK){AP=Object.assign({},AP0,JSON.parse(e.newValue||'{}'));if(window.ESTILO)ESTILO.aplica(!!state.dark);aplicaAp();for(const id in nodes)sizeNode(id,tamNodo(id,null));render();}
   else if(e.key===TAMK){TAM=Object.assign({curva:0,letra:100,panel:460,alto:72},JSON.parse(e.newValue||'{}'));aplicaTam();}
   else if(e.key==='psn_theme_eldorado_v27')setDark(e.newValue==='1');}catch(x){}
 });
@@ -11363,7 +11396,7 @@ function leyItems(){
   const P=(typeof PAGINA!=='undefined'&&PAGINA)||MODO||'restr';
   if(P==='edit')return [];
   const it=[];
-  if(P==='plat'&&document.body.classList.contains('pl-multi'))return [leyItem('#22c55e','f','Llega'),leyItem('#f97316','f','Sale'),leyItem('#a855f7','f','Traslado'),leyItem('#facc15','f','Calle ocupada'),leyItem('#dc2626','r','Coinciden dos aviones')]; /* v125 */
+  if(P==='plat'&&document.body.classList.contains('pl-multi'))return [leyItem('#22c55e','f','Llega'),leyItem('#f97316','f','Sale'),leyItem('#a855f7','f','Traslado'),leyItem('#facc15','f','Calle ocupada'),leyItem('#dc2626','r','Coinciden dos aviones')]; /* v126 */
   if(P==='plat')return [leyItem('#facc15','f','Spot y sentido'),leyItem('#f97316','d','Empuje hasta el spot'),leyItem('#06b6d4','f','Rodaje'),leyItem('#22c55e','r','Entrada o salida de la PSN')]; /* v121 */
   const sel=(state.selected||[]).length>0;
   const lin=typeof LIN!=='undefined'&&LIN.on&&(LIN.stays||[]).length>0;
@@ -13059,7 +13092,7 @@ if(PAGINA==='plat')(function(){
     const h=new Set(esperas(RWYS[ST.rwy],true));return[(e,i)=>h.has(i),ST.rwy];
   }
   const opciones=()=>ST.psn?opcionesDe(ST.psn,...finDe()):[];
-  /* v125: suelta, para que «Varias a la vez» la use con cualquier PSN y destino */
+  /* v126: suelta, para que «Varias a la vez» la use con cualquier PSN y destino */
   function opcionesDe(id,fin,kf){
     const o=[];
     const lista=[...princ(id).map(s=>[s,0]),...alter(id).map(s=>[s,1])];
@@ -13206,7 +13239,7 @@ if(PAGINA==='plat')(function(){
     return `<table class="pl-tab"><thead><tr><th>PSN</th><th>Spots</th><th>Alternos</th></tr></thead><tbody>${ordPsn.map(i=>`<tr class="${duda(i)?'dud':''}"><td><button data-psn="${i}">${i}</button></td><td>${princ(i).join(', ')||'—'}${editada(i)?' ✏️':''}</td><td>${alter(i).join(', ')||'—'}</td></tr>`).join('')}</tbody></table>`;
   }
   function pinta(encuadrar){
-    const multi=ST.modo==='multi'; /* v125: varias operaciones a la vez (46-plataforma-varias.js) */
+    const multi=ST.modo==='multi'; /* v126: varias operaciones a la vez (46-plataforma-varias.js) */
     document.body.classList.toggle('pl-multi',multi);
     for(const i of ['plForm','plRes'])$(i).hidden=multi;$('plSim').hidden=$('plMulti').hidden=!multi;
     if(multi){ST.psn=ST.dest=ST.verSpot=ST.elige=null;}
@@ -13296,12 +13329,12 @@ if(PAGINA==='plat')(function(){
   setTimeout(()=>encuadra(PLAT,0),500);
   /* para las pruebas y la consola */
   window.__plat={ST,PLT,
-    /* v125: lo que usa 46-plataforma-varias.js */
+    /* v126: lo que usa 46-plataforma-varias.js */
     motor:{RWYS,EXIT,U,LISTA:ordPsn,princ,duda,esperas,camino,opcionesDe,entrada,encuadra,chico,ED:()=>ED,dPista},
     get red(){return RED;},pinta,opciones:(id,rwy)=>{ST.modo='sal';ST.psn=id;ST.rwy=rwy||ST.rwy;ST.elige=null;ST.verSpot=null;pinta(false);return OPS.map(o=>({s:o.s,d:o.d,alt:o.alt,emp:Math.round(o.emp.m),m:o.r?Math.round(o.r.m):null,c:o.r?calles(o.r):[]}));},
     ruta:()=>({act:ACT&&ACT.s,m:ACT&&ACT.r?ACT.r.m:LLE&&LLE.r?LLE.r.m:null,c:ACT&&ACT.r?calles(ACT.r):LLE&&LLE.r?calles(LLE.r):[]})};
 })();
-/* ===================== v125: VARIAS OPERACIONES A LA VEZ (Plataforma, pestaña «🔀 Varias») =====================
+/* ===================== v126: VARIAS OPERACIONES A LA VEZ (Plataforma, pestaña «🔀 Varias») =====================
    Simula el día completo: cada llegada, salida y traslado rueda por la ruta que calcula 45-plataforma.js.
    - Operación (`O`): k = 'L' llegada | 'S' salida | 'T' traslado, t = segundo del día en que empieza.
    - `arma()` le pone horas a cada una; `reserva` guarda quién pasa por cada nodo y tramo de la red y a

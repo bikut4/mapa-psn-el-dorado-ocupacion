@@ -133,7 +133,7 @@ function linBuildOper(){
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
       const ga=!!it.ga;
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
-        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',mLl:it.mLl,mSa:it.mSa, /* v125: minuto exacto de aterrizaje y de salida, para la simulación de plataforma */
+        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',mLl:it.mLl,mSa:it.mSa, /* v126: minuto exacto de aterrizaje y de salida, para la simulación de plataforma */
         motivo:(ga?GA_MOTIVO:'')+(it.noche?'pernocta · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});
     }
   }
@@ -443,7 +443,10 @@ const LIN_PC=()=>matchMedia('(min-width:1024px)').matches;
 /* v55: tamaños ajustables de la línea del tiempo y del menú */
 /* v62: apariencia general */
 const APK='psn_v62_ap';
-let AP={fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal'};
+/* v125: avisos ✕/! (bdg), círculo de la elegida (halo), latido (pulso), números (lbl), aviones (av),
+   PSN vacías (vac) y colores propios de las alertas (cBad, cWarn; vacío = el de la paleta) */
+const AP0={fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal',bdg:100,halo:100,pulso:1,lbl:100,av:100,vac:22,cBad:'',cWarn:''};
+let AP=Object.assign({},AP0);
 try{const t=JSON.parse(localStorage.getItem(APK)||'null');if(t)AP=Object.assign(AP,t);}catch(e){}
 function aplicaAp(){
   const r=document.documentElement.style;
@@ -451,6 +454,13 @@ function aplicaAp(){
   r.setProperty('--panel-op',(AP.op/100).toFixed(2));
   r.setProperty('--panel-w',AP.w+'px');
   r.setProperty('--panel-vh',AP.h);
+  r.setProperty('--bdg-k',(.72*(AP.bdg||100)/100).toFixed(3));
+  r.setProperty('--halo-w',(3.5*(AP.halo||100)/100).toFixed(2));
+  r.setProperty('--lb-k',((AP.lbl||100)/100).toFixed(2));
+  r.setProperty('--vac-op',((AP.vac==null?22:AP.vac)/100).toFixed(2));
+  document.body.classList.toggle('sin-pulso',!AP.pulso);
+  apColores();
+  const nav=(AP.av||100)/100;if(nav!==APAV){APAV=nav;try{for(const id in nodes)sizeNode(id,tamNodo(id,null));}catch(e){}}
   const p=(id,v)=>{const e=$(id);if(e)e.value=v;};
   const t=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
   p('apFs',AP.fs);p('apOp',AP.op);p('apW',AP.w);p('apH',AP.h);
@@ -465,6 +475,13 @@ function aplicaAp(){
   try{if(typeof markSector==='function')markSector();}catch(e){}
   if(window.__pillsRemide)window.__pillsRemide();
 }
+function apColores(){
+  const r=document.documentElement.style,ok=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+  if(ok(AP.cBad))r.setProperty('--m-bad',AP.cBad);
+  if(ok(AP.cWarn))r.setProperty('--m-warn',AP.cWarn);
+}
+/* estilo.js vuelve a poner los colores de la paleta al cambiar claro/oscuro: los propios van encima */
+document.addEventListener('estilo',()=>{try{apColores();}catch(e){}});
 function guardaAp(){try{localStorage.setItem(APK,JSON.stringify(AP));}catch(e){}aplicaAp();}
 setTimeout(()=>{
   [['apFs','fs'],['apOp','op'],['apW','w'],['apH','h']].forEach(([id,k])=>{
@@ -481,7 +498,7 @@ setTimeout(()=>{
     try{if(typeof syncDock==='function')syncDock();if(typeof markSector==='function')markSector();}catch(e){}
     toast(b.dataset.d==='compacta'?'Controles compactos: más mapa a la vista.':b.dataset.d==='comoda'?'Controles cómodos: botones y letra más grandes.':'Controles en tamaño normal.');
   });
-  const rb=$('apReset');if(rb)rb.onclick=()=>{AP={fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal'};guardaAp();try{render();}catch(e){}toast('Apariencia de fábrica.');};
+  const rb=$('apReset');if(rb)rb.onclick=()=>{AP=Object.assign({},AP0);guardaAp();try{render();}catch(e){}toast('Apariencia de fábrica.');};
   aplicaAp();
 },0);
 const TAMK='psn_v55_tam';
@@ -500,7 +517,7 @@ function aplicaTam(){
 }
 /* v96: los tamaños y la apariencia se eligen en el menú de inicio; si cambian en otra pestaña se aplican aquí */
 addEventListener('storage',e=>{
-  try{if(e.key===APK){AP=Object.assign({fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal'},JSON.parse(e.newValue||'{}'));aplicaAp();for(const id in nodes)sizeNode(id,tamNodo(id,null));render();}
+  try{if(e.key===APK){AP=Object.assign({},AP0,JSON.parse(e.newValue||'{}'));if(window.ESTILO)ESTILO.aplica(!!state.dark);aplicaAp();for(const id in nodes)sizeNode(id,tamNodo(id,null));render();}
   else if(e.key===TAMK){TAM=Object.assign({curva:0,letra:100,panel:460,alto:72},JSON.parse(e.newValue||'{}'));aplicaTam();}
   else if(e.key==='psn_theme_eldorado_v27')setDark(e.newValue==='1');}catch(x){}
 });
