@@ -43,6 +43,9 @@ function leyItems(){
     if(P==='restr')it.push(leyItem('var(--m-rem)','r','Solo movimiento'));
   }
   if(state.model||state.cat)it.push(leyItem('var(--m-ok)','t','Cabe el avión elegido','✓'));
+  /* aviación general ubicada en la terminal (rosado, 90-aviacion-general.js) */
+  let ga=false;try{ga=(lin&&LIN.stays.some(s=>s.ga))||(asg&&ASG.some(r=>r.ga&&r.psn));}catch(e){}
+  if(ga)it.push(leyItem(GA_COL||'#db2777','d','Aviación general'));
   if(mant)it.push(leyItem('#ea580c','d','Mantenimiento'),leyItem('#9333ea','d','Sin puente'),leyItem('#ca8a04','d','Límite de tamaño'));
   return it;
 }

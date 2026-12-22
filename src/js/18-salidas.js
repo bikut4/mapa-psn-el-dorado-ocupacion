@@ -118,10 +118,11 @@ function renderAsg(){
   const con=ASG.filter(r=>r.psn),cont=con.filter(r=>isContactPos(r.psn)),cg=con.filter(r=>r.carga);
   const nsa=con.filter(r=>r.origen==='sala').length,ncr=con.filter(r=>r.origen==='criterio').length,nad=con.filter(r=>r.origen==='adsb').length;
   $('asgSum').innerHTML=`${con.length} de ${ASG.length} asignados · ${cont.length} contacto · ${con.length-cont.length} remota${cg.length?' · '+cg.length+' carga':''}`+
-   `<div class="asg-leg"><span class="l-ad">${nad} ADS-B</span><span class="l-sa">${nsa} por sala</span><span class="l-cr">${ncr} por criterio</span></div>`;
+   `<div class="asg-leg"><span class="l-ad">${nad} ADS-B</span><span class="l-sa">${nsa} por sala</span><span class="l-cr">${ncr} por criterio</span></div>`+
+   gaAvisoHtml(ASG,ASG.gaFuera||0);
   for(const r of ASG){
     const d=document.createElement('button');
-    d.className='asg-row'+(r.origen==='adsb'?' fijo':r.origen==='sala'?' sala':r.origen==='criterio'?' crit':' sin');
+    d.className='asg-row'+(r.origen==='adsb'?' fijo':r.origen==='sala'?' sala':r.origen==='criterio'?' crit':' sin')+(r.ga?' ga':'');
     d.innerHTML=`<span class="a-p">${r.psn?esc(r.psn):'—'}</span><span class="a-t"><b>${esc(r.a.vuelo||r.a.cs||r.a.icao)}</b><small>${esc([r.a.tipo?r.a.tipo+' ('+r.cat+')':'tamaño '+r.cat,r.a.operador,r.motivo].filter(Boolean).join(' · '))}</small></span>`;
     d.onclick=()=>{if(r.psn){openOcuPanel(false);if(typeof focusPsn==='function')focusPsn(r.psn);}else toast(r.motivo);};
     box.append(d);

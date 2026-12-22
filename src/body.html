@@ -503,7 +503,8 @@
         <div class="per-form"><label>Desde la hora <input type="time" id="anlH0" step="900"></label><label>Hasta la hora <input type="time" id="anlH1" step="900"></label></div></div>
       <div class="anl-f"><span class="mf-l">Días de la semana</span><div class="psn-chips per-dsem" id="anlDsem"></div>
         <span class="mf-l">Agrupar por</span><div class="psn-chips per-chips" id="anlAgr"><button data-g="hora">Hora del día</button><button data-g="dia">Día</button><button data-g="semana">Semana</button><button data-g="mes">Mes</button></div>
-        <span class="mf-l">Vuelos</span><div class="psn-chips per-chips" id="anlFuente"><button data-f="banco">🗓 Banco de pruebas</button><button data-f="archivo" title="Los archivos cargados en Ocupación → Cargar tiempos y PSN">📄 Mis archivos</button></div></div>
+        <span class="mf-l">Vuelos</span><div class="psn-chips per-chips" id="anlFuente"><button data-f="banco">🗓 Banco de pruebas</button><button data-f="archivo" title="Los archivos cargados en Ocupación → Cargar tiempos y PSN">📄 Mis archivos</button></div>
+        <span class="mf-l">Aviación general y militar</span><div class="psn-chips per-chips ga-modo" id="anlGa"></div></div>
     </div>
     <div class="lp-actions ocu-act"><button id="anlRun">↻ Analizar</button><button id="anlMant">🔧 Mantenimientos</button><button id="anlCsv">⬇ Descargar (CSV)</button></div>
     <div class="ocu-stamp" id="anlEstado"></div>
@@ -631,7 +632,7 @@
     <div><b>✏️ Editor de restricciones</b><small id="reStat"></small></div>
     <div class="re-hbtns"><button class="re-save" id="reSave">💾 Guardar</button><button class="re-x" id="reClose">Cerrar ✕</button></div>
   </div>
-  <div class="re-tabs"><button data-rt="grp" class="on">Lista por posición</button><button data-rt="rules">Lista plana</button><button data-rt="pos">Límites por posición</button><button data-rt="pref">⭐ Sugeridas</button><button data-rt="bak">Copia y restaurar</button></div>
+  <div class="re-tabs"><button data-rt="grp" class="on">Lista por posición</button><button data-rt="rules">Lista plana</button><button data-rt="pos">Límites por posición</button><button data-rt="pref">⭐ Sugeridas y criterios</button><button data-rt="bak">Copia y restaurar</button></div>
   <div class="re-body">
     <div id="rt-grp">
       <div class="re-tools"><input id="rgQ" type="search" placeholder="Buscar posición (ej. 29)"><select id="rgF"><option value="all">Todas</option><option value="x">Cerradas</option><option value="m">Con límite de tamaño</option><option value="n">Sin ciertos modelos</option><option value="v">Movimiento</option></select></div>
@@ -650,13 +651,18 @@
       <div id="rpList"></div>
     </div>
     <div id="rt-pref" hidden>
+      <div class="ga-cfg">
+        <label class="lp-chk"><input type="checkbox" id="gaSacar"> <span><b>Sacar la aviación general y la militar</b> (operan en sus propios hangares, no en las terminales)</span></label>
+        <small class="re-help">Se reconoce por la matrícula en vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada, Policía) o por ser un avión ejecutivo sin aerolínea. Encendido: se manda a sus hangares (los privados de la zona norte, o CATAM y la plataforma de la Policía para la de Estado) mientras quepan. Si están llenos, la de categoría C o mayor se ubica en la terminal en <b style="color:#db2777">rosado</b> con una alerta. Los espacios de cada hangar se ven y se cambian en 📊 Análisis técnico. Apagado: se ubica toda en las terminales, también en rosado.</small>
+      </div>
       <p class="re-help"><b>Las sugeridas no restringen nada.</b> Solo cambian el <b>orden</b> con el que la asignación elige posición: primero las de prioridad alta, luego las medias y al final las bajas. Si ninguna está libre, se sigue con los criterios de siempre.</p>
       <div class="pref-form">
         <div class="pf-row"><label>Para</label>
-          <select id="pfTipo"><option value="aerolinea">Aerolínea</option><option value="cat">Tamaño de avión</option><option value="modelo">Modelo</option><option value="zona">Tipo de vuelo</option></select>
+          <select id="pfTipo"><option value="aerolinea">Aerolínea</option><option value="cat">Tamaño de avión</option><option value="modelo">Modelo</option><option value="zona">Tipo de operación</option></select>
           <select id="pfValor"></select>
         </div>
         <div class="pf-row"><label>Usar</label><input id="pfPsns" type="text" placeholder="Posiciones separadas por coma (ej. 73, 71, 78)"></div>
+        <div class="pf-row pf-fr"><label>Franja</label><input id="pfH0" type="time" step="900" aria-label="Desde"> a <input id="pfH1" type="time" step="900" aria-label="Hasta"><small class="re-help" style="margin:0">Opcional. Vacía = todo el día. Puede cruzar la medianoche (22:00 a 05:00).</small></div>
         <div class="pf-row"><label>Prioridad</label>
           <div class="seg sm" id="pfNivel"><button data-n="1" class="on">Alta</button><button data-n="2">Media</button><button data-n="3">Baja</button></div>
           <button class="re-add" id="pfAdd">+ Agregar</button>

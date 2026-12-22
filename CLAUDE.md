@@ -106,7 +106,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `28-envivo.js` | v83: ocupación en vivo (`VIVO`): lee `envivo.json` de la rama `envivo` (lo deja `tools/envivo.py` desde `.github/workflows/envivo.yml` cada 5 min), lee el ADS-B de OPAIN (`vivoLeeOpain`, columnas en `VIVO_COLS`), ubica cada avión en su PSN (`vivoUbica`) y cruza por PSN (`vivoCruza`: ambas / distinto / solo_os / solo_op, colores en `VIVO_COL` de `16-ocupacion.js`). v97: `envivo.json` trae `red2` (airplanes.live); es la segunda fuente del cruce cuando no hay archivo de OPAIN (`vivoN2`, `vivoTxt`) |
 | `29-guia.js` | v89: guía interactiva de cada sección (como la de Swing gate): pasos, resaltado, Saltar/Atrás/Siguiente |
 | `30-mantenimientos.js` | v90: mantenimientos y restricciones temporales (`MANT`, clave `psn_v88_mant`, motivos `MANT_MOT`, efectos cerrada / remota (sin puente) / maxcat / aviso). `mantPsn`/`mantVista` los aplican al asignar en `periodoDatos`, `linBuildOper` y `linBuild`; `mantPinta` los marca en el mapa; `mantCambio()` rehace todo al editar. Secciones `#mantO` (Ocupación) y `#mantL` (Línea) |
-| `31-analisis-tecnico.js` | v90: análisis técnico completo (`#anlPanel`, `ANL`, `anlCalcula`, `anlPinta`): periodo de 1 a 93 días (`PER_MAX_DIAS`), franja, días, agrupar por hora/día/semana/mes, picos, mapa de calor, PSN más usadas, cerradas por restricción, mantenimientos comparados contra el periodo sin ellos (`opts.sinMant`, hasta 35 días). Se abre desde Ocupación, Línea, el Menú y `ocupacion/#analisis` |
+| `31-analisis-tecnico.js` | v90: análisis técnico completo (`#anlPanel`, `ANL`, `anlCalcula`, `anlPinta`): periodo de 1 a 93 días (`PER_MAX_DIAS`), franja, días, agrupar por hora/día/semana/mes, picos, mapa de calor, PSN más usadas, cerradas por restricción, mantenimientos comparados contra el periodo sin ellos (`opts.sinMant`, hasta 35 días). Se abre desde Ocupación, Línea, el Menú y `ocupacion/#analisis`. v109: `R.sep` (pasajeros / carga, según `s.carga`; `perdidos` lleva `carga`) y `R.espig` (por `PER_ZONAS`: ocupación, `blkZ` cerradas por espigón a cada paso, `causaZ` de qué espigón viene quien cierra) |
 | `32-una-o-varias.js` | v92: botón «☝ Una PSN / ☰ Varias PSN» (`#toggleMulti`, `state.multi`, `setMulti`). La regla vive en `selUna()`, `addSelected` y `handleNodeTap` de `05-mapa.js`: en Restricciones, sin «Varias», elegir una PSN suelta la anterior |
 | `35-leyenda.js` | v95: leyenda de colores siempre visible (`#leyBar`, `leyItems`/`leyPinta`, envuelve `renderMap`). Muestra solo los colores en uso según la página y lo abierto (línea, asignación, en vivo, mantenimientos, selección). 🎨 la pliega (`psn_v93_ley@página`). Si agregas un color nuevo al mapa, súmalo en `leyItems` |
 | `33-menu-abajo.js` | v93: el Menú (`#modoRow`) se muda a `body` con la clase `menu-abajo` y flota abajo a la derecha en todas las páginas; `sube()` calcula `--menu-bajo` para pasar por encima de lo que toque esa esquina (`#sheet`, `#showDockBtn`, `#linBar`, `.sug-strip`, `#psnPop`, `#hint`…). Si agregas algo fijo abajo a la derecha, súmalo a esa lista |
@@ -118,6 +118,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `39-linea-vivo.js` | v104: línea del tiempo de tiempo real (`#tvLin`, `TVT`, `window.__tvLin`): fotos de `historia.json` (robot, 24 h, formato compacto `[icao,cs,lat,lon,vel,tipo,memoria,red2,intl]`) + IndexedDB `psn_v104_vivo` (v106: 180 días). v106: el robot deja también `historia/AAAA-MM-DD.json` (60 días) e `historia/indice.json`; se cargan hoy y ayer, y más con `#tvLinDia`; `#tvLinFr` trae horas pasadas de Flightradar24 (`__fr24.historico`). Envuelve `vivoAplica`: en una foto pasada `VIVO.os` es la foto (`_hist`) y lo nuevo se guarda en `TVT.live`. Botones `#tvRef` (actualizar), `#tvLinTog` |
 | `40-swing-modulo.js` | v104: módulo del Swing gate abajo (`#tvSgMod`, clave `psn_v104_sgmod`), solo sin `geo-mode`; pone `--tvlin-alto` y `--tv-abajo`. v106: pestañas (`psn_v106_sgtab`) Resumen / Plano 4.70 / Plano 8.70 / Llegan y salen; los planos son un `iframe` a `tiempo-real/swing.html#embebido`, **copia** de la app de Swing gate (`src/vendor/swing-gate.html`, de `bikut4/mapa-psn-el-dorado`; para actualizarla, copiarla otra vez) con el puente `src/vendor/swing-puente-*.html` (no guarda en `swingSemana3`, recibe por `postMessage` `{sgEmb,acc,t,nivel}`; `build.py` mete `window.__sgSet` dentro del bloque de la app). `sgOps()` arma los vuelos en el formato de esa app (`psn, acc des/emb, tipo nal/int, ini, dur` en minutos del día) |
 | `41-fr24.js` | v105: Flightradar24 con la clave del usuario (menú inicial `#frBox`, clave `psn_v105_fr24` {token, base, int, pos, res}; **no** va en `CKEYS`). `live/flight-positions/full` con bounds -> `VIVO.fr` (segunda fuente del cruce después de OPAIN, `vivoN2`), `flight-summary/full` airports=both:SKBO -> `VIVO.frRes` (`window.__fr24.llegada/salida` para `#tvPop`). Estado en `#tvFr`. Cabeceras `Authorization: Bearer`, `Accept-Version: v1` |
+| `90-aviacion-general.js` (número alto a propósito: carga de último) | v83: aviación general (`esGA`, `gaDecide` → `null`/`'fuera'`/`'terminal'`, `gaAvisoHtml`, ajuste `GA_CFG.sacar` en `psn_v83_ga`). Todo con `var` y `gaIni()` porque el mapa se dibuja antes de que corra. Se aplica en `periodoDatos`, `linBuildOper`, la línea medida, `asignar` y `ocuByPsn`; las estancias llevan `ga:true` y se pintan en rosado (`GA_COL`). `minBog(ts)` da el minuto del día en Bogotá. v99: hangares (`GA_HANG_BASE`, clave `psn_v99_hang`, espacios `GA_UNI`), `gaZona` (ga / estado), `gaUbica(x,cat,i0,i1,L)` con libro `gaHangNuevo()` en `periodoDatos` y `linBuildOper` (`D.gaHang`), `gaHangSeccion` en el análisis técnico y chips `#anlGa`. v109: `GA_CFG.modo` = `quitar` / `hangar` / `contar` (`sacar` = modo distinto de contar), `gaModo(m)`; los botones van en cualquier `.ga-modo` (`gaModosHtml`, clic delegado) y `gaPonApartados()` los pone en `#linPanel` (`#gaL`) y en `#perBox` (`#gaO`) |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas
@@ -126,6 +127,16 @@ CSS: `src/styles.css` está en orden histórico; las secciones nuevas están mar
 `--lin-h` (alto de la curva), `--lin-fs`.
 
 ## Decisiones ya tomadas (no hay que volver a preguntarlas)
+
+- **Aviación general** (v83, v99): con «Sacar la aviación general» (de fábrica), toda la general va a
+  los hangares privados de la zona norte (B1–B4) y la de Estado a CATAM/Policía mientras quepan; si están
+  llenos, la de C o mayor se ubica en la terminal, en rosado, con la alerta «Se asume aviación general en la
+  terminal». Los espacios son supuestos (no hay dato público) y se cambian en el análisis técnico. La aviación de Estado (FAC, EJC, ARC, PNC) cuenta como aviación general.
+- **Sugeridas con franja** (v83): `h0`/`h1` en minutos del día (puede cruzar la medianoche); sin hora
+  conocida una sugerida con franja no cuenta. `operPsn` recibe el minuto como sexto parámetro.
+- **App instalable** (v83): `manifest.webmanifest`, `sw.js` (lo arma `build.py` con una versión que
+  cambia con cada armado) e `icons/` (`tools/iconos.py`) en la raíz. Solo se registra en https; las
+  páginas van primero a la red y las teselas se guardan (hasta 2500).
 
 - **Criterios de asignación**: posición ya vista con esa aerolínea → sugeridas configuradas (manda
   la de mayor prioridad libre) → muelle por aerolínea (AV, P5 y VB en el sur/muelle D; LA en el
@@ -149,7 +160,7 @@ CSS: `src/styles.css` está en orden histórico; las secciones nuevas están mar
 
 | Archivo | Qué es | Cómo se renueva |
 |---|---|---|
-| `data/reglas.json` | Posiciones, categorías y las 150 reglas de restricción | A mano o desde el editor de la aplicación |
+| `data/reglas.json` | Posiciones, categorías y las 153 reglas de restricción (revisadas contra la tabla AMS6 en v83) | A mano o desde el editor de la aplicación |
 | `data/geo_mapa.json` | Proyección, calles, edificios y plataformas del mapa real | `tools/build_geo.py`, `tools/osm_net.py` |
 | `data/ocupacion_emb.json` | Foto de ocupación (ADS-B + tablero) | `tools/build_ocu2.py` con red |
 | `data/historico_emb.json` | Movimientos por hora de 19 h | `tools/hist.py` |
@@ -220,6 +231,7 @@ o se dejan como están.
 - Varias variables globales se declaran con `let`/`const` cerca del final (por ejemplo `POS`, `AP`,
   `PREFU`). Si una función que corre **al cargar** las usa, hay que protegerla con una variable
   `var` auxiliar (como `PSZ` o `APTAM`) o con `try/catch`: `typeof` no sirve para `let` sin inicializar.
+- **Las reglas que manda son las de `data/emb.json`** (clave `psn_v29_rules`), no las de `data/reglas.json`: al abrir, EMB se copia al navegador y el editor las aplica encima. Si cambias reglas en `reglas.json`, cambia también ese bloque y sube `ts` de `emb.json` para que los equipos que ya tenían la copia vieja la reemplacen.
 - **Una estancia tiene que durar al menos un paso.** Si `i1<=i0`, el barrido de eventos libera la
   posición antes de ocuparla y queda tomada para siempre: el pico bajaba día a día sin motivo.
 - `catOf` devuelve `null` para un modelo desconocido (antes reventaba, y eso tumbaba la

@@ -2,7 +2,7 @@
 const OCU_EMB=/*@ocupacion_emb@*/;
 const OCU_URL='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado/main/data/ocupacion.json';
 let OCU=OCU_EMB;
-const ocuByPsn=()=>{const m=new Map();for(const a of (OCU.aeronaves||[]))if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);return m;};
+const ocuByPsn=()=>{const m=new Map();for(const a of (OCU.aeronaves||[]))if(a.psn&&a.estado!=='rodando'&&gaDecide(a,a.cat)!=='fuera')m.set(a.psn,a);return m;};
 const ASG_COL={adsb:'#14b8a6',sala:'#7dd3fc',criterio:'#a16207'};
 const VIVO_COL={ambas:'#14b8a6',solo_os:'#f59e0b',solo_op:'#38bdf8',distinto:'#ef4444'};  /* v83: cruce de fuentes */
 function paintAsg(g){
@@ -12,7 +12,7 @@ function paintAsg(g){
     const n=nodes[r.psn],p=L[r.psn];
     if(!n||!p||n.g.style.display==='none'||vistos.has(r.psn))continue;
     vistos.add(r.psn);
-    const c=ASG_COL[r.origen]||'#a16207';
+    const c=r.ga?GA_COL:(ASG_COL[r.origen]||'#a16207');
     S('circle',{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring',style:'stroke:'+c},g);
     const alt=(vistos.size%2)?18:0;
     const tt=S('text',{x:p.x,y:p.y-(n.s/2+38+alt),class:'ocu-lb',style:'fill:'+c},g);
@@ -33,6 +33,7 @@ function paintOcu(){
   }
   if(window.__geoOn&&!SECFOCUS)for(const a of (OCU.aeronaves||[])){
     if(a.estado!=='rodando'&&a.estado!=='fuera')continue;
+    if(gaDecide(a,a.cat)==='fuera')continue;
     const w=ll2w(a.lat,a.lon);
     S('circle',{cx:w.x,cy:w.y,r:11,class:'ocu-dot'},g);
     const tt=S('text',{x:w.x,y:w.y-18,class:'ocu-lb'},g);tt.textContent=a.cs;

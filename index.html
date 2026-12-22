@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3b8cf2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PSN El Dorado">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>El Dorado · Posiciones de estacionamiento (PSN)</title>
 <script>
 /* ===== v96: manual de estilo visual, el mismo en todas las aplicaciones =====
@@ -204,6 +209,9 @@ a.card::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;back
 .btn:hover{border-color:var(--border-strong)}.btn:active{transform:scale(.97)}
 .nota{background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:16px;padding:10px 14px;font-size:.85rem;color:var(--text-secondary)}
 .nota b{color:var(--gold)}
+#instalar{margin:18px 0 0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+#instalar button{font:inherit;font-weight:700;font-size:.95rem;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--primary);color:var(--on-primary);cursor:pointer}
+#instalar small{color:var(--text-muted)}
 footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center;max-width:640px;line-height:1.4}
 /* único botón visual dentro de las aplicaciones: claro / oscuro (esquina superior izquierda) */
 .tema-fab{position:fixed;z-index:31;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
@@ -263,6 +271,7 @@ footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center
     <div class="ir"><i>Entrar ›</i></div>
   </a>
 </main>
+<div id="instalar" hidden><button id="btnInst">📲 Instalar en este dispositivo</button><small id="instTxt"></small></div>
 
 <details class="ap" id="apBox">
   <summary><span style="font-size:1.4rem">🎨</span><span>Apariencia de todas las aplicaciones<small>Colores, letra y tamaños. Lo que elijas aquí se ve en las cinco secciones, en Swing gate y en el estudio de restricciones.</small></span></summary>
@@ -341,6 +350,18 @@ pinta();})();
 <script>
 /* abierto con doble clic (file://) hay que nombrar el index.html de cada carpeta */
 if(location.protocol==='file:')document.querySelectorAll('a.card:not(.ext)').forEach(function(a){var h=a.getAttribute('href').split('#');a.href=h[0]+'index.html'+(h[1]?'#'+h[1]:'');});
+/* v83: instalar como app (Android y computador con Chrome o Edge; en iPhone: Compartir → Agregar a inicio) */
+(function(){
+  var box=document.getElementById('instalar'),btn=document.getElementById('btnInst'),txt=document.getElementById('instTxt'),ev=null;
+  var yaApp=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+  if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost')||yaApp)return;
+  navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;box.hidden=false;txt.textContent='Queda con su icono, en pantalla completa, y abre sin internet.';});
+  btn.onclick=function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){ev=null;box.hidden=true;});};
+  addEventListener('appinstalled',function(){box.hidden=true;});
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){box.hidden=false;btn.hidden=true;
+    txt.textContent='Para instalarla en iPhone: toca Compartir y luego «Agregar a inicio».';}
+})();
 </script>
 <script>
 /* v96: claro / oscuro (clave psn_theme_eldorado_v27, la misma de todas las aplicaciones) y apariencia */

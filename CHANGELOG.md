@@ -1,5 +1,64 @@
 # Historial
 
+## v109 — aviación general, sugeridas por franja horaria y app instalable
+- **📊 Análisis técnico: pasajeros y carga por separado.** Una tabla nueva compara las dos
+  operaciones: vuelos, llegadas y salidas, pico en tierra y a qué hora, promedio, horas en tierra,
+  PSN usadas, % en contacto, vuelos sin posición, cuántas horas-PSN le cierra cada una a sus vecinas
+  y dónde se parquea más.
+- **📊 Análisis técnico: ocupación y restricciones por espigón.** Para cada espigón (muelle norte,
+  espigón norte, remotas norte, muelle sur, remotas sur, T2, carga, mantenimiento): pico y cuándo,
+  promedio, uso, horas de pasajeros y de carga, cuántas posiciones quedaron cerradas a la vez por
+  restricción y cuándo, horas-PSN cerradas, cuántas quedaban libres de verdad en el pico, la PSN
+  más cerrada y desde qué espigón vienen los aviones que más le cierran posiciones.
+- **«🚫 Quitarla de todo».** Nuevo apartado «🛩 Aviación general y militar» en la **Línea del
+  tiempo**, en **📈 Ocupación del aeropuerto en el periodo** y en **📊 Análisis técnico**, con tres
+  opciones que valen en todas partes: **Quitarla de todo** (no cuenta en ningún análisis ni línea
+  del tiempo: día, semana, periodo, lo medido), **A sus hangares** (como se explica abajo) o
+  **Contarla en las terminales** (en rosado).
+- **Aviación general y militar a sus hangares.** Con «Sacar la aviación general y la militar»
+  encendido, toda la aviación general (de cualquier tamaño) se manda a los hangares privados de la
+  zona norte, por los rodajes B1 a B4, y la de Estado (FAC, Ejército, Armada, Policía) a CATAM y la
+  plataforma de la Policía. Solo si esos hangares están llenos a esa hora, la de categoría C o
+  mayor busca posición en la terminal, en rosado y con la alerta.
+- **Nuevo apartado en 📊 Análisis técnico: «Aviación general y militar».** Con un toque la dejas
+  **fuera del análisis** (a sus hangares) o la cuentas en las terminales. Muestra cuántas aeronaves
+  fueron a cada hangar, el pico a la vez, a qué hora y qué tan lleno quedó. Los espacios de cada
+  hangar se pueden cambiar ahí mismo.
+- Los espacios supuestos (30 para aviación general y 40 para la de Estado, contados en jets
+  ejecutivos: una B usa 1, una C 2, una D 4, una E 6 y una F 8) salen de los hangares que se ven en
+  el mapa (unos 30.000 m² y 11.500 m² más la plataforma de CATAM). **No hay un dato público con el
+  número real de posiciones**; si OPAIN te lo da, se cambia en el análisis.
+- **Aviación general fuera de las terminales** (primera versión, ver arriba cómo quedó). (En la leyenda de colores sale como «Aviación general», en rosado.) En la sección Restricciones, ✏️ Editar restricciones → ⭐ Sugeridas
+  y criterios, hay un ajuste nuevo, «Sacar la aviación general», encendido de fábrica. Se reconoce por la matrícula en
+  vez de número de vuelo (HK4563, N123AB), por ser aviación de Estado (FAC, Ejército, Armada,
+  Policía) o por ser un avión ejecutivo sin aerolínea. Con el ajuste encendido:
+  - la de **categoría B** queda fuera de todo: ocupación, asignación, línea del tiempo, semana y
+    periodo, porque opera en hangares privados;
+  - la de **categoría C o mayor** sí se ubica, pero se pinta en **rosado** y sale la alerta
+    «⚠ Se asume aviación general en la terminal», con los vuelos y las posiciones que tomó.
+  Apagado, se ubica toda, también en rosado y con la alerta. En un archivo propio, la columna de
+  zona o tipo de vuelo con «general», «privado», «ejecutivo», «taxi» o «Estado» la marca como tal.
+- **Sugeridas por franja horaria y por tipo de operación.** Cada sugerida puede tener una franja
+  (desde–hasta, también de noche, como 22:00 a 05:00): fuera de esa franja no cuenta. «Tipo de
+  vuelo» pasa a llamarse «Tipo de operación» y suma **Aviación general** a nacional,
+  internacional, puente aéreo y carga. La hora que se usa es la de llegada a la posición.
+- **Se puede instalar como app** en el celular y en el computador, con su icono, en pantalla
+  completa y **sin internet** (una vez abierta con conexión). Desde el menú inicial sale el botón
+  «📲 Instalar en este dispositivo» (en iPhone: Compartir → Agregar a inicio). Las teselas del
+  satélite que ya se vieron quedan guardadas para usarlas sin conexión. Funciona cuando la página
+  se abre desde su enlace en línea (GitHub Pages); con doble clic sigue funcionando como siempre.
+- Nueva herramienta `tools/revisa_reglas.py` que busca reglas repetidas, contradictorias o que no
+  limitan nada.
+- **Reglas revisadas contra la tabla oficial AMS6 (Stand Availability)** que entregó Victor. Las
+  categorías y grupos de las 137 posiciones coinciden con la tabla (la 37 admite D y F, no E, como
+  dice la tabla). Se agregaron **4 reglas que faltaban** y se quitó **1 repetida**; quedan 153:
+  - F7 con un C5 de remota: la F6 no recibe C5.
+  - F8 con un C5 de remota: la F7 no recibe C5.
+  - 32 con un F (A380, B747-8): cierra la 29.
+  - 37 con un F: cierra la 35.
+  - La 27→28 estaba dos veces («E,D» y «D,E»).
+  Las 56 posiciones sin ninguna restricción tampoco tienen restricciones en la tabla oficial: es lo
+  normal en ellas.
 ## v108 — Del avión que sale al vuelo con que llegó (desembarques)
 - Para cada salida del tablero, la app busca **qué avión la opera** y, con ese avión, **con qué
   vuelo llegó**: indicativo, origen, hora de aterrizaje y hora en que entró a la PSN.

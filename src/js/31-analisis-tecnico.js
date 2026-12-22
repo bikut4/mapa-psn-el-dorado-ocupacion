@@ -83,13 +83,18 @@ function anlCalcula(D,B){
   const ini=new Array(n+1),fin=new Array(n+1);
   for(const s of D.stays){const a=Math.max(0,s.i0),b=Math.min(n,s.i1);if(b<=a)continue;(ini[a]=ini[a]||[]).push(s);(fin[b]=fin[b]||[]).push(s);}
   const occ=new Map(),blkN=new Int16Array(n),blkH={},causa={},par={};
+  /* v109: cerradas por espigón a cada paso, y quién las cierra (pasajeros o carga, y desde qué espigón) */
+  const ZK=PER_ZONAS.map(z=>z[0]),zDe={},zIdx=k=>ZK.indexOf(k);
+  const blkZ=ZK.map(()=>new Int16Array(n)),causaCls={pax:0,carga:0},causaZ={};
   for(let i=0;i<n;i++){
     if(fin[i])for(const s of fin[i])if(occ.get(s.psn)===s)occ.delete(s.psn);
     if(ini[i])for(const s of ini[i])occ.set(s.psn,s);
     if(!M[i])continue;
     const bl=new Set();
-    for(const [id,s] of occ){let c=0;for(const tg of afec(id,s.cat))if(!occ.has(tg)){if(!bl.has(tg)){bl.add(tg);par[tg+'|'+id]=(par[tg+'|'+id]||0)+1;}c++;}if(c)causa[id]=(causa[id]||0)+c;}
-    blkN[i]=bl.size;for(const tg of bl)blkH[tg]=(blkH[tg]||0)+1;
+    for(const [id,s] of occ){let c=0;for(const tg of afec(id,s.cat))if(!occ.has(tg)){if(!bl.has(tg)){bl.add(tg);par[tg+'|'+id]=(par[tg+'|'+id]||0)+1;
+        causaCls[s.carga?'carga':'pax']++;const zo=zDe[id]||(zDe[id]=perZonaDe(id)),zt=zDe[tg]||(zDe[tg]=perZonaDe(tg));
+        const ck=zt+'|'+zo;causaZ[ck]=(causaZ[ck]||0)+1;}c++;}if(c)causa[id]=(causa[id]||0)+c;}
+    blkN[i]=bl.size;for(const tg of bl){blkH[tg]=(blkH[tg]||0)+1;const zi=zIdx(zDe[tg]||(zDe[tg]=perZonaDe(tg)));if(zi>=0)blkZ[zi][i]++;}
   }
   const MR=mantResumen(D,M);
   /* números generales */
@@ -153,6 +158,35 @@ function anlCalcula(D,B){
   const zonas=PER_ZONAS.map(([k,nom])=>{const cu=zona[k],tot=IDS.filter(id=>perZonaDe(id)===k).length;const m=cu?perMaxI(cu,M):{max:0,i:0};
     let mt=0;for(const [id,s] of MR.porPsn)if(perZonaDe(id)===k)mt+=s;
     return{k,nom,tot,max:m.max,i:m.i,prom:cu?prom(cu):0,mant:mt*ph};}).filter(z=>z.tot);
+  /* v109: pasajeros y carga por separado */
+  const clsDe=s=>s.carga?'carga':'pax';
+  const cls=perCurvas(D.stays,n,clsDe);
+  const sep=['pax','carga'].map(k=>{
+    const cu=cls[k],m=cu?perMaxI(cu,M):{max:0,i:0};
+    let vu=0,ll=0,sa=0,pa=0,cn=0;const ps=new Set(),zs={};
+    for(const s of D.stays){if(clsDe(s)!==k)continue;const kk=pasosEn(s);
+      if(s.i0>0&&s.tramo!==2&&enM(s.i0))ll++;if(s.i1<n&&!s.sinSal&&enM(s.i1))sa++;
+      if(!kk)continue;if(s.tramo!==2)vu++;pa+=kk;ps.add(s.psn);if(isContactPos(s.psn))cn+=kk;
+      const z=perZonaDe(s.psn);zs[z]=(zs[z]||0)+kk;}
+    const sin=(D.perdidos||[]).filter(p=>(p.carga?'carga':'pax')===k&&enM(Math.max(0,Math.min(n-1,p.i0)))).length;
+    const zTop=Object.keys(zs).sort((a,b)=>zs[b]-zs[a]).slice(0,3).map(z=>((PER_ZONAS.find(x=>x[0]===z)||[z,z])[1])+' '+Math.round(zs[z]/Math.max(1,pa)*100)+' %');
+    return{k,nom:k==='carga'?'Carga':'Pasajeros',vuelos:vu,llegan:ll,salen:sa,max:m.max,i:m.i,prom:cu?prom(cu):0,horas:pa*ph,psn:ps.size,
+      cont:pa?cn/pa*100:0,sin,cierra:causaCls[k]*ph,zTop};});
+  /* v109: ocupación y restricciones por espigón */
+  const espig=PER_ZONAS.map(([k,nom],zi)=>{
+    const ids=IDS.filter(id=>perZonaDe(id)===k),tot=ids.length;if(!tot)return null;
+    const cu=zona[k],m=cu?perMaxI(cu,M):{max:0,i:0};
+    let hp=0,hc=0;for(const st of D.stays){if(perZonaDe(st.psn)!==k)continue;const kk=pasosEn(st);if(st.carga)hc+=kk;else hp+=kk;}
+    const bz=blkZ[zi];let bs=0,bm=0,bi=0;for(let i=0;i<n;i++)if(M[i]){bs+=bz[i];if(bz[i]>bm){bm=bz[i];bi=i;}}
+    /* pico real disponible: posiciones libres y sin cerrar en el momento de más ocupación */
+    const libres=cu?Math.max(0,tot-(cu[m.i]||0)-bz[m.i]):tot;
+    let mt=0;for(const [id,s2] of MR.porPsn)if(perZonaDe(id)===k)mt+=s2;
+    const masCerr=ids.filter(id=>blkH[id]).sort((a,b)=>blkH[b]-blkH[a])[0]||'';
+    const quien={};for(const ck in causaZ){const [zt,zo]=ck.split('|');if(zt===k)quien[zo]=(quien[zo]||0)+causaZ[ck];}
+    const qz=Object.keys(quien).sort((a,b)=>quien[b]-quien[a])[0];
+    const nomZ=z=>((PER_ZONAS.find(x=>x[0]===z)||[z,z])[1]).replace(/\s*\(.*\)$/,'');
+    return{k,nom,tot,max:m.max,i:m.i,prom:cu?prom(cu):0,horasPax:hp*ph,horasCarga:hc*ph,blkProm:bs/nM,blkMax:bm,blkI:bi,blkH:bs*ph,
+      libres,mant:mt*ph,masCerr,masCerrH:masCerr?blkH[masCerr]*ph:0,quien:qz?(qz===k?'el mismo espigón':nomZ(qz)):'',uso:cu?prom(cu)/tot*100:0};}).filter(Boolean);
   /* mantenimientos: lista y efecto contra el mismo periodo sin ellos */
   const mantL=[...MR.porR.entries()].map(([r,o])=>({r,h:o.pasos*ph,psn:[...o.psn]})).sort((a,b)=>b.h-a.h);
   const porMot={};for(const x of mantL){const k=mantNom(x.r);porMot[k]=(porMot[k]||0)+x.h;}
@@ -174,7 +208,7 @@ function anlCalcula(D,B){
   return{D,M,nM,vacia,ph,pico,valle,prom:suma/nM,med:q(.5),p90:q(.9),capC,aptas:aptas.length,sobre,falta,
     vuelos,llegan,salen,cont,rem,contH:contH*ph,remH:remH*ph,sinPsn,
     blk:{prom:bSum/nM,max:bMax},mant:{prom:mSum/nM,max:mMax,horas:MR.total*ph,lista:mantL,porMot,psn:mantPsnTop,choques,avisos:MR.avisos.size,comp},
-    hS,hN,hMx,hB,hMt,cS,cN,cMx,picos,grupos,psnTop,nunca,blkTop,causaTop,alTop,cats,zonas,usadas:Object.keys(usoP).length};
+    hS,hN,hMx,hB,hMt,cS,cN,cMx,picos,grupos,psnTop,nunca,blkTop,causaTop,alTop,cats,zonas,sep,espig,usadas:Object.keys(usoP).length};
 }
 
 /* ---------- dibujo ---------- */
@@ -286,6 +320,27 @@ function anlPinta(){
       if(c.ej.length)h+='<small class="lp-note">Ejemplos: '+c.ej.map(e=>esc(e.v)+' de '+esc(e.de)+' a '+esc(e.a)).join(' · ')+'</small>';}
   }else h+='<small class="lp-note">No hay mantenimientos ni restricciones temporales que toquen este periodo.</small>';
   h+='</div>';
+  /* v109: pasajeros y carga por separado */
+  {const [P1,C1]=R.sep;const f=(t,a,b)=>[t,a(P1),a(C1)];
+   h+=`<div class="anl-sec"><div class="an-t">✈️ Pasajeros y 📦 carga, por separado</div>${anlTabla(['','✈️ Pasajeros','📦 Carga'],[
+     f('Vuelos atendidos',x=>'<b>'+x.vuelos+'</b>'),
+     f('Llegadas · salidas',x=>x.llegan+' · '+x.salen),
+     f('Pico en tierra a la vez',x=>'<b>'+x.max+'</b>'+(x.max?' · '+anlIr(x.i,hp(x.i)):'')),
+     f('Promedio en tierra',x=>anlN(x.prom,1)),
+     f('Horas en tierra',x=>anlH(x.horas)),
+     f('PSN distintas usadas',x=>x.psn),
+     f('% del tiempo en contacto',x=>pct(x.cont)),
+     f('Vuelos sin posición',x=>x.sin?'<b>'+x.sin+'</b>':'0'),
+     f('Horas-PSN que cierra a sus vecinas',x=>anlH(x.cierra)),
+     f('Dónde se parquea más',x=>x.zTop.map(esc).join('<br>')||'—')],'anl-sep')}
+     <small class="lp-note">Carga son los vuelos marcados como carga (en el banco de pruebas, o la zona «carga» de tus archivos); todo lo demás cuenta como pasajeros.</small></div>`;}
+  /* v109: ocupación y restricciones por espigón */
+  h+=`<div class="anl-sec"><div class="an-t">Ocupación y restricciones por espigón</div>${anlTabla(['Espigón','PSN','Pico','Cuándo','Prom.','Uso prom.','Horas pasajeros','Horas carga','Cerradas a la vez (máx.)','Cerradas prom.','Horas-PSN cerradas','Libres en el pico','La más cerrada','La cierra sobre todo','Manto.'],
+    R.espig.map(z=>['<b>'+esc(z.nom)+'</b>',z.tot,'<b>'+z.max+'</b>',z.max?anlIr(z.i,hp(z.i)):'—',anlN(z.prom,1),pct(z.uso),anlH(z.horasPax),z.horasCarga?anlH(z.horasCarga):'—',
+      z.blkMax?'<b>'+z.blkMax+'</b> · '+anlIr(z.blkI,hp(z.blkI)):'0',anlN(z.blkProm,1),anlH(z.blkH),z.libres,
+      z.masCerr?anlPsn(z.masCerr)+' '+anlH(z.masCerrH):'—',esc(z.quien||'—'),z.mant?anlH(z.mant):'—']))}
+    <small class="lp-note">«Cerradas» son posiciones libres del espigón que no se pueden usar porque una vecina está ocupada. «Libres en el pico» son las que quedaban de verdad disponibles (ni ocupadas ni cerradas) en el momento de más ocupación del espigón. «La cierra sobre todo» dice desde qué espigón vienen los aviones que más le cierran posiciones.</small></div>`;
+  h+=gaHangSeccion(D,hp);
   /* tamaños, sectores, aerolíneas */
   h+=`<div class="anl-sec"><div class="anl-2"><div><div class="an-t">Por tamaño de avión</div>${anlTabla(['Tamaño','Pico','Prom.','Aptas','Uso del pico'],
       R.cats.map(c=>['<b>'+c.c+'</b>',c.max,anlN(c.prom,1),c.ap||'—',c.ap?pct(c.max/c.ap*100):'—']))}</div>
@@ -306,7 +361,7 @@ function anlFranjaTxt(){
 function anlCorre(rearma){
   const r=anlDias(),est=$('anlEstado');
   if(!r){toast('Elige las fechas: desde y hasta.',true);return;}
-  const firma=[ANL.ini,ANL.fin,PER.fuente,MANT_VER,PERVUE?PERVUE.length:0].join('|');
+  const firma=[ANL.ini,ANL.fin,PER.fuente,MANT_VER,PERVUE?PERVUE.length:0,GA_CFG.modo,JSON.stringify(gaHangCfg())].join('|');
   if(rearma||__anlViejo||!ANLD||ANLD.__f!==firma){
     est.textContent='Armando la ocupación de '+r.dias+(r.dias===1?' día':' días')+'…'+(r.dias>31?' (con tres meses puede tardar unos segundos)':'');
     setTimeout(()=>{
@@ -357,6 +412,7 @@ function anlSync(){
   const ds=ANL.ds||'1111111';document.querySelectorAll('#anlDsem button').forEach((b,i)=>b.classList.toggle('on',ds[i]==='1'));
   document.querySelectorAll('#anlAgr button').forEach(b=>b.classList.toggle('on',b.dataset.g===ANL.agr));
   document.querySelectorAll('#anlFuente button').forEach(b=>b.classList.toggle('on',b.dataset.f===(PER.fuente==='banco'?'banco':'archivo')));
+  try{gaModosPinta();}catch(e){}
   const fa=document.querySelector('#anlFuente [data-f="archivo"]');if(fa)fa.disabled=!(PERVUE&&PERVUE.length);
 }
 function anlAbrir(on){

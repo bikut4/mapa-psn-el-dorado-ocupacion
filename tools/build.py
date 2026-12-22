@@ -26,7 +26,7 @@ TIT='<title>El Dorado · Mapa real de posiciones (PSN)</title>'
 # v96: el manual de estilo (src/estilo.js) va dentro del menú y de cada página
 EST=leer('src/estilo.js')
 menu=leer('src/menu.html');assert '/*@@ESTILO@@*/' in menu
-salida={'index.html':menu.replace('/*@@ESTILO@@*/',EST)}
+salida={'index.html':menu.replace('/*@@ESTILO@@*/',EST),'manifest.webmanifest':leer('src/pwa/manifest.webmanifest')}
 for m,d,nom in PAGINAS:
     head=leer('src/head.html');assert TIT in head
     head=head.replace(TIT,'<title>El Dorado · '+nom+' (PSN)</title>')
@@ -42,6 +42,10 @@ ANC="const pop={psn:null,acc:'des',tipo:'nal'};";assert sg.count(ANC)==1
 sg=sg.replace(ANC,ANC+"\nwindow.__sgSet=function(acc,t){if(acc){st.acc=acc;st.ej=false;st.hoy=true;}if(t!=null)st.t=t;};/* v106: puente con tiempo real */",1)
 k=sg.rfind('</body>');sg=sg[:k]+leer('src/vendor/swing-puente-tail.html')+sg[k:]
 salida['tiempo-real/swing.html']=sg
+# v83: el trabajador de la app instalable lleva una versión que cambia si cambia cualquier página
+import hashlib
+ver=hashlib.sha1(''.join(salida[k] for k in sorted(salida)).encode('utf-8')).hexdigest()[:10]
+salida['sw.js']=leer('src/pwa/sw.js').replace('/*%VER%*/',ver,1)
 if '--check' in sys.argv:
     malos=[f for f,t in salida.items() if not os.path.exists(R+f) or leer(f)!=t]
     print('IGUAL' if not malos else 'DISTINTO: '+', '.join(malos))

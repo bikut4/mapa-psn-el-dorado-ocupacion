@@ -3,14 +3,22 @@ const PREFK='psn_v68_pref';
 let PREFU=[];
 try{const t=JSON.parse(localStorage.getItem(PREFK)||'[]');if(Array.isArray(t))PREFU=t;}catch(e){}
 function savePrefU(){try{localStorage.setItem(PREFK,JSON.stringify(PREFU));__touch();}catch(e){}}
-const PREF_TXT={aerolinea:'Aerolínea',cat:'Tamaño',modelo:'Modelo',zona:'Tipo de vuelo'};
-const PREF_ZONA={nacional:'Nacional',internacional:'Internacional',t2:'Puente aéreo (T2)',carga:'Carga'};
+const PREF_TXT={aerolinea:'Aerolínea',cat:'Tamaño',modelo:'Modelo',zona:'Tipo de operación'};
+const PREF_ZONA={nacional:'Nacional',internacional:'Internacional',t2:'Puente aéreo (T2)',carga:'Carga',ga:'Aviación general'};
+/* v83: franja horaria opcional en cada sugerida (h0/h1 en minutos del día, puede cruzar la medianoche) */
+const prefHM=m=>('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2);
+function prefEnFranja(r,min){
+  if(r.h0==null||r.h1==null||r.h0===r.h1)return true;
+  if(min==null||isNaN(min))return false;
+  return r.h0<r.h1?(min>=r.h0&&min<r.h1):(min>=r.h0||min<r.h1);
+}
 /* puntaje: 30 para alta, 20 media, 10 baja; 0 si no aplica */
 function prefUsuario(id,info){
   if(!PREFU.length||!info)return 0;
   let p=0;
   for(const r of PREFU){
     if(!r.psns||!r.psns.includes(id))continue;
+    if(!prefEnFranja(r,info.min))continue;
     const v=(r.valor||'').toUpperCase();
     let ok=false;
     if(r.tipo==='aerolinea')ok=(info.cd||'').toUpperCase()===v;
@@ -58,7 +66,8 @@ function renderPref(){
     const nivel=['','Alta','Media','Baja'][+r.nivel||1];
     const etq=r.tipo==='zona'?(PREF_ZONA[r.valor]||r.valor):r.valor;
     d.innerHTML='<span class="pc-n n'+(+r.nivel||1)+'">'+nivel+'</span>'+
-      '<span class="pc-t">'+esc(PREF_TXT[r.tipo]||r.tipo)+' <b>'+esc(etq)+'</b> → '+esc((r.psns||[]).join(', '))+
+      '<span class="pc-t">'+esc(PREF_TXT[r.tipo]||r.tipo)+' <b>'+esc(etq)+'</b>'+
+      ((r.h0!=null&&r.h1!=null&&r.h0!==r.h1)?'<span class="pc-fr">'+prefHM(r.h0)+'–'+prefHM(r.h1)+'</span>':'')+' → '+esc((r.psns||[]).join(', '))+
       '<small>'+(r.psns||[]).length+' posiciones sugeridas · no restringe</small></span>';
     const b=document.createElement('button');b.textContent='Quitar';
     b.onclick=()=>{PREFU.splice(i,1);savePrefU();renderPref();render();};
@@ -73,11 +82,17 @@ function pfAgregar(){
   const buenas=[],malas=[];
   for(const x of ids){const k=Object.keys(P).find(q=>q.toUpperCase()===x);if(k)buenas.push(k);else malas.push(x);}
   if(!buenas.length){$('pfMsg').textContent='Escribe al menos una posición válida (ej. 73, 71, F2).';return;}
-  PREFU.push({tipo,valor,nivel,psns:buenas});
+  const hm=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(x||'');return m?(+m[1])*60+(+m[2]):null;};
+  const h0=hm($('pfH0')&&$('pfH0').value),h1=hm($('pfH1')&&$('pfH1').value);
+  const r={tipo,valor,nivel,psns:buenas};
+  if(h0!=null&&h1!=null&&h0!==h1){r.h0=h0;r.h1=h1;}
+  else if(h0!=null||h1!=null){$('pfMsg').textContent='Para usar una franja pon las dos horas (desde y hasta) y que sean distintas.';return;}
+  PREFU.push(r);
   savePrefU();renderPref();render();
   $('pfPsns').value='';
   $('pfMsg').textContent=malas.length?('Agregada. No se reconocieron: '+malas.join(', ')):'Agregada: '+buenas.length+' posiciones sugeridas.';
-  toast('Sugerencia guardada: '+(PREF_TXT[tipo]||tipo)+' '+valor+' → '+buenas.join(', '));
+  if($('pfH0'))$('pfH0').value='';if($('pfH1'))$('pfH1').value='';
+  toast('Sugerencia guardada: '+(PREF_TXT[tipo]||tipo)+' '+valor+(r.h0!=null?' de '+prefHM(r.h0)+' a '+prefHM(r.h1):'')+' → '+buenas.join(', '));
 }
 function pfEjemplo(){
   PREFU=[

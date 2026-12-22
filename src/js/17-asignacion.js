@@ -11,6 +11,7 @@ function codeOf(a){
 const esCarga=a=>{const c=codeOf(a);return !!(c&&AL[c]&&AL[c].type==='cargo');};
 function catDe(a){
   if(a.cat&&CATS.includes(a.cat))return a.cat;
+  if(esGA(a))return gaCat(a,'B');      /* v83: aviación general sin categoría: la del modelo */
   const c=codeOf(a),al=c&&AL[c];
   if(al&&al.models&&al.models.length){
     const cs=al.models.map(m=>{for(const g in DATA.models)if(DATA.models[g].includes(m))return g[0];return null}).filter(Boolean);
@@ -78,7 +79,8 @@ function costoPsn(id,cat){
 }
 const CARGA_CHICA=id=>/^E(1[89]|2[0-8])$/.test(id);
 function asignar(){
-  const l=ocuLanded();
+  /* v83: la aviación general menor no entra (opera en hangares privados) */
+  const l=ocuLanded().filter(a=>gaDecide(a,catDe(a))!=='fuera');
   const pref=(OCU.preferencias)||{};
   const taken=new Map(), blocked=new Set(), res=[];
   // 1) los que ya tienen posición por ADS-B quedan fijos
@@ -119,6 +121,7 @@ function asignar(){
     if(!vw||!vw.ocupando)continue;
     const fake={vuelo:b.vuelo,cs:b.vuelo,tipo:null,cat:null,operador:null,salida:true,destino:b.destino};
     const cat=vw.cat;
+    if(gaDecide(fake,cat)==='fuera')continue;
     const cands=salaCand(b.puerta).filter(x=>P[x]&&!taken.has(x)&&!blocked.has(x)&&
       CATS.indexOf(cat)>=CATS.indexOf(P[x].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[x].max));
     if(!cands.length)continue;
@@ -138,7 +141,8 @@ function asignar(){
     if(chica)zs=['cargaCD'].concat(zs);
     const pf=(cod&&pref[cod])||{};
     const blkMap={has:x=>blocked.has(x),get:x=>blocked.has(x)?1:0};
-    const sugU=psnSugerida({cd:cod,cat,modelo:a.modelo||null,zona:carga?'carga':(a.zona||'nacional')},cat,taken,blkMap);
+    const ga=esGA(a),minA=a.ts?minBog(a.ts):undefined;
+    const sugU=psnSugerida({cd:cod,cat,modelo:a.modelo||null,zona:ga?'ga':carga?'carga':(a.zona||'nacional'),min:minA},cat,taken,blkMap);
     let best=sugU?{id:sugU,z:'sugerida',pref:true,chica:false}:null;
     for(let zi=0;zi<zs.length&&!best;zi++){
       const z=zs[zi];
@@ -152,7 +156,7 @@ function asignar(){
         return true;
       });
       if(!cand.length)continue;
-      const info={cd:cod,cat,modelo:a.modelo||null,zona:carga?'carga':(a.zona||'nacional')};
+      const info={cd:cod,cat,modelo:a.modelo||null,zona:ga?'ga':carga?'carga':(a.zona||'nacional'),min:minA};
       cand.sort((x,y)=>{
         const ux=prefUsuario(x,info),uy=prefUsuario(y,info);if(ux!==uy)return uy-ux;
         const px=(pf[x]||0),py=(pf[y]||0);if(px!==py)return py-px;
@@ -175,5 +179,8 @@ function asignar(){
     res.push({a,psn:best.id,cat,carga,origen:'criterio',
       motivo:(best.pref?'ya vista con esta aerolínea · ':'')+(carga?'carga · ':'')+zTxt+' · '+(cont?'contacto':'remota')});
   }
+  /* v83: la aviación general que sí quedó en una posición se marca */
+  for(const r of res)if(r.psn&&gaDecide(r.a,r.cat)==='terminal'){r.ga=true;r.motivo=GA_MOTIVO+r.motivo;}
+  res.gaFuera=ocuLanded().length-l.length;
   return res;
 }

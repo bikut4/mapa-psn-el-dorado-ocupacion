@@ -1431,6 +1431,17 @@ body.lin-solo .lin-strip{cursor:pointer;touch-action:none}
 #linSolo.on{background:var(--primary);color:#fff}
 body.dark-mode #linSolo.on{background:var(--primary);color:var(--on-primary)}
 @media (max-width:520px){#linSolo .sl{display:none}.lin-row{gap:4px}.lin-row button{padding:6px 8px}}
+/* ===== v83: aviación general y franjas de las sugeridas ===== */
+.ga-aviso{flex-basis:100%;margin:6px 0;padding:7px 9px;border-radius:8px;background:#fdf2f8;border:1px solid #f9a8d4;color:#831843;font-size:.86em;line-height:1.35}
+.ga-aviso span{color:#9d174d}
+body.dark-mode .ga-aviso{background:#500724cc;border-color:#be185d;color:#fbcfe8}
+body.dark-mode .ga-aviso span{color:#f9a8d4}
+.lin-fill.ga{fill:#db277733;stroke:#db2777;stroke-width:6}
+.asg-row.ga .a-p{background:#db2777!important;color:#fff!important}
+.ga-cfg{margin:0 0 10px;padding:8px 10px;border-radius:8px;border:1px solid #f9a8d4;background:#fdf2f81a}
+.pf-fr input[type=time]{width:auto;min-width:96px}
+.pc-fr{display:inline-block;margin-left:4px;padding:0 5px;border-radius:5px;background:#0ea5e91f;color:#0369a1;font-size:.85em}
+body.dark-mode .pc-fr{color:#7dd3fc}
 /* ===== v82: «Zoom y vista» y los editores solo en la página de Edición ===== */
 body:not(.pag-edit) #toolsDock,body:not(.pag-edit) #edBox{display:none!important}
 .modo-row button.m-ini{font-weight:800}
@@ -1861,6 +1872,13 @@ body #map{background:var(--bg-app)}
 :root body .zpill,:root body.dark-mode .zpill{background:color-mix(in srgb,var(--text-primary) 82%,var(--primary));color:var(--bg-surface)}
 :root body .zpill.rem,:root body.dark-mode .zpill.rem{background:var(--m-rem);color:#fff}
 :root body .zpill.cargo,:root body.dark-mode .zpill.cargo{background:color-mix(in srgb,var(--m-warn) 45%,#44403c);color:#fff}
+/* ===== v99: hangares de aviación general y de Estado en el análisis ===== */
+.ga-sec .ga-cap{width:64px;min-height:36px;font:inherit;font-weight:700;text-align:center;border-radius:10px;border:1px solid var(--border-color,#cbd5e1);background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a)}
+.ga-sec td small{color:var(--text-muted,#64748b)}
+/* ===== v109: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
+.ga-box-in{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px}
+.ga-modo button{white-space:nowrap}
+
 
 /* ===== v96d: barra de la Línea del tiempo (computador) con la paleta elegida ===== */
 :root body.lt-on .lt-bar,:root body.dark-mode.lt-on .lt-bar{background:var(--hero-grad);color:var(--on-primary,#fff);box-shadow:var(--shadow-lg,0 4px 18px #0004)}
