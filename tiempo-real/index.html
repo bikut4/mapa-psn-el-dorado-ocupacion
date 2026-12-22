@@ -12210,24 +12210,29 @@ const SEMR_FRK='psn_v113_semfr';
 function semrFrLee(){try{return JSON.parse(localStorage.getItem(SEMR_FRK)||'null');}catch(e){return null;}}
 const semrFrCfg=()=>{try{const c=JSON.parse(localStorage.getItem('psn_v105_fr24')||'null');return c&&c.token?c:null;}catch(e){return null;}};
 /* junta el archivo del robot y lo traído de Flightradar24: por día manda el que tenga vuelos */
-function semrJunta(rob,fr){
-  const dias={};
-  for(const src of [fr,rob])if(src&&src.dias)for(const d in src.dias){const D=src.dias[d];if((D.ll||[]).length+(D.sa||[]).length)dias[d]=D;}
+function semrJunta(rob,fr,ad){
+  /* por día manda la primera fuente que tenga vuelos: Flightradar24, OpenSky (robot), adsb.lol */
+  const dias={},usadas=new Set(),F=[[fr,'Flightradar24'],[rob,'OpenSky (robot)'],[ad,'adsb.lol']];
+  for(const [src,nom] of F)if(src&&src.dias)for(const d in src.dias){if(dias[d])continue;const D=src.dias[d];
+    if((D.ll||[]).length+(D.sa||[]).length){dias[d]=D;usadas.add(nom);}}
   if(!Object.keys(dias).length)return null;
-  return{v:1,dias,fuente:[rob&&Object.keys(rob.dias||{}).length?'OpenSky (robot)':null,fr?'Flightradar24':null].filter(Boolean).join(' + ')};
+  return{v:1,dias,fuente:[...usadas].join(' + ')};
 }
 function semrTrae(forzar){
   if(SEMR.prom&&!forzar)return SEMR.prom;
   /* primero el índice (pequeño): solo si el robot ya dejó semana.json se pide (sin error 404 antes) */
   const IDX=VIVO_URL.replace(/envivo\.json$/,'historia/indice.json');
   SEMR.prom=fetch(IDX+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
-    .then(ix=>ix&&ix.semana?fetch(SEMR_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null):null)
-    .then(rob=>{
+    .then(ix=>{
+      const pide=u=>fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+      /* v116: semana2 = archivo histórico abierto de adsb.lol (sin cuenta) */
+      return Promise.all([ix&&ix.semana?pide(SEMR_URL):null,ix&&ix.semana2&&ix.semana2.dias?pide(SEMR_URL.replace(/semana\.json$/,'semana_adsblol.json')):null]);})
+    .then(([rob,ad])=>{SEMR.ad=ad;
       SEMR.rob=rob;
       const f=rob&&(rob.fallas||[]).join(' ');
       SEMR.robErr=!rob?'el robot aún no ha dejado la operación de los últimos días':
         (!Object.keys(rob.dias||{}).length?(/403|401/.test(f||'')?'OpenSky no deja al robot traer vuelos pasados sin una cuenta (gratis) de OpenSky':'OpenSky no entregó vuelos pasados'+(f?' ('+f.slice(0,80)+')':'')):'');
-      const j=semrJunta(rob,semrFrLee());
+      const j=semrJunta(rob,semrFrLee(),ad);
       SEMR.j=j;SEMR.rot=null;SEMR.filas=null;SEMR.err=j?'':SEMR.robErr;
       if(!j){SEMR.prom=null;return null;}
       return j;})
