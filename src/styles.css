@@ -2051,3 +2051,6 @@ body.tv-pasado .tv-lin{box-shadow:0 0 0 2px var(--primary,#1d4ed8),0 10px 30px #
 .tv-tbrow .tv-pp{outline:2px dashed var(--opc);outline-offset:-2px}
 .tv-tbnota{font-size:.74rem;color:var(--text-muted,#64748b);margin:6px 2px}
 .sgm.tv-tbrow{border-style:dashed;border-left-style:dashed}
+/* ===== v108: rotación: con qué vuelo llegó el avión que sale ===== */
+.tvf-rot{display:inline-block;margin-top:2px;color:var(--text-secondary,#475569)}
+p.tvf-rot{display:block;font-size:.8rem}
