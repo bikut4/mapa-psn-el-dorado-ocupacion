@@ -2270,6 +2270,38 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 .anl-fecha{margin-left:10px;font-weight:600;opacity:.9;font-size:.9em}
 .anl-fecha:not(:empty)::before{content:'📅 '}
 :root body .tv-fecha{font-weight:600;color:var(--text-secondary);font-size:.9em}
+/* ===== v129: varias operaciones a la vez (plataforma/) ===== */
+#plLienzo{position:fixed;inset:0;z-index:1;pointer-events:none}#plLienzo[hidden],.pl-sim[hidden],#plMulti[hidden]{display:none}
+.pl-panel .tv-tabs{gap:4px}.pl-panel .tv-tabs button{padding:7px 3px;font-size:.8rem;white-space:nowrap}
+.pl-sim{padding:4px 12px 8px;border-bottom:1px solid var(--border-color)}
+.pls-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pls-top>b{font-size:1.45rem;font-variant-numeric:tabular-nums}.pls-top span{color:var(--text-secondary)}
+.pls-tira{position:relative;height:44px;margin:2px 0 4px}
+.pls-tira svg{position:absolute;inset:0 8px 14px;width:calc(100% - 16px);height:30px}.pls-tira .a{fill:var(--primary);opacity:.55}.pls-tira .b{fill:var(--danger)}
+.pls-tira input{position:absolute;left:0;right:0;bottom:0;width:100%;height:22px;margin:0;accent-color:var(--primary)}
+.pls-row{display:flex;gap:5px}.pls-vel{display:flex;gap:3px}
+.pls-row button{min-height:40px;min-width:38px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-surface-2);color:var(--text-primary);font:inherit;font-size:.82rem;font-weight:800;padding:0 6px;cursor:pointer}
+.pls-row .pri{flex:1 0 auto;white-space:nowrap}.pls-row .pri,.pls-row .on{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.plm-ops{display:grid;gap:5px}
+.plm-ops>button{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;border:1px solid var(--border-color);border-left:5px solid var(--c);border-radius:10px;background:var(--bg-surface);color:var(--text-primary);padding:6px 9px;font:inherit;cursor:pointer}
+.plm-ops>button.on{background:var(--primary-soft)}.plm-ops>button small{font-weight:700;color:var(--text-secondary)}.plm-ops>button span{grid-column:1/-1;color:var(--text-secondary);font-weight:400}
+.plm-tab{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
+.plm-tab th{text-align:left;color:var(--text-secondary);padding:3px 6px;font-weight:700}.plm-tab td{padding:4px 6px;border-top:1px solid var(--border-color)}
+.plm-tab td:nth-child(2){width:55%;display:flex;align-items:center;gap:7px}
+.plm-tab i{flex:1;height:9px;border-radius:9px;background:linear-gradient(90deg,var(--primary) var(--w),var(--bg-hover) var(--w))}.plm-tab td span{min-width:38px;text-align:right}
+.plm-tab tr.oc td{background:var(--gold-soft)}
+.plm-sel{border:1px solid var(--border-color);border-left:5px solid var(--c);border-radius:12px;padding:9px 11px;margin-top:8px}.plm-sel p{margin:4px 0}
+.plm-seg{display:flex}.plm-seg button{flex:1;padding:0 4px;font-size:.8rem}
+.plm-mia{display:flex;align-items:center;gap:8px;border:1px solid var(--border-color);border-left:5px solid var(--c);border-radius:10px;padding:2px 4px 2px 9px}.plm-mia span{flex:1}
+.plm-mia button{width:38px;height:36px;border:0;background:none;color:var(--text-secondary);font-size:1rem;cursor:pointer}
+.pl-sel input{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:42px;border:1px solid var(--border-strong);border-radius:10px;padding:0 8px;font:inherit;font-size:1rem;font-weight:700;background:var(--bg-surface);color:var(--text-primary)}
+.plm-cat{flex:0 0 66px}.pl-panel #plMulti .pl-vacio{margin:4px 2px}
+:root body.pag-plat.pl-multi .pos{opacity:.4}body.pag-plat.pl-multi .pl-spot{opacity:.75}
+@media (max-width:899px) and (orientation:portrait){body.pag-plat.pl-multi .pl-panel{max-height:50vh}}
+@media (max-width:899px) and (orientation:landscape) and (max-height:500px){.pl-sim{padding:2px 10px 5px}.pls-top>b{font-size:1.1rem}.pls-row button{min-height:34px;min-width:32px;padding:0 5px}}
+/* con el panel de Plataforma al lado, la fecha se centra en el mapa que queda libre */
+@media (min-width:900px){body.pag-plat .fecha-vis{left:calc(50% - min(380px,34vw)/2 - 6px)}}
+@media (max-width:899px) and (orientation:landscape) and (max-height:500px){body.pag-plat .fecha-vis{left:calc(50% - min(330px,46vw)/2 - 4px)}}
 </style>
 </head>
 <body>
@@ -2582,8 +2614,22 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 <!-- v121: plataforma, calles de rodaje y spots (solo en plataforma/, 45-plataforma.js) -->
 <aside class="tv-panel pl-panel" id="plPanel" hidden aria-label="Plataforma y spots">
   <div class="tv-head"><b>🛞 Plataforma y spots</b><span><button class="tv-ref" id="plTodo" title="Quitar la ruta y ver toda la plataforma">Ver todo</button><button class="lp-x" id="plMin" aria-label="Plegar o desplegar">▾</button></span></div>
-  <div class="tv-tabs" id="plModo"><button data-m="sal" class="on">🛫 Salida</button><button data-m="tras">🔁 Traslado</button><button data-m="lleg">🛬 Llegada</button></div>
+  <div class="tv-tabs" id="plModo"><button data-m="sal" class="on">🛫 Salida</button><button data-m="tras">🔁 Traslado</button><button data-m="lleg">🛬 Llegada</button><button data-m="multi">🔀 Varias</button></div>
+  <!-- v129: varias operaciones a la vez; el reloj queda a la vista aunque el panel esté plegado -->
+  <div class="pl-sim" id="plSim" hidden>
+    <div class="pls-top"><b id="plsHora">00:00</b><span id="plsRes" aria-live="off"></span></div>
+    <div class="pls-tira"><svg id="plsTira" viewBox="0 0 288 30" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="plsT" min="0" max="86399" step="1" aria-label="Hora del día"></div>
+    <div class="pls-row"><button id="plsAtr" aria-label="Cinco minutos atrás">−5</button><button id="plsPlay" class="pri">▶ Reproducir</button><button id="plsAde" aria-label="Cinco minutos adelante">+5</button><span class="pls-vel" id="plsVel" role="group" aria-label="Velocidad"><button data-x="10">×10</button><button data-x="30">×30</button><button data-x="90">×90</button></span></div>
+  </div>
   <div class="tv-body" id="plBody">
+    <div id="plMulti" hidden>
+      <div id="plmSel"></div>
+      <div class="pl-sub">En movimiento ahora</div><div id="plmAhora" class="plm-ops"></div>
+      <div class="pl-sub" id="plmCalT">Calles de rodaje</div><div id="plmCal"></div>
+      <div class="pl-sub" id="plmCoiT">Coincidencias</div><div id="plmCoi" class="plm-ops"></div>
+      <details class="pl-sec" id="plmMias"><summary id="plmMiasT">➕ Mis operaciones</summary><div id="plmForm"></div><div id="plmLista" class="plm-ops"></div></details>
+      <details class="pl-sec" id="plmCfg"><summary>⚙️ Qué se simula</summary><div id="plmOpc"></div></details>
+    </div>
     <div id="plForm"></div>
     <div id="plRes" aria-live="polite"></div>
     <details class="pl-sec" id="plEdSec"><summary id="plEdTit">✏️ Corregir los spots</summary>
@@ -3412,7 +3458,7 @@ function irPagina(m,hash){
   location.href='../'+(d?d+'/':'')+(f?'index.html':'')+(hash?'#'+hash:'');
 }
 const PRISTINE={lang:document.documentElement.getAttribute('lang')||'es',head:document.head.innerHTML,body:document.body.innerHTML};
-const CKEYS=['psn_v29_rules','psn_v31_twy','psn_v31_blds','psn_v30_pos','psn_layout_eldorado_v27_8','psn_v68_pref','psn_v76_per','psn_v76_per_v','psn_v76_per_f','psn_v88_mant','psn_v83_ga','psn_v99_hang','psn_v121_spots','psn_v128_textos'];
+const CKEYS=['psn_v29_rules','psn_v31_twy','psn_v31_blds','psn_v30_pos','psn_layout_eldorado_v27_8','psn_v68_pref','psn_v76_per','psn_v76_per_v','psn_v76_per_f','psn_v88_mant','psn_v83_ga','psn_v99_hang','psn_v121_spots','psn_v125_ops','psn_v128_textos'];
 function __touch(){try{localStorage.setItem('psn_v30_ts',String(Date.now()));}catch(e){}}
 function __snapshot(){let s='';try{for(const k of CKEYS)s+=k+'='+(localStorage.getItem(k)||'')+'\u0001';}catch(e){}return s;}
 const EMB=/*EMB*/{"ts":1797782493287,"date":"2026-12-20T16:01:33.000Z","keys":{"psn_v29_rules":"{\"rules\":[{\"source\":\"20\",\"target\":\"22\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"22\",\"target\":\"20\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"29\",\"target\":\"30\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"29\",\"target\":\"28\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"29\",\"target\":\"32\",\"condition\":\"E\",\"effect\":\"max E\"},{\"source\":\"32\",\"target\":\"33\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"31\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"34\",\"condition\":\"F1,F2\",\"effect\":\"max C\"},{\"source\":\"35\",\"target\":\"37\",\"condition\":\"E\",\"effect\":\"max D\"},{\"source\":\"35\",\"target\":\"36\",\"condition\":\"E\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"36\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"39\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"39\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"37\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"36\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"41\",\"target\":\"42\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"41\",\"target\":\"40\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"43\",\"target\":\"42\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"43\",\"target\":\"45\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"45\",\"target\":\"47\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"45\",\"target\":\"43\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"47\",\"target\":\"48\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"50\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"48\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"47\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"32\",\"target\":\"30\",\"condition\":\"F1,F2\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"29\",\"condition\":\"F1,F2\",\"effect\":\"X\"},{\"source\":\"47\",\"target\":\"45\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"35\",\"target\":\"33\",\"condition\":\"E\",\"effect\":\"X\"},{\"source\":\"34\",\"target\":\"33\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"52\",\"target\":\"53\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"52\",\"target\":\"51\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"55\",\"target\":\"56\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"55\",\"target\":\"54\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"58\",\"target\":\"59\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"58\",\"target\":\"57\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"78\",\"target\":\"79\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"78\",\"target\":\"77\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"81\",\"target\":\"82\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"81\",\"target\":\"80\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"47\",\"target\":\"49\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"E1\",\"target\":\"E1B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1\",\"target\":\"E1A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2\",\"target\":\"E2B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2\",\"target\":\"E2A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3\",\"target\":\"E3B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3\",\"target\":\"E3A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4\",\"target\":\"E4B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4\",\"target\":\"E4A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5\",\"target\":\"E5A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5\",\"target\":\"E5B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E6\",\"target\":\"E7\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E6\",\"target\":\"E8\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E8\",\"target\":\"E9\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E23\",\"target\":\"E24\",\"condition\":\"C5,C6\",\"effect\":\"no C5,C6\"},{\"source\":\"26\",\"target\":\"27\",\"condition\":\"Any\",\"effect\":\"max C\"},{\"source\":\"27\",\"target\":\"26\",\"condition\":\"E,D\",\"effect\":\"X\"},{\"source\":\"27\",\"target\":\"28\",\"condition\":\"E,D\",\"effect\":\"X\"},{\"source\":\"34\",\"target\":\"35\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"36\",\"target\":\"39\",\"condition\":\"C5,C6\",\"effect\":\"no 31B,31N\"},{\"source\":\"37\",\"target\":\"39\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"36\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"35\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"F3\",\"target\":\"F2\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"F4\",\"target\":\"F3\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"F9\",\"target\":\"F8\",\"condition\":\"C5 remoto\",\"effect\":\"No C5\"},{\"source\":\"F8\",\"target\":\"F7\",\"condition\":\"C5 remoto\",\"effect\":\"No C5\"},{\"source\":\"F7\",\"target\":\"F6\",\"condition\":\"C5 remoto\",\"effect\":\"No C5\"},{\"source\":\"F2\",\"target\":\"F1\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"E15A\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"MAX C\"},{\"source\":\"27\",\"target\":\"30\",\"condition\":\"D,E\",\"effect\":\"X\"},{\"source\":\"30\",\"target\":\"29\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"28\",\"target\":\"29\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"33\",\"target\":\"32\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"31\",\"target\":\"32\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"39\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"36\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"42\",\"target\":\"41\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"40\",\"target\":\"41\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"50\",\"target\":\"49\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"48\",\"target\":\"49\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"53\",\"target\":\"52\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"51\",\"target\":\"52\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"56\",\"target\":\"55\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"54\",\"target\":\"55\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"59\",\"target\":\"58\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"57\",\"target\":\"58\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"79\",\"target\":\"78\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"77\",\"target\":\"78\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"82\",\"target\":\"81\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"80\",\"target\":\"81\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1B\",\"target\":\"E1\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1A\",\"target\":\"E1\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2B\",\"target\":\"E2\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2A\",\"target\":\"E2\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3B\",\"target\":\"E3\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3A\",\"target\":\"E3\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4B\",\"target\":\"E4\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4A\",\"target\":\"E4\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5A\",\"target\":\"E5\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5B\",\"target\":\"E5\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E7\",\"target\":\"E6\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E8\",\"target\":\"E6\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E9\",\"target\":\"E8\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"35\",\"target\":\"34\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E16\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E16\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"G2\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:Salida únicamente hacia la derecha pasando por G6 o hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G5\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G7\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G5\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 cierra paso directo hacia la derecha por G6; sale hacia abajo pasando por G4\"},{\"source\":\"G9\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 cierra paso directo hacia la derecha por G6; sale hacia abajo pasando por G4\"},{\"source\":\"G7\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 cierra paso hacia abajo por G4; sale hacia la derecha pasando por G6\"},{\"source\":\"G7\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 cierra paso hacia abajo por G4; sale hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G5\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G7\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G6\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G4\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G5\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G5\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G7\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 condiciona salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G7\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 condiciona salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G9\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G9\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"}],\"pos\":{\"11\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"11\"},\"12\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"12\"},\"13\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"13\"},\"15\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"15\"},\"17\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"17\"},\"19\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"19\"},\"20\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"20\"},\"22\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"22\"},\"24\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"24\"},\"26\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"27\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"27\"},\"28\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"28\"},\"29\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"29\"},\"30\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"31\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"31\"},\"32\":{\"max\":\"F\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"N/A\",\"gate\":\"32\"},\"33\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"34\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"34\"},\"35\":{\"max\":\"E\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"35\"},\"36\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"36\"},\"37\":{\"max\":\"F\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"F1\",\"F2\"],\"physical\":\"N/A\",\"gate\":\"37\"},\"38\":{\"max\":\"E\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"38\"},\"39\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"39\"},\"40\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"40\"},\"41\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"41\"},\"42\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"43\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"43\"},\"45\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"45\"},\"47\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"47\"},\"48\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"48\"},\"49\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"49\"},\"50\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"51\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"51\"},\"52\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"52\"},\"53\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"53\"},\"54\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"54\"},\"55\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"55\"},\"56\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"56\"},\"57\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"58\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"59\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"60\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"61\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"62\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"63\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"64\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"65\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"no 7M8,7M9,321,32B,32Q,722,72W,73H\",\"gate\":\"Remote\"},\"66\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"67\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"68\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"71\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"71\"},\"72\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"72\"},\"73\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"73\"},\"74\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"74\"},\"75\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"75\"},\"76\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"76\"},\"77\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 40 m/no B737\",\"gate\":\"Remote\"},\"78\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Remote\"},\"79\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"79\"},\"80\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"80\"},\"81\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"81\"},\"82\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max Span: 28 m, Max Length: 30 m\",\"gate\":\"Remote\"},\"83\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"83\"},\"84\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"84\"},\"85\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"85\"},\"86\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"86\"},\"87\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"87\"},\"88\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"88\"},\"89\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"89\"},\"101\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"102\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"103\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"104\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"105\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"106\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"107\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"F1\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F2\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F3\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F4\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F5\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\"],\"physical\":\"Max Span: 29 m, Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F6\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F7\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F8\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F9\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/ no B737\",\"gate\":\"Remote\"},\"F10\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max Span: 28 m, Max Length: 30 m\",\"gate\":\"Remote\"},\"E1A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E1\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E1B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E2A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E2\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E2B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E3A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E3\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E3B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E4A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E4\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E4B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E5A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E5\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E5B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E6\":{\"max\":\"F\",\"min\":\"E\",\"groups\":[\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"Min Span: 61 m\",\"gate\":\"Cargo\"},\"E7\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"Cargo\"},\"E8\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E9\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E10\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E11\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E12\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E13\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E14\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E15\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E15A\":{\"max\":\"F\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\",\"F1\"],\"physical\":\"Max Span: 70 m\",\"gate\":\"Cargo\"},\"E15B\":{\"max\":\"F\",\"min\":\"F\",\"groups\":[\"F2\"],\"physical\":\"Min Span: 70 m\",\"gate\":\"Cargo\"},\"E15C\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max span: 28 m, Max lenght: 30 m\",\"gate\":\"Cargo\"},\"E15D\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max span: 28 m, Max lenght: 30m\",\"gate\":\"Cargo\"},\"E16\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E17\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E18\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E19\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E20\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E21\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E22\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E23\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E24\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E25\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E26\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E27\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E28\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\"],\"physical\":\"Max Span: 29 m, Max lenght: 40 m \",\"gate\":\"Cargo\"},\"G1\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Recinto\"},\"G2\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span:61 m\",\"gate\":\"Manto\"},\"G3\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G4\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G5\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G6\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G7\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G8\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G9\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"}}}","psn_v29_prefs":"{\"geo\":true,\"bg\":\"sat\",\"op\":100,\"dx\":0,\"dy\":0,\"lay\":{\"rw\":true,\"twy\":true,\"ap\":true,\"spot\":false,\"pos\":true,\"lbl\":true,\"lines\":true,\"pills\":true}}","psn_v30_pos":"{\"geo\":{\"11\":{\"x\":6830,\"y\":4056,\"rot\":35},\"12\":{\"x\":6775,\"y\":3997,\"rot\":35},\"13\":{\"x\":6703,\"y\":3955,\"rot\":35},\"15\":{\"x\":6615,\"y\":3900,\"rot\":35},\"17\":{\"x\":6517,\"y\":3823,\"rot\":40},\"19\":{\"x\":6400,\"y\":3742,\"rot\":60},\"20\":{\"x\":6381,\"y\":3615,\"rot\":125},\"22\":{\"x\":6446,\"y\":3513,\"rot\":135},\"24\":{\"x\":6614,\"y\":3539,\"rot\":200},\"26\":{\"x\":6683,\"y\":3596,\"rot\":217},\"27\":{\"x\":6773,\"y\":3666,\"rot\":197},\"28\":{\"x\":6847,\"y\":3738,\"rot\":192},\"29\":{\"x\":6896,\"y\":3700,\"rot\":217},\"30\":{\"x\":6940,\"y\":3710,\"rot\":217},\"31\":{\"x\":6958,\"y\":3834,\"rot\":217},\"32\":{\"x\":7014,\"y\":3792,\"rot\":217},\"33\":{\"x\":7077,\"y\":3813,\"rot\":217},\"34\":{\"x\":7073,\"y\":3903,\"rot\":217},\"35\":{\"x\":7133,\"y\":3894,\"rot\":217},\"36\":{\"x\":7206,\"y\":3913,\"rot\":192},\"37\":{\"x\":7208,\"y\":3999,\"rot\":217},\"38\":{\"x\":7274,\"y\":3934,\"rot\":217},\"39\":{\"x\":7268,\"y\":4001,\"rot\":217},\"40\":{\"x\":7329,\"y\":4059,\"rot\":217},\"41\":{\"x\":7373,\"y\":4059,\"rot\":212},\"42\":{\"x\":7424,\"y\":4071,\"rot\":217},\"43\":{\"x\":7458,\"y\":4151,\"rot\":217},\"45\":{\"x\":7551,\"y\":4232,\"rot\":217},\"47\":{\"x\":7653,\"y\":4293,\"rot\":217},\"48\":{\"x\":7700,\"y\":4371,\"rot\":217},\"49\":{\"x\":7745,\"y\":4371,\"rot\":217},\"50\":{\"x\":7806,\"y\":4380,\"rot\":217},\"51\":{\"x\":7853,\"y\":4482,\"rot\":217},\"52\":{\"x\":7910,\"y\":4459,\"rot\":217},\"53\":{\"x\":7943,\"y\":4490,\"rot\":217},\"54\":{\"x\":7969,\"y\":4589,\"rot\":217},\"55\":{\"x\":8025,\"y\":4567,\"rot\":242},\"56\":{\"x\":8060,\"y\":4602,\"rot\":227},\"57\":{\"x\":8119,\"y\":4632,\"rot\":232},\"58\":{\"x\":8124,\"y\":4679,\"rot\":242},\"59\":{\"x\":8193,\"y\":4689,\"rot\":227},\"60\":{\"x\":8252,\"y\":4745,\"rot\":217},\"61\":{\"x\":8330,\"y\":4794,\"rot\":212},\"65\":{\"x\":8524,\"y\":5109,\"rot\":127},\"66\":{\"x\":8586,\"y\":5035,\"rot\":127},\"67\":{\"x\":8642,\"y\":4968,\"rot\":127},\"68\":{\"x\":8697,\"y\":4901,\"rot\":127},\"71\":{\"x\":6567,\"y\":4287,\"rot\":227},\"72\":{\"x\":6503,\"y\":4232,\"rot\":227},\"73\":{\"x\":6429,\"y\":4182,\"rot\":227},\"74\":{\"x\":6370,\"y\":4132,\"rot\":227},\"75\":{\"x\":6273,\"y\":4074,\"rot\":217},\"76\":{\"x\":6174,\"y\":4002,\"rot\":187},\"77\":{\"x\":6055,\"y\":3988,\"rot\":147},\"78\":{\"x\":6069,\"y\":4067,\"rot\":122},\"79\":{\"x\":6020,\"y\":4065,\"rot\":122},\"80\":{\"x\":5973,\"y\":4141,\"rot\":97},\"81\":{\"x\":5982,\"y\":4177,\"rot\":77},\"82\":{\"x\":5953,\"y\":4230,\"rot\":77},\"83\":{\"x\":6066,\"y\":4262,\"rot\":72},\"84\":{\"x\":6136,\"y\":4308,\"rot\":37},\"85\":{\"x\":6201,\"y\":4359,\"rot\":37},\"86\":{\"x\":6267,\"y\":4408,\"rot\":37},\"87\":{\"x\":6334,\"y\":4455,\"rot\":37},\"88\":{\"x\":6395,\"y\":4502,\"rot\":37},\"89\":{\"x\":6463,\"y\":4549,\"rot\":37},\"101\":{\"x\":6194,\"y\":4635,\"rot\":217},\"102\":{\"x\":6128,\"y\":4589,\"rot\":217},\"103\":{\"x\":6063,\"y\":4540,\"rot\":217},\"104\":{\"x\":5998,\"y\":4491,\"rot\":217},\"105\":{\"x\":5934,\"y\":4442,\"rot\":217},\"106\":{\"x\":5869,\"y\":4393,\"rot\":217},\"107\":{\"x\":5805,\"y\":4345,\"rot\":217},\"F10\":{\"x\":8818,\"y\":4951,\"rot\":307},\"F9\":{\"x\":8776,\"y\":5002,\"rot\":307},\"F8\":{\"x\":8731,\"y\":5068,\"rot\":307},\"F7\":{\"x\":8675,\"y\":5129,\"rot\":307},\"F6\":{\"x\":8633,\"y\":5192,\"rot\":307},\"F5\":{\"x\":8801,\"y\":5328,\"rot\":127},\"F4\":{\"x\":8839,\"y\":5264,\"rot\":127},\"F3\":{\"x\":8883,\"y\":5196,\"rot\":127},\"F2\":{\"x\":8934,\"y\":5135,\"rot\":127},\"F1\":{\"x\":8983,\"y\":5069,\"rot\":127},\"G1\":{\"x\":1851,\"y\":1109,\"rot\":218},\"G6\":{\"x\":1809,\"y\":831,\"rot\":123},\"G2\":{\"x\":1685,\"y\":986,\"rot\":218},\"G5\":{\"x\":1683,\"y\":740,\"rot\":123},\"G3\":{\"x\":1577,\"y\":909,\"rot\":218},\"G9\":{\"x\":1562,\"y\":663,\"rot\":123},\"G8\":{\"x\":1415,\"y\":597,\"rot\":163},\"G7\":{\"x\":1450,\"y\":747,\"rot\":218},\"G4\":{\"x\":1373,\"y\":847,\"rot\":218},\"E2B\":{\"x\":7051,\"y\":5368,\"rot\":36},\"E3\":{\"x\":7190,\"y\":5389,\"rot\":36},\"E4\":{\"x\":7316,\"y\":5488,\"rot\":36},\"E4A\":{\"x\":7244,\"y\":5519,\"rot\":36},\"E4B\":{\"x\":7319,\"y\":5569,\"rot\":36},\"E3B\":{\"x\":7178,\"y\":5458,\"rot\":36},\"E3A\":{\"x\":7099,\"y\":5408,\"rot\":36},\"E2A\":{\"x\":6977,\"y\":5298,\"rot\":36},\"E1B\":{\"x\":6887,\"y\":5240,\"rot\":36},\"E1A\":{\"x\":6813,\"y\":5179,\"rot\":36},\"E5A\":{\"x\":7370,\"y\":5598,\"rot\":36},\"E5B\":{\"x\":7453,\"y\":5660,\"rot\":36},\"E5\":{\"x\":7448,\"y\":5588,\"rot\":36},\"E7\":{\"x\":7594,\"y\":5624,\"rot\":16},\"E9\":{\"x\":7750,\"y\":5736,\"rot\":36},\"E8\":{\"x\":7719,\"y\":5699,\"rot\":36},\"E6\":{\"x\":7670,\"y\":5628,\"rot\":36},\"E10\":{\"x\":7845,\"y\":5770,\"rot\":36},\"E11\":{\"x\":7967,\"y\":5855,\"rot\":36},\"E12\":{\"x\":8082,\"y\":5950,\"rot\":36},\"E13\":{\"x\":8198,\"y\":6038,\"rot\":36},\"E14\":{\"x\":8310,\"y\":6127,\"rot\":36},\"E16\":{\"x\":8509,\"y\":6284,\"rot\":36},\"E17\":{\"x\":8592,\"y\":6364,\"rot\":36},\"E28\":{\"x\":8285,\"y\":6549,\"rot\":216},\"E27\":{\"x\":8340,\"y\":6598,\"rot\":216},\"E26\":{\"x\":8404,\"y\":6646,\"rot\":216},\"E25\":{\"x\":8511,\"y\":6688,\"rot\":216},\"E24\":{\"x\":8575,\"y\":6739,\"rot\":216},\"E22\":{\"x\":8754,\"y\":6707,\"rot\":126},\"E21\":{\"x\":8793,\"y\":6640,\"rot\":126},\"E20\":{\"x\":8849,\"y\":6578,\"rot\":126},\"E19\":{\"x\":8706,\"y\":6463,\"rot\":306},\"E18\":{\"x\":8653,\"y\":6528,\"rot\":306},\"E23\":{\"x\":8655,\"y\":6785,\"rot\":181}},\"esq\":{}}"}}/*EMB_END*/;
@@ -8458,11 +8504,11 @@ function linBuildOper(){
     const i1=Math.min(n,Math.round(dep/15));
     if(llg!=null&&llg<dep){
       const a0=Math.max(0,Math.round((llg+10)/15));
-      items.push({s,mod,cat,i0:a0,i1:Math.max(a0+1,i1)});
+      items.push({s,mod,cat,i0:a0,i1:Math.max(a0+1,i1),mLl:llg,mSa:dep});
     }else{
-      items.push({s,mod,cat,i0:0,i1});                                   /* pernoctó */
+      items.push({s,mod,cat,i0:0,i1,mSa:dep});                                   /* pernoctó */
       const ev=19*60+Math.floor(rnd()*270);                               /* vuelve en la noche */
-      items.push({s,mod,cat,i0:Math.round(ev/15),i1:n,noche:1});
+      items.push({s,mod,cat,i0:Math.round(ev/15),i1:n,noche:1,mLl:ev-10});
     }
   }
   items.sort((a,b)=>a.i0-b.i0||a.i1-b.i1);
@@ -8485,7 +8531,7 @@ function linBuildOper(){
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
       const ga=!!it.ga;
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
-        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',
+        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',mLl:it.mLl,mSa:it.mSa, /* v129: minuto exacto de aterrizaje y de salida, para la simulación de plataforma */
         motivo:(ga?GA_MOTIVO:'')+(it.noche?'pernocta · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});
     }
   }
@@ -10689,7 +10735,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
     plat:[ /* v121 */
       [null,'🛞 Plataforma y spots',`Aquí ves a qué spot sale cada PSN, hacia dónde queda mirando el avión y por qué calles de rodaje se mueve.`],
       MENU,
-      ['#plModo','Tres movimientos',`${B('🛫 Salida','suave')} de la PSN a la pista, ${B('🔁 Traslado','suave')} de una PSN a otra y ${B('🛬 Llegada','suave')} de la pista a la PSN.`],
+      ['#plModo','Los movimientos',`${B('🛫 Salida','suave')} de la PSN a la pista, ${B('🔁 Traslado','suave')} de una PSN a otra y ${B('🛬 Llegada','suave')} de la pista a la PSN. En ${B('🔀 Varias','suave')} se mueven muchos aviones a la vez con el reloj corriendo, y ves qué calles están ocupadas y dónde coinciden dos.`],
       ['#nodes','Toca el mapa',`Toca una PSN para ver su ruta. En Traslado, la primera es el origen y la segunda el destino. Toca un spot amarillo para ver qué PSN lo usan.`],
       ['#plPanel','El resultado',`Muestra el spot recomendado, las otras opciones y las calles en orden. Si la asociación es dudosa te avisa, y en ${B('✏️ Corregir los spots','suave')} la cambias. En ${B('🚧 Calles cerradas','suave')} pruebas la ruta sin una calle.`],
       LEY,VOLVER],
@@ -11601,6 +11647,7 @@ function leyItems(){
   const P=(typeof PAGINA!=='undefined'&&PAGINA)||MODO||'restr';
   if(P==='edit')return [];
   const it=[];
+  if(P==='plat'&&document.body.classList.contains('pl-multi'))return [leyItem('#22c55e','f','Llega'),leyItem('#f97316','f','Sale'),leyItem('#a855f7','f','Traslado'),leyItem('#facc15','f','Calle ocupada'),leyItem('#dc2626','r','Coinciden dos aviones')]; /* v129 */
   if(P==='plat')return [leyItem('#facc15','f','Spot y sentido'),leyItem('#f97316','d','Empuje hasta el spot'),leyItem('#06b6d4','f','Rodaje'),leyItem('#22c55e','r','Entrada o salida de la PSN')]; /* v121 */
   const sel=(state.selected||[]).length>0;
   const lin=typeof LIN!=='undefined'&&LIN.on&&(LIN.stays||[]).length>0;
@@ -13161,7 +13208,7 @@ if(PAGINA==='plat')(function(){
   let ED={};try{ED=JSON.parse(localStorage.getItem(KS)||'{}')||{};}catch(e){}
   const ST={modo:'sal',psn:null,dest:null,rwy:'14L',rwyL:'14L',exit:'',cerr:['L'],elige:null,verSpot:null};
   try{const s=JSON.parse(localStorage.getItem(KP)||'{}');for(const k of ['modo','rwy','rwyL','cerr'])if(s[k])ST[k]=s[k];}catch(e){}
-  if(!['sal','tras','lleg'].includes(ST.modo))ST.modo='sal';
+  if(!['sal','tras','lleg','multi'].includes(ST.modo))ST.modo='sal';
   if(!RWYS[ST.rwy])ST.rwy='14L';if(!RWYS[ST.rwyL])ST.rwyL='14L';if(!Array.isArray(ST.cerr))ST.cerr=['L'];
   const guarda=()=>{try{localStorage.setItem(KP,JSON.stringify({modo:ST.modo,rwy:ST.rwy,rwyL:ST.rwyL,cerr:ST.cerr}));}catch(e){}};
   const guardaED=()=>{try{localStorage.setItem(KS,JSON.stringify(ED));__touch();}catch(e){toast('No se pudo guardar en este navegador.',true);}};
@@ -13240,7 +13287,7 @@ if(PAGINA==='plat')(function(){
   const MEMO=new Map();
   function camino(ini,fin,k){
     const c=ini.join()+'>'+k+'|'+ST.cerr.join();
-    if(!MEMO.has(c)){if(MEMO.size>400)MEMO.clear();MEMO.set(c,camino0(ini,fin));}
+    if(!MEMO.has(c)){if(MEMO.size>1500)MEMO.clear();MEMO.set(c,camino0(ini,fin));}
     return MEMO.get(c);
   }
   function camino0(ini,fin){
@@ -13295,9 +13342,10 @@ if(PAGINA==='plat')(function(){
     if(ST.modo==='tras'){const n=RED.ent[ST.dest];return[e=>e.t===n,'n'+n];}
     const h=new Set(esperas(RWYS[ST.rwy],true));return[(e,i)=>h.has(i),ST.rwy];
   }
-  function opciones(){
-    const id=ST.psn;if(!id)return[];
-    const [fin,kf]=finDe(),o=[];
+  const opciones=()=>ST.psn?opcionesDe(ST.psn,...finDe()):[];
+  /* v129: suelta, para que «Varias a la vez» la use con cualquier PSN y destino */
+  function opcionesDe(id,fin,kf){
+    const o=[];
     const lista=[...princ(id).map(s=>[s,0]),...alter(id).map(s=>[s,1])];
     for(const [s,alt] of lista){
       if(RED.spot[s]===undefined)continue;
@@ -13442,6 +13490,10 @@ if(PAGINA==='plat')(function(){
     return `<table class="pl-tab"><thead><tr><th>PSN</th><th>Spots</th><th>Alternos</th></tr></thead><tbody>${ordPsn.map(i=>`<tr class="${duda(i)?'dud':''}"><td><button data-psn="${i}">${i}</button></td><td>${princ(i).join(', ')||'—'}${editada(i)?' ✏️':''}</td><td>${alter(i).join(', ')||'—'}</td></tr>`).join('')}</tbody></table>`;
   }
   function pinta(encuadrar){
+    const multi=ST.modo==='multi'; /* v129: varias operaciones a la vez (48-plataforma-varias.js) */
+    document.body.classList.toggle('pl-multi',multi);
+    for(const i of ['plForm','plRes'])$(i).hidden=multi;$('plSim').hidden=$('plMulti').hidden=!multi;
+    if(multi){ST.psn=ST.dest=ST.verSpot=ST.elige=null;}
     calcula();
     document.querySelectorAll('#plModo button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.modo));
     const pon=(id,h)=>{const e=$(id);if(e.__h!==h){e.__h=h;e.innerHTML=h;}}; /* v123: solo se rehace lo que cambió */
@@ -13461,7 +13513,8 @@ if(PAGINA==='plat')(function(){
     $('plCerrTit').textContent='🚧 Calles cerradas'+(ST.cerr.length?': '+ST.cerr.join(', '):'');
     if($('plTabSec').open)$('plTab').innerHTML=tablaHtml();
     pintaRuta(ST.verSpot?null:ACT,ST.verSpot?null:LLE);marca();
-    if(encuadrar)encuadra(CAJA);
+    if(encuadrar)encuadra(multi?PLAT:CAJA);
+    if(window.__platVarias)__platVarias.sinc();
   }
   function marca(){
     const act=ST.verSpot||(ACT&&ACT.s)||'',cand=new Set(ST.verSpot?[]:OPS.map(o=>o.s));
@@ -13486,7 +13539,7 @@ if(PAGINA==='plat')(function(){
     if(chico())panel.classList.remove('min');
     ponPsn(id,ST.modo==='tras'&&!!ST.psn&&id!==ST.psn&&!ST.verSpot);
   };
-  function ponSpot(s){ST.verSpot=s;if(chico())panel.classList.remove('min');pinta(false);
+  function ponSpot(s){if(ST.modo==='multi')return;ST.verSpot=s;if(chico())panel.classList.remove('min');pinta(false);
     const v=psnDe(s),n=RED.N[RED.spot[s]],ps=[n,...v.map(i=>[GEO.pos[i].x,GEO.pos[i].y])];
     encuadra({x1:Math.min(...ps.map(p=>p[0])),y1:Math.min(...ps.map(p=>p[1])),x2:Math.max(...ps.map(p=>p[0])),y2:Math.max(...ps.map(p=>p[1]))});}
   /* el mapa captura el puntero: el toque en un spot se reconoce aquí, sin arrastre */
@@ -13526,7 +13579,10 @@ if(PAGINA==='plat')(function(){
   armaRed();pintaSpots();pintaCalles();pinta(false);
   setTimeout(()=>encuadra(PLAT,0),500);
   /* para las pruebas y la consola */
-  window.__plat={ST,PLT,get red(){return RED;},pinta,opciones:(id,rwy)=>{ST.modo='sal';ST.psn=id;ST.rwy=rwy||ST.rwy;ST.elige=null;ST.verSpot=null;pinta(false);return OPS.map(o=>({s:o.s,d:o.d,alt:o.alt,emp:Math.round(o.emp.m),m:o.r?Math.round(o.r.m):null,c:o.r?calles(o.r):[]}));},
+  window.__plat={ST,PLT,
+    /* v129: lo que usa 48-plataforma-varias.js */
+    motor:{RWYS,EXIT,U,LISTA:ordPsn,princ,duda,esperas,camino,opcionesDe,entrada,encuadra,chico,ED:()=>ED,dPista},
+    get red(){return RED;},pinta,opciones:(id,rwy)=>{ST.modo='sal';ST.psn=id;ST.rwy=rwy||ST.rwy;ST.elige=null;ST.verSpot=null;pinta(false);return OPS.map(o=>({s:o.s,d:o.d,alt:o.alt,emp:Math.round(o.emp.m),m:o.r?Math.round(o.r.m):null,c:o.r?calles(o.r):[]}));},
     ruta:()=>({act:ACT&&ACT.s,m:ACT&&ACT.r?ACT.r.m:LLE&&LLE.r?LLE.r.m:null,c:ACT&&ACT.r?calles(ACT.r):LLE&&LLE.r?calles(LLE.r):[]})};
 })();
 /* v126: aclaración de la fecha que se está viendo, en todos los apartados con tiempo.
@@ -13609,6 +13665,436 @@ window.fechaVista=function(x){FV_PROPIO=x==null?null:x;try{fvPinta();}catch(e){}
     b.innerHTML='🔤<span class="mlbl"> Editar textos</span>';
     b.onclick=()=>{$('modoRow').classList.remove('abierto');$('modoTog').setAttribute('aria-expanded','false');TXT.tocar(true);};ini.before(b);}
 }
+/* ===================== v129: VARIAS OPERACIONES A LA VEZ (Plataforma, pestaña «🔀 Varias») =====================
+   Simula el día completo: cada llegada, salida y traslado rueda por la ruta que calcula 45-plataforma.js.
+   - Operación (`O`): k = 'L' llegada | 'S' salida | 'T' traslado, t = segundo del día en que empieza.
+   - `arma()` le pone horas a cada una; `reserva` guarda quién pasa por cada nodo y tramo de la red y a
+     qué hora, y de ahí salen las coincidencias. Con «Esperan su turno», la salida espera en su PSN y la
+     llegada en la salida de pista hasta que su ruta quede libre; sin esperas, solo se anotan.
+   - Las pistas se reparten con una separación mínima; los que esperan para despegar hacen cola.
+   - Los aviones se pintan en un canvas ENCIMA del mapa (#plLienzo). No los pases al SVG: cada cuadro
+     redibujaría el mapa entero y en celular se ahoga (ver v123). */
+if(PAGINA==='plat')(function(){
+  const M=__plat.motor,ST=__plat.ST,PLT=__plat.PLT,red=()=>__plat.red;
+  const KC='psn_v125_sim',KO='psn_v125_ops',DIA=86400;
+  const COL={L:'#22c55e',S:'#f97316',T:'#a855f7'},ICO={L:'🛬',S:'🛫',T:'🔁'},NOM={L:'Llegada',S:'Salida',T:'Traslado'};
+  const HOLG=15,COLA=70*SC,ROLL=55,TOPE=1800; /* s entre dos aviones por un punto; m entre los de la cola; s en pista; espera máxima */
+  const C={src:'banco',dir:'14',lle:'amb',sal:'amb',esp:true,v:15,emp:5,sep:90,x:30};
+  try{const s=JSON.parse(localStorage.getItem(KC)||'{}');for(const k in C)if(typeof s[k]===typeof C[k])C[k]=s[k];}catch(e){}
+  if(!['banco','real','mias'].includes(C.src))C.src='banco';
+  let MIAS=[];try{MIAS=JSON.parse(localStorage.getItem(KO)||'[]');}catch(e){}
+  if(!Array.isArray(MIAS))MIAS=[];
+  MIAS=MIAS.filter(o=>o&&COL[o.k]&&M.LISTA.includes(o.psn)&&o.t>=0&&o.t<DIA);
+  const guardaC=()=>{try{localStorage.setItem(KC,JSON.stringify(C));}catch(e){}};
+  const guardaO=()=>{try{localStorage.setItem(KO,JSON.stringify(MIAS));__touch();}catch(e){toast('No se pudo guardar en este navegador.',true);}};
+  const dos=n=>('0'+n).slice(-2);
+  const hms=(t,seg)=>{t=Math.max(0,Math.min(DIA-1,Math.floor(t)));return dos(Math.floor(t/3600))+':'+dos(Math.floor(t/60)%60)+(seg?':'+dos(t%60):'');};
+  const dura=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min'+(Math.round(s%60)?' '+Math.round(s%60)+' s':'');
+  const PIS=q=>({'14':{n:'14L',s:'14R'},'32':{n:'32R',s:'32L'}})[C.dir][q];
+  const pistasDe=q=>q==='amb'?[PIS('n'),PIS('s')]:[PIS(q)];
+
+  /* ---------- de dónde salen los vuelos ---------- */
+  let OPS=[],FUERA=0,REAL={dia:'',dias:[],stays:null};
+  const deEstancias=(L,m)=>{const o=[];
+    for(const s of L){
+      if(!PLT.psn[s.psn]||!M.LISTA.includes(s.psn)){FUERA++;continue;}
+      const {ll,sa,vl,vs}=m(s),b={psn:s.psn,mod:s.modelo,cat:s.cat};
+      if(ll!=null&&ll>=0&&ll<DIA)o.push({...b,k:'L',v:vl,t:ll});
+      if(sa!=null&&sa>=0&&sa<DIA)o.push({...b,k:'S',v:vs,t:sa});
+    }
+    return o;};
+  function vuelos(){
+    FUERA=0;let o=[];
+    if(C.src==='banco'){if(linBuildOper())o=deEstancias(LIN.stays,s=>({ll:s.mLl==null?null:s.mLl*60,sa:s.mSa==null?null:s.mSa*60,vl:s.vuelo,vs:s.vuelo}));}
+    else if(C.src==='real'&&REAL.stays){const t0=REAL.t0;
+      o=deEstancias(REAL.stays,s=>({ll:s.tIn?(s.ld||s.tIn-480)-t0:null,sa:s.sinSal||!s.tOut?null:s.tOut-t0,vl:s.vin||s.vuelo||'',vs:s.vuelo||''}));}
+    return o.concat(MIAS.map(x=>({...x,cat:x.cat||'C',mia:x})));
+  }
+  /* un día de la operación real que guarda el robot */
+  async function traeReal(dia){
+    const j=await semrTrae();const D=j?semrDias():[];
+    if(!D.length)throw new Error(SEMR.err||'no hay vuelos guardados');
+    REAL.dias=D;REAL.dia=D.some(x=>x.d===dia)?dia:(D.length>1?D[D.length-2]:D[0]).d; /* el último día completo */
+    REAL.t0=perMedianoche(REAL.dia);
+    const p=periodoDatos(REAL.t0,1,{vuelos:semrRot()});REAL.stays=p?p.stays:[];
+  }
+
+  /* ---------- rutas ---------- */
+  let RUT=new Map(),HX={};
+  const enSpot=(id,s)=>{ /* puntos de la calle que tapa el empuje, de la entrada de la PSN al spot */
+    const R=red(),a=R.N[R.ent[id]],b=R.N[R.spot[s]],dx=b[0]-a[0],dy=b[1]-a[1],q=dx*dx+dy*dy,o=[];
+    R.N.forEach((p,i)=>{let t=q?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/q:0;t=Math.max(0,Math.min(1,t));if(Math.hypot(a[0]+dx*t-p[0],a[1]+dy*t-p[1])<2)o.push(i);});
+    return o;};
+  function via(r){ /* recorrido con distancias acumuladas, en metros */
+    if(r.pts)return r;const {N,E}=red();r.pts=[N[E[r.t[0]].f],...r.t.map(i=>N[E[i].t])];r.cum=[0];
+    for(const i of r.t)r.cum.push(r.cum[r.cum.length-1]+E[i].l/SC);return r;}
+  function rutas(o,rwy){
+    const kk=[o.k,o.psn,o.dest||'',rwy||''].join('|');if(RUT.has(kk))return RUT.get(kk);
+    const R=red();let L=[];
+    if(o.k==='L'){const n=R.ent[o.psn];
+      for(const x of M.EXIT[rwy]){const r=M.camino(M.esperas([x],false),e=>e.t===n,'n'+n);if(r){L=[{r,x}];break;}}
+    }else{
+      let fin,k;
+      if(o.k==='T'){const n=R.ent[o.dest];fin=e=>e.t===n;k='n'+n;}
+      else{const h=HX[rwy]||(HX[rwy]=new Set(M.esperas(M.RWYS[rwy],true)));fin=(e,i)=>h.has(i);k=rwy;}
+      const T=M.opcionesDe(o.psn,fin,k).filter(x=>x.r),P=T.filter(x=>!x.alt);
+      L=(P.length?P:T).slice(0,2).map(x=>({r:x.r,s:x.s,d:x.d,emp:x.emp,tapa:x.s?enSpot(o.psn,x.s):[R.ent[o.psn]]}));
+    }
+    L.forEach(x=>via(x.r));RUT.set(kk,L);return L;
+  }
+
+  /* ---------- tramos: la calle entre dos cruces, para pintar lo ocupado ---------- */
+  let TRAMO=null,TPATH={},VEC=[]; /* VEC: puntos a menos de 30 m, por si dos calles van casi pegadas */
+  function tramos(){
+    const {V,E,N}=red(),n=E.length/2,p=Array.from({length:n},(_,i)=>i),f=i=>{while(p[i]!==i)i=p[i]=p[p[i]];return i;};
+    for(const v of V)if(v.length===2&&E[v[0]].ref===E[v[1]].ref)p[f(v[0]>>1)]=f(v[1]>>1);
+    VEC=N.map(a=>N.reduce((o,b,j)=>{if(Math.hypot(a[0]-b[0],a[1]-b[1])<30*SC)o.push(j);return o;},[]));
+    TRAMO=p.map((_,i)=>f(i));TPATH={};
+    for(let i=0;i<n;i++){const t=TRAMO[i],q=TPATH[t]||(TPATH[t]=new Path2D()),a=N[E[2*i].f],b=N[E[2*i].t];q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);}
+  }
+
+  /* ---------- tiempos y coincidencias ---------- */
+  let NOD,TRA,PISTA;
+  const mps=()=>C.v*.5144;
+  function visitas(o,x,t0){ /* t0 = empieza a moverse en plataforma (empuje o salida de la pista) */
+    const {E}=red(),v=o.k==='T'?mps()*.55:mps(),n=[],e=[];let a=t0,b=t0;
+    if(o.k!=='L'){const auto=/^F/.test(o.psn)||!x.s;
+      b=t0+(o.k==='T'?Math.max(60,x.emp.m/1.2):auto?Math.max(40,x.emp.m/2.5):Math.max(C.emp*60,x.emp.m/1.5+30));
+      for(const i of x.tapa)n.push({n:i,a,b,fijo:1});}
+    const r=x.r;
+    r.t.forEach((i,j)=>{const ta=b+r.cum[j]/v,tb=b+r.cum[j+1]/v,w=E[i];e.push({u:i>>1,d:i&1,a:ta,b:tb,i});
+      if(j<r.t.length-1||o.k!=='S')n.push({n:w.t,a:tb,b:tb+(j===r.t.length-1?20:0),i});});
+    return{n,e,a,b,c:b+r.m/v,v};
+  }
+  /* primera coincidencia (o todas) con lo que ya está programado */
+  function choca(V,todas){
+    const {E}=red(),H=todas?new Map():null;
+    const anota=(o,tipo,nodo,t,falta,i)=>{const c={o,tipo,nodo,t,falta,ref:i!=null?E[i].ref:''};if(!todas)return c;
+      const p=['pegado','cruce','spot','frente'],y=H.get(o);if(!y||p.indexOf(tipo)>p.indexOf(y.tipo))H.set(o,c);return null;};
+    for(const x of V.e){const L=TRA.get(x.u);if(L)for(const y of L)if(x.d!==y.d&&x.a<y.b&&y.a<x.b){
+      const c=anota(y.o,'frente',E[x.i].t,Math.max(x.a,y.a),y.b-x.a+1,x.i);if(c)return c;}}
+    for(const x of V.n)for(const k of VEC[x.n]){const L=NOD.get(k);if(L)for(const y of L)if(x.a<y.b+HOLG&&y.a<x.b+HOLG){
+      const tipo=x.fijo||y.fijo?'spot':(x.i===y.i?'pegado':'cruce');
+      const c=anota(y.o,tipo,x.n,Math.max(x.a,y.a),y.b+HOLG-x.a+1,x.i!=null?x.i:y.i);if(c)return c;}}
+    return todas?[...H.values()]:null;
+  }
+  const mete=(m,k,x)=>{const l=m.get(k);if(l)l.push(x);else m.set(k,[x]);};
+  function hueco(rwy,t){ /* primer momento libre de la pista desde t */
+    const L=PISTA[rwy]||(PISTA[rwy]=[]);let i=0;
+    for(const u of L){if(u-t>=C.sep)break;if(t-u<C.sep)t=u+C.sep;i++;}
+    return{t,i};}
+  const ocupaPista=(rwy,h)=>PISTA[rwy].splice(h.i,0,h.t);
+  function programaLlegada(o){
+    let m=null;
+    for(const w of pistasDe(C.lle)){const x=rutas(o,w)[0];if(!x)continue;const h=hueco(w,o.t),k=h.t+x.r.m/mps();if(!m||k<m.k)m={w,x,h,k};}
+    if(!m)return false;ocupaPista(m.w,m.h);o.rwy=m.w;o.x=m.x;o.tp=m.h.t;return true;
+  }
+  function programa(o){
+    let ops;
+    if(o.k==='L')ops=[{w:o.rwy,x:o.x}];
+    else if(o.k==='T')ops=rutas(o).map(x=>({w:'',x}));
+    else ops=pistasDe(C.sal).flatMap(w=>rutas(o,w).map(x=>({w,x})));
+    let m=null;
+    for(const q of ops){
+      const ini=o.k==='L'?o.tp+ROLL:o.t;let d=0,V=visitas(o,q.x,ini),por=null,falla=false;
+      if(C.esp)for(let n=0;;n++){const c=choca(V);if(!c)break;por=por||c;d+=Math.max(5,c.falta);
+        if(d>TOPE||n>80){d=0;V=visitas(o,q.x,ini);falla=true;break;}V=visitas(o,q.x,ini+d);}
+      const h=o.k==='S'?hueco(q.w,V.c):null,k=(h?h.t:V.c)+(falla?1e5:0);
+      if(!m||k<m.k-20)m={...q,d,V,por,h,k,falla};
+    }
+    if(!m)return false;
+    o.rwy=m.w;o.x=m.x;o.d=m.d;o.V=m.V;o.por=m.d>=1?m.por:null;o.hit=(C.esp&&!m.falla)?[]:choca(m.V,true);
+    if(m.h){ocupaPista(m.w,m.h);o.tp=m.h.t;}
+    for(const v of m.V.n){v.o=o;mete(NOD,v.n,v);}for(const v of m.V.e){v.o=o;mete(TRA,v.u,v);}
+    o.t0=o.k==='L'?o.tp:o.t;o.t1=o.k==='S'?o.tp+ROLL:m.V.c+15;
+    /* calles que ocupa, seguidas */
+    const {E}=red(),z=[];
+    if(o.k!=='L'&&o.x.s)z.push({r:PLT.spots[o.x.s].c,a:m.V.a,b:m.V.b});
+    for(const e of m.V.e){const r=E[e.i].ref;if(!r)continue;const u=z[z.length-1];if(u&&u.r===r&&e.a-u.b<3)u.b=e.b;else z.push({r,a:e.a,b:e.b});}
+    if(o.k==='S'&&z.length)z[z.length-1].b=Math.max(z[z.length-1].b,o.tp);
+    o.z=z;return true;
+  }
+  let LISTO=false,TURNO=0,EV=[],SINR=0,FIRMA='';
+  const pausa=()=>new Promise(r=>setTimeout(r,0));
+  /* arma el día por partes, para no congelar el celular */
+  async function arma(){
+    const yo=++TURNO;LISTO=false;SEL=null;NOD=new Map();TRA=new Map();PISTA={};RUT=new Map();HX={};SINR=0;tramos();
+    $('plsRes').textContent='Calculando…';lienzo();
+    const O=vuelos().sort((a,b)=>a.t-b.t),ok=[];let t=performance.now();
+    const cede=async()=>{if(performance.now()-t<24)return true;await pausa();t=performance.now();return yo===TURNO;};
+    for(const o of O)if(o.k==='L'){o.listo=programaLlegada(o);if(!await cede())return;}
+    /* las llegadas ya tienen pista y van primero cuando empatan */
+    O.sort((a,b)=>(a.k==='L'?a.tp+ROLL:a.t)-(b.k==='L'?b.tp+ROLL:b.t));
+    for(const o of O){if((o.k==='L'&&!o.listo)||!programa(o)){SINR++;continue;}ok.push(o);if(!await cede())return;}
+    OPS=ok.sort((a,b)=>a.t0-b.t0);OPS.forEach((o,i)=>o.i=i);
+    EV=[];for(const o of OPS){if(o.por)EV.push({o,...{c:o.por},t:o.k==='L'?o.V.a-o.d:o.t});for(const c of o.hit)EV.push({o,c,t:c.t});}
+    EV.sort((a,b)=>a.t-b.t);
+    LISTO=true;HORA=-1;tira();
+    if(!OPS.some(o=>o.t0<T+300&&o.t1>T)&&OPS.length&&!YAFUE){T=Math.max(0,OPS.reduce((m,o)=>Math.abs(o.t0-T)<Math.abs(m.t0-T)?o:m).t0);}
+    YAFUE=true;opciones();mias();muestra(true);
+  }
+
+  /* ---------- dónde va cada avión ---------- */
+  const lerpA=(a,b,f)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*f;};
+  const rumbo=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
+  function en(r,s){s=Math.max(0,Math.min(r.m,s));let lo=0,hi=r.cum.length-2;while(lo<hi){const m=(lo+hi+1)>>1;if(r.cum[m]<=s)lo=m;else hi=m-1;}
+    const a=r.pts[lo],b=r.pts[lo+1],l=r.cum[lo+1]-r.cum[lo],f=l?(s-r.cum[lo])/l:0;return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,j:lo};}
+  const porVia=(r,s)=>{const p=en(r,s),a=en(r,s-14),b=en(r,s+14);p.h=Math.atan2(b.y-a.y,b.x-a.x);return p;};
+  const porLinea=(L,f)=>{let t=0;const l=[];for(let i=1;i<L.length;i++){l.push(Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]));t+=l[i-1];}
+    let s=t*f,i=0;while(i<l.length-1&&s>l[i]){s-=l[i];i++;}const g=l[i]?Math.min(1,s/l[i]):0;
+    return{x:L[i][0]+(L[i+1][0]-L[i][0])*g,y:L[i][1]+(L[i+1][1]-L[i][1])*g,h:rumbo(L[i],L[i+1])};};
+  function sobrePista(rwy,p,ade){const op={'14L':'32R','32R':'14L','14R':'32L','32L':'14R'}[rwy],A=GEO.rw[rwy],B=GEO.rw[op],l=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/l,(B[1]-A[1])/l];
+    const t=Math.max(0,Math.min(l,(p[0]-A[0])*u[0]+(p[1]-A[1])*u[1]+ade*SC));return[A[0]+u[0]*t,A[1]+u[1]*t];}
+  /* lugar, rumbo y qué está haciendo en el momento t */
+  function estado(o,t){
+    const V=o.V,r=o.x.r,P0=GEO.pos[o.psn];
+    if(o.k==='L'){
+      if(t<o.tp+ROLL){const f=(t-o.tp)/ROLL,A=GEO.rw[o.rwy],q=r.pts[0],L=[A,sobrePista(o.rwy,q,-140),q];
+        return{...porLinea(L,1-(1-f)*(1-f)*(.6+.4*(1-f))),fase:'pista'};}
+      if(t<V.a){const p=porVia(r,0);p.fase='turno'; /* si hay varios esperando en la misma salida, quedan en fila hacia la pista */
+        const n=VIVAS.filter(q=>q!==o&&q.k==='L'&&q.x.x===o.x.x&&q.tp<o.tp&&t<q.V.a).length;p.x-=Math.cos(p.h)*45*SC*n;p.y-=Math.sin(p.h)*45*SC*n;return p;}
+      if(t<V.c){const p=porVia(r,(t-V.b)*V.v);p.fase='rueda';return p;}
+      const p=porLinea([r.pts[r.pts.length-1],[P0.x,P0.y]],Math.min(1,(t-V.c)/15));p.fase='entra';return p;
+    }
+    const emp=o.x.emp.pts,e1=emp[1]||r.pts[0];
+    const h0=/^F/.test(o.psn)||!o.x.s?rumbo([P0.x,P0.y],e1):rumbo(e1,[P0.x,P0.y]);
+    if(t<V.a)return{x:P0.x,y:P0.y,h:h0,fase:'turno'};
+    if(t<V.b){
+      const auto=/^F/.test(o.psn)||!o.x.s,dur=auto?V.b-V.a:Math.min((V.b-V.a)*.75,Math.max(30,o.x.emp.m/1.5)),f=Math.min(1,(t-V.a)/dur);
+      const L=o.x.s?[[P0.x,P0.y],e1,r.pts[0]]:[[P0.x,P0.y],r.pts[0]],p=porLinea(L,f);
+      const u=o.x.s?M.U[o.x.d]:null,h1=u?Math.atan2(u[1],u[0]):p.h;p.h=lerpA(h0,h1,f*f*(3-2*f));p.fase=f<1?'empuje':'spot';return p;}
+    if(t<V.c||o.k==='T'){
+      if(o.k==='T'&&t>=V.c){const D=GEO.pos[o.dest],p=porLinea([r.pts[r.pts.length-1],[D.x,D.y]],Math.min(1,(t-V.c)/15));p.fase='entra';return p;}
+      let s=(t-V.b)*V.v;const q=cola(o,t),tope=r.m-q.m;const p=porVia(r,Math.min(s,tope));p.fase=s>tope?'cola':'rueda';p.q=q.n;return p;}
+    if(t<o.tp){const q=cola(o,t),p=porVia(r,r.m-q.m);p.fase='cola';p.q=q.n;return p;}
+    const f=(t-o.tp)/ROLL,q=r.pts[r.pts.length-1],a=sobrePista(o.rwy,q,60),b=sobrePista(o.rwy,q,2300);
+    if(f<.2)return{...porLinea([q,a],f/.2),fase:'pista'};
+    const g=(f-.2)/.8;return{...porLinea([a,b],g*g),fase:'pista',al:g>.85?(1-g)/.15:1};
+  }
+  /* los que llegaron antes al mismo punto de espera; al despegar el primero, los demás avanzan */
+  function cola(o,t){
+    let m=0,n=0;const f=o.x.r.t[o.x.r.t.length-1];
+    for(const q of VIVAS)if(q!==o&&q.k==='S'&&q.x.r.t[q.x.r.t.length-1]===f&&q.V.c<o.V.c&&q.tp<o.tp&&t<q.tp+10&&q.V.c<=t){
+      m+=70*Math.min(1,Math.max(0,1-(t-q.tp)/10));if(t<q.tp)n++;}
+    return{m:Math.min(m,Math.max(0,o.x.r.m-20)),n};}
+
+  /* ---------- lienzo ---------- */
+  const cv=document.createElement('canvas');cv.id='plLienzo';cv.hidden=true;$('mapWrap').after(cv);
+  const cx=cv.getContext('2d');
+  let T=(()=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':').map(Number);return(h%24)*3600+m*60;})();
+  let VIVAS=[],SEL=null,JUEGA=false,raf=0,ult=0,HORA=-1,YAFUE=false,PUNTOS=[];
+  const SIL={};
+  function silueta(o){
+    const v=avDe(o.mod,o.cat),d=v&&v.d,k=d?d.b+'_'+d.l:'';if(!d)return null;
+    return SIL[k]||(SIL[k]={d,p:[avAla(d),...avWinglets(d),avEstab(d),avFus(d)].map(s=>new Path2D(s))});}
+  const activa=()=>ST.modo==='multi';
+  function lienzo(){
+    if(!activa())return;
+    const w=vw(),h=vh(),r=Math.min(devicePixelRatio||1,M.chico()?1.75:2),W=Math.round(w*r),H=Math.round(h*r);
+    if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv.style.width=w+'px';cv.style.height=h+'px';}
+    cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,W,H);PUNTOS=[];if(!LISTO)return;
+    const K=cam.k,mapa=()=>cx.setTransform(K*r,0,0,K*r,(w/2-cam.cx*K)*r,(h/2-cam.cy*K)*r);
+    const X=x=>(x-cam.cx)*K+w/2,Y=y=>(y-cam.cy)*K+h/2;
+    VIVAS=OPS.filter(o=>o.t0-.5<=T&&T<o.t1);
+    const E=red().E,oc=new Map();
+    for(const o of VIVAS){const s=o.s=estado(o,T);let u=-1;
+      if(s.j!=null&&s.fase!=='turno')u=o.x.r.t[s.j]>>1;else if(s.fase==='empuje'||s.fase==='spot')u=o.x.r.t[0]>>1;
+      if(u>=0){const t=TRAMO[u];oc.set(t,(oc.get(t)||0)+1);}}
+    mapa();cx.lineCap='round';cx.lineJoin='round';
+    for(const [t,n] of oc){cx.lineWidth=Math.max(24,9/K);cx.strokeStyle=n>1?'rgba(249,115,22,.75)':'rgba(250,204,21,.7)';cx.stroke(TPATH[t]);}
+    if(SEL&&SEL.t1>T){const q=SEL.x.r.pts,l=()=>{cx.beginPath();if(SEL.k!=='L'){const p=GEO.pos[SEL.psn];cx.moveTo(p.x,p.y);if(SEL.x.emp.pts[1])cx.lineTo(...SEL.x.emp.pts[1]);cx.lineTo(...q[0]);}else cx.moveTo(...q[0]);
+        for(const p of q)cx.lineTo(p[0],p[1]);if(SEL.k!=='S'){const p=GEO.pos[SEL.k==='T'?SEL.dest:SEL.psn];cx.lineTo(p.x,p.y);}cx.stroke();};
+      cx.lineWidth=Math.max(18,7/K);cx.strokeStyle='#083344';l();cx.lineWidth=Math.max(11,4/K);cx.strokeStyle='#06b6d4';l();}
+    /* coincidencias de este momento */
+    cx.setTransform(r,0,0,r,0,0);
+    for(const e of EV){if(e.c.t>T+25)continue;if(e.c.t<T-25||e.c===e.o.por)continue;const n=red().N[e.c.nodo];
+      cx.beginPath();cx.arc(X(n[0]),Y(n[1]),Math.max(20,60*K),0,7);cx.fillStyle='rgba(220,38,38,.2)';cx.fill();cx.lineWidth=3;cx.strokeStyle='#dc2626';cx.stroke();}
+    for(const o of VIVAS){const s=o.s,v=silueta(o),env=v?v.d.b:35,x=X(s.x),y=Y(s.y),px=Math.max(env*SC*K,M.chico()?19:22);
+      PUNTOS.push([o,x,y]);if(x<-60||y<-60||x>w+60||y>h+60)continue;
+      cx.globalAlpha=s.al==null?1:s.al;
+      if(o===SEL){cx.beginPath();cx.arc(x,y,px*.8,0,7);cx.lineWidth=3;cx.strokeStyle='#06b6d4';cx.stroke();}
+      cx.save();cx.translate(x,y);cx.rotate(s.h+Math.PI/2);
+      if(v){const z=px/env;cx.scale(z,z);cx.lineWidth=2.4/z;cx.strokeStyle='#0b1220';for(const p of v.p)cx.stroke(p);cx.fillStyle=COL[o.k];for(const p of v.p)cx.fill(p);}
+      cx.restore();cx.globalAlpha=1;}
+    const rot=K>.17||VIVAS.length<(M.chico()?4:9);
+    if(rot||SEL){cx.font='800 11px system-ui,sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.lineJoin='round';
+      for(const [o,x,y] of PUNTOS){if(!rot&&o!==SEL)continue;const t=o.v||o.psn,f=y+Math.max(24,env2(o)*K*.6+12);cx.strokeStyle='#0f172a';cx.strokeText(t,x,f);cx.fillStyle='#fff';cx.fillText(t,x,f);}}
+  }
+  const env2=o=>(ENV_STD[o.cat]||35)*SC;
+  /* sigue al mapa cuando se mueve o se acerca */
+  let pend=0;const _gcV=window.__geoCam;
+  window.__geoCam=function(){_gcV();if(activa()&&!pend)pend=requestAnimationFrame(()=>{pend=0;lienzo();});};
+
+  /* ---------- reloj ---------- */
+  let ultTxt=0;
+  function cuadro(w){
+    raf=0;if(!JUEGA||!activa())return;
+    const dt=Math.min(200,w-ult);
+    if(dt>=(M.chico()?32:15)){ult=w;T+=dt/1000*C.x;if(T>=DIA){T=DIA-1;para();}
+      lienzo();if(w-ultTxt>450){ultTxt=w;muestra(false,true);}}
+    if(JUEGA)raf=requestAnimationFrame(cuadro);
+  }
+  function para(){JUEGA=false;$('plsPlay').textContent='▶ Reproducir';muestra();}
+  function anda(){if(!LISTO)return;if(T>=DIA-2)T=0;JUEGA=true;ult=performance.now();$('plsPlay').textContent='⏸ Pausar';if(!raf)raf=requestAnimationFrame(cuadro);}
+  function va(t){T=Math.max(0,Math.min(DIA-1,t));muestra(true);}
+
+  /* ---------- panel ---------- */
+  const pon=(id,h)=>{const e=$(id);if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+  const FASE={pista:o=>(o.k==='L'?'Aterrizando por la ':'Despegando por la ')+o.rwy,entra:o=>'Entrando a la PSN '+(o.k==='T'?o.dest:o.psn),
+    empuje:o=>/^F/.test(o.psn)||!o.x.s?'Saliendo de la PSN':'Empuje hasta el spot '+o.x.s,spot:o=>'Encendiendo en el spot '+o.x.s,
+    cola:o=>'En espera para la '+o.rwy+(o.s.q?', '+(o.s.q+1)+'.º en la cola':''),
+    turno:o=>'Espera su turno'+(o.k==='L'?' al dejar la pista':' en la PSN')+(o.por?' por '+nomV(o.por.o):''),
+    rueda:o=>{const r=red().E[o.x.r.t[o.s.j]].ref;return 'Rodando'+(r?' por '+r:'');}};
+  const nomV=o=>esc(o.v||NOM[o.k]+' '+o.psn);
+  const deA=o=>o.k==='L'?o.rwy+' → '+o.psn:o.k==='S'?o.psn+' → '+o.rwy:o.psn+' → '+o.dest;
+  const TIPO={frente:'de frente',cruce:'en un cruce',pegado:'muy seguidos',spot:'con el spot o el empuje ocupado'};
+  const donde=c=>c.ref?' en '+esc(c.ref):'';
+  const fila=(o,txt,att)=>`<button ${att} class="${o===SEL?'on':''}" style="--c:${COL[o.k]}"><b>${ICO[o.k]} ${nomV(o)}</b><small>${deA(o)}</small><span>${txt}</span></button>`;
+  function calles(h){ /* minutos con al menos un avión y máximo a la vez, en la hora h */
+    const a=h*3600,b=a+3600,m={};
+    for(const o of OPS){if(o.t1<a||o.t0>b)continue;for(const z of o.z)if(z.b>a&&z.a<b)(m[z.r]=m[z.r]||[]).push([Math.max(a,z.a),Math.min(b,z.b),o]);}
+    return Object.entries(m).filter(([r])=>r!=='CATAM').map(([r,L])=>{L.sort((x,y)=>x[0]-y[0]);let oc=0,f=a;for(const [i,j] of L){if(j>f){oc+=j-Math.max(f,i);f=j;}}
+      const q=[];for(const [i,j] of L)q.push([i,1],[j,-1]);q.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);let n=0,mx=0;for(const x of q){n+=x[1];mx=Math.max(mx,n);}
+      return{r,oc:oc/36,mx,n:new Set(L.map(x=>x[2])).size};}).sort((x,y)=>y.oc-x.oc);
+  }
+  function muestra(todo,juega){
+    if(!activa())return;
+    $('plsHora').textContent=hms(T,1);const R=$('plsT');if(document.activeElement!==R||juega||todo)R.value=T;
+    fecha();if(!juega)lienzo();
+    if(!LISTO)return;
+    const n=k=>VIVAS.filter(o=>o.k===k).length,ref=new Map();
+    $('plsRes').innerHTML=VIVAS.length?`<b>${VIVAS.length}</b> en movimiento · 🛬 ${n('L')} · 🛫 ${n('S')}${n('T')?' · 🔁 '+n('T'):''}`:'Nadie se mueve ahora';
+    if($('plPanel').classList.contains('min')&&M.chico()&&!todo)return;
+    for(const o of VIVAS)for(const z of o.z)if(z.a<=T&&T<z.b)ref.set(z.r,(ref.get(z.r)||0)+1);
+    pon('plmAhora',VIVAS.length?VIVAS.map(o=>fila(o,FASE[o.s.fase](o),`data-o="${o.i}"`)).join(''):`<p class="pl-vacio">${OPS.length?'Reproduce o mueve la barra para ver el siguiente movimiento.':C.src==='mias'?'Todavía no tienes operaciones. Agrégalas abajo, en «Mis operaciones».':'No hay operaciones para simular.'}</p>`);
+    const h=Math.floor(T/3600),hh=dos(h)+':00 a '+dos(h+1)+':00';
+    if(h!==HORA||todo){HORA=h;HC=calles(h);
+      $('plmCalT').textContent='Calles de rodaje · '+hh;
+      const E1=EV.filter(e=>e.t>=h*3600&&e.t<h*3600+3600),esp=E1.filter(e=>e.c===e.o.por),hi=E1.length-esp.length;
+      $('plmCoiT').textContent=(C.esp?'Quién espera':'Coincidencias')+' · '+hh+(E1.length?' ('+E1.length+')':'');
+      pon('plmCoi',E1.length?E1.slice(0,60).map(e=>{const i=EV.indexOf(e);
+        return e.c===e.o.por?fila(e.o,`${hms(e.t)} · Espera <b>${dura(e.o.d)}</b> ${e.o.k==='L'?'al dejar la pista':'en la PSN'} para no coincidir ${TIPO[e.c.tipo]} con ${nomV(e.c.o)}${donde(e.c)}.`,`data-e="${i}"`)
+          :fila(e.o,`${hms(e.t)} · Coincide ${TIPO[e.c.tipo]} con ${nomV(e.c.o)} (${deA(e.c.o)})${donde(e.c)}.`,`data-e="${i}"`);}).join('')+(E1.length>60?`<small class="lp-note">Y ${E1.length-60} más en esta hora.</small>`:'')
+        :`<p class="pl-vacio">${C.esp?'En esta hora nadie tiene que esperar.':'En esta hora no coincide nadie.'}</p>`);}
+    const K=[...HC];for(const r of ref.keys())if(!K.some(x=>x.r===r))K.push({r,oc:0,mx:1,n:1});
+    pon('plmCal',K.length?`<table class="plm-tab"><thead><tr><th>Calle</th><th>Ocupada en la hora</th><th title="Máximo de aviones a la vez">Máx.</th><th>Ahora</th></tr></thead><tbody>${K.slice(0,TODAS?99:8).map(x=>`<tr class="${ref.has(x.r)?'oc':''}"><td><b>${esc(x.r)}</b></td><td><i style="--w:${Math.round(x.oc)}%"></i><span>${Math.round(x.oc)} %</span></td><td>${x.mx}</td><td>${ref.get(x.r)||'—'}</td></tr>`).join('')}</tbody></table>${K.length>8?`<button class="pl-b" data-mascal>${TODAS?'Ver menos':'Ver las '+K.length+' calles'}</button>`:''}`:'<p class="pl-vacio">Ninguna calle se usa en esta hora.</p>');
+    selec();
+  }
+  let HC=[],TODAS=false,FEC=null;
+  /* qué día se está mirando, en el aviso común de 46-fecha-vista.js; solo cambia con el minuto */
+  function fecha(){
+    const m=Math.floor(T/60)*60,x=!activa()?null:C.src==='real'&&REAL.t0?REAL.t0+m:(C.src==='mias'?'Solo tus operaciones · ':'Día de ejemplo · ')+hms(m);
+    if(x!==FEC){FEC=x;fechaVista(x);}}
+  function selec(){
+    if(!SEL){pon('plmSel','');return;}
+    const o=SEL,c=nombres(o);
+    pon('plmSel',`<div class="pl-res plm-sel" style="--c:${COL[o.k]}"><div class="pl-tit">${ICO[o.k]} ${nomV(o)} · ${deA(o)}</div>
+      <p>${o.k==='L'?`Aterriza a las <b>${hms(o.tp)}</b> y deja la pista por <b>${o.x.x}</b>`:`Sale de la PSN a las <b>${hms(o.V.a)}</b>${o.x.s?' por el spot '+`<span class="pl-chip">${o.x.s}</span>`:''}`}. Rueda por <b>${c||'la calle de acceso'}</b> y ${o.k==='S'?`despega a las <b>${hms(o.tp)}</b>`:`llega a la PSN a las <b>${hms(o.V.c+15)}</b>`}.</p>
+      ${o.d>=1?`<p>⏳ Esperó ${dura(o.d)}${o.por?' por '+nomV(o.por.o)+donde(o.por.c||o.por):''}.</p>`:''}${o.k==='S'&&o.tp-o.V.c>=30?`<p>⏳ ${dura(o.tp-o.V.c)} en el punto de espera de la pista.</p>`:''}
+      <button class="pl-b" data-suelta>✕ Soltar</button></div>`);
+  }
+  const nombres=o=>o.z.filter((z,i)=>(z.b-z.a>12||o.z.length===1)&&(!i||o.z[i-1].r!==z.r)).map(z=>z.r).filter((r,i,a)=>r!==a[i-1]).join(' · ');
+  function tira(){ /* aviones a la vez cada 5 minutos, y en rojo donde hay coincidencias sin resolver */
+    const n=new Array(288).fill(0),x=new Set(EV.filter(e=>e.c!==e.o.por).map(e=>Math.floor(e.t/300)));
+    for(const o of OPS)for(let i=Math.max(0,Math.floor(o.t0/300));i<=Math.min(287,Math.floor(o.t1/300));i++)n[i]++;
+    const m=Math.max(4,...n);let a='',b='';n.forEach((q,i)=>{if(!q)return;const h=26*q/m,s=`M${i} 30V${(30-h).toFixed(1)}h.8V30z`;if(x.has(i))b+=s;else a+=s;});
+    $('plsTira').innerHTML=`<path class="a" d="${a}"/><path class="b" d="${b}"/>`;
+  }
+  const bot=(g,v,txt)=>`<button data-c="${g}" data-v="${v}" class="${String(C[g])===String(v)?'on':''}">${txt}</button>`;
+  const grupo=(t,l)=>`<div class="pl-lab">${t}</div><div class="pl-seg plm-seg" role="group" aria-label="${t}">${l.join('')}</div>`;
+  function opciones(){
+    pon('plmOpc',grupo('Vuelos',[bot('src','banco','Día de ejemplo'),bot('src','real','Vuelos reales'),bot('src','mias','Solo los míos')])
+      +(C.src==='real'&&REAL.dias.length?`<label class="pl-sel">Día<select id="plmDia">${REAL.dias.map(d=>`<option value="${d.d}"${d.d===REAL.dia?' selected':''}>${d.d} (${d.n} movimientos)</option>`).join('')}</select></label>`:'')
+      +grupo('Cuando dos coinciden',[bot('esp',true,'Esperan su turno'),bot('esp',false,'Sin esperas')])
+      +grupo('Sentido de la operación',[bot('dir','14','Por las 14'),bot('dir','32','Por las 32')])
+      +grupo('Aterrizan por',[bot('lle','amb','Las dos'),bot('lle','n',PIS('n')),bot('lle','s',PIS('s'))])
+      +grupo('Despegan por',[bot('sal','amb','Las dos'),bot('sal','n',PIS('n')),bot('sal','s',PIS('s'))])
+      +grupo('Velocidad de rodaje',[10,15,20].map(v=>bot('v',v,v+' nudos')))
+      +grupo('Empuje y encendido',[3,5,7].map(v=>bot('emp',v,v+' min')))
+      +grupo('Separación en la misma pista',[60,90,120].map(v=>bot('sep',v,dura(v))))
+      +`<small class="lp-note tv-nota">${LISTO?`Se simulan <b>${OPS.length}</b> movimientos.${FUERA?` ${FUERA} estancias quedaron por fuera porque su PSN no está en este mapa.`:''}${SINR?` ${SINR} no tienen ruta con las calles abiertas.`:''} `:''}${C.src==='banco'?'En el día de ejemplo la llegada lleva el número del vuelo que ese avión saca después. ':C.src==='real'?'Las horas salen de la señal de cada avión y son aproximadas; la PSN es la que se vio o, si no, la que propone la asignación. ':''}Con «Las dos», cada avión usa la pista que le quede más rápido. Es una simulación para analizar, no reemplaza las instrucciones de la torre.</small>`);
+  }
+  let FO={k:'S',psn:'',dest:'',hora:'',v:'',cat:'C'};
+  function mias(){
+    $('plmMiasT').textContent='➕ Mis operaciones'+(MIAS.length?' ('+MIAS.length+')':'');
+    const sel=(id,t,v)=>`<label class="pl-sel">${t}<select data-f="${id}"><option value="">Elige…</option>${M.LISTA.map(i=>`<option${i===v?' selected':''}>${i}</option>`).join('')}</select></label>`;
+    pon('plmForm',`<div class="pl-seg plm-seg" role="group" aria-label="Tipo">${['S','L','T'].map(k=>`<button data-k="${k}" class="${FO.k===k?'on':''}">${ICO[k]} ${NOM[k]}</button>`).join('')}</div>
+      <div class="pl-dos">${sel('psn',FO.k==='L'?'Llega a la PSN':'Sale de la PSN',FO.psn)}${FO.k==='T'?sel('dest','A la PSN',FO.dest):''}</div>
+      <div class="pl-dos"><label class="pl-sel">${FO.k==='L'?'Aterriza':'Sale'} a las<input type="time" data-f="hora" value="${FO.hora||hms(T+300)}"></label><label class="pl-sel">Vuelo<input type="text" data-f="v" maxlength="10" placeholder="Opcional" value="${esc(FO.v)}"></label>
+      <label class="pl-sel plm-cat">Cat.<select data-f="cat">${['B','C','D','E','F'].map(c=>`<option${c===FO.cat?' selected':''}>${c}</option>`).join('')}</select></label></div>
+      <button class="pl-b" data-agrega>➕ Agregar a la simulación</button><small class="lp-note">También puedes tocar la PSN en el mapa. Se guardan en este equipo y se suman a los vuelos que tengas elegidos.</small>`);
+    pon('plmLista',MIAS.map((o,i)=>`<div class="plm-mia" style="--c:${COL[o.k]}"><span><b>${ICO[o.k]} ${esc(o.v||NOM[o.k])}</b> ${hms(o.t)} · ${o.k==='T'?o.psn+' → '+o.dest:'PSN '+o.psn} · cat. ${o.cat}</span><button data-quita="${i}" aria-label="Quitar">✕</button></div>`).join('')+(MIAS.length>1?'<button class="pl-b" data-quitat>Quitar todas</button>':''));
+  }
+  function elige(o,centra){
+    SEL=o;if(o&&centra){const s=o.t0<=T&&T<o.t1?estado(o,T):null;if(s)goTo({k:Math.max(cam.k,.2),cx:s.x,cy:s.y+(M.chico()?vh()*.2/Math.max(cam.k,.2):0)},M.chico()?0:260);}
+    muestra(true);if(o)$('plBody').scrollTop=0;}
+
+  const panel=$('plPanel');
+  $('plMulti').addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.o!==undefined)elige(OPS[+d.o]===SEL?null:OPS[+d.o],true);
+    else if(d.e!==undefined){const v=EV[+d.e];if(!v)return;if(JUEGA)para();T=Math.max(0,(v.c===v.o.por?v.t+Math.min(20,v.o.d/2):v.c.t-4));const n=red().N[v.c.nodo];VIVAS=OPS.filter(o=>o.t0<=T&&T<o.t1);
+      SEL=v.o;M.encuadra({x1:n[0]-500,y1:n[1]-400,x2:n[0]+500,y2:n[1]+400});muestra(true);$('plBody').scrollTop=0;}
+    else if('suelta' in d){SEL=null;muestra(true);}
+    else if('mascal' in d){TODAS=!TODAS;muestra(true);}
+    else if(d.c){const v=typeof C[d.c]==='number'?+d.v:typeof C[d.c]==='boolean'?d.v==='true':d.v;if(C[d.c]===v&&d.c!=='src')return;
+      const antes=C[d.c];C[d.c]=v;
+      if(d.c==='src'&&v==='real'){$('plsRes').textContent='Trayendo los vuelos reales…';try{await traeReal();}catch(x){C.src=antes==='real'?'banco':antes;toast('No se pudieron traer los vuelos reales: '+x.message+'.',true);}}
+      guardaC();opciones();arma();}
+    else if(d.k){FO.k=d.k;mias();}
+    else if('agrega' in d)agrega();
+    else if(d.quita!==undefined){MIAS.splice(+d.quita,1);guardaO();mias();arma();}
+    else if('quitat' in d){MIAS=[];guardaO();mias();arma();}
+  });
+  function agrega(){
+    const m=/^(\d\d):(\d\d)/.exec(($('plmForm').querySelector('[data-f=hora]')||{}).value||'');
+    if(!FO.psn||(FO.k==='T'&&!FO.dest)){toast('Elige la PSN.',true);return;}
+    if(FO.k==='T'&&FO.dest===FO.psn){toast('El destino tiene que ser otra PSN.',true);return;}
+    if(!m){toast('Escribe la hora.',true);return;}
+    const o={k:FO.k,psn:FO.psn,t:+m[1]*3600+ +m[2]*60,v:FO.v.trim(),cat:FO.cat};if(o.k==='T')o.dest=FO.dest;
+    const p=P[o.k==='T'?o.dest:o.psn];
+    MIAS.push(o);guardaO();if(o.t<T||o.t>T+600)T=Math.max(0,o.t-30);FO.v='';FO.hora='';mias();
+    arma().then(()=>{const x=OPS.find(q=>q.mia===o);if(!x){if(LISTO)toast('Esa operación no tiene ruta con las calles que están abiertas.',true);return;}SEL=x;muestra(true);$('plBody').scrollTop=0;
+      toast(CATS.indexOf(p.max)<CATS.indexOf(o.cat)?`Agregada, pero la PSN ${o.k==='T'?o.dest:o.psn} admite hasta categoría ${p.max}.`:'Agregada a la simulación.',CATS.indexOf(p.max)<CATS.indexOf(o.cat));});
+  }
+  $('plMulti').addEventListener('input',e=>{const f=e.target.dataset.f;if(f)FO[f]=e.target.value;});
+  $('plMulti').addEventListener('change',async e=>{if(e.target.id==='plmDia'){await traeReal(e.target.value);arma();}});
+  $('plsPlay').onclick=()=>JUEGA?para():anda();
+  $('plsAtr').onclick=()=>va(T-300);$('plsAde').onclick=()=>va(T+300);
+  $('plsT').addEventListener('input',e=>{T=+e.target.value;if(!pendT)pendT=requestAnimationFrame(()=>{pendT=0;muestra();});});let pendT=0;
+  const vel=()=>document.querySelectorAll('#plsVel button').forEach(b=>b.classList.toggle('on',+b.dataset.x===C.x));
+  $('plsVel').onclick=e=>{const b=e.target.closest('[data-x]');if(b){C.x=+b.dataset.x;guardaC();vel();}};vel();
+
+  /* tocar un avión lo elige; tocar una PSN la pone en «Mis operaciones» */
+  let baja=null,ignora=0;
+  svg.addEventListener('pointerdown',e=>{baja=activa()?[e.clientX,e.clientY]:null;},true);
+  svg.addEventListener('pointerup',e=>{const q=baja;baja=null;if(!q||Math.hypot(e.clientX-q[0],e.clientY-q[1])>8)return;
+    let m=null;for(const [o,x,y] of PUNTOS){const d=Math.hypot(x-e.clientX,y-e.clientY);if(d<24&&(!m||d<m.d))m={o,d};}
+    if(m){ignora=performance.now();elige(m.o);}},true);
+  const _hn=handleNodeTap;
+  handleNodeTap=function(id){
+    if(!activa())return _hn(id);
+    if(performance.now()-ignora<400||!PLT.psn[id])return;
+    if(FO.k==='T'&&FO.psn&&id!==FO.psn)FO.dest=id;else FO.psn=id;
+    $('plmMias').open=true;panel.classList.remove('min');mias();$('plmMias').scrollIntoView({block:'nearest'});
+  };
+
+  /* la llama 45-plataforma.js en cada pinta(): entrar, salir, o rehacer si cambiaron calles o spots */
+  function sinc(){
+    const on=activa();cv.hidden=!on;
+    if(!on){if(JUEGA)para();fecha();return;}
+    try{leyPinta();}catch(e){}
+    const f=ST.cerr.join()+JSON.stringify(M.ED());
+    if(f===FIRMA){muestra(true);return;}
+    FIRMA=f;opciones();mias();muestra(true);
+    if(C.src==='real'&&!REAL.stays)traeReal().catch(x=>{C.src='banco';toast('No se pudieron traer los vuelos reales: '+x.message+'. Se usa el día de ejemplo.',true);}).then(arma);
+    else setTimeout(arma,30);
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&JUEGA)para();});
+  addEventListener('resize',()=>{if(activa())requestAnimationFrame(lienzo);});
+  window.__platVarias={sinc,C,arma,va,estado,get T(){return T;},get listo(){return LISTO;},get ops(){return OPS;},get ev(){return EV;},get mias(){return MIAS;},anda,para,calles,get sinRuta(){return SINR;},get puntos(){return PUNTOS;}};
+  if(activa())sinc();
+})();
 /* ===== v83: aviación general =====
    La aviación general (y la de Estado: FAC, Ejército, Armada, Policía) opera en hangares privados,
    no en las posiciones de las terminales.  Con «Sacar la aviación general» encendido (de fábrica):

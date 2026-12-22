@@ -106,11 +106,11 @@ function linBuildOper(){
     const i1=Math.min(n,Math.round(dep/15));
     if(llg!=null&&llg<dep){
       const a0=Math.max(0,Math.round((llg+10)/15));
-      items.push({s,mod,cat,i0:a0,i1:Math.max(a0+1,i1)});
+      items.push({s,mod,cat,i0:a0,i1:Math.max(a0+1,i1),mLl:llg,mSa:dep});
     }else{
-      items.push({s,mod,cat,i0:0,i1});                                   /* pernoctó */
+      items.push({s,mod,cat,i0:0,i1,mSa:dep});                                   /* pernoctó */
       const ev=19*60+Math.floor(rnd()*270);                               /* vuelve en la noche */
-      items.push({s,mod,cat,i0:Math.round(ev/15),i1:n,noche:1});
+      items.push({s,mod,cat,i0:Math.round(ev/15),i1:n,noche:1,mLl:ev-10});
     }
   }
   items.sort((a,b)=>a.i0-b.i0||a.i1-b.i1);
@@ -133,7 +133,7 @@ function linBuildOper(){
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
       const ga=!!it.ga;
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
-        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',
+        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',mLl:it.mLl,mSa:it.mSa, /* v129: minuto exacto de aterrizaje y de salida, para la simulación de plataforma */
         motivo:(ga?GA_MOTIVO:'')+(it.noche?'pernocta · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});
     }
   }

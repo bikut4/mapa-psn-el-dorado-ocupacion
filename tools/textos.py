@@ -135,7 +135,7 @@ SEC={'02':'Mapa y PSN','03':'Mapa y PSN','04':'Restricciones','05':'Mapa y PSN',
  '18':'Ocupación','19':'Tarjeta de cada PSN','20':'Línea del tiempo','22':'Análisis de un periodo','23':'Análisis de un periodo','25':'Títulos y menú','00':'Títulos y menú','26':'Línea del tiempo',
  '27':'Línea del tiempo','28':'Operación en tiempo real','29':'Guía: botones','30':'Mantenimientos','31':'Análisis técnico','32':'Restricciones','35':'Leyenda de colores','36':'Operación en tiempo real',
  '37':'Operación en tiempo real','38':'Operación en tiempo real','39':'Operación en tiempo real','40':'Operación en tiempo real','41':'Operación en tiempo real','42':'Operación en tiempo real',
- '43':'Operación en tiempo real','44':'Línea del tiempo','45':'Plataforma y spots','46':'Fecha a la vista','47':'Títulos y menú','90':'Aviación general'}
+ '43':'Operación en tiempo real','44':'Línea del tiempo','45':'Plataforma y spots','46':'Fecha a la vista','47':'Títulos y menú','48':'Plataforma y spots','90':'Aviación general'}
 PASOS=('  const B=(t','  }[PAGINA];')   # los pasos de la guía van aparte
 def sin_pasos(s):
     a,b=s.index(PASOS[0]),s.index(PASOS[1]);return s[:a]+s[b+len(PASOS[1]):]
