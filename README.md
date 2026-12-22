@@ -72,7 +72,7 @@ dispositivo tiene cambios más nuevos, el mapa avisa y te deja elegir cuál vers
 |---|---|
 | Coordenadas de las 137 posiciones, umbrales de pista, anchos de calles de rodaje, puntos SPOT | [AIP Colombia, AD 2 SKBO](https://www.aerocivil.gov.co/servicios-a-la-navegacion/servicio-de-informacion-aeronautica-ais) (Aerocivil) |
 | Trazado de las calles de rodaje y contorno de los edificios | [OpenStreetMap](https://www.openstreetmap.org/) © colaboradores de OpenStreetMap, [ODbL](https://opendatacommons.org/licenses/odbl/) |
-| Sala de embarque de cada posición de contacto (`data/salas_psn.json`) | Tabla operativa aportada por el usuario |
+| Sala de embarque de cada posición de contacto (`data/salas_psn.json`) | Tabla operativa aportada por el usuario. Es información de la operación que se usó para corregir las restricciones entre posiciones y para completar las distintas variantes de la información que se necesitaba |
 | Posiciones de contacto / remotas / swing gate | Plan Operativo OPAIN v2.0 (oct. 2025), MSER-6.0-11-021 |
 | Reglas de restricción entre posiciones | Consultor PSN V15 / AMS6 |
 | Aeronaves en tierra y aterrizajes en SKBO | [OpenSky Network](https://opensky-network.org/) · ADS-B abierto |
