@@ -1,5 +1,16 @@
 # Historial
 
+## v112 — Operación en tiempo real en el celular: tablero de PSN por sector
+- En el celular, Operación en tiempo real abre en una **lista por sector** (Muelle norte, Espigón
+  norte, Espigón sur, Puente aéreo, Remotas, Carga, Mantenimiento) con cuántas PSN están ocupadas
+  y una cuadrícula de PSN: ocupada en verde (nacional), rosado (internacional) o naranja (por
+  confirmar), con la categoría y el indicativo; libre en tenue; con borde punteado si es por el
+  tablero de salidas o un avión sin señal. Tocar una PSN abre su ventana de vuelos.
+- Arriba quedan la hora de la última foto y los botones 🗺 Mapa, 🔄 Actualizar, 🕘 Línea y
+  🛫 Salidas. La línea del tiempo también mueve la lista. En el panel, **📋 Ver lista / 🗺 Ver mapa**
+  cambia entre las dos vistas (se recuerda), también en tablet y computador.
+- El botón redondo ◉ ya no tapa «Ajustes» en el celular.
+
 ## v111 — Una semana de operación real hacia atrás en todas las líneas del tiempo
 - El robot ahora trae de OpenSky las **llegadas y salidas reales de El Dorado de los últimos 7
   días** (un día por consulta) y las va guardando hasta **60 días**. Los días ya cerrados no se
