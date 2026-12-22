@@ -10,6 +10,9 @@ body.solo-informe .toast{z-index:2147483001}
 .il-d{display:flex;gap:8px}.il-d input{flex:1;min-width:0}
 .il-d input,.il-d button{min-height:50px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-surface-2);color:var(--text-primary);font:inherit;font-weight:700;padding:0 14px}
 #ilBaja{width:100%;min-height:58px;margin-top:12px;border:0;border-radius:14px;background:var(--primary);color:var(--on-primary);font:inherit;font-size:1.1rem;font-weight:800;cursor:pointer}
+#ilVer{width:100%;min-height:52px;margin-top:12px;border:2px solid var(--primary);border-radius:14px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-weight:800;cursor:pointer}
+#ilVer:disabled{opacity:.6}#ilVerR{margin-top:8px;font-size:.92rem}#ilCarga{border:1px solid var(--border-color);border-radius:12px;padding:12px;margin-top:8px}
+.il #ntCarga>summary{display:none}
 #ilBaja:disabled{opacity:.5}#ilR{margin-top:10px;font-weight:700}#ilR:empty{display:none}
 .il #ntCarga{margin:0;border:0;padding:0}
 </style>
@@ -19,11 +22,14 @@ body.solo-informe .toast{z-index:2147483001}
   <div class="il-c">
     <label for="ilDia">Día del informe</label>
     <div class="il-d"><input type="date" id="ilDia"><button id="ilHoy">Hoy</button></div>
+    <button id="ilVer" aria-expanded="false" aria-controls="ilCarga">🔄 Verificar los NOTAM del día</button>
+    <div id="ilVerR" role="status"></div>
+    <div id="ilCarga" hidden></div>
     <button id="ilBaja">📥 Descargar el informe en Excel</button>
     <div id="ilR" role="status"></div>
     <small class="lp-note">Un solo archivo con dos hojas: Detallado y Clásico.</small>
   </div>
-  <div class="il-c"><div id="ilLista" aria-live="polite"></div><div id="ilCarga"></div></div>
+  <div class="il-c"><div id="ilLista" aria-live="polite"></div></div>
 </div></main>
 <script>
 (function(){
@@ -31,14 +37,32 @@ body.solo-informe .toast{z-index:2147483001}
   const hoy=()=>Math.floor((Date.now()/1000+BOG)/DIA)*DIA-BOG;
   document.body.classList.add('solo-informe');document.title='Informe diario de NOTAM · El Dorado';
   /* el mismo cuadro de carga de la página de NOTAM */
-  const C=q('ntCarga');q('ilCarga').append(C);C.querySelector('summary').textContent='🔄 Cargar una lista más nueva ▾';
+  const C=q('ntCarga');q('ilCarga').append(C);C.open=true;
   function dia(){const t=Date.parse(q('ilDia').value+'T00:00:00Z')/1000;return isFinite(t)&&t>=1577836800?t-BOG:null;}
+  /* v144: Verificar. Busca la lista publicada en el repositorio del mapa y abre los pasos de la lista oficial, que
+     descarga la persona: la Aerocivil no permite que un programa baje esos archivos. */
+  const PUB='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado-ocupacion/main/data/notam.json';
+  const oficial=()=>{const u=NOTAM.estado().mio;return u&&u.modo==='solo'?u.ts:0;};
+  const hora=t=>new Date((t+BOG)*1000).toISOString().slice(11,16);
+  async function publicada(){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
+    try{const r=await fetch(PUB+'?t='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)return'sin';return NOTAM.renueva(await r.json())?'nueva':'igual';}
+    catch(e){return'sin';}finally{clearTimeout(t);}
+  }
+  const estadoVer=()=>{const t=oficial();q('ilVerR').innerHTML=t>=hoy()?`✔ <b>Verificado hoy a las ${hora(t)}</b> con la lista que cargaste.`:'<b>Falta verificar hoy</b> con la lista oficial.';};
+  q('ilVer').onclick=async()=>{
+    const b=q('ilVer');b.disabled=true;q('ilVerR').textContent='🔄 Buscando una lista más nueva…';
+    const r=await publicada();b.disabled=false;
+    q('ilCarga').hidden=false;b.setAttribute('aria-expanded','true');
+    if(dia()!==null)N.irDia(dia());pinta();
+    q('ilVerR').innerHTML={nueva:'Se encontró una lista más nueva en la página del mapa.',igual:'En la página del mapa no hay una lista más nueva.',sin:'No se pudo consultar la página del mapa (¿sin internet?).'}[r]+(oficial()?' Se sigue usando la lista que cargaste.':'')+' Para verificar con la lista oficial, sigue estos dos pasos:';
+  };
   function pinta(){
     const d=dia();q('ilBaja').disabled=d===null;
     if(d!==null&&d!==N.ST.dia)N.irDia(d);
     const n=R.filas().length,dv=NOTAM.viendo,av=[];
     if(d!==null){
-      if(R.selloT()<d&&!dv)av.push('La lista es anterior al día del informe. Carga la nueva para que no falte ninguno.');
+      if(R.selloT()<d&&!dv)av.push('La lista es anterior al día del informe. Verifica para que no falte ninguno.');
       if(d<hoy()&&!dv)av.push('No hay una lista guardada de ese día: pueden faltar NOTAM que ya vencieron.');
     }
     q('ilLista').innerHTML=`<b>Lista de NOTAM que se va a usar</b><br>Actualizada: <b>${R.sello()}</b><br>${n} NOTAM en el informe.`+(av.length?`<div class="pl-aviso">${av.join(' ')}</div>`:'');
@@ -53,8 +77,8 @@ body.solo-informe .toast{z-index:2147483001}
     catch(e){q('ilR').textContent='No se pudo crear el Excel: '+e.message;}
   };
   /* al cargar o quitar una lista se vuelve al día que está escrito aquí */
-  new MutationObserver(()=>{q('ilR').textContent='';pinta();}).observe(q('ntCargaR'),{childList:true,characterData:true,subtree:true});
-  q('ntQuita').addEventListener('click',pinta);
-  pinta();
+  new MutationObserver(()=>{q('ilR').textContent='';pinta();estadoVer();}).observe(q('ntCargaR'),{childList:true,characterData:true,subtree:true});
+  q('ntQuita').addEventListener('click',()=>{pinta();estadoVer();});
+  pinta();estadoVer();
 })();
 </script>

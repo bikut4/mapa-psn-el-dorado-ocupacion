@@ -5,6 +5,8 @@
 - Hay un archivo HTML aparte, para abrir en tu equipo sin internet, que solo hace el informe diario de NOTAM: eliges
   el día, presionas un botón y descarga un Excel con dos hojas, Detallado y Clásico. Ahí mismo se carga una lista más
   nueva (los PDF de la Aerocivil o el texto pegado) y se ve de cuándo es la lista usada.
+- Trae a la vista el botón «🔄 Verificar los NOTAM del día»: busca si la página del mapa tiene una lista más nueva y
+  muestra los pasos para cargar la oficial. Dice si ya se verificó hoy.
 
 ## v143 — Botón para quitar el fondo del mapa
 - En todas las secciones con mapa real (Restricciones, Ocupación, Línea del tiempo, Tiempo real,
