@@ -60,6 +60,7 @@ function showPop(id){
     <div class="pp-cats" id="ppCats">${cats.map(c=>`<button data-c="${c}" class="${sel===c?'on':''}" title="Tamaño ${c}">${c}<small>${CAT_CORTO[c]}</small></button>`).join('')}</div>
     ${sug.length?`<div class="pp-ms" id="ppMs">${sug.map(x=>`<button data-m="${esc(x.m)}" class="${state.model===x.m?'on':''}">${esc(x.m)}${x.visto?'<small>✓ hoy</small>':''}</button>`).join('')}</div>`:''}
     <div class="pp-kv">${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}${!nb&&!nl?'<span class="ok">libre</span>':''}${asum?'<span>asumido</span>':''}${tipo==='pc'?'<span class="go" id="ppDet">detalle ›</span>':''}</div>
+    ${INGR.html(id,sel,new Set(state.selected))}
     ${tipo!=='pc'?`<div class="pp-act"><button class="pri" id="ppDet">⚠ Qué bloquea</button><button id="ppAv">✈ Mi avión</button><button id="ppQuita" title="Quitar esta PSN">Quitar</button></div>`:''}`;
   if(tipo==='hoja')el.insertAdjacentHTML('afterbegin','<div class="pp-grab" aria-hidden="true"></div>');
   el.classList.add('on');

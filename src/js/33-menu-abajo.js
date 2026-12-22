@@ -16,7 +16,7 @@
       if(e.hidden||getComputedStyle(e).display==='none'||getComputedStyle(e).visibility==='hidden')continue;
       const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;
       if(r.right<izq||r.top>innerHeight-1||r.bottom<innerHeight-160)continue; /* no toca la esquina */
-      if(r.height>innerHeight*.45)continue; /* algo alto (un menú entero): mejor quedarse abajo */
+      if(r.height>innerHeight*(s==='#psnPop'?.75:.45))continue; /* algo alto (un menú entero): mejor quedarse abajo */
       alto=Math.max(alto,innerHeight-r.top+6);
     }
     alto=Math.round(alto);
