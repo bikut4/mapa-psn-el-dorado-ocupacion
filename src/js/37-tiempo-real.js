@@ -31,6 +31,7 @@ if(PAGINA==='vivo')(function(){
     return{t:'?',seguro:false};
   }
   const hora=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ts*1000));
+  const hm24=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts*1000));
   const hace=s=>s<60?'hace '+Math.max(0,Math.round(s))+' s':s<3600?'hace '+Math.round(s/60)+' min':'hace '+(s/3600).toFixed(1).replace('.',',')+' h';
   const aero=a=>esc(a.cs||a.matricula||a.icao||'sin identificar');
 
@@ -55,14 +56,19 @@ if(PAGINA==='vivo')(function(){
     const nOp=k=>enPsn.filter(a=>a.tipoOp===k).length;
     const porCat=['A','B','C','D','E','F'].map(k=>[k,enPsn.filter(a=>a.cat===k).length]).filter(x=>x[1]);
     const sinCat=enPsn.filter(a=>!a.cat).length;
-    $('tvSum').innerHTML=`<i class="on"><b>${enPsn.length}</b>PSN con avión</i><i><b>${con}</b>de contacto</i><i><b>${enPsn.length-con}</b>remotas y otras</i><i><b>${mov.length}</b>rodando</i>`+
+    /* v107: PSN ocupadas por el tablero de salidas (sala asignada y dentro de la anticipación) */
+    const TB=tabOc(),tbSolo=[...TB].filter(([id])=>!enPsn.some(a=>a.psn===id)),tbConf=TB.size-tbSolo.length;
+    const sinPsn=(window.__tvf&&__tvf.tabSinPsn)?__tvf.tabSinPsn():[];
+    $('tvSum').innerHTML=(TB.size||sinPsn.length?`<i class="on"><b>${enPsn.length+tbSolo.length}</b>PSN ocupadas en total</i><i class="tv-tb"><b>${tbSolo.length}</b>solo por el tablero</i><i class="tv-tb ok"><b>${tbConf}</b>tablero + ADS-B</i>`:'')+`<i class="on"><b>${enPsn.length}</b>PSN con avión</i><i><b>${con}</b>de contacto</i><i><b>${enPsn.length-con}</b>remotas y otras</i><i><b>${mov.length}</b>rodando</i>`+
       `<i class="tv-o" style="--opc:${OPCOL.nal}"><b>${nOp('nal')}</b>nacional</i><i class="tv-o" style="--opc:${OPCOL.int}"><b>${nOp('int')}</b>internacional</i><i class="tv-o" style="--opc:${OPCOL['?']}"><b>${nOp('?')}</b>por confirmar</i>`;
     $('tvCats').innerHTML=porCat.map(([k,v])=>`<span><b>${v}</b> cat. ${k}</span>`).join('')+(sinCat?`<span><b>${sinCat}</b> sin tipo</span>`:'');
     /* Swing gate */
     const m=new Map(enPsn.map(a=>[a.psn,a]));
     let nNal=0,nInt=0,nLib=0;
     $('tvSwing').innerHTML=SW.map(id=>{
-      const a=m.get(id),s=PSN_SALA[id]||{},tv=tipoVuelo(a);
+      const a=m.get(id),s=PSN_SALA[id]||{},tv=a&&a.opTab?{t:a.tipoOp,seguro:true}:tipoVuelo(a),b=TB.get(id);
+      if(!a&&b){if(b.tipo==='int')nInt++;else nNal++;
+        return `<button class="tv-sg ${b.tipo} tv-tbrow" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Sala ${esc(b.s.s)} · por el tablero</b><small>${esc(b.s.v.join(' / '))} → ${esc(b.s.d||'?')} · sale ${hora(b.s.t)}</small></span><span class="sg-m">${b.tipo==='int'?'Internacional':'Nacional'}</span></button>`;}
       if(!a){nLib++;return `<button class="tv-sg libre" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Libre</b><small>Sala ${esc(s.nal||'?')} (nacional) o ${esc(s.int||'?')} (internacional)</small></span><span class="sg-m">—</span></button>`;}
       if(tv.t==='nal')nNal++;else if(tv.t==='int')nInt++;
       const sala=tv.t==='int'?s.int:tv.t==='nal'?s.nal:null;
@@ -76,8 +82,15 @@ if(PAGINA==='vivo')(function(){
     const OPN={nal:'Nacional',int:'Internacional','?':'Por confirmar'};
     $('tvList').innerHTML=fil.length?fil.map(a=>`<button class="ocu-row" data-p="${esc(a.psn)}"><span class="oc-p tv-pp" style="--opc:${a.opcol||'#64748b'}">${esc(a.psn)}</span><span class="oc-t"><b>${aero(a)} <em class="tv-cat">Cat. ${esc(a.cat||'?')}</em></b><small><b style="color:${a.opcol||'inherit'}">${OPN[a.tipoOp]||'Por confirmar'}${a.opSeguro||a.tipoOp==='?'?'':' (probable)'}</b>${[a.tipo,a.ruta,a.memoria?'sin señal, último visto':null].filter(Boolean).map(x=>' · '+esc(x)).join('')}</small></span></button>`).join('')
       :'<div class="empty-box">Ningún avión sobre una posición en la última foto.</div>';
+    if(tbSolo.length||sinPsn.length){
+      const OPN2={nal:'Nacional',int:'Internacional'};
+      $('tvList').innerHTML+=`<h4 class="tv-tbh">📋 Ocupadas por el tablero de salidas (sin avión visto por ADS-B)</h4>`+
+        tbSolo.sort((x,y)=>x[1].s.t-y[1].s.t).map(([id,b])=>`<button class="ocu-row tv-tbrow" data-p="${esc(id)}"><span class="oc-p tv-pp" style="--opc:${OPCOL[b.tipo]}">${esc(id)}</span><span class="oc-t"><b>${esc(b.s.v.map(v=>v.replace(/^([A-Z0-9]{2})/,'$1 ')).join(' / '))} → ${esc(b.s.d||'?')}</b><small><b style="color:${OPCOL[b.tipo]}">${OPN2[b.tipo]}</b> · sala ${esc(b.s.s)} · sale ${hora(b.s.t)} · ocupada desde ${hora(b.desde)} (${b.ant} min, cat. ${esc(b.cat)})${b.s.e?' · '+esc(b.s.e):''}</small></span></button>`).join('')+
+        (sinPsn.length?`<div class="tv-tbnota">Salas sin PSN en la tabla oficial (abordaje por bus, la posición no se sabe): ${[...new Set(sinPsn.map(x=>x.s))].map(esc).join(', ')}.</div>`:'');
+    }
     $('tvNota').innerHTML='Datos públicos de ADS-B: no es la asignación oficial de OPAIN. Un avión que apaga el transpondedor se sigue contando, con borde punteado, hasta que se le vea moverse. '+
-      'Nacional o internacional sale de la ruta del vuelo cuando se conoce; si no, de la aerolínea («probable»).'+(mem?` ${mem} de las posiciones con avión son de aviones sin señal.`:'');
+      'Nacional o internacional sale de la ruta del vuelo cuando se conoce; si no, de la aerolínea («probable»). '+
+      'Con el tablero de salidas pegado (🛫 Salidas), la PSN de la sala asignada se da por ocupada desde 50 min antes de la salida (cat. C o menor), 70 (D) o 90 (E o mayor); en el mapa va con borde punteado.'+(mem?` ${mem} de las posiciones con avión son de aviones sin señal.`:'');
     pintaAct();
   }
   panel.addEventListener('click',e=>{
@@ -106,23 +119,38 @@ if(PAGINA==='vivo')(function(){
     const d=tamNodo(id,mod),c=a.cat||d.cat,f=TV_ESC[c]||1;
     return Object.assign({},d,{w:d.w*f,h:d.h*f,env:d.env*f});
   }
+  /* v107: la sala del tablero dice si es nacional o internacional mejor que la aerolínea («probable») */
+  const tabOc=()=>{let M;try{M=window.__tvf&&__tvf.tabOcupa?__tvf.tabOcupa():new Map();}catch(e){M=new Map();}
+    for(const a of ((VIVO.cruce&&VIVO.cruce.aeronaves)||[])){const b=a.psn&&M.get(a.psn);
+      if(b&&(!a.opSeguro||a.opTab)){a.tipoOp=b.tipo;a.opSeguro=true;a.opTab=true;a.opcol=OPCOL[b.tipo];}}
+    return M;};
   function marca(){
-    const c=VIVO.cruce,m=new Map();
+    const c=VIVO.cruce,m=new Map(),TB=tabOc();
     if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
     for(const id in nodes){
-      const n=nodes[id],g=n.g,a=m.get(id);
-      g.classList.toggle('tv-vacia',!a);
+      const n=nodes[id],g=n.g,a=m.get(id),b=TB.get(id);
+      /* v107: con avión por ADS-B y sala en el tablero, el tablero dice si es nacional o internacional */
+      const op=a?(a.tipoOp==='?'&&b?b.tipo:a.tipoOp):b?b.tipo:null;
+      g.classList.toggle('tv-vacia',!a&&!b);
       g.classList.toggle('tv-on',!!a);
-      for(const k of ['nal','int','dud'])g.classList.toggle('tv-'+k,!!a&&(a.tipoOp===k||(k==='dud'&&a.tipoOp==='?')));
+      g.classList.toggle('tv-tab',!a&&!!b);
+      g.classList.toggle('tv-tabok',!!a&&!!b);
+      for(const k of ['nal','int','dud'])g.classList.toggle('tv-'+k,!!op&&(op===k||(k==='dud'&&op==='?')));
       let t=g.querySelector('text.tvcat');
-      if(a){
+      if(!a&&b){
+        if(!t){t=S('text',{class:'tvcat'},g);}
+        t.textContent='📋'+hm24(b.s.t);   /* solo la hora: las PSN vecinas están muy juntas; el vuelo va en la lista y en la ventana */
+        t.setAttribute('x',0);t.setAttribute('y',-(n.s/2+8));
+        t.style.fill=OPCOL[b.tipo]||'';
+        if(TVMARC.has(id)){TVMARC.delete(id);n._tvk=null;try{sizeNode(id,tamNodo(id,null));}catch(e){}}
+      }else if(a){
         if(!t){t=S('text',{class:'tvcat'},g);}
         const cat=a.cat||null;
         const k=(a.modelo||'')+'|'+(cat||'');
         if(n._tvk!==k){n._tvk=k;try{sizeNode(id,tvTam(id,a));}catch(e){}}
         t.textContent=cat?'Cat. '+cat:'Cat. ?';
         t.setAttribute('x',0);t.setAttribute('y',-(n.s/2+8));
-        t.style.fill=a.opcol||'';
+        t.style.fill=OPCOL[op]||a.opcol||'';
         TVMARC.add(id);
       }else{
         if(t)t.remove();
@@ -136,5 +164,6 @@ if(PAGINA==='vivo')(function(){
   const _vt=vivoTrae;vivoTrae=async function(a){const r=await _vt(a);TV.revisado=Date.now()/1000;try{pinta();}catch(e){}return r;};
   setInterval(()=>{if(!document.hidden)pintaAct();},1000);
   setTimeout(()=>{if(!VIVO.on)vivoEnciende();else vivoTrae(false);},400);
+  window.__tvPinta=()=>{try{pinta();}catch(e){}};
   pinta();
 })();
