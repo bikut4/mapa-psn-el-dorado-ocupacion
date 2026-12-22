@@ -2417,3 +2417,13 @@ body.nt-inf #modoRow{display:none!important}
   body.nt-inf .ni-bar,body.nt-inf #ntInfX,body.nt-inf .ni-no{display:none!important}
   body.nt-inf #ntInfB{overflow:visible}.ni-c,.ni-h{break-inside:avoid}.nt-et,.ni-b i,.ni-c{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+/* ===== v137: NOTAM: alertas, a quién afecta y reporte diario ===== */
+.nt-al{display:block;width:100%;box-sizing:border-box;text-align:left;border:1px solid var(--border-color);border-left:6px solid var(--c);border-radius:12px;background:var(--bg-surface);color:var(--text-primary);font:inherit;padding:9px 12px;margin:6px 0;line-height:1.4}
+button.nt-al{cursor:pointer}.nt-al>span{display:block;font-size:.86rem;margin-top:2px}
+.nt-op{display:inline-block;border-radius:99px;padding:1px 8px;margin-top:4px;font-size:.72rem;font-weight:800;border:1px solid var(--border-strong);background:var(--bg-surface-2);color:var(--text-primary)}
+.nt-op.si{background:var(--danger-soft);border-color:var(--danger)}.nt-op.rev{border-style:dashed}
+.nt-qc{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:8px 0 12px;font-size:.86rem;line-height:1.4}.nt-qc dd{margin:0}
+.nt-rep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.nt-rep b{flex:1 1 100%}
+.nt-rep button{flex:1;min-height:42px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-surface-2);color:var(--text-primary);font:inherit;font-weight:700;cursor:pointer}
+@media print{.nt-al{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}}

@@ -1,5 +1,15 @@
 # Historial
 
+## v137 — NOTAM: alertas de operación, categorías y reporte diario
+- **🚨 Alertas de operación en T1, T2 y carga**: qué se cierra o limita, a qué hora y con qué aviones. También avisa lo
+  que se cierra en la madrugada siguiente.
+- Cada NOTAM dice a quién afecta: **operación pública** (T1, T2 o carga), **procedimiento de vuelo**, **otras zonas** o
+  **por revisar**, con filtros en la lista. Un cierre de pista o de una calle por donde ruedan esos vuelos también cuenta.
+- **❓ Qué significa cada categoría** explica los tipos de NOTAM y las categorías de avión de la A a la F.
+- **📄 Reporte diario** en Excel, PDF e imagen, con el formato de la tabla NOTAM / DESCRIPCIÓN. Al pie va la hora de la
+  lista usada, no la de la descarga.
+- La lista incluida ahora es la del reporte del 21 de diciembre de 2026, 03:43: 14 NOTAM.
+
 ## v136 — Análisis de los NOTAM del día que elijas
 - En **📢 NOTAM**, al elegir una fecha en el calendario se hace la consulta y se abre el **análisis de ese día**:
   resumen, horas de cada afectación y, por cada NOTAM vigente, qué dice en palabras sencillas, qué afecta, a qué

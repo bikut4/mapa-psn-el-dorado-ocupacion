@@ -3,7 +3,8 @@
      NOTAM.calles(t0,t1) -> [{ref,efecto:'cerrada'|'limitada',max,tramo,num,texto,ini,fin}]  (t en segundos;
                                max = categoría mayor que puede usarla, '' si está cerrada, null si el límite es otro;
                                tramo = [desde,hasta] o null si es toda la calle)
-     NOTAM.spots(t0,t1)  -> lo mismo con spots
+     NOTAM.spots(t0,t1)  -> lo mismo con spots;  NOTAM.pistas(t0,t1) -> lo mismo con pistas (ref «14R/32L»)
+     Un extremo del tramo que es una PSN va solo con su número («11»).
    - data/notam.json: última lista leída (con la fecha en que la fuente la actualizó).
    - psn_v133_notam {modo:'suma'|'solo',ts,fuente,lista}: lo que cargó el usuario (PDF o texto pegado).
    - psn_v133_notam_ubi {num:[[tipo,id]…]}: ubicación puesta a mano por el usuario.
@@ -60,9 +61,9 @@ var NOTAM=(function(){
   const plano=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
   function efecto(t){
     if(/\b(CLSD|CLOSED|CERRAD[AO]S?|CIERRE|NOT AVBL|NO DISPONIBLES?|NO DISP|SUSPENDID[AO]S?|PROHIBID[AO]S?|PROHIBITED)\b/.test(t))return'cerrada';
-    if(/\b(LTD|LIMITED|LIMITAD[AO]S?|RESTRICTED TO|RESTRINGID[AO]S? A|RESTRICCION(?:ES)?|SOLO PARA|ONLY FOR)\b/.test(t))return'limitada';
+    if(/\b(LTD|LIMITED|LIMITAD[AO]S?|RESTRICTED TO|RESTRINGID[AO]S? A|RESTRICCION(?:ES)?|SOLO PARA|ONLY FOR|O\/R|ON REQUEST|A SOLICITUD)\b/.test(t))return'limitada';
     if(/(\bU\/S\b|\bUNSERVICEABLE\b|\bFUERA DE SERVICIO\b|\bF\/S\b|\bINOP\b)/.test(t))return'fuera';
-    if(/(\bWIP\b|\bWORK IN PROGRESS\b|\bOBRAS?\b|\bTRABAJOS\b|\bMAINT\b|\bMANTENIMIENTO\b)/.test(t))return'obra';
+    if(/(\bWIP\b|\bWORK IN PROGRESS\b|\bOBRAS?\b|\bTRABAJOS\b|\bMAINT\b|\bMANTENIMIENTO\b|\bCESPED\b|\bGRASS CUTTING\b|\bMOWING\b)/.test(t))return'obra';
     return'aviso';
   }
   const AYU=/\b(ILS|LOC|GP|GLIDE|PAPI|VASIS|ALS|LGT|LGTS|LIGHTS?|LUCES|LUZ|ILUMINACION|RVR|DME|VOR|DVOR|NDB|RADAR|ANEMOMETRO|WDI)\b/;
@@ -77,9 +78,12 @@ var NOTAM=(function(){
     return{o,i};
   }
   const RANGO=/^(-|THRU|TIL|AL|TO)$/;
+  /* «BTN TWY P Y PSN PRKG ACFT 11»: cada extremo es una calle, una pista o una PSN (la PSN queda como número) */
+  const EXT='(?:(?:LA|LAS|EL)\\s+)?(?:(?:PSNS?|STANDS?|POSICION)\\s+(?:(?:PRKG|ACFT|DE ESTACIONAMIENTO)\\s+)*([A-Z]?\\d{1,3}[A-Z]?)|(?:(?:TWYS?|RWYS?|PISTAS?|CALLES?|INT)\\s+)?([A-Z]{1,2}\\d{0,2}|\\d\\d[LR](?:\\/\\d\\d[LR])?))';
+  const TRAMO=new RegExp('^(?:(?!\\b(?:TWYS?|RWYS?|SPOTS?)\\b)[^,.;]){0,40}?\\s(?:BTN|BETWEEN|ENTRE|DESDE|FROM)\\s+'+EXT+'\\s+(?:AND|Y|E|HASTA|TO|TIL)\\s+'+EXT+'\\b');
   function lee1(t){ /* texto plano -> elementos [{t,id,tramo,ok,rol}] */
     const el=[],R=refs(),S0=SP(),pon=(tp,id,x)=>{if(!el.some(e=>e.t===tp&&e.id===id))el.push(Object.assign({t:tp,id},x));};
-    const KT='TWYS?|TAXIWAYS?|CALLES? DE RODAJE|RODAJES?',KP='PSNS?|STANDS?|ACFT STANDS?|PRKG STANDS?|POSICION(?:ES)?(?: DE ESTACIONAMIENTO)?|PUESTOS? DE ESTACIONAMIENTO|GATES?',KS='SPOTS?';
+    const KT='TWYS?|TAXIWAYS?|CALLES? DE RODAJE|RODAJES?',KP='PSNS?(?: PRKG)?(?: ACFT)?|STANDS?|ACFT STANDS?|PRKG STANDS?|POSICION(?:ES)?(?: DE ESTACIONAMIENTO)?|PUESTOS? DE ESTACIONAMIENTO|GATES?',KS='SPOTS?';
     let q;
     /* calles: el tramo («BTN TWY D AND TWY B») y las excepciones se apartan para no tomarlas como cerradas */
     let tx=t;
@@ -89,8 +93,8 @@ var NOTAM=(function(){
     let exc=[];while((q=EXC.exec(t))){exc.push(q[0].trim());muda(q.index,q.index+q[0].length);}
     let p;while((p=re.exec(tx))){
       const L=nombres(tx,p.index+p[0].length,KT,'[A-Z]{1,2}\\d{0,2}');if(!L.o.length)continue;
-      const T=/^(?:(?!\b(?:TWYS?|RWYS?|SPOTS?)\b)[^,.;]){0,40}?\s(?:BTN|BETWEEN|ENTRE|DESDE|FROM)\s+(?:(?:LA|LAS|EL)\s+)?(?:(?:TWYS?|RWYS?|PISTAS?|CALLES?|INT)\s+)?([A-Z]{1,2}\d{0,2}|\d\d[LR](?:\/\d\d[LR])?)\s+(?:AND|Y|E|HASTA|TO|TIL)\s+(?:(?:LA|LAS|EL)\s+)?(?:(?:TWYS?|RWYS?|PISTAS?|CALLES?|INT)\s+)?([A-Z]{1,2}\d{0,2}|\d\d[LR](?:\/\d\d[LR])?)\b/.exec(tx.slice(L.i));
-      const tr=T?[T[1],T[2]]:null;let ant=null;
+      const T=TRAMO.exec(tx.slice(L.i));
+      const tr=T?[T[1]||T[2],T[3]||T[4]]:null;let ant=null;
       for(const [sep,id] of L.o){
         if(!R.has(id)&&!/\d/.test(id))continue;
         const a=/^([A-Z]+)(\d+)$/.exec(ant||''),b=/^([A-Z]+)(\d+)$/.exec(id);
@@ -124,13 +128,17 @@ var NOTAM=(function(){
   }
   const UBI=()=>lee(KU,{});
   function arma(x){
-    const t=plano(x.e),L=lee1(t),ef=efecto(t);
+    /* v137: explicación sencilla y correcciones de los NOTAM conocidos, también si el usuario carga el mismo número */
+    const k=x.mio?EMBN.lista.find(y=>y.n===x.n):null;if(k)x={...['tit','exp','nota','ll','ef','op'].reduce((o,q)=>(k[q]&&(o[q]=k[q]),o),{}),...x};
+    const t=plano(x.e),L=lee1(t),ef=x.ef||efecto(t);
+    /* una salida, llegada o carta nombra la pista, pero no la cierra ni la limita */
+    const proc=/^(?:AD )?(?:SID|STAR|IAC|PROC|APCH|RNAV|RNP|CARTAS?|ZONA (?:RESTRINGIDA|PROHIBIDA|PELIGROSA)|(?:RESTRICTED|PROHIBITED|DANGER) AREA)\b/.test(t);
     const ini=x.b?fecha(x.b):0,perm=/PERM/i.test(x.c||''),est=/EST/i.test(x.c||''),sinFin=perm||/UFN/i.test(x.c||'');
     const hor=x.d?horario(x.d):[];
     const n={num:x.n,par:x.par||'',ini:ini===null?0:ini,fin:sinFin?Infinity:(fecha(x.c)||Infinity),perm,est,ufn:!perm&&sinFin,sinFecha:!sinFin&&!fecha(x.c),d:x.d||'',hor:hor||[],horNo:!!x.d&&hor===null,
-      texto:x.e||'',otro:'',res:!!x.res,nota:x.nota||'',ef,exc:L.exc,tit:x.tit||'',mio:!!x.mio};
+      texto:x.e||'',otro:'',res:!!x.res,nota:x.nota||'',ef,exc:L.exc,b:x.b||'',c:x.c||'',exp:x.exp||'',op:x.op||null,proc,tit:x.tit||'',mio:!!x.mio};
     /* un aviso que solo nombra una pista (cartas, SID) no la afecta */
-    n.el=ef==='aviso'?L.el.filter(e=>e.t!=='pista'&&e.t!=='ayuda'):L.el;
+    n.el=x.op?[]:ef==='aviso'||proc?L.el.filter(e=>e.t!=='pista'&&e.t!=='ayuda'):L.el;
     const ll=x.ll||coord(t);if(ll)n.el.push({t:'punto',id:'',ll,ok:true});
     const cm=/\bCAT(?:EGORIA|EGORY)?\.?\s+([A-F])\b(?:\s*(?:AND|Y|E|O|OR)?\s*(?:BLW|BELOW|INFERIOR(?:ES)?|MENOR(?:ES)?|SMALLER|LOWER))/.exec(t);if(cm)n.cat=cm[1];
     const wm=/\b(?:WINGSPAN|WING SPAN|ENVERGADURA|WS)\b\D{0,24}?([\d.]+)\s*M\b/.exec(t);if(wm)n.env=+wm[1];
@@ -211,5 +219,5 @@ var NOTAM=(function(){
   function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}
   const pide=(tp,t0,t1)=>{const o=[];for(const n of todos()){if(n.ef!=='cerrada'&&n.ef!=='limitada')continue;
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
-  return{renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),spots:(a,b)=>pide('spot',a,b),olvida:()=>{G=null;}};
+  return{renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),olvida:()=>{G=null;}};
 })();
