@@ -1,5 +1,11 @@
 # Historial
 
+## v117 — Vuelo y avión en cada PSN de los planos del Swing gate
+- En el módulo del Swing gate de Operación en tiempo real, los planos 4.70 y 8.70 ahora escriben al
+  lado de cada PSN qué avión la ocupa (indicativo y modelo) y su próxima salida o su categoría, en
+  verde si es nacional, rosado si es internacional y naranja si está por confirmar. Si la PSN está
+  ocupada solo por el tablero, sale el vuelo del tablero con 📋.
+
 ## v116 — Semana pasada sin cuenta, con el archivo abierto de adsb.lol
 - El robot seguía entrando a OpenSky sin cuenta, y OpenSky no entrega vuelos pasados así. Ahora hay un
   segundo robot que lee cada día el **archivo histórico abierto de adsb.lol** (gratis, sin cuenta):

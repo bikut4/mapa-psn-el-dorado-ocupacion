@@ -7,11 +7,32 @@
     var d=el.closest('details');if(d)d.open=true;});}
   function nivel(n){var r=document.documentElement;r.classList.toggle('sg-n470',n!=='870');r.classList.toggle('sg-n870',n==='870');
     var b=document.querySelector('#nivSel [data-n="'+n+'"]');if(b&&!b.classList.contains('on'))b.click();marca();}
+  /* v117: qué avión y qué vuelo hay en cada PSN, escrito debajo de su número en los dos planos */
+  var LAB={};
+  function etiqueta(){
+    document.querySelectorAll('#plano g[data-psn],#plano870 g[data-psn]').forEach(function(g){
+      var v=g.querySelector('text.sg-lab');if(v)v.remove();
+      var l=LAB[g.dataset.psn];if(!l)return;
+      var c=g.querySelector('circle');if(!c)return;
+      var x=+c.getAttribute('cx'),y=+c.getAttribute('cy');
+      var t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      /* abajo del avión, salvo en la fila de abajo (va encima); en los bordes se alinea hacia adentro */
+      var yy=y>420?y-(l.b?50:36):y+40,an=x<140?'start':x>1000?'end':'middle',xx=x<140?Math.max(4,x-20):x>1000?Math.min(1136,x+20):x;
+      x=xx;
+      t.setAttribute('class','sg-lab '+(l.k||''));t.setAttribute('x',x);t.setAttribute('y',yy);
+      t.setAttribute('text-anchor',an);
+      var a=document.createElementNS('http://www.w3.org/2000/svg','tspan');a.setAttribute('x',x);a.textContent=l.a||'';t.appendChild(a);
+      if(l.b){var b=document.createElementNS('http://www.w3.org/2000/svg','tspan');b.setAttribute('x',x);b.setAttribute('dy','13');b.setAttribute('class','sg-lab2');b.textContent=l.b;t.appendChild(b);}
+      g.appendChild(t);
+    });
+  }
+  var _pin=window.pintar;if(typeof _pin==='function')window.pintar=function(){var r=_pin.apply(this,arguments);try{etiqueta();}catch(e){}return r;};
   addEventListener('message',function(ev){var d=ev.data;if(!d||!d.sgEmb)return;
     try{
+      if(d.lab)LAB=d.lab;
       if(d.nivel)nivel(d.nivel);
       window.__sgSet(d.acc?d.acc.map(function(a,i){var o={};for(var k in a)o[k]=a[k];o.r=o.r||('vivo'+i);o.f=o.f||'vivo';return o;}):null,d.t);
-      pintar();
+      pintar();etiqueta();
       parent.postMessage({sgEmbOk:1,alto:document.documentElement.scrollHeight},'*');
     }catch(e){parent.postMessage({sgEmbErr:String(e&&e.message||e)},'*');}
   });
