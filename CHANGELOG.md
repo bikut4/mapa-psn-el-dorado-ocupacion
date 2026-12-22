@@ -1,6 +1,6 @@
 # Historial
 
-## v126 — Editor de textos
+## v127 — Editor de textos
 - Entrada nueva **🔤 Editor de textos** en el menú de inicio: la lista de los textos de la aplicación (menús,
   botones, avisos, leyendas y los pasos de cada guía), con buscador y por sección. Escribes encima y
   queda guardado en tu equipo; **↺ Original** devuelve cada uno.
@@ -8,6 +8,12 @@
 - Los textos con datos llevan {1}, {2}…: es el número o nombre que pone la aplicación.
 - Se pueden exportar, importar en otro equipo y restaurar todos. Para que los vea todo el mundo, el
   editor copia los textos y abre el archivo en GitHub: solo se publican si tú lo confirmas allá.
+
+## v126 — Siempre se ve qué fecha se está mirando
+- En la Línea del tiempo, Ocupación, Tiempo real y el análisis técnico aparece arriba un aviso con el
+  día, la fecha y la hora de lo que está en el mapa: el momento de la línea (y el rango si son varios
+  días), la foto en vivo o la foto pasada, el periodo y el momento elegido, o el rango analizado.
+  Cambia al mover la línea. En Tiempo real también va junto a «Actualizado a las…».
 
 ## v125 — Avisos de restricción más discretos y a tu medida
 - Los avisos ✕ (no se puede usar) y ! (con límite) son más pequeños, y el círculo de la PSN elegida

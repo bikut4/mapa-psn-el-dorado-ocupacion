@@ -81,7 +81,7 @@ with sync_playwright() as p:
           document.querySelector('#plModo [data-m=tras]').click();handleNodeTap('45');handleNodeTap('104');const t=__plat.ruta().m>500;
           document.querySelector('#plModo [data-m=lleg]').click();const l=__plat.ruta().m>100;return mal===0&&a&&t&&l&&!!window.__geoOn;})()""")
         menu=menu and plat and pg.is_visible('#plPanel')
-        # v126: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
+        # v127: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
         pg.goto(U+'textos/index.html');pg.wait_for_timeout(300)
         txt=pg.evaluate("document.querySelectorAll('.it').length")>=60
         pg.evaluate("TXT.pon('Filtros','Filtrado');TXT.pon('Quedan {1} aviones','Van {1}');TXT.ponPaso('restr|El menú',{t:'Otro',d:'[a]'},{t:'El menú',d:''})")

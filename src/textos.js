@@ -1,15 +1,15 @@
-/* ===== v126: textos editables =====
+/* ===== v127: textos editables =====
    Una sola pieza que llevan el menú de inicio, todas las secciones y el editor (textos/).
    No cambia el código: vigila lo que se escribe en pantalla y, si ese texto tiene un cambio
    guardado, lo muestra cambiado.  Sin cambios guardados no vigila nada (cero costo).
-   - Cambios de este equipo: clave psn_v126_textos {t:{texto original: texto nuevo}, g:{guía}}.
-   - Publicados para todos: textos.json en la raíz del repositorio (copia en psn_v126_textos_pub).
+   - Cambios de este equipo: clave psn_v127_textos {t:{texto original: texto nuevo}, g:{guía}}.
+   - Publicados para todos: textos.json en la raíz del repositorio (copia en psn_v127_textos_pub).
      Mandan los de este equipo.  Aquí no hay ninguna clave de GitHub.
    - En un texto con datos que cambian, {1} {2}… es el dato.  En la clave, {#1} solo acepta números.
    - Guía: clave «página|título original» → {t,d}; en d, [Botón] o [rojo|mal] es una pastilla. */
 (function(){
   if(window.TXT)return;
-  var KEY='psn_v126_textos',PUB='psn_v126_textos_pub',ATR=['title','placeholder','aria-label','data-label','alt'];
+  var KEY='psn_v127_textos',PUB='psn_v127_textos_pub',ATR=['title','placeholder','aria-label','data-label','alt'];
   var mio,pub,T={},G={},EX,PAT,MEMO,obs=null,listo=false,avisos=[];
   var norm=function(s){return String(s).replace(/\s+/g,' ').trim();};
   function limpia(o){var r={t:{},g:{}},k;if(!o||typeof o!=='object')return r;

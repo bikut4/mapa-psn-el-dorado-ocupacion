@@ -122,7 +122,7 @@ setTimeout(()=>{
 function saveAndDownload(){
   try{
     persistRules();saveTwy();savePR();savePos();
-    const keys=CKEYS.concat(['psn_v29_prefs','psn_v126_textos_pub']);
+    const keys=CKEYS.concat(['psn_v29_prefs','psn_v127_textos_pub']);
     const o={ts:Date.now(),date:new Date().toISOString(),keys:{}};
     for(const k of keys){const v=localStorage.getItem(k);if(v!=null)o.keys[k]=v;}
     try{localStorage.setItem('psn_v30_ts',String(o.ts));}catch(e){}
