@@ -1,5 +1,11 @@
 # Historial
 
+## v141 — Todos los editores de restricciones piden la clave
+- Ahora también la piden los **mantenimientos y restricciones temporales** (Ocupación y Línea del tiempo), las **calles
+  cerradas** de Plataforma, ubicar un NOTAM a mano y, en Swing gate, el **estado de las puertas**.
+- Ver las restricciones, simular, cargar la lista de NOTAM y pegar el tablero siguen libres.
+- Las pestañas que quedaron abiertas con una versión anterior se recargan solas una vez.
+
 ## v140 — Clave para los módulos de edición
 - Piden clave: el editor de restricciones, **Edición del mapa**, la corrección de spots y los cambios en **🚧 Límites**
   de Plataforma, el **Editor de textos**, y cargar o restaurar copias de reglas. También en Swing gate (lapsos y
