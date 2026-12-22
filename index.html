@@ -203,6 +203,9 @@ a.card::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;back
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--bg-surface-2);border-radius:20px;padding:3px;gap:3px;grid-column:2/4}
 .seg button{border:0;background:transparent;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:.82rem;color:var(--text-secondary);cursor:pointer;min-height:36px}
 .seg button.on{background:var(--primary);color:var(--on-primary)}
+.av-prev{margin:4px 0 10px;border:1px solid var(--border-color);border-radius:14px;overflow:hidden;width:max-content;max-width:100%}
+.av-prev svg{display:block}
+.seg input.apc{width:44px;height:36px;border:0;background:transparent;padding:0;cursor:pointer}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btn{border:1px solid var(--border-color);background:var(--bg-surface-2);color:var(--text-primary);border-radius:999px;min-height:40px;padding:0 16px;
   font:inherit;font-weight:700;font-size:.8rem;cursor:pointer;transition:transform .15s,border-color .15s}
@@ -308,6 +311,19 @@ footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center
       <div class="fila"><span>Letra de la línea</span><input type="range" id="tamLetra" min="80" max="140" step="5"><b id="tamLetraV"></b></div>
       <div class="fila"><span>Colores del plano de Swing gate</span><div class="seg" id="sgPal"><button data-v="normal">Normales</button><button data-v="contraste">Alto contraste</button><button data-v="dalt">Daltonismo</button></div></div>
     </div>
+    <div>
+      <div class="etq">Avisos y posiciones en el mapa</div>
+      <div class="av-prev" aria-hidden="true"><svg id="apPrev" viewBox="0 0 330 120" width="330" height="120"></svg></div>
+      <div class="fila"><span>Tamaño de los avisos ✕ y !</span><input type="range" id="apBdg" min="50" max="150" step="5"><b id="apBdgV"></b></div>
+      <div class="fila"><span>Grosor del círculo de la PSN elegida</span><input type="range" id="apHalo" min="40" max="200" step="10"><b id="apHaloV"></b></div>
+      <div class="fila"><span>Latido del círculo</span><div class="seg" id="apPulso"><button data-v="1">Con latido</button><button data-v="0">Quieto</button></div></div>
+      <div class="fila"><span>Tamaño de los números de PSN</span><input type="range" id="apLbl" min="70" max="150" step="5"><b id="apLblV"></b></div>
+      <div class="fila"><span>Escala de los aviones</span><input type="range" id="apAv" min="60" max="140" step="5"><b id="apAvV"></b></div>
+      <div class="fila"><span>PSN vacías (qué tan visibles)</span><input type="range" id="apVac" min="8" max="70" step="2"><b id="apVacV"></b></div>
+      <div class="fila"><span>Color de «no se puede usar»</span><div class="seg"><input type="color" id="apCBad" class="apc"><button data-c="cBad" class="apcRes">Según la paleta</button></div></div>
+      <div class="fila"><span>Color de «con límite»</span><div class="seg"><input type="color" id="apCWarn" class="apc"><button data-c="cWarn" class="apcRes">Según la paleta</button></div></div>
+      <div class="btns"><button class="btn" id="apMapaRes">↺ Avisos y posiciones como venían</button></div>
+    </div>
     <div class="btns"><button class="btn" id="volver">↺ Volver a Lavanda y tamaños de fábrica</button></div>
   </div>
 </details>
@@ -392,7 +408,7 @@ document.querySelectorAll('.colores input').forEach(function(i){i.oninput=functi
   E.aplica(document.documentElement.classList.contains('dark'));
   document.querySelectorAll('.pal').forEach(function(p){p.classList.remove('on');});};});
 /* letra, menús y tamaños: las mismas claves que usan las secciones (psn_v62_ap y psn_v55_tam) */
-var APK='psn_v62_ap',TAMK='psn_v55_tam',AP0={fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal'},TAM0={curva:0,letra:100,panel:460,alto:72};
+var APK='psn_v62_ap',TAMK='psn_v55_tam',APM={bdg:100,halo:100,pulso:1,lbl:100,av:100,vac:22,cBad:'',cWarn:''},AP0={fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal',bdg:100,halo:100,pulso:1,lbl:100,av:100,vac:22,cBad:'',cWarn:''},TAM0={curva:0,letra:100,panel:460,alto:72};
 function rd(k,d){var o={};try{o=JSON.parse(localStorage.getItem(k)||'null')||{};}catch(e){}var r={};for(var x in d)r[x]=d[x];for(x in o)r[x]=o[x];return r;}
 var AP=rd(APK,AP0),TAM=rd(TAMK,TAM0);
 function gAp(){try{localStorage.setItem(APK,JSON.stringify(AP));}catch(e){}muestra();}
@@ -404,10 +420,38 @@ function muestra(){
   $('tamLetra').value=TAM.letra;$('tamLetraV').textContent=TAM.letra+' %';
   document.querySelectorAll('#apDens button').forEach(function(x){x.classList.toggle('on',x.dataset.d===(AP.dens||'normal'));});
   document.querySelectorAll('#apTam button').forEach(function(x){x.classList.toggle('on',x.dataset.t===(AP.tam||'cat'));});
+  [['apBdg','bdg',' %'],['apHalo','halo',' %'],['apLbl','lbl',' %'],['apAv','av',' %'],['apVac','vac',' %']].forEach(function(q){$(q[0]).value=AP[q[1]];$(q[0]+'V').textContent=AP[q[1]]+q[2];});
+  document.querySelectorAll('#apPulso button').forEach(function(x){x.classList.toggle('on',+x.dataset.v===(AP.pulso?1:0));});
+  var cs=getComputedStyle(document.documentElement),hx=function(c){c=(c||'').trim();return /^#[0-9a-f]{6}$/i.test(c)?c:'#dc2626';};
+  var bad=AP.cBad||hx(cs.getPropertyValue('--m-bad')),warn=AP.cWarn||hx(cs.getPropertyValue('--m-warn'));
+  $('apCBad').value=hx(bad);$('apCWarn').value=hx(warn);
+  document.querySelectorAll('.apcRes').forEach(function(x){x.classList.toggle('on',!AP[x.dataset.c]);});
+  apPrev(bad,warn);
+}
+/* v125: muestra en pequeño cómo se verán los avisos en el mapa */
+function apPrev(bad,warn){
+  var cs=getComputedStyle(document.documentElement),v=function(n,d){return (cs.getPropertyValue(n)||'').trim()||d;};
+  var ok=v('--m-ok','#16a34a'),con=v('--m-con','#2563eb'),tx=v('--m-texto','#0f172a'),halo=v('--m-halo','#fff'),fondo=v('--m-fondo','#eef2f6');
+  var k=.72*AP.bdg/100,hw=3.5*AP.halo/100,lk=AP.lbl/100,ak=AP.av/100,vo=AP.vac/100;
+  var av=function(x,c,op){var s=34*ak;return '<g transform="translate('+x+',52)" opacity="'+op+'"><path d="M0,-'+s/2+' L'+s*.09+',-'+s*.1+' L'+s/2+','+s*.08+' L'+s/2+','+s*.16+' L'+s*.09+','+s*.06+' L'+s*.06+','+s*.34+' L'+s*.2+','+s*.44+' L'+s*.2+','+s*.5+' L0,'+s*.44+' L-'+s*.2+','+s*.5+' L-'+s*.2+','+s*.44+' L-'+s*.06+','+s*.34+' L-'+s*.09+','+s*.06+' L-'+s/2+','+s*.16+' L-'+s/2+','+s*.08+' L-'+s*.09+',-'+s*.1+' Z" fill="'+c+'"/></g>';};
+  var lb=function(x,t,c){return '<text x="'+x+'" y="'+(52+17*ak+16*lk)+'" text-anchor="middle" font-weight="800" font-size="'+(15*lk)+'" fill="'+c+'" stroke="'+halo+'" stroke-width="3.5" paint-order="stroke">'+t+'</text>';};
+  var bd=function(x,c,t){var s=17*ak;return '<g transform="translate('+(x+s)+','+(52-s)+') scale('+k+')"><circle r="12" fill="'+c+'" stroke="'+halo+'" stroke-width="2.5"/><text text-anchor="middle" dominant-baseline="central" font-weight="900" font-size="15" fill="#fff">'+t+'</text></g>';};
+  $('apPrev').innerHTML='<rect width="330" height="120" rx="14" fill="'+fondo+'"/>'+
+    '<circle cx="45" cy="52" r="'+(17*ak+9)+'" fill="'+ok+'" fill-opacity=".08" stroke="'+ok+'" stroke-width="'+hw+'"/>'+av(45,ok,1)+lb(45,'29',ok)+
+    av(125,bad,1)+bd(125,bad,'✕')+lb(125,'28',bad)+
+    av(205,warn,1)+bd(205,warn,'!')+lb(205,'30',warn)+
+    av(285,con,vo)+lb(285,'31',tx).replace('<text','<text opacity="'+vo+'"')+
+    '<text x="45" y="114" text-anchor="middle" font-size="10" fill="'+tx+'">elegida</text><text x="125" y="114" text-anchor="middle" font-size="10" fill="'+tx+'">no se puede</text><text x="205" y="114" text-anchor="middle" font-size="10" fill="'+tx+'">con límite</text><text x="285" y="114" text-anchor="middle" font-size="10" fill="'+tx+'">vacía</text>';
 }
 [['apFs','fs'],['apOp','op'],['apW','w'],['apH','h']].forEach(function(p){$(p[0]).oninput=function(){AP[p[1]]=+this.value;gAp();};});
 $('tamCurva').oninput=function(){TAM.curva=+this.value;gTam();};$('tamLetra').oninput=function(){TAM.letra=+this.value;gTam();};
 document.querySelectorAll('#apDens button').forEach(function(x){x.onclick=function(){AP.dens=x.dataset.d;gAp();};});
+[['apBdg','bdg'],['apHalo','halo'],['apLbl','lbl'],['apAv','av'],['apVac','vac']].forEach(function(p){$(p[0]).oninput=function(){AP[p[1]]=+this.value;gAp();};});
+document.querySelectorAll('#apPulso button').forEach(function(x){x.onclick=function(){AP.pulso=+x.dataset.v;gAp();};});
+$('apCBad').oninput=function(){AP.cBad=this.value;gAp();};$('apCWarn').oninput=function(){AP.cWarn=this.value;gAp();};
+document.querySelectorAll('.apcRes').forEach(function(x){x.onclick=function(){AP[x.dataset.c]='';gAp();};});
+$('apMapaRes').onclick=function(){for(var q in APM)AP[q]=APM[q];gAp();};
+document.addEventListener('estilo',function(){try{muestra();}catch(e){}});
 document.querySelectorAll('#apTam button').forEach(function(x){x.onclick=function(){AP.tam=x.dataset.t;gAp();};});
 /* Swing gate guarda su vista en swingPerso; aquí solo se toca el color del plano */
 function sgLee(){var o={};try{o=JSON.parse(localStorage.getItem('swingPerso')||'{}')||{};}catch(e){}return o;}

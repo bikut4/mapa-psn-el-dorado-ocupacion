@@ -1,5 +1,14 @@
 # Historial
 
+## v125 — Avisos de restricción más discretos y a tu medida
+- Los avisos ✕ (no se puede usar) y ! (con límite) son más pequeños, y el círculo de la PSN elegida
+  es más delgado y casi transparente: se entienden sin tapar las posiciones vecinas.
+- En el menú de inicio, **🎨 Apariencia → Avisos y posiciones en el mapa**, con una muestra en vivo:
+  tamaño de los avisos, grosor del círculo de la elegida, con o sin latido, tamaño de los números de
+  PSN, escala de los aviones, qué tan visibles quedan las PSN vacías y colores propios para «no se
+  puede usar» y «con límite» (o los de la paleta). Un botón deja todo como venía. Vale para todas las
+  secciones.
+
 ## v124 — Sin círculos de ocupación; PSN vacías tenues en todos los apartados
 - Se quitaron los círculos que avisaban ocupación (los de asignación, los punteados, los de llegada y
   salida de la línea del tiempo y el punteado del tablero en tiempo real). Solo quedan los de
