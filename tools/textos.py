@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v127: saca de src/ la lista de textos que se ven en pantalla, para el editor de textos (textos/).
+"""v128: saca de src/ la lista de textos que se ven en pantalla, para el editor de textos (textos/).
 Lo usa tools/build.py en cada armado, así los textos nuevos salen solos en el editor.
 Ver la lista:  python3 -I tools/textos.py"""
 import re,html,os,glob,io
