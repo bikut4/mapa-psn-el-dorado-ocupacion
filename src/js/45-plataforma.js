@@ -155,6 +155,9 @@ if(PAGINA==='plat')(function(){
   }
   const opciones=()=>ST.psn?opcionesDe(ST.psn,...finDe(),ctxDe()):[];
   /* v132: categoría del avión; sin elegir, la mayor que admite la PSN (en traslado, la menor de las dos) */
+  /* v147: con una categoría elegida, las listas y el mapa solo ofrecen las PSN que la admiten */
+  const cabe=(i,c=ST.cat)=>!c||CATS.indexOf(c)<=CATS.indexOf(P[i].max);
+  let AVC=''; /* aviso de la PSN que se soltó por no admitirla */
   const catDe=()=>{const m=[ST.psn,ST.modo==='tras'&&ST.dest].filter(Boolean).map(i=>P[i].max).sort();return ST.cat||m[0]||'C';};
   const remolcado=()=>ST.modo==='tras'&&(!window.__platVarias||__platVarias.C.tr==='rem');
   const ctxDe=()=>RG.ctx(catDe(),remolcado(),[]);
@@ -250,7 +253,7 @@ if(PAGINA==='plat')(function(){
   const metros=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m/10)*10+' m';
   const chSpot=(s,x)=>`<span class="pl-chip${x||''}">${s}</span>`;
   const sel=(id,val,txt,ops)=>`<label class="pl-sel">${txt}<select id="${id}"><option value="">Elige…</option>${ops.map(i=>`<option>${i}</option>`).join('')}</select></label>`;
-  const ordPsn=[...LISTA].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+  const ordPsn=[...LISTA].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})),quepan=()=>ordPsn.filter(i=>cabe(i));
   let OPS=[],ACT=null,LLE=null;
   function calcula(){
     OPS=[];ACT=null;LLE=null;
@@ -299,10 +302,11 @@ if(PAGINA==='plat')(function(){
         <div class="pl-cif"><span><b>${metros(t)}</b> rodando</span></div><div id="plDur"></div>`;
     }
     h+='</div>';if(o.r)h+=limHtml({psn:id,dest:ST.modo==='tras'?ST.dest:null,spot:o.s,r:o.r},o);
-    if(OPS.length>1)h+=`<div class="pl-sub">Spots de la PSN ${id}</div><div class="pl-ops">${OPS.map((x,i)=>`<button data-op="${x.s}" class="${x===o?'on':''}">${chSpot(x.s)}<span><b>${i?(x.alt?'Alterno':'Otra opción'):'Recomendado'}${x.mal.length?' · ⛔ '+(x.mal[0].max?'solo hasta cat. '+x.mal[0].max:'cerrado'):''}</b><small>${flechas([x.d])} ${x.r?metros(x.r.m)+' rodando':'sin ruta'} · ${metros(x.emp.m)} ${solo?'hasta el spot':'de empuje'}</small></span></button>`).join('')}</div>`;
+    const sp=opsCat();
+    if(sp.length>1)h+=`<div class="pl-sub">Spots de la PSN ${id}</div><div class="pl-ops">${sp.map((x,i)=>`<button data-op="${x.s}" class="${x===o?'on':''}">${chSpot(x.s)}<span><b>${i?(x.alt?'Alterno':'Otra opción'):'Recomendado'}${x.mal.length?' · ⛔ '+(x.mal[0].max?'solo hasta cat. '+x.mal[0].max:'cerrado'):''}</b><small>${flechas([x.d])} ${x.r?metros(x.r.m)+' rodando':'sin ruta'} · ${metros(x.emp.m)} ${solo?'hasta el spot':'de empuje'}</small></span></button>`).join('')}</div>`;
     if(duda(id))h+=`<div class="pl-aviso"><b>Asociación dudosa.</b> ${duda(id)}</div>`;
     if(editada(id))h+=`<div class="pl-ok">✏️ Spots corregidos por ti.</div>`;
-    if(o.s){const v=psnDe(o.s).filter(x=>x!==id);if(v.length)h+=`<div class="pl-sub">También usan el spot ${o.s}</div><div class="pl-psns">${v.map(x=>`<button data-psn="${x}">${x}</button>`).join('')}</div><small class="lp-note">Si dos de estas salen a la vez, una espera: el spot es de un solo avión.</small>`;}
+    if(o.s){const v=psnDe(o.s).filter(x=>x!==id&&cabe(x));if(v.length)h+=`<div class="pl-sub">También usan el spot ${o.s}</div><div class="pl-psns">${v.map(x=>`<button data-psn="${x}">${x}</button>`).join('')}</div><small class="lp-note">Si dos de estas salen a la vez, una espera: el spot es de un solo avión.</small>`;}
     return h;
   }
   /* v132: restricciones del movimiento. Arriba lo que no se cumple; debajo lo que hay que tener en cuenta */
@@ -311,18 +315,19 @@ if(PAGINA==='plat')(function(){
     const m=[...no.map(i=>`<li><span>La PSN ${i} admite hasta categoría ${P[i].max}.</span></li>`),...o.mal.map(q=>li(q,q.max?'Tu avión es '+cat+'.':'')),...o.pas.map(p=>li(p.r,mv.dest&&remolcado()?`Pasa remolcado ${metros(p.m)}.`:`Tendría que pasar remolcado ${metros(p.m)}.`))];
     return `<div class="pl-lim"><div class="pl-sub">🚧 Restricciones para categoría ${cat}</div>${m.length?`<ul class="mal">${m.join('')}</ul>`:'<p class="plr-nota">✓ La ruta cumple los límites de calles y spot.</p>'}${av.length?`<details${m.length?'':' open'}><summary>Ten en cuenta (${av.length})</summary><ul>${av.map(q=>li(q)).join('')}</ul></details>`:''}</div>`;
   }
+  const opsCat=()=>OPS.filter(x=>x===ACT||!ST.cat||!x.mal.some(r=>r.max)); /* v147: sin los spots que no admiten la categoría */
   const flechas=ds=>ds.map(d=>({izq:'↖',der:'↘',arr:'↗',aba:'↙'})[d]||'').join(' ');
   function spotHtml(s){
-    const i=PLT.spots[s],v=psnDe(s),al=psnDe(s,true).filter(x=>!v.includes(x));
+    const i=PLT.spots[s],to=psnDe(s),v=to.filter(x=>cabe(x)),al=psnDe(s,true).filter(x=>!to.includes(x)&&cabe(x));
     const l=a=>`<div class="pl-psns">${a.map(x=>`<button data-psn="${x}" class="${duda(x)?'dud':''}">${x}</button>`).join('')}</div>`;
     return `<div class="pl-res"><div class="pl-tit">Spot ${chSpot(s)} · calle ${i.c}</div><p>El avión queda mirando <b>${i.d.map(d=>DIRT[d]).join('</b> o <b>')}</b>.</p>
-      ${v.length?`<div class="pl-sub">PSN que salen a este spot</div>${l(v)}`:'<p>No tiene PSN asociadas. Puedes agregarlo a una PSN en «Corregir los spots».</p>'}
+      ${v.length?`<div class="pl-sub">PSN que salen a este spot</div>${l(v)}`:to.length?`<p>Ninguna de sus PSN admite categoría ${ST.cat}.</p>`:'<p>No tiene PSN asociadas. Puedes agregarlo a una PSN en «Corregir los spots».</p>'}
       ${al.length?`<div class="pl-sub">Como alterno</div>${l(al)}`:''}
       ${i.img?'':'<div class="pl-aviso">Este spot está en el listado de coordenadas, pero no sale en la imagen. El sentido de la flecha es supuesto.</div>'}
       <button class="pl-b" data-volver>← Volver</button></div>`;
   }
   function tablaHtml(){
-    return `<table class="pl-tab"><thead><tr><th>PSN</th><th>Spots</th><th>Alternos</th></tr></thead><tbody>${ordPsn.map(i=>`<tr class="${duda(i)?'dud':''}"><td><button data-psn="${i}">${i}</button></td><td>${princ(i).join(', ')||'—'}${editada(i)?' ✏️':''}</td><td>${alter(i).join(', ')||'—'}</td></tr>`).join('')}</tbody></table>`;
+    return `<table class="pl-tab"><thead><tr><th>PSN</th><th>Spots</th><th>Alternos</th></tr></thead><tbody>${quepan().map(i=>`<tr class="${duda(i)?'dud':''}"><td><button data-psn="${i}">${i}</button></td><td>${princ(i).join(', ')||'—'}${editada(i)?' ✏️':''}</td><td>${alter(i).join(', ')||'—'}</td></tr>`).join('')}</tbody></table>`;
   }
   let modoAnt='';
   function pinta(encuadrar){
@@ -337,10 +342,10 @@ if(PAGINA==='plat')(function(){
     document.querySelectorAll('#plModo button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.modo));
     const pon=(id,h)=>{const e=$(id);if(e.__h!==h){e.__h=h;e.innerHTML=h;}}; /* v123: solo se rehace lo que cambió */
     const seg=()=>`<div class="pl-seg" role="group" aria-label="Pista">${Object.keys(RWYS).map(r=>`<button data-rwy="${r}" >${r}</button>`).join('')}</div>`;
-    const fcat=`<label class="pl-sel">Categoría del avión<select id="plCat"><option value="">La mayor que admite la PSN</option>${['B','C','D','E','F'].map(c=>`<option value="${c}">${c}</option>`).join('')}</select></label>`;
-    if(!reg)pon('plForm',(ST.modo==='sal'?sel('plPsn',ST.psn,'Sale de la PSN',ordPsn)+`<div class="pl-lab">Despega por la pista</div>`+seg(ST.rwy)
-      :ST.modo==='tras'?`<div class="pl-dos">${sel('plPsn',ST.psn,'De la PSN',ordPsn)}<button id="plCamb" title="Intercambiar" aria-label="Intercambiar origen y destino">⇄</button>${sel('plDest',ST.dest,'A la PSN',ordPsn)}</div>`
-      :`<div class="pl-lab">Aterriza por la pista</div>`+seg(ST.rwyL)+`<div class="pl-dos"><label class="pl-sel">Deja la pista por<select id="plExit">${EXIT[ST.rwyL].map((x,i)=>`<option value="${x}">${x}${i?'':' (propuesta)'}</option>`).join('')}</select></label>${sel('plPsn',ST.psn,'Llega a la PSN',ordPsn)}</div>`)+fcat);
+    const fcat=`<label class="pl-sel">Categoría del avión<select id="plCat"><option value="">La mayor que admite la PSN</option>${['B','C','D','E','F'].map(c=>`<option value="${c}">${c}</option>`).join('')}</select></label>${ST.cat?`<small class="lp-note">Solo salen las ${quepan().length} PSN que admiten categoría ${ST.cat}.</small>`:''}${AVC}`;
+    if(!reg)pon('plForm',fcat+(ST.modo==='sal'?sel('plPsn',ST.psn,'Sale de la PSN',quepan())+`<div class="pl-lab">Despega por la pista</div>`+seg(ST.rwy)
+      :ST.modo==='tras'?`<div class="pl-dos">${sel('plPsn',ST.psn,'De la PSN',quepan())}<button id="plCamb" title="Intercambiar" aria-label="Intercambiar origen y destino">⇄</button>${sel('plDest',ST.dest,'A la PSN',quepan())}</div>`
+      :`<div class="pl-lab">Aterriza por la pista</div>`+seg(ST.rwyL)+`<div class="pl-dos"><label class="pl-sel">Deja la pista por<select id="plExit">${EXIT[ST.rwyL].map((x,i)=>`<option value="${x}">${x}${i?'':' (propuesta)'}</option>`).join('')}</select></label>${sel('plPsn',ST.psn,'Llega a la PSN',quepan())}</div>`));
     const val=(id,v)=>{const e=$(id);if(e&&e.value!==(v||''))e.value=v||'';};
     val('plPsn',ST.psn);val('plCat',ST.cat);val('plDest',ST.dest);val('plExit',ST.exit||EXIT[ST.rwyL][0]);
     document.querySelectorAll('#plForm [data-rwy]').forEach(b=>b.classList.toggle('on',b.dataset.rwy===(ST.modo==='lleg'?ST.rwyL:ST.rwy)));
@@ -369,18 +374,26 @@ if(PAGINA==='plat')(function(){
   let VR=null;
   function marca(){
     const vr=ST.modo==='reg'?VR:null;
-    const act=ST.verSpot||(ACT&&ACT.s)||'',cand=new Set(vr?vr.s:ST.verSpot?[]:OPS.map(o=>o.s));
+    const act=ST.verSpot||(ACT&&ACT.s)||'',cand=new Set(vr?vr.s:ST.verSpot?[]:opsCat().map(o=>o.s));
     const hay=!!(act||cand.size);
     for(const s in spG){spG[s].classList.toggle('act',s===act);spG[s].classList.toggle('cand',cand.has(s)&&s!==act);spG[s].classList.toggle('ten',hay&&s!==act&&!cand.has(s));}
     escSpots();if(gS.lastChild!==spG[act]&&spG[act])gS.append(spG[act]);
     const usa=vr&&vr.p.length?new Set(vr.p):ST.verSpot?new Set(psnDe(ST.verSpot)):null;
     for(const id in nodes){const c=nodes[id].g.classList;
       c.toggle('pl-ori',!ST.verSpot&&id===ST.psn);c.toggle('pl-des',!ST.verSpot&&ST.modo==='tras'&&id===ST.dest);c.toggle('pl-usa',!!usa&&usa.has(id));
-      c.toggle('pl-ten',usa?!usa.has(id):!!ST.psn&&id!==ST.psn&&!(ST.modo==='tras'&&id===ST.dest));}
+      c.toggle('pl-ten',(!!ST.cat&&!vr&&ST.modo!=='multi'&&PLT.psn[id]&&!cabe(id))||(usa?!usa.has(id):!!ST.psn&&id!==ST.psn&&!(ST.modo==='tras'&&id===ST.dest)));}
   }
   const _rmP=renderMap;renderMap=function(){_rmP();if(RED)marca();};
 
+  const noCabe=ids=>`La PSN ${ids.join(' y la ')} no admite${ids.length>1?'n':''} categoría ${ST.cat} (${ids.map(i=>'hasta '+P[i].max).join(' y ')}).`;
+  function ponCat(c){ /* si la PSN elegida no admite la categoría, se suelta y se avisa */
+    ST.cat=c;ST.elige=null;const f=[ST.psn,ST.dest].filter(i=>i&&!cabe(i));
+    if(ST.psn&&!cabe(ST.psn))ST.psn=null;if(ST.dest&&!cabe(ST.dest))ST.dest=null;
+    AVC=f.length?`<div class="pl-aviso">⚠️ ${noCabe(f)} Elige otra.</div>`:'';
+  }
   function ponPsn(id,comoDest){
+    if(id&&!cabe(id)){toast(noCabe([id])+' Cambia la categoría o elige otra.',true);return;}
+    AVC='';
     ST.verSpot=null;ST.elige=null;
     if(comoDest){ST.dest=id;if(ST.psn===id)ST.psn=null;}else{ST.psn=id;if(ST.dest===id)ST.dest=null;}
     pinta(true);
@@ -404,7 +417,7 @@ if(PAGINA==='plat')(function(){
   $('plModo').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;ST.modo=b.dataset.m;ST.verSpot=null;ST.elige=null;guarda();if(chico())panel.classList.remove('min');pinta(true);});
   $('plForm').addEventListener('change',e=>{const v=e.target.value;
     if(e.target.id==='plExit'){ST.exit=v;pinta(true);}
-    else if(e.target.id==='plCat'){ST.cat=v;ST.elige=null;guarda();pinta(true);}
+    else if(e.target.id==='plCat'){ponCat(v);guarda();pinta(true);}
     else ponPsn(v||null,e.target.id==='plDest');});
   $('plForm').addEventListener('click',e=>{
     if(e.target.closest('#plCamb')){[ST.psn,ST.dest]=[ST.dest,ST.psn];ST.elige=null;ST.verSpot=null;pinta(true);return;}
@@ -435,7 +448,7 @@ if(PAGINA==='plat')(function(){
   /* para las pruebas y la consola */
   window.__plat={ST,PLT,mide,metros,
     /* v129: lo que usa 48-plataforma-varias.js */
-    motor:{calles,RWYS,EXIT,U,LISTA:ordPsn,princ,duda,esperas,camino,opcionesDe,entrada,auto,catDe,encuadra,chico,ED:()=>ED,dPista},
+    motor:{cabe,calles,RWYS,EXIT,U,LISTA:ordPsn,princ,duda,esperas,camino,opcionesDe,entrada,auto,catDe,encuadra,chico,ED:()=>ED,dPista},
     get red(){return RED;},pinta,opciones:(id,rwy)=>{ST.modo='sal';ST.psn=id;ST.rwy=rwy||ST.rwy;ST.elige=null;ST.verSpot=null;pinta(false);return OPS.map(o=>({s:o.s,d:o.d,alt:o.alt,emp:Math.round(o.emp.m),m:o.r?Math.round(o.r.m):null,c:o.r?calles(o.r):[]}));},
     ruta:()=>({act:ACT&&ACT.s,m:ACT&&ACT.r?ACT.r.m:LLE&&LLE.r?LLE.r.m:null,c:ACT&&ACT.r?calles(ACT.r):LLE&&LLE.r?calles(LLE.r):[]})};
 })();

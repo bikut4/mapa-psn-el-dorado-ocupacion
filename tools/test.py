@@ -142,6 +142,12 @@ with sync_playwright() as p:
           q('plnOn').click();const off=m(),adv=q('plRes').textContent.includes('Sin NOTAM');q('plnOn').click();pon('plnHora','10:00');const dia=m();
           N.calles=v;N.olvida();q('plnYa').click();return [libre>0,c===null,fr===2,av,off===libre,adv,dia===libre,V.on,V.dia===null].map(Number).join('');})()""")
         if dn!='111111111':errs.append('NOTAM del día: '+dn)
+        # v147: con categoría elegida, las listas solo traen las PSN que la admiten y se suelta la que no
+        cat=pg.evaluate("""(()=>{const q=x=>document.getElementById(x),ids=x=>[...q(x).options].map(o=>o.value).filter(Boolean),pon=v=>{q('plCat').value=v;q('plCat').dispatchEvent(new Event('change',{bubbles:true}));};
+          __plat.ST.psn=__plat.ST.dest=null;document.querySelector('#plModo [data-m=tras]').click();pon('');const todas=ids('plPsn').length,chica=ids('plPsn').find(i=>P[i].max==='C');handleNodeTap(chica);
+          pon('E');const ok=l=>l.length>0&&l.length<todas&&l.every(i=>'EF'.includes(P[i].max)),r=[ok(ids('plPsn')),ok(ids('plDest')),!__plat.ST.psn,q('plForm').textContent.includes('no admite')];
+          handleNodeTap(chica);r.push(!__plat.ST.psn);pon('');r.push(ids('plPsn').length===todas);__plat.ST.psn=__plat.ST.dest=null;return r.map(Number).join('');})()""")
+        if cat!='111111':errs.append('lista por categoría: '+cat)
         # v135: ingreso remolcado: aviso en Plataforma y en la tarjeta de la PSN (se revisan sin repetir la de salida)
         rem=pg.evaluate("""(()=>{const n=(id,c,o)=>INGR.de(id,c,o).map(x=>x.n+(x.ya?'!':'')).join();document.querySelector('#plModo [data-m=lleg]').click();handleNodeTap('E20');
           return [n('24'),n('26'),n('E18'),n('36'),n('36','C',new Set(['34'])),n('32','F'),n('47'),n('F1'),n('E1'),document.querySelectorAll('#plRes .ingr').length].join(' ');})()""")

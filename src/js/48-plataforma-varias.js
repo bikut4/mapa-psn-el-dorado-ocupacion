@@ -398,11 +398,11 @@ if(PAGINA==='plat')(function(){
   let FO={k:'S',psn:'',dest:'',hora:'',v:'',cat:'C'};
   function mias(){
     $('plmMiasT').textContent='➕ Mis operaciones'+(MIAS.length?' ('+MIAS.length+')':'');
-    const sel=(id,t,v)=>`<label class="pl-sel">${t}<select data-f="${id}"><option value="">Elige…</option>${M.LISTA.map(i=>`<option${i===v?' selected':''}>${i}</option>`).join('')}</select></label>`;
+    const sel=(id,t,v)=>`<label class="pl-sel">${t}<select data-f="${id}"><option value="">Elige…</option>${M.LISTA.filter(i=>M.cabe(i,FO.cat)).map(i=>`<option${i===v?' selected':''}>${i}</option>`).join('')}</select></label>`;
     pon('plmForm',`<div class="pl-seg plm-seg" role="group" aria-label="Tipo">${['S','L','T'].map(k=>`<button data-k="${k}" class="${FO.k===k?'on':''}">${ICO[k]} ${NOM[k]}</button>`).join('')}</div>
       <div class="pl-dos">${sel('psn',FO.k==='L'?'Llega a la PSN':'Sale de la PSN',FO.psn)}${FO.k==='T'?sel('dest','A la PSN',FO.dest):''}</div>
       <div class="pl-dos"><label class="pl-sel">${FO.k==='L'?'Aterriza':'Sale'} a las<input type="time" data-f="hora" value="${FO.hora||hms(T+300)}"></label><label class="pl-sel">Vuelo<input type="text" data-f="v" maxlength="10" placeholder="Opcional" value="${esc(FO.v)}"></label>
-      <label class="pl-sel plm-cat">Cat.<select data-f="cat">${['B','C','D','E','F'].map(c=>`<option${c===FO.cat?' selected':''}>${c}</option>`).join('')}</select></label></div>
+      <label class="pl-sel plm-cat">Cat.<select data-f="cat">${['B','C','D','E','F'].map(c=>`<option${c===FO.cat?' selected':''}>${c}</option>`).join('')}</select></label></div><small class="lp-note">Solo salen las PSN que admiten categoría ${FO.cat}.</small>
       <button class="pl-b" data-agrega>➕ Agregar a la simulación</button><small class="lp-note">También puedes tocar la PSN en el mapa. Se guardan en este equipo y se suman a los vuelos que tengas elegidos.</small>`);
     pon('plmLista',MIAS.map((o,i)=>`<div class="plm-mia" style="--c:${COL[o.k]}"><span><b>${ICO[o.k]} ${esc(o.v||NOM[o.k])}</b> ${hms(o.t)} · ${o.k==='T'?o.psn+' → '+o.dest:'PSN '+o.psn} · cat. ${o.cat}</span><button data-quita="${i}" aria-label="Quitar">✕</button></div>`).join('')+(MIAS.length>1?'<button class="pl-b" data-quitat>Quitar todas</button>':''));
   }
@@ -438,7 +438,8 @@ if(PAGINA==='plat')(function(){
     arma().then(()=>{const x=OPS.find(q=>q.mia===o);if(!x){if(LISTO)toast('Esa operación no tiene ruta con las calles que están abiertas.',true);return;}SEL=x;muestra(true);$('plBody').scrollTop=0;
       toast(CATS.indexOf(p.max)<CATS.indexOf(o.cat)?`Agregada, pero la PSN ${o.k==='T'?o.dest:o.psn} admite hasta categoría ${p.max}.`:'Agregada a la simulación.',CATS.indexOf(p.max)<CATS.indexOf(o.cat));});
   }
-  $('plMulti').addEventListener('input',e=>{const f=e.target.dataset.f;if(f)FO[f]=e.target.value;});
+  $('plMulti').addEventListener('input',e=>{const f=e.target.dataset.f;if(f)FO[f]=e.target.value;
+    if(f==='cat'){const q=['psn','dest'].filter(k=>FO[k]&&!M.cabe(FO[k],FO.cat));if(q.length)toast(`La PSN ${q.map(k=>FO[k]).join(' y la ')} no admite${q.length>1?'n':''} categoría ${FO.cat}. Elige otra.`,true);q.forEach(k=>FO[k]='');mias();}}); /* v147 */
   $('plMulti').addEventListener('change',async e=>{if(e.target.id==='plmDia'){await traeReal(e.target.value);arma();}});
   $('plsPlay').onclick=()=>JUEGA?para():anda();
   $('plsAtr').onclick=()=>va(T-300);$('plsAde').onclick=()=>va(T+300);
@@ -456,6 +457,7 @@ if(PAGINA==='plat')(function(){
   handleNodeTap=function(id){
     if(!activa())return _hn(id);
     if(performance.now()-ignora<400||!PLT.psn[id])return;
+    if(!M.cabe(id,FO.cat)){toast(`La PSN ${id} no admite categoría ${FO.cat} (hasta ${P[id].max}).`,true);return;}
     if(FO.k==='T'&&FO.psn&&id!==FO.psn)FO.dest=id;else FO.psn=id;
     $('plmMias').open=true;panel.classList.remove('min');mias();$('plmMias').scrollIntoView({block:'nearest'});
   };
