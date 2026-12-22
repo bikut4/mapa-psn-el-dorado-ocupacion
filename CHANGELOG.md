@@ -1,5 +1,9 @@
 # Historial
 
+## v110 — El botón ▾ de Operación en tiempo real vuelve a plegar el panel
+- En teléfono y tablet en vertical, el botón ▾ del panel no lo dejaba ocultar: cualquier toque
+  dentro del panel lo volvía a abrir. Ya se pliega y se despliega normal.
+
 ## v109 — aviación general, sugeridas por franja horaria y app instalable
 - **📊 Análisis técnico: pasajeros y carga por separado.** Una tabla nueva compara las dos
   operaciones: vuelos, llegadas y salidas, pico en tierra y a qué hora, promedio, horas en tierra,
