@@ -1,5 +1,11 @@
 # Historial
 
+## v146 — Swing gate bien acomodado en celular y tablet
+- Tablet o celular de pie: el panel de Operación en tiempo real ya no tapa el módulo del Swing gate,
+  va encima de él.
+- Celular acostado: el plano usa todo el alto que queda sobre la línea del tiempo, las puertas van
+  más compactas y sin la barra de tamaño, así se ve el plano completo con sus recorridos.
+
 ## v145 — Swing gate: embarques y desembarques simulados con los vuelos de la hora
 - En los planos 4.70 y 8.70 de Tiempo real, cada avión que está en una PSN del Swing gate ahora tiene
   su desembarque (al llegar a la PSN) y su embarque (antes de salir), tomados de las fotos guardadas.

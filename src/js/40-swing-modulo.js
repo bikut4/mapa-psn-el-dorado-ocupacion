@@ -138,7 +138,7 @@ if(PAGINA==='vivo')(function(){
 
   function pinta(){
     const ver=on&&esquema();
-    mod.hidden=!ver;tog.classList.toggle('on',on);
+    mod.hidden=!ver;tog.classList.toggle('on',on);document.body.classList.toggle('tv-sgmod-on',ver);
     tog.title=esquema()?'Módulo del Swing gate abajo':'El módulo del Swing gate solo se ve en el esquema';
     mod.dataset.tab=tab;
     mod.querySelectorAll('.sgm-tabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
