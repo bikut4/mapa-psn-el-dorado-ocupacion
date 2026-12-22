@@ -95,7 +95,7 @@
       else if(rt+cw+12<=W-8){x=rt+12;y=Math.min(Math.max(8,r.top),H-ch-8);}
       else y=Math.max(8,H-ch-8);}
     caja.style.cssText=`left:${x}px;top:${y}px`;};
-  const pinta=()=>{const [t,d]=TXT.paso(PAGINA,P[k][1],P[k][2]); /* v125: textos editables */q('gPaso').innerHTML=`<h3 id="gTit">${t}</h3><p>${d}</p>`+(k===P.length-1?`<p class="g-mas"><button type="button" class="g-b suave" id="gColores">🎨 Ver todos los colores y palabras</button></p>`:'');
+  const pinta=()=>{const [t,d]=TXT.paso(PAGINA,P[k][1],P[k][2]); /* v126: textos editables */q('gPaso').innerHTML=`<h3 id="gTit">${t}</h3><p>${d}</p>`+(k===P.length-1?`<p class="g-mas"><button type="button" class="g-b suave" id="gColores">🎨 Ver todos los colores y palabras</button></p>`:'');
     q('gPuntos').innerHTML=P.map((_,j)=>`<span class="${j===k?'on':''}"></span>`).join('');
     q('gAtras').hidden=!k;q('gSig').textContent=k===P.length-1?'Empezar':'Siguiente';
     const c=q('gColores');if(c)c.onclick=()=>{cierra();$('helpModal').classList.add('open');};

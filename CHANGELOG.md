@@ -1,6 +1,6 @@
 # Historial
 
-## v125 — Editor de textos
+## v126 — Editor de textos
 - Entrada nueva **🔤 Editor de textos** en el menú de inicio: la lista de los textos de la aplicación (menús,
   botones, avisos, leyendas y los pasos de cada guía), con buscador y por sección. Escribes encima y
   queda guardado en tu equipo; **↺ Original** devuelve cada uno.
@@ -8,6 +8,15 @@
 - Los textos con datos llevan {1}, {2}…: es el número o nombre que pone la aplicación.
 - Se pueden exportar, importar en otro equipo y restaurar todos. Para que los vea todo el mundo, el
   editor copia los textos y abre el archivo en GitHub: solo se publican si tú lo confirmas allá.
+
+## v125 — Avisos de restricción más discretos y a tu medida
+- Los avisos ✕ (no se puede usar) y ! (con límite) son más pequeños, y el círculo de la PSN elegida
+  es más delgado y casi transparente: se entienden sin tapar las posiciones vecinas.
+- En el menú de inicio, **🎨 Apariencia → Avisos y posiciones en el mapa**, con una muestra en vivo:
+  tamaño de los avisos, grosor del círculo de la elegida, con o sin latido, tamaño de los números de
+  PSN, escala de los aviones, qué tan visibles quedan las PSN vacías y colores propios para «no se
+  puede usar» y «con límite» (o los de la paleta). Un botón deja todo como venía. Vale para todas las
+  secciones.
 
 ## v124 — Sin círculos de ocupación; PSN vacías tenues en todos los apartados
 - Se quitaron los círculos que avisaban ocupación (los de asignación, los punteados, los de llegada y

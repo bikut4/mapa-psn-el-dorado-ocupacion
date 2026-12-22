@@ -25,7 +25,7 @@ PAGINAS=[('restr','restricciones','Restricciones'),('ocu','ocupacion','Ocupació
 TIT='<title>El Dorado · Mapa real de posiciones (PSN)</title>'
 # v96: el manual de estilo (src/estilo.js) va dentro del menú y de cada página
 EST=leer('src/estilo.js')
-# v125: textos editables: src/textos.js va en todas las páginas; el editor (textos/) lleva la lista
+# v126: textos editables: src/textos.js va en todas las páginas; el editor (textos/) lleva la lista
 # de textos sacada del código (tools/textos.py) y los pasos de las guías
 TXJ=leer('src/textos.js')
 sys.path.insert(0,R+'tools');sys.dont_write_bytecode=True;import textos
