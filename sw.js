@@ -3,7 +3,7 @@
    - Páginas: primero la red (para tener siempre la última versión) y, sin internet, la copia guardada.
    - Teselas del satélite y del mapa: se guardan las que se van viendo (hasta TMAX) para usarlas sin internet.
    - Datos en vivo (OpenSky, ocupación publicada): siempre de la red, nunca de la copia. */
-const VER='d771e8f2e0';
+const VER='2e3c44e509';
 const APP='psn-app-'+VER, TES='psn-teselas-v1', TMAX=2500;
 const BASE=['./','restricciones/','ocupacion/','linea-del-tiempo/','edicion/','tiempo-real/','tiempo-real/swing.html','manifest.webmanifest',
   'icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'];
