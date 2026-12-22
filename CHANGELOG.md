@@ -1,5 +1,14 @@
 # Historial
 
+## v125 — Editor de textos
+- Entrada nueva **🔤 Editor de textos** en el menú de inicio: la lista de los textos de la aplicación (menús,
+  botones, avisos, leyendas y los pasos de cada guía), con buscador y por sección. Escribes encima y
+  queda guardado en tu equipo; **↺ Original** devuelve cada uno.
+- En cualquier sección, **☰ Menú → 🔤 Editar textos**: tocas un texto en pantalla y lo cambias ahí mismo.
+- Los textos con datos llevan {1}, {2}…: es el número o nombre que pone la aplicación.
+- Se pueden exportar, importar en otro equipo y restaurar todos. Para que los vea todo el mundo, el
+  editor copia los textos y abre el archivo en GitHub: solo se publican si tú lo confirmas allá.
+
 ## v124 — Sin círculos de ocupación; PSN vacías tenues en todos los apartados
 - Se quitaron los círculos que avisaban ocupación (los de asignación, los punteados, los de llegada y
   salida de la línea del tiempo y el punteado del tablero en tiempo real). Solo quedan los de
