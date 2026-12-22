@@ -574,7 +574,7 @@ if(PAGINA==='notam')(function(){
   handleNodeTap=function(id){const x=D.filter(z=>enHora(z)&&psnDe(z.n).includes(id));if(x.length)abre(x[0].n.num,true);else toast('PSN '+id+': ningún NOTAM de este día la nombra ni toca su salida.');};
 
   panel.hidden=false;LAY.ocu=false;try{applyLayers();render();}catch(e){}
-  window.__notam={ST,colores:()=>{const v=D.filter(x=>!ST.oculto.has(x.n.num)&&x.n.ubicado),o=new Set(v.filter(enHora).map(x=>x.n.ef));if(v.some(x=>!enHora(x)))o.add('no');if(v.some(x=>x.n.el.some(e=>e.rol==='permitido')))o.add('ok');return o;},pinta,abre,irDia,consulta,informeTxt,describe,oper,quien,tr,alertas,psnDe,diaIso,usa,pdfTexto,geo,titulo,efectos,base,get D(){return D;}};
+  window.__notam={ST,colores:()=>{const v=D.filter(x=>!ST.oculto.has(x.n.num)&&x.n.ubicado),o=new Set(v.filter(enHora).map(x=>x.n.ef));if(v.some(x=>!enHora(x)))o.add('no');if(v.some(x=>x.n.el.some(e=>e.rol==='permitido')))o.add('ok');return o;},pinta,abre,irDia,consulta,informeTxt,describe,oper,quien,donde,ratosT,NEF,tr,alertas,psnDe,diaIso,usa,pdfTexto,geo,titulo,efectos,base,get D(){return D;}};
   $('ntCatC').innerHTML=ayudaCat();
   nombresCalles();pinta(false);setTimeout(()=>encuadra(CAJA,0),500);
 })();

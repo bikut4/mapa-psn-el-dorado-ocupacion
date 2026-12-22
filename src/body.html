@@ -345,7 +345,7 @@
   <div class="tv-body" id="ntBody">
     <div class="nt-horas" id="ntHoras"><button id="ntTodoDia" class="on">Todo el día</button><input type="range" id="ntHora" min="0" max="1435" step="5" value="720" aria-label="Hora de Bogotá"><b id="ntHoraT"></b></div>
     <button class="pl-b nt-of" id="ntInfo">📋 Análisis de este día</button>
-    <div class="nt-rep"><b>📄 Reporte diario</b><button data-rep="xlsx">📊 Excel</button><button data-rep="pdf">PDF</button><button data-rep="png">🖼️ Imagen</button><button data-rep="env" id="ntEnv" hidden>📤 Enviar</button></div>
+    <div class="nt-rep"><b>📄 Reporte diario</b><span class="nt-repm" role="group" aria-label="Formato del reporte"><button data-repm="clasico">Clásico</button><button data-repm="detallado">Detallado</button></span><button data-rep="xlsx">📊 Excel</button><button data-rep="pdf">PDF</button><button data-rep="png">🖼️ Imagen</button><button data-rep="env" hidden>📤 Enviar</button></div>
     <div id="ntAviso"></div>
     <div class="pl-sub">🚨 Alertas de operación en T1, T2 y carga</div>
     <div id="ntAl"></div>
@@ -566,8 +566,8 @@
 <!-- v136: consulta y análisis de los NOTAM del día elegido -->
 <div class="anl-panel" id="ntInf" role="dialog" aria-label="Análisis de los NOTAM del día">
   <div class="anl-head"><b>📢 Análisis de los NOTAM</b><button class="lp-x" id="ntInfX" aria-label="Cerrar">✕</button></div>
-  <div class="ni-bar"><button id="ntInfAnt" aria-label="Día anterior">‹</button><input type="date" id="ntInfCal" aria-label="Día que se consulta"><button id="ntInfSig" aria-label="Día siguiente">›</button><button id="ntInfHoy">Hoy</button><span id="ntInfE" role="status"></span><span class="ni-ac"><button id="ntInfCop">📋 Copiar</button><button id="ntInfImp">🖨️ Imprimir</button><button data-rep="xlsx">📊 Reporte</button></span></div>
-  <div class="anl-body" id="ntInfB"><div id="ntInfC"></div></div>
+  <div class="ni-bar"><button id="ntInfAnt" aria-label="Día anterior">‹</button><input type="date" id="ntInfCal" aria-label="Día que se consulta"><button id="ntInfSig" aria-label="Día siguiente">›</button><button id="ntInfHoy">Hoy</button><span id="ntInfE" role="status"></span><span class="ni-ac"><button id="ntInfCop">📋 Copiar</button><button id="ntInfImp">🖨️ Imprimir</button></span></div>
+  <div class="anl-body" id="ntInfB"><div class="nt-rep ni-no"><b>📄 Reporte diario</b><span class="nt-repm" role="group" aria-label="Formato del reporte"><button data-repm="clasico">Clásico</button><button data-repm="detallado">Detallado</button></span><button data-rep="xlsx">📊 Excel</button><button data-rep="pdf">PDF</button><button data-rep="png">🖼️ Imagen</button><button data-rep="env" hidden>📤 Enviar</button></div><div id="ntInfC"></div></div>
 </div>
 
 <!-- v90: análisis técnico completo de la ocupación -->

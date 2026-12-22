@@ -1,5 +1,11 @@
 # Historial
 
+## v139 — Dos formatos para el reporte diario de NOTAM
+- En **📄 Reporte diario** eliges **Clásico** (la tabla amarilla) o **Detallado**, y lo descargas en Excel, PDF o imagen.
+- El detallado trae el resumen del día y los NOTAM por grupos: qué pasa, a qué hora, su vigencia, a quién afecta y el
+  texto original.
+- Los dos muestran el día del informe, cuándo se generó y la última actualización de la lista.
+
 ## v138 — Plataforma avisa si la pista o las calles están cerradas por NOTAM
 - Si la pista elegida está cerrada en este momento, sale un aviso con la hora en que abre y el número del NOTAM.
 - Cuando una PSN queda sin ruta, dice qué calles están cerradas y por cuál NOTAM.
