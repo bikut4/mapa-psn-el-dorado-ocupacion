@@ -2281,3 +2281,6 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 :root body.pag-plat.pl-multi .pos{opacity:.4}body.pag-plat.pl-multi .pl-spot{opacity:.75}
 @media (max-width:899px) and (orientation:portrait){body.pag-plat.pl-multi .pl-panel{max-height:50vh}}
 @media (max-width:899px) and (orientation:landscape) and (max-height:500px){.pl-sim{padding:2px 10px 5px}.pls-top>b{font-size:1.1rem}.pls-row button{min-height:34px;min-width:32px;padding:0 5px}}
+/* con el panel de Plataforma al lado, la fecha se centra en el mapa que queda libre */
+@media (min-width:900px){body.pag-plat .fecha-vis{left:calc(50% - min(380px,34vw)/2 - 6px)}}
+@media (max-width:899px) and (orientation:landscape) and (max-height:500px){body.pag-plat .fecha-vis{left:calc(50% - min(330px,46vw)/2 - 4px)}}
