@@ -11151,7 +11151,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['#zsave','Guardar',`${B('💾 Guardar','suave')} descarga una copia de la aplicación con tus cambios, para compartirla o abrirla en otro equipo.`],
       ['#ed-guia','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras.`]]
   }[PAGINA];
-  if(!P)return;
+  if(!P||window.SOLO_INFORME)return;
   const TODOS0=P.slice();
   const KEY='psn_v89_guia_'+PAGINA;
   const g=document.createElement('div');g.className='g-tour';g.hidden=true;g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gTit');
@@ -15819,29 +15819,32 @@ if(PAGINA==='notam')(function(){
   }
   const xm=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
   /* hoja: {cols:[ancho…],filas:[{h,c:[[texto,estilo]…]}],une:[…],fija,filtro,titulo}; estilo: {b,z,c,f,h,sin} (negrilla, tamaño, color, fondo, alineación, sin borde) */
-  function libro(ho){
+  function libro(...HO){ /* v144: una o varias hojas; cada una puede traer su nombre */
     const NS='http://schemas.openxmlformats.org/',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',RT='application/vnd.openxmlformats-',OR=NS+'officeDocument/2006/relationships';
-    const fu=[],re=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],xf=[],de=(l,x)=>{let i=l.indexOf(x);if(i<0)i=l.push(x)-1;return i;};
-    const est=e=>de(xf,`<xf numFmtId="0" fontId="${de(fu,`<font>${e.b?'<b/>':''}<sz val="${e.z||11}"/><color rgb="FF${e.c||'000000'}"/><name val="Arial"/></font>`)}" fillId="${e.f?de(re,`<fill><patternFill patternType="solid"><fgColor rgb="FF${e.f}"/></patternFill></fill>`):0}" borderId="${e.sin?0:1}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${e.h||'left'}" vertical="${e.v||'center'}" wrapText="1"/></xf>`);
-    est({sin:1});const L=i=>String.fromCharCode(65+i);
-    const filas=ho.filas.map((f,i)=>`<row r="${i+1}" ht="${Math.min(409,f.h).toFixed(1)}" customHeight="1">${f.c.map((x,k)=>x?`<c r="${L(k)}${i+1}" s="${est(x[1])}"${x[0]?` t="inlineStr"><is><t xml:space="preserve">${xm(x[0])}</t></is></c>`:'/>'}`:'').join('')}</row>`).join('');
-    const uf=ho.fija,ult=L(ho.cols.length-1),la=['left','right','top','bottom'].map(k=>`<${k} style="thin"><color rgb="FF${ho.linea||'000000'}"/></${k}>`).join('');
-    const hoja=H+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="${uf}" topLeftCell="A${uf+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${ho.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${filas}</sheetData>${ho.filtro?`<autoFilter ref="${ho.filtro}"/>`:''}${(ho.une||[]).length?`<mergeCells count="${ho.une.length}">${ho.une.map(u=>`<mergeCell ref="${u}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
-    const estilos=H+`<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="${fu.length}">${fu.join('')}</fonts><fills count="${re.length}">${re.join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${la}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xf.length}">${xf.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-    const abs=r=>r.replace(/([A-Z]+)(\d+)/g,'$$$1$$$2');
+    const fu=[],bo=['<border><left/><right/><top/><bottom/><diagonal/></border>'],re=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],xf=[],de=(l,x)=>{let i=l.indexOf(x);if(i<0)i=l.push(x)-1;return i;};
+    const est=(e,bi)=>de(xf,`<xf numFmtId="0" fontId="${de(fu,`<font>${e.b?'<b/>':''}<sz val="${e.z||11}"/><color rgb="FF${e.c||'000000'}"/><name val="Arial"/></font>`)}" fillId="${e.f?de(re,`<fill><patternFill patternType="solid"><fgColor rgb="FF${e.f}"/></patternFill></fill>`):0}" borderId="${e.sin?0:bi}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${e.h||'left'}" vertical="${e.v||'center'}" wrapText="1"/></xf>`);
+    est({sin:1},0);const L=i=>String.fromCharCode(65+i);
+    const hojas=HO.map(ho=>{
+    const la=['left','right','top','bottom'].map(k=>`<${k} style="thin"><color rgb="FF${ho.linea||'000000'}"/></${k}>`).join(''),bi=de(bo,`<border>${la}<diagonal/></border>`);
+    const filas=ho.filas.map((f,i)=>`<row r="${i+1}" ht="${Math.min(409,f.h).toFixed(1)}" customHeight="1">${f.c.map((x,k)=>x?`<c r="${L(k)}${i+1}" s="${est(x[1],bi)}"${x[0]?` t="inlineStr"><is><t xml:space="preserve">${xm(x[0])}</t></is></c>`:'/>'}`:'').join('')}</row>`).join('');
+    const uf=ho.fija;
+    return H+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="${uf}" topLeftCell="A${uf+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${ho.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${filas}</sheetData>${ho.filtro?`<autoFilter ref="${ho.filtro}"/>`:''}${(ho.une||[]).length?`<mergeCells count="${ho.une.length}">${ho.une.map(u=>`<mergeCell ref="${u}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;});
+    const estilos=H+`<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="${fu.length}">${fu.join('')}</fonts><fills count="${re.length}">${re.join('')}</fills><borders count="${bo.length}">${bo.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xf.length}">${xf.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const nom=h=>h.nombre||'NOTAM',abs=r=>r.replace(/([A-Z]+)(\d+)/g,'$$$1$$$2');
     return zip([
-      ['[Content_Types].xml',H+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="${RT}package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${RT}officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${RT}officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${RT}officedocument.spreadsheetml.styles+xml"/></Types>`],
+      ['[Content_Types].xml',H+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="${RT}package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${RT}officedocument.spreadsheetml.sheet.main+xml"/>${HO.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${RT}officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="${RT}officedocument.spreadsheetml.styles+xml"/></Types>`],
       ['_rels/.rels',H+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${OR}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-      ['xl/workbook.xml',H+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${OR}"><sheets><sheet name="NOTAM" sheetId="1" r:id="rId1"/></sheets><definedNames>${ho.filtro?`<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">NOTAM!${abs(ho.filtro)}</definedName>`:''}<definedName name="_xlnm.Print_Titles" localSheetId="0">NOTAM!$${uf}:$${uf}</definedName></definedNames></workbook>`],
-      ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${OR}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${OR}/styles" Target="styles.xml"/></Relationships>`],
-      ['xl/styles.xml',estilos],['xl/worksheets/sheet1.xml',hoja]]);
+      ['xl/workbook.xml',H+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${OR}"><sheets>${HO.map((h,i)=>`<sheet name="${nom(h)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${HO.map((h,i)=>h.filtro?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${nom(h)}'!${abs(h.filtro)}</definedName>`:'').join('')}${HO.map((h,i)=>`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${nom(h)}'!$${h.fija}:$${h.fija}</definedName>`).join('')}</definedNames></workbook>`],
+      ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${NS}package/2006/relationships">${HO.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${OR}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${HO.length+1}" Type="${OR}/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml',estilos],...hojas.map((h,i)=>[`xl/worksheets/sheet${i+1}.xml`,h])]);
   }
   /* alto de una fila: ancho útil de la columna en puntos (unos 5,45 por unidad de Excel) */
   const altoX=(t,w,z,b)=>parte(t,x=>ancho(x,b?1:0,z),w*5.45).length*z*1.36+5;
-  function excel(){
+  const excel=()=>libro(hojaClasico()),excel2=()=>libro(hojaDetalle()),excelAmbos=()=>libro({...hojaDetalle(),nombre:'Detallado'},{...hojaClasico(),nombre:'Clásico'});
+  function hojaClasico(){
     const F=filas(),T={b:1,z:12,f:AMA,h:'center'};
-    return libro({cols:[17,125],fija:1,filtro:'A1:B'+(F.length+1),filas:[{h:20,c:[['NOTAM',T],['DESCRIPCIÓN',T]]},
-      ...F.map(([n,t],i)=>({h:altoX(t,125,11),c:[[n,T],[t,i%2?{}:{f:AZU}]]})),{h:20,c:[['',T],[PIE(),T]]},{h:20,c:[['',T],[PIE2(),T]]}]});
+    return{cols:[17,125],fija:1,filtro:'A1:B'+(F.length+1),filas:[{h:20,c:[['NOTAM',T],['DESCRIPCIÓN',T]]},
+      ...F.map(([n,t],i)=>({h:altoX(t,125,11),c:[[n,T],[t,i%2?{}:{f:AZU}]]})),{h:20,c:[['',T],[PIE(),T]]},{h:20,c:[['',T],[PIE2(),T]]}]};
   }
 
   /* ---------- PDF con letra Helvetica (la trae todo lector); anchos por letra desde el espacio ---------- */
@@ -15943,7 +15946,7 @@ if(PAGINA==='notam')(function(){
     cv.width=W*K;cv.height=Math.ceil(h)*K;g.scale(K,K);g.fillStyle='#fff';g.fillRect(0,0,W,h+1);op.forEach(f=>f());
     return new Promise((si,no)=>cv.toBlob(b=>b?si(b):no(Error('imagen')),'image/png'));
   }
-  function excel2(){
+  function hojaDetalle(){
     const D=detalle(),w=[11,15,40,62,20,26,26,34,70],n=w.length,F=[],une=[],lleno=(t,e)=>w.map((_,i)=>[i?'':t,e]),ancha=(t,e,h)=>{F.push({h,c:lleno(t,e)});une.push(`A${F.length}:I${F.length}`);};
     ancha(TIT+' · '+SUB,{b:1,z:16,c:'FFFFFF',f:TINTA,sin:1},32);
     for(const [k,v] of FECHAS()){const r=F.length+1;F.push({h:20,c:w.map((_,i)=>[i===0?k:i===3?v:'',{b:i>2?1:0,z:i>2?12:11,c:i>2?TINTA:GRIS,f:SUAVE,sin:1}])});une.push(`A${r}:C${r}`,`D${r}:I${r}`);}
@@ -15954,7 +15957,7 @@ if(PAGINA==='notam')(function(){
       l.forEach((f,i)=>{const b=i%2?'F8FAFC':'FFFFFF',e={z:10,f:b,v:'top'},B={...e,b:1},c=[[f.num,B],[f.est,{b:1,z:10,c:'FFFFFF',f:CE[f.ef],h:'center'}],[f.tit,B],[f.des,e],[f.hor,B],[f.vig,e],[f.af,B],[f.quien,e],[f.orig,{...e,z:9,c:GRIS}]];
         F.push({h:Math.max(22,...c.map(([s,x],k)=>altoX(s,w[k]-1.5,x.z,x.b))),c});});}
     ancha(NOTA,{z:9,c:GRIS,sin:1},28);
-    return libro({cols:w,filas:F,une,fija,linea:LIN});
+    return{cols:w,filas:F,une,fija,linea:LIN};
   }
 
   /* ---------- entregar ---------- */
@@ -15972,7 +15975,7 @@ if(PAGINA==='notam')(function(){
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rep]');if(b)reporte(b.dataset.rep);const m=e.target.closest&&e.target.closest('[data-repm]');if(m)ponModo(m.dataset.repm);});
   ponModo(modo);
   try{const no=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}));document.querySelectorAll('[data-rep="env"]').forEach(b=>{b.hidden=no;});}catch(e){}
-  Object.assign(N,{rep:{filas,sello,detalle,excel,pdf,imagen,excel2,pdf2,imagen2,ponModo}});
+  Object.assign(N,{rep:{filas,sello,detalle,excel,pdf,imagen,excel2,pdf2,imagen2,ponModo,excelAmbos,baja,selloT}});
 })();
 /* ===== v140: qué pide la clave de edición (src/clave.js) =====
    Va de penúltimo, cuando ya existen todos los botones.  Pide clave todo lo que

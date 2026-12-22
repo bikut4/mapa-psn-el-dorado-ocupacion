@@ -1,5 +1,11 @@
 # Historial
 
+## v144 — Informe de NOTAM en un archivo suelto
+
+- Hay un archivo HTML aparte, para abrir en tu equipo sin internet, que solo hace el informe diario de NOTAM: eliges
+  el día, presionas un botón y descarga un Excel con dos hojas, Detallado y Clásico. Ahí mismo se carga una lista más
+  nueva (los PDF de la Aerocivil o el texto pegado) y se ve de cuándo es la lista usada.
+
 ## v143 — Botón para quitar el fondo del mapa
 - En todas las secciones con mapa real (Restricciones, Ocupación, Línea del tiempo, Tiempo real,
   Plataforma, NOTAM y Edición) hay un botón **🛰 Ver fondo / Quitar fondo** junto a Capas.

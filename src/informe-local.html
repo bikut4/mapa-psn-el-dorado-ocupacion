@@ -1,0 +1,60 @@
+<!-- v144: pantalla única del informe local de NOTAM; tapa la página de NOTAM, que hace los cálculos.  La arma tools/informe_local.py -->
+<style>
+body.solo-informe>*:not(#infLocal):not(.toast){visibility:hidden!important}
+#infLocal{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:var(--bg-app);color:var(--text-primary);padding:max(20px,env(safe-area-inset-top)) 16px 40px;font-size:1rem;line-height:1.45}
+body.solo-informe .toast{z-index:2147483001}
+.il{max-width:560px;margin:0 auto}
+.il h1{font-size:1.45rem;margin:8px 0 2px}.il>p{margin:0 0 16px;color:var(--text-secondary)}
+.il-c{background:var(--bg-surface);border:1px solid var(--border-color);border-radius:16px;padding:16px;margin-bottom:14px}
+.il label[for=ilDia]{display:block;font-weight:800;margin-bottom:6px}
+.il-d{display:flex;gap:8px}.il-d input{flex:1;min-width:0}
+.il-d input,.il-d button{min-height:50px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-surface-2);color:var(--text-primary);font:inherit;font-weight:700;padding:0 14px}
+#ilBaja{width:100%;min-height:58px;margin-top:12px;border:0;border-radius:14px;background:var(--primary);color:var(--on-primary);font:inherit;font-size:1.1rem;font-weight:800;cursor:pointer}
+#ilBaja:disabled{opacity:.5}#ilR{margin-top:10px;font-weight:700}#ilR:empty{display:none}
+.il #ntCarga{margin:0;border:0;padding:0}
+</style>
+<main id="infLocal"><div class="il">
+  <h1>Informe diario de NOTAM</h1>
+  <p>Aeropuerto El Dorado · SKBO / BOG</p>
+  <div class="il-c">
+    <label for="ilDia">Día del informe</label>
+    <div class="il-d"><input type="date" id="ilDia"><button id="ilHoy">Hoy</button></div>
+    <button id="ilBaja">📥 Descargar el informe en Excel</button>
+    <div id="ilR" role="status"></div>
+    <small class="lp-note">Un solo archivo con dos hojas: Detallado y Clásico.</small>
+  </div>
+  <div class="il-c"><div id="ilLista" aria-live="polite"></div><div id="ilCarga"></div></div>
+</div></main>
+<script>
+(function(){
+  const N=window.__notam,R=N.rep,q=i=>document.getElementById(i),DIA=86400,BOG=-5*3600;
+  const hoy=()=>Math.floor((Date.now()/1000+BOG)/DIA)*DIA-BOG;
+  document.body.classList.add('solo-informe');document.title='Informe diario de NOTAM · El Dorado';
+  /* el mismo cuadro de carga de la página de NOTAM */
+  const C=q('ntCarga');q('ilCarga').append(C);C.querySelector('summary').textContent='🔄 Cargar una lista más nueva ▾';
+  function dia(){const t=Date.parse(q('ilDia').value+'T00:00:00Z')/1000;return isFinite(t)&&t>=1577836800?t-BOG:null;}
+  function pinta(){
+    const d=dia();q('ilBaja').disabled=d===null;
+    if(d!==null&&d!==N.ST.dia)N.irDia(d);
+    const n=R.filas().length,dv=NOTAM.viendo,av=[];
+    if(d!==null){
+      if(R.selloT()<d&&!dv)av.push('La lista es anterior al día del informe. Carga la nueva para que no falte ninguno.');
+      if(d<hoy()&&!dv)av.push('No hay una lista guardada de ese día: pueden faltar NOTAM que ya vencieron.');
+    }
+    q('ilLista').innerHTML=`<b>Lista de NOTAM que se va a usar</b><br>Actualizada: <b>${R.sello()}</b><br>${n} NOTAM en el informe.`+(av.length?`<div class="pl-aviso">${av.join(' ')}</div>`:'');
+  }
+  q('ilDia').value=N.diaIso(hoy());
+  q('ilDia').onchange=()=>{q('ilR').textContent='';pinta();};
+  q('ilHoy').onclick=()=>{q('ilDia').value=N.diaIso(hoy());q('ilR').textContent='';pinta();};
+  q('ilBaja').onclick=()=>{
+    pinta();if(dia()===null)return;
+    if(!R.filas().length){q('ilR').textContent='No hay NOTAM para ese día en la lista. Carga una lista más nueva.';return;}
+    try{const f='informe-notam-skbo-'+q('ilDia').value+'.xlsx';R.baja(R.excelAmbos(),f);q('ilR').textContent='✔ Descargado: '+f;}
+    catch(e){q('ilR').textContent='No se pudo crear el Excel: '+e.message;}
+  };
+  /* al cargar o quitar una lista se vuelve al día que está escrito aquí */
+  new MutationObserver(()=>{q('ilR').textContent='';pinta();}).observe(q('ntCargaR'),{childList:true,characterData:true,subtree:true});
+  q('ntQuita').addEventListener('click',pinta);
+  pinta();
+})();
+</script>

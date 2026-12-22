@@ -173,7 +173,7 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           const a=o('D1064/26').niv==='alta'&&o('C5416/26').z.join()==='T1'&&o('C4440/26').c==='no'&&o('C5110/26').c==='proc'&&o('C4924/26').c==='rev'&&o('C4397/26').niv==='baja';
           const b=N.alertas(false).includes('00:00 a 04:00')&&N.rep.sello()==='21-12-2026 03:43 HL.'&&N.rep.filas().length===14;
           const h=async(x,n)=>[...new Uint8Array(await (await x).slice(0,n).arrayBuffer())].map(c=>String.fromCharCode(c)).join('');
-          return a&&b&&(await h(N.rep.excel(),2))==='PK'&&(await h(N.rep.pdf(),5))==='%PDF-'&&(await h(N.rep.imagen(),4)).endsWith('PNG')&&(await h(N.rep.excel2(),2))==='PK'&&(await h(N.rep.pdf2(),5))==='%PDF-'&&(await h(N.rep.imagen2(),4)).endsWith('PNG')&&N.rep.detalle().g.reduce((a,g)=>a+g[1].length,0)===14;})()""")
+          return a&&b&&(await h(N.rep.excel(),2))==='PK'&&(await h(N.rep.pdf(),5))==='%PDF-'&&(await h(N.rep.imagen(),4)).endsWith('PNG')&&(await h(N.rep.excel2(),2))==='PK'&&(await h(N.rep.excelAmbos(),2))==='PK'&&(await h(N.rep.pdf2(),5))==='%PDF-'&&(await h(N.rep.imagen2(),4)).endsWith('PNG')&&N.rep.detalle().g.reduce((a,g)=>a+g[1].length,0)===14;})()""")
         notam=notam and inf and rep
         menu=menu and notam and pg.is_visible('#ntPanel')
         # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
