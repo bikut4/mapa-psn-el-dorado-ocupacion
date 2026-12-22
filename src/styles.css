@@ -2199,15 +2199,12 @@ body.pag-plat .zone-pills,body.pag-plat #modeSeg,body.pag-plat #selBar,body.pag-
 .pl-spot.cand .pl-cir{stroke:#dc2626;stroke-width:4;stroke-dasharray:10 7}
 .pl-ruta0,.pl-ruta,.pl-anda,.pl-emp,.pl-ent{fill:none;stroke-linejoin:round;stroke-linecap:round}
 .pl-ruta0{stroke:#083344;stroke-width:calc(26px*var(--plz,1));opacity:.55}.pl-ruta{stroke:#06b6d4;stroke-width:calc(17px*var(--plz,1))}
-.pl-anda{stroke:#fff;stroke-width:5;stroke-dasharray:14 34;animation:plAnda 1.1s linear infinite}
-@keyframes plAnda{to{stroke-dashoffset:-48}}
+.pl-anda{stroke:#fff;stroke-width:5;stroke-dasharray:14 34}
 .pl-emp{stroke:#f97316;stroke-width:calc(12px*var(--plz,1));stroke-dasharray:20 18}.pl-ent{stroke:#22c55e;stroke-width:calc(11px*var(--plz,1))}
-body.gesto .pl-anda{animation-play-state:paused}
 :root body.pag-plat .pos.pl-ten{opacity:.5}
 :root body.pag-plat .pos.pl-ori .ic{fill:#f97316}:root body.pag-plat .pos.pl-des .ic,:root body.pag-plat .pos.pl-usa .ic{fill:#22c55e}
 :root body.pag-plat .pos.pl-ori text.lb,:root body.pag-plat .pos.pl-des text.lb,:root body.pag-plat .pos.pl-usa text.lb{font-size:calc(30px*var(--plz,1));font-weight:900}
 @media (min-width:900px){body.pag-plat .hud{right:calc(min(380px,34vw) + 24px)}}
-@media (prefers-reduced-motion:reduce){.pl-anda{animation:none}}
 body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 .pl-cal{font-size:38px;font-weight:900;text-anchor:middle;fill:#fff;paint-order:stroke;stroke:#0f172a;stroke-width:9px;stroke-linejoin:round}
 :root body.pag-plat .pos text.lb{font-size:23px}

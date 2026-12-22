@@ -2217,15 +2217,12 @@ body.pag-plat .zone-pills,body.pag-plat #modeSeg,body.pag-plat #selBar,body.pag-
 .pl-spot.cand .pl-cir{stroke:#dc2626;stroke-width:4;stroke-dasharray:10 7}
 .pl-ruta0,.pl-ruta,.pl-anda,.pl-emp,.pl-ent{fill:none;stroke-linejoin:round;stroke-linecap:round}
 .pl-ruta0{stroke:#083344;stroke-width:calc(26px*var(--plz,1));opacity:.55}.pl-ruta{stroke:#06b6d4;stroke-width:calc(17px*var(--plz,1))}
-.pl-anda{stroke:#fff;stroke-width:5;stroke-dasharray:14 34;animation:plAnda 1.1s linear infinite}
-@keyframes plAnda{to{stroke-dashoffset:-48}}
+.pl-anda{stroke:#fff;stroke-width:5;stroke-dasharray:14 34}
 .pl-emp{stroke:#f97316;stroke-width:calc(12px*var(--plz,1));stroke-dasharray:20 18}.pl-ent{stroke:#22c55e;stroke-width:calc(11px*var(--plz,1))}
-body.gesto .pl-anda{animation-play-state:paused}
 :root body.pag-plat .pos.pl-ten{opacity:.5}
 :root body.pag-plat .pos.pl-ori .ic{fill:#f97316}:root body.pag-plat .pos.pl-des .ic,:root body.pag-plat .pos.pl-usa .ic{fill:#22c55e}
 :root body.pag-plat .pos.pl-ori text.lb,:root body.pag-plat .pos.pl-des text.lb,:root body.pag-plat .pos.pl-usa text.lb{font-size:calc(30px*var(--plz,1));font-weight:900}
 @media (min-width:900px){body.pag-plat .hud{right:calc(min(380px,34vw) + 24px)}}
-@media (prefers-reduced-motion:reduce){.pl-anda{animation:none}}
 body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 .pl-cal{font-size:38px;font-weight:900;text-anchor:middle;fill:#fff;paint-order:stroke;stroke:#0f172a;stroke-width:9px;stroke-linejoin:round}
 :root body.pag-plat .pos text.lb{font-size:23px}
@@ -2557,7 +2554,7 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
       <small class="lp-note">Marca los spots a los que sale esta PSN. Se guarda en este equipo y viaja con la copia que descargas.</small>
       <div class="pl-psns" id="plEd"></div><button class="pl-b" id="plEdQuita" hidden>Volver a la propuesta</button></details>
     <details class="pl-sec" id="plTabSec"><summary>📋 Tabla PSN y spots</summary><button class="pl-b" id="plCsv">⬇ Descargar para Excel (CSV)</button><div id="plTab"></div></details>
-    <details class="pl-sec"><summary id="plCerrTit">🚧 Calles cerradas</summary><small class="lp-note">Toca una calle para cerrarla o abrirla y la ruta se vuelve a calcular. La L empieza cerrada porque en la imagen de 2018 sale tapada en gris.</small><div class="pl-psns" id="plCerr"></div></details>
+    <details class="pl-sec" id="plCerrSec"><summary id="plCerrTit">🚧 Calles cerradas</summary><small class="lp-note">Toca una calle para cerrarla o abrirla y la ruta se vuelve a calcular. La L empieza cerrada porque en la imagen de 2018 sale tapada en gris.</small><div class="pl-psns" id="plCerr"></div></details>
     <small class="lp-note tv-nota">Propuesta para analizar movimientos, no una autorización de rodaje. La asociación entre PSN y spots se dedujo de la cercanía y del sentido de cada spot. No tiene en cuenta el sentido obligatorio de las calles, los límites por envergadura ni el tráfico del momento.</small>
   </div>
 </aside>
@@ -12928,7 +12925,8 @@ if(PAGINA==='plat')(function(){
     return RED;
   }
   const proy=(p,k)=>{const r=PISTA[k],t=(p[0]-r.A[0])*r.u[0]+(p[1]-r.A[1])*r.u[1];return t>-400&&t<r.l+400;};
-  const refsRed=()=>[...new Set(RED.E.map(e=>e.ref).filter(r=>r&&r!=='CATAM'))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+  let REFS=null;
+  const refsRed=()=>REFS||(REFS=[...new Set(RED.E.map(e=>e.ref).filter(r=>r&&r!=='CATAM'))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})));
   /* puntos de espera de una pista por las calles dadas; u = sentido hacia la pista (sale) o desde ella */
   function esperas(refs,haciaPista){
     const o=[];
@@ -12938,7 +12936,13 @@ if(PAGINA==='plat')(function(){
     return o;
   }
   /* camino más corto entre tramos, con el giro como parte del costo; ini = tramos de arranque */
-  function camino(ini,fin){
+  const MEMO=new Map();
+  function camino(ini,fin,k){
+    const c=ini.join()+'>'+k+'|'+ST.cerr.join();
+    if(!MEMO.has(c)){if(MEMO.size>400)MEMO.clear();MEMO.set(c,camino0(ini,fin));}
+    return MEMO.get(c);
+  }
+  function camino0(ini,fin){
     const {E,V}=RED,D=new Float64Array(E.length).fill(Infinity),P0=new Int32Array(E.length).fill(-1);
     const cer=new Set(ST.cerr),H=[];
     const mete=(d,i)=>{let k=H.length;H.push([d,i]);while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p;}};
@@ -12987,26 +12991,26 @@ if(PAGINA==='plat')(function(){
 
   /* ---------- cálculo del movimiento ---------- */
   function finDe(){
-    if(ST.modo==='tras'){const n=RED.ent[ST.dest];return e=>e.t===n;}
-    const h=new Set(esperas(RWYS[ST.rwy],true));return(e,i)=>h.has(i);
+    if(ST.modo==='tras'){const n=RED.ent[ST.dest];return[e=>e.t===n,'n'+n];}
+    const h=new Set(esperas(RWYS[ST.rwy],true));return[(e,i)=>h.has(i),ST.rwy];
   }
   function opciones(){
     const id=ST.psn;if(!id)return[];
-    const fin=finDe(),o=[];
+    const [fin,kf]=finDe(),o=[];
     const lista=[...princ(id).map(s=>[s,0]),...alter(id).map(s=>[s,1])];
     for(const [s,alt] of lista){
       if(RED.spot[s]===undefined)continue;
       const emp=empuje(id,s);let m=null;
-      for(const d of PLT.spots[s].d){const r=camino(desde(RED.spot[s],U[d]),fin);if(r&&(!m||r.k<m.r.k))m={r,d};}
+      for(const d of PLT.spots[s].d){const r=camino(desde(RED.spot[s],U[d]),fin,kf);if(r&&(!m||r.k<m.r.k))m={r,d};}
       o.push({s,alt,emp,r:m&&m.r,d:m?m.d:PLT.spots[s].d[0],tot:m?m.r.k+emp.m*2+(alt?250:0):Infinity});
     }
-    if(!lista.length){const r=camino(desde(RED.ent[id]),fin),p=entrada(id);o.push({s:'',alt:0,emp:p,r,d:'',tot:r?r.m:Infinity});}
+    if(!lista.length){const r=camino(desde(RED.ent[id]),fin,kf),p=entrada(id);o.push({s:'',alt:0,emp:p,r,d:'',tot:r?r.m:Infinity});}
     return o.sort((a,b)=>a.tot-b.tot);
   }
   function llegada(){
     if(!ST.psn)return null;
     const n=RED.ent[ST.psn];let m=null;
-    for(const x of ST.exit?[ST.exit]:EXIT[ST.rwyL].slice(0,1)){const r=camino(esperas([x],false),e=>e.t===n);if(r)m={x,r};}
+    for(const x of ST.exit?[ST.exit]:EXIT[ST.rwyL].slice(0,1)){const r=camino(esperas([x],false),e=>e.t===n,'n'+n);if(r)m={x,r};}
     return m||{x:ST.exit||EXIT[ST.rwyL][0],r:null};
   }
 
@@ -13056,7 +13060,7 @@ if(PAGINA==='plat')(function(){
     const en=new Set(calles((ll&&ll.r)||(o&&o.r)||{t:[]}));gN.querySelectorAll('text').forEach(t=>t.classList.toggle('en',en.has(t.dataset.r)));
     gR.replaceChildren();const pts=[];
     const ruta=r=>{const q=puntos(r);if(q.length<2)return;pts.push(...q);const d=q.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('');
-      linea(d,'pl-ruta0');linea(d,'pl-ruta','pl-fl');linea(d,'pl-anda');};
+      linea(d,'pl-ruta0');linea(d,'pl-ruta','pl-fl');linea(d,'pl-anda'); /* v123: sin animación: repintaba todo el mapa sin parar y ahogaba el celular */};
     if(ll){ruta(ll.r);if(ST.psn){const e=entrada(ST.psn);linea(e.d,'pl-ent');pts.push(...e.pts);}}
     if(o){ruta(o.r);const auto=/^F/.test(ST.psn)||!o.s;linea(o.emp.d,auto?'pl-ent':'pl-emp',o.s&&!auto?'pl-fe':'');pts.push(...o.emp.pts);
       if(ST.modo==='tras'&&ST.dest&&o.r){const e=entrada(ST.dest);linea(e.d,'pl-ent');pts.push(...e.pts);}}
@@ -13070,7 +13074,7 @@ if(PAGINA==='plat')(function(){
     const x2=aba?cw-14:r.left-14,y2=aba?r.top-14:ch-24,x1=14,y1=aba?100:78;
     const aw=Math.max(120,x2-x1),ah=Math.max(110,y2-y1),p=90;
     const k=Math.min(.6,clampK(Math.min(aw/(b.x2-b.x1+2*p),ah/(b.y2-b.y1+2*p))));
-    goTo({k,cx:(b.x1+b.x2)/2+(cw/2-(x1+aw/2))/k,cy:(b.y1+b.y2)/2+(ch/2-(y1+ah/2))/k},ms===undefined?450:ms);
+    goTo({k,cx:(b.x1+b.x2)/2+(cw/2-(x1+aw/2))/k,cy:(b.y1+b.y2)/2+(ch/2-(y1+ah/2))/k},ms===undefined?(chico()?0:260):ms); /* v123: en teléfono salta directo: un solo dibujo */
   }
   const PLAT={x1:5600,y1:2500,x2:9200,y2:6800};
 
@@ -13079,7 +13083,7 @@ if(PAGINA==='plat')(function(){
   const metros=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m/10)*10+' m';
   const minu=m=>Math.max(1,Math.round(m/NUDOS15/60));
   const chSpot=(s,x)=>`<span class="pl-chip${x||''}">${s}</span>`;
-  const sel=(id,val,txt,ops)=>`<label class="pl-sel">${txt}<select id="${id}"><option value="">Elige…</option>${ops.map(i=>`<option${i===val?' selected':''}>${i}</option>`).join('')}</select></label>`;
+  const sel=(id,val,txt,ops)=>`<label class="pl-sel">${txt}<select id="${id}"><option value="">Elige…</option>${ops.map(i=>`<option>${i}</option>`).join('')}</select></label>`;
   const ordPsn=[...LISTA].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
   let OPS=[],ACT=null,LLE=null;
   function calcula(){
@@ -13139,16 +13143,20 @@ if(PAGINA==='plat')(function(){
   function pinta(encuadrar){
     calcula();
     document.querySelectorAll('#plModo button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.modo));
-    const seg=(v)=>`<div class="pl-seg" role="group" aria-label="Pista">${Object.keys(RWYS).map(r=>`<button data-rwy="${r}" class="${r===v?'on':''}">${r}</button>`).join('')}</div>`;
-    $('plForm').innerHTML=ST.modo==='sal'?sel('plPsn',ST.psn,'Sale de la PSN',ordPsn)+`<div class="pl-lab">Despega por la pista</div>`+seg(ST.rwy)
+    const pon=(id,h)=>{const e=$(id);if(e.__h!==h){e.__h=h;e.innerHTML=h;}}; /* v123: solo se rehace lo que cambió */
+    const seg=()=>`<div class="pl-seg" role="group" aria-label="Pista">${Object.keys(RWYS).map(r=>`<button data-rwy="${r}" >${r}</button>`).join('')}</div>`;
+    pon('plForm',ST.modo==='sal'?sel('plPsn',ST.psn,'Sale de la PSN',ordPsn)+`<div class="pl-lab">Despega por la pista</div>`+seg(ST.rwy)
       :ST.modo==='tras'?`<div class="pl-dos">${sel('plPsn',ST.psn,'De la PSN',ordPsn)}<button id="plCamb" title="Intercambiar" aria-label="Intercambiar origen y destino">⇄</button>${sel('plDest',ST.dest,'A la PSN',ordPsn)}</div>`
-      :`<div class="pl-lab">Aterriza por la pista</div>`+seg(ST.rwyL)+`<div class="pl-dos"><label class="pl-sel">Deja la pista por<select id="plExit">${EXIT[ST.rwyL].map((x,i)=>`<option value="${x}"${(ST.exit||EXIT[ST.rwyL][0])===x?' selected':''}>${x}${i?'':' (propuesta)'}</option>`).join('')}</select></label>${sel('plPsn',ST.psn,'Llega a la PSN',ordPsn)}</div>`;
-    $('plRes').innerHTML=resHtml();
+      :`<div class="pl-lab">Aterriza por la pista</div>`+seg(ST.rwyL)+`<div class="pl-dos"><label class="pl-sel">Deja la pista por<select id="plExit">${EXIT[ST.rwyL].map((x,i)=>`<option value="${x}">${x}${i?'':' (propuesta)'}</option>`).join('')}</select></label>${sel('plPsn',ST.psn,'Llega a la PSN',ordPsn)}</div>`);
+    const val=(id,v)=>{const e=$(id);if(e&&e.value!==(v||''))e.value=v||'';};
+    val('plPsn',ST.psn);val('plDest',ST.dest);val('plExit',ST.exit||EXIT[ST.rwyL][0]);
+    document.querySelectorAll('#plForm [data-rwy]').forEach(b=>b.classList.toggle('on',b.dataset.rwy===(ST.modo==='lleg'?ST.rwyL:ST.rwy)));
+    pon('plRes',resHtml());
     $('plEdSec').hidden=!ST.psn;
     if(ST.psn){$('plEdTit').textContent='✏️ Corregir los spots de la PSN '+ST.psn;const p=princ(ST.psn);
-      $('plEd').innerHTML=SPID.map(s=>`<button data-ed="${s}" class="${p.includes(s)?'on':''}" aria-pressed="${p.includes(s)}">${s}</button>`).join('');
+      if($('plEdSec').open)pon('plEd',SPID.map(s=>`<button data-ed="${s}" class="${p.includes(s)?'on':''}" aria-pressed="${p.includes(s)}">${s}</button>`).join(''));
       $('plEdQuita').hidden=!editada(ST.psn);}
-    $('plCerr').innerHTML=refsRed().map(r=>`<button data-cerr="${r}" class="${ST.cerr.includes(r)?'on':''}" aria-pressed="${ST.cerr.includes(r)}">${r}</button>`).join('');
+    if($('plCerrSec').open)pon('plCerr',refsRed().map(r=>`<button data-cerr="${r}" class="${ST.cerr.includes(r)?'on':''}" aria-pressed="${ST.cerr.includes(r)}">${r}</button>`).join(''));
     $('plCerrTit').textContent='🚧 Calles cerradas'+(ST.cerr.length?': '+ST.cerr.join(', '):'');
     if($('plTabSec').open)$('plTab').innerHTML=tablaHtml();
     pintaRuta(ST.verSpot?null:ACT,ST.verSpot?null:LLE);marca();
@@ -13204,6 +13212,7 @@ if(PAGINA==='plat')(function(){
     else if(d.cerr){const k=ST.cerr.indexOf(d.cerr);if(k<0)ST.cerr.push(d.cerr);else ST.cerr.splice(k,1);guarda();pinta(false);}
   });
   $('plEdQuita').onclick=()=>{delete ED[ST.psn];ST.elige=null;guardaED();pinta(false);};
+  for(const i of ['plEdSec','plCerrSec'])$(i).addEventListener('toggle',()=>{if($(i).open)pinta(false);});
   $('plTabSec').addEventListener('toggle',()=>{if($('plTabSec').open)$('plTab').innerHTML=tablaHtml();});
   $('plCsv').onclick=()=>{
     const f=[['PSN','Calle','Spots','Alternos','Corregida','Observacion'],...ordPsn.map(i=>[i,dato(i).c,princ(i).join(' '),alter(i).join(' '),editada(i)?'si':'',duda(i)])];

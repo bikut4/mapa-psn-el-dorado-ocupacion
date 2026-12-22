@@ -1,5 +1,10 @@
 # Historial
 
+## v123 — Plataforma más rápida en el celular
+- Al elegir una PSN la ruta aparece de una vez. Los guiones de la ruta ya no se mueven: esa animación
+  obligaba al celular a redibujar todo el mapa sin parar.
+- En teléfono y tablet el mapa salta directo a la ruta, y las rutas ya consultadas no se recalculan.
+
 ## v122 — Aviso cuando el celular no deja abrir el mapa
 - Si abres el archivo en un visor que no deja correr la aplicación (como la vista previa del celular),
   ya no queda una pantalla vacía: sale un aviso con cómo abrirlo en Chrome.

@@ -85,7 +85,8 @@ if(PAGINA==='plat')(function(){
     return RED;
   }
   const proy=(p,k)=>{const r=PISTA[k],t=(p[0]-r.A[0])*r.u[0]+(p[1]-r.A[1])*r.u[1];return t>-400&&t<r.l+400;};
-  const refsRed=()=>[...new Set(RED.E.map(e=>e.ref).filter(r=>r&&r!=='CATAM'))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+  let REFS=null;
+  const refsRed=()=>REFS||(REFS=[...new Set(RED.E.map(e=>e.ref).filter(r=>r&&r!=='CATAM'))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})));
   /* puntos de espera de una pista por las calles dadas; u = sentido hacia la pista (sale) o desde ella */
   function esperas(refs,haciaPista){
     const o=[];
@@ -95,7 +96,13 @@ if(PAGINA==='plat')(function(){
     return o;
   }
   /* camino más corto entre tramos, con el giro como parte del costo; ini = tramos de arranque */
-  function camino(ini,fin){
+  const MEMO=new Map();
+  function camino(ini,fin,k){
+    const c=ini.join()+'>'+k+'|'+ST.cerr.join();
+    if(!MEMO.has(c)){if(MEMO.size>400)MEMO.clear();MEMO.set(c,camino0(ini,fin));}
+    return MEMO.get(c);
+  }
+  function camino0(ini,fin){
     const {E,V}=RED,D=new Float64Array(E.length).fill(Infinity),P0=new Int32Array(E.length).fill(-1);
     const cer=new Set(ST.cerr),H=[];
     const mete=(d,i)=>{let k=H.length;H.push([d,i]);while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p;}};
@@ -144,26 +151,26 @@ if(PAGINA==='plat')(function(){
 
   /* ---------- cálculo del movimiento ---------- */
   function finDe(){
-    if(ST.modo==='tras'){const n=RED.ent[ST.dest];return e=>e.t===n;}
-    const h=new Set(esperas(RWYS[ST.rwy],true));return(e,i)=>h.has(i);
+    if(ST.modo==='tras'){const n=RED.ent[ST.dest];return[e=>e.t===n,'n'+n];}
+    const h=new Set(esperas(RWYS[ST.rwy],true));return[(e,i)=>h.has(i),ST.rwy];
   }
   function opciones(){
     const id=ST.psn;if(!id)return[];
-    const fin=finDe(),o=[];
+    const [fin,kf]=finDe(),o=[];
     const lista=[...princ(id).map(s=>[s,0]),...alter(id).map(s=>[s,1])];
     for(const [s,alt] of lista){
       if(RED.spot[s]===undefined)continue;
       const emp=empuje(id,s);let m=null;
-      for(const d of PLT.spots[s].d){const r=camino(desde(RED.spot[s],U[d]),fin);if(r&&(!m||r.k<m.r.k))m={r,d};}
+      for(const d of PLT.spots[s].d){const r=camino(desde(RED.spot[s],U[d]),fin,kf);if(r&&(!m||r.k<m.r.k))m={r,d};}
       o.push({s,alt,emp,r:m&&m.r,d:m?m.d:PLT.spots[s].d[0],tot:m?m.r.k+emp.m*2+(alt?250:0):Infinity});
     }
-    if(!lista.length){const r=camino(desde(RED.ent[id]),fin),p=entrada(id);o.push({s:'',alt:0,emp:p,r,d:'',tot:r?r.m:Infinity});}
+    if(!lista.length){const r=camino(desde(RED.ent[id]),fin,kf),p=entrada(id);o.push({s:'',alt:0,emp:p,r,d:'',tot:r?r.m:Infinity});}
     return o.sort((a,b)=>a.tot-b.tot);
   }
   function llegada(){
     if(!ST.psn)return null;
     const n=RED.ent[ST.psn];let m=null;
-    for(const x of ST.exit?[ST.exit]:EXIT[ST.rwyL].slice(0,1)){const r=camino(esperas([x],false),e=>e.t===n);if(r)m={x,r};}
+    for(const x of ST.exit?[ST.exit]:EXIT[ST.rwyL].slice(0,1)){const r=camino(esperas([x],false),e=>e.t===n,'n'+n);if(r)m={x,r};}
     return m||{x:ST.exit||EXIT[ST.rwyL][0],r:null};
   }
 
@@ -213,7 +220,7 @@ if(PAGINA==='plat')(function(){
     const en=new Set(calles((ll&&ll.r)||(o&&o.r)||{t:[]}));gN.querySelectorAll('text').forEach(t=>t.classList.toggle('en',en.has(t.dataset.r)));
     gR.replaceChildren();const pts=[];
     const ruta=r=>{const q=puntos(r);if(q.length<2)return;pts.push(...q);const d=q.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('');
-      linea(d,'pl-ruta0');linea(d,'pl-ruta','pl-fl');linea(d,'pl-anda');};
+      linea(d,'pl-ruta0');linea(d,'pl-ruta','pl-fl');linea(d,'pl-anda'); /* v123: sin animación: repintaba todo el mapa sin parar y ahogaba el celular */};
     if(ll){ruta(ll.r);if(ST.psn){const e=entrada(ST.psn);linea(e.d,'pl-ent');pts.push(...e.pts);}}
     if(o){ruta(o.r);const auto=/^F/.test(ST.psn)||!o.s;linea(o.emp.d,auto?'pl-ent':'pl-emp',o.s&&!auto?'pl-fe':'');pts.push(...o.emp.pts);
       if(ST.modo==='tras'&&ST.dest&&o.r){const e=entrada(ST.dest);linea(e.d,'pl-ent');pts.push(...e.pts);}}
@@ -227,7 +234,7 @@ if(PAGINA==='plat')(function(){
     const x2=aba?cw-14:r.left-14,y2=aba?r.top-14:ch-24,x1=14,y1=aba?100:78;
     const aw=Math.max(120,x2-x1),ah=Math.max(110,y2-y1),p=90;
     const k=Math.min(.6,clampK(Math.min(aw/(b.x2-b.x1+2*p),ah/(b.y2-b.y1+2*p))));
-    goTo({k,cx:(b.x1+b.x2)/2+(cw/2-(x1+aw/2))/k,cy:(b.y1+b.y2)/2+(ch/2-(y1+ah/2))/k},ms===undefined?450:ms);
+    goTo({k,cx:(b.x1+b.x2)/2+(cw/2-(x1+aw/2))/k,cy:(b.y1+b.y2)/2+(ch/2-(y1+ah/2))/k},ms===undefined?(chico()?0:260):ms); /* v123: en teléfono salta directo: un solo dibujo */
   }
   const PLAT={x1:5600,y1:2500,x2:9200,y2:6800};
 
@@ -236,7 +243,7 @@ if(PAGINA==='plat')(function(){
   const metros=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m/10)*10+' m';
   const minu=m=>Math.max(1,Math.round(m/NUDOS15/60));
   const chSpot=(s,x)=>`<span class="pl-chip${x||''}">${s}</span>`;
-  const sel=(id,val,txt,ops)=>`<label class="pl-sel">${txt}<select id="${id}"><option value="">Elige…</option>${ops.map(i=>`<option${i===val?' selected':''}>${i}</option>`).join('')}</select></label>`;
+  const sel=(id,val,txt,ops)=>`<label class="pl-sel">${txt}<select id="${id}"><option value="">Elige…</option>${ops.map(i=>`<option>${i}</option>`).join('')}</select></label>`;
   const ordPsn=[...LISTA].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
   let OPS=[],ACT=null,LLE=null;
   function calcula(){
@@ -296,16 +303,20 @@ if(PAGINA==='plat')(function(){
   function pinta(encuadrar){
     calcula();
     document.querySelectorAll('#plModo button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.modo));
-    const seg=(v)=>`<div class="pl-seg" role="group" aria-label="Pista">${Object.keys(RWYS).map(r=>`<button data-rwy="${r}" class="${r===v?'on':''}">${r}</button>`).join('')}</div>`;
-    $('plForm').innerHTML=ST.modo==='sal'?sel('plPsn',ST.psn,'Sale de la PSN',ordPsn)+`<div class="pl-lab">Despega por la pista</div>`+seg(ST.rwy)
+    const pon=(id,h)=>{const e=$(id);if(e.__h!==h){e.__h=h;e.innerHTML=h;}}; /* v123: solo se rehace lo que cambió */
+    const seg=()=>`<div class="pl-seg" role="group" aria-label="Pista">${Object.keys(RWYS).map(r=>`<button data-rwy="${r}" >${r}</button>`).join('')}</div>`;
+    pon('plForm',ST.modo==='sal'?sel('plPsn',ST.psn,'Sale de la PSN',ordPsn)+`<div class="pl-lab">Despega por la pista</div>`+seg(ST.rwy)
       :ST.modo==='tras'?`<div class="pl-dos">${sel('plPsn',ST.psn,'De la PSN',ordPsn)}<button id="plCamb" title="Intercambiar" aria-label="Intercambiar origen y destino">⇄</button>${sel('plDest',ST.dest,'A la PSN',ordPsn)}</div>`
-      :`<div class="pl-lab">Aterriza por la pista</div>`+seg(ST.rwyL)+`<div class="pl-dos"><label class="pl-sel">Deja la pista por<select id="plExit">${EXIT[ST.rwyL].map((x,i)=>`<option value="${x}"${(ST.exit||EXIT[ST.rwyL][0])===x?' selected':''}>${x}${i?'':' (propuesta)'}</option>`).join('')}</select></label>${sel('plPsn',ST.psn,'Llega a la PSN',ordPsn)}</div>`;
-    $('plRes').innerHTML=resHtml();
+      :`<div class="pl-lab">Aterriza por la pista</div>`+seg(ST.rwyL)+`<div class="pl-dos"><label class="pl-sel">Deja la pista por<select id="plExit">${EXIT[ST.rwyL].map((x,i)=>`<option value="${x}">${x}${i?'':' (propuesta)'}</option>`).join('')}</select></label>${sel('plPsn',ST.psn,'Llega a la PSN',ordPsn)}</div>`);
+    const val=(id,v)=>{const e=$(id);if(e&&e.value!==(v||''))e.value=v||'';};
+    val('plPsn',ST.psn);val('plDest',ST.dest);val('plExit',ST.exit||EXIT[ST.rwyL][0]);
+    document.querySelectorAll('#plForm [data-rwy]').forEach(b=>b.classList.toggle('on',b.dataset.rwy===(ST.modo==='lleg'?ST.rwyL:ST.rwy)));
+    pon('plRes',resHtml());
     $('plEdSec').hidden=!ST.psn;
     if(ST.psn){$('plEdTit').textContent='✏️ Corregir los spots de la PSN '+ST.psn;const p=princ(ST.psn);
-      $('plEd').innerHTML=SPID.map(s=>`<button data-ed="${s}" class="${p.includes(s)?'on':''}" aria-pressed="${p.includes(s)}">${s}</button>`).join('');
+      if($('plEdSec').open)pon('plEd',SPID.map(s=>`<button data-ed="${s}" class="${p.includes(s)?'on':''}" aria-pressed="${p.includes(s)}">${s}</button>`).join(''));
       $('plEdQuita').hidden=!editada(ST.psn);}
-    $('plCerr').innerHTML=refsRed().map(r=>`<button data-cerr="${r}" class="${ST.cerr.includes(r)?'on':''}" aria-pressed="${ST.cerr.includes(r)}">${r}</button>`).join('');
+    if($('plCerrSec').open)pon('plCerr',refsRed().map(r=>`<button data-cerr="${r}" class="${ST.cerr.includes(r)?'on':''}" aria-pressed="${ST.cerr.includes(r)}">${r}</button>`).join(''));
     $('plCerrTit').textContent='🚧 Calles cerradas'+(ST.cerr.length?': '+ST.cerr.join(', '):'');
     if($('plTabSec').open)$('plTab').innerHTML=tablaHtml();
     pintaRuta(ST.verSpot?null:ACT,ST.verSpot?null:LLE);marca();
@@ -361,6 +372,7 @@ if(PAGINA==='plat')(function(){
     else if(d.cerr){const k=ST.cerr.indexOf(d.cerr);if(k<0)ST.cerr.push(d.cerr);else ST.cerr.splice(k,1);guarda();pinta(false);}
   });
   $('plEdQuita').onclick=()=>{delete ED[ST.psn];ST.elige=null;guardaED();pinta(false);};
+  for(const i of ['plEdSec','plCerrSec'])$(i).addEventListener('toggle',()=>{if($(i).open)pinta(false);});
   $('plTabSec').addEventListener('toggle',()=>{if($('plTabSec').open)$('plTab').innerHTML=tablaHtml();});
   $('plCsv').onclick=()=>{
     const f=[['PSN','Calle','Spots','Alternos','Corregida','Observacion'],...ordPsn.map(i=>[i,dato(i).c,princ(i).join(' '),alter(i).join(' '),editada(i)?'si':'',duda(i)])];
