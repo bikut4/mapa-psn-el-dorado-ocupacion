@@ -294,7 +294,7 @@ if(PAGINA==='plat')(function(){
   }
   /* v132: restricciones del movimiento. Arriba lo que no se cumple; debajo lo que hay que tener en cuenta */
   function limHtml(mv,o){
-    const cat=catDe(),av=RG.avisos(mv),no=[mv.psn,mv.dest].filter(i=>i&&ST.cat&&CATS.indexOf(ST.cat)>CATS.indexOf(P[i].max)),li=(q,x)=>`<li><span>${esc(RG.frase(q))}${x?' <b>'+x+'</b>':''}${q.n&&q.k!=='nota'?` <i>${esc(q.n)}</i>`:''}</span><small>${RG.fuente(q)}</small></li>`;
+    const cat=catDe(),av=RG.avisos({...mv,cat}),no=[mv.psn,mv.dest].filter(i=>i&&ST.cat&&CATS.indexOf(ST.cat)>CATS.indexOf(P[i].max)),li=(q,x)=>`<li><span>${esc(RG.frase(q))}${x?' <b>'+x+'</b>':''}${q.n&&q.k!=='nota'?` <i>${esc(q.n)}</i>`:''}</span><small>${RG.fuente(q)}</small></li>`;
     const m=[...no.map(i=>`<li><span>La PSN ${i} admite hasta categoría ${P[i].max}.</span></li>`),...o.mal.map(q=>li(q,q.max?'Tu avión es '+cat+'.':'')),...o.pas.map(p=>li(p.r,mv.dest&&remolcado()?`Pasa remolcado ${metros(p.m)}.`:`Tendría que pasar remolcado ${metros(p.m)}.`))];
     return `<div class="pl-lim"><div class="pl-sub">🚧 Restricciones para categoría ${cat}</div>${m.length?`<ul class="mal">${m.join('')}</ul>`:'<p class="plr-nota">✓ La ruta cumple los límites de calles y spot.</p>'}${av.length?`<details${m.length?'':' open'}><summary>Ten en cuenta (${av.length})</summary><ul>${av.map(q=>li(q)).join('')}</ul></details>`:''}</div>`;
   }
@@ -313,6 +313,7 @@ if(PAGINA==='plat')(function(){
   }
   let modoAnt='';
   function pinta(encuadrar){
+    RG.leeNotam(); /* v134 */
     const multi=ST.modo==='multi'; /* v129: varias operaciones a la vez (48-plataforma-varias.js) */
     const reg=ST.modo==='reg'; /* v132: editor de restricciones (45-plataforma-reglas.js) */
     document.body.classList.toggle('pl-multi',multi);

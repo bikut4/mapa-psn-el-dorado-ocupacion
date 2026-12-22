@@ -1,5 +1,12 @@
 # Historial
 
+## v134 — En Plataforma mandan los NOTAM y la AIP
+- En **🚧 Límites** cada restricción muestra de dónde sale y cuánto pesa: primero el NOTAM vigente, luego la AIP y
+  por último el Plan Operativo de 2019, que queda marcado como de menor confianza.
+- Si dos fuentes se contradicen se aplica la que manda, y la otra dice por qué no se aplica.
+- Los NOTAM vigentes que cierran o limitan calles y spots entran solos a las rutas y a la simulación.
+- Corrección: lo que cierra la G entre la N y la P para categoría D es el **spot** 36, no la PSN 36.
+
 ## v133 — NOTAM del aeropuerto
 - Sección nueva **📢 NOTAM del aeropuerto**: eliges un día y ves qué calles, spots, pistas o PSN están
   cerradas o con límite, a qué hora y por cuánto tiempo, con el análisis del día en palabras.

@@ -1,6 +1,6 @@
 {"fuentes":{
-"aip":{"n":"AIP Colombia, AD 2 SKBO","f":"AIRAC 73/26, vigente desde el 1 oct 2026","c":"AIP, 1 oct 2026","u":"https://aerocartas.com/colombia/aeropuertos/skbo/aip/","nota":"Leída en la copia de aerocartas.com: el sitio de la Aerocivil no se pudo consultar."},
-"plan":{"n":"Plan Operativo de El Dorado, PLN-OPS-001 enmienda 16 (OPAIN)","f":"mayo de 2019","c":"OPAIN, may 2019","u":"https://www.opain.co/archivos/PLAN%20OPERATIVO%202019.pdf","nota":"Es de 2019: confirma que siga vigente."}},
+"aip":{"r":1,"n":"AIP Colombia, AD 2 SKBO","f":"AIRAC 73/26, vigente desde el 1 oct 2026","c":"AIP, 1 oct 2026","u":"https://aerocartas.com/colombia/aeropuertos/skbo/aip/","nota":"Leída en la copia de aerocartas.com: el sitio de la Aerocivil no se pudo consultar."},
+"plan":{"r":2,"n":"Plan Operativo de El Dorado, PLN-OPS-001 enmienda 16 (OPAIN)","f":"mayo de 2019","c":"OPAIN, may 2019","u":"https://www.opain.co/archivos/PLAN%20OPERATIVO%202019.pdf","nota":"Es de 2019: confirma que siga vigente."}},
 "reglas":[
 {"id":"c-b14","k":"calle","c":["B1","B2","B3","B4"],"max":"B","f":"aip","ap":"AD 2.8"},
 {"id":"c-b12","k":"calle","c":["B12","B14","B16"],"max":"B","f":"aip","ap":"AD 2.8"},
@@ -15,7 +15,7 @@
 {"id":"c-hl","k":"calle","c":["H"],"e":["L","H4"],"max":"D","f":"aip","ap":"AD 2.20"},
 {"id":"s-cer","k":"spot","s":["4","17"],"max":"","f":"aip","ap":"AD 2.20"},
 {"id":"s-c","k":"spot","s":["9","26","27","29","30","33","34","35"],"max":"C","f":"plan","ap":"Tabla 2.4","n":"Habilitados para encender motores hasta categoría C."},
-{"id":"s-41","k":"nota","s":["41"],"f":"plan","ap":"Tabla 2.5","n":"El spot 41 está habilitado para encender motores solo del B727."},
+{"id":"s-41","k":"nota","s":["41"],"f":"plan","ap":"Tabla 2.5","n":"El spot 41 está habilitado para encender motores solo del B727.","cede":"r-e18","cedeN":"la AIP deja encender motores en la J al lado de la E17 a los aviones de la E18 a la E25"},
 {"id":"s-2c","k":"nota","s":["2C"],"f":"plan","ap":"Tabla 2.6","n":"En el spot 2C solo encienden motores aviones con fuselaje de hasta 30 m."},
 {"id":"u-28","k":"uso","s":["28"],"vs":["26","27","29","30"],"f":"plan","ap":"Tabla 2.4","n":"Es el spot para categoría D y E de la plataforma central."},
 {"id":"u-40","k":"uso","s":["40"],"vs":["41"],"f":"plan","ap":"Tabla 2.5"},
@@ -27,7 +27,7 @@
 {"id":"u-2c","k":"uso","s":["2C"],"vp":["F3","F4","F5","F6","F7"],"f":"plan","ap":"2.3"},
 {"id":"u-2b","k":"uso","s":["2B"],"vp":["F1","F2","F3","F4","F5","F6","F7","F8","F9"],"f":"plan","ap":"2.3"},
 {"id":"o-25","k":"ocupa","p":["25"],"vp":["24","26"],"vc":"C","ve":["P","B6"],"f":"aip","ap":"AD 2.20","n":"La 25 recibe hasta 52 m de envergadura (categoría D) y entra remolcada."},
-{"id":"o-36","k":"ocupa","p":["36"],"vc":"G","ve":["N","P"],"dm":"D","f":"aip","ap":"AD 2.20"},
+{"id":"u-36","k":"uso","s":["36"],"vc":"G","ve":["N","P"],"dm":"D","f":"aip","ap":"AD 2.20"},
 {"id":"o-3439","k":"ocupa","p":["34","39"],"vp":["36"],"rem":1,"f":"aip","ap":"AD 2.20"},
 {"id":"p-1","k":"par","p":["11","71"],"f":"aip","ap":"AD 2.20"},
 {"id":"p-2","k":"par","p":["34","36"],"f":"aip","ap":"AD 2.20"},

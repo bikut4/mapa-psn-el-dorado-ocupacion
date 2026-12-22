@@ -89,7 +89,7 @@ if(PAGINA==='plat')(function(){
       if(x.s&&r.s.includes(x.s))w.push({r,rol:'T',q:'emp',n:n0});
       else if((x.s&&(r.vs||[]).includes(x.s))||(sal&&p.includes(sal)))w.push({r,rol:'V',q:'emp',n:n0});
       if(ent&&p.includes(ent))w.push({r,rol:'V',q:'ent',n:n1});
-      if(r.vc){const s=RG.tramo(r.vc,r.ve);let a=-1,b=-1;x.r.t.forEach((i,j)=>{if(s.has(i>>1)){if(a<0)a=j;b=j;}});if(a>=0)w.push({r,rol:'V',q:'cal',a,b,n:red().E[x.r.t[a]].f});}
+      if(r.vc&&RG.pesa(r,o.cat||'C')){const s=RG.tramo(r.vc,r.ve);let a=-1,b=-1;x.r.t.forEach((i,j)=>{if(s.has(i>>1)){if(a<0)a=j;b=j;}});if(a>=0)w.push({r,rol:'V',q:'cal',a,b,n:red().E[x.r.t[a]].f});}
     }
     return w;}
 

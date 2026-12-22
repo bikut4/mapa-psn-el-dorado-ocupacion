@@ -14,9 +14,37 @@ if(PAGINA==='plat')window.__plReg=(function(){
   let U={off:[],ed:{},mias:[]},VER=1,RED=null,LISTA=[],TR=new Map(),ACT=null;
   try{const s=JSON.parse(localStorage.getItem(K)||'{}');if(Array.isArray(s.off))U.off=s.off;if(s.ed&&typeof s.ed==='object')U.ed=s.ed;if(Array.isArray(s.mias))U.mias=s.mias;}catch(e){}
   const guarda=()=>{VER++;ACT=null;TR=new Map();try{localStorage.setItem(K,JSON.stringify(U));__touch();}catch(e){toast('No se pudo guardar en este navegador.',true);}};
-  const todas=()=>[...U.mias,...DAT.reglas.map(r=>U.ed[r.id]?{...U.ed[r.id],id:r.id,edit:1}:r)];
+  /* v134: orden de las fuentes: 0 NOTAM vigente, 1 AIP, 2 Plan Operativo de 2019. Lo que agrega el usuario se aplica siempre, marcado como supuesto */
+  let NOT=[],NSIG='';
+  function leeNotam(){ /* los NOTAM activos en este momento (49-notam-datos.js) */
+    let l=[];const t=Math.floor(Date.now()/1000),z=t+366*86400,de=(f,q)=>f(t,z).filter(x=>!(x.ini>t)).map(x=>({...x,q,fin:x.fin>=z?0:x.fin})); /* se mira a un año solo para saber hasta cuándo va; cuentan los activos ya */
+    try{if(window.NOTAM&&NOTAM.calles)l=[...de(NOTAM.calles,'c'),...de(NOTAM.spots,'s')];}catch(e){}
+    const s=JSON.stringify(l.map(x=>[x.num,x.q,x.ref,x.max,x.tramo]));if(s===NSIG)return;NSIG=s;
+    const J=[];for(const x of l){const y=J.find(w=>w.num===x.num&&w.q===x.q&&w.max===x.max&&String(w.tramo)===String(x.tramo));if(y){if(!y.refs.includes(x.ref))y.refs.push(x.ref);}else J.push({...x,refs:[x.ref]});}
+    NOT=J.map(x=>{const b={id:`n:${x.num}:${x.q}${x.refs.join()}`,f:'notam',num:x.num,n:x.texto,fin:x.fin};
+      if(x.max==null)return{...b,k:'nota',[x.q]:x.refs};
+      const r=x.q==='c'?{...b,k:'calle',c:x.refs,max:x.max}:{...b,k:'spot',s:x.refs,max:x.max};
+      if(x.q==='c'&&x.max==='')r.duro=1;if(Array.isArray(x.tramo)&&x.tramo.length===2)r.e=x.tramo.map(z=>/^\d/.test(z)?'PSN '+z:z);return r;});
+    VER++;ACT=null;TR=new Map();}
+  const nivel=r=>r.f==='notam'?0:r.edit||!r.f||!FU[r.f]?3:FU[r.f].r;
+  const todas=()=>[...NOT,...U.mias,...DAT.reglas.map(r=>U.ed[r.id]?{...U.ed[r.id],id:r.id,edit:1}:r)];
   const activa=r=>!U.off.includes(r.id);
-  const act=()=>ACT||(ACT=todas().filter(activa));
+  /* deja las que se aplican. Si dos fuentes publicadas dicen distinto de la misma calle (o tramo) o del mismo spot, manda la de más peso */
+  let CED=new Map();
+  function resuelve(){
+    CED=new Map();const L=todas().filter(activa),mio=r=>nivel(r)===3,o=[];
+    for(const r of L){
+      const q=r.cede&&!mio(r)&&L.find(x=>x.id===r.cede);
+      if(q){CED.set(r.id,{por:q,todo:1,n:r.cedeN});continue;}
+      const h=r.k==='calle'?'c':r.k==='spot'?'s':'';if(!h||mio(r)){o.push(r);continue;}
+      const queda=[],pierde=[];let por=null;
+      for(const x of r[h]){const m=L.find(y=>y.k===r.k&&nivel(y)<nivel(r)&&tiene(y[h],x)&&y.max!==r.max&&(!y.e||(r.e&&r.e.join()===y.e.join())));
+        if(m){pierde.push(x);por=m;}else queda.push(x);}
+      if(pierde.length)CED.set(r.id,{por,todo:!queda.length,x:pierde});
+      if(queda.length)o.push(pierde.length?{...r,[h]:queda}:r);
+    }
+    return o;}
+  const act=()=>ACT||(ACT=resuelve());
   const de=k=>act().filter(r=>r.k===k);
   const tiene=(l,x)=>Array.isArray(l)&&l.includes(x);
   const pasa=(cat,max)=>CT.indexOf(cat)<=CT.indexOf(max); /* max '' -> -1: no pasa nadie */
@@ -51,25 +79,28 @@ if(PAGINA==='plat')window.__plReg=(function(){
     if(CTX.size>200)CTX.clear();
     const m=new Map(),pon=(r,s)=>{for(const u of s){const l=m.get(u);if(l)l.push(r);else m.set(u,[r]);}};
     for(const r of de('calle'))if(!pasa(cat,r.max)&&!(rem&&!r.max&&!r.duro))tramosDe(r).forEach(s=>pon(r,s));
-    for(const r of de('ocupa'))if(r.vc&&os.some(p=>tiene(r.p,p))&&(!r.dm||!pasa(cat,CT[CT.indexOf(r.dm)-1])))tramosDe(r).forEach(s=>pon(r,s));
+    for(const r of de('ocupa'))if(r.vc&&os.some(p=>tiene(r.p,p))&&pesa(r,cat))tramosDe(r).forEach(s=>pon(r,s));
     const x={k,cat,rem:!!rem,m,peso:u=>{const l=m.get(u);return !l?1:l.some(r=>r.duro)?Infinity:25;}};
     CTX.set(k,x);return x;}
   const enRuta=(r,x)=>{const o=new Map();if(r&&x)for(const i of r.t){const l=x.m.get(i>>1);if(l)for(const q of l)o.set(q,(o.get(q)||0)+RED.E[i].l/SC);}
     return[...o].filter(([,m])=>m>=15).map(([q,m])=>({r:q,m}));};
+  /* desde qué categoría pesa la restricción (dm) */
+  const pesa=(r,cat)=>!r.dm||!pasa(cat,CT[CT.indexOf(r.dm)-1]);
   const deSpot=(s,cat)=>de('spot').filter(r=>tiene(r.s,s)&&!pasa(cat,r.max));
   const remol=(id,mov)=>de('rem').find(r=>tiene(r.p,id)&&(r.mov||'es').includes(mov));
   /* lo que hay que saber de un movimiento: PSN, spot, tramos por donde pasa */
-  function avisos({psn,dest,llega,spot,r}){
+  function avisos({psn,dest,llega,spot,r,cat}){
     const o=[],us=r?new Set(r.t.map(i=>i>>1)):new Set(),cs=new Set(r?r.t.map(i=>RED.E[i].ref):[]),ent=llega?psn:dest,sal=llega?null:psn;
     const toca=q=>q.vc&&[...tramo(q.vc,q.ve)].some(u=>us.has(u));
     for(const q of act()){
+      if(cat&&!pesa(q,cat))continue;
       if(q.k==='rem'&&((sal&&tiene(q.p,sal)&&(q.mov||'es').includes('s'))||(ent&&tiene(q.p,ent)&&(q.mov||'es').includes('e'))))o.push(q);
       else if(q.k==='par'&&sal&&tiene(q.p,sal))o.push(q);
       else if(q.k==='uso'&&((spot&&(tiene(q.s,spot)||tiene(q.vs,spot)))||[sal,ent].some(p=>p&&tiene(q.vp,p))||toca(q)))o.push(q);
       else if(q.k==='ocupa'&&([sal,ent].some(p=>p&&(tiene(q.p,p)||tiene(q.vp,p)))||toca(q)))o.push(q);
-      else if(q.k==='nota'&&((spot&&tiene(q.s,spot))||[sal,ent].some(p=>p&&tiene(q.p,p))))o.push(q);
+      else if(q.k==='nota'&&((spot&&tiene(q.s,spot))||[sal,ent].some(p=>p&&tiene(q.p,p))||(q.c&&q.f==='notam'&&q.c.some(c=>cs.has(c)))))o.push(q);
     }
-    return o;}
+    return o.sort((a,b)=>nivel(a)-nivel(b));}
 
   /* ---------- en palabras ---------- */
   const y=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1];
@@ -81,13 +112,24 @@ if(PAGINA==='plat')window.__plReg=(function(){
     if(r.k==='calle'){const t=(r.c.length>1?'Calles ':'Calle ')+y(r.c)+entre(r.e);
       return r.max?`${t}: hasta categoría ${r.max}.`:r.duro?`${t}: ${r.c.length>1?'cerradas':'cerrada'}.`:`${t}: solo con remolque.`;}
     if(r.k==='spot')return May(spt(r.s).replace(/^(los|el) /,''))+(r.max?`: hasta categoría ${r.max}.`:r.s.length>1?': cerrados.':': cerrado.');
-    if(r.k==='uso')return `Mientras se usa ${spt(r.s)}, no se usa${(r.vs||[]).length+(r.vp||[]).length+(r.vc?1:0)>1?'n':''} ${vict(r)}.`;
+    if(r.k==='uso')return `Mientras se usa ${spt(r.s)}, no se usa${(r.vs||[]).length+(r.vp||[]).length+(r.vc?1:0)>1?'n':''} ${vict(r)}${r.dm?' desde categoría '+r.dm:''}.`;
     if(r.k==='ocupa')return `Con la PSN ${r.p.join(' o la ')} ocupada, `+(r.rem?`${psn(r.vp)} se usa con remolque.`:`no se usa${(r.vs||[]).length+(r.vp||[]).length+(r.vc?1:0)>1?'n':''} ${vict(r)}${r.dm?' desde categoría '+r.dm:''}.`);
     if(r.k==='par')return `${May(psn(r.p))} no pueden empujar a la vez.`;
     if(r.k==='rem')return `${May(psn(r.p))}: ${(r.mov||'es')==='es'?'entrada y salida':r.mov==='e'?'entrada':'salida'} con remolque.`;
     return r.n||'';}
   const publicada=r=>r.f&&FU[r.f]&&!r.edit;
-  function fuente(r){
+  /* qué tanto pesa la fuente, a la vista */
+  const PES=[['NOTAM','1'],['AIP','2'],['Plan 2019','3'],['Supuesto','4']];
+  const sello=r=>{const i=nivel(r),t=i===3&&r.fn&&!r.edit?'Tuya':i===0&&vieja()?'NOTAM por confirmar':PES[i][0];return `<span class="plr-f f${i}" title="${['Manda sobre todo lo demás mientras esté vigente','Manda sobre el Plan Operativo y los supuestos','Menor confianza: es de 2019 y la AIP no lo menciona','Lo pusiste tú'][i]}">${t}</span> `;};
+  /* de cuándo es la lista de NOTAM; con más de 2 días, sus avisos salen «por confirmar» */
+  const deNot=()=>{try{const e=NOTAM.estado();return(e.mio&&e.mio.ts?e.mio.ts:Date.parse(e.emb.act)/1000)||0;}catch(x){return 0;}};
+  const vieja=()=>Date.now()/1000-deNot()>2*86400;
+  const listaDe=()=>{try{const t=deNot(),v=vieja();if(!t)return '';
+    return `${v?'⚠️ ':''}Lista del ${new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',year:'numeric'}).format(new Date(t*1000))}${v?': confírmala, puede haber cambiado':''}. `;}catch(e){return '';}};
+  const hasta=f=>f&&isFinite(f)?' · hasta el '+new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',year:'numeric'}).format(new Date(f*1000)):'';
+  const fuente=r=>sello(r)+origen(r);
+  function origen(r){
+    if(r.f==='notam')return `<a href="../notam/">${esc(r.num)}</a>${hasta(r.fin)}`;
     if(publicada(r)){const f=FU[r.f];return `<a href="${f.u}" target="_blank" rel="noopener" title="${esc(f.n)}. ${esc(f.f)}. ${esc(f.nota)}">${esc(f.c)}</a>${r.ap?' · '+esc(r.ap):''}`;}
     return `<b class="plr-sup">${r.edit?'Cambiada por ti':'Agregada por ti'}</b> · ${r.fn?esc(r.fn):'supuesto, sin fuente'}`;}
 
@@ -95,15 +137,19 @@ if(PAGINA==='plat')window.__plReg=(function(){
   const box=$('plReg');let VE=null,FIL='',FO=null,CAB='';
   const usa=(r,t,x)=>t==='c'?tiene(r.c,x)||r.vc===x:t==='s'?tiene(r.s,x)||tiene(r.vs,x):tiene(r.p,x)||tiene(r.vp,x);
   const GR=[['calle','Calles de rodaje'],['spot','Spots'],['uso','Cuando un spot está en uso'],['ocupa','Cuando una PSN está ocupada'],['par','Empujes que no van a la vez'],['rem','Con remolque'],['nota','Otros avisos']];
-  const tarj=r=>{const on=activa(r),mia=U.mias.some(x=>x.id===r.id);
-    return `<div class="plr-it${on?'':' off'}${VE===r.id?' ve':''}"><button class="plr-tx" data-ver="${r.id}"><b>${esc(frase(r))}</b>${r.n&&r.k!=='nota'?`<small>${esc(r.n)}</small>`:''}${r.k==='calle'&&r.max&&r.duro?'<small>Por ahí no se traza la ruta.</small>':''}</button>
-      <div class="plr-pie"><small>${fuente(r)}</small><span><button data-on="${r.id}" aria-pressed="${on}">${on?'✓ Activa':'Apagada'}</button><button data-ed="${r.id}">Editar</button>${mia?`<button data-del="${r.id}">Quitar</button>`:r.edit?`<button data-res="${r.id}">Restaurar</button>`:''}</span></div></div>`;};
+  const cedida=r=>{const x=CED.get(r.id);if(!x)return '';const p=x.por,q=p.f==='notam'?'el NOTAM '+p.num:'la '+FU[p.f].c.replace(/,.*/,'');
+    return `<small class="plr-ced">${x.todo?'No se aplica: manda '+esc(q):`En ${r.k==='calle'?(x.x.length>1?'las calles ':'la ')+y(x.x):spt(x.x)} manda `+esc(q)}${x.n?'. '+esc(May(x.n)):''}.</small>`;};
+  const tarj=r=>{const on=activa(r),not=r.f==='notam',mia=U.mias.some(x=>x.id===r.id);
+    return `<div class="plr-it${on?'':' off'}${VE===r.id?' ve':''}"><button class="plr-tx" data-ver="${r.id}"><b>${esc(frase(r))}</b>${r.n&&r.k!=='nota'?`<small>${esc(r.n)}</small>`:''}${r.k==='calle'&&r.max&&r.duro?'<small>Por ahí no se traza la ruta.</small>':''}${on?cedida(r):''}</button>
+      <div class="plr-pie"><small>${fuente(r)}</small><span><button data-on="${r.id}" aria-pressed="${on}">${on?'✓ Activa':'Apagada'}</button>${not?'':`<button data-ed="${r.id}">Editar</button>`}${mia?`<button data-del="${r.id}">Quitar</button>`:r.edit?`<button data-res="${r.id}">Restaurar</button>`:''}</span></div></div>`;};
   function pinta(){
+    act();
     const L=todas(),[t,x]=FIL?FIL.split(':'):[],V=L.filter(r=>!t||usa(r,t,x)),off=L.filter(r=>!activa(r)).length;
     const h=`<div class="plr-top"><button class="pl-b" data-nueva>➕ Agregar restricción</button>${off||U.mias.length||Object.keys(U.ed).length?'<button class="pl-b" data-todas>Restaurar las publicadas</button>':''}</div>
       ${FO?form():''}
+      <p class="plr-nota plr-ord">Si dos fuentes se contradicen, manda la primera: ${[0,1,2].map(i=>`<span class="plr-f f${i}">${PES[i][0]}</span>`).join(' › ')}. Las tuyas se aplican siempre.${window.NOTAM?` ${NOT.length?NOT.length+(NOT.length>1?' vienen':' viene')+' de NOTAM vigentes ahora':'No hay NOTAM vigentes ahora sobre calles o spots'}. ${listaDe()}<a href="../notam/">Ver los NOTAM</a>`:' Los NOTAM todavía no están conectados a esta página.'}</p>
       <p class="plr-nota">${L.length-off} activas de ${L.length}. Se aplican a las rutas y a la simulación. ${t?`Filtradas por <b>${{c:'calle',s:'spot',p:'PSN'}[t]} ${esc(x)}</b> <button class="pl-b" data-quitaf>✕ Ver todas</button>`:'Toca una PSN o un spot en el mapa para ver solo las suyas.'}</p>
-      ${GR.map(([k,n])=>{const l=V.filter(r=>r.k===k);return l.length?`<div class="pl-sub">${n}</div>${l.map(tarj).join('')}`:'';}).join('')||'<p class="pl-vacio">No hay restricciones para esto.</p>'}
+      ${GR.map(([k,n])=>{const l=V.filter(r=>r.k===k).sort((a,b)=>nivel(a)-nivel(b));return l.length?`<div class="pl-sub">${n}</div>${l.map(tarj).join('')}`:'';}).join('')||'<p class="pl-vacio">No hay restricciones para esto.</p>'}
       <small class="lp-note tv-nota">Fuentes: ${Object.values(FU).map(f=>`<a href="${f.u}" target="_blank" rel="noopener">${esc(f.n)}</a> (${esc(f.f)}). ${esc(f.nota)}`).join(' ')} Pueden faltar restricciones temporales: revisa los NOTAM. Lo que agregues o cambies queda en este equipo, viaja con la copia que descargas y se marca como supuesto si no le pones fuente.</small>`;
     if(h!==CAB){CAB=h;box.innerHTML=h;}
   }
@@ -171,5 +217,5 @@ if(PAGINA==='plat')window.__plReg=(function(){
   function vista(){const r=VE&&todas().find(x=>x.id===VE);if(!r)return null;
     return{e:tramosDe(r).flatMap(s=>[...s]),s:[...(r.s||[]),...(r.vs||[])],p:[...(r.p||[]),...(r.vp||[])]};}
   const filtra=(t,x)=>{FIL=t+':'+x;VE=null;pinta();};
-  return{prepara,ctx,enRuta,deSpot,remol,avisos,frase,fuente,pinta,vista,filtra,act,de,tramo,publicada,get ver(){return VER;},todas,FU};
+  return{prepara,ctx,enRuta,deSpot,remol,avisos,frase,fuente,pinta,vista,filtra,act,de,tramo,publicada,get ver(){return VER;},todas,FU,leeNotam,pesa,nivel,get cedidas(){act();return CED;}};
 })();

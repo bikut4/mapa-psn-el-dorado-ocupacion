@@ -2306,7 +2306,7 @@ body.pag-plat #mapWrap,body.pag-plat #tileLayer{will-change:auto}
 .plr-tx{display:block;width:100%;border:0;background:none;color:var(--text-primary);font:inherit;text-align:left;padding:0;cursor:pointer;line-height:1.35}
 .plr-tx b{font-size:.86rem}.plr-tx small{display:block;margin-top:2px;color:var(--text-secondary);font-size:.76rem}
 .plr-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin-top:6px}
-.plr-pie small{color:var(--text-secondary);font-size:.74rem}.plr-pie span{display:flex;gap:4px}
+.plr-pie small{color:var(--text-secondary);font-size:.74rem}.plr-pie>span{display:flex;gap:4px}
 .plr-pie button{border:1px solid var(--border-color);background:var(--bg-surface-2);color:var(--text-primary);border-radius:8px;min-height:36px;padding:0 9px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer}
 .plr-pie a,.pl-lim a,#plReg .lp-note a{color:var(--primary)}
 .plr-sup{color:var(--danger)}
@@ -2323,6 +2323,12 @@ body.pag-plat #mapWrap,body.pag-plat #tileLayer{will-change:auto}
 .pl-dh{display:block;width:100%;max-width:420px;margin-top:6px}.pl-dh rect{fill:var(--border-strong)}.pl-dh rect.p{fill:var(--gold)}.pl-dh text{font-size:8px;fill:var(--text-secondary)}
 .pl-lim-c{fill:none;stroke:#dc2626;stroke-width:26;stroke-linecap:round;stroke-opacity:.75}
 .pl-lim summary::after,.pl-sup summary::after{content:'▾';margin-left:6px;color:var(--text-secondary)}.pl-lim details[open] summary::after,.pl-sup[open] summary::after{content:'▴'}
+
+/* ===== v134: Límites: qué fuente manda ===== */
+.plr-f{display:inline-block;border-radius:6px;padding:1px 6px;font-size:.7rem;font-weight:800;border:1px solid var(--border-strong);color:var(--text-primary);background:var(--bg-surface-2)}
+.plr-f.f0{background:var(--danger-soft);border-color:var(--danger)}.plr-f.f1{background:var(--primary-soft);border-color:var(--primary)}.plr-f.f2{border-style:dashed}.plr-f.f3{background:var(--gold-soft);border-color:var(--gold)}
+.plr-tx small.plr-ced{color:var(--text-primary);background:var(--gold-soft);border-radius:7px;padding:4px 7px;margin-top:5px;font-weight:700}
+.plr-ord{line-height:1.7}.plr-ord a{color:var(--primary)}
 
 /* ===== v133: NOTAM (página notam/) ===== */
 body.pag-notam .search-wrap,body.pag-notam #sheet,body.pag-notam #showDockBtn,body.pag-notam .sug-strip,body.pag-notam #hint,
