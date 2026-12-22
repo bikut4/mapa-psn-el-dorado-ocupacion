@@ -54,7 +54,6 @@ if(PAGINA==='plat')window.__platTiempos=(function(){
       ${r&&!r.pico?'':fila('Hora pico',r&&r.pico?`${horas(r.pico.hs)} · ${r.pico.n} por hora`:'',r&&r.pico)}</tbody></table>${g}
       ${r&&r.tot<100?`<div class="pl-aviso">La simulación solo tiene ${r.tot} movimientos: el tráfico queda por debajo de lo normal. Cámbialo en «Varias», en «Qué se simula».</div>`:''}
       <details class="pl-sup"${ABRE?' open':''}><summary>Supuestos: toca para cambiarlos</summary>
-      ${T?grupo('El traslado va',[bot('tr','rem','Remolcado'),bot('tr','rod','Rodando')]):''}
       ${rem?'':grupo('Velocidad de rodaje',[10,15,20].map(v=>bot('v',v,v+' nudos')))}
       ${rem||b.limM>=15?grupo('Velocidad con remolque',[5,8,10].map(v=>bot('vt',v,v+' nudos'))):''}
       ${rem?grupo('Enganchar y soltar el tractor',[0,5,10].map(v=>bot('con',v,v+' min'))):q.o.k==='L'?'':grupo('Empuje y encendido',[3,5,7].map(v=>bot('emp',v,v+' min')))}

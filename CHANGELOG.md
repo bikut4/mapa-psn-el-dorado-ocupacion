@@ -1,5 +1,10 @@
 # Historial
 
+## v148 — Traslado remolcado o por sus propios medios
+- En **Traslado** eliges si el avión va **🚜 Remolcado** o **✈️ Por sus propios medios**. Cambian la ruta, los pasos y el tiempo.
+- Si por sus propios medios no está permitido en alguna PSN o calle, sale un aviso con la fuente y un botón para
+  pasar a remolcado.
+
 ## v147 — Plataforma: solo las PSN donde cabe la categoría elegida
 - Al elegir la **categoría del avión**, las listas de **Salida**, **Traslado**, **Llegada** y **Varias** solo muestran las PSN
   que la admiten. La categoría quedó de primera, y en el mapa las demás PSN se ven tenues.

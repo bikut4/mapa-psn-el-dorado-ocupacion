@@ -2494,6 +2494,10 @@ body:not(.geo-mode) #bgFab{display:none!important}
   body.pag-vivo .sgm-pn{font-size:.62rem;line-height:1.2;max-height:2.5em;overflow:hidden}
   body.pag-vivo .sgm-h{min-height:0}
 }
+
+/* ===== v148: traslado remolcado o por sus propios medios ===== */
+.pl-seg2{grid-template-columns:1fr 1fr}.pl-seg2 button{min-height:42px}
+.pl-prop ul{margin:6px 0;padding-left:18px}.pl-prop li{margin:4px 0}.pl-prop small{color:var(--text-secondary)}
 </style>
 </head>
 <body>
@@ -8806,7 +8810,7 @@ var INGR=(function(){
     }
     o.sort((a,b)=>a.n-b.n);
     return o.length&&o[0].n===0?o.filter(x=>x.n<2):o;}
-  const html=(id,cat,oc)=>de(id,cat,oc).map(x=>`<div class="ingr n${x.n}${x.ya?' ya':''}">${x.n<2?'<b>🚜 Ingreso remolcado</b> ':'🚜 '}<span>${esc(x.t)}${x.ya?' <b>Aplica ahora.</b>':''}</span><small>${x.f}</small></div>`).join('');
+  const html=(id,cat,oc,rem)=>de(id,cat,oc).filter(x=>!rem||x.n<2).map(x=>`<div class="ingr n${x.n}${x.ya?' ya':''}">${x.n<2?'<b>🚜 Ingreso remolcado</b> ':'🚜 '}<span>${esc(x.t)}${x.ya?' <b>Aplica ahora.</b>':''}</span><small>${x.f}</small></div>`).join('');
   /* para una lista: solo si toca con lo que se sabe */
   const corto=(id,cat,oc)=>de(id,cat,oc).some(x=>x.n===0||x.ya)?'🚜 entra remolcado':'';
   return{DAT,de,html,corto,toca,momento:f=>{MOM=f;}};
@@ -14189,7 +14193,15 @@ if(PAGINA==='plat')(function(){
     else if(ST.psn&&(ST.modo==='sal'||(ST.dest&&ST.dest!==ST.psn))){OPS=opciones();ACT=OPS.find(o=>o.s===ST.elige)||OPS[0]||null;}
   }
   /* v135: aviso de ingreso remolcado de la PSN tocada (la de destino en un traslado) */
-  const resHtml=()=>{const id=ST.modo==='tras'&&ST.dest||ST.psn;return(id&&!ST.verSpot?INGR.html(id,ST.cat).replace(/🚜 /g,`🚜 PSN ${id}: `):'')+(id&&!ST.verSpot&&ST.modo!=='tras'?RG.pistaCerrada(ST.modo==='lleg'?ST.rwyL:ST.rwy):'')+(id&&!ST.verSpot?RG.psnAviso([ST.psn,ST.modo==='tras'?ST.dest:'']):'')+(id&&!ST.verSpot?cambioHtml():'')+resHtml0();};
+  const resHtml=()=>{const id=ST.modo==='tras'&&ST.dest||ST.psn;return(id&&!ST.verSpot?(propiosHtml()||INGR.html(id,ST.cat,null,remolcado())).replace(/🚜 /g,`🚜 PSN ${id}: `):'')+(id&&!ST.verSpot&&ST.modo!=='tras'?RG.pistaCerrada(ST.modo==='lleg'?ST.rwyL:ST.rwy):'')+(id&&!ST.verSpot?RG.psnAviso([ST.psn,ST.modo==='tras'?ST.dest:'']):'')+(id&&!ST.verSpot?cambioHtml():'')+resHtml0();};
+  /* v148: un traslado por propios medios que en alguna parte solo se permite con remolque: qué lo impide y su fuente */
+  function propiosHtml(){
+    if(ST.modo!=='tras'||remolcado()||!ST.psn||!ST.dest||ST.psn===ST.dest)return '';
+    const sal=RG.remol(ST.psn,'s'),l=[];
+    if(sal)l.push(`La PSN ${ST.psn} sale con remolque.${sal.n?' '+esc(sal.n):''} <small>${RG.fuente(sal)}</small>`);
+    for(const x of INGR.de(ST.dest,catDe()))if(x.n===0||(x.n===1&&x.ya))l.push(`PSN ${ST.dest}: ${esc(x.t)} <small>${x.f}</small>`);
+    for(const p of ACT?ACT.pas:[])if(p.r.k==='calle'&&!p.r.max)l.push(`${esc(RG.frase(p.r))} <small>${RG.fuente(p.r)}</small>`);
+    return l.length?`<div class="pl-aviso pl-prop">⛔ <b>Este traslado no se puede hacer completo por sus propios medios.</b><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul><button class="pl-b" data-tr="rem">Cambiar a remolcado</button></div>`:'';}
   /* v142: el mismo movimiento con lo vigente en otra franja: null = todavía no hay movimiento; r null = sin ruta */
   function mide(X){return RG.con(X,()=>{
     if(!ST.psn||ST.verSpot||(ST.modo==='tras'&&(!ST.dest||ST.dest===ST.psn)))return null;
@@ -14220,14 +14232,15 @@ if(PAGINA==='plat')(function(){
     if(!o.r)h+=`<div class="pl-aviso">Desde ${o.s?'el spot '+o.s:'aquí'} no hay ruta con las calles que están abiertas.${RG.cierres()}</div>`;
     else{
       const c=calles(o.r),ps=porSpots(o.r,o.s),pas=[];
-      if(o.s)pas.push(`${solo?'Sale rodando':'Retrocede con remolque'} hasta el <b>spot ${o.s}</b>, sobre la calle <b>${PLT.spots[o.s].c}</b> (${metros(o.emp.m)}), y queda mirando <b>${DIRT[o.d]}</b>.`);
+      const rem=remolcado(),mot=ST.modo==='tras'&&!rem&&!solo;
+      if(o.s)pas.push(`${rem?'El tractor lo lleva':solo?'Sale rodando':'Retrocede con remolque'} hasta el <b>spot ${o.s}</b>, sobre la calle <b>${PLT.spots[o.s].c}</b> (${metros(o.emp.m)}), y queda mirando <b>${DIRT[o.d]}</b>.${mot?' Ahí enciende motores y suelta el tractor.':''}`);
       else pas.push(`Sale a la calle de rodaje (${metros(o.emp.m)}). No tiene spot asociado.`);
-      pas.push(`Rueda por <b>${c.join(' · ')||'la calle de acceso'}</b>${ps.length?`. En el camino pasa por ${ps.length>1?'los spots':'el spot'} ${ps.join(', ')}`:''}.`);
+      pas.push(`${rem?'Va remolcado':'Rueda'} por <b>${c.join(' · ')||'la calle de acceso'}</b>${ps.length?`. En el camino pasa por ${ps.length>1?'los spots':'el spot'} ${ps.join(', ')}`:''}.`);
       const cel=calles(o.r).filter(x=>RWYS[ST.rwy].includes(x)).pop();
       pas.push(ST.modo==='sal'?`Llega al punto de espera de la pista <b>${ST.rwy}</b>${cel?' por <b>'+cel+'</b>':''}.`:`Entra a la <b>PSN ${ST.dest}</b>.`);
       const t=o.r.m+(ST.modo==='tras'?entrada(ST.dest).m:0);
       h+=`<ol class="pl-pasos">${pas.map((p,i)=>`<li><i>${i+1}</i><span>${p}</span></li>`).join('')}</ol>
-        <div class="pl-cif"><span><b>${metros(t)}</b> rodando</span></div><div id="plDur"></div>`;
+        <div class="pl-cif"><span><b>${metros(t)}</b> ${rem?'con remolque':'rodando'}</span></div><div id="plDur"></div>`;
     }
     h+='</div>';if(o.r)h+=limHtml({psn:id,dest:ST.modo==='tras'?ST.dest:null,spot:o.s,r:o.r},o);
     const sp=opsCat();
@@ -14272,11 +14285,12 @@ if(PAGINA==='plat')(function(){
     const seg=()=>`<div class="pl-seg" role="group" aria-label="Pista">${Object.keys(RWYS).map(r=>`<button data-rwy="${r}" >${r}</button>`).join('')}</div>`;
     const fcat=`<label class="pl-sel">Categoría del avión<select id="plCat"><option value="">La mayor que admite la PSN</option>${['B','C','D','E','F'].map(c=>`<option value="${c}">${c}</option>`).join('')}</select></label>${ST.cat?`<small class="lp-note">Solo salen las ${quepan().length} PSN que admiten categoría ${ST.cat}.</small>`:''}${AVC}`;
     if(!reg)pon('plForm',fcat+(ST.modo==='sal'?sel('plPsn',ST.psn,'Sale de la PSN',quepan())+`<div class="pl-lab">Despega por la pista</div>`+seg(ST.rwy)
-      :ST.modo==='tras'?`<div class="pl-dos">${sel('plPsn',ST.psn,'De la PSN',quepan())}<button id="plCamb" title="Intercambiar" aria-label="Intercambiar origen y destino">⇄</button>${sel('plDest',ST.dest,'A la PSN',quepan())}</div>`
+      :ST.modo==='tras'?`<div class="pl-dos">${sel('plPsn',ST.psn,'De la PSN',quepan())}<button id="plCamb" title="Intercambiar" aria-label="Intercambiar origen y destino">⇄</button>${sel('plDest',ST.dest,'A la PSN',quepan())}</div><div class="pl-lab">El traslado va</div><div class="pl-seg pl-seg2" role="group" aria-label="El traslado va"><button data-tr="rem">🚜 Remolcado</button><button data-tr="rod">✈️ Por sus propios medios</button></div>`
       :`<div class="pl-lab">Aterriza por la pista</div>`+seg(ST.rwyL)+`<div class="pl-dos"><label class="pl-sel">Deja la pista por<select id="plExit">${EXIT[ST.rwyL].map((x,i)=>`<option value="${x}">${x}${i?'':' (propuesta)'}</option>`).join('')}</select></label>${sel('plPsn',ST.psn,'Llega a la PSN',quepan())}</div>`));
     const val=(id,v)=>{const e=$(id);if(e&&e.value!==(v||''))e.value=v||'';};
     val('plPsn',ST.psn);val('plCat',ST.cat);val('plDest',ST.dest);val('plExit',ST.exit||EXIT[ST.rwyL][0]);
     document.querySelectorAll('#plForm [data-rwy]').forEach(b=>b.classList.toggle('on',b.dataset.rwy===(ST.modo==='lleg'?ST.rwyL:ST.rwy)));
+    document.querySelectorAll('#plForm [data-tr]').forEach(b=>{const s=(b.dataset.tr==='rem')===remolcado();b.classList.toggle('on',s);b.setAttribute('aria-pressed',s);});
     pon('plRes',resHtml());
     $('plEdSec').hidden=!ST.psn;
     if(ST.psn){$('plEdTit').textContent='✏️ Corregir los spots de la PSN '+ST.psn;const p=princ(ST.psn);
@@ -14354,6 +14368,7 @@ if(PAGINA==='plat')(function(){
     ST.verSpot=null;guarda();pinta(true);});
   panel.addEventListener('click',e=>{
     const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+    if(d.tr){if(__platVarias.C.tr!==d.tr){__platVarias.cambia('tr',d.tr);ST.elige=null;pinta(true);}return;}
     if(d.op!==undefined){ST.elige=d.op;pinta(true);}
     else if(d.psn){if(ST.modo==='lleg'||ST.modo==='sal')ponPsn(d.psn);else{ST.dest=null;ponPsn(d.psn);}$('plBody').scrollTop=0;}
     else if('volver' in d){ST.verSpot=null;pinta(true);}
@@ -14898,7 +14913,7 @@ if(PAGINA==='plat')(function(){
       +grupo('Despegan por',[bot('sal','amb','Las dos'),bot('sal','n',PIS('n')),bot('sal','s',PIS('s'))])
       +grupo('Velocidad de rodaje',[10,15,20].map(v=>bot('v',v,v+' nudos')))
       +grupo('Empuje y encendido',[3,5,7].map(v=>bot('emp',v,v+' min')))
-      +grupo('Los traslados van',[bot('tr','rem','Remolcados'),bot('tr','rod','Rodando')])
+      +grupo('Los traslados van',[bot('tr','rem','Remolcados'),bot('tr','rod','Por sus propios medios')])
       +(C.tr==='rem'?grupo('Velocidad con remolque',[5,8,10].map(v=>bot('vt',v,v+' nudos'))):'')
       +grupo('Separación en la misma pista',[60,90,120].map(v=>bot('sep',v,dura(v))))
       +`<small class="lp-note tv-nota">${LISTO?`Se simulan <b>${OPS.length}</b> movimientos.${FUERA?` ${FUERA} estancias quedaron por fuera porque su PSN no está en este mapa.`:''}${SINR?` ${SINR} no tienen ruta con las calles abiertas a su hora.`:''} `:''}${C.src==='banco'?'En el día de ejemplo la llegada lleva el número del vuelo que ese avión saca después. ':C.src==='real'?'Las horas salen de la señal de cada avión y son aproximadas; la PSN es la que se vio o, si no, la que propone la asignación. ':''}Con «Las dos», cada avión usa la pista que le quede más rápido. Es una simulación para analizar, no reemplaza las instrucciones de la torre.</small>`);
@@ -15047,7 +15062,6 @@ if(PAGINA==='plat')window.__platTiempos=(function(){
       ${r&&!r.pico?'':fila('Hora pico',r&&r.pico?`${horas(r.pico.hs)} · ${r.pico.n} por hora`:'',r&&r.pico)}</tbody></table>${g}
       ${r&&r.tot<100?`<div class="pl-aviso">La simulación solo tiene ${r.tot} movimientos: el tráfico queda por debajo de lo normal. Cámbialo en «Varias», en «Qué se simula».</div>`:''}
       <details class="pl-sup"${ABRE?' open':''}><summary>Supuestos: toca para cambiarlos</summary>
-      ${T?grupo('El traslado va',[bot('tr','rem','Remolcado'),bot('tr','rod','Rodando')]):''}
       ${rem?'':grupo('Velocidad de rodaje',[10,15,20].map(v=>bot('v',v,v+' nudos')))}
       ${rem||b.limM>=15?grupo('Velocidad con remolque',[5,8,10].map(v=>bot('vt',v,v+' nudos'))):''}
       ${rem?grupo('Enganchar y soltar el tractor',[0,5,10].map(v=>bot('con',v,v+' min'))):q.o.k==='L'?'':grupo('Empuje y encendido',[3,5,7].map(v=>bot('emp',v,v+' min')))}
