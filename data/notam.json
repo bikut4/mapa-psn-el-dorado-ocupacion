@@ -1,0 +1,15 @@
+{"act":"2026-10-23T14:00Z","consulta":"2026-12-22T06:18Z","fuente":"WX Aeroccidente","url":"https://www.aeroccidente.com/wx/notam.php?station=SKBO","lista":[
+{"n":"C4397/26","par":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C E INFERIOR"},
+{"n":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C AND BLW"},
+{"n":"C4440/26","par":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 Y TWY B16 LTD, AUTH INICIO DE ENG SOLO EN SPOT 5"},
+{"n":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 AND TWY B16 LTD, AUTH ENG START ONLY ON SPOT 5"},
+{"n":"C4490/26","par":"A3181/26","c":"PERM","tit":"Zona restringida SKR45 con límites nuevos","e":"ZONA RESTRINGIDA SKR45 CAMBIA BDRY LATERALES: RADIO 0.5NM CENTRO 043840.695W0740544.365W.","res":1,"nota":"En la fuente la latitud sale con W; se lee como N. Va del suelo a 1.000 ft (AIP ENR 5.1 y 6.2).","ll":[4.644638,-74.095657,926]},
+{"n":"A3181/26","c":"PERM","e":"RESTRICTED AREA SKR45 CHANGED LATERAL BDRY RADIUS 0.5NM CENTER 043840.695W0740544.365W. GND TIL 1000FT","res":1},
+{"n":"C4227/26","par":"A2973/26","c":"PERM","tit":"Salidas normalizadas (SID): obstáculos actualizados","e":"Actualiza los datos de 12 árboles (BO9013 a BO9093) que son obstáculo para las salidas SID de las pistas 14L, 14R, 32L y 32R. Reemplaza al C4226/26. Ref. AIP AD 2.24.","res":1},
+{"n":"A2973/26","c":"PERM","e":"Versión en inglés del C4227/26. NOTAM A2964/26 IS RPLC.","res":1},
+{"n":"C5572/25","par":"A3801/25","c":"PERM","tit":"Llegadas STAR RNAV 1: equipo obligatorio","e":"STAR PBN SKBO: cambia la especificación de navegación RNAV 1. Se requiere GNSS o DME/DME/IRU-INS; DME/DME sin IRU/INS no está autorizado. Ref. AIP GEN 3.2 y AD 2.24.","res":1},
+{"n":"A3801/25","c":"PERM","e":"PBN STAR SKBO RNAV 1 NAV SPECIFICATION MODIFIED. (Versión en inglés del C5572/25)","res":1},
+{"n":"C5573/25","par":"A3802/25","c":"PERM","tit":"Salidas SID RNAV 1: equipo obligatorio","e":"SID PBN SKBO: cambia la especificación RNAV 1. Se requiere GNSS o DME/DME/IRU-INS; con solo DME/DME/IRU-INS hay que poder actualizar la posición al iniciar la carrera de despegue. Se requiere vigilancia ATS. Ref. AIP GEN 3.2 y AD 2.24.","res":1},
+{"n":"A3802/25","c":"PERM","e":"PBN SID SKBO. (Versión en inglés del C5573/25)","res":1},
+{"n":"C3898/26","c":"PERM","tit":"Helipuerto Primavera Life (SQZL)","e":"Instalación del helipuerto PRIMAVERA LIFE, indicador de lugar SQZL, tránsito nacional, VFR y aviación general. Ref. AIP ENR 1.10 y AD 1.3.","res":1}
+]}

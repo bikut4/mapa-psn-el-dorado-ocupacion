@@ -184,7 +184,7 @@ function tileBaseArma(lim,ox,oy){
    navegador y al acercar aparecen al instante.  Se pausa mientras se mueve el mapa. */
 const TPRE={map:new Map(),cola:[],activos:0,total:0,listos:0,bg:null};
 function tilePrecarga(lim){
-  if(PAGINA==='plat'&&matchMedia('(pointer:coarse)').matches)return; /* v131: en tablet y teléfono no se guardan las 460 teselas: la memoria se agotaba */
+  if((PAGINA==='plat'||PAGINA==='notam')&&matchMedia('(pointer:coarse)').matches)return; /* v131: en tablet y teléfono no se guardan las 460 teselas: la memoria se agotaba */
   if(TPRE.bg===PR.bg&&TPRE.total)return;
   TPRE.bg=PR.bg;TPRE.cola=[];TPRE.listos=0;TPRE.map=new Map();
   for(const z of [16,17])
@@ -324,7 +324,9 @@ const MODOS={
   /* v99: operación en tiempo real: solo el mapa en vivo y su panel (36-tiempo-real.js) */
   vivo:{ver:['openHelp','__sec','__leg','toggleGeo','openLayers','openCfg','__pop']},
   /* v121: plataforma, calles de rodaje y spots (45-plataforma.js) */
-  plat:{ver:['openHelp','__leg','openLayers','openCfg']}
+  plat:{ver:['openHelp','__leg','openLayers','openCfg']},
+  /* v133: NOTAM (50-notam.js) */
+  notam:{ver:['openHelp','__leg','openLayers','openCfg']}
 };
 let MODO='restr';
 try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}

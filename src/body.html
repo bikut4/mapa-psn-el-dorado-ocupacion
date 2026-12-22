@@ -81,6 +81,7 @@
       <button data-m="linea" title="Línea del tiempo" role="menuitem">⏱️<span class="mlbl"> Línea del tiempo</span></button>
       <button data-m="vivo" title="Operación en tiempo real" role="menuitem">🔴<span class="mlbl"> Operación en tiempo real</span></button>
       <button data-m="plat" title="Plataforma y spots" role="menuitem">🛞<span class="mlbl"> Plataforma y spots</span></button>
+      <button data-m="notam" title="NOTAM del aeropuerto" role="menuitem">📢<span class="mlbl"> NOTAM del aeropuerto</span></button>
       <button data-m="edit" title="Edición del mapa" role="menuitem">✏️<span class="mlbl"> Edición del mapa</span></button>
       <button data-m="swing" class="m-ext" title="Swing gate" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
       <button data-m="estudio" class="m-ext" title="Estudio de restricciones" role="menuitem">📐<span class="mlbl"> Estudio de restricciones</span></button>
@@ -333,6 +334,28 @@
     <details class="pl-sec" id="plTabSec"><summary>📋 Tabla PSN y spots</summary><button class="pl-b" id="plCsv">⬇ Descargar para Excel (CSV)</button><div id="plTab"></div></details>
     <details class="pl-sec" id="plCerrSec"><summary id="plCerrTit">🚧 Calles cerradas</summary><small class="lp-note">Toca una calle para cerrarla o abrirla y la ruta se vuelve a calcular. La L empieza cerrada porque en la imagen de 2018 sale tapada en gris.</small><div class="pl-psns" id="plCerr"></div></details>
     <small class="lp-note tv-nota">Propuesta para analizar movimientos, no una autorización de rodaje. La asociación entre PSN y spots se dedujo de la cercanía y del sentido de cada spot. No tiene en cuenta el sentido obligatorio de las calles, los límites por envergadura ni el tráfico del momento.</small>
+  </div>
+</aside>
+<!-- v133: NOTAM (solo en notam/, 50-notam.js) -->
+<aside class="tv-panel pl-panel nt-panel" id="ntPanel" hidden aria-label="NOTAM del aeropuerto">
+  <div class="tv-head"><b>📢 NOTAM de El Dorado</b><span><button class="tv-ref" id="ntTodo" title="Ver todas las afectaciones en el mapa">Ver todo</button><button class="lp-x" id="ntMin" aria-label="Plegar o desplegar">▾</button></span></div>
+  <div class="nt-dia" id="ntDia"><button id="ntAnt" aria-label="Día anterior">‹</button><label><span id="ntFecha"></span><input type="date" id="ntCal" aria-label="Día que se analiza"></label><button id="ntSig" aria-label="Día siguiente">›</button><button id="ntHoy">Hoy</button></div>
+  <div class="tv-body" id="ntBody">
+    <div class="nt-horas" id="ntHoras"><button id="ntTodoDia" class="on">Todo el día</button><input type="range" id="ntHora" min="0" max="1435" step="5" value="720" aria-label="Hora de Bogotá"><b id="ntHoraT"></b></div>
+    <div id="ntAviso"></div>
+    <div id="ntRes" aria-live="polite"></div>
+    <div class="pl-sub nt-sel"><span id="ntListaT">NOTAM del día</span><span><button class="pl-b" id="ntTodos">Todos</button><button class="pl-b" id="ntNinguno">Ninguno</button></span></div>
+    <div class="nt-fil" id="ntFil" role="group" aria-label="Filtrar por lo que afectan"></div>
+    <div id="ntLista"></div>
+    <details class="pl-sec" id="ntOtros"><summary id="ntOtrosT">Otros días</summary><div id="ntOtrosL"></div></details>
+    <details class="pl-sec" id="ntCarga"><summary>📥 Actualizar la lista de NOTAM</summary>
+      <small class="lp-note">1. Abre la <a href="https://www.aerocivil.gov.co/publicaciones/3708/listas-de-verificacion-y-listas-de-notam-validos/" target="_blank" rel="noopener">lista oficial de la Aerocivil</a> y descarga «Charlie2» (serie C, por aeródromo) y «Alfa2» (serie A).<br>2. Carga los PDF aquí, o copia el texto y pégalo. Solo se toman los de SKBO.</small>
+      <textarea id="ntTxt" rows="4" placeholder="Pega aquí uno o varios NOTAM…"></textarea>
+      <label class="nt-chk"><input type="checkbox" id="ntSolo" checked> Es la lista completa: reemplaza la que está</label>
+      <div class="lp-actions ocu-act"><button id="ntLee">📋 Usar lo pegado</button><button id="ntArch">📂 Cargar PDF o texto</button><button id="ntQuita" hidden>✕ Volver a la incluida</button></div>
+      <input type="file" id="ntFile" accept=".pdf,.txt,.csv,.html,text/plain,application/pdf" multiple hidden>
+      <div id="ntCargaR" role="status"></div></details>
+    <small class="lp-note tv-nota" id="ntNota"></small>
   </div>
 </aside>
 <!-- v99: operación en tiempo real (solo en tiempo-real/) -->

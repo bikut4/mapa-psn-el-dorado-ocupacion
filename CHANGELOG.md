@@ -1,5 +1,16 @@
 # Historial
 
+## v133 — NOTAM del aeropuerto
+- Sección nueva **📢 NOTAM del aeropuerto**: eliges un día y ves qué calles, spots, pistas o PSN están
+  cerradas o con límite, a qué hora y por cuánto tiempo, con el análisis del día en palabras.
+- La lista es también el selector del mapa: marcas cuáles ver, y al tocar uno el mapa se acerca y muestra
+  la vigencia, la duración, lo que le queda, la afectación y el texto. La barra de hora muestra qué está
+  activo en ese momento. Todo en hora de Bogotá, con la hora UTC del NOTAM al lado.
+- **📥 Actualizar la lista**: cargas los PDF oficiales de la Aerocivil o pegas el texto, y la página toma
+  solo los de El Dorado. Si alguno queda sin ubicar, eliges en qué calle, spot o PSN va.
+- La lista incluida viene de una página pública que se actualizó por última vez el 23 de octubre de 2026:
+  la página lo avisa hasta que cargues la oficial.
+
 ## v131 — Plataforma y spots ya no se cierra en la tablet
 - Al acercar el mapa en una tablet, la página llegaba a usar cerca de 1 GB de memoria y el navegador la
   trababa o la cerraba. Ahora usa mucho menos y el mapa se mueve más suelto, también en **🔀 Varias**.

@@ -2312,6 +2312,62 @@ body.pag-plat #mapWrap,body.pag-plat #tileLayer{will-change:auto}
   .plm-ops{grid-template-columns:1fr 1fr}.plm-ops>.pl-vacio,.plm-ops>.lp-note,.plm-ops>.pl-b{grid-column:1/-1}
 }
 @media (min-width:900px) and (max-width:1500px){body.pag-plat .hud{padding-top:44px}}
+
+/* ===== v133: NOTAM (página notam/) ===== */
+body.pag-notam .search-wrap,body.pag-notam #sheet,body.pag-notam #showDockBtn,body.pag-notam .sug-strip,body.pag-notam #hint,
+body.pag-notam .zone-pills,body.pag-notam #modeSeg,body.pag-notam #selBar,body.pag-notam #g-spot,body.pag-notam #g-ocu,body.pag-notam .twy-name,
+body.pag-notam .pos .badge,body.pag-notam .pos .sublb{display:none!important}
+body.pag-notam #mapWrap,body.pag-notam #tileLayer{will-change:auto}
+:root body.pag-notam .pos{opacity:.6}:root body.pag-notam .pos.nt-psn{opacity:1}
+.nt-dia{display:flex;gap:6px;padding:4px 12px 8px;border-bottom:1px solid var(--border-color)}
+.nt-dia button{flex:none;min-width:42px;min-height:42px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-surface-2);color:var(--text-primary);font:inherit;font-weight:800;cursor:pointer}
+.nt-dia label{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-strong);border-radius:10px;font-weight:800;background:var(--bg-surface);color:var(--text-primary)}
+.nt-dia input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.nt-dia label:focus-within{outline:3px solid var(--primary)}
+.nt-dia input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.nt-horas{display:flex;align-items:center;gap:8px;margin:8px 0}
+.nt-horas input{flex:1;min-width:0;min-height:36px;accent-color:var(--primary)}.nt-horas b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.nt-horas button,.nt-fil button{min-height:36px;padding:0 10px;border:1px solid var(--border-color);border-radius:99px;background:var(--bg-surface-2);color:var(--text-primary);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.nt-horas button.on,.nt-fil button.on{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.nt-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.nt-kpi div{background:var(--bg-surface-2);border-radius:10px;padding:7px 4px;text-align:center;font-size:.72rem;line-height:1.2;color:var(--text-secondary)}
+.nt-kpi b{display:block;font-size:1.25rem;color:var(--text-primary)}
+.nt-con{margin:8px 0;padding-left:18px;line-height:1.45}.nt-con li{margin:4px 0}
+.nt-sel{display:flex;align-items:center;justify-content:space-between;gap:8px}.nt-sel .pl-b{margin:0 0 0 4px}
+.nt-fil{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.nt-c{border:1px solid var(--border-color);border-left:6px solid var(--c);border-radius:12px;background:var(--bg-surface);margin-bottom:7px;overflow:hidden}
+.nt-c.sel{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.nt-c.off{opacity:.62}
+.nt-cab{display:flex;align-items:stretch}
+.nt-cab input{flex:none;width:22px;height:22px;margin:12px 4px 0 10px;accent-color:var(--primary)}
+.nt-cab button{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--text-primary);font:inherit;padding:9px 10px 9px 6px;cursor:pointer;line-height:1.35}
+.nt-cab button b{display:block}.nt-cab button small{display:block;color:var(--text-secondary);font-size:.78rem}
+.nt-et{display:inline-block;border-radius:99px;padding:1px 8px;font-size:.7rem;font-weight:800;color:#fff;background:var(--c);margin-right:4px}
+.nt-et.osc{color:#1c1917}
+.nt-dia24{position:relative;height:8px;border-radius:4px;background:var(--bg-surface-2);margin:0 10px 9px 38px;overflow:hidden}
+.nt-dia24 i{position:absolute;top:0;bottom:0;background:var(--c)}.nt-dia24 u{position:absolute;top:0;bottom:0;width:2px;background:var(--text-primary)}
+.nt-det{padding:2px 12px 12px;border-top:1px solid var(--border-color);line-height:1.45}
+.nt-det dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0}.nt-det dt{font-weight:700;color:var(--text-secondary)}.nt-det dd{margin:0}
+.nt-raw{background:var(--bg-surface-2);border-radius:9px;padding:8px 10px;font:600 .78rem/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.nt-ubi{display:flex;gap:6px;margin-top:6px}.nt-ubi select{flex:1;min-width:0;min-height:40px;border:1px solid var(--border-strong);border-radius:9px;background:var(--bg-surface);color:var(--text-primary);font:inherit}
+#ntTxt{width:100%;box-sizing:border-box;margin:8px 0 4px;border:1px solid var(--border-strong);border-radius:9px;padding:8px;font:inherit;font-size:.85rem;background:var(--bg-surface);color:var(--text-primary)}
+.nt-chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:.84rem}.nt-chk input{width:20px;height:20px}
+.nt-l0,.nt-l{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nt-l0{stroke:#0f172a;opacity:.6;stroke-width:calc(24px*var(--ntz,1))}.nt-l{stroke:var(--c);stroke-width:calc(15px*var(--ntz,1))}
+.nt-g.pis .nt-l0{stroke-width:104px}.nt-g.pis .nt-l{stroke-width:88px;opacity:.75}
+.nt-g.no .nt-l,.nt-g.no .nt-ci{stroke-dasharray:14 16;opacity:.65}.nt-g.no .nt-l0{display:none}
+.nt-g.no .nt-l{stroke:#94a3b8}.nt-g.no .nt-ci{stroke:#94a3b8;fill:none}
+.nt-ci{fill:color-mix(in srgb,var(--c) 28%,transparent);stroke:var(--c);stroke-width:7}
+.nt-g.sel .nt-l0{stroke:#fff;opacity:1}
+.nt-pin{cursor:pointer}.nt-pin rect{fill:var(--c);stroke:#fff;stroke-width:2.5}.nt-pin.no rect{fill:#64748b}
+.nt-pin.sel rect{stroke:#0f172a;stroke-width:4}
+.nt-pin text{fill:#fff;font-weight:800;text-anchor:middle}.nt-pin.osc:not(.no) text{fill:#1c1917}
+.nt-pin line{stroke:#fff;stroke-width:3}
+.nt-cal{font-size:32px;font-weight:900;text-anchor:middle;fill:#fff;paint-order:stroke;stroke:#0f172a;stroke-width:8px;stroke-linejoin:round;opacity:.75}
+@media (min-width:900px){body.pag-notam .hud{right:calc(min(380px,34vw) + 24px)}body.pag-notam .fecha-vis{left:calc(50% - min(380px,34vw)/2 - 6px)}}
+@media (min-width:900px) and (max-width:1500px){body.pag-notam .hud{padding-top:44px}}
+@media (max-width:899px) and (orientation:portrait){body.pag-notam .nt-panel{max-height:48vh}}
+@media (max-width:899px) and (orientation:landscape) and (max-height:500px){body.pag-notam .hud{right:calc(min(330px,46vw) + 16px);bottom:auto;padding-top:58px}body.pag-notam .fecha-vis{left:calc(50% - min(330px,46vw)/2 - 4px)}}
 </style>
 </head>
 <body>
@@ -2396,6 +2452,7 @@ body.pag-plat #mapWrap,body.pag-plat #tileLayer{will-change:auto}
       <button data-m="linea" title="Línea del tiempo" role="menuitem">⏱️<span class="mlbl"> Línea del tiempo</span></button>
       <button data-m="vivo" title="Operación en tiempo real" role="menuitem">🔴<span class="mlbl"> Operación en tiempo real</span></button>
       <button data-m="plat" title="Plataforma y spots" role="menuitem">🛞<span class="mlbl"> Plataforma y spots</span></button>
+      <button data-m="notam" title="NOTAM del aeropuerto" role="menuitem">📢<span class="mlbl"> NOTAM del aeropuerto</span></button>
       <button data-m="edit" title="Edición del mapa" role="menuitem">✏️<span class="mlbl"> Edición del mapa</span></button>
       <button data-m="swing" class="m-ext" title="Swing gate" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
       <button data-m="estudio" class="m-ext" title="Estudio de restricciones" role="menuitem">📐<span class="mlbl"> Estudio de restricciones</span></button>
@@ -2648,6 +2705,28 @@ body.pag-plat #mapWrap,body.pag-plat #tileLayer{will-change:auto}
     <details class="pl-sec" id="plTabSec"><summary>📋 Tabla PSN y spots</summary><button class="pl-b" id="plCsv">⬇ Descargar para Excel (CSV)</button><div id="plTab"></div></details>
     <details class="pl-sec" id="plCerrSec"><summary id="plCerrTit">🚧 Calles cerradas</summary><small class="lp-note">Toca una calle para cerrarla o abrirla y la ruta se vuelve a calcular. La L empieza cerrada porque en la imagen de 2018 sale tapada en gris.</small><div class="pl-psns" id="plCerr"></div></details>
     <small class="lp-note tv-nota">Propuesta para analizar movimientos, no una autorización de rodaje. La asociación entre PSN y spots se dedujo de la cercanía y del sentido de cada spot. No tiene en cuenta el sentido obligatorio de las calles, los límites por envergadura ni el tráfico del momento.</small>
+  </div>
+</aside>
+<!-- v133: NOTAM (solo en notam/, 50-notam.js) -->
+<aside class="tv-panel pl-panel nt-panel" id="ntPanel" hidden aria-label="NOTAM del aeropuerto">
+  <div class="tv-head"><b>📢 NOTAM de El Dorado</b><span><button class="tv-ref" id="ntTodo" title="Ver todas las afectaciones en el mapa">Ver todo</button><button class="lp-x" id="ntMin" aria-label="Plegar o desplegar">▾</button></span></div>
+  <div class="nt-dia" id="ntDia"><button id="ntAnt" aria-label="Día anterior">‹</button><label><span id="ntFecha"></span><input type="date" id="ntCal" aria-label="Día que se analiza"></label><button id="ntSig" aria-label="Día siguiente">›</button><button id="ntHoy">Hoy</button></div>
+  <div class="tv-body" id="ntBody">
+    <div class="nt-horas" id="ntHoras"><button id="ntTodoDia" class="on">Todo el día</button><input type="range" id="ntHora" min="0" max="1435" step="5" value="720" aria-label="Hora de Bogotá"><b id="ntHoraT"></b></div>
+    <div id="ntAviso"></div>
+    <div id="ntRes" aria-live="polite"></div>
+    <div class="pl-sub nt-sel"><span id="ntListaT">NOTAM del día</span><span><button class="pl-b" id="ntTodos">Todos</button><button class="pl-b" id="ntNinguno">Ninguno</button></span></div>
+    <div class="nt-fil" id="ntFil" role="group" aria-label="Filtrar por lo que afectan"></div>
+    <div id="ntLista"></div>
+    <details class="pl-sec" id="ntOtros"><summary id="ntOtrosT">Otros días</summary><div id="ntOtrosL"></div></details>
+    <details class="pl-sec" id="ntCarga"><summary>📥 Actualizar la lista de NOTAM</summary>
+      <small class="lp-note">1. Abre la <a href="https://www.aerocivil.gov.co/publicaciones/3708/listas-de-verificacion-y-listas-de-notam-validos/" target="_blank" rel="noopener">lista oficial de la Aerocivil</a> y descarga «Charlie2» (serie C, por aeródromo) y «Alfa2» (serie A).<br>2. Carga los PDF aquí, o copia el texto y pégalo. Solo se toman los de SKBO.</small>
+      <textarea id="ntTxt" rows="4" placeholder="Pega aquí uno o varios NOTAM…"></textarea>
+      <label class="nt-chk"><input type="checkbox" id="ntSolo" checked> Es la lista completa: reemplaza la que está</label>
+      <div class="lp-actions ocu-act"><button id="ntLee">📋 Usar lo pegado</button><button id="ntArch">📂 Cargar PDF o texto</button><button id="ntQuita" hidden>✕ Volver a la incluida</button></div>
+      <input type="file" id="ntFile" accept=".pdf,.txt,.csv,.html,text/plain,application/pdf" multiple hidden>
+      <div id="ntCargaR" role="status"></div></details>
+    <small class="lp-note tv-nota" id="ntNota"></small>
   </div>
 </aside>
 <!-- v99: operación en tiempo real (solo en tiempo-real/) -->
@@ -3435,14 +3514,14 @@ body.pag-plat #mapWrap,body.pag-plat #tileLayer{will-change:auto}
     propios:function(){return mio;},publicados:function(){return pub;},orig:function(n){var r=n&&NOD.get(n);return r&&r.s===n.data?r.o:n?n.data:'';},base:''};
 })();
 /* ===== v82: una página por sección =====
-   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu', 'linea', 'edit', (v99) 'vivo' o (v121) 'plat'.
+   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu', 'linea', 'edit', (v99) 'vivo' (v121) 'plat' o (v133) 'notam'.
    'edit' es la página de edición del mapa: la única con el menú «Zoom y vista» y los editores.
    Cada página guarda sus propios ajustes de pantalla: las claves de AJ_PAG se guardan con
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
 (function(){var a=document.getElementById('sinApp');if(a)a.remove();})(); /* v122: la aplicación sí corre */
 var PAGINA='vivo';
-var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma'};
-var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa',vivo:'Operación en tiempo real',plat:'Plataforma y spots'};
+var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma',notam:'notam'};
+var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa',vivo:'Operación en tiempo real',plat:'Plataforma y spots',notam:'NOTAM del aeropuerto'};
 /* v96: la apariencia (psn_v62_ap), los tamaños de la línea (psn_v55_tam) y claro/oscuro ya no son de cada
    página: se eligen en el menú de inicio (o con el botón 🌙) y valen para todas. */
 var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1};
@@ -3468,7 +3547,7 @@ function irPagina(m,hash){
   location.href='../'+(d?d+'/':'')+(f?'index.html':'')+(hash?'#'+hash:'');
 }
 const PRISTINE={lang:document.documentElement.getAttribute('lang')||'es',head:document.head.innerHTML,body:document.body.innerHTML};
-const CKEYS=['psn_v29_rules','psn_v31_twy','psn_v31_blds','psn_v30_pos','psn_layout_eldorado_v27_8','psn_v68_pref','psn_v76_per','psn_v76_per_v','psn_v76_per_f','psn_v88_mant','psn_v83_ga','psn_v99_hang','psn_v121_spots','psn_v125_ops','psn_v128_textos'];
+const CKEYS=['psn_v29_rules','psn_v31_twy','psn_v31_blds','psn_v30_pos','psn_layout_eldorado_v27_8','psn_v68_pref','psn_v76_per','psn_v76_per_v','psn_v76_per_f','psn_v88_mant','psn_v83_ga','psn_v99_hang','psn_v121_spots','psn_v125_ops','psn_v128_textos','psn_v133_notam','psn_v133_notam_ubi'];
 function __touch(){try{localStorage.setItem('psn_v30_ts',String(Date.now()));}catch(e){}}
 function __snapshot(){let s='';try{for(const k of CKEYS)s+=k+'='+(localStorage.getItem(k)||'')+'\u0001';}catch(e){}return s;}
 const EMB=/*EMB*/{"ts":1797782493287,"date":"2026-12-20T16:01:33.000Z","keys":{"psn_v29_rules":"{\"rules\":[{\"source\":\"20\",\"target\":\"22\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"22\",\"target\":\"20\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"29\",\"target\":\"30\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"29\",\"target\":\"28\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"29\",\"target\":\"32\",\"condition\":\"E\",\"effect\":\"max E\"},{\"source\":\"32\",\"target\":\"33\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"31\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"34\",\"condition\":\"F1,F2\",\"effect\":\"max C\"},{\"source\":\"35\",\"target\":\"37\",\"condition\":\"E\",\"effect\":\"max D\"},{\"source\":\"35\",\"target\":\"36\",\"condition\":\"E\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"36\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"39\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"39\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"37\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"36\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"41\",\"target\":\"42\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"41\",\"target\":\"40\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"43\",\"target\":\"42\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"43\",\"target\":\"45\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"45\",\"target\":\"47\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"45\",\"target\":\"43\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"47\",\"target\":\"48\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"50\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"48\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"47\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"32\",\"target\":\"30\",\"condition\":\"F1,F2\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"29\",\"condition\":\"F1,F2\",\"effect\":\"X\"},{\"source\":\"47\",\"target\":\"45\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"35\",\"target\":\"33\",\"condition\":\"E\",\"effect\":\"X\"},{\"source\":\"34\",\"target\":\"33\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"52\",\"target\":\"53\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"52\",\"target\":\"51\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"55\",\"target\":\"56\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"55\",\"target\":\"54\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"58\",\"target\":\"59\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"58\",\"target\":\"57\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"78\",\"target\":\"79\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"78\",\"target\":\"77\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"81\",\"target\":\"82\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"81\",\"target\":\"80\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"47\",\"target\":\"49\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"E1\",\"target\":\"E1B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1\",\"target\":\"E1A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2\",\"target\":\"E2B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2\",\"target\":\"E2A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3\",\"target\":\"E3B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3\",\"target\":\"E3A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4\",\"target\":\"E4B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4\",\"target\":\"E4A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5\",\"target\":\"E5A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5\",\"target\":\"E5B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E6\",\"target\":\"E7\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E6\",\"target\":\"E8\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E8\",\"target\":\"E9\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E23\",\"target\":\"E24\",\"condition\":\"C5,C6\",\"effect\":\"no C5,C6\"},{\"source\":\"26\",\"target\":\"27\",\"condition\":\"Any\",\"effect\":\"max C\"},{\"source\":\"27\",\"target\":\"26\",\"condition\":\"E,D\",\"effect\":\"X\"},{\"source\":\"27\",\"target\":\"28\",\"condition\":\"E,D\",\"effect\":\"X\"},{\"source\":\"34\",\"target\":\"35\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"36\",\"target\":\"39\",\"condition\":\"C5,C6\",\"effect\":\"no 31B,31N\"},{\"source\":\"37\",\"target\":\"39\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"36\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"35\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"F3\",\"target\":\"F2\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"F4\",\"target\":\"F3\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"F9\",\"target\":\"F8\",\"condition\":\"C5 remoto\",\"effect\":\"No C5\"},{\"source\":\"F8\",\"target\":\"F7\",\"condition\":\"C5 remoto\",\"effect\":\"No C5\"},{\"source\":\"F7\",\"target\":\"F6\",\"condition\":\"C5 remoto\",\"effect\":\"No C5\"},{\"source\":\"F2\",\"target\":\"F1\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"E15A\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"MAX C\"},{\"source\":\"27\",\"target\":\"30\",\"condition\":\"D,E\",\"effect\":\"X\"},{\"source\":\"30\",\"target\":\"29\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"28\",\"target\":\"29\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"33\",\"target\":\"32\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"31\",\"target\":\"32\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"39\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"36\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"42\",\"target\":\"41\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"40\",\"target\":\"41\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"50\",\"target\":\"49\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"48\",\"target\":\"49\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"53\",\"target\":\"52\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"51\",\"target\":\"52\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"56\",\"target\":\"55\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"54\",\"target\":\"55\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"59\",\"target\":\"58\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"57\",\"target\":\"58\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"79\",\"target\":\"78\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"77\",\"target\":\"78\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"82\",\"target\":\"81\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"80\",\"target\":\"81\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1B\",\"target\":\"E1\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1A\",\"target\":\"E1\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2B\",\"target\":\"E2\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2A\",\"target\":\"E2\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3B\",\"target\":\"E3\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3A\",\"target\":\"E3\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4B\",\"target\":\"E4\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4A\",\"target\":\"E4\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5A\",\"target\":\"E5\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5B\",\"target\":\"E5\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E7\",\"target\":\"E6\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E8\",\"target\":\"E6\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E9\",\"target\":\"E8\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"35\",\"target\":\"34\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E16\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E16\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"G2\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:Salida únicamente hacia la derecha pasando por G6 o hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G5\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G7\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G5\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 cierra paso directo hacia la derecha por G6; sale hacia abajo pasando por G4\"},{\"source\":\"G9\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 cierra paso directo hacia la derecha por G6; sale hacia abajo pasando por G4\"},{\"source\":\"G7\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 cierra paso hacia abajo por G4; sale hacia la derecha pasando por G6\"},{\"source\":\"G7\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 cierra paso hacia abajo por G4; sale hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G5\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G7\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G6\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G4\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G5\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G5\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G7\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 condiciona salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G7\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 condiciona salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G9\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G9\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"}],\"pos\":{\"11\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"11\"},\"12\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"12\"},\"13\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"13\"},\"15\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"15\"},\"17\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"17\"},\"19\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"19\"},\"20\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"20\"},\"22\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"22\"},\"24\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"24\"},\"26\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"27\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"27\"},\"28\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"28\"},\"29\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"29\"},\"30\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"31\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"31\"},\"32\":{\"max\":\"F\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"N/A\",\"gate\":\"32\"},\"33\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"34\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"34\"},\"35\":{\"max\":\"E\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"35\"},\"36\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"36\"},\"37\":{\"max\":\"F\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"F1\",\"F2\"],\"physical\":\"N/A\",\"gate\":\"37\"},\"38\":{\"max\":\"E\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"38\"},\"39\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"39\"},\"40\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"40\"},\"41\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"41\"},\"42\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"43\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"43\"},\"45\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"45\"},\"47\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"47\"},\"48\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"48\"},\"49\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"49\"},\"50\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"51\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"51\"},\"52\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"52\"},\"53\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"53\"},\"54\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"54\"},\"55\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"55\"},\"56\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"56\"},\"57\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"58\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"59\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"60\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"61\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"62\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"63\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"64\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"65\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"no 7M8,7M9,321,32B,32Q,722,72W,73H\",\"gate\":\"Remote\"},\"66\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"67\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"68\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"71\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"71\"},\"72\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"72\"},\"73\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"73\"},\"74\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"74\"},\"75\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"75\"},\"76\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"76\"},\"77\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 40 m/no B737\",\"gate\":\"Remote\"},\"78\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Remote\"},\"79\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"79\"},\"80\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"80\"},\"81\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"81\"},\"82\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max Span: 28 m, Max Length: 30 m\",\"gate\":\"Remote\"},\"83\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"83\"},\"84\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"84\"},\"85\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"85\"},\"86\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"86\"},\"87\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"87\"},\"88\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"88\"},\"89\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"89\"},\"101\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"102\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"103\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"104\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"105\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"106\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"107\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"F1\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F2\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F3\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F4\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F5\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\"],\"physical\":\"Max Span: 29 m, Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F6\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F7\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F8\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F9\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/ no B737\",\"gate\":\"Remote\"},\"F10\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max Span: 28 m, Max Length: 30 m\",\"gate\":\"Remote\"},\"E1A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E1\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E1B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E2A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E2\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E2B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E3A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E3\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E3B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E4A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E4\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E4B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E5A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E5\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E5B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E6\":{\"max\":\"F\",\"min\":\"E\",\"groups\":[\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"Min Span: 61 m\",\"gate\":\"Cargo\"},\"E7\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"Cargo\"},\"E8\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E9\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E10\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E11\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E12\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E13\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E14\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E15\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E15A\":{\"max\":\"F\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\",\"F1\"],\"physical\":\"Max Span: 70 m\",\"gate\":\"Cargo\"},\"E15B\":{\"max\":\"F\",\"min\":\"F\",\"groups\":[\"F2\"],\"physical\":\"Min Span: 70 m\",\"gate\":\"Cargo\"},\"E15C\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max span: 28 m, Max lenght: 30 m\",\"gate\":\"Cargo\"},\"E15D\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max span: 28 m, Max lenght: 30m\",\"gate\":\"Cargo\"},\"E16\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E17\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E18\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E19\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E20\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E21\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E22\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E23\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E24\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E25\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E26\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E27\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E28\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\"],\"physical\":\"Max Span: 29 m, Max lenght: 40 m \",\"gate\":\"Cargo\"},\"G1\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Recinto\"},\"G2\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span:61 m\",\"gate\":\"Manto\"},\"G3\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G4\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G5\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G6\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G7\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G8\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G9\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"}}}","psn_v29_prefs":"{\"geo\":true,\"bg\":\"sat\",\"op\":100,\"dx\":0,\"dy\":0,\"lay\":{\"rw\":true,\"twy\":true,\"ap\":true,\"spot\":false,\"pos\":true,\"lbl\":true,\"lines\":true,\"pills\":true}}","psn_v30_pos":"{\"geo\":{\"11\":{\"x\":6830,\"y\":4056,\"rot\":35},\"12\":{\"x\":6775,\"y\":3997,\"rot\":35},\"13\":{\"x\":6703,\"y\":3955,\"rot\":35},\"15\":{\"x\":6615,\"y\":3900,\"rot\":35},\"17\":{\"x\":6517,\"y\":3823,\"rot\":40},\"19\":{\"x\":6400,\"y\":3742,\"rot\":60},\"20\":{\"x\":6381,\"y\":3615,\"rot\":125},\"22\":{\"x\":6446,\"y\":3513,\"rot\":135},\"24\":{\"x\":6614,\"y\":3539,\"rot\":200},\"26\":{\"x\":6683,\"y\":3596,\"rot\":217},\"27\":{\"x\":6773,\"y\":3666,\"rot\":197},\"28\":{\"x\":6847,\"y\":3738,\"rot\":192},\"29\":{\"x\":6896,\"y\":3700,\"rot\":217},\"30\":{\"x\":6940,\"y\":3710,\"rot\":217},\"31\":{\"x\":6958,\"y\":3834,\"rot\":217},\"32\":{\"x\":7014,\"y\":3792,\"rot\":217},\"33\":{\"x\":7077,\"y\":3813,\"rot\":217},\"34\":{\"x\":7073,\"y\":3903,\"rot\":217},\"35\":{\"x\":7133,\"y\":3894,\"rot\":217},\"36\":{\"x\":7206,\"y\":3913,\"rot\":192},\"37\":{\"x\":7208,\"y\":3999,\"rot\":217},\"38\":{\"x\":7274,\"y\":3934,\"rot\":217},\"39\":{\"x\":7268,\"y\":4001,\"rot\":217},\"40\":{\"x\":7329,\"y\":4059,\"rot\":217},\"41\":{\"x\":7373,\"y\":4059,\"rot\":212},\"42\":{\"x\":7424,\"y\":4071,\"rot\":217},\"43\":{\"x\":7458,\"y\":4151,\"rot\":217},\"45\":{\"x\":7551,\"y\":4232,\"rot\":217},\"47\":{\"x\":7653,\"y\":4293,\"rot\":217},\"48\":{\"x\":7700,\"y\":4371,\"rot\":217},\"49\":{\"x\":7745,\"y\":4371,\"rot\":217},\"50\":{\"x\":7806,\"y\":4380,\"rot\":217},\"51\":{\"x\":7853,\"y\":4482,\"rot\":217},\"52\":{\"x\":7910,\"y\":4459,\"rot\":217},\"53\":{\"x\":7943,\"y\":4490,\"rot\":217},\"54\":{\"x\":7969,\"y\":4589,\"rot\":217},\"55\":{\"x\":8025,\"y\":4567,\"rot\":242},\"56\":{\"x\":8060,\"y\":4602,\"rot\":227},\"57\":{\"x\":8119,\"y\":4632,\"rot\":232},\"58\":{\"x\":8124,\"y\":4679,\"rot\":242},\"59\":{\"x\":8193,\"y\":4689,\"rot\":227},\"60\":{\"x\":8252,\"y\":4745,\"rot\":217},\"61\":{\"x\":8330,\"y\":4794,\"rot\":212},\"65\":{\"x\":8524,\"y\":5109,\"rot\":127},\"66\":{\"x\":8586,\"y\":5035,\"rot\":127},\"67\":{\"x\":8642,\"y\":4968,\"rot\":127},\"68\":{\"x\":8697,\"y\":4901,\"rot\":127},\"71\":{\"x\":6567,\"y\":4287,\"rot\":227},\"72\":{\"x\":6503,\"y\":4232,\"rot\":227},\"73\":{\"x\":6429,\"y\":4182,\"rot\":227},\"74\":{\"x\":6370,\"y\":4132,\"rot\":227},\"75\":{\"x\":6273,\"y\":4074,\"rot\":217},\"76\":{\"x\":6174,\"y\":4002,\"rot\":187},\"77\":{\"x\":6055,\"y\":3988,\"rot\":147},\"78\":{\"x\":6069,\"y\":4067,\"rot\":122},\"79\":{\"x\":6020,\"y\":4065,\"rot\":122},\"80\":{\"x\":5973,\"y\":4141,\"rot\":97},\"81\":{\"x\":5982,\"y\":4177,\"rot\":77},\"82\":{\"x\":5953,\"y\":4230,\"rot\":77},\"83\":{\"x\":6066,\"y\":4262,\"rot\":72},\"84\":{\"x\":6136,\"y\":4308,\"rot\":37},\"85\":{\"x\":6201,\"y\":4359,\"rot\":37},\"86\":{\"x\":6267,\"y\":4408,\"rot\":37},\"87\":{\"x\":6334,\"y\":4455,\"rot\":37},\"88\":{\"x\":6395,\"y\":4502,\"rot\":37},\"89\":{\"x\":6463,\"y\":4549,\"rot\":37},\"101\":{\"x\":6194,\"y\":4635,\"rot\":217},\"102\":{\"x\":6128,\"y\":4589,\"rot\":217},\"103\":{\"x\":6063,\"y\":4540,\"rot\":217},\"104\":{\"x\":5998,\"y\":4491,\"rot\":217},\"105\":{\"x\":5934,\"y\":4442,\"rot\":217},\"106\":{\"x\":5869,\"y\":4393,\"rot\":217},\"107\":{\"x\":5805,\"y\":4345,\"rot\":217},\"F10\":{\"x\":8818,\"y\":4951,\"rot\":307},\"F9\":{\"x\":8776,\"y\":5002,\"rot\":307},\"F8\":{\"x\":8731,\"y\":5068,\"rot\":307},\"F7\":{\"x\":8675,\"y\":5129,\"rot\":307},\"F6\":{\"x\":8633,\"y\":5192,\"rot\":307},\"F5\":{\"x\":8801,\"y\":5328,\"rot\":127},\"F4\":{\"x\":8839,\"y\":5264,\"rot\":127},\"F3\":{\"x\":8883,\"y\":5196,\"rot\":127},\"F2\":{\"x\":8934,\"y\":5135,\"rot\":127},\"F1\":{\"x\":8983,\"y\":5069,\"rot\":127},\"G1\":{\"x\":1851,\"y\":1109,\"rot\":218},\"G6\":{\"x\":1809,\"y\":831,\"rot\":123},\"G2\":{\"x\":1685,\"y\":986,\"rot\":218},\"G5\":{\"x\":1683,\"y\":740,\"rot\":123},\"G3\":{\"x\":1577,\"y\":909,\"rot\":218},\"G9\":{\"x\":1562,\"y\":663,\"rot\":123},\"G8\":{\"x\":1415,\"y\":597,\"rot\":163},\"G7\":{\"x\":1450,\"y\":747,\"rot\":218},\"G4\":{\"x\":1373,\"y\":847,\"rot\":218},\"E2B\":{\"x\":7051,\"y\":5368,\"rot\":36},\"E3\":{\"x\":7190,\"y\":5389,\"rot\":36},\"E4\":{\"x\":7316,\"y\":5488,\"rot\":36},\"E4A\":{\"x\":7244,\"y\":5519,\"rot\":36},\"E4B\":{\"x\":7319,\"y\":5569,\"rot\":36},\"E3B\":{\"x\":7178,\"y\":5458,\"rot\":36},\"E3A\":{\"x\":7099,\"y\":5408,\"rot\":36},\"E2A\":{\"x\":6977,\"y\":5298,\"rot\":36},\"E1B\":{\"x\":6887,\"y\":5240,\"rot\":36},\"E1A\":{\"x\":6813,\"y\":5179,\"rot\":36},\"E5A\":{\"x\":7370,\"y\":5598,\"rot\":36},\"E5B\":{\"x\":7453,\"y\":5660,\"rot\":36},\"E5\":{\"x\":7448,\"y\":5588,\"rot\":36},\"E7\":{\"x\":7594,\"y\":5624,\"rot\":16},\"E9\":{\"x\":7750,\"y\":5736,\"rot\":36},\"E8\":{\"x\":7719,\"y\":5699,\"rot\":36},\"E6\":{\"x\":7670,\"y\":5628,\"rot\":36},\"E10\":{\"x\":7845,\"y\":5770,\"rot\":36},\"E11\":{\"x\":7967,\"y\":5855,\"rot\":36},\"E12\":{\"x\":8082,\"y\":5950,\"rot\":36},\"E13\":{\"x\":8198,\"y\":6038,\"rot\":36},\"E14\":{\"x\":8310,\"y\":6127,\"rot\":36},\"E16\":{\"x\":8509,\"y\":6284,\"rot\":36},\"E17\":{\"x\":8592,\"y\":6364,\"rot\":36},\"E28\":{\"x\":8285,\"y\":6549,\"rot\":216},\"E27\":{\"x\":8340,\"y\":6598,\"rot\":216},\"E26\":{\"x\":8404,\"y\":6646,\"rot\":216},\"E25\":{\"x\":8511,\"y\":6688,\"rot\":216},\"E24\":{\"x\":8575,\"y\":6739,\"rot\":216},\"E22\":{\"x\":8754,\"y\":6707,\"rot\":126},\"E21\":{\"x\":8793,\"y\":6640,\"rot\":126},\"E20\":{\"x\":8849,\"y\":6578,\"rot\":126},\"E19\":{\"x\":8706,\"y\":6463,\"rot\":306},\"E18\":{\"x\":8653,\"y\":6528,\"rot\":306},\"E23\":{\"x\":8655,\"y\":6785,\"rot\":181}},\"esq\":{}}"}}/*EMB_END*/;
@@ -6289,7 +6368,7 @@ function tileBaseArma(lim,ox,oy){
    navegador y al acercar aparecen al instante.  Se pausa mientras se mueve el mapa. */
 const TPRE={map:new Map(),cola:[],activos:0,total:0,listos:0,bg:null};
 function tilePrecarga(lim){
-  if(PAGINA==='plat'&&matchMedia('(pointer:coarse)').matches)return; /* v131: en tablet y teléfono no se guardan las 460 teselas: la memoria se agotaba */
+  if((PAGINA==='plat'||PAGINA==='notam')&&matchMedia('(pointer:coarse)').matches)return; /* v131: en tablet y teléfono no se guardan las 460 teselas: la memoria se agotaba */
   if(TPRE.bg===PR.bg&&TPRE.total)return;
   TPRE.bg=PR.bg;TPRE.cola=[];TPRE.listos=0;TPRE.map=new Map();
   for(const z of [16,17])
@@ -6429,7 +6508,9 @@ const MODOS={
   /* v99: operación en tiempo real: solo el mapa en vivo y su panel (36-tiempo-real.js) */
   vivo:{ver:['openHelp','__sec','__leg','toggleGeo','openLayers','openCfg','__pop']},
   /* v121: plataforma, calles de rodaje y spots (45-plataforma.js) */
-  plat:{ver:['openHelp','__leg','openLayers','openCfg']}
+  plat:{ver:['openHelp','__leg','openLayers','openCfg']},
+  /* v133: NOTAM (50-notam.js) */
+  notam:{ver:['openHelp','__leg','openLayers','openCfg']}
 };
 let MODO='restr';
 try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
@@ -9076,7 +9157,7 @@ window.__v28Sync();
    así en teléfonos lentos la aplicación responde de una vez en vez de quedarse en blanco */
 render();applyCam();
 requestAnimationFrame(()=>{
-  try{setGeo(PAGINA==='plat'||(PAGINA?false:PR.geo),{instant:true}); /* v82: todas las páginas arrancan en el esquema; v121: Plataforma solo existe en el mapa real */render();applyCam();}
+  try{setGeo(PAGINA==='plat'||PAGINA==='notam'||(PAGINA?false:PR.geo),{instant:true}); /* v82: todas las páginas arrancan en el esquema; v121: Plataforma solo existe en el mapa real */render();applyCam();}
   catch(e){try{setGeo(false,{instant:true});render();}catch(e2){}}
 });
 /* ===================== v76: PERIODO A LA MEDIDA Y ANÁLISIS DE OCUPACIÓN =====================
@@ -10750,6 +10831,14 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['#nodes','Toca el mapa',`Toca una PSN para ver su ruta. En Traslado, la primera es el origen y la segunda el destino. Toca un spot amarillo para ver qué PSN lo usan.`],
       ['#plPanel','El resultado',`Muestra el spot recomendado, las otras opciones y las calles en orden. Si la asociación es dudosa te avisa, y en ${B('✏️ Corregir los spots','suave')} la cambias. En ${B('🚧 Calles cerradas','suave')} pruebas la ruta sin una calle.`],
       LEY,VOLVER],
+    notam:[ /* v133 */
+      [null,'📢 NOTAM del aeropuerto',`Aquí ves los avisos oficiales (NOTAM) que afectan a El Dorado: qué cierran o limitan, a qué hora y por cuánto tiempo.`],
+      MENU,
+      ['#ntDia','Elige el día',`Con ${B('‹','suave')} y ${B('›','suave')} cambias de día, o tocas la fecha. Todo el análisis y el mapa cambian a ese día, en hora de Bogotá.`],
+      ['#ntHoras','La hora',`Por defecto ves todo el día. Mueve la barra para ver qué está activo a una hora exacta.`],
+      ['#ntLista','La lista',`Marca o desmarca cada NOTAM para verlo u ocultarlo en el mapa. Tócalo para acercarte y leer el texto original y la afectación.`],
+      ['#ntCarga','Actualizar la lista',`Descarga la lista oficial de la Aerocivil y cárgala aquí en PDF, o pega el texto. La página lo interpreta sola.`],
+      LEY,VOLVER],
     edit:[
       [null,'✏️ Edición del mapa',`Este módulo es solo para cambiar la visual del mapa, para el personal que desarrolla la aplicación. Lo que cambies aquí se ve en todas las secciones.`],
       ['#modoTog','Volver al menú',`${B('🏠 Menú de inicio','suave')} te devuelve al menú para entrar a otra sección.`],
@@ -11659,6 +11748,10 @@ function leyItems(){
   if(P==='edit')return [];
   const it=[];
   if(P==='plat'&&document.body.classList.contains('pl-multi'))return [leyItem('#22c55e','f','Llega'),leyItem('#f97316','f','Sale'),leyItem('#a855f7','f','Traslado'),leyItem('#facc15','f','Calle ocupada'),leyItem('#dc2626','r','Coinciden dos aviones')]; /* v129 */
+  if(P==='notam'){ /* v133: solo los colores que hay ese día */
+    let c=new Set();try{c=window.__notam.colores();}catch(e){}
+    return [['cerrada','#dc2626','f','Cerrado'],['limitada','#f59e0b','f','Con límite'],['fuera','#a855f7','f','Fuera de servicio'],['obra','#0ea5e9','f','Obra'],['aviso','#0ea5e9','f','Aviso'],['ok','#22c55e','f','Autorizado'],['no','#94a3b8','d','No activo a esa hora']].filter(x=>c.has(x[0])).map(x=>leyItem(x[1],x[2],x[3]));
+  }
   if(P==='plat')return [leyItem('#facc15','f','Spot y sentido'),leyItem('#f97316','d','Empuje hasta el spot'),leyItem('#06b6d4','f','Rodaje'),leyItem('#22c55e','r','Entrada o salida de la PSN')]; /* v121 */
   const sel=(state.selected||[]).length>0;
   const lin=typeof LIN!=='undefined'&&LIN.on&&(LIN.stays||[]).length>0;
@@ -13613,7 +13706,7 @@ function fvDia(ts){return fvLarga(ts).replace(/ · .*$/,'');}
 function fvRango(t0,t1){return fvDia(t0)===fvDia(t1)?fvDia(t0):fvDia(t0)+' al '+fvDia(t1);}
 window.fechaVista=function(x){FV_PROPIO=x==null?null:x;try{fvPinta();}catch(e){}};
 (function(){
-  if(!['ocu','linea','vivo','plat'].includes(PAGINA))return;
+  if(!['ocu','linea','vivo','plat','notam'].includes(PAGINA))return;
   const el=document.createElement('div');el.id='fechaVis';el.className='fecha-vis';el.setAttribute('role','status');el.hidden=true;
   document.body.append(el);
   function texto(){
@@ -14108,6 +14201,582 @@ if(PAGINA==='plat')(function(){
   addEventListener('resize',()=>{if(activa())requestAnimationFrame(lienzo);});
   window.__platVarias={sinc,C,arma,va,estado,get T(){return T;},get listo(){return LISTO;},get ops(){return OPS;},get ev(){return EV;},get mias(){return MIAS;},anda,para,calles,get sinRuta(){return SINR;},get puntos(){return PUNTOS;}};
   if(activa())sinc();
+})();
+/* ===================== v133: NOTAM (datos y lectura del texto) =====================
+   Va en todas las páginas para que otras secciones puedan preguntar qué está cerrado:
+     NOTAM.calles(t0,t1) -> [{ref,efecto:'cerrada'|'limitada',max,tramo,num,texto,ini,fin}]  (t en segundos;
+                               max = categoría mayor que puede usarla, '' si está cerrada, null si el límite es otro;
+                               tramo = [desde,hasta] o null si es toda la calle)
+     NOTAM.spots(t0,t1)  -> lo mismo con spots
+   - data/notam.json: última lista leída (con la fecha en que la fuente la actualizó).
+   - psn_v133_notam {modo:'suma'|'solo',ts,fuente,lista}: lo que cargó el usuario (PDF o texto pegado).
+   - psn_v133_notam_ubi {num:[[tipo,id]…]}: ubicación puesta a mano por el usuario.
+   Las horas del NOTAM vienen en UTC; aquí todo queda en segundos y se muestra en hora de Bogotá. */
+var NOTAM=(function(){
+  const EMBN=JSON.parse('{"act":"2026-10-23T14:00Z","consulta":"2026-12-22T06:18Z","fuente":"WX Aeroccidente","url":"https://www.aeroccidente.com/wx/notam.php?station=SKBO","lista":[\n{"n":"C4397/26","par":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C E INFERIOR"},\n{"n":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C AND BLW"},\n{"n":"C4440/26","par":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 Y TWY B16 LTD, AUTH INICIO DE ENG SOLO EN SPOT 5"},\n{"n":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 AND TWY B16 LTD, AUTH ENG START ONLY ON SPOT 5"},\n{"n":"C4490/26","par":"A3181/26","c":"PERM","tit":"Zona restringida SKR45 con límites nuevos","e":"ZONA RESTRINGIDA SKR45 CAMBIA BDRY LATERALES: RADIO 0.5NM CENTRO 043840.695W0740544.365W.","res":1,"nota":"En la fuente la latitud sale con W; se lee como N. Va del suelo a 1.000 ft (AIP ENR 5.1 y 6.2).","ll":[4.644638,-74.095657,926]},\n{"n":"A3181/26","c":"PERM","e":"RESTRICTED AREA SKR45 CHANGED LATERAL BDRY RADIUS 0.5NM CENTER 043840.695W0740544.365W. GND TIL 1000FT","res":1},\n{"n":"C4227/26","par":"A2973/26","c":"PERM","tit":"Salidas normalizadas (SID): obstáculos actualizados","e":"Actualiza los datos de 12 árboles (BO9013 a BO9093) que son obstáculo para las salidas SID de las pistas 14L, 14R, 32L y 32R. Reemplaza al C4226/26. Ref. AIP AD 2.24.","res":1},\n{"n":"A2973/26","c":"PERM","e":"Versión en inglés del C4227/26. NOTAM A2964/26 IS RPLC.","res":1},\n{"n":"C5572/25","par":"A3801/25","c":"PERM","tit":"Llegadas STAR RNAV 1: equipo obligatorio","e":"STAR PBN SKBO: cambia la especificación de navegación RNAV 1. Se requiere GNSS o DME/DME/IRU-INS; DME/DME sin IRU/INS no está autorizado. Ref. AIP GEN 3.2 y AD 2.24.","res":1},\n{"n":"A3801/25","c":"PERM","e":"PBN STAR SKBO RNAV 1 NAV SPECIFICATION MODIFIED. (Versión en inglés del C5572/25)","res":1},\n{"n":"C5573/25","par":"A3802/25","c":"PERM","tit":"Salidas SID RNAV 1: equipo obligatorio","e":"SID PBN SKBO: cambia la especificación RNAV 1. Se requiere GNSS o DME/DME/IRU-INS; con solo DME/DME/IRU-INS hay que poder actualizar la posición al iniciar la carrera de despegue. Se requiere vigilancia ATS. Ref. AIP GEN 3.2 y AD 2.24.","res":1},\n{"n":"A3802/25","c":"PERM","e":"PBN SID SKBO. (Versión en inglés del C5573/25)","res":1},\n{"n":"C3898/26","c":"PERM","tit":"Helipuerto Primavera Life (SQZL)","e":"Instalación del helipuerto PRIMAVERA LIFE, indicador de lugar SQZL, tránsito nacional, VFR y aviación general. Ref. AIP ENR 1.10 y AD 1.3.","res":1}\n]}');
+  const KL='psn_v133_notam',KU='psn_v133_notam_ubi';
+  const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}};
+  /* ---------- fechas ---------- */
+  function fecha(s){ /* 2610180000 o 2026-10-18 00:00 */
+    s=String(s||'').trim();let m=/^(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/.exec(s);
+    if(m)m=[0,2000+ +m[1],+m[2],+m[3],+m[4],+m[5]];else{m=/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):?(\d\d)/.exec(s);if(m)m=m.map(Number);}
+    if(!m||m[2]<1||m[2]>12||m[3]<1||m[3]>31||m[4]>24||m[5]>59)return null;
+    return Date.UTC(m[1],m[2]-1,m[3],m[4],m[5])/1000;
+  }
+  /* ---------- horario del campo D) en UTC ---------- */
+  const DS={SUN:0,DOM:0,MON:1,LUN:1,TUE:2,MAR:2,WED:3,MIE:3,THU:4,JUE:4,FRI:5,VIE:5,SAT:6,SAB:6};
+  const MS={JAN:0,ENE:0,FEB:1,APR:3,ABR:3,MAY:4,JUN:5,JUL:6,AUG:7,AGO:7,SEP:8,OCT:9,NOV:10,DEC:11,DIC:11};
+  /* devuelve [{dias:fn|null,h:[[ini,fin]…]}] o null si no se entiende */
+  function horario(d){
+    let s=String(d||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[,;:.]/g,' ').replace(/\s*-\s*/g,'-').replace(/\s+(?:TO|A|AL|HASTA)\s+(?=\d|[A-Z]{3}\b)/g,'-').replace(/\b(DLY|DAILY|DIARIO|DIARIAMENTE|TODOS LOS DIAS|BTN|ENTRE|UTC)\b/g,' ').replace(/\s+/g,' ').trim();
+    if(!s||s==='H24')return[];
+    const T=s.split(' '),o=[];let ds=[],hs=[],mes=null;
+    const cierra=()=>{if(hs.length){o.push({ds,h:hs});ds=[];hs=[];}};
+    for(const t of T){let m;
+      if((m=/^(\d{4})-(\d{4})$/.exec(t))){const a=+t.slice(0,2)*60+ +t.slice(2,4),b=+t.slice(5,7)*60+ +t.slice(7,9);if(a>1440||b>1440)return null;hs.push([a,b]);}
+      else if(t==='H24'){hs.push([0,1440]);}
+      else if(t in DS&&!(t==='MAR'&&mes===null&&/\bMAR \d{1,2}\b/.test(s))){cierra();ds.push({s:[DS[t],DS[t]]});}
+      else if((m=/^([A-Z]{3})-([A-Z]{3})$/.exec(t))&&m[1] in DS&&m[2] in DS){cierra();ds.push({s:[DS[m[1]],DS[m[2]]]});}
+      else if(t in MS||t==='MAR'){cierra();mes=t==='MAR'?2:MS[t];}
+      else if((m=/^(\d{1,2})(?:-(\d{1,2}))?$/.exec(t))&&mes!==null&&+m[1]>=1&&+m[1]<=31&&+(m[2]||1)<=31){cierra();ds.push({m:mes,d:[+m[1],+(m[2]||m[1])]});}
+      else return null;
+    }
+    if(!hs.length)return null;
+    cierra();return o;
+  }
+  const diaVa=(ds,f)=>!ds.length||ds.some(x=>x.s?(x.s[0]<=x.s[1]?f.getUTCDay()>=x.s[0]&&f.getUTCDay()<=x.s[1]:f.getUTCDay()>=x.s[0]||f.getUTCDay()<=x.s[1]):f.getUTCMonth()===x.m&&f.getUTCDate()>=x.d[0]&&f.getUTCDate()<=x.d[1]);
+  /* ratos en que el NOTAM está activo entre t0 y t1 */
+  function ratos(n,t0,t1){
+    const a=Math.max(t0,n.ini),b=Math.min(t1,n.fin);if(b<=a)return[];
+    if(!n.hor||!n.hor.length)return[[a,b]];
+    const o=[];
+    for(let d=Math.floor(a/86400)*86400-86400;d<b;d+=86400){const f=new Date(d*1000);
+      for(const g of n.hor)if(diaVa(g.ds,f))for(const [x,y] of g.h){const i=Math.max(a,d+x*60),e=Math.min(b,d+(y<=x?y+1440:y)*60);if(e>i)o.push([i,e]);}}
+    o.sort((p,q)=>p[0]-q[0]);
+    const r=[];for(const x of o){const u=r[r.length-1];if(u&&x[0]<=u[1])u[1]=Math.max(u[1],x[1]);else r.push(x);}
+    return r;
+  }
+  /* ---------- qué dice el texto ---------- */
+  const refs=()=>new Set(TAXI.map(t=>t.ref||((/^Rodaje (\S+)$/.exec(t.name||'')||[])[1])).filter(Boolean));
+  const SP=()=>new Set(GEO.spots.map(s=>s.id));
+  const plano=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+  function efecto(t){
+    if(/\b(CLSD|CLOSED|CERRAD[AO]S?|CIERRE|NOT AVBL|NO DISPONIBLES?|NO DISP|SUSPENDID[AO]S?|PROHIBID[AO]S?|PROHIBITED)\b/.test(t))return'cerrada';
+    if(/\b(LTD|LIMITED|LIMITAD[AO]S?|RESTRICTED TO|RESTRINGID[AO]S? A|RESTRICCION(?:ES)?|SOLO PARA|ONLY FOR)\b/.test(t))return'limitada';
+    if(/(\bU\/S\b|\bUNSERVICEABLE\b|\bFUERA DE SERVICIO\b|\bF\/S\b|\bINOP\b)/.test(t))return'fuera';
+    if(/(\bWIP\b|\bWORK IN PROGRESS\b|\bOBRAS?\b|\bTRABAJOS\b|\bMAINT\b|\bMANTENIMIENTO\b)/.test(t))return'obra';
+    return'aviso';
+  }
+  const AYU=/\b(ILS|LOC|GP|GLIDE|PAPI|VASIS|ALS|LGT|LGTS|LIGHTS?|LUCES|LUZ|ILUMINACION|RVR|DME|VOR|DVOR|NDB|RADAR|ANEMOMETRO|WDI)\b/;
+  /* lista de nombres a partir de i: «B15 Y TWY B16», «45-48», «1A, 2 Y 4» */
+  function nombres(t,i,clave,uno){
+    const o=[];let r=t.slice(i),pri=true;
+    for(;;){
+      const m=(pri?new RegExp('^\\s*(?:NR\\.?|NO\\.?|N\\u00ba)?\\s*('+uno+')\\b'):new RegExp('^\\s*(,|/|&|\\+|-|THRU|TIL|AL|TO|Y|E|AND|O|OR)\\s*(?:(?:Y|E|AND)\\s+)?(?:(?:'+clave+')\\s+)?('+uno+')\\b')).exec(r);
+      if(!m)break;
+      o.push(pri?['',m[1]]:[m[1],m[2]]);i+=m[0].length;r=r.slice(m[0].length);pri=false;
+    }
+    return{o,i};
+  }
+  const RANGO=/^(-|THRU|TIL|AL|TO)$/;
+  function lee1(t){ /* texto plano -> elementos [{t,id,tramo,ok,rol}] */
+    const el=[],R=refs(),S0=SP(),pon=(tp,id,x)=>{if(!el.some(e=>e.t===tp&&e.id===id))el.push(Object.assign({t:tp,id},x));};
+    const KT='TWYS?|TAXIWAYS?|CALLES? DE RODAJE|RODAJES?',KP='PSNS?|STANDS?|ACFT STANDS?|PRKG STANDS?|POSICION(?:ES)?(?: DE ESTACIONAMIENTO)?|PUESTOS? DE ESTACIONAMIENTO|GATES?',KS='SPOTS?';
+    let q;
+    /* calles: el tramo («BTN TWY D AND TWY B») y las excepciones se apartan para no tomarlas como cerradas */
+    let tx=t;
+    const re=new RegExp('\\b('+KT+')\\s+','g');
+    const muda=(a,b)=>{tx=tx.slice(0,a)+' '.repeat(b-a)+tx.slice(b);};
+    const EXC=/\b(?:EXC|EXCEPT|EXCEPTO|SALVO|XNG|CROSSING|CRUCE CON|INTERSECTION WITH|INTERSECCION CON|VIA|POR LA|USE|USAR|USING)\b[^,.;]*/g;
+    let exc=[];while((q=EXC.exec(t))){exc.push(q[0].trim());muda(q.index,q.index+q[0].length);}
+    let p;while((p=re.exec(tx))){
+      const L=nombres(tx,p.index+p[0].length,KT,'[A-Z]{1,2}\\d{0,2}');if(!L.o.length)continue;
+      const T=/^(?:(?!\b(?:TWYS?|RWYS?|SPOTS?)\b)[^,.;]){0,40}?\s(?:BTN|BETWEEN|ENTRE|DESDE|FROM)\s+(?:(?:LA|LAS|EL)\s+)?(?:(?:TWYS?|RWYS?|PISTAS?|CALLES?|INT)\s+)?([A-Z]{1,2}\d{0,2}|\d\d[LR](?:\/\d\d[LR])?)\s+(?:AND|Y|E|HASTA|TO|TIL)\s+(?:(?:LA|LAS|EL)\s+)?(?:(?:TWYS?|RWYS?|PISTAS?|CALLES?|INT)\s+)?([A-Z]{1,2}\d{0,2}|\d\d[LR](?:\/\d\d[LR])?)\b/.exec(tx.slice(L.i));
+      const tr=T?[T[1],T[2]]:null;let ant=null;
+      for(const [sep,id] of L.o){
+        if(!R.has(id)&&!/\d/.test(id))continue;
+        const a=/^([A-Z]+)(\d+)$/.exec(ant||''),b=/^([A-Z]+)(\d+)$/.exec(id);
+        if(RANGO.test(sep)&&a&&b&&a[1]===b[1])for(let k=+a[2]+1;k<+b[2];k++)pon('calle',a[1]+k,{ok:R.has(a[1]+k)});
+        pon('calle',id,{tramo:tr,ok:R.has(id)});ant=id;
+      }
+      re.lastIndex=T?L.i+T[0].length:L.i;
+      if(T)muda(L.i,L.i+T[0].length);
+    }
+    const rs=new RegExp('\\b('+KS+')\\s+','g');
+    while((p=rs.exec(tx))){const L=nombres(tx,p.index+p[0].length,KS,'\\d{1,2}[A-C]?');
+      const solo=/\b(ONLY|SOLO|SOLAMENTE|UNICAMENTE|EXCLUSIVAMENTE)\s+(?:(?:ON|EN|IN|AT|DESDE|FROM)\s+)?(?:(?:EL|LOS|THE)\s+)?$/.test(tx.slice(0,p.index));
+      let ant=null;for(const [sep,id] of L.o){if(RANGO.test(sep)&&/^\d+$/.test(ant||'')&&/^\d+$/.test(id))for(let k=+ant+1;k<+id;k++)if(S0.has(''+k))pon('spot',''+k,{ok:true});
+        pon('spot',id,{ok:S0.has(id),rol:solo?'permitido':''});ant=id;}}
+    const rp=new RegExp('\\b('+KP+')\\s+','g');
+    while((p=rp.exec(tx))){const L=nombres(tx,p.index+p[0].length,KP,'[A-Z]?\\d{1,3}[A-Z]?');let ant=null;
+      for(const [sep,id] of L.o){const a=/^([A-Z]?)(\d+)$/.exec(ant||''),b=/^([A-Z]?)(\d+)$/.exec(id);
+        if(RANGO.test(sep)&&a&&b&&(a[1]===b[1]||!b[1]))for(let k=+a[2]+1;k<+b[2];k++)if(IDS.includes(a[1]+k))pon('psn',a[1]+k,{ok:true});
+        const id2=!IDS.includes(id)&&a&&IDS.includes(a[1]+id)?a[1]+id:id;pon('psn',id2,{ok:IDS.includes(id2)});ant=id2;}}
+    const ay=AYU.test(t);
+    const rr=/\b(?:RWYS?|PISTAS?)\s+((?:\d\d[LRC]?)(?:\s*(?:\/|,|Y|AND|&)\s*(?:RWY\s+)?\d\d[LRC]?)*)/g;
+    while((p=rr.exec(tx)))for(const id of p[1].match(/\d\d[LRC]?/g)){if(ay)pon('ayuda',id,{ok:!!GEO.rw[id]});
+      else{const par={'14L':'14L/32R','32R':'14L/32R','14R':'14R/32L','32L':'14R/32L'}[id];pon('pista',par||id,{ok:!!par});}}
+    return{el,exc};
+  }
+  const gms=(s,n)=>{const e=s.split('.')[0];const g=+s.slice(0,n),m=+(s.slice(n,n+2)||0),x=e.length>n+2?+s.slice(n+2):0;return e.length>n+2?g+m/60+x/3600:g+(+s.slice(n)||0)/60;};
+  function coord(t){
+    const m=/\b(\d{4,6}(?:\.\d+)?)\s*([NS])\s*(\d{5,7}(?:\.\d+)?)\s*([EW])/.exec(t);if(!m)return null;
+    const r=/(?:RADIO|RADIUS|RDO)\s*(?:DE\s*|OF\s*)?([\d.]+)\s*(NM|KM|M)\b/.exec(t)||/([\d.]+)\s*(NM|KM|M)\s+(?:RADIO|RADIUS|RDO)\b/.exec(t);
+    return[gms(m[1],2)*(m[2]==='S'?-1:1),gms(m[3],3)*(m[4]==='W'?-1:1),r?+r[1]*{NM:1852,KM:1000,M:1}[r[2]]:0];
+  }
+  const UBI=()=>lee(KU,{});
+  function arma(x){
+    const t=plano(x.e),L=lee1(t),ef=efecto(t);
+    const ini=x.b?fecha(x.b):0,perm=/PERM/i.test(x.c||''),est=/EST/i.test(x.c||''),sinFin=perm||/UFN/i.test(x.c||'');
+    const hor=x.d?horario(x.d):[];
+    const n={num:x.n,par:x.par||'',ini:ini===null?0:ini,fin:sinFin?Infinity:(fecha(x.c)||Infinity),perm,est,ufn:!perm&&sinFin,sinFecha:!sinFin&&!fecha(x.c),d:x.d||'',hor:hor||[],horNo:!!x.d&&hor===null,
+      texto:x.e||'',otro:'',res:!!x.res,nota:x.nota||'',ef,exc:L.exc,tit:x.tit||'',mio:!!x.mio};
+    /* un aviso que solo nombra una pista (cartas, SID) no la afecta */
+    n.el=ef==='aviso'?L.el.filter(e=>e.t!=='pista'&&e.t!=='ayuda'):L.el;
+    const ll=x.ll||coord(t);if(ll)n.el.push({t:'punto',id:'',ll,ok:true});
+    const cm=/\bCAT(?:EGORIA|EGORY)?\.?\s+([A-F])\b(?:\s*(?:AND|Y|E|O|OR)?\s*(?:BLW|BELOW|INFERIOR(?:ES)?|MENOR(?:ES)?|SMALLER|LOWER))/.exec(t);if(cm)n.cat=cm[1];
+    const wm=/\b(?:WINGSPAN|WING SPAN|ENVERGADURA|WS)\b\D{0,24}?([\d.]+)\s*M\b/.exec(t);if(wm)n.env=+wm[1];
+    n.motor=/\bENG(?:INE)?S? START|INICIO DE (?:ENG|MOTORES)|ENCENDIDO DE MOTORES|START ?UP\b/.test(t);
+    const u=UBI()[x.n]||UBI()[x.par];if(u){n.el=u.map(([a,b])=>({t:a,id:b,ok:true,mano:true}));n.manual=true;}
+    n.ubicado=n.el.some(e=>e.ok);
+    return n;
+  }
+  /* ---------- leer una lista pegada o un PDF ya convertido a texto ---------- */
+  function lista(txt){
+    const s=String(txt||'').replace(/\r/g,'\n').replace(/\u00a0/g,' ');
+    const NUM=/\b([A-Z])\s?-?\s?(\d{4})\s?[\/-]\s?(?:20)?(\d\d)\b/g,cab=[];let m;
+    while((m=NUM.exec(s))){
+      const antes=s.slice(Math.max(0,m.index-14),m.index),des=s.slice(NUM.lastIndex,NUM.lastIndex+70);
+      if(/(NOTAM[RC]?|RPLC|REF\.?|REEMPLAZA(?: A(?:L)?)?|CANCELA)\s*:?\s*$/i.test(antes)&&!/^\s*NOTAM[NRC]/i.test(des))continue;
+      if(/^\s*\)?\s*(NOTAM[NRC]\b|[QAB]\s?\))/i.test(des)||/^[^\n]{0,40}\d{4}-\d\d-\d\d \d\d:\d\d/.test(des)||/^[^\n]{0,20}\bPERM\b/.test(des)||(/(^|\n)[\s(•*-]*$/.test(antes)&&/\b[ABE]\s?\)/.test(s.slice(NUM.lastIndex,NUM.lastIndex+260))))cab.push([m.index,NUM.lastIndex,m[1]+m[2]+'/'+m[3]]);
+    }
+    const o=[],fuera=[],malos=[],baja=new Set();
+    cab.forEach((c,i)=>{
+      const b=s.slice(c[1],i+1<cab.length?cab[i+1][0]:s.length),x={n:c[2]};
+      const tp=/^\s*NOTAM([NRC])(?:\s+([A-Z]\s?\d{4}\s?\/\s?\d\d))?/i.exec(b);
+      if(tp&&tp[2]&&/[RC]/i.test(tp[1]))baja.add(tp[2].replace(/\s/g,'').toUpperCase());
+      if(tp&&/C/i.test(tp[1]))return;
+      /* campos en orden: una vez en E) solo pueden seguir F) y G) */
+      const F={},re=/(^|[\s(])([QABCDEFG])\s?\)\s*/g;let k,ult='',ini=0;
+      while((k=re.exec(b))){const l=k[2];if(l==='Q'?ult:ult&&(ult==='Q'?l==='Q':l<=ult))continue;if(ult)F[ult]=b.slice(ini,k.index);ult=l;ini=re.lastIndex;if(l==='G')break;}
+      if(ult)F[ult]=b.slice(ini);
+      const lim=v=>(v||'').replace(/\s+/g,' ').trim();
+      if(F.E){x.a=lim(F.A);x.b=(lim(F.B).match(/\d{10}/)||[''])[0];const cc=lim(F.C);x.c=(cc.match(/^(?:\d{10}\s*(?:EST)?|PERM|UFN)/i)||[''])[0].toUpperCase();x.d=lim(F.D);
+        x.e=F.E.replace(/\n\s*\n[\s\S]*$/,'').replace(/\)\s*$/,z=>(F.E.match(/\(/g)||[]).length<(F.E.match(/\)/g)||[]).length?'':z);x.e=lim(x.e);}
+      else{ /* listas de páginas web: «C-4397-26 LTD 2026-10-18 00:00 → 2027-01-10 23:59 UTC …» */
+        const f=b.match(/\d{4}-\d\d-\d\d \d\d:\d\d/g)||[];x.b=f[0]||'';x.c=f[1]?f[1]+(/\bEST\b/.test(b.split('\n')[0])?' EST':''):/\bPERM\b/.test(b)?'PERM':'';
+        x.e=lim(b.replace(/^[\s\S]*?(?:Decodificar|UTC)\b/,'').replace(/^\W*Decodificar/,''));x.a='';}
+      if(!x.e||(!x.b&&!/PERM/.test(x.c))||(x.b&&fecha(x.b)===null)||!x.c){malos.push(x.n);return;}
+      if(x.a&&!/SKBO/.test(x.a)&&!/\b(SKBO|EL ?DORADO)\b/i.test(x.e)){fuera.push(x.n);return;}
+      delete x.a;if(!x.d)delete x.d;x.mio=1;if(!o.some(y=>y.n===x.n))o.push(x);
+    });
+    return{lista:o.filter(x=>!baja.has(x.n)),fuera,malos,baja:[...baja]};
+  }
+  /* ---------- la lista vigente, con las versiones en inglés y español juntas ---------- */
+  let G=null;
+  function crudos(){const u=lee(KL,null);if(!u||!Array.isArray(u.lista))return EMBN.lista;if(u.modo==='solo')return u.lista;
+    const n=new Set(u.lista.map(x=>x.n).concat(u.baja||[]));/* si se va una versión (español o inglés), se va la pareja */
+    const pa=x=>x.par||(EMBN.lista.find(y=>y.par===x.n)||{}).n;return u.lista.concat(EMBN.lista.filter(x=>!n.has(x.n)&&!n.has(pa(x))));}
+  function todos(){
+    if(G)return G;
+    const A=crudos().map(arma),o=[],por={};
+    const llave=n=>n.el.length&&n.ini?[n.ini,n.fin,n.ef,n.d,n.el.map(e=>e.t+e.id).sort().join()].join('|'):n.num;
+    const pares={};A.forEach(n=>{if(n.par)pares[n.par]=n;});
+    for(const n of A.sort((a,b)=>(b.num[0]==='C')-(a.num[0]==='C'))){ /* primero la serie en español */
+      const g=pares[n.num]&&pares[n.num]!==n?por['#'+pares[n.num].num]:por[llave(n)];
+      if(g&&g.num[0]!==n.num[0]){g.nums.push(n.num);g.otro=n.texto;continue;}
+      n.nums=[n.num];por[llave(n)]=por['#'+n.num]=n;o.push(n);
+    }
+    return G=o;
+  }
+  const estado=()=>{const u=lee(KL,null);return{emb:EMBN,mio:u};};
+  function guarda(l,modo,fuente,baja){
+    let u=lee(KL,null);
+    if(modo==='suma'&&u&&u.lista){const n=new Set(l.map(x=>x.n).concat(baja||[]));l=l.concat(u.lista.filter(x=>!n.has(x.n)));baja=(baja||[]).concat(u.baja||[]);if(u.modo==='solo')modo='solo';}
+    localStorage.setItem(KL,JSON.stringify({modo,ts:Math.floor(Date.now()/1000),fuente,lista:l,baja:baja||[]}));G=null;try{__touch();}catch(e){}
+  }
+  function quita(){localStorage.removeItem(KL);G=null;try{__touch();}catch(e){}}
+  function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}
+  const pide=(tp,t0,t1)=>{const o=[];for(const n of todos()){if(n.ef!=='cerrada'&&n.ef!=='limitada')continue;
+    for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
+  return{todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),spots:(a,b)=>pide('spot',a,b),olvida:()=>{G=null;}};
+})();
+/* ===================== v133: NOTAM DEL AEROPUERTO (página notam/) =====================
+   Mapa real con lo que cierran o limitan los NOTAM (calles, spots, PSN, pistas, ayudas y puntos con
+   coordenadas), el análisis del día elegido y la lista para escoger cuáles se ven.  Los datos y la
+   lectura del texto están en 49-notam-datos.js (NOTAM).  Todo el día va en hora de Bogotá. */
+if(PAGINA==='notam')(function(){
+  const PLT=JSON.parse('{"spots":{"1":{"c":"B","d":["der"],"img":1},"3":{"c":"B","d":["der"],"img":1},"1A":{"c":"B","d":["izq"],"img":1},"2":{"c":"B","d":["izq"],"img":1},"4":{"c":"B","d":["izq"],"img":1},"2B":{"c":"B11","d":["arr"],"img":1},"2C":{"c":"B11","d":["arr"],"img":1},"17":{"c":"C","d":["izq"],"img":1},"16":{"c":"C","d":["izq"],"img":1},"14":{"c":"C","d":["izq"],"img":1},"12":{"c":"C","d":["izq"],"img":1},"10":{"c":"C","d":["izq"],"img":1},"15":{"c":"C","d":["der"],"img":1},"13":{"c":"C","d":["der"],"img":1},"11":{"c":"C","d":["der"],"img":1},"9":{"c":"C","d":["der"],"img":1},"23":{"c":"P","d":["aba"],"img":1},"25":{"c":"P","d":["aba"],"img":1},"32":{"c":"P","d":["aba"],"img":1},"24":{"c":"P","d":["arr"],"img":1},"31":{"c":"P","d":["arr"],"img":1},"36":{"c":"P","d":["arr"],"img":1},"26":{"c":"D","d":["izq"],"img":1},"27":{"c":"D","d":["izq"],"img":1},"28":{"c":"E","d":["izq"],"img":1},"29":{"c":"F","d":["izq"],"img":1},"30":{"c":"F","d":["izq"],"img":1},"33":{"c":"G","d":["izq"],"img":1},"34":{"c":"G","d":["izq"],"img":1},"35":{"c":"G","d":["izq"],"img":1},"37":{"c":"K","d":["izq","der"],"img":1},"38":{"c":"K","d":["izq","der"],"img":1},"39":{"c":"J","d":["izq"],"img":1},"40":{"c":"J","d":["izq"],"img":1},"41":{"c":"J","d":["izq"],"img":1},"5":{"c":"B","d":["izq"],"img":0},"7":{"c":"C","d":["izq"],"img":0}},"psn":{"11":{"c":"D","s":["27"],"a":["28"],"d":"El spot más cercano queda a unos 190 m a lo largo de la calle."},"12":{"c":"D","s":["27"],"a":["28"]},"13":{"c":"D","s":["27"],"a":["28"]},"15":{"c":"D","s":["27"],"a":["28"]},"17":{"c":"D","s":["27"],"a":["28"]},"19":{"c":"D","s":["27"],"a":["28"]},"20":{"c":"P","s":["25","24"],"a":[]},"22":{"c":"P","s":["24","23"],"a":["25"]},"24":{"c":"C","s":["17"],"a":["16"]},"26":{"c":"C","s":["16"],"a":["17"]},"27":{"c":"C","s":["16","15"],"a":[]},"28":{"c":"C","s":["16","15"],"a":[]},"29":{"c":"C","s":["16","15"],"a":[]},"30":{"c":"C","s":["16","15"],"a":[]},"31":{"c":"C","s":["15","16"],"a":["14"]},"32":{"c":"C","s":["15","14"],"a":["16"]},"33":{"c":"C","s":["15","14"],"a":["16"]},"34":{"c":"C","s":["15","14"],"a":[]},"35":{"c":"C","s":["14","15"],"a":[]},"36":{"c":"C","s":["14","15"],"a":["13"]},"37":{"c":"C","s":["14","15"],"a":["13"]},"38":{"c":"C","s":["14","13"],"a":["15"]},"39":{"c":"C","s":["14","13"],"a":["15"]},"40":{"c":"C","s":["14","13"],"a":["12"]},"41":{"c":"C","s":["13","14"],"a":["12"]},"42":{"c":"C","s":["13","12"],"a":["14"]},"43":{"c":"C","s":["13","12"],"a":[]},"45":{"c":"C","s":["12","13"],"a":["11"]},"47":{"c":"C","s":["12","11"],"a":["13","10"]},"48":{"c":"C","s":["11","10"],"a":["12"]},"49":{"c":"C","s":["11","10"],"a":["12"]},"50":{"c":"C","s":["11","10"],"a":[]},"51":{"c":"C","s":["10","11"],"a":["9"]},"52":{"c":"C","s":["10","9"],"a":["11"]},"53":{"c":"C","s":["9","10"],"a":["7"]},"54":{"c":"C","s":["9","7"],"a":["10"]},"55":{"c":"C","s":["9","7"],"a":["10"]},"56":{"c":"C","s":["7","9"],"a":[]},"57":{"c":"C","s":["7","9"],"a":[]},"58":{"c":"C","s":["7","9"],"a":[]},"59":{"c":"C","s":["7","9"],"a":[]},"60":{"c":"C","s":["7","9"],"a":[]},"61":{"c":"C","s":["7"],"a":[],"d":"El spot más cercano queda a unos 150 m a lo largo de la calle."},"62":{"c":"C","s":["7"],"a":["2B"],"d":"Plataforma que en la imagen de 2018 aún estaba en obra, y el spot 7 no sale en la imagen."},"63":{"c":"C","s":["7"],"a":["2B"],"d":"Plataforma que en la imagen de 2018 aún estaba en obra, y el spot 7 no sale en la imagen."},"64":{"c":"C","s":["7"],"a":["2B"],"d":"Plataforma que en la imagen de 2018 aún estaba en obra, y el spot 7 no sale en la imagen."},"65":{"c":"B11","s":["2C"],"a":[]},"66":{"c":"B11","s":["2C"],"a":[]},"67":{"c":"B11","s":["2C"],"a":["2B"],"d":"Queda casi a la misma distancia del spot 2C y del 2B."},"68":{"c":"B11","s":["2B"],"a":[]},"71":{"c":"F","s":["30"],"a":["28"]},"72":{"c":"F","s":["30"],"a":["28"]},"73":{"c":"F","s":["30"],"a":["28"]},"74":{"c":"F","s":["30"],"a":["28"]},"75":{"c":"F","s":["30"],"a":["28"]},"76":{"c":"F","s":["29"],"a":["30","28"],"d":"Queda casi a la misma distancia del spot 29 y del 30."},"77":{"c":"P","s":["31","32"],"a":[]},"78":{"c":"P","s":["31","32"],"a":[]},"79":{"c":"P","s":["31","32"],"a":["36"]},"80":{"c":"P","s":["32","31"],"a":["36"]},"81":{"c":"P","s":["32","36"],"a":["31"]},"82":{"c":"G","s":["33"],"a":[]},"83":{"c":"G","s":["33"],"a":["34"],"d":"Queda casi a la misma distancia del spot 33 y del 34."},"84":{"c":"G","s":["34"],"a":["33"]},"85":{"c":"G","s":["34"],"a":[]},"86":{"c":"G","s":["34"],"a":["35"]},"87":{"c":"G","s":["35"],"a":["34"]},"88":{"c":"G","s":["35"],"a":[]},"89":{"c":"G","s":["35"],"a":[]},"101":{"c":"G","s":["35"],"a":["34"]},"102":{"c":"G","s":["34"],"a":["35"]},"103":{"c":"G","s":["34"],"a":[]},"104":{"c":"G","s":["34"],"a":["33"]},"105":{"c":"G","s":["33"],"a":["34"]},"106":{"c":"G","s":["33"],"a":[]},"107":{"c":"G","s":["33"],"a":[]},"E6":{"c":"J","s":["39"],"a":[],"d":"El spot más cercano queda a unos 170 m a lo largo de la calle."},"E7":{"c":"J","s":["38"],"a":[]},"E8":{"c":"J","s":["39"],"a":[]},"E9":{"c":"J","s":["39"],"a":[]},"E10":{"c":"J","s":["39"],"a":[]},"E11":{"c":"J","s":["39"],"a":[]},"E12":{"c":"J","s":["39"],"a":["40"]},"E13":{"c":"J","s":["40"],"a":[]},"E14":{"c":"J","s":["40"],"a":[]},"E1":{"c":"K","s":["37"],"a":[]},"E2":{"c":"K","s":["37","38"],"a":[]},"E3":{"c":"K","s":["38"],"a":["37"]},"E4":{"c":"K","s":["38"],"a":[]},"E5":{"c":"K","s":["38"],"a":[]},"E1A":{"c":"K","s":["37"],"a":[]},"E1B":{"c":"K","s":["37"],"a":[]},"E2A":{"c":"K","s":["37"],"a":["38"]},"E2B":{"c":"K","s":["38","37"],"a":[]},"E3A":{"c":"K","s":["38"],"a":["37"]},"E3B":{"c":"K","s":["38"],"a":[]},"E4A":{"c":"K","s":["38"],"a":[]},"E4B":{"c":"K","s":["38"],"a":[]},"E5A":{"c":"K","s":["38"],"a":[]},"E5B":{"c":"K","s":["38"],"a":[]},"E15A":{"c":"J","s":["40"],"a":["41"],"d":"Queda casi a la misma distancia del spot 40 y del 41."},"E15B":{"c":"J","s":["41"],"a":["40"]},"E15":{"c":"J","s":["40"],"a":["41"],"d":"Queda casi a la misma distancia del spot 40 y del 41."},"E15C":{"c":"J","s":["40"],"a":["41"]},"E15D":{"c":"J","s":["41"],"a":["40"]},"E16":{"c":"J","s":["41"],"a":[]},"E17":{"c":"J","s":["41"],"a":[]},"E18":{"c":"J","s":["41"],"a":[]},"E19":{"c":"J","s":["41"],"a":[]},"E20":{"c":"J","s":["41"],"a":[],"d":"El spot más cercano queda a unos 220 m a lo largo de la calle."},"E21":{"c":"J","s":["41"],"a":[],"d":"El spot más cercano queda a unos 220 m a lo largo de la calle."},"E22":{"c":"J","s":["41"],"a":[],"d":"El spot más cercano queda a unos 220 m a lo largo de la calle."},"E23":{"c":"J","s":["41"],"a":[],"d":"El spot más cercano queda a unos 190 m a lo largo de la calle."},"E24":{"c":"J","s":["41"],"a":[]},"E25":{"c":"J","s":["41"],"a":[]},"E26":{"c":"J","s":["41"],"a":[]},"E27":{"c":"J","s":["41"],"a":[]},"E28":{"c":"J","s":["41"],"a":[]},"F10":{"c":"B11","s":["2B"],"a":["2C"],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F9":{"c":"B11","s":["2B"],"a":["2C"],"d":"Queda casi a la misma distancia del spot 2B y del 2C."},"F8":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F7":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F6":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F1":{"c":"B11","s":["2B"],"a":["2C"],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F2":{"c":"B11","s":["2C"],"a":["2B"],"d":"Queda casi a la misma distancia del spot 2C y del 2B."},"F3":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F4":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F5":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"G8":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G9":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G5":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G6":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G7":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G4":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G3":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G2":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G1":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."}}}');
+  const COL={cerrada:'#dc2626',limitada:'#f59e0b',fuera:'#a855f7',obra:'#0ea5e9',aviso:'#0ea5e9',ok:'#22c55e'};
+  const NEF={cerrada:'Cerrado',limitada:'Con límite',fuera:'Fuera de servicio',obra:'Obra',aviso:'Aviso'};
+  const NT={calle:['calle','Calles'],spot:['spot','Spots'],psn:['PSN','PSN'],pista:['pista','Pistas'],ayuda:['ayuda','Ayudas'],punto:['punto','Otros'],otro:['otro','Otros']};
+  const RW={'14L/32R':['14L','32R'],'14R/32L':['14R','32L']};
+  /* las mismas calles de entrada a cabecera que usa Plataforma y spots */
+  const CAB={A1:'14L',A2:'14L',A3:'14L',A9:'32R',A10:'32R',K1:'14R',K2:'14R',K7:'32L',K8:'32L'};
+  const MODS={B:'ATR 42',C:'A320, B737, ATR 72',D:'B767, A300',E:'A330, B787, B777',F:'B747-8, A380'};
+  const BOG=-5*3600,DIA=86400;
+  const hoy0=()=>Math.floor((Date.now()/1000+BOG)/DIA)*DIA-BOG; /* medianoche de Bogotá, en segundos */
+  const ST={dia:hoy0(),min:null,oculto:new Set(),fil:'',abierto:null};
+  const dos=n=>String(n).padStart(2,'0');
+  const hb=t=>{const m=Math.round((t+BOG)/60);return dos(Math.floor(m/60)%24)+':'+dos(m%60);};
+  const hbF=(t,d0)=>t>=d0+DIA?'24:00':hb(t);
+  const utc=t=>{const d=new Date(t*1000);return dos(d.getUTCDate())+'/'+dos(d.getUTCMonth()+1)+' '+dos(d.getUTCHours())+':'+dos(d.getUTCMinutes())+' UTC';};
+  const dur=s=>{const m=Math.round(s/60),d=Math.floor(m/1440),h=Math.floor(m%1440/60),x=m%60;
+    return d?d+(d===1?' día':' días')+(h&&d<10?' '+h+' h':''):h?h+' h'+(x?' '+x+' min':''):x+' min';};
+  const junta=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+
+  /* ---------- geometría ---------- */
+  const refDe=tw=>tw.ref||((/^Rodaje (\S+)$/.exec(tw.name||'')||[])[1])||'';
+  const calle=r=>TAXI.filter(t=>refDe(t)===r&&t.pts&&t.pts.length>1).map(t=>t.pts);
+  const lineas=id=>/^\d\d[LR]/.test(id)?(p=>p?[p.map(c=>GEO.rw[c])]:[])(Object.entries(RW).filter(([k])=>k.includes(id.split('/')[0])).map(x=>x[1])[0]):calle(id);
+  const cerca=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],q=dx*dx+dy*dy,t=q?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/q)):0;const x=a[0]+dx*t,y=a[1]+dy*t;return[Math.hypot(p[0]-x,p[1]-y),x,y];};
+  /* punto donde se encuentran (o más se acercan) dos calles */
+  function cruce(A,B){let m=null;for(const [X,Y] of [[A,B],[B,A]])for(const l of X)for(const p of l)for(const k of Y)for(let i=1;i<k.length;i++){const c=cerca(p,k[i-1],k[i]);if(!m||c[0]<m[0])m=c;}
+    for(const l of A)for(let i=1;i<l.length;i++)for(const k of B)for(let j=1;j<k.length;j++){
+      const p=l[i-1],r=[l[i][0]-p[0],l[i][1]-p[1]],q=k[j-1],s=[k[j][0]-q[0],k[j][1]-q[1]],d=r[0]*s[1]-r[1]*s[0];if(!d)continue;
+      const t=((q[0]-p[0])*s[1]-(q[1]-p[1])*s[0])/d,u=((q[0]-p[0])*r[1]-(q[1]-p[1])*r[0])/d;if(t>=0&&t<=1&&u>=0&&u<=1)return[0,p[0]+r[0]*t,p[1]+r[1]*t];}
+    return m;}
+  /* deja solo la parte de la calle entre las otras dos */
+  function tramo(L,a,b){
+    const A=lineas(a),B=lineas(b);if(!A.length||!B.length)return null;
+    const p=cruce(L,A),q=cruce(L,B);if(!p||!q||p[0]>120||q[0]>120)return null;
+    const u=[q[1]-p[1],q[2]-p[2]],l2=u[0]*u[0]+u[1]*u[1];if(l2<400)return null;
+    const pr=c=>((c[0]-p[1])*u[0]+(c[1]-p[2])*u[1])/l2,o=[];
+    for(const l of L)for(let i=1;i<l.length;i++){let a0=l[i-1],b0=l[i],s=pr(a0),e=pr(b0);if(Math.max(s,e)<=0||Math.min(s,e)>=1)continue;
+      const en=t=>[a0[0]+(b0[0]-a0[0])*t,a0[1]+(b0[1]-a0[1])*t],f=v=>s===e?0:Math.max(0,Math.min(1,(v-s)/(e-s)));
+      const t0=s===e?0:Math.min(f(0),f(1)),t1=s===e?1:Math.max(f(0),f(1));o.push([en(t0),en(t1)]);}
+    return o.length?o:null;
+  }
+  const VEC={};
+  function vecinas(r){if(VEC[r])return VEC[r];const L=calle(r),o=[];
+    for(const x of new Set(TAXI.map(refDe)))if(x&&x!==r&&x!=='CATAM'){const c=cruce(L,calle(x));if(c&&c[0]<=14)o.push(x);}
+    return VEC[r]=o.sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));}
+  /* geometría de un elemento: líneas, círculos y punto del rótulo */
+  function geo(e){
+    if(!e.ok)return null;
+    if(e.t==='calle'){let L=calle(e.id);if(!L.length)return null;let parcial=true;if(e.tramo){const t=tramo(L,...e.tramo);if(t)L=t;else parcial=false;}
+      const g=[...L].sort((a,b)=>largo(b)-largo(a))[0];return{l:L,p:medio(g),parcial};}
+    if(e.t==='pista'){const [a,b]=RW[e.id].map(k=>GEO.rw[k]);return{l:[[a,b]],p:[(a[0]+b[0])/2,(a[1]+b[1])/2],cls:'pis'};}
+    if(e.t==='spot'){const s=GEO.spots.find(x=>x.id===e.id);return s&&{c:[s.x,s.y,34],p:[s.x,s.y]};}
+    if(e.t==='psn'){const s=GEO.pos[e.id];return s&&{c:[s.x,s.y,62],p:[s.x,s.y]};}
+    if(e.t==='ayuda'){const c=GEO.rw[e.id];return c&&{c:[c[0],c[1],70],p:c};}
+    if(e.t==='punto'){const w=ll2w(e.ll[0],e.ll[1]);if(w.x<-1500||w.y<-1500||w.x>W+1500||w.y>H+1500)return null;return{c:[w.x,w.y,Math.max(50,e.ll[2]*SC)],p:[w.x,w.y]};}
+    return null;
+  }
+  const largo=l=>{let s=0;for(let i=1;i<l.length;i++)s+=Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]);return s;};
+  function medio(l){let m=largo(l)/2;for(let i=1;i<l.length;i++){const d=Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]);if(d>=m&&d)return[l[i-1][0]+(l[i][0]-l[i-1][0])*m/d,l[i-1][1]+(l[i][1]-l[i-1][1])*m/d];m-=d;}return l[0];}
+  /* lejos del plano: a qué distancia y hacia dónde queda */
+  function lejos(e){const c=GEO.rw,cx=(c['14L'][0]+c['32L'][0])/2,cy=(c['14L'][1]+c['32L'][1])/2,w=ll2w(e.ll[0],e.ll[1]),dx=w.x-cx,dy=w.y-cy;
+    const km=Math.hypot(dx,dy)/SC/1000,n=['oriente','suroriente','sur','suroccidente','occidente','noroccidente','norte','nororiente'][(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8];
+    return'a unos '+km.toFixed(1).replace('.',',')+' km al '+n+' del centro del aeropuerto';}
+
+  /* ---------- afectación en palabras ---------- */
+  const afecta=n=>n.el.filter(e=>e.rol!=='permitido');
+  function titulo(n){
+    if(n.tit)return n.tit;
+    const E=afecta(n),g={};E.forEach(e=>{(g[e.t]=g[e.t]||[]).push(e);});
+    const pl={calle:['Calle','Calles'],spot:['Spot','Spots'],psn:['PSN','PSN'],pista:['Pista','Pistas'],ayuda:['Ayuda de la pista','Ayudas de las pistas']};
+    const p=Object.keys(pl).filter(t=>g[t]).map(t=>pl[t][g[t].length>1?1:0]+' '+junta(g[t].map(e=>e.id)));
+    if(!p.length)return n.texto.length>70?n.texto.slice(0,68)+'…':n.texto;
+    const q={cerrada:'cierre',limitada:'uso con límite',fuera:'fuera de servicio',obra:'obra en curso',aviso:'aviso'}[n.ef];
+    const t=E.find(e=>e.tramo);
+    return p.join(' y ')+': '+q+(t?' entre '+t.tramo.join(' y '):'')+(n.cat?', hasta categoría '+n.cat:n.env?', hasta '+String(n.env).replace('.',',')+' m de envergadura':'');
+  }
+  const psnDeSpot=s=>Object.keys(PLT.psn).filter(i=>PLT.psn[i].s.includes(s));
+  const ordN=a=>[...new Set(a)].sort((x,y)=>x.localeCompare(y,'es',{numeric:true}));
+  /* PSN cuya salida pasa por lo afectado (asociación propuesta en Plataforma y spots) */
+  function psnDe(n){const o=[];for(const e of afecta(n)){
+    if(e.t==='psn')o.push(e.id);
+    if(e.t==='spot')o.push(...psnDeSpot(e.id));
+    if(e.t==='calle'&&!e.tramo)for(const i in PLT.psn)if(PLT.psn[i].c===e.id)o.push(i);}
+    return ordN(o);}
+  const salas=i=>{const s=PSN_SALA&&PSN_SALA[i];if(!s)return'';const l=typeof s==='object'?Object.values(s).flat().filter(x=>x&&typeof x!=='object'):[s];return l.length?', sala '+esc(l.join(' / ')):'';};
+  function efectos(n){
+    const o=[];
+    if(n.cat){const m=CATS.filter(c=>CATS.indexOf(c)>CATS.indexOf(n.cat));
+      o.push(`Pueden usarla aviones de categoría <b>${n.cat} o menor</b> (${MODS[n.cat]||''}). Los de categoría ${junta(m)} (${m.map(c=>MODS[c]).join(', ')}) necesitan otra ruta.`);}
+    if(n.env)o.push(`Solo pasan aviones de hasta <b>${n.env} m</b> de envergadura.`);
+    const per=n.el.filter(e=>e.rol==='permitido');
+    if(per.length)o.push(`${n.motor?'El encendido de motores':'La operación'} solo está autorizado en ${per.length>1?'los spots':'el spot'} <b>${junta(per.map(e=>e.id))}</b> (en verde en el mapa).`);
+    for(const e of afecta(n)){
+      if(e.t==='calle'&&e.ok){
+        const v=vecinas(e.id).slice();for(const k in RW){const c=cruce(calle(e.id),lineas(k));if(c&&c[0]<=50)v.push('la pista '+k);}
+        o.push(`<b>Calle ${e.id}</b>${e.tramo?' (entre '+e.tramo.join(' y ')+')':''}: ${v.length?'se conecta con '+junta(v):'es una calle de acceso'}.`+(CAB[e.id]?` Es una de las entradas a la cabecera <b>${CAB[e.id]}</b>.`:''));
+        const s=Object.keys(PLT.spots).filter(k=>PLT.spots[k].c===e.id);if(s.length)o.push(`En la ${e.id} están ${s.length>1?'los spots':'el spot'} <b>${junta(ordN(s))}</b>${e.tramo?'; revisa cuáles caen en el tramo':''}.`);
+      }else if(e.t==='pista')o.push(n.ef==='cerrada'?`Mientras esté cerrada la <b>${e.id}</b>, la operación queda en la <b>${Object.keys(RW).find(k=>k!==e.id)}</b>, si no tiene otro NOTAM.`:`Afecta la pista <b>${e.id}</b>.`);
+      else if(e.t==='psn'&&e.ok)o.push(`<b>PSN ${e.id}</b>: ${esc((P[e.id]&&P[e.id].max)?'admite hasta categoría '+P[e.id].max:'')}${salas(e.id)}.`);
+      else if(e.t==='ayuda')o.push(`Equipo o luces de la cabecera <b>${e.id}</b>.`);
+      else if(e.t==='punto')o.push(geo(e)?'Punto marcado en el mapa según sus coordenadas.':`Queda fuera de este mapa, ${lejos(e)}.`);
+      if(!e.ok)o.push(`⚠️ ${NT[e.t][0]} <b>${esc(e.id)}</b> no está en el mapa.`);
+    }
+    const ps=psnDe(n).filter(i=>!afecta(n).some(e=>e.t==='psn'&&e.id===i));
+    if(ps.length)o.push(`PSN que salen por ahí: <b>${ps.join(', ')}</b> <small>(asociación propuesta en Plataforma y spots)</small>.`);
+    if(n.exc.length)o.push(`Excepción que trae el texto: «${esc(n.exc.join(' · '))}».`);
+    if(!n.el.length)o.push('El texto no nombra una calle, spot, posición o pista afectada. No se dibuja en el mapa.');
+    return o;
+  }
+  const tipoDe=n=>{const t=new Set(afecta(n).map(e=>e.t));return['pista','calle','spot','psn','ayuda'].filter(x=>t.has(x)).concat([...t].some(x=>x==='punto')||!t.size?['otro']:[]);};
+  const PESO={cerrada:0,limitada:1,fuera:2,obra:3,aviso:4};
+
+  /* ---------- lo del día ---------- */
+  let D=[];
+  const momento=()=>ST.min===null?null:ST.dia+ST.min*60;
+  const enHora=x=>{const t=momento();return t===null||x.r.some(([a,b])=>t>=a&&t<b);};
+  function delDia(){
+    D=NOTAM.todos().map(n=>({n,r:NOTAM.ratos(n,ST.dia,ST.dia+DIA)})).filter(x=>x.r.length);
+    D.sort((a,b)=>PESO[a.n.ef]-PESO[b.n.ef]||(b.n.ubicado-a.n.ubicado)||a.r[0][0]-b.r[0][0]||a.n.num.localeCompare(b.n.num));
+  }
+  const total=x=>x.r.reduce((s,[a,b])=>s+b-a,0);
+  const ratosT=x=>total(x)>=DIA-60?'todo el día':x.r.map(([a,b])=>hb(a)+' a '+hbF(b,ST.dia)).join(' · ');
+
+  /* ---------- mapa ---------- */
+  const g=S('g',{id:'g-notam'},svg);svg.insertBefore(g,nodesG);
+  const gc=S('g',{'pointer-events':'none'},g),gl=S('g',{'pointer-events':'none'},g),gn=S('g',{class:'nt-pin','pointer-events':'none'},svg),gp=S('g',{id:'g-notam-pin'},svg);
+  function nombresCalles(){for(const r of new Set(TAXI.map(refDe))){if(!r||r==='CATAM')continue;const L=calle(r).sort((a,b)=>largo(b)-largo(a))[0];if(!L)continue;const p=medio(L),t=S('text',{x:p[0],y:p[1]+11,class:'nt-cal'},gc);t.textContent=r;}}
+  let PIN=[],CAJA=null,Z=0;
+  function dibuja(){
+    gl.replaceChildren();gp.replaceChildren();gn.replaceChildren();PIN=[];const conR=new Set();
+    const caja=[];for(const id in nodes)nodes[id].g.classList.remove('nt-psn');
+    for(const x of [...D].reverse()){ /* lo más grave encima */
+      if(ST.oculto.has(x.n.num))continue;
+      const no=!enHora(x),sel=ST.abierto===x.n.num;
+      for(const e of x.n.el){const q=geo(e);if(!q)continue;
+        const per=e.rol==='permitido',c=per?COL.ok:COL[x.n.ef],k=S('g',{class:'nt-g '+(q.cls||'')+(no?' no':'')+(sel?' sel':''),style:'--c:'+c},gl);
+        for(const l of q.l||[]){const d=l.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('');if(largo(l)<1)continue;S('path',{d,class:'nt-l0'},k);S('path',{d,class:'nt-l'},k);caja.push(...(sel||!ST.abierto?l:[]));}
+        if(q.c){S('circle',{cx:q.c[0],cy:q.c[1],r:q.c[2],class:'nt-ci'},k);if(sel||!ST.abierto)caja.push([q.c[0]-q.c[2],q.c[1]-q.c[2]],[q.c[0]+q.c[2],q.c[1]+q.c[2]]);}
+        if(e.t==='psn'&&nodes[e.id])nodes[e.id].g.classList.add('nt-psn');
+        const nom={calle:'',spot:'Spot ',psn:'PSN ',pista:'Pista ',ayuda:'Ayuda ',punto:''}[e.t]+(e.id||'Punto');
+        const que=per?'autorizado':x.n.ef==='limitada'&&x.n.cat?'hasta cat. '+x.n.cat:{cerrada:'cerrado',limitada:'con límite',fuera:'fuera de servicio',obra:'obra',aviso:'aviso'}[x.n.ef];
+        const hr=x.n.perm||x.n.fin===Infinity?'permanente':total(x)<DIA-60?ratosT(x).split(' · ')[0].replace(' a ','–')+(x.r.length>1?' +':''):'hasta '+fvDia(x.n.fin).replace(/^\S+ /,'');
+        const a=nom+' · '+que,w=Math.max(a.length*14.6,hr.length*12)+26;
+        const pin=S('g',{class:'nt-pin'+(no?' no':'')+(sel?' sel':'')+(!per&&x.n.ef==='limitada'||per?' osc':''),'data-n':x.n.num,style:'--c:'+c},gp);
+        const ln=S('line',{x1:0,y1:0,x2:0,y2:-40},gn);if(e.t==='calle')conR.add(e.id);S('rect',{x:-w/2,y:-104,width:w,height:66,rx:14},pin);
+        const t1=S('text',{x:0,y:-76,'font-size':25},pin);t1.textContent=a;const t2=S('text',{x:0,y:-49,'font-size':20},pin);t2.textContent=no?'no activo a esa hora':hr;
+        PIN.push({g:pin,ln,p:q.p,w,sel});
+      }
+    }
+    gc.querySelectorAll('text').forEach(t=>{t.style.display=conR.has(t.textContent)?'none':'';});
+    CAJA=caja.length?{x1:Math.min(...caja.map(p=>p[0])),y1:Math.min(...caja.map(p=>p[1])),x2:Math.max(...caja.map(p=>p[0])),y2:Math.max(...caja.map(p=>p[1]))}:null;
+    Z=0;escala();
+  }
+  /* los rótulos conservan su tamaño en pantalla y se apartan entre sí hacia arriba */
+  function escala(){
+    const z=Math.max(.35,Math.min(12,.5/cam.k));if(Math.abs(z-Z)/z<.02)return;Z=z;
+    svg.style.setProperty('--ntz',Math.max(1,z).toFixed(2));
+    const pu=[];
+    for(const q of [...PIN].sort((a,b)=>b.p[1]-a.p[1])){let up=0;const cj=()=>[q.p[0]-q.w*z/2,q.p[1]-104*z-up,q.p[0]+q.w*z/2,q.p[1]-38*z-up];
+      for(let k=0;k<14;k++){const c=cj(),h=pu.find(o=>c[0]<o[2]&&c[2]>o[0]&&c[1]<o[3]&&c[3]>o[1]);if(!h)break;up+=c[3]-h[1]+5*z;}
+      pu.push(cj());q.g.setAttribute('transform',`translate(${q.p[0]} ${q.p[1]}) scale(${z.toFixed(3)})`);
+      const u=up/z,[re,a,b]=q.g.children;q.ln.setAttribute('y2',-40-u);q.ln.setAttribute('transform',q.g.getAttribute('transform'));re.setAttribute('y',-104-u);a.setAttribute('y',-76-u);b.setAttribute('y',-49-u);}
+  }
+  const _gc=window.__geoCam;window.__geoCam=function(){_gc();if(!window.__gesto())escala();};
+  const chico=()=>matchMedia('(max-width:899px)').matches,panel=$('ntPanel');
+  const AERO={x1:4300,y1:700,x2:10900,y2:6700};
+  function encuadra(b,ms){
+    if(!b)b=AERO;const cw=vw(),ch=vh(),r=panel.getBoundingClientRect(),aba=chico()&&r.width>cw*.6;
+    const x1=14,x2=aba?cw-14:r.left-14,y1=Math.max(60,$('fechaVis')?$('fechaVis').getBoundingClientRect().bottom:0)+(aba?80:100), /* deja sitio a los rótulos */y2=aba?r.top-14:ch-30,aw=Math.max(120,x2-x1),ah=Math.max(80,y2-y1),p=160;
+    const k=Math.min(.55,clampK(Math.min(aw/(b.x2-b.x1+2*p),ah/(b.y2-b.y1+2*p))));
+    goTo({k,cx:(b.x1+b.x2)/2+(cw/2-(x1+aw/2))/k,cy:(b.y1+b.y2)/2+(ch/2-(y1+ah/2))/k},ms===undefined?(chico()?0:260):ms);
+  }
+
+  /* ---------- panel ---------- */
+  function analisis(){
+    const A=D.filter(enHora),cu=t=>new Set(A.flatMap(x=>afecta(x.n).filter(e=>e.t===t).map(e=>e.id)));
+    const ca=cu('calle'),sp=cu('spot'),pi=cu('pista'),ps=cu('psn');
+    let h=`<div class="nt-kpi"><div><b>${A.length}</b>${A.length===1?'NOTAM activo':'NOTAM activos'}</div><div><b>${ca.size}</b>calles</div><div><b>${pi.size}</b>pistas</div><div><b>${sp.size+ps.size}</b>spots y PSN</div></div>`;
+    const c=[],nom=x=>titulo(x.n).replace(/: .*/,'');
+    const op=A.filter(x=>x.n.ef!=='aviso');
+    const ce=op.filter(x=>x.n.ef==='cerrada'),li=op.filter(x=>x.n.ef==='limitada'),ot=op.filter(x=>x.n.ef==='fuera'||x.n.ef==='obra');
+    if(!A.length)c.push(ST.min===null?'No hay NOTAM de El Dorado para este día en la lista cargada.':'A esa hora no hay ninguno activo.');
+    else{
+      c.push(ce.length?`<b>Cerrado:</b> ${ce.map(x=>esc(nom(x))+' ('+ratosT(x)+')').join('; ')}.`:'Ninguno cierra del todo una pista, calle, spot o PSN.');
+      for(const x of li)c.push(`<b>Con límite:</b> ${esc(titulo(x.n).replace(': uso con límite',''))} (${ratosT(x)}).`+(x.n.cat||x.n.env||x.n.el.some(e=>e.rol==='permitido')?' '+efectos(x.n)[0]:''));
+      if(ot.length)c.push(`<b>Obras y equipos fuera de servicio:</b> ${ot.map(x=>esc(nom(x))).join('; ')}.`);
+      const rep=ordN(A.flatMap(x=>psnDe(x.n)));if(rep.length)c.push(`<b>${rep.length} PSN</b> salen por lo afectado: ${rep.join(', ')}.`);
+      const em=D.filter(x=>x.n.ini>=ST.dia&&x.n.ini<ST.dia+DIA),ac=D.filter(x=>x.n.fin>=ST.dia&&x.n.fin<=ST.dia+DIA);
+      if(em.length)c.push('Empieza ese día: '+em.map(x=>x.n.num+' a las '+hb(x.n.ini)).join(', ')+'.');
+      if(ac.length)c.push('Termina ese día: '+ac.map(x=>x.n.num+' a las '+hbF(x.n.fin,ST.dia)).join(', ')+'.');
+      const sm=A.filter(x=>!x.n.ubicado&&x.n.ef!=='aviso');if(sm.length)c.push(`⚠️ Sin ubicar en el mapa: ${sm.map(x=>x.n.num).join(', ')}. Ábrelos y elige dónde van.`);
+      const av=A.length-op.length;if(av)c.push(`${av} ${av===1?'es un aviso':'son avisos'} de procedimientos, sin cierre en plataforma.`);
+    }
+    return h+`<ul class="nt-con">${c.map(x=>'<li>'+x+'</li>').join('')}</ul>`;
+  }
+  function ficha(x,otro){
+    const n=x.n,ab=ST.abierto===n.num,ef=otro?null:!enHora(x);
+    const b=otro?'':`<div class="nt-dia24" title="Horas activas del día">${x.r.map(([a,f])=>`<i style="left:${(a-ST.dia)/DIA*100}%;width:${Math.max(.6,(f-a)/DIA*100)}%"></i>`).join('')}${ST.min!==null?`<u style="left:${ST.min/14.4}%"></u>`:''}</div>`;
+    const per=n.ini?fvLarga(n.ini).replace(/^\S+ /,'')+' → '+(n.fin===Infinity?(n.sinFecha?'sin fecha de fin legible':n.ufn?'hasta nuevo aviso':'permanente'):fvLarga(n.fin).replace(/^\S+ /,'')):'Permanente';
+    let h=`<div class="nt-c${ab?' sel':''}${ef?' off':''}" style="--c:${COL[n.ef]}"><div class="nt-cab">${otro?'':`<input type="checkbox" data-ver="${n.num}" ${ST.oculto.has(n.num)?'':'checked'} aria-label="Ver ${n.num} en el mapa">`}<button data-abre="${n.num}" aria-expanded="${ab}"><span class="nt-et${n.ef==='limitada'?' osc':''}">${NEF[n.ef]}</span>${n.ubicado||n.ef==='aviso'?'':'<small style="display:inline">sin ubicar</small>'}<b>${esc(titulo(n))}</b><small>${n.nums.join(' / ')} · ${otro?per:ratosT(x)}</small></button></div>${b}`;
+    if(ab){
+      const ah=Date.now()/1000,falta=n.fin===Infinity?'':ah<n.ini?'Empieza en '+dur(n.ini-ah):ah<n.fin?'Le quedan '+dur(n.fin-ah):'Ya terminó';
+      h+=`<div class="nt-det"><dl><dt>Vigencia</dt><dd>${per}${n.est?' <b>(fin estimado)</b>':''}${n.ini?`<br><small>${utc(n.ini)}${n.fin<Infinity?' → '+utc(n.fin):''}</small>`:''}</dd>
+        <dt>Duración</dt><dd>${n.fin===Infinity||!n.ini?'Sin fecha de fin':dur(n.fin-n.ini)+' en total. '+falta+'.'}</dd>
+        ${otro?'':`<dt>Este día</dt><dd>${ratosT(x)}${total(x)>=DIA-60?'':' ('+dur(total(x))+')'}</dd>`}
+        ${n.d?`<dt>Horario</dt><dd>${esc(n.d)} <small>(UTC)</small>${n.horNo?' ⚠️ No pude interpretar este horario: se muestra activo todo el día.':''}</dd>`:''}</dl>
+        <b>Afectación</b><ul class="nt-con">${efectos(n).map(t=>'<li>'+t+'</li>').join('')}</ul>
+        <b>${n.res?'Resumen del texto':'Texto original'}</b><div class="nt-raw">${esc(n.nums[0]+'  '+n.texto)}${n.otro?'\n\n'+esc(n.nums[1]+'  '+n.otro):''}</div>
+        ${n.res?'<small class="lp-note">Este está resumido. Para el texto completo carga la lista oficial.</small>':''}${n.nota?`<small class="lp-note">${esc(n.nota)}</small>`:''}
+        <div class="nt-ubi"><select data-ubi="${n.num}" aria-label="Ubicar en el mapa"><option value="">📍 ${n.ubicado?'Agregar otro lugar':'Ubicar en el mapa'}…</option>${opsUbi()}</select></div>${n.manual?`<button class="pl-b" data-ubq="${n.num}">↺ Volver a lo que dice el texto</button>`:''}</div>`;
+    }
+    return h+'</div>';
+  }
+  let OPU='';
+  const opsUbi=()=>OPU||(OPU=[['calle','Calle ',ordN(TAXI.map(refDe).filter(r=>r&&r!=='CATAM'))],['spot','Spot ',ordN(GEO.spots.map(s=>s.id))],['psn','PSN ',ordN(IDS.filter(i=>GEO.pos[i]))],['pista','Pista ',Object.keys(RW)]].map(([t,p,l])=>`<optgroup label="${NT[t][1]}">${l.map(i=>`<option value="${t}|${i}">${p}${i}</option>`).join('')}</optgroup>`).join(''));
+  const pon=(id,h)=>{const e=$(id);if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+  const largaF=s=>{const t=Date.parse(s)/1000;return isFinite(t)?fvLarga(t):'';};
+  function aviso(){
+    const s=NOTAM.estado(),u=s.mio;let a='',nota='';
+    const horas=t=>(Date.now()/1000-t)/3600;
+    if(u&&u.modo==='solo'){const h=horas(u.ts);if(h>24)a=`<b>La lista tiene ${dur(h*3600)}.</b> Puede haber NOTAM nuevos o cancelados: carga la de hoy.`;}
+    else a=`<b>Lista por confirmar.</b> La fuente pública la actualizó por última vez el ${largaF(s.emb.act)}. Pueden faltar NOTAM nuevos y sobrar cancelados. Carga la lista oficial en «📥 Actualizar la lista de NOTAM».`;
+    nota=(u?`Cargado por ti: ${esc(u.fuente)}, ${fvLarga(u.ts)} (${u.lista.length} NOTAM). `:'')+(u&&u.modo==='solo'?'':`Fuente incluida: <a href="${s.emb.url}" target="_blank" rel="noopener">${s.emb.fuente}</a>, actualizada el ${largaF(s.emb.act)} y consultada el ${largaF(s.emb.consulta)}. `)+'Horas en hora de Bogotá; el NOTAM las trae en UTC. La afectación la deduce la aplicación del texto: es una ayuda para planear y no reemplaza el NOTAM oficial.';
+    pon('ntAviso',a?`<div class="pl-aviso">${a}</div>`:'');pon('ntNota',nota);$('ntQuita').hidden=!u;
+  }
+  function pinta(enc){
+    delDia();
+    $('ntFecha').textContent=fvDia(ST.dia);$('ntCal').value=new Date((ST.dia+BOG)*1000).toISOString().slice(0,10);
+    $('ntHoy').disabled=ST.dia===hoy0();$('ntTodoDia').classList.toggle('on',ST.min===null);$('ntHoraT').textContent=ST.min===null?'--:--':dos(Math.floor(ST.min/60))+':'+dos(ST.min%60);
+    aviso();pon('ntRes',analisis());
+    const cu={};D.forEach(x=>tipoDe(x.n).forEach(t=>{cu[t]=(cu[t]||0)+1;}));if(ST.fil&&!cu[ST.fil])ST.fil='';
+    pon('ntFil',Object.keys(cu).length<2?'':`<button data-fil="" class="${ST.fil?'':'on'}">Todos ${D.length}</button>`+['pista','calle','spot','psn','ayuda','otro'].filter(t=>cu[t]).map(t=>`<button data-fil="${t}" class="${ST.fil===t?'on':''}">${NT[t][1]} ${cu[t]}</button>`).join(''));
+    const v=D.filter(x=>!ST.fil||tipoDe(x.n).includes(ST.fil));
+    $('ntListaT').textContent='NOTAM del día ('+v.length+')';
+    pon('ntLista',v.map(x=>ficha(x)).join('')||'<p class="pl-vacio">Nada para este día.</p>');
+    const ids=new Set(D.map(x=>x.n.num)),ot=NOTAM.todos().filter(n=>!ids.has(n.num)).sort((a,b)=>a.ini-b.ini);
+    $('ntOtros').hidden=!ot.length;$('ntOtrosT').textContent='🗓️ De otros días ('+ot.length+')';pon('ntOtrosL',ot.map(n=>ficha({n,r:[]},true)).join(''));
+    dibuja();try{leyPinta();}catch(e){}fechaVista(ST.min===null?fvDia(ST.dia)+' · todo el día':ST.dia+ST.min*60);
+    if(enc)encuadra(CAJA);
+  }
+  function abre(num,mover){
+    ST.abierto=ST.abierto===num&&!mover?null:num;if(ST.abierto)ST.oculto.delete(num);
+    if(ST.abierto&&!D.some(x=>x.n.num===num)){const n=NOTAM.todos().find(z=>z.num===num);if(n&&n.ini){ST.dia=Math.floor((n.ini+BOG)/DIA)*DIA-BOG;ST.min=null;}}
+    if(ST.fil&&ST.abierto){const x=NOTAM.todos().find(z=>z.num===num);if(x&&!tipoDe(x).includes(ST.fil))ST.fil='';}
+    pinta(true);
+    if(ST.abierto){const b=document.querySelector(`#ntLista [data-abre="${num}"]`);if(b)b.closest('.nt-c').scrollIntoView({block:'nearest'});}
+  }
+
+  /* ---------- PDF a texto, sin bibliotecas: abre los bloques comprimidos y usa la tabla de letras de cada fuente ---------- */
+  async function infla(b){const r=new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate')));return new Uint8Array(await r.arrayBuffer());}
+  const lat=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return s;};
+  function a85(b){const o=[];let g=[];const mete=(g,n)=>{let v=0;for(const x of g)v=v*85+x;for(let k=0;k<n;k++)o.push(Math.floor(v/256**(3-k))&255);};
+    for(const c of b){if(c===126)break;if(c<=32)continue;if(c===122&&!g.length){o.push(0,0,0,0);continue;}g.push(c-33);if(g.length===5){mete(g,4);g=[];}}
+    if(g.length>1){const n=g.length-1;while(g.length<5)g.push(84);mete(g,n);}return new Uint8Array(o);}
+  async function pdfTexto(buf){
+    const B=new Uint8Array(buf),s=lat(B),O={},F={};if(!s.slice(0,1024).includes('%PDF'))throw Error('no es un PDF');
+    if(/\/Encrypt\s+\d+ \d+ R/.test(s))throw Error('el PDF está protegido');
+    const re=/(?:^|[\s>])(\d+)\s+\d+\s+obj\b/g;let m;const ap=[];
+    while((m=re.exec(s))){
+      const i=re.lastIndex,fin=s.indexOf('endobj',i),st=s.indexOf('stream',i);
+      if(st>0&&(fin<0||st<fin)&&/>>\s*$/.test(s.slice(i,st))){
+        const dic=s.slice(i,st);let a=st+6;if(s[a]==='\r')a++;if(s[a]==='\n')a++;
+        const ln=/\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dic);let z=ln?a+ +ln[1]:-1;if(z<0||!/^\s*endstream/.test(s.slice(z,z+14)))z=s.indexOf('endstream',a);
+        O[m[1]]=dic;ap.push([m[1],dic,a,z]);re.lastIndex=z>0?z:i;
+      }else{O[m[1]]=s.slice(i,fin<0?s.length:fin);if(fin>0)re.lastIndex=fin;}
+    }
+    const abre1=async(dic,a,z)=>{let d=B.subarray(a,z);if(/\/ASCII85Decode|\/A85\b/.test(dic))d=a85(d);if(/\/FlateDecode|\/Fl\b/.test(dic)){try{d=await infla(d);}catch(e){let f=d.length;while(f&&(d[f-1]===10||d[f-1]===13))f--;try{d=await infla(d.subarray(0,f));}catch(e2){return'';}}}else if(/\/(LZW|RunLength|ASCIIHex|DCT|Crypt)/.test(dic))return'';return lat(d);};
+    for(const [id,dic,a,z] of ap){if(/\/Subtype\s*\/Image|\/FontFile|\/Length1\b/.test(dic))continue;
+      if(/\/Type\s*\/ObjStm/.test(dic)){const t=await abre1(dic,a,z),n=+(/\/N\s+(\d+)/.exec(dic)||[])[1],f=+(/\/First\s+(\d+)/.exec(dic)||[])[1],c=t.slice(0,f).trim().split(/\s+/).map(Number);
+        for(let k=0;k<n;k++)O[c[2*k]]=t.slice(f+c[2*k+1],k+1<n?f+c[2*k+3]:t.length);}
+      else F[id]=()=>abre1(dic,a,z);}
+    const ref=(d,k)=>{const x=new RegExp('/'+k+'\\s+(\\d+)\\s+\\d+\\s+R').exec(d||'');return x?x[1]:null;};
+    /* contenido de «/k << … >>» o de lo que apunta */
+    const sub=(d,k)=>{const r=ref(d,k);if(r)return O[r]||'';const i=(d||'').search(new RegExp('/'+k+'\\s*<<'));if(i<0)return'';let j=d.indexOf('<<',i),n=0,p=j;for(;p<d.length;p++){if(d[p]==='<'&&d[p+1]==='<'){n++;p++;}else if(d[p]==='>'&&d[p+1]==='>'){n--;p++;if(!n)break;}}return d.slice(j,p+1);};
+    const hx=h=>{let o='';for(let i=0;i+3<h.length;i+=4)o+=String.fromCharCode(parseInt(h.slice(i,i+4),16));return o;};
+    const CM={};
+    async function fuente(id){if(CM[id])return CM[id];const d=O[id]||'',o={dos:/\/Type0/.test(d),m:null,w:null,dw:null};
+      /* anchos de letra: sin ellos no se sabe si un salto en el renglón es un espacio */
+      const arr=(q,k)=>{const r=ref(q,k),t=r?O[r]||'':q.slice(Math.max(0,q.search(new RegExp('/'+k+'\\s*\\['))));let i=t.indexOf('['),n=0,p=i;if(i<0)return'';for(;p<t.length;p++){if(t[p]==='[')n++;else if(t[p]===']'&&!--n)break;}return t.slice(i+1,p);};
+      if(o.dos){const h=/\/DescendantFonts\s*(?:\[\s*)?(\d+)\s+\d+\s+R/.exec(d);let q=h?O[h[1]]||'':'';if(/^\s*\[/.test(q)){const z=/(\d+)\s+\d+\s+R/.exec(q);q=z?O[z[1]]||'':'';}
+        o.w={};o.dw=+((/\/DW\s+([\d.]+)/.exec(q)||[])[1]||1000);
+        for(const x of (/\/W\s*(\[|\d+\s+\d+\s+R)/.test(q)?arr(q,'W'):'').matchAll(/(\d+)\s*(?:\[([^\]]*)\]|(\d+)\s+([\d.]+))/g)){if(x[2]!==undefined)x[2].trim().split(/\s+/).forEach((v,k)=>{o.w[+x[1]+k]=+v;});else for(let k=+x[1];k<=Math.min(+x[3],+x[1]+65535);k++)o.w[k]=+x[4];}
+      }else{const f=+((/\/FirstChar\s+(\d+)/.exec(d)||[])[1]||0),l=/\/Widths/.test(d)?arr(d,'Widths').trim().split(/\s+/):[];if(l.length>1){o.w={};l.forEach((v,k)=>{o.w[f+k]=+v;});o.dw=500;}}const tu=ref(d,'ToUnicode');
+      if(tu&&F[tu]){const t=await F[tu]();o.m={};
+        const cs=/begincodespacerange\s*<([0-9a-f]+)>/i.exec(t);if(cs)o.dos=cs[1].length>2;
+        for(const b of t.match(/beginbfchar[\s\S]*?endbfchar/g)||[])for(const x of b.matchAll(/<([0-9a-f]+)>\s*<([0-9a-f\s]+)>/gi))o.m[parseInt(x[1],16)]=hx(x[2].replace(/\s/g,''));
+        for(const b of t.match(/beginbfrange[\s\S]*?endbfrange/g)||[])for(const x of b.matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*(?:<([0-9a-f]+)>|\[([^\]]*)\])/gi)){const a=parseInt(x[1],16),z=Math.min(parseInt(x[2],16),a+65535);
+          if(x[3]){const u=hx(x[3]),c=u.charCodeAt(u.length-1);for(let k=a;k<=z;k++)o.m[k]=u.slice(0,-1)+String.fromCharCode(c+k-a);}else (x[4].match(/<[^>]*>/g)||[]).forEach((q,k)=>{o.m[a+k]=hx(q.slice(1,-1));});}}
+      return CM[id]=o;}
+    const pag=[],vis=new Set(),baja=(id,her)=>{if(vis.has(id))return;vis.add(id);const d=O[id]||'';const rs=/\/Resources/.test(d)?sub(d,'Resources'):her;
+      if(/\/Kids\s*\[/.test(d))for(const x of /\/Kids\s*\[([^\]]*)\]/.exec(d)[1].matchAll(/(\d+)\s+\d+\s+R/g))baja(x[1],rs);else if(/\/Type\s*\/Page\b/.test(d))pag.push([d,rs]);};
+    for(const k in O)if(/\/Type\s*\/Catalog/.test(O[k])){const p=ref(O[k],'Pages');if(p)baja(p,'');}
+    if(!pag.length)for(const k in O)if(/\/Type\s*\/Page\b(?!s)/.test(O[k]))pag.push([O[k],sub(O[k],'Resources')]);
+    const ES={n:'\n',r:'\r',t:'\t',b:'\b',f:'\f'};let out='';
+    for(const [d,rs] of pag){
+      const fs={};for(const x of sub(rs,'Font').matchAll(/\/([^\s\/<>\[\]()]+)\s+(\d+)\s+\d+\s+R/g))fs[x[1]]=x[2];
+      const cn=/\/Contents\s*\[([^\]]*)\]/.exec(d),ids=cn?[...cn[1].matchAll(/(\d+)\s+\d+\s+R/g)].map(x=>x[1]):[ref(d,'Contents')];
+      let c='';for(const i of ids)if(F[i])c+=await F[i]()+'\n';
+      const tk=/\((?:\\[\s\S]|[^\\()]|\((?:\\[\s\S]|[^\\()])*\))*\)|<[0-9a-fA-F\s]*>|\/[^\s\/<>\[\]()]+|\[|\]|[-+]?\d*\.?\d+|[A-Za-z'"*]+/g;
+      let pila=[],fu={dos:false,m:null,w:null},x=0,y=0,yl=0,pen=0,esc1=1,tam=1,q,arr=null;
+      const dec=t=>{let b=[];if(t[0]==='<'){const h=t.slice(1,-1).replace(/\s/g,'');for(let i=0;i<h.length;i+=2)b.push(parseInt(h.slice(i,i+2).padEnd(2,'0'),16));}
+        else{const u=t.slice(1,-1);for(let i=0;i<u.length;i++){if(u[i]!=='\\'){b.push(u.charCodeAt(i)&255);continue;}const o=/^[0-7]{1,3}/.exec(u.slice(i+1,i+4));if(o){b.push(parseInt(o[0],8)&255);i+=o[0].length;}else{i++;if(u[i]==='\n')continue;if(u[i]==='\r'){if(u[i+1]==='\n')i++;continue;}b.push((ES[u[i]]||u[i]||'').charCodeAt(0));}}}
+        const av=k=>{pen+=(fu.w?fu.w[k]!==undefined?fu.w[k]:fu.dw:500)/1000*tam*esc1;};
+        let r='';if(fu.dos)for(let i=0;i+1<b.length;i+=2){const k=b[i]*256+b[i+1];av(k);r+=fu.m?(fu.m[k]||''):String.fromCharCode(k);}else for(const k of b){av(k);r+=fu.m&&fu.m[k]!==undefined?fu.m[k]:String.fromCharCode(k);}return r;};
+      const sal=()=>{const s1=tam*esc1,sig=Math.abs(y-yl)>s1*.3;if(out&&!/\s$/.test(out)){if(sig)out+='\n';else if(!fu.w||x-pen>s1*.16||x-pen<-s1*2)out+=' ';}yl=y;pen=x;};
+      while((q=tk.exec(c))){const t=q[0],a=t[0];
+        if(t==='['){arr=[];continue;}if(t===']'){pila.push(arr||[]);arr=null;continue;}
+        if(a==='('||a==='<'||a==='/'||/[-+\d.]/.test(a)){(arr||pila).push(t);continue;}
+        const N=k=>+pila[pila.length-k]||0;
+        if(t==='Tf'){const k=fs[String(pila[pila.length-2]||'').slice(1)];if(k)fu=await fuente(k);tam=Math.abs(N(1))||1;}
+        else if(t==='Td'||t==='TD'){x+=N(2)*esc1;y+=N(1)*esc1;sal();}
+        else if(t==='Tm'){esc1=Math.hypot(N(6),N(5))||1;x=N(2);y=N(1);sal();}
+        else if(t==='T*'){y-=tam*esc1*1.2;sal();}
+        else if(t==='BT'){x=0;y=0;esc1=1;}
+        else if(t==='Tj')out+=dec(String(pila.pop()||'()'));
+        else if(t==="'"||t==='"'){y-=tam*esc1*1.2;sal();out+=dec(String(pila.pop()||'()'));}
+        else if(t==='TJ')for(const e of pila.pop()||[])out+=e[0]==='('||e[0]==='<'?dec(e):(pen-=+e/1000*tam*esc1,+e<-180?' ':'');
+        pila=[];}
+      out+='\n';
+    }
+    return out;
+  }
+
+  /* ---------- cargar ---------- */
+  const limpiaHtml=t=>/<\w+[^>]*>/.test(t)?new DOMParser().parseFromString(t.replace(/<(br|\/p|\/div|\/tr|\/li)[^>]*>/gi,'\n'),'text/html').body.textContent:t;
+  function usa(txt,fuente){
+    const r=NOTAM.lista(limpiaHtml(txt)),R=$('ntCargaR');let h='';
+    if(!r.lista.length&&!r.baja.length){h=`<div class="pl-aviso"><b>No encontré NOTAM de SKBO</b> en ${esc(fuente)}. ${r.fuera.length?r.fuera.length+' son de otros aeropuertos. ':''}La lista que tenías no cambió. Cada uno debe traer su número (C1234/26) y los campos A), B), C) y E).</div>`;R.innerHTML=h;return false;}
+    try{NOTAM.guarda(r.lista,$('ntSolo').checked?'solo':'suma',fuente,r.baja);}catch(e){R.innerHTML='<div class="pl-aviso">No se pudo guardar en este navegador.</div>';return false;}
+    R.innerHTML=`<p class="pl-ok">✔ ${r.lista.length} NOTAM de SKBO cargados.${r.fuera.length?' '+r.fuera.length+' de otros aeropuertos no se tomaron.':''}</p>`+(r.malos.length?`<div class="pl-aviso">No pude leer ${r.malos.length}: ${esc(r.malos.slice(0,12).join(', '))}${r.malos.length>12?'…':''}. Revísalos en la lista oficial.</div>`:'');
+    ST.abierto=null;ST.oculto.clear();pinta(true);return true;
+  }
+  $('ntLee').onclick=()=>{const t=$('ntTxt').value.trim();if(!t){toast('Pega primero el texto de los NOTAM.',true);return;}if(usa(t,'texto pegado'))$('ntTxt').value='';};
+  $('ntArch').onclick=()=>$('ntFile').click();
+  $('ntFile').onchange=async e=>{
+    const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let t='',mal=[];$('ntCargaR').textContent='Leyendo…';
+    for(const f of fs){try{const b=await f.arrayBuffer();const x=/\.pdf$/i.test(f.name)||lat(new Uint8Array(b.slice(0,5)))==='%PDF-'?await pdfTexto(b):new TextDecoder().decode(b);if(!/[A-Z]{3}/i.test(x))throw Error('no tiene texto que se pueda leer');t+=x+'\n\n';}catch(er){mal.push(f.name+' ('+er.message+')');}}
+    /* si falló alguno, la lista no está completa: no se reemplaza nada */
+    if(mal.length){$('ntCargaR').innerHTML=`<div class="pl-aviso"><b>No pude leer ${esc(mal.join(', '))}</b>. No cambié la lista. Abre el PDF, selecciona todo, cópialo y pégalo aquí.</div>`;return;}
+    usa(t,fs.map(f=>f.name).join(', '));
+  };
+  $('ntQuita').onclick=()=>{NOTAM.quita();$('ntCargaR').textContent='';ST.abierto=null;ST.oculto.clear();pinta(true);};
+
+  /* ---------- botones ---------- */
+  const irDia=d=>{ST.dia=d;ST.abierto=null;pinta(true);};
+  $('ntAnt').onclick=()=>irDia(ST.dia-DIA);$('ntSig').onclick=()=>irDia(ST.dia+DIA);$('ntHoy').onclick=()=>irDia(hoy0());
+  $('ntCal').onchange=e=>{const t=Date.parse(e.target.value+'T00:00:00Z')/1000;if(isFinite(t))irDia(t-BOG);};
+  $('ntTodoDia').onclick=()=>{ST.min=null;pinta(false);};
+  let cuadro=0;$('ntHora').oninput=e=>{ST.min=+e.target.value;cancelAnimationFrame(cuadro);cuadro=requestAnimationFrame(()=>pinta(false));};
+  $('ntTodos').onclick=()=>{ST.oculto.clear();pinta(true);};
+  $('ntNinguno').onclick=()=>{D.forEach(x=>ST.oculto.add(x.n.num));ST.abierto=null;pinta(false);};
+  $('ntMin').onclick=()=>panel.classList.toggle('min');
+  $('ntTodo').onclick=()=>{ST.abierto=null;ST.oculto.clear();pinta(true);};
+  panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.abre)abre(d.abre);else if('fil' in d){ST.fil=d.fil;pinta(false);}
+    else if(d.ubq){NOTAM.ubica(d.ubq,null);pinta(true);}});
+  panel.addEventListener('change',e=>{const d=e.target.dataset;
+    if(d.ver){if(e.target.checked)ST.oculto.delete(d.ver);else{ST.oculto.add(d.ver);if(ST.abierto===d.ver)ST.abierto=null;}pinta(false);}
+    else if(d.ubi&&e.target.value){const n=NOTAM.todos().find(x=>x.num===d.ubi),v=e.target.value.split('|');
+      NOTAM.ubica(d.ubi,[...n.el.filter(x=>x.ok&&x.t!=='punto').map(x=>[x.t,x.id]),v]);pinta(true);}});
+  /* tocar un rótulo del mapa abre su NOTAM (el mapa captura el puntero) */
+  let toque=null;
+  svg.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.nt-pin');toque=t&&!toque?{n:t.dataset.n,x:e.clientX,y:e.clientY,p:e.pointerId}:null;});
+  svg.addEventListener('pointerup',e=>{const t=toque;toque=null;if(t&&t.p===e.pointerId&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<8){panel.classList.remove('min');abre(t.n,true);}});
+  svg.addEventListener('pointercancel',()=>{toque=null;});
+  /* tocar una PSN dice si algún NOTAM del día la toca */
+  handleNodeTap=function(id){const x=D.filter(z=>enHora(z)&&psnDe(z.n).includes(id));if(x.length)abre(x[0].n.num,true);else toast('PSN '+id+': ningún NOTAM de este día la nombra ni toca su salida.');};
+
+  panel.hidden=false;LAY.ocu=false;try{applyLayers();render();}catch(e){}
+  window.__notam={ST,colores:()=>{const v=D.filter(x=>!ST.oculto.has(x.n.num)&&x.n.ubicado),o=new Set(v.filter(enHora).map(x=>x.n.ef));if(v.some(x=>!enHora(x)))o.add('no');if(v.some(x=>x.n.el.some(e=>e.rol==='permitido')))o.add('ok');return o;},pinta,abre,irDia,usa,pdfTexto,geo,titulo,efectos,get D(){return D;}};
+  nombresCalles();pinta(false);setTimeout(()=>encuadra(CAJA,0),500);
 })();
 /* ===== v83: aviación general =====
    La aviación general (y la de Estado: FAC, Ejército, Armada, Policía) opera en hangares privados,

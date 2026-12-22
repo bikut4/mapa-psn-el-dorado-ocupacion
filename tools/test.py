@@ -17,7 +17,8 @@ VPS=[('telefono',{'width':390,'height':800},True),
 fallos=[]
 with sync_playwright() as p:
     b=p.chromium.launch(**({'executable_path':os.environ['PW_CHROME']} if os.environ.get('PW_CHROME') else {}))
-    for nombre,vp,tactil in VPS:
+    # se puede probar un solo tamaño: python3 -I tools/test.py telefono
+    for nombre,vp,tactil in [v for v in VPS if v[0] in sys.argv] or VPS:
         c=b.new_context(viewport=vp,has_touch=tactil);pg=c.new_page();errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.on('console',lambda m:m.type=='error' and 'net::' not in m.text and errs.append(m.text[:200]))
@@ -28,7 +29,7 @@ with sync_playwright() as p:
         pg.goto(U+'index.html');pg.wait_for_timeout(300)
         menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
-        menu=menu==8 and pg.evaluate("PAGINA")=='restr'
+        menu=menu==9 and pg.evaluate("PAGINA")=='restr'
         guia=pg.evaluate("!!(window.__guia&&__guia.abierta())")   # v89: la guía se abre sola la primera vez
         pg.evaluate("__guia.cierra();document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
         guia=guia and pg.is_visible('#openRules')
@@ -91,6 +92,17 @@ with sync_playwright() as p:
           document.querySelector('#plModo [data-m=sal]').click();return ok&&document.getElementById('plLienzo').hidden;})()""")
         plat=plat and varias
         menu=menu and plat and pg.is_visible('#plPanel')
+        # v133: NOTAM: lee el texto, calcula las horas del día en Bogotá, dibuja y comparte los cierres
+        abre(pg,'notam')
+        notam=pg.evaluate("""(()=>{const N=__notam;const v=N.D.length>0||NOTAM.todos().length>5;
+          const t=`C9001/26 NOTAMN A) SKBO B) 2612200000 C) 2612302359 D) DLY 0500-1000 E) TWY P CLSD ENTRE TWY D Y TWY B
+C9002/26 NOTAMN A) SKBO B) 2612200000 C) 2612302359 E) TWY B10 LTD, AVLB ACFT CAT C E INFERIOR
+C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
+          const l=NOTAM.lista(t);N.usa(t,'prueba');N.irDia(Date.UTC(2026,11,22,5)/1000);
+          const p=N.D.find(x=>x.n.num==='C9001/26'),a=N.D.length===2&&l.fuera.length===1&&p.r.length===1&&p.r[0][0]===Date.UTC(2026,11,22,5)/1000&&p.r[0][1]===Date.UTC(2026,11,22,10)/1000&&p.n.el[0].tramo.join()==='D,B';
+          const c=NOTAM.calles(Date.UTC(2026,11,22,6)/1000,Date.UTC(2026,11,22,7)/1000),d=c.length===2&&c.some(x=>x.ref==='B10'&&x.max==='C');
+          const m=document.querySelectorAll('#g-notam-pin .nt-pin').length===2;NOTAM.quita();return v&&a&&d&&m&&!!window.__geoOn;})()""")
+        menu=menu and notam and pg.is_visible('#ntPanel')
         # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
         pg.goto(U+'textos/index.html');pg.wait_for_timeout(300)
         txt=pg.evaluate("document.querySelectorAll('.it').length")>=60
@@ -100,8 +112,8 @@ with sync_playwright() as p:
         menu=menu and txt
         ok=(guia and menu and esq and n>130 and afecta>0 and ocup and lin>0 and oper>300 and pasos==96 and sem>2000 and semp==336 and capas
             and per>2000 and perp==336 and perc>=5 and permn>10 and permx<=137 and not errs)
-        print(('OK  ' if ok else 'FALLA')+'  %-11s textos=%s plataforma=%s guía=%s manto/análisis=%s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
-              nombre,txt,plat,guia,mant and anl,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
+        print(('OK  ' if ok else 'FALLA')+'  %-11s textos=%s plataforma=%s notam=%s guía=%s manto/análisis=%s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
+              nombre,txt,plat,notam,guia,mant and anl,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
         if not ok:fallos.append(nombre)
         if '--shot' in sys.argv:pg.screenshot(path=R+'tools/_shot_'+nombre+'.png')
         c.close()
