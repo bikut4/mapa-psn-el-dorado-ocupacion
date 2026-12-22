@@ -16,7 +16,7 @@ function fvRango(t0,t1){return fvDia(t0)===fvDia(t1)?fvDia(t0):fvDia(t0)+' al '+
 window.fechaVista=function(x){FV_PROPIO=x==null?null:x;try{fvPinta();}catch(e){}};
 (function(){
   if(!['ocu','linea','vivo','plat'].includes(PAGINA))return;
-  const el=document.createElement('div');el.id='fechaVis';el.className='fecha-vis';el.setAttribute('role','status');
+  const el=document.createElement('div');el.id='fechaVis';el.className='fecha-vis';el.setAttribute('role','status');el.hidden=true;
   document.body.append(el);
   function texto(){
     if(FV_PROPIO!=null)return typeof FV_PROPIO==='number'?['🕘 Viendo',fvLarga(FV_PROPIO)]:['🕘',String(FV_PROPIO)];

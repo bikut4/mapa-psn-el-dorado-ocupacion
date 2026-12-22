@@ -2302,6 +2302,16 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 /* con el panel de Plataforma al lado, la fecha se centra en el mapa que queda libre */
 @media (min-width:900px){body.pag-plat .fecha-vis{left:calc(50% - min(380px,34vw)/2 - 6px)}}
 @media (max-width:899px) and (orientation:landscape) and (max-height:500px){body.pag-plat .fecha-vis{left:calc(50% - min(330px,46vw)/2 - 4px)}}
+
+/* ===== v131: Plataforma en tablet =====
+   will-change en #mapWrap y #tileLayer guardaba el mapa entero en la tarjeta gráfica al tamaño más grande
+   que hubiera tenido: al acercar en una tablet pasaba de 1 GB y el navegador cerraba la página. */
+body.pag-plat #mapWrap,body.pag-plat #tileLayer{will-change:auto}
+@media (min-width:600px) and (max-width:899px) and (orientation:portrait){
+  body.pag-plat .pl-panel,body.pag-plat.pl-multi .pl-panel{max-height:40vh}
+  .plm-ops{grid-template-columns:1fr 1fr}.plm-ops>.pl-vacio,.plm-ops>.lp-note,.plm-ops>.pl-b{grid-column:1/-1}
+}
+@media (min-width:900px) and (max-width:1500px){body.pag-plat .hud{padding-top:44px}}
 </style>
 </head>
 <body>
@@ -6279,6 +6289,7 @@ function tileBaseArma(lim,ox,oy){
    navegador y al acercar aparecen al instante.  Se pausa mientras se mueve el mapa. */
 const TPRE={map:new Map(),cola:[],activos:0,total:0,listos:0,bg:null};
 function tilePrecarga(lim){
+  if(PAGINA==='plat'&&matchMedia('(pointer:coarse)').matches)return; /* v131: en tablet y teléfono no se guardan las 460 teselas: la memoria se agotaba */
   if(TPRE.bg===PR.bg&&TPRE.total)return;
   TPRE.bg=PR.bg;TPRE.cola=[];TPRE.listos=0;TPRE.map=new Map();
   for(const z of [16,17])
@@ -13603,7 +13614,7 @@ function fvRango(t0,t1){return fvDia(t0)===fvDia(t1)?fvDia(t0):fvDia(t0)+' al '+
 window.fechaVista=function(x){FV_PROPIO=x==null?null:x;try{fvPinta();}catch(e){}};
 (function(){
   if(!['ocu','linea','vivo','plat'].includes(PAGINA))return;
-  const el=document.createElement('div');el.id='fechaVis';el.className='fecha-vis';el.setAttribute('role','status');
+  const el=document.createElement('div');el.id='fechaVis';el.className='fecha-vis';el.setAttribute('role','status');el.hidden=true;
   document.body.append(el);
   function texto(){
     if(FV_PROPIO!=null)return typeof FV_PROPIO==='number'?['🕘 Viendo',fvLarga(FV_PROPIO)]:['🕘',String(FV_PROPIO)];
@@ -13888,9 +13899,12 @@ if(PAGINA==='plat')(function(){
     const v=avDe(o.mod,o.cat),d=v&&v.d,k=d?d.b+'_'+d.l:'';if(!d)return null;
     return SIL[k]||(SIL[k]={d,p:[avAla(d),...avWinglets(d),avEstab(d),avFus(d)].map(s=>new Path2D(s))});}
   const activa=()=>ST.modo==='multi';
+  /* v131: en pantallas táctiles el lienzo no pasa de 1,6 millones de puntos (unos 6 MB) */
+  const TACTIL=matchMedia('(pointer:coarse)').matches;
+  const nitidez=(w,h)=>{const d=Math.min(devicePixelRatio||1,2);return TACTIL?Math.max(1,Math.min(d,Math.sqrt(1.6e6/(w*h)))):d;};
   function lienzo(){
     if(!activa())return;
-    const w=vw(),h=vh(),r=Math.min(devicePixelRatio||1,M.chico()?1.75:2),W=Math.round(w*r),H=Math.round(h*r);
+    const w=vw(),h=vh(),r=nitidez(w,h),W=Math.round(w*r),H=Math.round(h*r);
     if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv.style.width=w+'px';cv.style.height=h+'px';}
     cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,W,H);PUNTOS=[];if(!LISTO)return;
     const K=cam.k,mapa=()=>cx.setTransform(K*r,0,0,K*r,(w/2-cam.cx*K)*r,(h/2-cam.cy*K)*r);
@@ -13930,7 +13944,7 @@ if(PAGINA==='plat')(function(){
   function cuadro(w){
     raf=0;if(!JUEGA||!activa())return;
     const dt=Math.min(200,w-ult);
-    if(dt>=(M.chico()?32:15)){ult=w;T+=dt/1000*C.x;if(T>=DIA){T=DIA-1;para();}
+    if(dt>=(TACTIL?32:15)){ult=w;T+=dt/1000*C.x;if(T>=DIA){T=DIA-1;para();}
       lienzo();if(w-ultTxt>450){ultTxt=w;muestra(false,true);}}
     if(JUEGA)raf=requestAnimationFrame(cuadro);
   }

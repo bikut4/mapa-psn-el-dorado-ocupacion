@@ -221,9 +221,12 @@ if(PAGINA==='plat')(function(){
     const v=avDe(o.mod,o.cat),d=v&&v.d,k=d?d.b+'_'+d.l:'';if(!d)return null;
     return SIL[k]||(SIL[k]={d,p:[avAla(d),...avWinglets(d),avEstab(d),avFus(d)].map(s=>new Path2D(s))});}
   const activa=()=>ST.modo==='multi';
+  /* v131: en pantallas táctiles el lienzo no pasa de 1,6 millones de puntos (unos 6 MB) */
+  const TACTIL=matchMedia('(pointer:coarse)').matches;
+  const nitidez=(w,h)=>{const d=Math.min(devicePixelRatio||1,2);return TACTIL?Math.max(1,Math.min(d,Math.sqrt(1.6e6/(w*h)))):d;};
   function lienzo(){
     if(!activa())return;
-    const w=vw(),h=vh(),r=Math.min(devicePixelRatio||1,M.chico()?1.75:2),W=Math.round(w*r),H=Math.round(h*r);
+    const w=vw(),h=vh(),r=nitidez(w,h),W=Math.round(w*r),H=Math.round(h*r);
     if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv.style.width=w+'px';cv.style.height=h+'px';}
     cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,W,H);PUNTOS=[];if(!LISTO)return;
     const K=cam.k,mapa=()=>cx.setTransform(K*r,0,0,K*r,(w/2-cam.cx*K)*r,(h/2-cam.cy*K)*r);
@@ -263,7 +266,7 @@ if(PAGINA==='plat')(function(){
   function cuadro(w){
     raf=0;if(!JUEGA||!activa())return;
     const dt=Math.min(200,w-ult);
-    if(dt>=(M.chico()?32:15)){ult=w;T+=dt/1000*C.x;if(T>=DIA){T=DIA-1;para();}
+    if(dt>=(TACTIL?32:15)){ult=w;T+=dt/1000*C.x;if(T>=DIA){T=DIA-1;para();}
       lienzo();if(w-ultTxt>450){ultTxt=w;muestra(false,true);}}
     if(JUEGA)raf=requestAnimationFrame(cuadro);
   }

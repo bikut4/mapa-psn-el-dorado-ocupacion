@@ -184,6 +184,7 @@ function tileBaseArma(lim,ox,oy){
    navegador y al acercar aparecen al instante.  Se pausa mientras se mueve el mapa. */
 const TPRE={map:new Map(),cola:[],activos:0,total:0,listos:0,bg:null};
 function tilePrecarga(lim){
+  if(PAGINA==='plat'&&matchMedia('(pointer:coarse)').matches)return; /* v131: en tablet y teléfono no se guardan las 460 teselas: la memoria se agotaba */
   if(TPRE.bg===PR.bg&&TPRE.total)return;
   TPRE.bg=PR.bg;TPRE.cola=[];TPRE.listos=0;TPRE.map=new Map();
   for(const z of [16,17])
