@@ -46,6 +46,12 @@ with sync_playwright() as p:
         guiaEd=abre(pg,'edicion');cl=cl and pg.is_visible('dialog.clave.toda');pg.keyboard.press('Escape');cl=cl and pg.is_visible('dialog.clave.toda')
         pg.goto(U+'textos/index.html');cl=cl and pg.is_visible('dialog.clave.toda')
         abre(pg,'plataforma');pg.click('#plModo [data-m=reg]');pg.click('#plReg [data-nueva]');cl=cl and pg.is_visible('dialog.clave');pg.click('dialog.clave button:text("Cancelar")')
+        # v141: mantenimientos y calles cerradas también; cancelar no cambia nada
+        def pide(sel):
+            r=pg.evaluate("s=>{document.querySelector(s).click();return !!document.querySelector('dialog.clave')}",sel);pg.click('dialog.clave button:text("Cancelar")',timeout=3000);return r
+        pg.evaluate("document.querySelector('#plModo [data-m=sal]').click();document.getElementById('plCerrSec').open=true");pg.wait_for_timeout(300)
+        cl=cl and pide('#plCerr [data-cerr=A]') and not pg.evaluate("document.querySelector('#plCerr [data-cerr=A]').classList.contains('on')")
+        for d,i in (('ocupacion','#mantO'),('linea-del-tiempo','#mantL')):abre(pg,d);cl=cl and pide(i+' [data-a=nueva]') and pg.evaluate("MANT_FORM===null")
         if not cl:errs.append('clave de edición')
         pg.evaluate("sessionStorage.setItem('psn_v140_clave',String(Date.now()))") # el resto de la prueba va desbloqueado
         abre(pg,'restricciones')

@@ -3,16 +3,25 @@
    - Páginas: primero la red (para tener siempre la última versión) y, sin internet, la copia guardada.
    - Teselas del satélite y del mapa: se guardan las que se van viendo (hasta TMAX) para usarlas sin internet.
    - Datos en vivo (OpenSky, ocupación publicada): siempre de la red, nunca de la copia. */
-const VER='80c2cb9f92';
+const VER='9d03afaf16';
 const APP='psn-app-'+VER, TES='psn-teselas-v1', TMAX=2500;
 const BASE=['./','restricciones/','ocupacion/','linea-del-tiempo/','edicion/','tiempo-real/','tiempo-real/swing.html','plataforma/','notam/','textos/','manifest.webmanifest',
   'icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(APP).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting()));
+  e.waitUntil(caches.open(APP).then(c=>c.addAll(BASE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));
 });
+/* v141: si la copia anterior es de antes de proteger los editores, las pestañas que quedaron abiertas con
+   ella se recargan una vez (NIVEL va igual que CLAVE_NIVEL en src/js/52-clave.js). */
+const NIVEL='CLAVE_NIVEL=2';
+async function sinClave(k){try{const g=await (await caches.open(k)).match(new URL('restricciones/',self.registration.scope).href);return !!g&&!(await g.text()).includes(NIVEL);}catch(e){return false;}}
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('psn-app-')&&k!==APP).map(k=>caches.delete(k))))
-    .then(()=>self.clients.claim()));
+  e.waitUntil((async()=>{
+    const ks=(await caches.keys()).filter(k=>k.startsWith('psn-app-')&&k!==APP);
+    const vieja=(await Promise.all(ks.map(sinClave))).some(Boolean);
+    await Promise.all(ks.map(k=>caches.delete(k)));
+    await self.clients.claim();
+    if(vieja)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url.replace(/#.*$/,'')).catch(()=>{});
+  })());
 });
 const esTesela=u=>/server\.arcgisonline\.com|tile\.openstreetmap\.org/.test(u.hostname);
 async function recorta(){
@@ -35,7 +44,7 @@ self.addEventListener('fetch',e=>{
   if(/\.json$/.test(u.pathname))return;
   const pagina=r.mode==='navigate'||/\/$|\.html$/.test(u.pathname);
   if(pagina){
-    e.respondWith(fetch(r).then(n=>{
+    e.respondWith(fetch(r,{cache:'no-cache'}).then(n=>{
       if(n&&n.ok){const cp=n.clone();caches.open(APP).then(c=>c.put(r,cp));}
       return n;
     }).catch(()=>caches.match(r,{ignoreSearch:true}).then(g=>g||caches.match(u.pathname.replace(/index\.html$/,''),{ignoreSearch:true}))));
