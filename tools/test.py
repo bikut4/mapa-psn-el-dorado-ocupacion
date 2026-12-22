@@ -76,7 +76,8 @@ with sync_playwright() as p:
         menu=menu and mant and anl
         # v121: Plataforma: todas las PSN tienen ruta a las cuatro pistas, y el traslado y la llegada responden
         abre(pg,'plataforma')
-        plat=pg.evaluate("""(()=>{let mal=0;for(const r of ['14L','32R','14R','32L'])for(const id in __plat.PLT.psn){const o=__plat.opciones(id,r);if(!o.length||!o.every(x=>x.m>0))mal++;}
+        plat=pg.evaluate("""(()=>{let mal=0;for(const r of ['14L','32R','14R','32L'])for(const id in __plat.PLT.psn){const o=__plat.opciones(id,r);if(!o.length||!(o[0].m>0)||!o.every(x=>x.m>0||(id==='81'&&x.s==='36')))mal++;}
+          // v132: la P entre K y G está prohibida para categoría E: desde la 81 no se sale por el spot 36
           const a=__plat.opciones('31','32R')[0].s==='15'&&__plat.opciones('31','14L')[0].s==='16'&&__plat.opciones('107','14L')[0].s==='33';
           document.querySelector('#plModo [data-m=tras]').click();handleNodeTap('45');handleNodeTap('104');const t=__plat.ruta().m>500;
           document.querySelector('#plModo [data-m=lleg]').click();const l=__plat.ruta().m>100;return mal===0&&a&&t&&l&&!!window.__geoOn;})()""")
@@ -89,6 +90,17 @@ with sync_playwright() as p:
           V.anda();const t=V.T;await new Promise(r=>setTimeout(r,500));const anda=V.T>t+3;V.para();
           const ok=O.length>800&&V.sinRuta===0&&viva&&orden&&sep&&anda&&O.filter(o=>o.hit.length).length<O.length*.01&&!document.getElementById('plLienzo').hidden;
           document.querySelector('#plModo [data-m=sal]').click();return ok&&document.getElementById('plLienzo').hidden;})()""")
+        # v132: restricciones: una calle cerrada por el usuario cambia la ruta, y el estimado sale con hora pico
+        lim=pg.evaluate("""(async()=>{const G=__plReg,b=G.todas(),on=q=>document.querySelector('#plReg '+q),tab=m=>document.querySelector('#plModo [data-m='+m+']').click();
+          const frases=b.length>=40&&b.every(r=>G.frase(r).length>8&&G.publicada(r)&&G.fuente(r).includes('https://'));
+          const antes=__plat.opciones('81','32L')[0].c.includes('N');tab('reg');on('[data-nueva]').click();
+          const pon=(k,v)=>{const e=on('[data-r='+k+']');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));};
+          pon('c','N');pon('max','');pon('duro','1');on('[data-guarda]').click();const cerrada=!__plat.opciones('81','32L')[0].c.includes('N');
+          tab('reg');on('[data-del]').click();const vuelve=__plat.opciones('81','32L')[0].c.includes('N')===antes;
+          tab('tras');handleNodeTap('47');handleNodeTap('101');for(let i=0;i<200&&!__platTiempos.memo.size;i++)await new Promise(r=>setTimeout(r,100));
+          const r=[...__platTiempos.memo.values()][0],d=!!r&&r.pico.m>300&&r.pico.m<7200&&r.h.length===24;
+          return [frases,antes,cerrada,vuelve,d].every(Boolean)||[frases,antes,cerrada,vuelve,d].join();})()""")
+        if lim is not True:errs.append('restricciones: '+str(lim))
         plat=plat and varias
         menu=menu and plat and pg.is_visible('#plPanel')
         # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original

@@ -1,5 +1,16 @@
 # Historial
 
+## v132 — Restricciones de calles y spots, y cuánto dura cada movimiento
+- **🚧 Límites**, pestaña nueva en Plataforma y spots: 42 restricciones de calles de rodaje, spots y PSN, cada
+  una con su fuente y su fecha (AIP vigente desde el 1 de octubre de 2026 y Plan Operativo de OPAIN de 2019).
+- Ahí mismo se apagan, se cambian, se agregan y se restauran. Lo que agregues sin fuente queda como supuesto.
+- Las rutas evitan las calles y spots que no admiten el avión. Si no hay otro camino, avisan que pasa
+  remolcado. Ahora se puede elegir la **categoría del avión**.
+- **🔀 Varias** también las cumple: por ejemplo, con el spot 28 en uso esperan el 26, 27, 29 y 30.
+- **⏱️ Cuánto dura**: cada salida, traslado y llegada muestra un estimado con calles libres, en hora normal y en
+  hora pico, con la espera por otros aviones y una gráfica por hora. Los supuestos se ven y se cambian.
+- Las posiciones F ahora salen con remolque, como dice el Plan Operativo. Antes se suponía que salían rodando.
+
 ## v131 — Plataforma y spots ya no se cierra en la tablet
 - Al acercar el mapa en una tablet, la página llegaba a usar cerca de 1 GB de memoria y el navegador la
   trababa o la cerraba. Ahora usa mucho menos y el mapa se mueve más suelto, también en **🔀 Varias**.
