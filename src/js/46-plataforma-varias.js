@@ -1,0 +1,426 @@
+/* ===================== v125: VARIAS OPERACIONES A LA VEZ (Plataforma, pestaña «🔀 Varias») =====================
+   Simula el día completo: cada llegada, salida y traslado rueda por la ruta que calcula 45-plataforma.js.
+   - Operación (`O`): k = 'L' llegada | 'S' salida | 'T' traslado, t = segundo del día en que empieza.
+   - `arma()` le pone horas a cada una; `reserva` guarda quién pasa por cada nodo y tramo de la red y a
+     qué hora, y de ahí salen las coincidencias. Con «Esperan su turno», la salida espera en su PSN y la
+     llegada en la salida de pista hasta que su ruta quede libre; sin esperas, solo se anotan.
+   - Las pistas se reparten con una separación mínima; los que esperan para despegar hacen cola.
+   - Los aviones se pintan en un canvas ENCIMA del mapa (#plLienzo). No los pases al SVG: cada cuadro
+     redibujaría el mapa entero y en celular se ahoga (ver v123). */
+if(PAGINA==='plat')(function(){
+  const M=__plat.motor,ST=__plat.ST,PLT=__plat.PLT,red=()=>__plat.red;
+  const KC='psn_v125_sim',KO='psn_v125_ops',DIA=86400;
+  const COL={L:'#22c55e',S:'#f97316',T:'#a855f7'},ICO={L:'🛬',S:'🛫',T:'🔁'},NOM={L:'Llegada',S:'Salida',T:'Traslado'};
+  const HOLG=15,COLA=70*SC,ROLL=55,TOPE=1800; /* s entre dos aviones por un punto; m entre los de la cola; s en pista; espera máxima */
+  const C={src:'banco',dir:'14',lle:'amb',sal:'amb',esp:true,v:15,emp:5,sep:90,x:30};
+  try{const s=JSON.parse(localStorage.getItem(KC)||'{}');for(const k in C)if(typeof s[k]===typeof C[k])C[k]=s[k];}catch(e){}
+  if(!['banco','real','mias'].includes(C.src))C.src='banco';
+  let MIAS=[];try{MIAS=JSON.parse(localStorage.getItem(KO)||'[]');}catch(e){}
+  if(!Array.isArray(MIAS))MIAS=[];
+  MIAS=MIAS.filter(o=>o&&COL[o.k]&&M.LISTA.includes(o.psn)&&o.t>=0&&o.t<DIA);
+  const guardaC=()=>{try{localStorage.setItem(KC,JSON.stringify(C));}catch(e){}};
+  const guardaO=()=>{try{localStorage.setItem(KO,JSON.stringify(MIAS));__touch();}catch(e){toast('No se pudo guardar en este navegador.',true);}};
+  const dos=n=>('0'+n).slice(-2);
+  const hms=(t,seg)=>{t=Math.max(0,Math.min(DIA-1,Math.floor(t)));return dos(Math.floor(t/3600))+':'+dos(Math.floor(t/60)%60)+(seg?':'+dos(t%60):'');};
+  const dura=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min'+(Math.round(s%60)?' '+Math.round(s%60)+' s':'');
+  const PIS=q=>({'14':{n:'14L',s:'14R'},'32':{n:'32R',s:'32L'}})[C.dir][q];
+  const pistasDe=q=>q==='amb'?[PIS('n'),PIS('s')]:[PIS(q)];
+
+  /* ---------- de dónde salen los vuelos ---------- */
+  let OPS=[],FUERA=0,REAL={dia:'',dias:[],stays:null};
+  const deEstancias=(L,m)=>{const o=[];
+    for(const s of L){
+      if(!PLT.psn[s.psn]||!M.LISTA.includes(s.psn)){FUERA++;continue;}
+      const {ll,sa,vl,vs}=m(s),b={psn:s.psn,mod:s.modelo,cat:s.cat};
+      if(ll!=null&&ll>=0&&ll<DIA)o.push({...b,k:'L',v:vl,t:ll});
+      if(sa!=null&&sa>=0&&sa<DIA)o.push({...b,k:'S',v:vs,t:sa});
+    }
+    return o;};
+  function vuelos(){
+    FUERA=0;let o=[];
+    if(C.src==='banco'){if(linBuildOper())o=deEstancias(LIN.stays,s=>({ll:s.mLl==null?null:s.mLl*60,sa:s.mSa==null?null:s.mSa*60,vl:s.vuelo,vs:s.vuelo}));}
+    else if(C.src==='real'&&REAL.stays){const t0=REAL.t0;
+      o=deEstancias(REAL.stays,s=>({ll:s.tIn?(s.ld||s.tIn-480)-t0:null,sa:s.sinSal||!s.tOut?null:s.tOut-t0,vl:s.vin||s.vuelo||'',vs:s.vuelo||''}));}
+    return o.concat(MIAS.map(x=>({...x,cat:x.cat||'C',mia:x})));
+  }
+  /* un día de la operación real que guarda el robot */
+  async function traeReal(dia){
+    const j=await semrTrae();const D=j?semrDias():[];
+    if(!D.length)throw new Error(SEMR.err||'no hay vuelos guardados');
+    REAL.dias=D;REAL.dia=D.some(x=>x.d===dia)?dia:(D.length>1?D[D.length-2]:D[0]).d; /* el último día completo */
+    REAL.t0=perMedianoche(REAL.dia);
+    const p=periodoDatos(REAL.t0,1,{vuelos:semrRot()});REAL.stays=p?p.stays:[];
+  }
+
+  /* ---------- rutas ---------- */
+  let RUT=new Map(),HX={};
+  const enSpot=(id,s)=>{ /* puntos de la calle que tapa el empuje, de la entrada de la PSN al spot */
+    const R=red(),a=R.N[R.ent[id]],b=R.N[R.spot[s]],dx=b[0]-a[0],dy=b[1]-a[1],q=dx*dx+dy*dy,o=[];
+    R.N.forEach((p,i)=>{let t=q?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/q:0;t=Math.max(0,Math.min(1,t));if(Math.hypot(a[0]+dx*t-p[0],a[1]+dy*t-p[1])<2)o.push(i);});
+    return o;};
+  function via(r){ /* recorrido con distancias acumuladas, en metros */
+    if(r.pts)return r;const {N,E}=red();r.pts=[N[E[r.t[0]].f],...r.t.map(i=>N[E[i].t])];r.cum=[0];
+    for(const i of r.t)r.cum.push(r.cum[r.cum.length-1]+E[i].l/SC);return r;}
+  function rutas(o,rwy){
+    const kk=[o.k,o.psn,o.dest||'',rwy||''].join('|');if(RUT.has(kk))return RUT.get(kk);
+    const R=red();let L=[];
+    if(o.k==='L'){const n=R.ent[o.psn];
+      for(const x of M.EXIT[rwy]){const r=M.camino(M.esperas([x],false),e=>e.t===n,'n'+n);if(r){L=[{r,x}];break;}}
+    }else{
+      let fin,k;
+      if(o.k==='T'){const n=R.ent[o.dest];fin=e=>e.t===n;k='n'+n;}
+      else{const h=HX[rwy]||(HX[rwy]=new Set(M.esperas(M.RWYS[rwy],true)));fin=(e,i)=>h.has(i);k=rwy;}
+      const T=M.opcionesDe(o.psn,fin,k).filter(x=>x.r),P=T.filter(x=>!x.alt);
+      L=(P.length?P:T).slice(0,2).map(x=>({r:x.r,s:x.s,d:x.d,emp:x.emp,tapa:x.s?enSpot(o.psn,x.s):[R.ent[o.psn]]}));
+    }
+    L.forEach(x=>via(x.r));RUT.set(kk,L);return L;
+  }
+
+  /* ---------- tramos: la calle entre dos cruces, para pintar lo ocupado ---------- */
+  let TRAMO=null,TPATH={},VEC=[]; /* VEC: puntos a menos de 30 m, por si dos calles van casi pegadas */
+  function tramos(){
+    const {V,E,N}=red(),n=E.length/2,p=Array.from({length:n},(_,i)=>i),f=i=>{while(p[i]!==i)i=p[i]=p[p[i]];return i;};
+    for(const v of V)if(v.length===2&&E[v[0]].ref===E[v[1]].ref)p[f(v[0]>>1)]=f(v[1]>>1);
+    VEC=N.map(a=>N.reduce((o,b,j)=>{if(Math.hypot(a[0]-b[0],a[1]-b[1])<30*SC)o.push(j);return o;},[]));
+    TRAMO=p.map((_,i)=>f(i));TPATH={};
+    for(let i=0;i<n;i++){const t=TRAMO[i],q=TPATH[t]||(TPATH[t]=new Path2D()),a=N[E[2*i].f],b=N[E[2*i].t];q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);}
+  }
+
+  /* ---------- tiempos y coincidencias ---------- */
+  let NOD,TRA,PISTA;
+  const mps=()=>C.v*.5144;
+  function visitas(o,x,t0){ /* t0 = empieza a moverse en plataforma (empuje o salida de la pista) */
+    const {E}=red(),v=o.k==='T'?mps()*.55:mps(),n=[],e=[];let a=t0,b=t0;
+    if(o.k!=='L'){const auto=/^F/.test(o.psn)||!x.s;
+      b=t0+(o.k==='T'?Math.max(60,x.emp.m/1.2):auto?Math.max(40,x.emp.m/2.5):Math.max(C.emp*60,x.emp.m/1.5+30));
+      for(const i of x.tapa)n.push({n:i,a,b,fijo:1});}
+    const r=x.r;
+    r.t.forEach((i,j)=>{const ta=b+r.cum[j]/v,tb=b+r.cum[j+1]/v,w=E[i];e.push({u:i>>1,d:i&1,a:ta,b:tb,i});
+      if(j<r.t.length-1||o.k!=='S')n.push({n:w.t,a:tb,b:tb+(j===r.t.length-1?20:0),i});});
+    return{n,e,a,b,c:b+r.m/v,v};
+  }
+  /* primera coincidencia (o todas) con lo que ya está programado */
+  function choca(V,todas){
+    const {E}=red(),H=todas?new Map():null;
+    const anota=(o,tipo,nodo,t,falta,i)=>{const c={o,tipo,nodo,t,falta,ref:i!=null?E[i].ref:''};if(!todas)return c;
+      const p=['pegado','cruce','spot','frente'],y=H.get(o);if(!y||p.indexOf(tipo)>p.indexOf(y.tipo))H.set(o,c);return null;};
+    for(const x of V.e){const L=TRA.get(x.u);if(L)for(const y of L)if(x.d!==y.d&&x.a<y.b&&y.a<x.b){
+      const c=anota(y.o,'frente',E[x.i].t,Math.max(x.a,y.a),y.b-x.a+1,x.i);if(c)return c;}}
+    for(const x of V.n)for(const k of VEC[x.n]){const L=NOD.get(k);if(L)for(const y of L)if(x.a<y.b+HOLG&&y.a<x.b+HOLG){
+      const tipo=x.fijo||y.fijo?'spot':(x.i===y.i?'pegado':'cruce');
+      const c=anota(y.o,tipo,x.n,Math.max(x.a,y.a),y.b+HOLG-x.a+1,x.i!=null?x.i:y.i);if(c)return c;}}
+    return todas?[...H.values()]:null;
+  }
+  const mete=(m,k,x)=>{const l=m.get(k);if(l)l.push(x);else m.set(k,[x]);};
+  function hueco(rwy,t){ /* primer momento libre de la pista desde t */
+    const L=PISTA[rwy]||(PISTA[rwy]=[]);let i=0;
+    for(const u of L){if(u-t>=C.sep)break;if(t-u<C.sep)t=u+C.sep;i++;}
+    return{t,i};}
+  const ocupaPista=(rwy,h)=>PISTA[rwy].splice(h.i,0,h.t);
+  function programaLlegada(o){
+    let m=null;
+    for(const w of pistasDe(C.lle)){const x=rutas(o,w)[0];if(!x)continue;const h=hueco(w,o.t),k=h.t+x.r.m/mps();if(!m||k<m.k)m={w,x,h,k};}
+    if(!m)return false;ocupaPista(m.w,m.h);o.rwy=m.w;o.x=m.x;o.tp=m.h.t;return true;
+  }
+  function programa(o){
+    let ops;
+    if(o.k==='L')ops=[{w:o.rwy,x:o.x}];
+    else if(o.k==='T')ops=rutas(o).map(x=>({w:'',x}));
+    else ops=pistasDe(C.sal).flatMap(w=>rutas(o,w).map(x=>({w,x})));
+    let m=null;
+    for(const q of ops){
+      const ini=o.k==='L'?o.tp+ROLL:o.t;let d=0,V=visitas(o,q.x,ini),por=null,falla=false;
+      if(C.esp)for(let n=0;;n++){const c=choca(V);if(!c)break;por=por||c;d+=Math.max(5,c.falta);
+        if(d>TOPE||n>80){d=0;V=visitas(o,q.x,ini);falla=true;break;}V=visitas(o,q.x,ini+d);}
+      const h=o.k==='S'?hueco(q.w,V.c):null,k=(h?h.t:V.c)+(falla?1e5:0);
+      if(!m||k<m.k-20)m={...q,d,V,por,h,k,falla};
+    }
+    if(!m)return false;
+    o.rwy=m.w;o.x=m.x;o.d=m.d;o.V=m.V;o.por=m.d>=1?m.por:null;o.hit=(C.esp&&!m.falla)?[]:choca(m.V,true);
+    if(m.h){ocupaPista(m.w,m.h);o.tp=m.h.t;}
+    for(const v of m.V.n){v.o=o;mete(NOD,v.n,v);}for(const v of m.V.e){v.o=o;mete(TRA,v.u,v);}
+    o.t0=o.k==='L'?o.tp:o.t;o.t1=o.k==='S'?o.tp+ROLL:m.V.c+15;
+    /* calles que ocupa, seguidas */
+    const {E}=red(),z=[];
+    if(o.k!=='L'&&o.x.s)z.push({r:PLT.spots[o.x.s].c,a:m.V.a,b:m.V.b});
+    for(const e of m.V.e){const r=E[e.i].ref;if(!r)continue;const u=z[z.length-1];if(u&&u.r===r&&e.a-u.b<3)u.b=e.b;else z.push({r,a:e.a,b:e.b});}
+    if(o.k==='S'&&z.length)z[z.length-1].b=Math.max(z[z.length-1].b,o.tp);
+    o.z=z;return true;
+  }
+  let LISTO=false,TURNO=0,EV=[],SINR=0,FIRMA='';
+  const pausa=()=>new Promise(r=>setTimeout(r,0));
+  /* arma el día por partes, para no congelar el celular */
+  async function arma(){
+    const yo=++TURNO;LISTO=false;SEL=null;NOD=new Map();TRA=new Map();PISTA={};RUT=new Map();HX={};SINR=0;tramos();
+    $('plsRes').textContent='Calculando…';lienzo();
+    const O=vuelos().sort((a,b)=>a.t-b.t),ok=[];let t=performance.now();
+    const cede=async()=>{if(performance.now()-t<24)return true;await pausa();t=performance.now();return yo===TURNO;};
+    for(const o of O)if(o.k==='L'){o.listo=programaLlegada(o);if(!await cede())return;}
+    /* las llegadas ya tienen pista y van primero cuando empatan */
+    O.sort((a,b)=>(a.k==='L'?a.tp+ROLL:a.t)-(b.k==='L'?b.tp+ROLL:b.t));
+    for(const o of O){if((o.k==='L'&&!o.listo)||!programa(o)){SINR++;continue;}ok.push(o);if(!await cede())return;}
+    OPS=ok.sort((a,b)=>a.t0-b.t0);OPS.forEach((o,i)=>o.i=i);
+    EV=[];for(const o of OPS){if(o.por)EV.push({o,...{c:o.por},t:o.k==='L'?o.V.a-o.d:o.t});for(const c of o.hit)EV.push({o,c,t:c.t});}
+    EV.sort((a,b)=>a.t-b.t);
+    LISTO=true;HORA=-1;tira();
+    if(!OPS.some(o=>o.t0<T+300&&o.t1>T)&&OPS.length&&!YAFUE){T=Math.max(0,OPS.reduce((m,o)=>Math.abs(o.t0-T)<Math.abs(m.t0-T)?o:m).t0);}
+    YAFUE=true;opciones();mias();muestra(true);
+  }
+
+  /* ---------- dónde va cada avión ---------- */
+  const lerpA=(a,b,f)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*f;};
+  const rumbo=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
+  function en(r,s){s=Math.max(0,Math.min(r.m,s));let lo=0,hi=r.cum.length-2;while(lo<hi){const m=(lo+hi+1)>>1;if(r.cum[m]<=s)lo=m;else hi=m-1;}
+    const a=r.pts[lo],b=r.pts[lo+1],l=r.cum[lo+1]-r.cum[lo],f=l?(s-r.cum[lo])/l:0;return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,j:lo};}
+  const porVia=(r,s)=>{const p=en(r,s),a=en(r,s-14),b=en(r,s+14);p.h=Math.atan2(b.y-a.y,b.x-a.x);return p;};
+  const porLinea=(L,f)=>{let t=0;const l=[];for(let i=1;i<L.length;i++){l.push(Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]));t+=l[i-1];}
+    let s=t*f,i=0;while(i<l.length-1&&s>l[i]){s-=l[i];i++;}const g=l[i]?Math.min(1,s/l[i]):0;
+    return{x:L[i][0]+(L[i+1][0]-L[i][0])*g,y:L[i][1]+(L[i+1][1]-L[i][1])*g,h:rumbo(L[i],L[i+1])};};
+  function sobrePista(rwy,p,ade){const op={'14L':'32R','32R':'14L','14R':'32L','32L':'14R'}[rwy],A=GEO.rw[rwy],B=GEO.rw[op],l=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/l,(B[1]-A[1])/l];
+    const t=Math.max(0,Math.min(l,(p[0]-A[0])*u[0]+(p[1]-A[1])*u[1]+ade*SC));return[A[0]+u[0]*t,A[1]+u[1]*t];}
+  /* lugar, rumbo y qué está haciendo en el momento t */
+  function estado(o,t){
+    const V=o.V,r=o.x.r,P0=GEO.pos[o.psn];
+    if(o.k==='L'){
+      if(t<o.tp+ROLL){const f=(t-o.tp)/ROLL,A=GEO.rw[o.rwy],q=r.pts[0],L=[A,sobrePista(o.rwy,q,-140),q];
+        return{...porLinea(L,1-(1-f)*(1-f)*(.6+.4*(1-f))),fase:'pista'};}
+      if(t<V.a){const p=porVia(r,0);p.fase='turno'; /* si hay varios esperando en la misma salida, quedan en fila hacia la pista */
+        const n=VIVAS.filter(q=>q!==o&&q.k==='L'&&q.x.x===o.x.x&&q.tp<o.tp&&t<q.V.a).length;p.x-=Math.cos(p.h)*45*SC*n;p.y-=Math.sin(p.h)*45*SC*n;return p;}
+      if(t<V.c){const p=porVia(r,(t-V.b)*V.v);p.fase='rueda';return p;}
+      const p=porLinea([r.pts[r.pts.length-1],[P0.x,P0.y]],Math.min(1,(t-V.c)/15));p.fase='entra';return p;
+    }
+    const emp=o.x.emp.pts,e1=emp[1]||r.pts[0];
+    const h0=/^F/.test(o.psn)||!o.x.s?rumbo([P0.x,P0.y],e1):rumbo(e1,[P0.x,P0.y]);
+    if(t<V.a)return{x:P0.x,y:P0.y,h:h0,fase:'turno'};
+    if(t<V.b){
+      const auto=/^F/.test(o.psn)||!o.x.s,dur=auto?V.b-V.a:Math.min((V.b-V.a)*.75,Math.max(30,o.x.emp.m/1.5)),f=Math.min(1,(t-V.a)/dur);
+      const L=o.x.s?[[P0.x,P0.y],e1,r.pts[0]]:[[P0.x,P0.y],r.pts[0]],p=porLinea(L,f);
+      const u=o.x.s?M.U[o.x.d]:null,h1=u?Math.atan2(u[1],u[0]):p.h;p.h=lerpA(h0,h1,f*f*(3-2*f));p.fase=f<1?'empuje':'spot';return p;}
+    if(t<V.c||o.k==='T'){
+      if(o.k==='T'&&t>=V.c){const D=GEO.pos[o.dest],p=porLinea([r.pts[r.pts.length-1],[D.x,D.y]],Math.min(1,(t-V.c)/15));p.fase='entra';return p;}
+      let s=(t-V.b)*V.v;const q=cola(o,t),tope=r.m-q.m;const p=porVia(r,Math.min(s,tope));p.fase=s>tope?'cola':'rueda';p.q=q.n;return p;}
+    if(t<o.tp){const q=cola(o,t),p=porVia(r,r.m-q.m);p.fase='cola';p.q=q.n;return p;}
+    const f=(t-o.tp)/ROLL,q=r.pts[r.pts.length-1],a=sobrePista(o.rwy,q,60),b=sobrePista(o.rwy,q,2300);
+    if(f<.2)return{...porLinea([q,a],f/.2),fase:'pista'};
+    const g=(f-.2)/.8;return{...porLinea([a,b],g*g),fase:'pista',al:g>.85?(1-g)/.15:1};
+  }
+  /* los que llegaron antes al mismo punto de espera; al despegar el primero, los demás avanzan */
+  function cola(o,t){
+    let m=0,n=0;const f=o.x.r.t[o.x.r.t.length-1];
+    for(const q of VIVAS)if(q!==o&&q.k==='S'&&q.x.r.t[q.x.r.t.length-1]===f&&q.V.c<o.V.c&&q.tp<o.tp&&t<q.tp+10&&q.V.c<=t){
+      m+=70*Math.min(1,Math.max(0,1-(t-q.tp)/10));if(t<q.tp)n++;}
+    return{m:Math.min(m,Math.max(0,o.x.r.m-20)),n};}
+
+  /* ---------- lienzo ---------- */
+  const cv=document.createElement('canvas');cv.id='plLienzo';cv.hidden=true;$('mapWrap').after(cv);
+  const cx=cv.getContext('2d');
+  let T=(()=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':').map(Number);return(h%24)*3600+m*60;})();
+  let VIVAS=[],SEL=null,JUEGA=false,raf=0,ult=0,HORA=-1,YAFUE=false,PUNTOS=[];
+  const SIL={};
+  function silueta(o){
+    const v=avDe(o.mod,o.cat),d=v&&v.d,k=d?d.b+'_'+d.l:'';if(!d)return null;
+    return SIL[k]||(SIL[k]={d,p:[avAla(d),...avWinglets(d),avEstab(d),avFus(d)].map(s=>new Path2D(s))});}
+  const activa=()=>ST.modo==='multi';
+  function lienzo(){
+    if(!activa())return;
+    const w=vw(),h=vh(),r=Math.min(devicePixelRatio||1,M.chico()?1.75:2),W=Math.round(w*r),H=Math.round(h*r);
+    if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv.style.width=w+'px';cv.style.height=h+'px';}
+    cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,W,H);PUNTOS=[];if(!LISTO)return;
+    const K=cam.k,mapa=()=>cx.setTransform(K*r,0,0,K*r,(w/2-cam.cx*K)*r,(h/2-cam.cy*K)*r);
+    const X=x=>(x-cam.cx)*K+w/2,Y=y=>(y-cam.cy)*K+h/2;
+    VIVAS=OPS.filter(o=>o.t0-.5<=T&&T<o.t1);
+    const E=red().E,oc=new Map();
+    for(const o of VIVAS){const s=o.s=estado(o,T);let u=-1;
+      if(s.j!=null&&s.fase!=='turno')u=o.x.r.t[s.j]>>1;else if(s.fase==='empuje'||s.fase==='spot')u=o.x.r.t[0]>>1;
+      if(u>=0){const t=TRAMO[u];oc.set(t,(oc.get(t)||0)+1);}}
+    mapa();cx.lineCap='round';cx.lineJoin='round';
+    for(const [t,n] of oc){cx.lineWidth=Math.max(24,9/K);cx.strokeStyle=n>1?'rgba(249,115,22,.75)':'rgba(250,204,21,.7)';cx.stroke(TPATH[t]);}
+    if(SEL&&SEL.t1>T){const q=SEL.x.r.pts,l=()=>{cx.beginPath();if(SEL.k!=='L'){const p=GEO.pos[SEL.psn];cx.moveTo(p.x,p.y);if(SEL.x.emp.pts[1])cx.lineTo(...SEL.x.emp.pts[1]);cx.lineTo(...q[0]);}else cx.moveTo(...q[0]);
+        for(const p of q)cx.lineTo(p[0],p[1]);if(SEL.k!=='S'){const p=GEO.pos[SEL.k==='T'?SEL.dest:SEL.psn];cx.lineTo(p.x,p.y);}cx.stroke();};
+      cx.lineWidth=Math.max(18,7/K);cx.strokeStyle='#083344';l();cx.lineWidth=Math.max(11,4/K);cx.strokeStyle='#06b6d4';l();}
+    /* coincidencias de este momento */
+    cx.setTransform(r,0,0,r,0,0);
+    for(const e of EV){if(e.c.t>T+25)continue;if(e.c.t<T-25||e.c===e.o.por)continue;const n=red().N[e.c.nodo];
+      cx.beginPath();cx.arc(X(n[0]),Y(n[1]),Math.max(20,60*K),0,7);cx.fillStyle='rgba(220,38,38,.2)';cx.fill();cx.lineWidth=3;cx.strokeStyle='#dc2626';cx.stroke();}
+    for(const o of VIVAS){const s=o.s,v=silueta(o),env=v?v.d.b:35,x=X(s.x),y=Y(s.y),px=Math.max(env*SC*K,M.chico()?19:22);
+      PUNTOS.push([o,x,y]);if(x<-60||y<-60||x>w+60||y>h+60)continue;
+      cx.globalAlpha=s.al==null?1:s.al;
+      if(o===SEL){cx.beginPath();cx.arc(x,y,px*.8,0,7);cx.lineWidth=3;cx.strokeStyle='#06b6d4';cx.stroke();}
+      cx.save();cx.translate(x,y);cx.rotate(s.h+Math.PI/2);
+      if(v){const z=px/env;cx.scale(z,z);cx.lineWidth=2.4/z;cx.strokeStyle='#0b1220';for(const p of v.p)cx.stroke(p);cx.fillStyle=COL[o.k];for(const p of v.p)cx.fill(p);}
+      cx.restore();cx.globalAlpha=1;}
+    const rot=K>.17||VIVAS.length<(M.chico()?4:9);
+    if(rot||SEL){cx.font='800 11px system-ui,sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.lineJoin='round';
+      for(const [o,x,y] of PUNTOS){if(!rot&&o!==SEL)continue;const t=o.v||o.psn,f=y+Math.max(24,env2(o)*K*.6+12);cx.strokeStyle='#0f172a';cx.strokeText(t,x,f);cx.fillStyle='#fff';cx.fillText(t,x,f);}}
+  }
+  const env2=o=>(ENV_STD[o.cat]||35)*SC;
+  /* sigue al mapa cuando se mueve o se acerca */
+  let pend=0;const _gcV=window.__geoCam;
+  window.__geoCam=function(){_gcV();if(activa()&&!pend)pend=requestAnimationFrame(()=>{pend=0;lienzo();});};
+
+  /* ---------- reloj ---------- */
+  let ultTxt=0;
+  function cuadro(w){
+    raf=0;if(!JUEGA||!activa())return;
+    const dt=Math.min(200,w-ult);
+    if(dt>=(M.chico()?32:15)){ult=w;T+=dt/1000*C.x;if(T>=DIA){T=DIA-1;para();}
+      lienzo();if(w-ultTxt>450){ultTxt=w;muestra(false,true);}}
+    if(JUEGA)raf=requestAnimationFrame(cuadro);
+  }
+  function para(){JUEGA=false;$('plsPlay').textContent='▶ Reproducir';muestra();}
+  function anda(){if(!LISTO)return;if(T>=DIA-2)T=0;JUEGA=true;ult=performance.now();$('plsPlay').textContent='⏸ Pausar';if(!raf)raf=requestAnimationFrame(cuadro);}
+  function va(t){T=Math.max(0,Math.min(DIA-1,t));muestra(true);}
+
+  /* ---------- panel ---------- */
+  const pon=(id,h)=>{const e=$(id);if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+  const FASE={pista:o=>(o.k==='L'?'Aterrizando por la ':'Despegando por la ')+o.rwy,entra:o=>'Entrando a la PSN '+(o.k==='T'?o.dest:o.psn),
+    empuje:o=>/^F/.test(o.psn)||!o.x.s?'Saliendo de la PSN':'Empuje hasta el spot '+o.x.s,spot:o=>'Encendiendo en el spot '+o.x.s,
+    cola:o=>'En espera para la '+o.rwy+(o.s.q?', '+(o.s.q+1)+'.º en la cola':''),
+    turno:o=>'Espera su turno'+(o.k==='L'?' al dejar la pista':' en la PSN')+(o.por?' por '+nomV(o.por.o):''),
+    rueda:o=>{const r=red().E[o.x.r.t[o.s.j]].ref;return 'Rodando'+(r?' por '+r:'');}};
+  const nomV=o=>esc(o.v||NOM[o.k]+' '+o.psn);
+  const deA=o=>o.k==='L'?o.rwy+' → '+o.psn:o.k==='S'?o.psn+' → '+o.rwy:o.psn+' → '+o.dest;
+  const TIPO={frente:'de frente',cruce:'en un cruce',pegado:'muy seguidos',spot:'con el spot o el empuje ocupado'};
+  const donde=c=>c.ref?' en '+esc(c.ref):'';
+  const fila=(o,txt,att)=>`<button ${att} class="${o===SEL?'on':''}" style="--c:${COL[o.k]}"><b>${ICO[o.k]} ${nomV(o)}</b><small>${deA(o)}</small><span>${txt}</span></button>`;
+  function calles(h){ /* minutos con al menos un avión y máximo a la vez, en la hora h */
+    const a=h*3600,b=a+3600,m={};
+    for(const o of OPS){if(o.t1<a||o.t0>b)continue;for(const z of o.z)if(z.b>a&&z.a<b)(m[z.r]=m[z.r]||[]).push([Math.max(a,z.a),Math.min(b,z.b),o]);}
+    return Object.entries(m).filter(([r])=>r!=='CATAM').map(([r,L])=>{L.sort((x,y)=>x[0]-y[0]);let oc=0,f=a;for(const [i,j] of L){if(j>f){oc+=j-Math.max(f,i);f=j;}}
+      const q=[];for(const [i,j] of L)q.push([i,1],[j,-1]);q.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);let n=0,mx=0;for(const x of q){n+=x[1];mx=Math.max(mx,n);}
+      return{r,oc:oc/36,mx,n:new Set(L.map(x=>x[2])).size};}).sort((x,y)=>y.oc-x.oc);
+  }
+  function muestra(todo,juega){
+    if(!activa())return;
+    $('plsHora').textContent=hms(T,1);const R=$('plsT');if(document.activeElement!==R||juega||todo)R.value=T;
+    if(!juega)lienzo();
+    if(!LISTO)return;
+    const n=k=>VIVAS.filter(o=>o.k===k).length,ref=new Map();
+    $('plsRes').innerHTML=VIVAS.length?`<b>${VIVAS.length}</b> en movimiento · 🛬 ${n('L')} · 🛫 ${n('S')}${n('T')?' · 🔁 '+n('T'):''}`:'Nadie se mueve ahora';
+    if($('plPanel').classList.contains('min')&&M.chico()&&!todo)return;
+    for(const o of VIVAS)for(const z of o.z)if(z.a<=T&&T<z.b)ref.set(z.r,(ref.get(z.r)||0)+1);
+    pon('plmAhora',VIVAS.length?VIVAS.map(o=>fila(o,FASE[o.s.fase](o),`data-o="${o.i}"`)).join(''):`<p class="pl-vacio">${OPS.length?'Reproduce o mueve la barra para ver el siguiente movimiento.':C.src==='mias'?'Todavía no tienes operaciones. Agrégalas abajo, en «Mis operaciones».':'No hay operaciones para simular.'}</p>`);
+    const h=Math.floor(T/3600),hh=dos(h)+':00 a '+dos(h+1)+':00';
+    if(h!==HORA||todo){HORA=h;HC=calles(h);
+      $('plmCalT').textContent='Calles de rodaje · '+hh;
+      const E1=EV.filter(e=>e.t>=h*3600&&e.t<h*3600+3600),esp=E1.filter(e=>e.c===e.o.por),hi=E1.length-esp.length;
+      $('plmCoiT').textContent=(C.esp?'Quién espera':'Coincidencias')+' · '+hh+(E1.length?' ('+E1.length+')':'');
+      pon('plmCoi',E1.length?E1.slice(0,60).map(e=>{const i=EV.indexOf(e);
+        return e.c===e.o.por?fila(e.o,`${hms(e.t)} · Espera <b>${dura(e.o.d)}</b> ${e.o.k==='L'?'al dejar la pista':'en la PSN'} para no coincidir ${TIPO[e.c.tipo]} con ${nomV(e.c.o)}${donde(e.c)}.`,`data-e="${i}"`)
+          :fila(e.o,`${hms(e.t)} · Coincide ${TIPO[e.c.tipo]} con ${nomV(e.c.o)} (${deA(e.c.o)})${donde(e.c)}.`,`data-e="${i}"`);}).join('')+(E1.length>60?`<small class="lp-note">Y ${E1.length-60} más en esta hora.</small>`:'')
+        :`<p class="pl-vacio">${C.esp?'En esta hora nadie tiene que esperar.':'En esta hora no coincide nadie.'}</p>`);}
+    const K=[...HC];for(const r of ref.keys())if(!K.some(x=>x.r===r))K.push({r,oc:0,mx:1,n:1});
+    pon('plmCal',K.length?`<table class="plm-tab"><thead><tr><th>Calle</th><th>Ocupada en la hora</th><th title="Máximo de aviones a la vez">Máx.</th><th>Ahora</th></tr></thead><tbody>${K.slice(0,TODAS?99:8).map(x=>`<tr class="${ref.has(x.r)?'oc':''}"><td><b>${esc(x.r)}</b></td><td><i style="--w:${Math.round(x.oc)}%"></i><span>${Math.round(x.oc)} %</span></td><td>${x.mx}</td><td>${ref.get(x.r)||'—'}</td></tr>`).join('')}</tbody></table>${K.length>8?`<button class="pl-b" data-mascal>${TODAS?'Ver menos':'Ver las '+K.length+' calles'}</button>`:''}`:'<p class="pl-vacio">Ninguna calle se usa en esta hora.</p>');
+    selec();
+  }
+  let HC=[],TODAS=false;
+  function selec(){
+    if(!SEL){pon('plmSel','');return;}
+    const o=SEL,c=nombres(o);
+    pon('plmSel',`<div class="pl-res plm-sel" style="--c:${COL[o.k]}"><div class="pl-tit">${ICO[o.k]} ${nomV(o)} · ${deA(o)}</div>
+      <p>${o.k==='L'?`Aterriza a las <b>${hms(o.tp)}</b> y deja la pista por <b>${o.x.x}</b>`:`Sale de la PSN a las <b>${hms(o.V.a)}</b>${o.x.s?' por el spot '+`<span class="pl-chip">${o.x.s}</span>`:''}`}. Rueda por <b>${c||'la calle de acceso'}</b> y ${o.k==='S'?`despega a las <b>${hms(o.tp)}</b>`:`llega a la PSN a las <b>${hms(o.V.c+15)}</b>`}.</p>
+      ${o.d>=1?`<p>⏳ Esperó ${dura(o.d)}${o.por?' por '+nomV(o.por.o)+donde(o.por.c||o.por):''}.</p>`:''}${o.k==='S'&&o.tp-o.V.c>=30?`<p>⏳ ${dura(o.tp-o.V.c)} en el punto de espera de la pista.</p>`:''}
+      <button class="pl-b" data-suelta>✕ Soltar</button></div>`);
+  }
+  const nombres=o=>o.z.filter((z,i)=>(z.b-z.a>12||o.z.length===1)&&(!i||o.z[i-1].r!==z.r)).map(z=>z.r).filter((r,i,a)=>r!==a[i-1]).join(' · ');
+  function tira(){ /* aviones a la vez cada 5 minutos, y en rojo donde hay coincidencias sin resolver */
+    const n=new Array(288).fill(0),x=new Set(EV.filter(e=>e.c!==e.o.por).map(e=>Math.floor(e.t/300)));
+    for(const o of OPS)for(let i=Math.max(0,Math.floor(o.t0/300));i<=Math.min(287,Math.floor(o.t1/300));i++)n[i]++;
+    const m=Math.max(4,...n);let a='',b='';n.forEach((q,i)=>{if(!q)return;const h=26*q/m,s=`M${i} 30V${(30-h).toFixed(1)}h.8V30z`;if(x.has(i))b+=s;else a+=s;});
+    $('plsTira').innerHTML=`<path class="a" d="${a}"/><path class="b" d="${b}"/>`;
+  }
+  const bot=(g,v,txt)=>`<button data-c="${g}" data-v="${v}" class="${String(C[g])===String(v)?'on':''}">${txt}</button>`;
+  const grupo=(t,l)=>`<div class="pl-lab">${t}</div><div class="pl-seg plm-seg" role="group" aria-label="${t}">${l.join('')}</div>`;
+  function opciones(){
+    pon('plmOpc',grupo('Vuelos',[bot('src','banco','Día de ejemplo'),bot('src','real','Vuelos reales'),bot('src','mias','Solo los míos')])
+      +(C.src==='real'&&REAL.dias.length?`<label class="pl-sel">Día<select id="plmDia">${REAL.dias.map(d=>`<option value="${d.d}"${d.d===REAL.dia?' selected':''}>${d.d} (${d.n} movimientos)</option>`).join('')}</select></label>`:'')
+      +grupo('Cuando dos coinciden',[bot('esp',true,'Esperan su turno'),bot('esp',false,'Sin esperas')])
+      +grupo('Sentido de la operación',[bot('dir','14','Por las 14'),bot('dir','32','Por las 32')])
+      +grupo('Aterrizan por',[bot('lle','amb','Las dos'),bot('lle','n',PIS('n')),bot('lle','s',PIS('s'))])
+      +grupo('Despegan por',[bot('sal','amb','Las dos'),bot('sal','n',PIS('n')),bot('sal','s',PIS('s'))])
+      +grupo('Velocidad de rodaje',[10,15,20].map(v=>bot('v',v,v+' nudos')))
+      +grupo('Empuje y encendido',[3,5,7].map(v=>bot('emp',v,v+' min')))
+      +grupo('Separación en la misma pista',[60,90,120].map(v=>bot('sep',v,dura(v))))
+      +`<small class="lp-note tv-nota">${LISTO?`Se simulan <b>${OPS.length}</b> movimientos.${FUERA?` ${FUERA} estancias quedaron por fuera porque su PSN no está en este mapa.`:''}${SINR?` ${SINR} no tienen ruta con las calles abiertas.`:''} `:''}${C.src==='banco'?'En el día de ejemplo la llegada lleva el número del vuelo que ese avión saca después. ':C.src==='real'?'Las horas salen de la señal de cada avión y son aproximadas; la PSN es la que se vio o, si no, la que propone la asignación. ':''}Con «Las dos», cada avión usa la pista que le quede más rápido. Es una simulación para analizar, no reemplaza las instrucciones de la torre.</small>`);
+  }
+  let FO={k:'S',psn:'',dest:'',hora:'',v:'',cat:'C'};
+  function mias(){
+    $('plmMiasT').textContent='➕ Mis operaciones'+(MIAS.length?' ('+MIAS.length+')':'');
+    const sel=(id,t,v)=>`<label class="pl-sel">${t}<select data-f="${id}"><option value="">Elige…</option>${M.LISTA.map(i=>`<option${i===v?' selected':''}>${i}</option>`).join('')}</select></label>`;
+    pon('plmForm',`<div class="pl-seg plm-seg" role="group" aria-label="Tipo">${['S','L','T'].map(k=>`<button data-k="${k}" class="${FO.k===k?'on':''}">${ICO[k]} ${NOM[k]}</button>`).join('')}</div>
+      <div class="pl-dos">${sel('psn',FO.k==='L'?'Llega a la PSN':'Sale de la PSN',FO.psn)}${FO.k==='T'?sel('dest','A la PSN',FO.dest):''}</div>
+      <div class="pl-dos"><label class="pl-sel">${FO.k==='L'?'Aterriza':'Sale'} a las<input type="time" data-f="hora" value="${FO.hora||hms(T+300)}"></label><label class="pl-sel">Vuelo<input type="text" data-f="v" maxlength="10" placeholder="Opcional" value="${esc(FO.v)}"></label>
+      <label class="pl-sel plm-cat">Cat.<select data-f="cat">${['B','C','D','E','F'].map(c=>`<option${c===FO.cat?' selected':''}>${c}</option>`).join('')}</select></label></div>
+      <button class="pl-b" data-agrega>➕ Agregar a la simulación</button><small class="lp-note">También puedes tocar la PSN en el mapa. Se guardan en este equipo y se suman a los vuelos que tengas elegidos.</small>`);
+    pon('plmLista',MIAS.map((o,i)=>`<div class="plm-mia" style="--c:${COL[o.k]}"><span><b>${ICO[o.k]} ${esc(o.v||NOM[o.k])}</b> ${hms(o.t)} · ${o.k==='T'?o.psn+' → '+o.dest:'PSN '+o.psn} · cat. ${o.cat}</span><button data-quita="${i}" aria-label="Quitar">✕</button></div>`).join('')+(MIAS.length>1?'<button class="pl-b" data-quitat>Quitar todas</button>':''));
+  }
+  function elige(o,centra){
+    SEL=o;if(o&&centra){const s=o.t0<=T&&T<o.t1?estado(o,T):null;if(s)goTo({k:Math.max(cam.k,.2),cx:s.x,cy:s.y+(M.chico()?vh()*.2/Math.max(cam.k,.2):0)},M.chico()?0:260);}
+    muestra(true);if(o)$('plBody').scrollTop=0;}
+
+  const panel=$('plPanel');
+  $('plMulti').addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.o!==undefined)elige(OPS[+d.o]===SEL?null:OPS[+d.o],true);
+    else if(d.e!==undefined){const v=EV[+d.e];if(!v)return;if(JUEGA)para();T=Math.max(0,(v.c===v.o.por?v.t+Math.min(20,v.o.d/2):v.c.t-4));const n=red().N[v.c.nodo];VIVAS=OPS.filter(o=>o.t0<=T&&T<o.t1);
+      SEL=v.o;M.encuadra({x1:n[0]-500,y1:n[1]-400,x2:n[0]+500,y2:n[1]+400});muestra(true);$('plBody').scrollTop=0;}
+    else if('suelta' in d){SEL=null;muestra(true);}
+    else if('mascal' in d){TODAS=!TODAS;muestra(true);}
+    else if(d.c){const v=typeof C[d.c]==='number'?+d.v:typeof C[d.c]==='boolean'?d.v==='true':d.v;if(C[d.c]===v&&d.c!=='src')return;
+      const antes=C[d.c];C[d.c]=v;
+      if(d.c==='src'&&v==='real'){$('plsRes').textContent='Trayendo los vuelos reales…';try{await traeReal();}catch(x){C.src=antes==='real'?'banco':antes;toast('No se pudieron traer los vuelos reales: '+x.message+'.',true);}}
+      guardaC();opciones();arma();}
+    else if(d.k){FO.k=d.k;mias();}
+    else if('agrega' in d)agrega();
+    else if(d.quita!==undefined){MIAS.splice(+d.quita,1);guardaO();mias();arma();}
+    else if('quitat' in d){MIAS=[];guardaO();mias();arma();}
+  });
+  function agrega(){
+    const m=/^(\d\d):(\d\d)/.exec(($('plmForm').querySelector('[data-f=hora]')||{}).value||'');
+    if(!FO.psn||(FO.k==='T'&&!FO.dest)){toast('Elige la PSN.',true);return;}
+    if(FO.k==='T'&&FO.dest===FO.psn){toast('El destino tiene que ser otra PSN.',true);return;}
+    if(!m){toast('Escribe la hora.',true);return;}
+    const o={k:FO.k,psn:FO.psn,t:+m[1]*3600+ +m[2]*60,v:FO.v.trim(),cat:FO.cat};if(o.k==='T')o.dest=FO.dest;
+    const p=P[o.k==='T'?o.dest:o.psn];
+    MIAS.push(o);guardaO();if(o.t<T||o.t>T+600)T=Math.max(0,o.t-30);FO.v='';FO.hora='';mias();
+    arma().then(()=>{const x=OPS.find(q=>q.mia===o);if(!x){if(LISTO)toast('Esa operación no tiene ruta con las calles que están abiertas.',true);return;}SEL=x;muestra(true);$('plBody').scrollTop=0;
+      toast(CATS.indexOf(p.max)<CATS.indexOf(o.cat)?`Agregada, pero la PSN ${o.k==='T'?o.dest:o.psn} admite hasta categoría ${p.max}.`:'Agregada a la simulación.',CATS.indexOf(p.max)<CATS.indexOf(o.cat));});
+  }
+  $('plMulti').addEventListener('input',e=>{const f=e.target.dataset.f;if(f)FO[f]=e.target.value;});
+  $('plMulti').addEventListener('change',async e=>{if(e.target.id==='plmDia'){await traeReal(e.target.value);arma();}});
+  $('plsPlay').onclick=()=>JUEGA?para():anda();
+  $('plsAtr').onclick=()=>va(T-300);$('plsAde').onclick=()=>va(T+300);
+  $('plsT').addEventListener('input',e=>{T=+e.target.value;if(!pendT)pendT=requestAnimationFrame(()=>{pendT=0;muestra();});});let pendT=0;
+  const vel=()=>document.querySelectorAll('#plsVel button').forEach(b=>b.classList.toggle('on',+b.dataset.x===C.x));
+  $('plsVel').onclick=e=>{const b=e.target.closest('[data-x]');if(b){C.x=+b.dataset.x;guardaC();vel();}};vel();
+
+  /* tocar un avión lo elige; tocar una PSN la pone en «Mis operaciones» */
+  let baja=null,ignora=0;
+  svg.addEventListener('pointerdown',e=>{baja=activa()?[e.clientX,e.clientY]:null;},true);
+  svg.addEventListener('pointerup',e=>{const q=baja;baja=null;if(!q||Math.hypot(e.clientX-q[0],e.clientY-q[1])>8)return;
+    let m=null;for(const [o,x,y] of PUNTOS){const d=Math.hypot(x-e.clientX,y-e.clientY);if(d<24&&(!m||d<m.d))m={o,d};}
+    if(m){ignora=performance.now();elige(m.o);}},true);
+  const _hn=handleNodeTap;
+  handleNodeTap=function(id){
+    if(!activa())return _hn(id);
+    if(performance.now()-ignora<400||!PLT.psn[id])return;
+    if(FO.k==='T'&&FO.psn&&id!==FO.psn)FO.dest=id;else FO.psn=id;
+    $('plmMias').open=true;panel.classList.remove('min');mias();$('plmMias').scrollIntoView({block:'nearest'});
+  };
+
+  /* la llama 45-plataforma.js en cada pinta(): entrar, salir, o rehacer si cambiaron calles o spots */
+  function sinc(){
+    const on=activa();cv.hidden=!on;
+    if(!on){if(JUEGA)para();return;}
+    try{leyPinta();}catch(e){}
+    const f=ST.cerr.join()+JSON.stringify(M.ED());
+    if(f===FIRMA){muestra(true);return;}
+    FIRMA=f;opciones();mias();muestra(true);
+    if(C.src==='real'&&!REAL.stays)traeReal().catch(x=>{C.src='banco';toast('No se pudieron traer los vuelos reales: '+x.message+'. Se usa el día de ejemplo.',true);}).then(arma);
+    else setTimeout(arma,30);
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&JUEGA)para();});
+  addEventListener('resize',()=>{if(activa())requestAnimationFrame(lienzo);});
+  window.__platVarias={sinc,C,arma,va,estado,get T(){return T;},get listo(){return LISTO;},get ops(){return OPS;},get ev(){return EV;},get mias(){return MIAS;},anda,para,calles,get sinRuta(){return SINR;},get puntos(){return PUNTOS;}};
+  if(activa())sinc();
+})();

@@ -55,7 +55,7 @@
     plat:[ /* v121 */
       [null,'🛞 Plataforma y spots',`Aquí ves a qué spot sale cada PSN, hacia dónde queda mirando el avión y por qué calles de rodaje se mueve.`],
       MENU,
-      ['#plModo','Tres movimientos',`${B('🛫 Salida','suave')} de la PSN a la pista, ${B('🔁 Traslado','suave')} de una PSN a otra y ${B('🛬 Llegada','suave')} de la pista a la PSN.`],
+      ['#plModo','Los movimientos',`${B('🛫 Salida','suave')} de la PSN a la pista, ${B('🔁 Traslado','suave')} de una PSN a otra y ${B('🛬 Llegada','suave')} de la pista a la PSN. En ${B('🔀 Varias','suave')} se mueven muchos aviones a la vez con el reloj corriendo, y ves qué calles están ocupadas y dónde coinciden dos.`],
       ['#nodes','Toca el mapa',`Toca una PSN para ver su ruta. En Traslado, la primera es el origen y la segunda el destino. Toca un spot amarillo para ver qué PSN lo usan.`],
       ['#plPanel','El resultado',`Muestra el spot recomendado, las otras opciones y las calles en orden. Si la asociación es dudosa te avisa, y en ${B('✏️ Corregir los spots','suave')} la cambias. En ${B('🚧 Calles cerradas','suave')} pruebas la ruta sin una calle.`],
       LEY,VOLVER],
