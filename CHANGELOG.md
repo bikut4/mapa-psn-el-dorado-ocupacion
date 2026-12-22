@@ -1,5 +1,9 @@
 # Historial
 
+## v138 — Plataforma avisa si la pista o las calles están cerradas por NOTAM
+- Si la pista elegida está cerrada en este momento, sale un aviso con la hora en que abre y el número del NOTAM.
+- Cuando una PSN queda sin ruta, dice qué calles están cerradas y por cuál NOTAM.
+
 ## v137 — NOTAM: alertas de operación, categorías y reporte diario
 - **🚨 Alertas de operación en T1, T2 y carga**: qué se cierra o limita, a qué hora y con qué aviones. También avisa lo
   que se cierra en la madrugada siguiente.

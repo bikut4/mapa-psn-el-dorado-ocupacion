@@ -108,6 +108,10 @@ with sync_playwright() as p:
         if lim is not True:errs.append('restricciones: '+str(lim))
         plat=plat and varias
         menu=menu and plat and pg.is_visible('#plPanel')
+        # v138: la pista cerrada por NOTAM se avisa solo en sus dos cabeceras
+        pis=pg.evaluate("""(()=>{const v=NOTAM.pistas,t=Math.floor(Date.now()/1000);NOTAM.pistas=()=>[{ref:'14R/32L',efecto:'cerrada',num:'X3/26',ini:t-60,fin:t+3600}];
+          const a=['14R','32L','14L','32R'].map(r=>+__plReg.pistaCerrada(r).includes('X3/26')).join('');NOTAM.pistas=v;return a;})()""")
+        if pis!='1100':errs.append('pista cerrada: '+pis)
         # v135: ingreso remolcado: aviso en Plataforma y en la tarjeta de la PSN (se revisan sin repetir la de salida)
         rem=pg.evaluate("""(()=>{const n=(id,c,o)=>INGR.de(id,c,o).map(x=>x.n+(x.ya?'!':'')).join();document.querySelector('#plModo [data-m=lleg]').click();handleNodeTap('E20');
           return [n('24'),n('26'),n('E18'),n('36'),n('36','C',new Set(['34'])),n('32','F'),n('47'),n('F1'),n('E1'),document.querySelectorAll('#plRes .ingr').length].join(' ');})()""")

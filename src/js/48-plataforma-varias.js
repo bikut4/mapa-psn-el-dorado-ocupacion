@@ -393,7 +393,7 @@ if(PAGINA==='plat')(function(){
       +grupo('Los traslados van',[bot('tr','rem','Remolcados'),bot('tr','rod','Rodando')])
       +(C.tr==='rem'?grupo('Velocidad con remolque',[5,8,10].map(v=>bot('vt',v,v+' nudos'))):'')
       +grupo('Separación en la misma pista',[60,90,120].map(v=>bot('sep',v,dura(v))))
-      +`<small class="lp-note tv-nota">${LISTO?`Se simulan <b>${OPS.length}</b> movimientos.${FUERA?` ${FUERA} estancias quedaron por fuera porque su PSN no está en este mapa.`:''}${SINR?` ${SINR} no tienen ruta con las calles abiertas.`:''} `:''}${C.src==='banco'?'En el día de ejemplo la llegada lleva el número del vuelo que ese avión saca después. ':C.src==='real'?'Las horas salen de la señal de cada avión y son aproximadas; la PSN es la que se vio o, si no, la que propone la asignación. ':''}Con «Las dos», cada avión usa la pista que le quede más rápido. Es una simulación para analizar, no reemplaza las instrucciones de la torre.</small>`);
+      +`<small class="lp-note tv-nota">${LISTO?`Se simulan <b>${OPS.length}</b> movimientos.${FUERA?` ${FUERA} estancias quedaron por fuera porque su PSN no está en este mapa.`:''}${SINR?` ${SINR} no tienen ruta con las calles abiertas.${RG.cierres()}`:''} `:''}${C.src==='banco'?'En el día de ejemplo la llegada lleva el número del vuelo que ese avión saca después. ':C.src==='real'?'Las horas salen de la señal de cada avión y son aproximadas; la PSN es la que se vio o, si no, la que propone la asignación. ':''}Con «Las dos», cada avión usa la pista que le quede más rápido. Es una simulación para analizar, no reemplaza las instrucciones de la torre.</small>`);
   }
   let FO={k:'S',psn:'',dest:'',hora:'',v:'',cat:'C'};
   function mias(){
