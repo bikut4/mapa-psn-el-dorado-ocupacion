@@ -258,13 +258,13 @@ if(PAGINA==='plat')(function(){
     else if(ST.psn&&(ST.modo==='sal'||(ST.dest&&ST.dest!==ST.psn))){OPS=opciones();ACT=OPS.find(o=>o.s===ST.elige)||OPS[0]||null;}
   }
   /* v135: aviso de ingreso remolcado de la PSN tocada (la de destino en un traslado) */
-  const resHtml=()=>{const id=ST.modo==='tras'&&ST.dest||ST.psn;return(id&&!ST.verSpot?INGR.html(id,ST.cat).replace(/🚜 /g,`🚜 PSN ${id}: `):'')+resHtml0();};
+  const resHtml=()=>{const id=ST.modo==='tras'&&ST.dest||ST.psn;return(id&&!ST.verSpot?INGR.html(id,ST.cat).replace(/🚜 /g,`🚜 PSN ${id}: `):'')+(id&&!ST.verSpot&&ST.modo!=='tras'?RG.pistaCerrada(ST.modo==='lleg'?ST.rwyL:ST.rwy):'')+resHtml0();};
   function resHtml0(){
     if(ST.verSpot)return spotHtml(ST.verSpot);
     if(!ST.psn)return `<p class="pl-vacio">👆 Toca una PSN en el mapa para ver su spot y su ruta, o toca un spot amarillo para ver qué PSN lo usan.</p>`;
     if(ST.modo==='tras'&&!ST.dest)return `<p class="pl-vacio">Sale de la <b>PSN ${ST.psn}</b>. Ahora toca la PSN de destino.</p>`;
     if(ST.modo==='lleg'){
-      if(!LLE||!LLE.r)return `<div class="pl-aviso">No hay ruta desde ${LLE?LLE.x:'esa salida'} hasta la PSN ${ST.psn} con las calles que están abiertas.</div>`;
+      if(!LLE||!LLE.r)return `<div class="pl-aviso">No hay ruta desde ${LLE?LLE.x:'esa salida'} hasta la PSN ${ST.psn} con las calles que están abiertas.${RG.cierres()}</div>`;
       const c=calles(LLE.r),t=LLE.r.m+entrada(ST.psn).m;
       return `<div class="pl-res"><div class="pl-tit">Pista ${ST.rwyL} → PSN ${ST.psn}</div>
         <ol class="pl-pasos"><li><i>1</i><span>Aterriza por la <b>${ST.rwyL}</b> y deja la pista por <b>${LLE.x}</b>.</span></li>
@@ -275,7 +275,7 @@ if(PAGINA==='plat')(function(){
     if(!ACT)return '';
     const o=ACT,id=ST.psn,des=ST.modo==='sal'?'Pista '+ST.rwy:'PSN '+ST.dest,solo=auto(id);
     let h=`<div class="pl-res"><div class="pl-tit">PSN ${id} → ${o.s?'Spot '+chSpot(o.s)+' → ':''}${des}</div>`;
-    if(!o.r)h+=`<div class="pl-aviso">Desde ${o.s?'el spot '+o.s:'aquí'} no hay ruta con las calles que están abiertas.</div>`;
+    if(!o.r)h+=`<div class="pl-aviso">Desde ${o.s?'el spot '+o.s:'aquí'} no hay ruta con las calles que están abiertas.${RG.cierres()}</div>`;
     else{
       const c=calles(o.r),ps=porSpots(o.r,o.s),pas=[];
       if(o.s)pas.push(`${solo?'Sale rodando':'Retrocede con remolque'} hasta el <b>spot ${o.s}</b>, sobre la calle <b>${PLT.spots[o.s].c}</b> (${metros(o.emp.m)}), y queda mirando <b>${DIRT[o.d]}</b>.`);

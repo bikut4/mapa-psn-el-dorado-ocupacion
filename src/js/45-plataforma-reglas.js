@@ -26,6 +26,13 @@ if(PAGINA==='plat')window.__plReg=(function(){
       const r=x.q==='c'?{...b,k:'calle',c:x.refs,max:x.max}:{...b,k:'spot',s:x.refs,max:x.max};
       if(x.q==='c'&&x.max==='')r.duro=1;if(Array.isArray(x.tramo)&&x.tramo.length===2)r.e=x.tramo.map(z=>/^\d/.test(z)?'PSN '+z:z);return r;});
     VER++;ACT=null;TR=new Map();}
+  /* v138: lo cerrado ahora por NOTAM: la pista elegida, y las calles o spots que pueden dejar una PSN sin ruta */
+  const hastaH=f=>f?' hasta las '+new Date((f-18000)*1000).toISOString().slice(11,16):'',
+    ntA=n=>`<a href="../notam/">NOTAM ${esc(n)}</a>`;
+  function pistaCerrada(rw){
+    try{const t=Math.floor(Date.now()/1000);return NOTAM.pistas(t,t+7*86400).filter(x=>x.efecto==='cerrada'&&!(x.ini>t)&&x.ref.split('/').includes(rw))
+      .map(x=>`<div class="pl-aviso">⛔ La pista ${esc(x.ref)} está cerrada ahora${x.fin<t+7*86400?hastaH(x.fin):''}, hora de Bogotá (${ntA(x.num)}). Elige la otra.</div>`)[0]||'';}catch(e){return '';}}
+  const cierres=()=>{const l=act().filter(r=>r.f==='notam'&&r.max==='');return l.length?' Cerrado ahora por NOTAM: '+l.map(r=>`${esc(frase(r).replace(/: cerrad[ao]s?\.$/,''))} (${ntA(r.num)})`).join('; ')+'.':'';};
   const nivel=r=>r.f==='notam'?0:r.edit||!r.f||!FU[r.f]?3:FU[r.f].r;
   const todas=()=>[...NOT,...U.mias,...DAT.reglas.map(r=>U.ed[r.id]?{...U.ed[r.id],id:r.id,edit:1}:r)];
   const activa=r=>!U.off.includes(r.id);
@@ -217,5 +224,5 @@ if(PAGINA==='plat')window.__plReg=(function(){
   function vista(){const r=VE&&todas().find(x=>x.id===VE);if(!r)return null;
     return{e:tramosDe(r).flatMap(s=>[...s]),s:[...(r.s||[]),...(r.vs||[])],p:[...(r.p||[]),...(r.vp||[])]};}
   const filtra=(t,x)=>{FIL=t+':'+x;VE=null;pinta();};
-  return{prepara,ctx,enRuta,deSpot,remol,avisos,frase,fuente,pinta,vista,filtra,act,de,tramo,publicada,get ver(){return VER;},todas,FU,leeNotam,pesa,nivel,get cedidas(){act();return CED;}};
+  return{pistaCerrada,cierres,prepara,ctx,enRuta,deSpot,remol,avisos,frase,fuente,pinta,vista,filtra,act,de,tramo,publicada,get ver(){return VER;},todas,FU,leeNotam,pesa,nivel,get cedidas(){act();return CED;}};
 })();
