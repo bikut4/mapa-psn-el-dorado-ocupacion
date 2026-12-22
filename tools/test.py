@@ -127,6 +127,14 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           localStorage.setItem('psn_v133_notam_hist',JSON.stringify({t:H.t,c:[{ts:Date.UTC(2026,11,20,12)/1000,f:'x',m:'solo',l:['C9001/26']},{ts:Date.UTC(2026,11,21,12)/1000,f:'x',m:'solo',l:['C9001/26','C9004/26']}]}));
           const h2=NOTAM.deDia(Date.UTC(2026,11,21,5)/1000)===Date.UTC(2026,11,20,12)/1000&&NOTAM.deDia(1)===null;NOTAM.vista(Date.UTC(2026,11,20,12)/1000);const h3=NOTAM.todos().length===1;NOTAM.vista(null);
           localStorage.removeItem('psn_v133_notam_hist');NOTAM.quita();return v&&a&&d&&m&&h&&h2&&h3&&!!window.__geoOn;})()""")
+        # v136: elegir la fecha hace la consulta y abre el análisis de ese día
+        pg.evaluate("NOTAM.guarda(NOTAM.lista('C9001/26 NOTAMN A) SKBO B) 2612200000 C) 2612302359 D) DLY 0500-1000 E) TWY P CLSD ENTRE TWY D Y TWY B').lista,'solo','prueba')")
+        pg.evaluate("(()=>{const c=document.getElementById('ntCal');c.value='2026-12-25';c.dispatchEvent(new Event('change'));})()")
+        pg.wait_for_function("document.querySelectorAll('#ntInfC .ni-c').length===1",timeout=9000)
+        inf=pg.evaluate("""(()=>{const t=document.getElementById('ntInfC').textContent,x=__notam.informeTxt();
+          const r=document.getElementById('ntInf').classList.contains('open')&&t.includes('25 dic 2026')&&t.includes('00:00 a 05:00')&&t.includes('no se puede usar')&&x.includes('C9001/26')&&__notam.D.length===1;
+          document.querySelector('[data-ni="mapa"]').click();const m=!document.getElementById('ntInf').classList.contains('open')&&__notam.ST.abierto==='C9001/26';localStorage.removeItem('psn_v133_notam_hist');NOTAM.quita();return r&&m;})()""")
+        notam=notam and inf
         menu=menu and notam and pg.is_visible('#ntPanel')
         # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
         pg.goto(U+'textos/index.html');pg.wait_for_timeout(300)

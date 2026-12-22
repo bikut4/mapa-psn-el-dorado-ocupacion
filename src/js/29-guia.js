@@ -63,7 +63,8 @@
     notam:[ /* v133 */
       [null,'📢 NOTAM del aeropuerto',`Aquí ves los avisos oficiales (NOTAM) que afectan a El Dorado: qué cierran o limitan, a qué hora y por cuánto tiempo.`],
       MENU,
-      ['#ntDia','Elige el día',`Con ${B('‹','suave')} y ${B('›','suave')} cambias de día, o tocas la fecha. Todo el análisis y el mapa cambian a ese día, en hora de Bogotá.`],
+      ['#ntDia','Elige el día',`Con ${B('‹','suave')} y ${B('›','suave')} cambias de día, o tocas la fecha para elegirla en el calendario. Al elegirla se hace la consulta y se abre el análisis de ese día, en hora de Bogotá.`],
+      ['#ntInfo','El análisis del día',`${B('📋 Análisis de este día','suave')} describe cada NOTAM vigente: qué afecta, a qué hora y cuánto dura. Lo puedes copiar, imprimir o guardar en PDF.`],
       ['#ntHoras','La hora',`Por defecto ves todo el día. Mueve la barra para ver qué está activo a una hora exacta.`],
       ['#ntLista','La lista',`Marca o desmarca cada NOTAM para verlo u ocultarlo en el mapa. Tócalo para acercarte y leer el texto original y la afectación.`],
       ['#ntCarga','Verificar cada día',`${B('🔄 Verificar los NOTAM del día','suave')} abre la lista oficial de la Aerocivil. Descargas los PDF y los cargas aquí: la página los interpreta sola.`],

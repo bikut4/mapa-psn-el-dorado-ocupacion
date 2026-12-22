@@ -3,7 +3,7 @@
 {"n":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C AND BLW"},
 {"n":"C4440/26","par":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 Y TWY B16 LTD, AUTH INICIO DE ENG SOLO EN SPOT 5"},
 {"n":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 AND TWY B16 LTD, AUTH ENG START ONLY ON SPOT 5"},
-{"n":"C4490/26","par":"A3181/26","c":"PERM","tit":"Zona restringida SKR45 con límites nuevos","e":"ZONA RESTRINGIDA SKR45 CAMBIA BDRY LATERALES: RADIO 0.5NM CENTRO 043840.695W0740544.365W.","res":1,"nota":"En la fuente la latitud sale con W; se lee como N. Va del suelo a 1.000 ft (AIP ENR 5.1 y 6.2).","ll":[4.644638,-74.095657,926]},
+{"n":"C4490/26","par":"A3181/26","c":"PERM","tit":"Zona restringida SKR45 con límites nuevos","e":"Cambian los límites laterales de la zona restringida SKR45: radio de 0,5 millas náuticas con centro en 04°38'40.695\" N, 074°05'44.365\" W.","res":1,"nota":"En la fuente la latitud sale con W; se lee como N. Va del suelo a 1.000 ft (AIP ENR 5.1 y 6.2).","ll":[4.644638,-74.095657,926]},
 {"n":"A3181/26","c":"PERM","e":"RESTRICTED AREA SKR45 CHANGED LATERAL BDRY RADIUS 0.5NM CENTER 043840.695W0740544.365W. GND TIL 1000FT","res":1},
 {"n":"C4227/26","par":"A2973/26","c":"PERM","tit":"Salidas normalizadas (SID): obstáculos actualizados","e":"Actualiza los datos de 12 árboles (BO9013 a BO9093) que son obstáculo para las salidas SID de las pistas 14L, 14R, 32L y 32R. Reemplaza al C4226/26. Ref. AIP AD 2.24.","res":1},
 {"n":"A2973/26","c":"PERM","e":"Versión en inglés del C4227/26. NOTAM A2964/26 IS RPLC.","res":1},

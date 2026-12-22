@@ -1,5 +1,13 @@
 # Historial
 
+## v136 — Análisis de los NOTAM del día que elijas
+- En **📢 NOTAM**, al elegir una fecha en el calendario se hace la consulta y se abre el **análisis de ese día**:
+  resumen, horas de cada afectación y, por cada NOTAM vigente, qué dice en palabras sencillas, qué afecta, a qué
+  hora, su vigencia, cuánto le queda, el límite de la AIP y el texto original.
+- Dice con qué lista se hizo la consulta y avisa si está por confirmar. Un día pasado usa la lista guardada de ese día.
+- **📋 Copiar** lo deja listo para pegar en un correo o en WhatsApp, y **🖨️ Imprimir o PDF** lo guarda.
+- **🗺️ Ver en el mapa** en cada NOTAM lleva a la calle, el spot o la PSN que afecta.
+
 ## v135 — Aviso de ingreso remolcado en cada PSN
 - Al tocar una PSN en Restricciones, Ocupación, Línea del tiempo, Tiempo real y Plataforma sale **🚜 Ingreso
   remolcado** cuando la AIP lo exige, con la fuente. Es solo un aviso: no bloquea nada.
