@@ -309,6 +309,7 @@ function linBloqueadas(i){
 }
 function paintLinea(g){
   const oc=linEn(LIN.i),blq=linBloqueadas(LIN.i);
+  {const vo=id=>(typeof visOf==='function')?visOf(id):id;marcaOcupadas(new Set([...oc.keys()].map(vo)),new Set([...blq].map(vo)));}
   const prev=LIN.i>0?linEn(LIN.i-1):new Map();
   const vist=new Set();
   for(const id0 of blq){
@@ -619,7 +620,7 @@ addEventListener('keydown',e=>{
 });
 const _hnt53=handleNodeTap;handleNodeTap=function(id){if(LIN.on)linInfo(id);return _hnt53(id);};
 const _po51=paintOcu;paintOcu=function(){
-  if(LIN.on){const g=$('g-ocu');g.replaceChildren();if(LAY.ocu)paintLinea(g);return;}
+  if(LIN.on){const g=$('g-ocu');g.replaceChildren();if(LAY.ocu)paintLinea(g);else marcaOcupadas(null);return;}
   _po51();
 };
 const _sync51=window.__v28Sync;window.__v28Sync=function(){if(_sync51)_sync51();linBarPos();};

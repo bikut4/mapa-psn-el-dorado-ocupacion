@@ -21,22 +21,19 @@ function leyItems(){
   let ocu=false;try{ocu=P==='ocu'&&LAY.ocu&&!lin&&OCU&&(OCU.aeronaves||[]).length>0;}catch(e){}
   /* lo de base: qué es contacto y qué es remota */
   it.push(leyItem('var(--m-con)','f','Contacto'),leyItem('var(--m-rem)','f','Remota'));
+  /* v124: ya no hay círculos de ocupación: lo ocupado se ve destacado y lo vacío tenue */
+  const OCV=[leyItem('var(--m-con)','f','Ocupada (destacada)'),leyItem('#94a3b8','r','Vacía (tenue)')];
   if(lin){
-    it.push(leyItem('#a16207','r','Criterio propio'),leyItem('#0284c7','r','Por la sala'),
-      leyItem('#0d9488','r','Confirmada ADS-B'),leyItem('var(--m-ok)','t','Llega','↓'),
-      leyItem('#64748b','t','Sale','↑'),leyItem('var(--m-bad)','d','Cerrada'));
+    it.push(...OCV,leyItem('var(--m-ok)','t','Llega','↓'),leyItem('#64748b','t','Sale','↑'),leyItem('var(--m-bad)','d','Cerrada por restricción'));
   }else if(asg){
-    it.push(leyItem('#a16207','d','Criterio propio'),leyItem('#7dd3fc','d','Por la sala'),leyItem('#14b8a6','d','Confirmada ADS-B'));
+    it.push(...OCV);
   }else if(vivo&&P==='vivo'){ /* v100: en Operación en tiempo real manda el tipo de operación */
     const C=window.TV_OPCOL||{};
     it.length=0;
     it.push(leyItem(C.nal,'f','Nacional'),leyItem(C.int,'f','Internacional'),leyItem(C['?'],'f','Por confirmar'),
-      leyItem('#94a3b8','r','PSN vacía (tenue)'),...((window.__tvf&&__tvf.tabOcupa&&__tvf.tabOcupa().size)?[leyItem('#059669','d','Ocupada por el tablero')]:[]),...((window.__tvBloq&&__tvBloq().size)?[leyItem('#dc2626','r','Cerrada por restricción (✕ PSN que la cierra)')]:[]),leyItem('#64748b','t','Categoría del avión','C'),leyItem('#64748b','d','Sin señal, último visto'));
-  }else if(vivo){
-    it.push(leyItem(VIVO_COL.ambas,'d','Coinciden'),leyItem(VIVO_COL.distinto,'d','Avión distinto'),
-      leyItem(VIVO_COL.solo_os,'d','Solo OpenSky'),leyItem(VIVO_COL.solo_op,'d',vivoTxt('solo_op')));
-  }else if(ocu){
-    it.push(leyItem('#14b8a6','d','Con avión (ADS-B)'));
+      leyItem('#94a3b8','r','PSN vacía (tenue)'),...((window.__tvBloq&&__tvBloq().size)?[leyItem('#dc2626','r','Cerrada por restricción (✕ PSN que la cierra)')]:[]),leyItem('#64748b','t','Categoría del avión','C'));
+  }else if(vivo||ocu){
+    it.push(...OCV);
     if(window.__geoOn)it.push(leyItem('#0f172a','f','Avión rodando'));
   }
   if(sel||state.activeScenario){

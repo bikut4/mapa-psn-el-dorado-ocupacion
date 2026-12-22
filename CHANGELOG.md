@@ -1,5 +1,13 @@
 # Historial
 
+## v124 — Sin círculos de ocupación; PSN vacías tenues en todos los apartados
+- Se quitaron los círculos que avisaban ocupación (los de asignación, los punteados, los de llegada y
+  salida de la línea del tiempo y el punteado del tablero en tiempo real). Solo quedan los de
+  selección y los de restricción.
+- Como en Operación en tiempo real, ahora en Ocupación y en la Línea del tiempo las PSN ocupadas se
+  ven destacadas y las vacías tenues; las cerradas por restricción quedan a media luz con su círculo
+  rojo. Quién la ocupa y por qué sigue en la ventana de cada PSN. La leyenda cambió igual.
+
 ## v123 — Plataforma más rápida en el celular
 - Al elegir una PSN la ruta aparece de una vez. Los guiones de la ruta ya no se mueven: esa animación
   obligaba al celular a redibujar todo el mapa sin parar.
