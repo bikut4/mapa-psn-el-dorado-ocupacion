@@ -2252,7 +2252,7 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 .anl-fecha{margin-left:10px;font-weight:600;opacity:.9;font-size:.9em}
 .anl-fecha:not(:empty)::before{content:'📅 '}
 :root body .tv-fecha{font-weight:600;color:var(--text-secondary);font-size:.9em}
-/* ===== v128: varias operaciones a la vez (plataforma/) ===== */
+/* ===== v129: varias operaciones a la vez (plataforma/) ===== */
 #plLienzo{position:fixed;inset:0;z-index:1;pointer-events:none}#plLienzo[hidden],.pl-sim[hidden],#plMulti[hidden]{display:none}
 .pl-panel .tv-tabs{gap:4px}.pl-panel .tv-tabs button{padding:7px 3px;font-size:.8rem;white-space:nowrap}
 .pl-sim{padding:4px 12px 8px;border-bottom:1px solid var(--border-color)}

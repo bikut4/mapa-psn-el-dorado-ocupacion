@@ -267,7 +267,7 @@ function renderMap(){
     const n=nodes[id],af=allAff.get(id),isSel=state.selected.includes(id),scCat=state.scenarioAssign[id];
     const remNow=isRemotePos(id);
     const subEl=n.g.querySelector('text.sublb');
-    if(subEl&&subEl.textContent==='REM')subEl.style.display=remNow?'':'none';
+    if(subEl&&TXT.orig(subEl.firstChild)==='REM')subEl.style.display=remNow?'':'none';
     const hasSelRes=isSel&&state.selected.length>1&&selResMap.has(id);
     let c='';
     const hasNoTow=af&&af.reasons.some(r=>r.noTow);

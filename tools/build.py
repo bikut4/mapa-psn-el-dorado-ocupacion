@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Arma el menú (index.html) y las tres páginas desde src/ y data/.  Uso:  python3 -I tools/build.py [--check]"""
-import io,os,sys,glob,re
+import io,os,sys,glob,re,json
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 def leer(p):return io.open(R+p,encoding='utf-8').read()
 def cadena(s):
@@ -25,7 +25,13 @@ PAGINAS=[('restr','restricciones','Restricciones'),('ocu','ocupacion','Ocupació
 TIT='<title>El Dorado · Mapa real de posiciones (PSN)</title>'
 # v96: el manual de estilo (src/estilo.js) va dentro del menú y de cada página
 EST=leer('src/estilo.js')
-menu=leer('src/menu.html');assert '/*@@ESTILO@@*/' in menu
+# v128: textos editables: src/textos.js va en todas las páginas; el editor (textos/) lleva la lista
+# de textos sacada del código (tools/textos.py) y los pasos de las guías
+TXJ=leer('src/textos.js')
+sys.path.insert(0,R+'tools');sys.dont_write_bytecode=True;import textos
+def incr(o):return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','<\\/').replace('\u2028','').replace('\u2029','')
+menu=leer('src/menu.html');assert '/*@@ESTILO@@*/' in menu and '/*@@TEXTOS@@*/' in menu
+menu=menu.replace('/*@@TEXTOS@@*/',TXJ)
 salida={'index.html':menu.replace('/*@@ESTILO@@*/',EST),'manifest.webmanifest':leer('src/pwa/manifest.webmanifest')}
 for m,d,nom in PAGINAS:
     head=leer('src/head.html');assert TIT in head
@@ -33,7 +39,11 @@ for m,d,nom in PAGINAS:
     j=js.replace("'/*%PAGINA%*/'","'"+m+"'",1)
     # cada parte ya termina en salto de línea; se pegan tal cual
     salida[d+'/index.html']=(head+'<style>\n'+leer('src/styles.css')+'</style>\n'+
-        leer('src/body.html')+'<script>\n'+EST+j+'</script>\n'+leer('src/tail.html'))
+        leer('src/body.html')+'<script>\n'+EST+TXJ+j+'</script>\n'+leer('src/tail.html'))
+ed=leer('src/textos.html')
+for a,b in (('/*@@ESTILO@@*/',EST),('/*@@TEXTOS@@*/',TXJ),('/*@@CATALOGO@@*/[]',incr(textos.catalogo(R))),('/*@@PASOS@@*/null',textos.pasos_js(leer('src/js/29-guia.js')))):
+    assert ed.count(a)==1,a;ed=ed.replace(a,b)
+salida['textos/index.html']=ed
 # v106: copia de la app de Swing gate (bikut4/mapa-psn-el-dorado, swing-gate/index.html) para verla
 # dentro de Operación en tiempo real. Se le agrega un puente: no guarda nada y recibe los vuelos.
 sg=leer('src/vendor/swing-gate.html');assert '</head>' in sg and '</body>' in sg

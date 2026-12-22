@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg.goto(U+'index.html');pg.wait_for_timeout(300)
         menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
-        menu=menu==7 and pg.evaluate("PAGINA")=='restr'
+        menu=menu==8 and pg.evaluate("PAGINA")=='restr'
         guia=pg.evaluate("!!(window.__guia&&__guia.abierta())")   # v89: la guía se abre sola la primera vez
         pg.evaluate("__guia.cierra();document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
         guia=guia and pg.is_visible('#openRules')
@@ -80,7 +80,7 @@ with sync_playwright() as p:
           const a=__plat.opciones('31','32R')[0].s==='15'&&__plat.opciones('31','14L')[0].s==='16'&&__plat.opciones('107','14L')[0].s==='33';
           document.querySelector('#plModo [data-m=tras]').click();handleNodeTap('45');handleNodeTap('104');const t=__plat.ruta().m>500;
           document.querySelector('#plModo [data-m=lleg]').click();const l=__plat.ruta().m>100;return mal===0&&a&&t&&l&&!!window.__geoOn;})()""")
-        # v128: varias a la vez: arma el día, reproduce, y con esperas casi nadie queda coincidiendo
+        # v129: varias a la vez: arma el día, reproduce, y con esperas casi nadie queda coincidiendo
         pg.click('#plModo [data-m=multi]');pg.wait_for_function('__platVarias.listo',timeout=60000)
         varias=pg.evaluate("""(async()=>{const V=__platVarias,O=V.ops;V.va(7*3600);const viva=O.some(o=>o.t0<=V.T&&V.T<o.t1);
           const orden=O.every(o=>o.t1>o.t0&&o.V.c>=o.V.a&&(o.k!=='S'||o.tp>=o.V.c)&&(o.k!=='L'||o.V.a>=o.tp));
@@ -91,10 +91,17 @@ with sync_playwright() as p:
           document.querySelector('#plModo [data-m=sal]').click();return ok&&document.getElementById('plLienzo').hidden;})()""")
         plat=plat and varias
         menu=menu and plat and pg.is_visible('#plPanel')
+        # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
+        pg.goto(U+'textos/index.html');pg.wait_for_timeout(300)
+        txt=pg.evaluate("document.querySelectorAll('.it').length")>=60
+        pg.evaluate("TXT.pon('Filtros','Filtrado');TXT.pon('Quedan {1} aviones','Van {1}');TXT.ponPaso('restr|El menú',{t:'Otro',d:'[a]'},{t:'El menú',d:''})")
+        abre(pg,'restricciones')
+        txt=txt and pg.evaluate("(()=>{toast('Quedan 5 aviones');const a=TXT.paso('restr','El menú','')[0]==='Otro';return new Promise(r=>setTimeout(()=>{const t=document.body.textContent;const b=t.includes('Filtrado')&&t.includes('Van 5')&&!PRISTINE.body.includes('Filtrado');TXT.borra();r(a&&b&&!document.body.textContent.includes('Filtrado'));},60));})()")
+        menu=menu and txt
         ok=(guia and menu and esq and n>130 and afecta>0 and ocup and lin>0 and oper>300 and pasos==96 and sem>2000 and semp==336 and capas
             and per>2000 and perp==336 and perc>=5 and permn>10 and permx<=137 and not errs)
-        print(('OK  ' if ok else 'FALLA')+'  %-11s plataforma=%s guía=%s manto/análisis=%s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
-              nombre,plat,guia,mant and anl,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
+        print(('OK  ' if ok else 'FALLA')+'  %-11s textos=%s plataforma=%s guía=%s manto/análisis=%s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
+              nombre,txt,plat,guia,mant and anl,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
         if not ok:fallos.append(nombre)
         if '--shot' in sys.argv:pg.screenshot(path=R+'tools/_shot_'+nombre+'.png')
         c.close()

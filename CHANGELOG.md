@@ -1,6 +1,6 @@
 # Historial
 
-## v128 — Varias operaciones a la vez en Plataforma
+## v129 — Varias operaciones a la vez en Plataforma
 - En **🛞 Plataforma y spots** hay un apartado nuevo, **🔀 Varias**: el día completo con las llegadas y
   las salidas moviéndose a la vez por sus calles y spots. Tiene reloj, reproducción y tres velocidades.
 - Se ve qué tramos de calle están ocupados en cada momento, qué tan ocupada está cada calle en la hora y
@@ -9,6 +9,15 @@
   esperas**, para ver todas las coincidencias. En la pista salen y llegan con una separación mínima.
 - Se simula el día de ejemplo, un día de vuelos reales o solo tus operaciones. Puedes agregar
   llegadas, salidas y traslados propios, y cambiar el sentido, las pistas y los tiempos.
+
+## v128 — Editor de textos
+- Entrada nueva **🔤 Editor de textos** en el menú de inicio: la lista de los textos de la aplicación (menús,
+  botones, avisos, leyendas y los pasos de cada guía), con buscador y por sección. Escribes encima y
+  queda guardado en tu equipo; **↺ Original** devuelve cada uno.
+- En cualquier sección, **☰ Menú → 🔤 Editar textos**: tocas un texto en pantalla y lo cambias ahí mismo.
+- Los textos con datos llevan {1}, {2}…: es el número o nombre que pone la aplicación.
+- Se pueden exportar, importar en otro equipo y restaurar todos. Para que los vea todo el mundo, el
+  editor copia los textos y abre el archivo en GitHub: solo se publican si tú lo confirmas allá.
 
 ## v127 — Las guías salen solas una sola vez
 - La guía de cada sección se abre sola **solo la primera vez que entras a esa sección en este

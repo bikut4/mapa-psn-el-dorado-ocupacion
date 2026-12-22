@@ -133,7 +133,7 @@ function linBuildOper(){
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
       const ga=!!it.ga;
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
-        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',mLl:it.mLl,mSa:it.mSa, /* v128: minuto exacto de aterrizaje y de salida, para la simulación de plataforma */
+        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',mLl:it.mLl,mSa:it.mSa, /* v129: minuto exacto de aterrizaje y de salida, para la simulación de plataforma */
         motivo:(ga?GA_MOTIVO:'')+(it.noche?'pernocta · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});
     }
   }
