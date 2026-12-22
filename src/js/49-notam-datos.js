@@ -13,8 +13,10 @@
    Las horas del NOTAM vienen en UTC; aquí todo queda en segundos y se muestra en hora de Bogotá. */
 var NOTAM=(function(){
   const EMBN=/*@notam@*/;
-  const KL='psn_v133_notam',KU='psn_v133_notam_ubi',KH='psn_v133_notam_hist',MAXH=400;
+  const KR='psn_v144_notam_rob',KL='psn_v133_notam',KU='psn_v133_notam_ubi',KH='psn_v133_notam_hist',MAXH=400;
   const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}};
+  /* v144: lo último que dejó el robot diario (rama «notam») queda guardado para todas las páginas */
+  {const r=lee(KR,null);if(r&&Array.isArray(r.lista)&&r.lista.length&&Date.parse(r.consulta)>Date.parse(EMBN.consulta))Object.assign(EMBN,r);}
   /* ---------- fechas ---------- */
   function fecha(s){ /* 2610180000 o 2026-10-18 00:00 */
     s=String(s||'').trim();let m=/^(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/.exec(s);
@@ -185,7 +187,9 @@ var NOTAM=(function(){
   /* la última consulta hecha hasta el final de ese día; null si no hay */
   const deDia=fin=>{const c=hist().c.filter(x=>x.ts<fin).pop();return c?c.ts:null;};
   function vista(ts){if(ts===VIS)return;VIS=ts;G=null;}
-  function crudos(){const v=VIS&&deCon(VIS);if(v)return v;const u=lee(KL,null);if(!u||!Array.isArray(u.lista))return EMBN.lista;if(u.modo==='solo')return u.lista;
+  /* lo que cargó el usuario; deja de mandar cuando el robot trae una lista oficial posterior */
+  const mia=()=>{const u=lee(KL,null);return u&&EMBN.robot&&Date.parse(EMBN.consulta)/1000>u.ts?null:u;};
+  function crudos(){const v=VIS&&deCon(VIS);if(v)return v;const u=mia();if(!u||!Array.isArray(u.lista))return EMBN.lista;if(u.modo==='solo')return u.lista;
     const n=new Set(u.lista.map(x=>x.n).concat(u.baja||[]));/* si se va una versión (español o inglés), se va la pareja */
     const pa=x=>x.par||(EMBN.lista.find(y=>y.par===x.n)||{}).n;return u.lista.concat(EMBN.lista.filter(x=>!n.has(x.n)&&!n.has(pa(x))));}
   function todos(){
@@ -200,9 +204,9 @@ var NOTAM=(function(){
     }
     return G=o;
   }
-  const estado=()=>{const u=lee(KL,null);return{emb:EMBN,mio:u};};
+  const estado=()=>({emb:EMBN,mio:mia()});
   function guarda(l,modo,fuente,baja){
-    let u=lee(KL,null);
+    let u=mia();
     if(modo==='suma'&&u&&u.lista){const n=new Set(l.map(x=>x.n).concat(baja||[]));l=l.concat(u.lista.filter(x=>!n.has(x.n)));baja=(baja||[]).concat(u.baja||[]);if(u.modo==='solo')modo='solo';}
     localStorage.setItem(KL,JSON.stringify({modo,ts:Math.floor(Date.now()/1000),fuente,lista:l,baja:baja||[]}));G=null;VIS=null;
     /* la consulta queda en el historial; si el navegador no tiene espacio se sueltan las más viejas */
@@ -214,10 +218,26 @@ var NOTAM=(function(){
   }
   const olvidaCon=ts=>{const h=hist();h.c=h.c.filter(x=>x.ts!==ts);const us=new Set(h.c.flatMap(c=>c.l));for(const n in h.t)if(!us.has(n))delete h.t[n];localStorage.setItem(KH,JSON.stringify(h));if(VIS===ts)vista(null);try{__touch();}catch(e){}};
   /* v136: lista más nueva publicada en el sitio (data/notam.json); devuelve si cambió */
-  function renueva(d){if(!d||!Array.isArray(d.lista)||!d.lista.length||!(Date.parse(d.consulta)>Date.parse(EMBN.consulta)))return false;Object.assign(EMBN,d);G=null;return true;}
+  function renueva(d){if(!d||!Array.isArray(d.lista)||!d.lista.length||!isFinite(Date.parse(d.consulta)))return false;
+    const mas=Date.parse(d.consulta)-Date.parse(EMBN.consulta),fa=JSON.stringify(d.fallo||null)!==JSON.stringify(EMBN.fallo||null);
+    if(mas<0||(!mas&&!fa))return false;
+    delete EMBN.robot;delete EMBN.fallo;delete EMBN.sigue;delete EMBN.malos;Object.assign(EMBN,d);G=null;
+    if(d.robot)try{localStorage.setItem(KR,JSON.stringify(d));}catch(e){}
+    return true;}
+  /* busca la lista publicada: la del sitio y la del robot diario.  Con doble clic (sin servidor) las pide al repositorio */
+  const RAMA='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado-ocupacion/';
+  async function trae(){
+    const pide=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
+      try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store',signal:c.signal});return r.ok?await r.json():null;}catch(e){return null;}finally{clearTimeout(t);}};
+    const x=(await Promise.all([/^https?:$/.test(location.protocol)?'../data/notam.json':RAMA+'main/data/notam.json',RAMA+'notam/notam.json'].map(pide))).filter(Boolean);
+    return x.map(renueva).some(Boolean)?'nueva':x.length?'igual':'sin';}
+  /* v144: NOTAM que siguen vigentes pero cuya serie no viene en los archivos leídos (p. ej. la D): no se pueden dar por
+     cancelados, así que se conservan.  r = lo que devolvió lista() */
+  function sigue(antes,r,t){const S=new Set([...r.lista.map(x=>x.n),...r.fuera,...r.malos].map(n=>n[0])),ya=new Set([...r.lista.map(x=>x.n),...r.baja]);
+    return r.lista.length?antes.filter(x=>!S.has(x.n[0])&&!ya.has(x.n)&&(/PERM/.test(x.c)||fecha(x.c)>t)):[];}
   function quita(){localStorage.removeItem(KL);G=null;try{__touch();}catch(e){}}
   function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}
   const pide=(tp,t0,t1)=>{const o=[];for(const n of todos()){if(n.ef!=='cerrada'&&n.ef!=='limitada')continue;
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
-  return{renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
+  return{trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
 })();

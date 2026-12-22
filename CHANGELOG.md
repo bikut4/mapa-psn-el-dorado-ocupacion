@@ -1,5 +1,17 @@
 # Historial
 
+## v144 — Informe de NOTAM en un archivo suelto
+
+- Hay un archivo HTML aparte, para abrir en tu equipo sin internet, que solo hace el informe diario de NOTAM: eliges
+  el día, presionas un botón y descarga un Excel con dos hojas, Detallado y Clásico. Ahí mismo se carga una lista más
+  nueva (los PDF de la Aerocivil o el texto pegado) y se ve de cuándo es la lista usada.
+- Trae a la vista el botón «🔄 Actualizar los datos ahora»: trae en cualquier momento la última lista publicada, dice de
+  cuándo es y muestra los pasos para cargar la oficial. Dice si ya se verificó hoy.
+- La página de NOTAM y el archivo suelto buscan solos, al abrirse, si hay una lista publicada más nueva.
+- **Los NOTAM se actualizan solos cada día a la 01:00** (hora de Bogotá): un robot baja los PDF Charlie2 y Alfa2 de la
+  Aerocivil, con su permiso, y deja la lista para todos. Si la descarga o la lectura falla, queda la última lista buena
+  y la página lo dice. Un NOTAM vigente de una serie que no viene en esos PDF (la D) se conserva hasta que venza.
+
 ## v143 — Botón para quitar el fondo del mapa
 - En todas las secciones con mapa real (Restricciones, Ocupación, Línea del tiempo, Tiempo real,
   Plataforma, NOTAM y Edición) hay un botón **🛰 Ver fondo / Quitar fondo** junto a Capas.

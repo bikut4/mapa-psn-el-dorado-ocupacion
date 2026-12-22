@@ -83,7 +83,7 @@
       ['#zsave','Guardar',`${B('💾 Guardar','suave')} descarga una copia de la aplicación con tus cambios, para compartirla o abrirla en otro equipo.`],
       ['#ed-guia','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras.`]]
   }[PAGINA];
-  if(!P)return;
+  if(!P||window.SOLO_INFORME)return;
   const TODOS0=P.slice();
   const KEY='psn_v89_guia_'+PAGINA;
   const g=document.createElement('div');g.className='g-tour';g.hidden=true;g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gTit');

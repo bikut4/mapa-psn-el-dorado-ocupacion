@@ -331,11 +331,13 @@ if(PAGINA==='notam')(function(){
     const s=NOTAM.estado(),u=s.mio;let a='',nota='',ok=false;
     const horas=t=>(Date.now()/1000-t)/3600;
     if(u&&u.modo==='solo'){const h=horas(u.ts);a=`<b>Falta la verificación de hoy.</b> La última fue hace ${dur(h*3600)}, el ${fvLarga(u.ts)}. Puede haber NOTAM nuevos o cancelados.`;}
+    else if(s.emb.robot){const c=Date.parse(s.emb.consulta)/1000;a=c>=hoy0()&&!s.emb.fallo?'':`<b>La actualización automática ${s.emb.fallo?'falló el '+fvLarga(Date.parse(s.emb.fallo.ts)/1000):'de hoy no ha llegado'}.</b> Se usa la última lista buena, del ${fvLarga(c)}. Pueden faltar NOTAM nuevos.`;}
     else a=`<b>Lista por confirmar.</b> La que trae la aplicación es del ${largaF(s.emb.act)}. Pueden faltar NOTAM nuevos y sobrar cancelados. Compárala con la oficial.`;
     const vb=' <button class="pl-b" data-verif>🔄 Verificar los NOTAM de hoy</button>',ver=NOTAM.viendo;
     if(ver)a=`<b>Estás viendo la consulta del ${fvLarga(ver)}.</b> Así estaba la lista en ese momento. <button class="pl-b" data-actual>Volver a la lista de hoy</button>`;
     else{const hc=NOTAM.hist().c;if(ST.dia<hoy0()&&hc.length)a='<b>No hay consultas guardadas de ese día.</b> Se usa la lista actual: pueden faltar NOTAM que ya vencieron.';
       else if(u&&u.modo==='solo'&&u.ts>=hoy0()){pon('ntAviso',`<div class="nt-ok">✔ <b>Verificado hoy a las ${hb(u.ts)}</b> (${u.lista.length} NOTAM de SKBO).${vb.replace('los NOTAM de hoy','otra vez')}</div>`);a='';ok=true;}
+      else if(!a){pon('ntAviso',`<div class="nt-ok">✔ <b>Actualizada sola hoy a las ${hb(Date.parse(s.emb.consulta)/1000)}</b> con los PDF de la Aerocivil (${NOTAM.todos().length} NOTAM de SKBO).${vb.replace('los NOTAM de hoy','otra vez')}</div>`+(s.emb.sigue&&s.emb.sigue.length?`<div class="pl-aviso">${esc(s.emb.sigue.join(', '))}: su serie no viene en esos PDF. Se conserva hasta que venza; confírmalo.</div>`:'')+(s.emb.malos&&s.emb.malos.length?`<div class="pl-aviso">No se pudieron leer: ${esc(s.emb.malos.join(', '))}. Revísalos en la lista oficial.</div>`:''));ok=true;}
       else a+=vb;}
     nota=(u?`Cargado por ti: ${esc(u.fuente)}, ${fvLarga(u.ts)} (${u.lista.length} NOTAM). `:'')+(u&&u.modo==='solo'?'':`Lista incluida: ${esc(s.emb.fuente[0].toLowerCase()+s.emb.fuente.slice(1))} del ${largaF(s.emb.act)}. `)+'Horas en hora de Bogotá; el NOTAM las trae en UTC. La afectación la deduce la aplicación del texto: es una ayuda para planear y no reemplaza el NOTAM oficial.';
     if(!ok)pon('ntAviso',a?`<div class="pl-aviso">${a}</div>`:'');pon('ntNota',nota);$('ntQuita').hidden=!u;
@@ -444,11 +446,12 @@ if(PAGINA==='notam')(function(){
 
   /* ---------- cargar ---------- */
   const limpiaHtml=t=>/<\w+[^>]*>/.test(t)?new DOMParser().parseFromString(t.replace(/<(br|\/p|\/div|\/tr|\/li)[^>]*>/gi,'\n'),'text/html').body.textContent:t;
-  function usa(txt,fuente){
+  function usa(txt,fuente,pdf){
     const r=NOTAM.lista(limpiaHtml(txt)),R=$('ntCargaR');let h='';
     if(!r.lista.length&&!r.baja.length){h=`<div class="pl-aviso"><b>No encontré NOTAM de SKBO</b> en ${esc(fuente)}. ${r.fuera.length?r.fuera.length+' son de otros aeropuertos. ':''}La lista que tenías no cambió. Cada uno debe traer su número (C1234/26) y los campos A), B), C) y E).</div>`;R.innerHTML=h;return false;}
-    let hi=true;try{hi=NOTAM.guarda(r.lista,$('ntSolo').checked?'solo':'suma',fuente,r.baja);}catch(e){R.innerHTML='<div class="pl-aviso">No se pudo guardar en este navegador.</div>';return false;}
-    R.innerHTML=`<p class="pl-ok">✔ ${r.lista.length} NOTAM de SKBO cargados.${r.fuera.length?' '+r.fuera.length+' de otros aeropuertos no se tomaron.':''}${hi?' La consulta quedó en el historial.':' El navegador no tiene espacio para el historial.'}</p>`+(r.malos.length?`<div class="pl-aviso">No pude leer ${r.malos.length}: ${esc(r.malos.slice(0,12).join(', '))}${r.malos.length>12?'…':''}. Revísalos en la lista oficial.</div>`:'');
+    const sg=pdf&&$('ntSolo').checked?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
+    let hi=true;try{hi=NOTAM.guarda(r.lista.concat(sg),$('ntSolo').checked?'solo':'suma',fuente,r.baja);}catch(e){R.innerHTML='<div class="pl-aviso">No se pudo guardar en este navegador.</div>';return false;}
+    R.innerHTML=`<p class="pl-ok">✔ ${r.lista.length} NOTAM de SKBO cargados.${r.fuera.length?' '+r.fuera.length+' de otros aeropuertos no se tomaron.':''}${hi?' La consulta quedó en el historial.':' El navegador no tiene espacio para el historial.'}</p>`+(sg.length?`<div class="pl-aviso">Conservé ${esc(sg.map(x=>x.n).join(', '))}: su serie no viene en esos PDF y sigue vigente. Confírmalo con la lista oficial.</div>`:'')+(r.malos.length?`<div class="pl-aviso">No pude leer ${r.malos.length}: ${esc(r.malos.slice(0,12).join(', '))}${r.malos.length>12?'…':''}. Revísalos en la lista oficial.</div>`:'');
     ST.abierto=null;ST.con=null;ST.oculto.clear();pinta(true);return true;
   }
   $('ntLee').onclick=()=>{const t=$('ntTxt').value.trim();if(!t){toast('Pega primero el texto de los NOTAM.',true);return;}if(usa(t,'texto pegado'))$('ntTxt').value='';};
@@ -458,21 +461,18 @@ if(PAGINA==='notam')(function(){
     for(const f of fs){try{const b=await f.arrayBuffer();const x=/\.pdf$/i.test(f.name)||lat(new Uint8Array(b.slice(0,5)))==='%PDF-'?await pdfTexto(b):new TextDecoder().decode(b);if(!/[A-Z]{3}/i.test(x))throw Error('no tiene texto que se pueda leer');t+=x+'\n\n';}catch(er){mal.push(f.name+' ('+er.message+')');}}
     /* si falló alguno, la lista no está completa: no se reemplaza nada */
     if(mal.length){$('ntCargaR').innerHTML=`<div class="pl-aviso"><b>No pude leer ${esc(mal.join(', '))}</b>. No cambié la lista. Abre el PDF, selecciona todo, cópialo y pégalo aquí.</div>`;return;}
-    usa(t,fs.map(f=>f.name).join(', '));
+    usa(t,fs.map(f=>f.name).join(', '),true);
   };
   $('ntQuita').onclick=()=>{NOTAM.quita();$('ntCargaR').textContent='';ST.abierto=null;ST.oculto.clear();pinta(true);};
 
   /* ---------- v136: consulta y análisis del día elegido (#ntInf) ----------
      Al elegir la fecha se busca en el sitio si hay una lista más nueva, se toma la que corresponde a ese día
-     (la consulta guardada, si es un día pasado) y se arma el informe.  La página de la Aerocivil no se consulta
-     sola: su robots.txt no lo permite. */
+     (la consulta guardada, si es un día pasado) y se arma el informe.  A la Aerocivil no la consulta la página:
+     lo hace el robot diario (tools/notam_robot.mjs), solo con su permiso. */
   const INF=$('ntInf');let QC={ts:0,red:''},turno=0;
   const MIN0=Date.UTC(2020,0,1)/1000;
   async function trae(){
-    if(!/^https?:$/.test(location.protocol))return'local';
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
-    try{const r=await fetch('../data/notam.json?t='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)return'sin';return NOTAM.renueva(await r.json())?'nueva':'igual';}
-    catch(e){return'sin';}finally{clearTimeout(t);}
+    return NOTAM.trae();
   }
   async function consulta(d){
     const yo=++turno;ST.min=null;if(d!==ST.dia){ST.dia=d;ST.con=null;}ST.abierto=null;ST.oculto.clear();
@@ -488,6 +488,7 @@ if(PAGINA==='notam')(function(){
     if(v)o.push(`Se usó la consulta guardada del <b>${fvLarga(v)}</b>, como estaba la lista ese día.`);
     else{
       if(u&&u.modo==='solo'){const viejo=u.ts<hoy0();mal=viejo;o.push(`Lista oficial que cargaste el <b>${fvLarga(u.ts)}</b> (${esc(u.fuente)}).`+(viejo?' Falta la verificación de hoy.':''));}
+      else if(s.emb.robot){const c=Date.parse(s.emb.consulta)/1000;mal=c<hoy0()||!!s.emb.fallo;o.push(`Lista oficial bajada sola el <b>${fvLarga(c)}</b>.`+(mal?' La actualización automática más reciente no llegó o falló.':''));}
       else{mal=true;o.push(`Lista del ${esc(s.emb.fuente[0].toLowerCase()+s.emb.fuente.slice(1))} del <b>${largaF(s.emb.act)}</b>${u?', más lo que cargaste el '+fvLarga(u.ts):''}. Está por confirmar con la lista oficial.`);}
       if(ST.dia<hoy0()){mal=true;o.push('No hay una consulta guardada de ese día: pueden faltar NOTAM que ya vencieron.');}
       else if(ST.dia>hoy0())o.push('Es un día futuro: pueden publicarse NOTAM nuevos antes de esa fecha.');
@@ -577,4 +578,5 @@ if(PAGINA==='notam')(function(){
   window.__notam={ST,colores:()=>{const v=D.filter(x=>!ST.oculto.has(x.n.num)&&x.n.ubicado),o=new Set(v.filter(enHora).map(x=>x.n.ef));if(v.some(x=>!enHora(x)))o.add('no');if(v.some(x=>x.n.el.some(e=>e.rol==='permitido')))o.add('ok');return o;},pinta,abre,irDia,consulta,informeTxt,describe,oper,quien,donde,ratosT,NEF,tr,alertas,psnDe,diaIso,usa,pdfTexto,geo,titulo,efectos,base,get D(){return D;}};
   $('ntCatC').innerHTML=ayudaCat();
   nombresCalles();pinta(false);setTimeout(()=>encuadra(CAJA,0),500);
+  trae().then(r=>{if(r==='nueva')pinta(false);}); /* v144: al abrir se busca sola la lista publicada */
 })();

@@ -11151,7 +11151,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['#zsave','Guardar',`${B('💾 Guardar','suave')} descarga una copia de la aplicación con tus cambios, para compartirla o abrirla en otro equipo.`],
       ['#ed-guia','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía cuando quieras.`]]
   }[PAGINA];
-  if(!P)return;
+  if(!P||window.SOLO_INFORME)return;
   const TODOS0=P.slice();
   const KEY='psn_v89_guia_'+PAGINA;
   const g=document.createElement('div');g.className='g-tour';g.hidden=true;g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gTit');
@@ -14992,8 +14992,10 @@ if(PAGINA==='plat')window.__platTiempos=(function(){
    Las horas del NOTAM vienen en UTC; aquí todo queda en segundos y se muestra en hora de Bogotá. */
 var NOTAM=(function(){
   const EMBN=JSON.parse('{"act": "2026-12-21T08:43Z", "consulta": "2026-12-22T07:20Z", "fuente": "Reporte diario de NOTAM", "url": "https://www.aerocivil.gov.co/publicaciones/3708/listas-de-verificacion-y-listas-de-notam-validos/", "lista":[\n{"n":"C4227/26","par":"A2973/26","b":"2610041803","c":"PERM","e":"SID TOBKI 4R, OSUSU 4R, TOBKI 1S, DANSA 4R, VASIL 4U, VASIL 2T RWY 14L 14R 32L 32R","tit":"Salidas normalizadas (SID): obstáculos actualizados","exp":"Actualiza los datos de 12 árboles que son obstáculo para esas salidas (SID) de las dos pistas. No cierra nada en plataforma."},\n{"n":"C4397/26","par":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C E INFERIOR"},\n{"n":"C4440/26","par":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 Y TWY B16 LTD, AUTH INICIO DE ENG SOLO EN SPOT 5"},\n{"n":"C4490/26","par":"A3181/26","b":"2610212256","c":"PERM","e":"ZONA RESTRINGIDA SKR45 CAMBIA BDRY LATERALES:\\nRADIO 0.5NM CENTRO 043840.695W0740544.365W. REF AIP ENR 6.2, ENR 5.1","tit":"Zona restringida SKR45 con límites nuevos","exp":"Cambian los límites laterales de la zona restringida SKR45: radio de 0,5 millas náuticas con centro en 04°38\'40.695\\" N, 074°05\'44.365\\" W.","nota":"En la fuente la latitud sale con W; se lee como N. Va del suelo a 1.000 ft (AIP ENR 5.1 y 6.2).","ll":[4.644638,-74.095657,926]},\n{"n":"C4924/26","b":"2612010000","c":"2702282359","e":"AD SE ESTA CORTANDO EL CERPED, EXER CTN","tit":"Corte de césped en el aeropuerto: precaución","exp":"Hay personal y equipos cortando el césped y se pide precaución. El texto no dice en qué parte del aeropuerto.","ef":"obra"},\n{"n":"C5108/26","b":"2612021200","c":"2703010000","e":"AD LTD, DEBIDO A LIMITACIONES DE INFRAESTRUCTURA DISPOSICIONES ESPECIALES LVP - LVO DRG LVP O LVO CPDLC NO AVBL, COOR FLT IFR POR VOZ UNICAMENTE AVBL EN EL DORADO AUTH 121.600 MHZ, EN CASO DE AUTH SE RECIBIRA POR VOZ.\\nCONDICION LVP Y RESTABLECIMIENTO CPDLC SERAN NOTIFICADOS VIA ATIS.\\nDRG LVP O LVO SE SUSPENDE CUMPLIMIENTO DEL TSAT DEL A-CDM.\\nREMOLQUE, PUESTA EN MARCHA Y RODAJE PREVIA COOR ATC.\\nES RESPONSABILIDAD DEL OPERADOR AEREO MANTENER ACTUALIZADO EL TOBT\\nEOBT\\nDRG LVP RWY 14R UNICAMENTE AVBL PARA APROXIMACIONES ILS X\\nDRG LVP TKOF AVBL UNICAMENTE 14L VIRAJE IZQUIERDA\\nDRG LVP ACFT HDG SECT S, SW, W O NW PROCEDER SID UGRO1A","tit":"Baja visibilidad (LVP): límites para todo el aeropuerto","exp":"Aplica solo mientras haya procedimientos de baja visibilidad (se avisa por ATIS). La autorización se pide por voz en 121.600 MHz, porque no hay CPDLC. Remolque, puesta en marcha y rodaje se coordinan antes con el control. La 14R queda solo para aproximaciones ILS X y los despegues salen solo por la 14L con viraje a la izquierda. No se exige la TSAT del A-CDM, y el operador debe mantener al día el TOBT y el EOBT.","ef":"limitada","op":{"z":["T1","T2","carga"],"cond":"Solo cuando hay baja visibilidad (LVP)","q":"Todos los aviones, en remolque, puesta en marcha, rodaje, despegue y aterrizaje"}},\n{"n":"C5110/26","b":"2612012359","c":"2703010000","e":"SID UGRO1A RWY 14L LTD, AVBL UNICAMENTE CON LVP ACT","tit":"Salida UGRO1A de la 14L: solo con baja visibilidad","exp":"La salida normalizada (SID) UGRO1A de la pista 14L solo se usa cuando los procedimientos de baja visibilidad (LVP) están activos."},\n{"n":"C5360/26","b":"2612181200","c":"2612232230","d":"1200-2230","e":"ALS RWY 14L AVBL O/R","tit":"Luces de aproximación de la 14L: a solicitud","exp":"Las luces de aproximación (ALS) de la pista 14L no están fijas en ese horario: hay que pedirlas."},\n{"n":"C5414/26","b":"2612230500","c":"2612230900","e":"TWY E BTN TWY P Y PSN PRKG ACFT 11, CLSD"},\n{"n":"C5415/26","b":"2612230500","c":"2612230900","e":"TWY P BTN TWY E Y TWY D, CLSD"},\n{"n":"C5416/26","b":"2612230500","c":"2612230900","e":"TWY D BTN TWY P Y PSN PRKG ACFT 11, CLSD"},\n{"n":"C5572/25","par":"A3801/25","b":"2601220000","c":"PERM","e":"STAR PBN SKBO SE MODIFICA ESPECIFICACION DE NAV  RNAV 1 -GNSS O DME/DME/IRU-INS REQUERIDO\\n-DME/DME/IRU-INS SER DE VIGILANCIA ATS REQUERIDO -DME/DME WO IRU/INS NO AUTH REF. AIP SKBO GEN 3.2, AD 2.24","tit":"Llegadas STAR RNAV 1: equipo obligatorio","exp":"Para las llegadas STAR RNAV 1 el avión necesita GNSS o DME/DME con IRU o INS. Con DME/DME solo, sin IRU ni INS, no está autorizado."},\n{"n":"C5573/25","par":"A3802/25","c":"PERM","e":"SID PBN SKBO SE MODIFICA ESPECIFICACION DE NAV RNAV 1 -GNSS O DME/DME/IRU-INS REQUERIDO\\n-ACFT EQUIPADAS UNICAMENTE CON DME/DME/IRU-INS DEBEN TENER LA CAPACIDAD DE ACTUALIZAR SU PSN EN EL PUNTO DE INICIO DE LA CARRERA DE TKOF\\n-DME/DME/IRU-INS SER DE VIGILANCIA ATS REQUERIDO -DME/DME WO IRU/INS NO AUTH REF.\\nAIP SKBO GEN 3.2, AD 2.24 SID","tit":"Salidas SID RNAV 1: equipo obligatorio","exp":"Para las salidas SID RNAV 1 el avión necesita GNSS o DME/DME con IRU o INS. Si solo tiene DME/DME con IRU o INS, debe poder actualizar su posición al iniciar la carrera de despegue.","nota":"El reporte no trae la fecha de inicio de este NOTAM."},\n{"n":"D1064/26","b":"2612160500","c":"2612311000","d":"0500-1000","e":"RWY 14R/32L CLSD"}\n]}');
-  const KL='psn_v133_notam',KU='psn_v133_notam_ubi',KH='psn_v133_notam_hist',MAXH=400;
+  const KR='psn_v144_notam_rob',KL='psn_v133_notam',KU='psn_v133_notam_ubi',KH='psn_v133_notam_hist',MAXH=400;
   const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}};
+  /* v144: lo último que dejó el robot diario (rama «notam») queda guardado para todas las páginas */
+  {const r=lee(KR,null);if(r&&Array.isArray(r.lista)&&r.lista.length&&Date.parse(r.consulta)>Date.parse(EMBN.consulta))Object.assign(EMBN,r);}
   /* ---------- fechas ---------- */
   function fecha(s){ /* 2610180000 o 2026-10-18 00:00 */
     s=String(s||'').trim();let m=/^(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/.exec(s);
@@ -15164,7 +15166,9 @@ var NOTAM=(function(){
   /* la última consulta hecha hasta el final de ese día; null si no hay */
   const deDia=fin=>{const c=hist().c.filter(x=>x.ts<fin).pop();return c?c.ts:null;};
   function vista(ts){if(ts===VIS)return;VIS=ts;G=null;}
-  function crudos(){const v=VIS&&deCon(VIS);if(v)return v;const u=lee(KL,null);if(!u||!Array.isArray(u.lista))return EMBN.lista;if(u.modo==='solo')return u.lista;
+  /* lo que cargó el usuario; deja de mandar cuando el robot trae una lista oficial posterior */
+  const mia=()=>{const u=lee(KL,null);return u&&EMBN.robot&&Date.parse(EMBN.consulta)/1000>u.ts?null:u;};
+  function crudos(){const v=VIS&&deCon(VIS);if(v)return v;const u=mia();if(!u||!Array.isArray(u.lista))return EMBN.lista;if(u.modo==='solo')return u.lista;
     const n=new Set(u.lista.map(x=>x.n).concat(u.baja||[]));/* si se va una versión (español o inglés), se va la pareja */
     const pa=x=>x.par||(EMBN.lista.find(y=>y.par===x.n)||{}).n;return u.lista.concat(EMBN.lista.filter(x=>!n.has(x.n)&&!n.has(pa(x))));}
   function todos(){
@@ -15179,9 +15183,9 @@ var NOTAM=(function(){
     }
     return G=o;
   }
-  const estado=()=>{const u=lee(KL,null);return{emb:EMBN,mio:u};};
+  const estado=()=>({emb:EMBN,mio:mia()});
   function guarda(l,modo,fuente,baja){
-    let u=lee(KL,null);
+    let u=mia();
     if(modo==='suma'&&u&&u.lista){const n=new Set(l.map(x=>x.n).concat(baja||[]));l=l.concat(u.lista.filter(x=>!n.has(x.n)));baja=(baja||[]).concat(u.baja||[]);if(u.modo==='solo')modo='solo';}
     localStorage.setItem(KL,JSON.stringify({modo,ts:Math.floor(Date.now()/1000),fuente,lista:l,baja:baja||[]}));G=null;VIS=null;
     /* la consulta queda en el historial; si el navegador no tiene espacio se sueltan las más viejas */
@@ -15193,12 +15197,28 @@ var NOTAM=(function(){
   }
   const olvidaCon=ts=>{const h=hist();h.c=h.c.filter(x=>x.ts!==ts);const us=new Set(h.c.flatMap(c=>c.l));for(const n in h.t)if(!us.has(n))delete h.t[n];localStorage.setItem(KH,JSON.stringify(h));if(VIS===ts)vista(null);try{__touch();}catch(e){}};
   /* v136: lista más nueva publicada en el sitio (data/notam.json); devuelve si cambió */
-  function renueva(d){if(!d||!Array.isArray(d.lista)||!d.lista.length||!(Date.parse(d.consulta)>Date.parse(EMBN.consulta)))return false;Object.assign(EMBN,d);G=null;return true;}
+  function renueva(d){if(!d||!Array.isArray(d.lista)||!d.lista.length||!isFinite(Date.parse(d.consulta)))return false;
+    const mas=Date.parse(d.consulta)-Date.parse(EMBN.consulta),fa=JSON.stringify(d.fallo||null)!==JSON.stringify(EMBN.fallo||null);
+    if(mas<0||(!mas&&!fa))return false;
+    delete EMBN.robot;delete EMBN.fallo;delete EMBN.sigue;delete EMBN.malos;Object.assign(EMBN,d);G=null;
+    if(d.robot)try{localStorage.setItem(KR,JSON.stringify(d));}catch(e){}
+    return true;}
+  /* busca la lista publicada: la del sitio y la del robot diario.  Con doble clic (sin servidor) las pide al repositorio */
+  const RAMA='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado-ocupacion/';
+  async function trae(){
+    const pide=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
+      try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store',signal:c.signal});return r.ok?await r.json():null;}catch(e){return null;}finally{clearTimeout(t);}};
+    const x=(await Promise.all([/^https?:$/.test(location.protocol)?'../data/notam.json':RAMA+'main/data/notam.json',RAMA+'notam/notam.json'].map(pide))).filter(Boolean);
+    return x.map(renueva).some(Boolean)?'nueva':x.length?'igual':'sin';}
+  /* v144: NOTAM que siguen vigentes pero cuya serie no viene en los archivos leídos (p. ej. la D): no se pueden dar por
+     cancelados, así que se conservan.  r = lo que devolvió lista() */
+  function sigue(antes,r,t){const S=new Set([...r.lista.map(x=>x.n),...r.fuera,...r.malos].map(n=>n[0])),ya=new Set([...r.lista.map(x=>x.n),...r.baja]);
+    return r.lista.length?antes.filter(x=>!S.has(x.n[0])&&!ya.has(x.n)&&(/PERM/.test(x.c)||fecha(x.c)>t)):[];}
   function quita(){localStorage.removeItem(KL);G=null;try{__touch();}catch(e){}}
   function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}
   const pide=(tp,t0,t1)=>{const o=[];for(const n of todos()){if(n.ef!=='cerrada'&&n.ef!=='limitada')continue;
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
-  return{renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
+  return{trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
 })();
 /* ===================== v133: NOTAM DEL AEROPUERTO (página notam/) =====================
    Mapa real con lo que cierran o limitan los NOTAM (calles, spots, PSN, pistas, ayudas y puntos con
@@ -15533,11 +15553,13 @@ if(PAGINA==='notam')(function(){
     const s=NOTAM.estado(),u=s.mio;let a='',nota='',ok=false;
     const horas=t=>(Date.now()/1000-t)/3600;
     if(u&&u.modo==='solo'){const h=horas(u.ts);a=`<b>Falta la verificación de hoy.</b> La última fue hace ${dur(h*3600)}, el ${fvLarga(u.ts)}. Puede haber NOTAM nuevos o cancelados.`;}
+    else if(s.emb.robot){const c=Date.parse(s.emb.consulta)/1000;a=c>=hoy0()&&!s.emb.fallo?'':`<b>La actualización automática ${s.emb.fallo?'falló el '+fvLarga(Date.parse(s.emb.fallo.ts)/1000):'de hoy no ha llegado'}.</b> Se usa la última lista buena, del ${fvLarga(c)}. Pueden faltar NOTAM nuevos.`;}
     else a=`<b>Lista por confirmar.</b> La que trae la aplicación es del ${largaF(s.emb.act)}. Pueden faltar NOTAM nuevos y sobrar cancelados. Compárala con la oficial.`;
     const vb=' <button class="pl-b" data-verif>🔄 Verificar los NOTAM de hoy</button>',ver=NOTAM.viendo;
     if(ver)a=`<b>Estás viendo la consulta del ${fvLarga(ver)}.</b> Así estaba la lista en ese momento. <button class="pl-b" data-actual>Volver a la lista de hoy</button>`;
     else{const hc=NOTAM.hist().c;if(ST.dia<hoy0()&&hc.length)a='<b>No hay consultas guardadas de ese día.</b> Se usa la lista actual: pueden faltar NOTAM que ya vencieron.';
       else if(u&&u.modo==='solo'&&u.ts>=hoy0()){pon('ntAviso',`<div class="nt-ok">✔ <b>Verificado hoy a las ${hb(u.ts)}</b> (${u.lista.length} NOTAM de SKBO).${vb.replace('los NOTAM de hoy','otra vez')}</div>`);a='';ok=true;}
+      else if(!a){pon('ntAviso',`<div class="nt-ok">✔ <b>Actualizada sola hoy a las ${hb(Date.parse(s.emb.consulta)/1000)}</b> con los PDF de la Aerocivil (${NOTAM.todos().length} NOTAM de SKBO).${vb.replace('los NOTAM de hoy','otra vez')}</div>`+(s.emb.sigue&&s.emb.sigue.length?`<div class="pl-aviso">${esc(s.emb.sigue.join(', '))}: su serie no viene en esos PDF. Se conserva hasta que venza; confírmalo.</div>`:'')+(s.emb.malos&&s.emb.malos.length?`<div class="pl-aviso">No se pudieron leer: ${esc(s.emb.malos.join(', '))}. Revísalos en la lista oficial.</div>`:''));ok=true;}
       else a+=vb;}
     nota=(u?`Cargado por ti: ${esc(u.fuente)}, ${fvLarga(u.ts)} (${u.lista.length} NOTAM). `:'')+(u&&u.modo==='solo'?'':`Lista incluida: ${esc(s.emb.fuente[0].toLowerCase()+s.emb.fuente.slice(1))} del ${largaF(s.emb.act)}. `)+'Horas en hora de Bogotá; el NOTAM las trae en UTC. La afectación la deduce la aplicación del texto: es una ayuda para planear y no reemplaza el NOTAM oficial.';
     if(!ok)pon('ntAviso',a?`<div class="pl-aviso">${a}</div>`:'');pon('ntNota',nota);$('ntQuita').hidden=!u;
@@ -15646,11 +15668,12 @@ if(PAGINA==='notam')(function(){
 
   /* ---------- cargar ---------- */
   const limpiaHtml=t=>/<\w+[^>]*>/.test(t)?new DOMParser().parseFromString(t.replace(/<(br|\/p|\/div|\/tr|\/li)[^>]*>/gi,'\n'),'text/html').body.textContent:t;
-  function usa(txt,fuente){
+  function usa(txt,fuente,pdf){
     const r=NOTAM.lista(limpiaHtml(txt)),R=$('ntCargaR');let h='';
     if(!r.lista.length&&!r.baja.length){h=`<div class="pl-aviso"><b>No encontré NOTAM de SKBO</b> en ${esc(fuente)}. ${r.fuera.length?r.fuera.length+' son de otros aeropuertos. ':''}La lista que tenías no cambió. Cada uno debe traer su número (C1234/26) y los campos A), B), C) y E).</div>`;R.innerHTML=h;return false;}
-    let hi=true;try{hi=NOTAM.guarda(r.lista,$('ntSolo').checked?'solo':'suma',fuente,r.baja);}catch(e){R.innerHTML='<div class="pl-aviso">No se pudo guardar en este navegador.</div>';return false;}
-    R.innerHTML=`<p class="pl-ok">✔ ${r.lista.length} NOTAM de SKBO cargados.${r.fuera.length?' '+r.fuera.length+' de otros aeropuertos no se tomaron.':''}${hi?' La consulta quedó en el historial.':' El navegador no tiene espacio para el historial.'}</p>`+(r.malos.length?`<div class="pl-aviso">No pude leer ${r.malos.length}: ${esc(r.malos.slice(0,12).join(', '))}${r.malos.length>12?'…':''}. Revísalos en la lista oficial.</div>`:'');
+    const sg=pdf&&$('ntSolo').checked?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
+    let hi=true;try{hi=NOTAM.guarda(r.lista.concat(sg),$('ntSolo').checked?'solo':'suma',fuente,r.baja);}catch(e){R.innerHTML='<div class="pl-aviso">No se pudo guardar en este navegador.</div>';return false;}
+    R.innerHTML=`<p class="pl-ok">✔ ${r.lista.length} NOTAM de SKBO cargados.${r.fuera.length?' '+r.fuera.length+' de otros aeropuertos no se tomaron.':''}${hi?' La consulta quedó en el historial.':' El navegador no tiene espacio para el historial.'}</p>`+(sg.length?`<div class="pl-aviso">Conservé ${esc(sg.map(x=>x.n).join(', '))}: su serie no viene en esos PDF y sigue vigente. Confírmalo con la lista oficial.</div>`:'')+(r.malos.length?`<div class="pl-aviso">No pude leer ${r.malos.length}: ${esc(r.malos.slice(0,12).join(', '))}${r.malos.length>12?'…':''}. Revísalos en la lista oficial.</div>`:'');
     ST.abierto=null;ST.con=null;ST.oculto.clear();pinta(true);return true;
   }
   $('ntLee').onclick=()=>{const t=$('ntTxt').value.trim();if(!t){toast('Pega primero el texto de los NOTAM.',true);return;}if(usa(t,'texto pegado'))$('ntTxt').value='';};
@@ -15660,21 +15683,18 @@ if(PAGINA==='notam')(function(){
     for(const f of fs){try{const b=await f.arrayBuffer();const x=/\.pdf$/i.test(f.name)||lat(new Uint8Array(b.slice(0,5)))==='%PDF-'?await pdfTexto(b):new TextDecoder().decode(b);if(!/[A-Z]{3}/i.test(x))throw Error('no tiene texto que se pueda leer');t+=x+'\n\n';}catch(er){mal.push(f.name+' ('+er.message+')');}}
     /* si falló alguno, la lista no está completa: no se reemplaza nada */
     if(mal.length){$('ntCargaR').innerHTML=`<div class="pl-aviso"><b>No pude leer ${esc(mal.join(', '))}</b>. No cambié la lista. Abre el PDF, selecciona todo, cópialo y pégalo aquí.</div>`;return;}
-    usa(t,fs.map(f=>f.name).join(', '));
+    usa(t,fs.map(f=>f.name).join(', '),true);
   };
   $('ntQuita').onclick=()=>{NOTAM.quita();$('ntCargaR').textContent='';ST.abierto=null;ST.oculto.clear();pinta(true);};
 
   /* ---------- v136: consulta y análisis del día elegido (#ntInf) ----------
      Al elegir la fecha se busca en el sitio si hay una lista más nueva, se toma la que corresponde a ese día
-     (la consulta guardada, si es un día pasado) y se arma el informe.  La página de la Aerocivil no se consulta
-     sola: su robots.txt no lo permite. */
+     (la consulta guardada, si es un día pasado) y se arma el informe.  A la Aerocivil no la consulta la página:
+     lo hace el robot diario (tools/notam_robot.mjs), solo con su permiso. */
   const INF=$('ntInf');let QC={ts:0,red:''},turno=0;
   const MIN0=Date.UTC(2020,0,1)/1000;
   async function trae(){
-    if(!/^https?:$/.test(location.protocol))return'local';
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
-    try{const r=await fetch('../data/notam.json?t='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)return'sin';return NOTAM.renueva(await r.json())?'nueva':'igual';}
-    catch(e){return'sin';}finally{clearTimeout(t);}
+    return NOTAM.trae();
   }
   async function consulta(d){
     const yo=++turno;ST.min=null;if(d!==ST.dia){ST.dia=d;ST.con=null;}ST.abierto=null;ST.oculto.clear();
@@ -15690,6 +15710,7 @@ if(PAGINA==='notam')(function(){
     if(v)o.push(`Se usó la consulta guardada del <b>${fvLarga(v)}</b>, como estaba la lista ese día.`);
     else{
       if(u&&u.modo==='solo'){const viejo=u.ts<hoy0();mal=viejo;o.push(`Lista oficial que cargaste el <b>${fvLarga(u.ts)}</b> (${esc(u.fuente)}).`+(viejo?' Falta la verificación de hoy.':''));}
+      else if(s.emb.robot){const c=Date.parse(s.emb.consulta)/1000;mal=c<hoy0()||!!s.emb.fallo;o.push(`Lista oficial bajada sola el <b>${fvLarga(c)}</b>.`+(mal?' La actualización automática más reciente no llegó o falló.':''));}
       else{mal=true;o.push(`Lista del ${esc(s.emb.fuente[0].toLowerCase()+s.emb.fuente.slice(1))} del <b>${largaF(s.emb.act)}</b>${u?', más lo que cargaste el '+fvLarga(u.ts):''}. Está por confirmar con la lista oficial.`);}
       if(ST.dia<hoy0()){mal=true;o.push('No hay una consulta guardada de ese día: pueden faltar NOTAM que ya vencieron.');}
       else if(ST.dia>hoy0())o.push('Es un día futuro: pueden publicarse NOTAM nuevos antes de esa fecha.');
@@ -15779,6 +15800,7 @@ if(PAGINA==='notam')(function(){
   window.__notam={ST,colores:()=>{const v=D.filter(x=>!ST.oculto.has(x.n.num)&&x.n.ubicado),o=new Set(v.filter(enHora).map(x=>x.n.ef));if(v.some(x=>!enHora(x)))o.add('no');if(v.some(x=>x.n.el.some(e=>e.rol==='permitido')))o.add('ok');return o;},pinta,abre,irDia,consulta,informeTxt,describe,oper,quien,donde,ratosT,NEF,tr,alertas,psnDe,diaIso,usa,pdfTexto,geo,titulo,efectos,base,get D(){return D;}};
   $('ntCatC').innerHTML=ayudaCat();
   nombresCalles();pinta(false);setTimeout(()=>encuadra(CAJA,0),500);
+  trae().then(r=>{if(r==='nueva')pinta(false);}); /* v144: al abrir se busca sola la lista publicada */
 })();
 /* ===================== v137: REPORTE DIARIO DE NOTAM (página notam/) =====================
    Descarga la lista con el formato del reporte que entrega el usuario: tabla NOTAM / DESCRIPCIÓN en amarillo,
@@ -15819,29 +15841,32 @@ if(PAGINA==='notam')(function(){
   }
   const xm=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
   /* hoja: {cols:[ancho…],filas:[{h,c:[[texto,estilo]…]}],une:[…],fija,filtro,titulo}; estilo: {b,z,c,f,h,sin} (negrilla, tamaño, color, fondo, alineación, sin borde) */
-  function libro(ho){
+  function libro(...HO){ /* v144: una o varias hojas; cada una puede traer su nombre */
     const NS='http://schemas.openxmlformats.org/',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',RT='application/vnd.openxmlformats-',OR=NS+'officeDocument/2006/relationships';
-    const fu=[],re=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],xf=[],de=(l,x)=>{let i=l.indexOf(x);if(i<0)i=l.push(x)-1;return i;};
-    const est=e=>de(xf,`<xf numFmtId="0" fontId="${de(fu,`<font>${e.b?'<b/>':''}<sz val="${e.z||11}"/><color rgb="FF${e.c||'000000'}"/><name val="Arial"/></font>`)}" fillId="${e.f?de(re,`<fill><patternFill patternType="solid"><fgColor rgb="FF${e.f}"/></patternFill></fill>`):0}" borderId="${e.sin?0:1}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${e.h||'left'}" vertical="${e.v||'center'}" wrapText="1"/></xf>`);
-    est({sin:1});const L=i=>String.fromCharCode(65+i);
-    const filas=ho.filas.map((f,i)=>`<row r="${i+1}" ht="${Math.min(409,f.h).toFixed(1)}" customHeight="1">${f.c.map((x,k)=>x?`<c r="${L(k)}${i+1}" s="${est(x[1])}"${x[0]?` t="inlineStr"><is><t xml:space="preserve">${xm(x[0])}</t></is></c>`:'/>'}`:'').join('')}</row>`).join('');
-    const uf=ho.fija,ult=L(ho.cols.length-1),la=['left','right','top','bottom'].map(k=>`<${k} style="thin"><color rgb="FF${ho.linea||'000000'}"/></${k}>`).join('');
-    const hoja=H+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="${uf}" topLeftCell="A${uf+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${ho.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${filas}</sheetData>${ho.filtro?`<autoFilter ref="${ho.filtro}"/>`:''}${(ho.une||[]).length?`<mergeCells count="${ho.une.length}">${ho.une.map(u=>`<mergeCell ref="${u}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
-    const estilos=H+`<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="${fu.length}">${fu.join('')}</fonts><fills count="${re.length}">${re.join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${la}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xf.length}">${xf.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-    const abs=r=>r.replace(/([A-Z]+)(\d+)/g,'$$$1$$$2');
+    const fu=[],bo=['<border><left/><right/><top/><bottom/><diagonal/></border>'],re=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],xf=[],de=(l,x)=>{let i=l.indexOf(x);if(i<0)i=l.push(x)-1;return i;};
+    const est=(e,bi)=>de(xf,`<xf numFmtId="0" fontId="${de(fu,`<font>${e.b?'<b/>':''}<sz val="${e.z||11}"/><color rgb="FF${e.c||'000000'}"/><name val="Arial"/></font>`)}" fillId="${e.f?de(re,`<fill><patternFill patternType="solid"><fgColor rgb="FF${e.f}"/></patternFill></fill>`):0}" borderId="${e.sin?0:bi}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${e.h||'left'}" vertical="${e.v||'center'}" wrapText="1"/></xf>`);
+    est({sin:1},0);const L=i=>String.fromCharCode(65+i);
+    const hojas=HO.map(ho=>{
+    const la=['left','right','top','bottom'].map(k=>`<${k} style="thin"><color rgb="FF${ho.linea||'000000'}"/></${k}>`).join(''),bi=de(bo,`<border>${la}<diagonal/></border>`);
+    const filas=ho.filas.map((f,i)=>`<row r="${i+1}" ht="${Math.min(409,f.h).toFixed(1)}" customHeight="1">${f.c.map((x,k)=>x?`<c r="${L(k)}${i+1}" s="${est(x[1],bi)}"${x[0]?` t="inlineStr"><is><t xml:space="preserve">${xm(x[0])}</t></is></c>`:'/>'}`:'').join('')}</row>`).join('');
+    const uf=ho.fija;
+    return H+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="${uf}" topLeftCell="A${uf+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${ho.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${filas}</sheetData>${ho.filtro?`<autoFilter ref="${ho.filtro}"/>`:''}${(ho.une||[]).length?`<mergeCells count="${ho.une.length}">${ho.une.map(u=>`<mergeCell ref="${u}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;});
+    const estilos=H+`<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="${fu.length}">${fu.join('')}</fonts><fills count="${re.length}">${re.join('')}</fills><borders count="${bo.length}">${bo.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xf.length}">${xf.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const nom=h=>h.nombre||'NOTAM',abs=r=>r.replace(/([A-Z]+)(\d+)/g,'$$$1$$$2');
     return zip([
-      ['[Content_Types].xml',H+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="${RT}package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${RT}officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${RT}officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${RT}officedocument.spreadsheetml.styles+xml"/></Types>`],
+      ['[Content_Types].xml',H+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="${RT}package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${RT}officedocument.spreadsheetml.sheet.main+xml"/>${HO.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${RT}officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="${RT}officedocument.spreadsheetml.styles+xml"/></Types>`],
       ['_rels/.rels',H+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${OR}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-      ['xl/workbook.xml',H+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${OR}"><sheets><sheet name="NOTAM" sheetId="1" r:id="rId1"/></sheets><definedNames>${ho.filtro?`<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">NOTAM!${abs(ho.filtro)}</definedName>`:''}<definedName name="_xlnm.Print_Titles" localSheetId="0">NOTAM!$${uf}:$${uf}</definedName></definedNames></workbook>`],
-      ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${OR}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${OR}/styles" Target="styles.xml"/></Relationships>`],
-      ['xl/styles.xml',estilos],['xl/worksheets/sheet1.xml',hoja]]);
+      ['xl/workbook.xml',H+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${OR}"><sheets>${HO.map((h,i)=>`<sheet name="${nom(h)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${HO.map((h,i)=>h.filtro?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${nom(h)}'!${abs(h.filtro)}</definedName>`:'').join('')}${HO.map((h,i)=>`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${nom(h)}'!$${h.fija}:$${h.fija}</definedName>`).join('')}</definedNames></workbook>`],
+      ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${NS}package/2006/relationships">${HO.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${OR}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${HO.length+1}" Type="${OR}/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml',estilos],...hojas.map((h,i)=>[`xl/worksheets/sheet${i+1}.xml`,h])]);
   }
   /* alto de una fila: ancho útil de la columna en puntos (unos 5,45 por unidad de Excel) */
   const altoX=(t,w,z,b)=>parte(t,x=>ancho(x,b?1:0,z),w*5.45).length*z*1.36+5;
-  function excel(){
+  const excel=()=>libro(hojaClasico()),excel2=()=>libro(hojaDetalle()),excelAmbos=()=>libro({...hojaDetalle(),nombre:'Detallado'},{...hojaClasico(),nombre:'Clásico'});
+  function hojaClasico(){
     const F=filas(),T={b:1,z:12,f:AMA,h:'center'};
-    return libro({cols:[17,125],fija:1,filtro:'A1:B'+(F.length+1),filas:[{h:20,c:[['NOTAM',T],['DESCRIPCIÓN',T]]},
-      ...F.map(([n,t],i)=>({h:altoX(t,125,11),c:[[n,T],[t,i%2?{}:{f:AZU}]]})),{h:20,c:[['',T],[PIE(),T]]},{h:20,c:[['',T],[PIE2(),T]]}]});
+    return{cols:[17,125],fija:1,filtro:'A1:B'+(F.length+1),filas:[{h:20,c:[['NOTAM',T],['DESCRIPCIÓN',T]]},
+      ...F.map(([n,t],i)=>({h:altoX(t,125,11),c:[[n,T],[t,i%2?{}:{f:AZU}]]})),{h:20,c:[['',T],[PIE(),T]]},{h:20,c:[['',T],[PIE2(),T]]}]};
   }
 
   /* ---------- PDF con letra Helvetica (la trae todo lector); anchos por letra desde el espacio ---------- */
@@ -15943,7 +15968,7 @@ if(PAGINA==='notam')(function(){
     cv.width=W*K;cv.height=Math.ceil(h)*K;g.scale(K,K);g.fillStyle='#fff';g.fillRect(0,0,W,h+1);op.forEach(f=>f());
     return new Promise((si,no)=>cv.toBlob(b=>b?si(b):no(Error('imagen')),'image/png'));
   }
-  function excel2(){
+  function hojaDetalle(){
     const D=detalle(),w=[11,15,40,62,20,26,26,34,70],n=w.length,F=[],une=[],lleno=(t,e)=>w.map((_,i)=>[i?'':t,e]),ancha=(t,e,h)=>{F.push({h,c:lleno(t,e)});une.push(`A${F.length}:I${F.length}`);};
     ancha(TIT+' · '+SUB,{b:1,z:16,c:'FFFFFF',f:TINTA,sin:1},32);
     for(const [k,v] of FECHAS()){const r=F.length+1;F.push({h:20,c:w.map((_,i)=>[i===0?k:i===3?v:'',{b:i>2?1:0,z:i>2?12:11,c:i>2?TINTA:GRIS,f:SUAVE,sin:1}])});une.push(`A${r}:C${r}`,`D${r}:I${r}`);}
@@ -15954,7 +15979,7 @@ if(PAGINA==='notam')(function(){
       l.forEach((f,i)=>{const b=i%2?'F8FAFC':'FFFFFF',e={z:10,f:b,v:'top'},B={...e,b:1},c=[[f.num,B],[f.est,{b:1,z:10,c:'FFFFFF',f:CE[f.ef],h:'center'}],[f.tit,B],[f.des,e],[f.hor,B],[f.vig,e],[f.af,B],[f.quien,e],[f.orig,{...e,z:9,c:GRIS}]];
         F.push({h:Math.max(22,...c.map(([s,x],k)=>altoX(s,w[k]-1.5,x.z,x.b))),c});});}
     ancha(NOTA,{z:9,c:GRIS,sin:1},28);
-    return libro({cols:w,filas:F,une,fija,linea:LIN});
+    return{cols:w,filas:F,une,fija,linea:LIN};
   }
 
   /* ---------- entregar ---------- */
@@ -15972,7 +15997,7 @@ if(PAGINA==='notam')(function(){
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rep]');if(b)reporte(b.dataset.rep);const m=e.target.closest&&e.target.closest('[data-repm]');if(m)ponModo(m.dataset.repm);});
   ponModo(modo);
   try{const no=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}));document.querySelectorAll('[data-rep="env"]').forEach(b=>{b.hidden=no;});}catch(e){}
-  Object.assign(N,{rep:{filas,sello,detalle,excel,pdf,imagen,excel2,pdf2,imagen2,ponModo}});
+  Object.assign(N,{rep:{filas,sello,detalle,excel,pdf,imagen,excel2,pdf2,imagen2,ponModo,excelAmbos,baja,selloT}});
 })();
 /* ===== v140: qué pide la clave de edición (src/clave.js) =====
    Va de penúltimo, cuando ya existen todos los botones.  Pide clave todo lo que
