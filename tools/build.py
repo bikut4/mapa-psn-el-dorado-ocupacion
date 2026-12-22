@@ -28,6 +28,8 @@ EST=leer('src/estilo.js')
 # v128: textos editables: src/textos.js va en todas las páginas; el editor (textos/) lleva la lista
 # de textos sacada del código (tools/textos.py) y los pasos de las guías
 TXJ=leer('src/textos.js')
+# v140: la clave de los módulos de edición va siempre después de los textos (mismo lugar en todas las páginas)
+CLV=leer('src/clave.js');TXJ+=CLV
 sys.path.insert(0,R+'tools');sys.dont_write_bytecode=True;import textos
 def incr(o):return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','<\\/').replace('\u2028','').replace('\u2029','')
 menu=leer('src/menu.html');assert '/*@@ESTILO@@*/' in menu and '/*@@TEXTOS@@*/' in menu
