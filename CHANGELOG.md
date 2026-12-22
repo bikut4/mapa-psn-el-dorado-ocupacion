@@ -6,6 +6,7 @@
 - La lista es también el selector del mapa: marcas cuáles ver, y al tocar uno el mapa se acerca y muestra
   la vigencia, la duración, lo que le queda, la afectación y el texto. La barra de hora muestra qué está
   activo en ese momento. Todo en hora de Bogotá, con la hora UTC del NOTAM al lado.
+- Cada NOTAM muestra también el **límite base de la AIP** para esa calle, spot o PSN, y si el NOTAM lo cambia.
 - **🔄 Verificar los NOTAM del día**: abre la lista oficial de la Aerocivil, cargas los PDF que descargas (o
   pegas el texto) y la página toma solo los de El Dorado. Avisa cuando falta la verificación de hoy.
 - **🗂️ Historial de consultas**: cada verificación queda guardada con su fecha y lo que cambió, y los días
