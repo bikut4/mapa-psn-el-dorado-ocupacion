@@ -97,15 +97,17 @@ if(PAGINA==='vivo')(function(){
     let h='';
     for(const id of SW){
       const s=PSN_SALA[id]||{},a=m.get(id);
-      let t=a?a.tipoOp:null,porque=a?(a.opSeguro?'por la ruta del vuelo':'por la aerolínea (probable)'):'';
+      let TB=null;try{TB=F&&F.tabOcupa?F.tabOcupa():null;}catch(e){}
+      const b=TB&&TB.get(id);
+      let t=a?a.tipoOp:b?b.tipo:null,porque=a?(a.opTab?'por el tablero de salidas':a.opSeguro?'por la ruta del vuelo':'por la aerolínea (probable)'):b?'ocupada por el tablero':'';
       let ps=null;try{ps=F&&F.proxSalida(id,a,null,L);}catch(e){}
       /* el tablero dice qué sala usa el próximo vuelo: manda sobre lo probable */
       if(ps&&ps.s&&ps.s.s){const ts=ps.s.s===s.int?'int':ps.s.s===s.nal?'nal':null;if(ts&&(!a||!a.opSeguro)){t=ts;porque='por el tablero de salidas';}}
-      const cls=t==='int'?'int':t==='nal'?'nal':a?'dud':'libre';
+      const cls=(t==='int'?'int':t==='nal'?'nal':a?'dud':'libre')+(!a&&b?' tv-tbrow':'');
       h+=`<button class="sgm ${cls}" data-p="${id}">
         <span class="sgm-p">${id}</span>
         <span class="sgm-salas"><i class="sgm-c${t==='nal'?' act':''}">${esc(s.nal||'C')}<small>nacional</small></i><i class="sgm-b${t==='int'?' act':''}">${esc(s.int||'B')}<small>internacional</small></i></span>
-        <span class="sgm-av">${a?`<b>${esc(a.cs||a.matricula||'avión')}</b> ${esc(a.tipo||'')} · Cat. ${esc(a.cat||'?')}`:'<b>Libre</b>'}</span>
+        <span class="sgm-av">${a?`<b>${esc(a.cs||a.matricula||'avión')}</b> ${esc(a.tipo||'')} · Cat. ${esc(a.cat||'?')}`:b?`<b>📋 ${esc(b.s.v.join(' / '))}</b> sin avión visto`:'<b>Libre</b>'}</span>
         <small class="sgm-q">${t==='int'?'Puente a sala '+esc(s.int||'B'):t==='nal'?'Puente a sala '+esc(s.nal||'C'):a?'Sala por confirmar':'Sin avión'}${porque?' · '+porque:''}</small>
         ${ps&&ps.s?`<small class="sgm-sal">🛫 ${esc(ps.s.v[0])} ${hm(ps.s.t)} → ${esc(ps.s.d||'?')} (sala ${esc(ps.s.s||'?')})</small>`:''}
       </button>`;
