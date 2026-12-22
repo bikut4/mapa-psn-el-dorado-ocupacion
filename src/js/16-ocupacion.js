@@ -5,6 +5,28 @@ let OCU=OCU_EMB;
 const ocuByPsn=()=>{const m=new Map();for(const a of (OCU.aeronaves||[]))if(a.psn&&a.estado!=='rodando'&&gaDecide(a,a.cat)!=='fuera')m.set(a.psn,a);return m;};
 const ASG_COL={adsb:'#14b8a6',sala:'#7dd3fc',criterio:'#a16207'};
 const VIVO_COL={ambas:'#14b8a6',solo_os:'#f59e0b',solo_op:'#38bdf8',distinto:'#ef4444'};  /* v83: cruce de fuentes */
+/* v120: el vuelo con el que llegó va junto a la cola del avión y el vuelo con el que sale junto a
+   la nariz, según hacia dónde apunta la posición (L[id].rot, nariz hacia -y con rot 0). Así los dos
+   textos no se montan entre sí ni sobre el número de la PSN (abajo) ni sobre los de las vecinas. */
+function etqAvion(g,id,llega,sale,cls,estilo){
+  const n=nodes[id],p=L[id];if(!n||!p)return;
+  const r=((p.rot||0)*Math.PI)/180,vx=Math.sin(r),vy=-Math.cos(r);
+  const pon=(txt,sg,tipo)=>{
+    if(!txt)return;
+    const dx=vx*sg,dy=vy*sg;
+    /* hacia abajo hay que pasar el número de la PSN y su categoría */
+    /* PSN vecinas (número par / impar) alternan la distancia, para que sus textos no se monten */
+    const alt=((parseInt(String(id).replace(/\D/g,''),10)||0)%2)?17:0;
+    const d=n.s/2+(dy>0.55?(PAGINA==='vivo'?50:36):12)+alt;
+    const x=p.x+dx*d,y=p.y+dy*d;
+    const an=Math.abs(dx)>0.5?(dx>0?'start':'end'):'middle';
+    const t=S('text',{x,y:y+(dy>0.55?14:dy<-0.55?0:7),class:cls+' etq-'+tipo,'text-anchor':an},g);
+    if(estilo)t.setAttribute('style',estilo);
+    t.textContent=txt;
+  };
+  if(llega&&sale&&llega.replace(/\s/g,'')===sale.replace(/\s/g,''))llega='';
+  pon(sale,1,'out');pon(llega,-1,'in');
+}
 function paintAsg(g){
   const vistos=new Set();
   for(const r of (ASG||[])){
@@ -15,8 +37,7 @@ function paintAsg(g){
     const c=r.ga?GA_COL:(ASG_COL[r.origen]||'#a16207');
     S('circle',{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring',style:'stroke:'+c},g);
     const alt=(vistos.size%2)?18:0;
-    const tt=S('text',{x:p.x,y:p.y-(n.s/2+38+alt),class:'ocu-lb',style:'fill:'+c},g);
-    tt.textContent=(r.a.vuelo||r.a.cs||'');
+    etqAvion(g,r.psn,r.a.vin||r.a.cs_in||'',r.a.vuelo||r.a.cs||'','ocu-lb','fill:'+c);
   }
 }
 function paintOcu(){
@@ -29,7 +50,9 @@ function paintOcu(){
     if(SECFOCUS&&!enSector(pid,SECFOCUS)&&!state.selected.includes(pid))continue;
     const st=(a.opcol?'stroke:'+a.opcol+';':a.cruce?'stroke:'+VIVO_COL[a.cruce]+';':'')+(a.memoria?'stroke-dasharray:4 10;':'');
     S('circle',st?{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring',style:st}:{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring'},g);
-    const tt=S('text',{x:p.x,y:p.y-(n.s/2+40),class:'ocu-lb'},g);tt.textContent=a.cs||a.matricula||'';
+    /* en vivo: el indicativo que trae es el del vuelo con el que llegó; el de salida, del tablero */
+    let sale='';try{if(window.__tvf){const ps=__tvf.proxSalida(pid,a,null,__tvf.salidas());if(ps&&ps.s)sale=ps.s.v[0];}}catch(e){}
+    etqAvion(g,pid,a.cs||a.matricula||'',sale,'ocu-lb','');
   }
   if(window.__geoOn&&!SECFOCUS)for(const a of (OCU.aeronaves||[])){
     if(a.estado!=='rodando'&&a.estado!=='fuera')continue;

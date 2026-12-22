@@ -1,5 +1,12 @@
 # Historial
 
+## v120 — Vuelo de llegada en la cola y de salida en la nariz
+- En los mapas, cada avión lleva ahora el vuelo con el que **llegó junto a la cola** (en cursiva) y el
+  vuelo con el que **sale junto a la nariz** (en negrita), según hacia dónde apunta la posición.
+- Las PSN vecinas alternan la distancia del texto para que no se monten, y en Operación en tiempo real
+  la categoría pasa debajo del número de la PSN.
+- La prueba automática ya no depende de los datos que el robot tenga ese día.
+
 ## v119 — Salas reales cruzadas con la operación de los días pasados
 - Cada tablero de salidas que pegas en Operación en tiempo real ahora también se guarda por fecha
   (60 días, en este navegador). Con eso, y con la muestra del tablero público del 14 de diciembre,

@@ -327,7 +327,7 @@ function paintLinea(g){
       S('circle',{cx:p.x,cy:p.y,r:(nn.s/2+30),class:'lin-in'},g);
       const m=S('text',{x:p.x+nn.s/2+34,y:p.y-nn.s/2-6,class:'lin-mk in'},g);m.textContent='↓';
     }
-    if(cam.k>.35){const t=S('text',{x:p.x,y:p.y-(nn.s/2+30),class:'lin-lb'},g);t.textContent=s.vuelo||s.cs;}
+    if(cam.k>.35)etqAvion(g,id,s.vin||'',s.sinSal?'':(s.vuelo||s.cs),'lin-lb','');
   }
   for(const [id0,s] of prev){
     if(oc.has(id0))continue;

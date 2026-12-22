@@ -23,6 +23,8 @@ with sync_playwright() as p:
         pg.on('console',lambda m:m.type=='error' and 'net::' not in m.text and errs.append(m.text[:200]))
         pg.route('**/*arcgisonline.com/**',lambda r:r.abort())
         pg.route('**/*tile.openstreetmap.org/**',lambda r:r.abort())
+        # v119: la prueba no depende de lo que el robot tenga hoy en la rama envivo (semana real, fotos)
+        pg.route('**/raw.githubusercontent.com/**',lambda r:r.fulfill(status=200,content_type='application/json',body='{}'))
         pg.goto(U+'index.html');pg.wait_for_timeout(300)
         menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
