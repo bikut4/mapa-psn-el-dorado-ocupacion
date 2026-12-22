@@ -1,5 +1,12 @@
 # Historial
 
+## v142 — Plataforma con los NOTAM del día que elijas
+- En **Salida**, **Traslado** y **Llegada** eliges el **día y la hora**, y las rutas, los avisos y los tiempos usan los NOTAM
+  vigentes en ese momento. Al abrir, siempre está en el momento actual.
+- El día se muestra por **franjas**: qué se cierra en cada una y cómo queda tu movimiento (igual, más largo o sin ruta).
+- Un botón **activa o desactiva los NOTAM** para comparar. Desactivados, la página lo advierte.
+- También salen las PSN cerradas por NOTAM, y **Varias** usa en cada hora los NOTAM de ese día.
+
 ## v141 — Todos los editores de restricciones piden la clave
 - Ahora también la piden los **mantenimientos y restricciones temporales** (Ocupación y Línea del tiempo), las **calles
   cerradas** de Plataforma, ubicar un NOTAM a mano y, en Swing gate, el **estado de las puertas**.

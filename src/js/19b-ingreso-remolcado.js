@@ -15,8 +15,9 @@ var INGR=(function(){
       REG=[...(u.mias||[]),...DAT.reglas.map(r=>ed[r.id]?{...ed[r.id],id:r.id,edit:1}:r)].filter(r=>!off.includes(r.id)&&((r.k==='rem'&&(r.mov||'es').includes('e'))||(r.k==='ocupa'&&r.rem)));}
     return REG;}
   const fuente=r=>{const f=DAT.fuentes[r.f];return f&&!r.edit?`<a href="${f.u}" target="_blank" rel="noopener" title="${esc(f.n)}. ${esc(f.f)}. ${esc(f.nota)}">${esc(f.c)}</a>${r.ap?' · '+esc(r.ap):''}`:r.fn?esc(r.fn):'Supuesto, sin fuente';};
+  let MOM=()=>Date.now()/1000; /* v142: Plataforma pone el momento que se mira; null = sin NOTAM */
   function notams(id){
-    try{const t=Date.now()/1000;return NOTAM.todos().filter(n=>n.el.some(e=>e.t==='psn'&&e.id===id)&&/REMOLC|\bTOW/i.test(n.texto)&&/INGRES|ENTRA|ENTER|ARR|LLEGA/i.test(n.texto)&&NOTAM.ratos(n,t,t+60).length)
+    try{const t=MOM();return t==null?[]: NOTAM.todos().filter(n=>n.el.some(e=>e.t==='psn'&&e.id===id)&&/REMOLC|\bTOW/i.test(n.texto)&&/INGRES|ENTRA|ENTER|ARR|LLEGA/i.test(n.texto)&&NOTAM.ratos(n,t,t+60).length)
       .map(n=>({n:0,t:n.texto,f:`<a href="../notam/">NOTAM ${esc(n.num)}</a>`}));}catch(e){return [];}}
   /* cat y oc (PSN ocupadas) son opcionales: `ya` = la condición se cumple con esos datos */
   function de(id,cat,oc){
@@ -34,5 +35,5 @@ var INGR=(function(){
   const html=(id,cat,oc)=>de(id,cat,oc).map(x=>`<div class="ingr n${x.n}${x.ya?' ya':''}">${x.n<2?'<b>🚜 Ingreso remolcado</b> ':'🚜 '}<span>${esc(x.t)}${x.ya?' <b>Aplica ahora.</b>':''}</span><small>${x.f}</small></div>`).join('');
   /* para una lista: solo si toca con lo que se sabe */
   const corto=(id,cat,oc)=>de(id,cat,oc).some(x=>x.n===0||x.ya)?'🚜 entra remolcado':'';
-  return{DAT,de,html,corto,toca};
+  return{DAT,de,html,corto,toca,momento:f=>{MOM=f;}};
 })();

@@ -133,6 +133,15 @@ with sync_playwright() as p:
         pis=pg.evaluate("""(()=>{const v=NOTAM.pistas,t=Math.floor(Date.now()/1000);NOTAM.pistas=()=>[{ref:'14R/32L',efecto:'cerrada',num:'X3/26',ini:t-60,fin:t+3600}];
           const a=['14R','32L','14L','32R'].map(r=>+__plReg.pistaCerrada(r).includes('X3/26')).join('');NOTAM.pistas=v;return a;})()""")
         if pis!='1100':errs.append('pista cerrada: '+pis)
+        # v142: los NOTAM del día elegido: dos calles cerradas de 0 a 4 dejan sin ruta solo en esa franja, y el botón la devuelve
+        dn=pg.evaluate("""(()=>{const N=NOTAM,v=N.calles,V=__plReg.VN,q=x=>document.getElementById(x),d=Date.UTC(2027,0,5,5)/1000;
+          document.querySelector('#plModo [data-m=sal]').click();const m=()=>__plat.opciones('17','14L')[0].m;const libre=m();
+          N.olvida();N.calles=(a,b)=>{const i=Math.max(a,d),f=Math.min(b,d+4*3600);return f>i?['D','E'].map(ref=>({ref,efecto:'cerrada',max:'',tramo:null,num:'X4/27',texto:'x',ini:i,fin:f})):[];};
+          const pon=(id,x)=>{q(id).value=x;q(id).dispatchEvent(new Event('change'));};
+          pon('plnDia','2027-01-05');pon('plnHora','02:00');const c=m(),fr=document.querySelectorAll('#plnFr [data-fr]').length,av=q('plRes').textContent.includes('X4/27');
+          q('plnOn').click();const off=m(),adv=q('plRes').textContent.includes('Sin NOTAM');q('plnOn').click();pon('plnHora','10:00');const dia=m();
+          N.calles=v;N.olvida();q('plnYa').click();return [libre>0,c===null,fr===2,av,off===libre,adv,dia===libre,V.on,V.dia===null].map(Number).join('');})()""")
+        if dn!='111111111':errs.append('NOTAM del día: '+dn)
         # v135: ingreso remolcado: aviso en Plataforma y en la tarjeta de la PSN (se revisan sin repetir la de salida)
         rem=pg.evaluate("""(()=>{const n=(id,c,o)=>INGR.de(id,c,o).map(x=>x.n+(x.ya?'!':'')).join();document.querySelector('#plModo [data-m=lleg]').click();handleNodeTap('E20');
           return [n('24'),n('26'),n('E18'),n('36'),n('36','C',new Set(['34'])),n('32','F'),n('47'),n('F1'),n('E1'),document.querySelectorAll('#plRes .ingr').length].join(' ');})()""")
