@@ -1,6 +1,6 @@
 # Historial
 
-## v127 — Varias operaciones a la vez en Plataforma
+## v128 — Varias operaciones a la vez en Plataforma
 - En **🛞 Plataforma y spots** hay un apartado nuevo, **🔀 Varias**: el día completo con las llegadas y
   las salidas moviéndose a la vez por sus calles y spots. Tiene reloj, reproducción y tres velocidades.
 - Se ve qué tramos de calle están ocupados en cada momento, qué tan ocupada está cada calle en la hora y
@@ -9,6 +9,11 @@
   esperas**, para ver todas las coincidencias. En la pista salen y llegan con una separación mínima.
 - Se simula el día de ejemplo, un día de vuelos reales o solo tus operaciones. Puedes agregar
   llegadas, salidas y traslados propios, y cambiar el sentido, las pistas y los tiempos.
+
+## v127 — Las guías salen solas una sola vez
+- La guía de cada sección se abre sola **solo la primera vez que entras a esa sección en este
+  equipo**. Antes, si salías de la página, la recargabas o tocabas «atrás» sin terminar la guía, se
+  volvía a abrir cada vez. Ahora queda marcada apenas aparece. Para verla otra vez, toca **ⓘ Guía**.
 
 ## v126 — Siempre se ve qué fecha se está mirando
 - En la Línea del tiempo, Ocupación, Tiempo real y el análisis técnico aparece arriba un aviso con el

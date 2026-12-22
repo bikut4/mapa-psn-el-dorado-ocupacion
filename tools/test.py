@@ -80,7 +80,7 @@ with sync_playwright() as p:
           const a=__plat.opciones('31','32R')[0].s==='15'&&__plat.opciones('31','14L')[0].s==='16'&&__plat.opciones('107','14L')[0].s==='33';
           document.querySelector('#plModo [data-m=tras]').click();handleNodeTap('45');handleNodeTap('104');const t=__plat.ruta().m>500;
           document.querySelector('#plModo [data-m=lleg]').click();const l=__plat.ruta().m>100;return mal===0&&a&&t&&l&&!!window.__geoOn;})()""")
-        # v127: varias a la vez: arma el día, reproduce, y con esperas casi nadie queda coincidiendo
+        # v128: varias a la vez: arma el día, reproduce, y con esperas casi nadie queda coincidiendo
         pg.click('#plModo [data-m=multi]');pg.wait_for_function('__platVarias.listo',timeout=60000)
         varias=pg.evaluate("""(async()=>{const V=__platVarias,O=V.ops;V.va(7*3600);const viva=O.some(o=>o.t0<=V.T&&V.T<o.t1);
           const orden=O.every(o=>o.t1>o.t0&&o.V.c>=o.V.a&&(o.k!=='S'||o.tp>=o.V.c)&&(o.k!=='L'||o.V.a>=o.tp));

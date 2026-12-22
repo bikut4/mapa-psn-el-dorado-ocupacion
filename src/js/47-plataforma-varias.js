@@ -1,4 +1,4 @@
-/* ===================== v127: VARIAS OPERACIONES A LA VEZ (Plataforma, pestaña «🔀 Varias») =====================
+/* ===================== v128: VARIAS OPERACIONES A LA VEZ (Plataforma, pestaña «🔀 Varias») =====================
    Simula el día completo: cada llegada, salida y traslado rueda por la ruta que calcula 45-plataforma.js.
    - Operación (`O`): k = 'L' llegada | 'S' salida | 'T' traslado, t = segundo del día en que empieza.
    - `arma()` le pone horas a cada una; `reserva` guarda quién pasa por cada nodo y tramo de la red y a

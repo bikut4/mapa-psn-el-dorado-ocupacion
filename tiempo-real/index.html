@@ -2270,7 +2270,7 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 .anl-fecha{margin-left:10px;font-weight:600;opacity:.9;font-size:.9em}
 .anl-fecha:not(:empty)::before{content:'📅 '}
 :root body .tv-fecha{font-weight:600;color:var(--text-secondary);font-size:.9em}
-/* ===== v127: varias operaciones a la vez (plataforma/) ===== */
+/* ===== v128: varias operaciones a la vez (plataforma/) ===== */
 #plLienzo{position:fixed;inset:0;z-index:1;pointer-events:none}#plLienzo[hidden],.pl-sim[hidden],#plMulti[hidden]{display:none}
 .pl-panel .tv-tabs{gap:4px}.pl-panel .tv-tabs button{padding:7px 3px;font-size:.8rem;white-space:nowrap}
 .pl-sim{padding:4px 12px 8px;border-bottom:1px solid var(--border-color)}
@@ -2615,7 +2615,7 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 <aside class="tv-panel pl-panel" id="plPanel" hidden aria-label="Plataforma y spots">
   <div class="tv-head"><b>🛞 Plataforma y spots</b><span><button class="tv-ref" id="plTodo" title="Quitar la ruta y ver toda la plataforma">Ver todo</button><button class="lp-x" id="plMin" aria-label="Plegar o desplegar">▾</button></span></div>
   <div class="tv-tabs" id="plModo"><button data-m="sal" class="on">🛫 Salida</button><button data-m="tras">🔁 Traslado</button><button data-m="lleg">🛬 Llegada</button><button data-m="multi">🔀 Varias</button></div>
-  <!-- v127: varias operaciones a la vez; el reloj queda a la vista aunque el panel esté plegado -->
+  <!-- v128: varias operaciones a la vez; el reloj queda a la vista aunque el panel esté plegado -->
   <div class="pl-sim" id="plSim" hidden>
     <div class="pls-top"><b id="plsHora">00:00</b><span id="plsRes" aria-live="off"></span></div>
     <div class="pls-tira"><svg id="plsTira" viewBox="0 0 288 30" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="plsT" min="0" max="86399" step="1" aria-label="Hora del día"></div>
@@ -8297,7 +8297,7 @@ function linBuildOper(){
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
       const ga=!!it.ga;
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
-        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',mLl:it.mLl,mSa:it.mSa, /* v127: minuto exacto de aterrizaje y de salida, para la simulación de plataforma */
+        modelo:it.mod,cat:it.cat,psn:r.psn,i0:it.i0,i1:it.i1,origen:r.origen,real:!!it.s.real,ga,z:it.s.z||'',sala:it.s.p||'',mLl:it.mLl,mSa:it.mSa, /* v128: minuto exacto de aterrizaje y de salida, para la simulación de plataforma */
         motivo:(ga?GA_MOTIVO:'')+(it.noche?'pernocta · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});
     }
   }
@@ -10547,8 +10547,11 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
     const c=q('gColores');if(c)c.onclick=()=>{cierra();$('helpModal').classList.add('open');};
     const el=objetivo();if(el&&el.scrollIntoView&&!(el instanceof SVGElement))try{el.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
     ubica();setTimeout(()=>{if(!g.hidden)ubica();},350);};
-  const abre=()=>{P.length=0;TODOS0.forEach(x=>{if(!x[3]||x[3]())P.push(x);});try{$('modoRow').classList.remove('abierto');}catch(e){}k=0;g.hidden=false;document.body.classList.add('g-on');pinta();q('gSig').focus();};
-  const cierra=()=>{g.hidden=true;document.body.classList.remove('g-on');try{localStorage.setItem(KEY,'1');}catch(e){}};
+  const abre=()=>{P.length=0;TODOS0.forEach(x=>{if(!x[3]||x[3]())P.push(x);});try{$('modoRow').classList.remove('abierto');}catch(e){}k=0;g.hidden=false;document.body.classList.add('g-on');marca();pinta();q('gSig').focus();};
+  /* v127: la marca se guarda apenas se abre (no al cerrarla): si se sale de la página, se recarga o se
+     usa «atrás» a mitad de la guía, ya no vuelve a salir sola en este dispositivo */
+  const marca=()=>{try{localStorage.setItem(KEY,'1');}catch(e){}};
+  const cierra=()=>{g.hidden=true;document.body.classList.remove('g-on');marca();};
   q('gSig').onclick=()=>{if(k<P.length-1){k++;pinta();}else cierra();};
   q('gAtras').onclick=()=>{if(k){k--;pinta();}};
   q('gSaltar').onclick=cierra;
@@ -11410,7 +11413,7 @@ function leyItems(){
   const P=(typeof PAGINA!=='undefined'&&PAGINA)||MODO||'restr';
   if(P==='edit')return [];
   const it=[];
-  if(P==='plat'&&document.body.classList.contains('pl-multi'))return [leyItem('#22c55e','f','Llega'),leyItem('#f97316','f','Sale'),leyItem('#a855f7','f','Traslado'),leyItem('#facc15','f','Calle ocupada'),leyItem('#dc2626','r','Coinciden dos aviones')]; /* v127 */
+  if(P==='plat'&&document.body.classList.contains('pl-multi'))return [leyItem('#22c55e','f','Llega'),leyItem('#f97316','f','Sale'),leyItem('#a855f7','f','Traslado'),leyItem('#facc15','f','Calle ocupada'),leyItem('#dc2626','r','Coinciden dos aviones')]; /* v128 */
   if(P==='plat')return [leyItem('#facc15','f','Spot y sentido'),leyItem('#f97316','d','Empuje hasta el spot'),leyItem('#06b6d4','f','Rodaje'),leyItem('#22c55e','r','Entrada o salida de la PSN')]; /* v121 */
   const sel=(state.selected||[]).length>0;
   const lin=typeof LIN!=='undefined'&&LIN.on&&(LIN.stays||[]).length>0;
@@ -13106,7 +13109,7 @@ if(PAGINA==='plat')(function(){
     const h=new Set(esperas(RWYS[ST.rwy],true));return[(e,i)=>h.has(i),ST.rwy];
   }
   const opciones=()=>ST.psn?opcionesDe(ST.psn,...finDe()):[];
-  /* v127: suelta, para que «Varias a la vez» la use con cualquier PSN y destino */
+  /* v128: suelta, para que «Varias a la vez» la use con cualquier PSN y destino */
   function opcionesDe(id,fin,kf){
     const o=[];
     const lista=[...princ(id).map(s=>[s,0]),...alter(id).map(s=>[s,1])];
@@ -13253,7 +13256,7 @@ if(PAGINA==='plat')(function(){
     return `<table class="pl-tab"><thead><tr><th>PSN</th><th>Spots</th><th>Alternos</th></tr></thead><tbody>${ordPsn.map(i=>`<tr class="${duda(i)?'dud':''}"><td><button data-psn="${i}">${i}</button></td><td>${princ(i).join(', ')||'—'}${editada(i)?' ✏️':''}</td><td>${alter(i).join(', ')||'—'}</td></tr>`).join('')}</tbody></table>`;
   }
   function pinta(encuadrar){
-    const multi=ST.modo==='multi'; /* v127: varias operaciones a la vez (47-plataforma-varias.js) */
+    const multi=ST.modo==='multi'; /* v128: varias operaciones a la vez (47-plataforma-varias.js) */
     document.body.classList.toggle('pl-multi',multi);
     for(const i of ['plForm','plRes'])$(i).hidden=multi;$('plSim').hidden=$('plMulti').hidden=!multi;
     if(multi){ST.psn=ST.dest=ST.verSpot=ST.elige=null;}
@@ -13343,7 +13346,7 @@ if(PAGINA==='plat')(function(){
   setTimeout(()=>encuadra(PLAT,0),500);
   /* para las pruebas y la consola */
   window.__plat={ST,PLT,
-    /* v127: lo que usa 47-plataforma-varias.js */
+    /* v128: lo que usa 47-plataforma-varias.js */
     motor:{RWYS,EXIT,U,LISTA:ordPsn,princ,duda,esperas,camino,opcionesDe,entrada,encuadra,chico,ED:()=>ED,dPista},
     get red(){return RED;},pinta,opciones:(id,rwy)=>{ST.modo='sal';ST.psn=id;ST.rwy=rwy||ST.rwy;ST.elige=null;ST.verSpot=null;pinta(false);return OPS.map(o=>({s:o.s,d:o.d,alt:o.alt,emp:Math.round(o.emp.m),m:o.r?Math.round(o.r.m):null,c:o.r?calles(o.r):[]}));},
     ruta:()=>({act:ACT&&ACT.s,m:ACT&&ACT.r?ACT.r.m:LLE&&LLE.r?LLE.r.m:null,c:ACT&&ACT.r?calles(ACT.r):LLE&&LLE.r?calles(LLE.r):[]})};
@@ -13421,7 +13424,7 @@ window.fechaVista=function(x){FV_PROPIO=x==null?null:x;try{fvPinta();}catch(e){}
   }
   setTimeout(fvPintaR,300);
 })();
-/* ===================== v127: VARIAS OPERACIONES A LA VEZ (Plataforma, pestaña «🔀 Varias») =====================
+/* ===================== v128: VARIAS OPERACIONES A LA VEZ (Plataforma, pestaña «🔀 Varias») =====================
    Simula el día completo: cada llegada, salida y traslado rueda por la ruta que calcula 45-plataforma.js.
    - Operación (`O`): k = 'L' llegada | 'S' salida | 'T' traslado, t = segundo del día en que empieza.
    - `arma()` le pone horas a cada una; `reserva` guarda quién pasa por cada nodo y tramo de la red y a

@@ -155,7 +155,7 @@ if(PAGINA==='plat')(function(){
     const h=new Set(esperas(RWYS[ST.rwy],true));return[(e,i)=>h.has(i),ST.rwy];
   }
   const opciones=()=>ST.psn?opcionesDe(ST.psn,...finDe()):[];
-  /* v127: suelta, para que «Varias a la vez» la use con cualquier PSN y destino */
+  /* v128: suelta, para que «Varias a la vez» la use con cualquier PSN y destino */
   function opcionesDe(id,fin,kf){
     const o=[];
     const lista=[...princ(id).map(s=>[s,0]),...alter(id).map(s=>[s,1])];
@@ -302,7 +302,7 @@ if(PAGINA==='plat')(function(){
     return `<table class="pl-tab"><thead><tr><th>PSN</th><th>Spots</th><th>Alternos</th></tr></thead><tbody>${ordPsn.map(i=>`<tr class="${duda(i)?'dud':''}"><td><button data-psn="${i}">${i}</button></td><td>${princ(i).join(', ')||'—'}${editada(i)?' ✏️':''}</td><td>${alter(i).join(', ')||'—'}</td></tr>`).join('')}</tbody></table>`;
   }
   function pinta(encuadrar){
-    const multi=ST.modo==='multi'; /* v127: varias operaciones a la vez (47-plataforma-varias.js) */
+    const multi=ST.modo==='multi'; /* v128: varias operaciones a la vez (47-plataforma-varias.js) */
     document.body.classList.toggle('pl-multi',multi);
     for(const i of ['plForm','plRes'])$(i).hidden=multi;$('plSim').hidden=$('plMulti').hidden=!multi;
     if(multi){ST.psn=ST.dest=ST.verSpot=ST.elige=null;}
@@ -392,7 +392,7 @@ if(PAGINA==='plat')(function(){
   setTimeout(()=>encuadra(PLAT,0),500);
   /* para las pruebas y la consola */
   window.__plat={ST,PLT,
-    /* v127: lo que usa 47-plataforma-varias.js */
+    /* v128: lo que usa 47-plataforma-varias.js */
     motor:{RWYS,EXIT,U,LISTA:ordPsn,princ,duda,esperas,camino,opcionesDe,entrada,encuadra,chico,ED:()=>ED,dPista},
     get red(){return RED;},pinta,opciones:(id,rwy)=>{ST.modo='sal';ST.psn=id;ST.rwy=rwy||ST.rwy;ST.elige=null;ST.verSpot=null;pinta(false);return OPS.map(o=>({s:o.s,d:o.d,alt:o.alt,emp:Math.round(o.emp.m),m:o.r?Math.round(o.r.m):null,c:o.r?calles(o.r):[]}));},
     ruta:()=>({act:ACT&&ACT.s,m:ACT&&ACT.r?ACT.r.m:LLE&&LLE.r?LLE.r.m:null,c:ACT&&ACT.r?calles(ACT.r):LLE&&LLE.r?calles(LLE.r):[]})};
