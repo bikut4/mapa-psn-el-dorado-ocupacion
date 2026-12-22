@@ -1,5 +1,13 @@
 # Historial
 
+## v140 — Clave para los módulos de edición
+- Piden clave: el editor de restricciones, **Edición del mapa**, la corrección de spots y los cambios en **🚧 Límites**
+  de Plataforma, el **Editor de textos**, y cargar o restaurar copias de reglas. También en Swing gate (lapsos y
+  textos) y en el Estudio de restricciones.
+- Se pide una sola vez por pestaña (dura hasta 8 horas). En **☰ Menú → 🔒 Bloquear edición** se vuelve a pedir.
+- Siguen libres la consulta, la apariencia, las simulaciones, los mantenimientos, los NOTAM y el tablero de salidas.
+- Lo que ya tenías guardado en cada equipo queda igual.
+
 ## v139 — Dos formatos para el reporte diario de NOTAM
 - En **📄 Reporte diario** eliges **Clásico** (la tabla amarilla) o **Detallado**, y lo descargas en Excel, PDF o imagen.
 - El detallado trae el resumen del día y los NOTAM por grupos: qué pasa, a qué hora, su vigencia, a quién afecta y el

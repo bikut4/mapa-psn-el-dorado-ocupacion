@@ -2,7 +2,7 @@
 """Prueba de humo del menú y las tres páginas.  Uso: python3 -I tools/test.py [--shot]
 Abre el menú y cada página en teléfono, horizontal y computador y revisa que no haya errores
 de JavaScript y que lo esencial responda."""
-import os,sys
+import hashlib,os,sys
 from playwright.sync_api import sync_playwright
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 U='file://'+R
@@ -34,6 +34,21 @@ with sync_playwright() as p:
         pg.evaluate("__guia.cierra();document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
         guia=guia and pg.is_visible('#openRules')
         esq=pg.evaluate("!window.__geoOn")
+        # v140: sin clave no se abre el editor, una clave mala no sirve y la huella propia da igual que la del navegador
+        # (la clave de verdad NO se escribe aquí; para probarla: PSN_CLAVE=... python3 -I tools/test.py)
+        pg.click('#openRules');cl=pg.is_visible('dialog.clave') and not pg.is_visible('#rulesEd')
+        pg.fill('#claveTxt','no-es-esta');pg.keyboard.press('Enter');pg.wait_for_function("document.querySelector('.cl-e').textContent",timeout=20000)
+        cl=cl and not pg.evaluate("CLAVE.abierta()") and pg.evaluate("CLAVE._l('prueba','00ff10aa',1000)")==hashlib.pbkdf2_hmac('sha256',b'prueba',bytes.fromhex('00ff10aa'),1000).hex()
+        if os.environ.get('PSN_CLAVE'):
+            pg.fill('#claveTxt',os.environ['PSN_CLAVE']);pg.keyboard.press('Enter');pg.wait_for_selector('#rulesEd',timeout=20000)
+            cl=cl and pg.evaluate("CLAVE.abierta()");pg.evaluate("sessionStorage.removeItem('psn_v140_clave')")
+        else:pg.keyboard.press('Escape');cl=cl and not pg.query_selector('dialog.clave')
+        guiaEd=abre(pg,'edicion');cl=cl and pg.is_visible('dialog.clave.toda');pg.keyboard.press('Escape');cl=cl and pg.is_visible('dialog.clave.toda')
+        pg.goto(U+'textos/index.html');cl=cl and pg.is_visible('dialog.clave.toda')
+        abre(pg,'plataforma');pg.click('#plModo [data-m=reg]');pg.click('#plReg [data-nueva]');cl=cl and pg.is_visible('dialog.clave');pg.click('dialog.clave button:text("Cancelar")')
+        if not cl:errs.append('clave de edición')
+        pg.evaluate("sessionStorage.setItem('psn_v140_clave',String(Date.now()))") # el resto de la prueba va desbloqueado
+        abre(pg,'restricciones')
         sinZoom=not pg.is_visible('#toolsDock')
         n=pg.evaluate("Object.keys(nodes).length")
         pg.evaluate("handleNodeTap('38');state.cat='E';render()");pg.wait_for_timeout(300)
@@ -54,7 +69,7 @@ with sync_playwright() as p:
         pg.evaluate("document.getElementById('openLayers').click()");pg.wait_for_timeout(400)
         capas=pg.is_visible('#layersPanel')
         pg.evaluate("document.getElementById('openLayers').click()")
-        guia=abre(pg,'edicion') and guia
+        abre(pg,'edicion');guia=guiaEd and guia and not pg.query_selector('dialog.clave')
         # v89: Edición solo con la visual: los botones de Zoom y vista arriba, sin buscador ni reglas
         edz=pg.is_visible('#toolsMenu') and pg.evaluate("PAGINA")=='edit' and not pg.is_visible('#go') and not pg.is_visible('#zrules')
         menu=menu and sinZoom and edz

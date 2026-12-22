@@ -51,7 +51,7 @@ h2{font-size:1rem;margin:18px 4px 8px;color:var(--text-secondary)}
 </head>
 <body>
 <header><div class="an"><h1>🔤 Editor de textos</h1>
-  <button id="tema" type="button"></button><a id="ini" href="../">🏠 Menú de inicio</a>
+  <button id="tema" type="button"></button><button id="bloq" type="button"></button><a id="ini" href="../">🏠 Menú de inicio</a>
   <p>Escribe encima de cualquier texto y queda guardado en este equipo. Solo tú ves los cambios hasta que los publiques.</p></div></header>
 <main>
   <details class="caja" id="cVer"><summary>👆 Cambiar tocando la pantalla</summary><div class="in">
@@ -78,6 +78,8 @@ var mt;function msg(t){var m=$('msg');m.textContent=t;m.hidden=false;clearTimeou
 $('cVer').open=innerWidth>700;
 /* secciones de la app */
 $('ini').href='../'+ix;
+/* v140: el editor entero pide la clave */
+CLAVE.pagina('Aquí se cambian los textos de la aplicación.','../'+ix);CLAVE.boton($('bloq'));
 [['','🏠 Menú de inicio']].concat(Object.keys(NOM).map(function(k){return [NOM[k][0]+'/',NOM[k][1]];}),[[EST,'📐 Estudio de restricciones']]).forEach(function(p){var a=el('a','btn',p[1]);a.href=(/^https/.test(p[0])?p[0]:'../'+p[0]+ix)+'#textos';$('pags').append(a);});
 /* todo en una sola lista: guías primero */
 var IT=[];
