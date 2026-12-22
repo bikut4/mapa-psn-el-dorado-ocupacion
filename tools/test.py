@@ -134,7 +134,13 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
         inf=pg.evaluate("""(()=>{const t=document.getElementById('ntInfC').textContent,x=__notam.informeTxt();
           const r=document.getElementById('ntInf').classList.contains('open')&&t.includes('25 dic 2026')&&t.includes('00:00 a 05:00')&&t.includes('no se puede usar')&&x.includes('C9001/26')&&__notam.D.length===1;
           document.querySelector('[data-ni="mapa"]').click();const m=!document.getElementById('ntInf').classList.contains('open')&&__notam.ST.abierto==='C9001/26';localStorage.removeItem('psn_v133_notam_hist');NOTAM.quita();return r&&m;})()""")
-        notam=notam and inf
+        # v137: clasificación, alertas y reporte diario
+        rep=pg.evaluate("""(async()=>{const N=__notam;N.irDia(Date.UTC(2026,11,23,5)/1000);const o=k=>N.oper(NOTAM.todos().find(n=>n.num===k));
+          const a=o('D1064/26').niv==='alta'&&o('C5416/26').z.join()==='T1'&&o('C4440/26').c==='no'&&o('C5110/26').c==='proc'&&o('C4924/26').c==='rev'&&o('C4397/26').niv==='baja';
+          const b=N.alertas(false).includes('00:00 a 04:00')&&N.rep.sello()==='21-12-2026 03:43 HL.'&&N.rep.filas().length===14;
+          const h=async(x,n)=>[...new Uint8Array(await (await x).slice(0,n).arrayBuffer())].map(c=>String.fromCharCode(c)).join('');
+          return a&&b&&(await h(N.rep.excel(),2))==='PK'&&(await h(N.rep.pdf(),5))==='%PDF-'&&(await h(N.rep.imagen(),4)).endsWith('PNG');})()""")
+        notam=notam and inf and rep
         menu=menu and notam and pg.is_visible('#ntPanel')
         # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
         pg.goto(U+'textos/index.html');pg.wait_for_timeout(300)

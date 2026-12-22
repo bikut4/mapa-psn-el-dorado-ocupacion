@@ -66,6 +66,8 @@
       ['#ntDia','Elige el día',`Con ${B('‹','suave')} y ${B('›','suave')} cambias de día, o tocas la fecha para elegirla en el calendario. Al elegirla se hace la consulta y se abre el análisis de ese día, en hora de Bogotá.`],
       ['#ntInfo','El análisis del día',`${B('📋 Análisis de este día','suave')} describe cada NOTAM vigente: qué afecta, a qué hora y cuánto dura. Lo puedes copiar, imprimir o guardar en PDF.`],
       ['#ntHoras','La hora',`Por defecto ves todo el día. Mueve la barra para ver qué está activo a una hora exacta.`],
+      ['#ntAl','Alertas de operación',`Lo que cierra o limita vuelos de T1, T2 o carga: a qué hora y con qué aviones. En ${B('❓ Qué significa cada categoría','suave')} se explica cada una.`],
+      ['.nt-rep','Reporte diario',`Descarga la tabla de NOTAM lista para entregar, en Excel, PDF o imagen. Al pie lleva la hora de la lista usada.`],
       ['#ntLista','La lista',`Marca o desmarca cada NOTAM para verlo u ocultarlo en el mapa. Tócalo para acercarte y leer el texto original y la afectación.`],
       ['#ntCarga','Verificar cada día',`${B('🔄 Verificar los NOTAM del día','suave')} abre la lista oficial de la Aerocivil. Descargas los PDF y los cargas aquí: la página los interpreta sola.`],
       ['#ntHist','El historial',`Cada consulta queda guardada con su fecha, con lo que apareció y lo que salió. ${B('👁 Ver ese día','suave')} muestra cómo estaba la lista en ese momento.`],

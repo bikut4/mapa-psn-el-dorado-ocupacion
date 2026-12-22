@@ -2435,6 +2435,16 @@ body.nt-inf #modoRow{display:none!important}
   body.nt-inf .ni-bar,body.nt-inf #ntInfX,body.nt-inf .ni-no{display:none!important}
   body.nt-inf #ntInfB{overflow:visible}.ni-c,.ni-h{break-inside:avoid}.nt-et,.ni-b i,.ni-c{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+/* ===== v137: NOTAM: alertas, a quién afecta y reporte diario ===== */
+.nt-al{display:block;width:100%;box-sizing:border-box;text-align:left;border:1px solid var(--border-color);border-left:6px solid var(--c);border-radius:12px;background:var(--bg-surface);color:var(--text-primary);font:inherit;padding:9px 12px;margin:6px 0;line-height:1.4}
+button.nt-al{cursor:pointer}.nt-al>span{display:block;font-size:.86rem;margin-top:2px}
+.nt-op{display:inline-block;border-radius:99px;padding:1px 8px;margin-top:4px;font-size:.72rem;font-weight:800;border:1px solid var(--border-strong);background:var(--bg-surface-2);color:var(--text-primary)}
+.nt-op.si{background:var(--danger-soft);border-color:var(--danger)}.nt-op.rev{border-style:dashed}
+.nt-qc{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:8px 0 12px;font-size:.86rem;line-height:1.4}.nt-qc dd{margin:0}
+.nt-rep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.nt-rep b{flex:1 1 100%}
+.nt-rep button{flex:1;min-height:42px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-surface-2);color:var(--text-primary);font:inherit;font-weight:700;cursor:pointer}
+@media print{.nt-al{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -2783,10 +2793,15 @@ body.nt-inf #modoRow{display:none!important}
   <div class="tv-body" id="ntBody">
     <div class="nt-horas" id="ntHoras"><button id="ntTodoDia" class="on">Todo el día</button><input type="range" id="ntHora" min="0" max="1435" step="5" value="720" aria-label="Hora de Bogotá"><b id="ntHoraT"></b></div>
     <button class="pl-b nt-of" id="ntInfo">📋 Análisis de este día</button>
+    <div class="nt-rep"><b>📄 Reporte diario</b><button data-rep="xlsx">📊 Excel</button><button data-rep="pdf">PDF</button><button data-rep="png">🖼️ Imagen</button><button data-rep="env" id="ntEnv" hidden>📤 Enviar</button></div>
     <div id="ntAviso"></div>
+    <div class="pl-sub">🚨 Alertas de operación en T1, T2 y carga</div>
+    <div id="ntAl"></div>
+    <details class="pl-sec" id="ntCat"><summary>❓ Qué significa cada categoría</summary><div id="ntCatC"></div></details>
     <div id="ntRes" aria-live="polite"></div>
     <div class="pl-sub nt-sel"><span id="ntListaT">NOTAM del día</span><span><button class="pl-b" id="ntTodos">Todos</button><button class="pl-b" id="ntNinguno">Ninguno</button></span></div>
     <div class="nt-fil" id="ntFil" role="group" aria-label="Filtrar por lo que afectan"></div>
+    <div class="nt-fil" id="ntFilO" role="group" aria-label="Filtrar por a quién afectan"></div>
     <div id="ntLista"></div>
     <details class="pl-sec" id="ntOtros"><summary id="ntOtrosT">Otros días</summary><div id="ntOtrosL"></div></details>
     <details class="pl-sec" id="ntCarga"><summary>🔄 Verificar los NOTAM del día</summary>
@@ -2999,7 +3014,7 @@ body.nt-inf #modoRow{display:none!important}
 <!-- v136: consulta y análisis de los NOTAM del día elegido -->
 <div class="anl-panel" id="ntInf" role="dialog" aria-label="Análisis de los NOTAM del día">
   <div class="anl-head"><b>📢 Análisis de los NOTAM</b><button class="lp-x" id="ntInfX" aria-label="Cerrar">✕</button></div>
-  <div class="ni-bar"><button id="ntInfAnt" aria-label="Día anterior">‹</button><input type="date" id="ntInfCal" aria-label="Día que se consulta"><button id="ntInfSig" aria-label="Día siguiente">›</button><button id="ntInfHoy">Hoy</button><span id="ntInfE" role="status"></span><span class="ni-ac"><button id="ntInfCop">📋 Copiar</button><button id="ntInfImp">🖨️ Imprimir o PDF</button></span></div>
+  <div class="ni-bar"><button id="ntInfAnt" aria-label="Día anterior">‹</button><input type="date" id="ntInfCal" aria-label="Día que se consulta"><button id="ntInfSig" aria-label="Día siguiente">›</button><button id="ntInfHoy">Hoy</button><span id="ntInfE" role="status"></span><span class="ni-ac"><button id="ntInfCop">📋 Copiar</button><button id="ntInfImp">🖨️ Imprimir</button><button data-rep="xlsx">📊 Reporte</button></span></div>
   <div class="anl-body" id="ntInfB"><div id="ntInfC"></div></div>
 </div>
 
@@ -10961,6 +10976,8 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['#ntDia','Elige el día',`Con ${B('‹','suave')} y ${B('›','suave')} cambias de día, o tocas la fecha para elegirla en el calendario. Al elegirla se hace la consulta y se abre el análisis de ese día, en hora de Bogotá.`],
       ['#ntInfo','El análisis del día',`${B('📋 Análisis de este día','suave')} describe cada NOTAM vigente: qué afecta, a qué hora y cuánto dura. Lo puedes copiar, imprimir o guardar en PDF.`],
       ['#ntHoras','La hora',`Por defecto ves todo el día. Mueve la barra para ver qué está activo a una hora exacta.`],
+      ['#ntAl','Alertas de operación',`Lo que cierra o limita vuelos de T1, T2 o carga: a qué hora y con qué aviones. En ${B('❓ Qué significa cada categoría','suave')} se explica cada una.`],
+      ['.nt-rep','Reporte diario',`Descarga la tabla de NOTAM lista para entregar, en Excel, PDF o imagen. Al pie lleva la hora de la lista usada.`],
       ['#ntLista','La lista',`Marca o desmarca cada NOTAM para verlo u ocultarlo en el mapa. Tócalo para acercarte y leer el texto original y la afectación.`],
       ['#ntCarga','Verificar cada día',`${B('🔄 Verificar los NOTAM del día','suave')} abre la lista oficial de la Aerocivil. Descargas los PDF y los cargas aquí: la página los interpreta sola.`],
       ['#ntHist','El historial',`Cada consulta queda guardada con su fecha, con lo que apareció y lo que salió. ${B('👁 Ver ese día','suave')} muestra cómo estaba la lista en ese momento.`],
@@ -14064,7 +14081,7 @@ if(PAGINA==='plat')(function(){
   /* para las pruebas y la consola */
   window.__plat={ST,PLT,
     /* v129: lo que usa 48-plataforma-varias.js */
-    motor:{RWYS,EXIT,U,LISTA:ordPsn,princ,duda,esperas,camino,opcionesDe,entrada,auto,catDe,encuadra,chico,ED:()=>ED,dPista},
+    motor:{calles,RWYS,EXIT,U,LISTA:ordPsn,princ,duda,esperas,camino,opcionesDe,entrada,auto,catDe,encuadra,chico,ED:()=>ED,dPista},
     get red(){return RED;},pinta,opciones:(id,rwy)=>{ST.modo='sal';ST.psn=id;ST.rwy=rwy||ST.rwy;ST.elige=null;ST.verSpot=null;pinta(false);return OPS.map(o=>({s:o.s,d:o.d,alt:o.alt,emp:Math.round(o.emp.m),m:o.r?Math.round(o.r.m):null,c:o.r?calles(o.r):[]}));},
     ruta:()=>({act:ACT&&ACT.s,m:ACT&&ACT.r?ACT.r.m:LLE&&LLE.r?LLE.r.m:null,c:ACT&&ACT.r?calles(ACT.r):LLE&&LLE.r?calles(LLE.r):[]})};
 })();
@@ -14714,7 +14731,8 @@ if(PAGINA==='plat')window.__platTiempos=(function(){
      NOTAM.calles(t0,t1) -> [{ref,efecto:'cerrada'|'limitada',max,tramo,num,texto,ini,fin}]  (t en segundos;
                                max = categoría mayor que puede usarla, '' si está cerrada, null si el límite es otro;
                                tramo = [desde,hasta] o null si es toda la calle)
-     NOTAM.spots(t0,t1)  -> lo mismo con spots
+     NOTAM.spots(t0,t1)  -> lo mismo con spots;  NOTAM.pistas(t0,t1) -> lo mismo con pistas (ref «14R/32L»)
+     Un extremo del tramo que es una PSN va solo con su número («11»).
    - data/notam.json: última lista leída (con la fecha en que la fuente la actualizó).
    - psn_v133_notam {modo:'suma'|'solo',ts,fuente,lista}: lo que cargó el usuario (PDF o texto pegado).
    - psn_v133_notam_ubi {num:[[tipo,id]…]}: ubicación puesta a mano por el usuario.
@@ -14722,7 +14740,7 @@ if(PAGINA==='plat')window.__platTiempos=(function(){
      cada texto se guarda una sola vez.  Un día pasado se analiza con la lista que había ese día (deDia).
    Las horas del NOTAM vienen en UTC; aquí todo queda en segundos y se muestra en hora de Bogotá. */
 var NOTAM=(function(){
-  const EMBN=JSON.parse('{"act":"2026-10-23T14:00Z","consulta":"2026-12-22T06:18Z","fuente":"WX Aeroccidente","url":"https://www.aeroccidente.com/wx/notam.php?station=SKBO","lista":[\n{"n":"C4397/26","par":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C E INFERIOR"},\n{"n":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C AND BLW"},\n{"n":"C4440/26","par":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 Y TWY B16 LTD, AUTH INICIO DE ENG SOLO EN SPOT 5"},\n{"n":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 AND TWY B16 LTD, AUTH ENG START ONLY ON SPOT 5"},\n{"n":"C4490/26","par":"A3181/26","c":"PERM","tit":"Zona restringida SKR45 con límites nuevos","e":"Cambian los límites laterales de la zona restringida SKR45: radio de 0,5 millas náuticas con centro en 04°38\'40.695\\" N, 074°05\'44.365\\" W.","res":1,"nota":"En la fuente la latitud sale con W; se lee como N. Va del suelo a 1.000 ft (AIP ENR 5.1 y 6.2).","ll":[4.644638,-74.095657,926]},\n{"n":"A3181/26","c":"PERM","e":"RESTRICTED AREA SKR45 CHANGED LATERAL BDRY RADIUS 0.5NM CENTER 043840.695W0740544.365W. GND TIL 1000FT","res":1},\n{"n":"C4227/26","par":"A2973/26","c":"PERM","tit":"Salidas normalizadas (SID): obstáculos actualizados","e":"Actualiza los datos de 12 árboles (BO9013 a BO9093) que son obstáculo para las salidas SID de las pistas 14L, 14R, 32L y 32R. Reemplaza al C4226/26. Ref. AIP AD 2.24.","res":1},\n{"n":"A2973/26","c":"PERM","e":"Versión en inglés del C4227/26. NOTAM A2964/26 IS RPLC.","res":1},\n{"n":"C5572/25","par":"A3801/25","c":"PERM","tit":"Llegadas STAR RNAV 1: equipo obligatorio","e":"STAR PBN SKBO: cambia la especificación de navegación RNAV 1. Se requiere GNSS o DME/DME/IRU-INS; DME/DME sin IRU/INS no está autorizado. Ref. AIP GEN 3.2 y AD 2.24.","res":1},\n{"n":"A3801/25","c":"PERM","e":"PBN STAR SKBO RNAV 1 NAV SPECIFICATION MODIFIED. (Versión en inglés del C5572/25)","res":1},\n{"n":"C5573/25","par":"A3802/25","c":"PERM","tit":"Salidas SID RNAV 1: equipo obligatorio","e":"SID PBN SKBO: cambia la especificación RNAV 1. Se requiere GNSS o DME/DME/IRU-INS; con solo DME/DME/IRU-INS hay que poder actualizar la posición al iniciar la carrera de despegue. Se requiere vigilancia ATS. Ref. AIP GEN 3.2 y AD 2.24.","res":1},\n{"n":"A3802/25","c":"PERM","e":"PBN SID SKBO. (Versión en inglés del C5573/25)","res":1},\n{"n":"C3898/26","c":"PERM","tit":"Helipuerto Primavera Life (SQZL)","e":"Instalación del helipuerto PRIMAVERA LIFE, indicador de lugar SQZL, tránsito nacional, VFR y aviación general. Ref. AIP ENR 1.10 y AD 1.3.","res":1}\n]}');
+  const EMBN=JSON.parse('{"act": "2026-12-21T08:43Z", "consulta": "2026-12-22T07:20Z", "fuente": "Reporte diario de NOTAM", "url": "https://www.aerocivil.gov.co/publicaciones/3708/listas-de-verificacion-y-listas-de-notam-validos/", "lista":[\n{"n":"C4227/26","par":"A2973/26","b":"2610041803","c":"PERM","e":"SID TOBKI 4R, OSUSU 4R, TOBKI 1S, DANSA 4R, VASIL 4U, VASIL 2T RWY 14L 14R 32L 32R","tit":"Salidas normalizadas (SID): obstáculos actualizados","exp":"Actualiza los datos de 12 árboles que son obstáculo para esas salidas (SID) de las dos pistas. No cierra nada en plataforma."},\n{"n":"C4397/26","par":"A3111/26","b":"2610180000","c":"2701102359","e":"TWY B10 LTD, AVLB ACFT CAT C E INFERIOR"},\n{"n":"C4440/26","par":"A3141/26","b":"2610181541","c":"2701102359","e":"TWY B15 Y TWY B16 LTD, AUTH INICIO DE ENG SOLO EN SPOT 5"},\n{"n":"C4490/26","par":"A3181/26","b":"2610212256","c":"PERM","e":"ZONA RESTRINGIDA SKR45 CAMBIA BDRY LATERALES:\\nRADIO 0.5NM CENTRO 043840.695W0740544.365W. REF AIP ENR 6.2, ENR 5.1","tit":"Zona restringida SKR45 con límites nuevos","exp":"Cambian los límites laterales de la zona restringida SKR45: radio de 0,5 millas náuticas con centro en 04°38\'40.695\\" N, 074°05\'44.365\\" W.","nota":"En la fuente la latitud sale con W; se lee como N. Va del suelo a 1.000 ft (AIP ENR 5.1 y 6.2).","ll":[4.644638,-74.095657,926]},\n{"n":"C4924/26","b":"2612010000","c":"2702282359","e":"AD SE ESTA CORTANDO EL CERPED, EXER CTN","tit":"Corte de césped en el aeropuerto: precaución","exp":"Hay personal y equipos cortando el césped y se pide precaución. El texto no dice en qué parte del aeropuerto.","ef":"obra"},\n{"n":"C5108/26","b":"2612021200","c":"2703010000","e":"AD LTD, DEBIDO A LIMITACIONES DE INFRAESTRUCTURA DISPOSICIONES ESPECIALES LVP - LVO DRG LVP O LVO CPDLC NO AVBL, COOR FLT IFR POR VOZ UNICAMENTE AVBL EN EL DORADO AUTH 121.600 MHZ, EN CASO DE AUTH SE RECIBIRA POR VOZ.\\nCONDICION LVP Y RESTABLECIMIENTO CPDLC SERAN NOTIFICADOS VIA ATIS.\\nDRG LVP O LVO SE SUSPENDE CUMPLIMIENTO DEL TSAT DEL A-CDM.\\nREMOLQUE, PUESTA EN MARCHA Y RODAJE PREVIA COOR ATC.\\nES RESPONSABILIDAD DEL OPERADOR AEREO MANTENER ACTUALIZADO EL TOBT\\nEOBT\\nDRG LVP RWY 14R UNICAMENTE AVBL PARA APROXIMACIONES ILS X\\nDRG LVP TKOF AVBL UNICAMENTE 14L VIRAJE IZQUIERDA\\nDRG LVP ACFT HDG SECT S, SW, W O NW PROCEDER SID UGRO1A","tit":"Baja visibilidad (LVP): límites para todo el aeropuerto","exp":"Aplica solo mientras haya procedimientos de baja visibilidad (se avisa por ATIS). La autorización se pide por voz en 121.600 MHz, porque no hay CPDLC. Remolque, puesta en marcha y rodaje se coordinan antes con el control. La 14R queda solo para aproximaciones ILS X y los despegues salen solo por la 14L con viraje a la izquierda. No se exige la TSAT del A-CDM, y el operador debe mantener al día el TOBT y el EOBT.","ef":"limitada","op":{"z":["T1","T2","carga"],"cond":"Solo cuando hay baja visibilidad (LVP)","q":"Todos los aviones, en remolque, puesta en marcha, rodaje, despegue y aterrizaje"}},\n{"n":"C5110/26","b":"2612012359","c":"2703010000","e":"SID UGRO1A RWY 14L LTD, AVBL UNICAMENTE CON LVP ACT","tit":"Salida UGRO1A de la 14L: solo con baja visibilidad","exp":"La salida normalizada (SID) UGRO1A de la pista 14L solo se usa cuando los procedimientos de baja visibilidad (LVP) están activos."},\n{"n":"C5360/26","b":"2612181200","c":"2612232230","d":"1200-2230","e":"ALS RWY 14L AVBL O/R","tit":"Luces de aproximación de la 14L: a solicitud","exp":"Las luces de aproximación (ALS) de la pista 14L no están fijas en ese horario: hay que pedirlas."},\n{"n":"C5414/26","b":"2612230500","c":"2612230900","e":"TWY E BTN TWY P Y PSN PRKG ACFT 11, CLSD"},\n{"n":"C5415/26","b":"2612230500","c":"2612230900","e":"TWY P BTN TWY E Y TWY D, CLSD"},\n{"n":"C5416/26","b":"2612230500","c":"2612230900","e":"TWY D BTN TWY P Y PSN PRKG ACFT 11, CLSD"},\n{"n":"C5572/25","par":"A3801/25","b":"2601220000","c":"PERM","e":"STAR PBN SKBO SE MODIFICA ESPECIFICACION DE NAV  RNAV 1 -GNSS O DME/DME/IRU-INS REQUERIDO\\n-DME/DME/IRU-INS SER DE VIGILANCIA ATS REQUERIDO -DME/DME WO IRU/INS NO AUTH REF. AIP SKBO GEN 3.2, AD 2.24","tit":"Llegadas STAR RNAV 1: equipo obligatorio","exp":"Para las llegadas STAR RNAV 1 el avión necesita GNSS o DME/DME con IRU o INS. Con DME/DME solo, sin IRU ni INS, no está autorizado."},\n{"n":"C5573/25","par":"A3802/25","c":"PERM","e":"SID PBN SKBO SE MODIFICA ESPECIFICACION DE NAV RNAV 1 -GNSS O DME/DME/IRU-INS REQUERIDO\\n-ACFT EQUIPADAS UNICAMENTE CON DME/DME/IRU-INS DEBEN TENER LA CAPACIDAD DE ACTUALIZAR SU PSN EN EL PUNTO DE INICIO DE LA CARRERA DE TKOF\\n-DME/DME/IRU-INS SER DE VIGILANCIA ATS REQUERIDO -DME/DME WO IRU/INS NO AUTH REF.\\nAIP SKBO GEN 3.2, AD 2.24 SID","tit":"Salidas SID RNAV 1: equipo obligatorio","exp":"Para las salidas SID RNAV 1 el avión necesita GNSS o DME/DME con IRU o INS. Si solo tiene DME/DME con IRU o INS, debe poder actualizar su posición al iniciar la carrera de despegue.","nota":"El reporte no trae la fecha de inicio de este NOTAM."},\n{"n":"D1064/26","b":"2612160500","c":"2612311000","d":"0500-1000","e":"RWY 14R/32L CLSD"}\n]}');
   const KL='psn_v133_notam',KU='psn_v133_notam_ubi',KH='psn_v133_notam_hist',MAXH=400;
   const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}};
   /* ---------- fechas ---------- */
@@ -14771,9 +14789,9 @@ var NOTAM=(function(){
   const plano=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
   function efecto(t){
     if(/\b(CLSD|CLOSED|CERRAD[AO]S?|CIERRE|NOT AVBL|NO DISPONIBLES?|NO DISP|SUSPENDID[AO]S?|PROHIBID[AO]S?|PROHIBITED)\b/.test(t))return'cerrada';
-    if(/\b(LTD|LIMITED|LIMITAD[AO]S?|RESTRICTED TO|RESTRINGID[AO]S? A|RESTRICCION(?:ES)?|SOLO PARA|ONLY FOR)\b/.test(t))return'limitada';
+    if(/\b(LTD|LIMITED|LIMITAD[AO]S?|RESTRICTED TO|RESTRINGID[AO]S? A|RESTRICCION(?:ES)?|SOLO PARA|ONLY FOR|O\/R|ON REQUEST|A SOLICITUD)\b/.test(t))return'limitada';
     if(/(\bU\/S\b|\bUNSERVICEABLE\b|\bFUERA DE SERVICIO\b|\bF\/S\b|\bINOP\b)/.test(t))return'fuera';
-    if(/(\bWIP\b|\bWORK IN PROGRESS\b|\bOBRAS?\b|\bTRABAJOS\b|\bMAINT\b|\bMANTENIMIENTO\b)/.test(t))return'obra';
+    if(/(\bWIP\b|\bWORK IN PROGRESS\b|\bOBRAS?\b|\bTRABAJOS\b|\bMAINT\b|\bMANTENIMIENTO\b|\bCESPED\b|\bGRASS CUTTING\b|\bMOWING\b)/.test(t))return'obra';
     return'aviso';
   }
   const AYU=/\b(ILS|LOC|GP|GLIDE|PAPI|VASIS|ALS|LGT|LGTS|LIGHTS?|LUCES|LUZ|ILUMINACION|RVR|DME|VOR|DVOR|NDB|RADAR|ANEMOMETRO|WDI)\b/;
@@ -14788,9 +14806,12 @@ var NOTAM=(function(){
     return{o,i};
   }
   const RANGO=/^(-|THRU|TIL|AL|TO)$/;
+  /* «BTN TWY P Y PSN PRKG ACFT 11»: cada extremo es una calle, una pista o una PSN (la PSN queda como número) */
+  const EXT='(?:(?:LA|LAS|EL)\\s+)?(?:(?:PSNS?|STANDS?|POSICION)\\s+(?:(?:PRKG|ACFT|DE ESTACIONAMIENTO)\\s+)*([A-Z]?\\d{1,3}[A-Z]?)|(?:(?:TWYS?|RWYS?|PISTAS?|CALLES?|INT)\\s+)?([A-Z]{1,2}\\d{0,2}|\\d\\d[LR](?:\\/\\d\\d[LR])?))';
+  const TRAMO=new RegExp('^(?:(?!\\b(?:TWYS?|RWYS?|SPOTS?)\\b)[^,.;]){0,40}?\\s(?:BTN|BETWEEN|ENTRE|DESDE|FROM)\\s+'+EXT+'\\s+(?:AND|Y|E|HASTA|TO|TIL)\\s+'+EXT+'\\b');
   function lee1(t){ /* texto plano -> elementos [{t,id,tramo,ok,rol}] */
     const el=[],R=refs(),S0=SP(),pon=(tp,id,x)=>{if(!el.some(e=>e.t===tp&&e.id===id))el.push(Object.assign({t:tp,id},x));};
-    const KT='TWYS?|TAXIWAYS?|CALLES? DE RODAJE|RODAJES?',KP='PSNS?|STANDS?|ACFT STANDS?|PRKG STANDS?|POSICION(?:ES)?(?: DE ESTACIONAMIENTO)?|PUESTOS? DE ESTACIONAMIENTO|GATES?',KS='SPOTS?';
+    const KT='TWYS?|TAXIWAYS?|CALLES? DE RODAJE|RODAJES?',KP='PSNS?(?: PRKG)?(?: ACFT)?|STANDS?|ACFT STANDS?|PRKG STANDS?|POSICION(?:ES)?(?: DE ESTACIONAMIENTO)?|PUESTOS? DE ESTACIONAMIENTO|GATES?',KS='SPOTS?';
     let q;
     /* calles: el tramo («BTN TWY D AND TWY B») y las excepciones se apartan para no tomarlas como cerradas */
     let tx=t;
@@ -14800,8 +14821,8 @@ var NOTAM=(function(){
     let exc=[];while((q=EXC.exec(t))){exc.push(q[0].trim());muda(q.index,q.index+q[0].length);}
     let p;while((p=re.exec(tx))){
       const L=nombres(tx,p.index+p[0].length,KT,'[A-Z]{1,2}\\d{0,2}');if(!L.o.length)continue;
-      const T=/^(?:(?!\b(?:TWYS?|RWYS?|SPOTS?)\b)[^,.;]){0,40}?\s(?:BTN|BETWEEN|ENTRE|DESDE|FROM)\s+(?:(?:LA|LAS|EL)\s+)?(?:(?:TWYS?|RWYS?|PISTAS?|CALLES?|INT)\s+)?([A-Z]{1,2}\d{0,2}|\d\d[LR](?:\/\d\d[LR])?)\s+(?:AND|Y|E|HASTA|TO|TIL)\s+(?:(?:LA|LAS|EL)\s+)?(?:(?:TWYS?|RWYS?|PISTAS?|CALLES?|INT)\s+)?([A-Z]{1,2}\d{0,2}|\d\d[LR](?:\/\d\d[LR])?)\b/.exec(tx.slice(L.i));
-      const tr=T?[T[1],T[2]]:null;let ant=null;
+      const T=TRAMO.exec(tx.slice(L.i));
+      const tr=T?[T[1]||T[2],T[3]||T[4]]:null;let ant=null;
       for(const [sep,id] of L.o){
         if(!R.has(id)&&!/\d/.test(id))continue;
         const a=/^([A-Z]+)(\d+)$/.exec(ant||''),b=/^([A-Z]+)(\d+)$/.exec(id);
@@ -14835,13 +14856,17 @@ var NOTAM=(function(){
   }
   const UBI=()=>lee(KU,{});
   function arma(x){
-    const t=plano(x.e),L=lee1(t),ef=efecto(t);
+    /* v137: explicación sencilla y correcciones de los NOTAM conocidos, también si el usuario carga el mismo número */
+    const k=x.mio?EMBN.lista.find(y=>y.n===x.n):null;if(k)x={...['tit','exp','nota','ll','ef','op'].reduce((o,q)=>(k[q]&&(o[q]=k[q]),o),{}),...x};
+    const t=plano(x.e),L=lee1(t),ef=x.ef||efecto(t);
+    /* una salida, llegada o carta nombra la pista, pero no la cierra ni la limita */
+    const proc=/^(?:AD )?(?:SID|STAR|IAC|PROC|APCH|RNAV|RNP|CARTAS?|ZONA (?:RESTRINGIDA|PROHIBIDA|PELIGROSA)|(?:RESTRICTED|PROHIBITED|DANGER) AREA)\b/.test(t);
     const ini=x.b?fecha(x.b):0,perm=/PERM/i.test(x.c||''),est=/EST/i.test(x.c||''),sinFin=perm||/UFN/i.test(x.c||'');
     const hor=x.d?horario(x.d):[];
     const n={num:x.n,par:x.par||'',ini:ini===null?0:ini,fin:sinFin?Infinity:(fecha(x.c)||Infinity),perm,est,ufn:!perm&&sinFin,sinFecha:!sinFin&&!fecha(x.c),d:x.d||'',hor:hor||[],horNo:!!x.d&&hor===null,
-      texto:x.e||'',otro:'',res:!!x.res,nota:x.nota||'',ef,exc:L.exc,tit:x.tit||'',mio:!!x.mio};
+      texto:x.e||'',otro:'',res:!!x.res,nota:x.nota||'',ef,exc:L.exc,b:x.b||'',c:x.c||'',exp:x.exp||'',op:x.op||null,proc,tit:x.tit||'',mio:!!x.mio};
     /* un aviso que solo nombra una pista (cartas, SID) no la afecta */
-    n.el=ef==='aviso'?L.el.filter(e=>e.t!=='pista'&&e.t!=='ayuda'):L.el;
+    n.el=x.op?[]:ef==='aviso'||proc?L.el.filter(e=>e.t!=='pista'&&e.t!=='ayuda'):L.el;
     const ll=x.ll||coord(t);if(ll)n.el.push({t:'punto',id:'',ll,ok:true});
     const cm=/\bCAT(?:EGORIA|EGORY)?\.?\s+([A-F])\b(?:\s*(?:AND|Y|E|O|OR)?\s*(?:BLW|BELOW|INFERIOR(?:ES)?|MENOR(?:ES)?|SMALLER|LOWER))/.exec(t);if(cm)n.cat=cm[1];
     const wm=/\b(?:WINGSPAN|WING SPAN|ENVERGADURA|WS)\b\D{0,24}?([\d.]+)\s*M\b/.exec(t);if(wm)n.env=+wm[1];
@@ -14922,7 +14947,7 @@ var NOTAM=(function(){
   function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}
   const pide=(tp,t0,t1)=>{const o=[];for(const n of todos()){if(n.ef!=='cerrada'&&n.ef!=='limitada')continue;
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
-  return{renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),spots:(a,b)=>pide('spot',a,b),olvida:()=>{G=null;}};
+  return{renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),olvida:()=>{G=null;}};
 })();
 /* ===================== v133: NOTAM DEL AEROPUERTO (página notam/) =====================
    Mapa real con lo que cierran o limitan los NOTAM (calles, spots, PSN, pistas, ayudas y puntos con
@@ -14931,6 +14956,7 @@ var NOTAM=(function(){
 if(PAGINA==='notam')(function(){
   const PLT=JSON.parse('{"spots":{"1":{"c":"B","d":["der"],"img":1},"3":{"c":"B","d":["der"],"img":1},"1A":{"c":"B","d":["izq"],"img":1},"2":{"c":"B","d":["izq"],"img":1},"4":{"c":"B","d":["izq"],"img":1},"2B":{"c":"B11","d":["arr"],"img":1},"2C":{"c":"B11","d":["arr"],"img":1},"17":{"c":"C","d":["izq"],"img":1},"16":{"c":"C","d":["izq"],"img":1},"14":{"c":"C","d":["izq"],"img":1},"12":{"c":"C","d":["izq"],"img":1},"10":{"c":"C","d":["izq"],"img":1},"15":{"c":"C","d":["der"],"img":1},"13":{"c":"C","d":["der"],"img":1},"11":{"c":"C","d":["der"],"img":1},"9":{"c":"C","d":["der"],"img":1},"23":{"c":"P","d":["aba"],"img":1},"25":{"c":"P","d":["aba"],"img":1},"32":{"c":"P","d":["aba"],"img":1},"24":{"c":"P","d":["arr"],"img":1},"31":{"c":"P","d":["arr"],"img":1},"36":{"c":"P","d":["arr"],"img":1},"26":{"c":"D","d":["izq"],"img":1},"27":{"c":"D","d":["izq"],"img":1},"28":{"c":"E","d":["izq"],"img":1},"29":{"c":"F","d":["izq"],"img":1},"30":{"c":"F","d":["izq"],"img":1},"33":{"c":"G","d":["izq"],"img":1},"34":{"c":"G","d":["izq"],"img":1},"35":{"c":"G","d":["izq"],"img":1},"37":{"c":"K","d":["izq","der"],"img":1},"38":{"c":"K","d":["izq","der"],"img":1},"39":{"c":"J","d":["izq"],"img":1},"40":{"c":"J","d":["izq"],"img":1},"41":{"c":"J","d":["izq"],"img":1},"5":{"c":"B","d":["izq"],"img":0},"7":{"c":"C","d":["izq"],"img":0}},"psn":{"11":{"c":"D","s":["27"],"a":["28"],"d":"El spot más cercano queda a unos 190 m a lo largo de la calle."},"12":{"c":"D","s":["27"],"a":["28"]},"13":{"c":"D","s":["27"],"a":["28"]},"15":{"c":"D","s":["27"],"a":["28"]},"17":{"c":"D","s":["27"],"a":["28"]},"19":{"c":"D","s":["27"],"a":["28"]},"20":{"c":"P","s":["25","24"],"a":[]},"22":{"c":"P","s":["24","23"],"a":["25"]},"24":{"c":"C","s":["17"],"a":["16"]},"26":{"c":"C","s":["16"],"a":["17"]},"27":{"c":"C","s":["16","15"],"a":[]},"28":{"c":"C","s":["16","15"],"a":[]},"29":{"c":"C","s":["16","15"],"a":[]},"30":{"c":"C","s":["16","15"],"a":[]},"31":{"c":"C","s":["15","16"],"a":["14"]},"32":{"c":"C","s":["15","14"],"a":["16"]},"33":{"c":"C","s":["15","14"],"a":["16"]},"34":{"c":"C","s":["15","14"],"a":[]},"35":{"c":"C","s":["14","15"],"a":[]},"36":{"c":"C","s":["14","15"],"a":["13"]},"37":{"c":"C","s":["14","15"],"a":["13"]},"38":{"c":"C","s":["14","13"],"a":["15"]},"39":{"c":"C","s":["14","13"],"a":["15"]},"40":{"c":"C","s":["14","13"],"a":["12"]},"41":{"c":"C","s":["13","14"],"a":["12"]},"42":{"c":"C","s":["13","12"],"a":["14"]},"43":{"c":"C","s":["13","12"],"a":[]},"45":{"c":"C","s":["12","13"],"a":["11"]},"47":{"c":"C","s":["12","11"],"a":["13","10"]},"48":{"c":"C","s":["11","10"],"a":["12"]},"49":{"c":"C","s":["11","10"],"a":["12"]},"50":{"c":"C","s":["11","10"],"a":[]},"51":{"c":"C","s":["10","11"],"a":["9"]},"52":{"c":"C","s":["10","9"],"a":["11"]},"53":{"c":"C","s":["9","10"],"a":["7"]},"54":{"c":"C","s":["9","7"],"a":["10"]},"55":{"c":"C","s":["9","7"],"a":["10"]},"56":{"c":"C","s":["7","9"],"a":[]},"57":{"c":"C","s":["7","9"],"a":[]},"58":{"c":"C","s":["7","9"],"a":[]},"59":{"c":"C","s":["7","9"],"a":[]},"60":{"c":"C","s":["7","9"],"a":[]},"61":{"c":"C","s":["7"],"a":[],"d":"El spot más cercano queda a unos 150 m a lo largo de la calle."},"62":{"c":"C","s":["7"],"a":["2B"],"d":"Plataforma que en la imagen de 2018 aún estaba en obra, y el spot 7 no sale en la imagen."},"63":{"c":"C","s":["7"],"a":["2B"],"d":"Plataforma que en la imagen de 2018 aún estaba en obra, y el spot 7 no sale en la imagen."},"64":{"c":"C","s":["7"],"a":["2B"],"d":"Plataforma que en la imagen de 2018 aún estaba en obra, y el spot 7 no sale en la imagen."},"65":{"c":"B11","s":["2C"],"a":[]},"66":{"c":"B11","s":["2C"],"a":[]},"67":{"c":"B11","s":["2C"],"a":["2B"],"d":"Queda casi a la misma distancia del spot 2C y del 2B."},"68":{"c":"B11","s":["2B"],"a":[]},"71":{"c":"F","s":["30"],"a":["28"]},"72":{"c":"F","s":["30"],"a":["28"]},"73":{"c":"F","s":["30"],"a":["28"]},"74":{"c":"F","s":["30"],"a":["28"]},"75":{"c":"F","s":["30"],"a":["28"]},"76":{"c":"F","s":["29"],"a":["30","28"],"d":"Queda casi a la misma distancia del spot 29 y del 30."},"77":{"c":"P","s":["31","32"],"a":[]},"78":{"c":"P","s":["31","32"],"a":[]},"79":{"c":"P","s":["31","32"],"a":["36"]},"80":{"c":"P","s":["32","31"],"a":["36"]},"81":{"c":"P","s":["32","36"],"a":["31"]},"82":{"c":"G","s":["33"],"a":[]},"83":{"c":"G","s":["33"],"a":["34"],"d":"Queda casi a la misma distancia del spot 33 y del 34."},"84":{"c":"G","s":["34"],"a":["33"]},"85":{"c":"G","s":["34"],"a":[]},"86":{"c":"G","s":["34"],"a":["35"]},"87":{"c":"G","s":["35"],"a":["34"]},"88":{"c":"G","s":["35"],"a":[]},"89":{"c":"G","s":["35"],"a":[]},"101":{"c":"G","s":["35"],"a":["34"]},"102":{"c":"G","s":["34"],"a":["35"]},"103":{"c":"G","s":["34"],"a":[]},"104":{"c":"G","s":["34"],"a":["33"]},"105":{"c":"G","s":["33"],"a":["34"]},"106":{"c":"G","s":["33"],"a":[]},"107":{"c":"G","s":["33"],"a":[]},"E6":{"c":"J","s":["39"],"a":[],"d":"El spot más cercano queda a unos 170 m a lo largo de la calle."},"E7":{"c":"J","s":["38"],"a":[]},"E8":{"c":"J","s":["39"],"a":[]},"E9":{"c":"J","s":["39"],"a":[]},"E10":{"c":"J","s":["39"],"a":[]},"E11":{"c":"J","s":["39"],"a":[]},"E12":{"c":"J","s":["39"],"a":["40"]},"E13":{"c":"J","s":["40"],"a":[]},"E14":{"c":"J","s":["40"],"a":[]},"E1":{"c":"K","s":["37"],"a":[]},"E2":{"c":"K","s":["37","38"],"a":[]},"E3":{"c":"K","s":["38"],"a":["37"]},"E4":{"c":"K","s":["38"],"a":[]},"E5":{"c":"K","s":["38"],"a":[]},"E1A":{"c":"K","s":["37"],"a":[]},"E1B":{"c":"K","s":["37"],"a":[]},"E2A":{"c":"K","s":["37"],"a":["38"]},"E2B":{"c":"K","s":["38","37"],"a":[]},"E3A":{"c":"K","s":["38"],"a":["37"]},"E3B":{"c":"K","s":["38"],"a":[]},"E4A":{"c":"K","s":["38"],"a":[]},"E4B":{"c":"K","s":["38"],"a":[]},"E5A":{"c":"K","s":["38"],"a":[]},"E5B":{"c":"K","s":["38"],"a":[]},"E15A":{"c":"J","s":["40"],"a":["41"],"d":"Queda casi a la misma distancia del spot 40 y del 41."},"E15B":{"c":"J","s":["41"],"a":["40"]},"E15":{"c":"J","s":["40"],"a":["41"],"d":"Queda casi a la misma distancia del spot 40 y del 41."},"E15C":{"c":"J","s":["40"],"a":["41"]},"E15D":{"c":"J","s":["41"],"a":["40"]},"E16":{"c":"J","s":["41"],"a":[]},"E17":{"c":"J","s":["41"],"a":[]},"E18":{"c":"J","s":["41"],"a":[]},"E19":{"c":"J","s":["41"],"a":[]},"E20":{"c":"J","s":["41"],"a":[],"d":"El spot más cercano queda a unos 220 m a lo largo de la calle."},"E21":{"c":"J","s":["41"],"a":[],"d":"El spot más cercano queda a unos 220 m a lo largo de la calle."},"E22":{"c":"J","s":["41"],"a":[],"d":"El spot más cercano queda a unos 220 m a lo largo de la calle."},"E23":{"c":"J","s":["41"],"a":[],"d":"El spot más cercano queda a unos 190 m a lo largo de la calle."},"E24":{"c":"J","s":["41"],"a":[]},"E25":{"c":"J","s":["41"],"a":[]},"E26":{"c":"J","s":["41"],"a":[]},"E27":{"c":"J","s":["41"],"a":[]},"E28":{"c":"J","s":["41"],"a":[]},"F10":{"c":"B11","s":["2B"],"a":["2C"],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F9":{"c":"B11","s":["2B"],"a":["2C"],"d":"Queda casi a la misma distancia del spot 2B y del 2C."},"F8":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F7":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F6":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F1":{"c":"B11","s":["2B"],"a":["2C"],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F2":{"c":"B11","s":["2C"],"a":["2B"],"d":"Queda casi a la misma distancia del spot 2C y del 2B."},"F3":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F4":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"F5":{"c":"B11","s":["2C"],"a":[],"d":"Se supone que sale rodando de frente hacia la calle B11, sin remolque."},"G8":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G9":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G5":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G6":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G7":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G4":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G3":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G2":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."},"G1":{"c":"","s":[],"d":"No hay un spot publicado cerca: la ruta empieza en la calle de rodaje."}}}');
   const AIP=JSON.parse('{"fuentes":{\n"aip":{"r":1,"n":"AIP Colombia, AD 2 SKBO","f":"AIRAC 73/26, vigente desde el 1 oct 2026","c":"AIP, 1 oct 2026","u":"https://aerocartas.com/colombia/aeropuertos/skbo/aip/","nota":"Leída en la copia de aerocartas.com: el sitio de la Aerocivil no se pudo consultar."},\n"plan":{"r":2,"n":"Plan Operativo de El Dorado, PLN-OPS-001 enmienda 16 (OPAIN)","f":"mayo de 2019","c":"OPAIN, may 2019","u":"https://www.opain.co/archivos/PLAN%20OPERATIVO%202019.pdf","nota":"Es de 2019: confirma que siga vigente."}},\n"acceso":{"D":["11","12","13","15","17","19"],"C":["24","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","45","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64"],"B11":["65","66","67","68","F10","F9","F8","F7","F6","F1","F2","F3","F4","F5"],"F":["71","72","73","74","75","76"],"G":["82","83","84","85","86","87","88","89","101","102","103","104","105","106","107"],"J":["E6","E7","E8","E9","E10","E11","E12","E13","E14","E15A","E15B","E15","E15C","E15D","E16","E17","E18","E19","E20","E21","E22","E23","E24","E25","E26","E27","E28"]},\n"reglas":[\n{"id":"c-b14","k":"calle","c":["B1","B2","B3","B4"],"max":"B","f":"aip","ap":"AD 2.8"},\n{"id":"c-b12","k":"calle","c":["B12","B14","B16"],"max":"B","f":"aip","ap":"AD 2.8"},\n{"id":"c-b15","k":"calle","c":["B15"],"max":"A","f":"aip","ap":"AD 2.8"},\n{"id":"c-b17","k":"calle","c":["B17","B18","J3"],"max":"C","f":"aip","ap":"AD 2.8"},\n{"id":"c-b10","k":"calle","c":["B10","B11"],"max":"C","f":"aip","ap":"AD 2.20","n":"Hasta 36 m de envergadura. El AD 2.8 pone la B10 solo hasta categoría B: el mismo documento no coincide."},\n{"id":"c-dfg","k":"calle","c":["D","F","G"],"max":"C","f":"aip","ap":"AD 2.8","n":"La G también sale en el AD 2.20 con 36 m de envergadura."},\n{"id":"c-e","k":"calle","c":["C","E","P","H1","H2"],"max":"E","f":"aip","ap":"AD 2.8"},\n{"id":"c-c59","k":"calle","c":["C"],"e":["PSN 59","B11"],"max":"C","f":"aip","ap":"AD 2.20","n":"La C es de 36 m de envergadura, salvo entre la B6 y la PSN 59, donde llega a 65 m."},\n{"id":"c-cpb6","k":"calle","c":["C"],"e":["P","B6"],"max":"","f":"aip","ap":"AD 2.20","n":"Rodaje autónomo cancelado, salvo en las intersecciones, y hasta 36 m de envergadura."},\n{"id":"c-pkg","k":"calle","c":["P"],"e":["K","G"],"max":"D","duro":1,"f":"aip","ap":"AD 2.20","n":"Prohibida para categoría E."},\n{"id":"c-hl","k":"calle","c":["H"],"e":["L","H4"],"max":"D","f":"aip","ap":"AD 2.20"},\n{"id":"s-cer","k":"spot","s":["4","17"],"max":"","f":"aip","ap":"AD 2.20"},\n{"id":"s-c","k":"spot","s":["9","26","27","29","30","33","34","35"],"max":"C","f":"plan","ap":"Tabla 2.4","n":"Habilitados para encender motores hasta categoría C."},\n{"id":"s-41","k":"nota","s":["41"],"f":"plan","ap":"Tabla 2.5","n":"El spot 41 está habilitado para encender motores solo del B727.","cede":"r-e18","cedeN":"la AIP deja encender motores en la J al lado de la E17 a los aviones de la E18 a la E25"},\n{"id":"s-2c","k":"nota","s":["2C"],"f":"plan","ap":"Tabla 2.6","n":"En el spot 2C solo encienden motores aviones con fuselaje de hasta 30 m."},\n{"id":"u-28","k":"uso","s":["28"],"vs":["26","27","29","30"],"f":"plan","ap":"Tabla 2.4","n":"Es el spot para categoría D y E de la plataforma central."},\n{"id":"u-40","k":"uso","s":["40"],"vs":["41"],"f":"plan","ap":"Tabla 2.5"},\n{"id":"u-23","k":"uso","s":["23"],"vc":"C","ve":["P","B6"],"f":"aip","ap":"AD 2.20"},\n{"id":"u-26","k":"uso","s":["26"],"vp":["19"],"f":"plan","ap":"2.3"},\n{"id":"u-31","k":"uso","s":["31"],"vp":["77","78","79"],"f":"plan","ap":"2.3"},\n{"id":"u-32","k":"uso","s":["32"],"vp":["78","79","80","81"],"f":"plan","ap":"2.3"},\n{"id":"u-34","k":"uso","s":["34"],"vp":["86","87","88","89","101","102"],"f":"plan","ap":"2.3"},\n{"id":"u-2c","k":"uso","s":["2C"],"vp":["F3","F4","F5","F6","F7"],"f":"plan","ap":"2.3"},\n{"id":"u-2b","k":"uso","s":["2B"],"vp":["F1","F2","F3","F4","F5","F6","F7","F8","F9"],"f":"plan","ap":"2.3"},\n{"id":"o-25","k":"ocupa","p":["25"],"vp":["24","26"],"vc":"C","ve":["P","B6"],"f":"aip","ap":"AD 2.20","n":"La 25 recibe hasta 52 m de envergadura (categoría D) y entra remolcada."},\n{"id":"u-36","k":"uso","s":["36"],"vc":"G","ve":["N","P"],"dm":"D","f":"aip","ap":"AD 2.20"},\n{"id":"o-3439","k":"ocupa","p":["34","39"],"vp":["36"],"rem":1,"f":"aip","ap":"AD 2.20"},\n{"id":"p-1","k":"par","p":["11","71"],"f":"aip","ap":"AD 2.20"},\n{"id":"p-2","k":"par","p":["34","36"],"f":"aip","ap":"AD 2.20"},\n{"id":"p-3","k":"par","p":["39","40"],"f":"aip","ap":"AD 2.20"},\n{"id":"p-4","k":"par","p":["47","48"],"f":"aip","ap":"AD 2.20"},\n{"id":"p-5","k":"par","p":["53","54"],"f":"aip","ap":"AD 2.20"},\n{"id":"p-6","k":"par","p":["56","57"],"f":"aip","ap":"AD 2.20"},\n{"id":"p-7","k":"par","p":["59","60"],"f":"aip","ap":"AD 2.20"},\n{"id":"r-24","k":"rem","p":["24"],"mov":"es","f":"aip","ap":"AD 2.20"},\n{"id":"r-26","k":"rem","p":["26"],"mov":"e","f":"aip","ap":"AD 2.20","n":"Se entra por la C entre la P y la B6, y ahí solo se permite el acceso de aviones remolcados."},\n{"id":"r-cf","k":"rem","p":["32","37"],"mov":"e","dm":"F","f":"aip","ap":"AD 2.20","n":"Remolcado desde la B, por la C."},\n{"id":"r-para","k":"rem","c":["C","D","F","G","J"],"mov":"e","si":1,"f":"aip","ap":"AD 2.20","n":"Está prohibido poner potencia para continuar. También aplica en la E y la B18."},\n{"id":"r-para11","k":"rem","c":["B11"],"mov":"e","si":1,"f":"plan","ap":"2.3 h","n":"Está prohibido poner potencia para continuar."},\n{"id":"r-25","k":"rem","p":["25"],"mov":"e","f":"aip","ap":"AD 2.20"},\n{"id":"r-f","k":"rem","p":["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10"],"mov":"s","f":"plan","ap":"2.4 y Tabla 2.6","n":"Ninguna posición está habilitada para salir por sus propios medios; categorías A y B, solo coordinando con la torre."},\n{"id":"r-e18","k":"rem","p":["E18","E19","E20","E21","E22","E23","E24","E25"],"mov":"es","f":"aip","ap":"AD 2.20","n":"Entran y salen por la J, al lado de la E17, y encienden motores allí."},\n{"id":"n-e14","k":"nota","p":["E14","E15","E15A","E15B","E16","E17"],"f":"aip","ap":"AD 2.20","n":"Encienden motores solo en la J, al lado de la E14."},\n{"id":"n-59","k":"nota","p":["19","22","27","78"],"f":"aip","ap":"AD 2.20","n":"Reciben categoría E hasta 59 m de largo (A330-200)."},\n{"id":"n-346","k":"nota","c":["B"],"f":"aip","ap":"AD 2.20","n":"El A340-600 que sale del muelle internacional va remolcado hasta la B y desde ahí empieza a rodar."},\n{"id":"n-180","k":"nota","f":"aip","ap":"AD 2.20","n":"No se permiten giros de 180° en ninguna calle de rodaje."}\n]}'); /* límites base publicados: primero manda el NOTAM y debajo la AIP; el Plan Operativo va de último */
+  const USO=JSON.parse('{"psn":{"T1":76,"T2":10,"carga":42},\n"calles":{"A":{"T1":76,"T2":10,"carga":42},"A2":{"T1":76,"T2":10,"carga":42},"A3":{"T1":76,"T2":10,"carga":42},"A4":{"T1":76,"T2":10,"carga":42},"A5":{"T1":76,"T2":10,"carga":42},"A6":{"T1":76,"T2":10,"carga":42},"A7":{"T1":76,"T2":10,"carga":42},"A8":{"T1":76,"T2":10,"carga":42},"A9":{"T1":76,"T2":10,"carga":42},"A10":{"T1":76,"T2":10,"carga":42},"B":{"T1":76,"T2":10,"carga":42},"B6":{"T1":12},"B7":{"T1":17},"B8":{"T1":24},"B9":{"T1":11},"B10":{"T1":15},"B11":{"T1":4,"T2":10},"C":{"T1":38},"D":{"T1":8},"E":{"T1":31,"carga":42},"F":{"T1":6},"G":{"T1":32},"H":{"T1":76,"T2":10},"H3":{"T1":76,"T2":10},"H4":{"T1":48,"T2":10},"J":{"carga":30},"J1":{"carga":3},"J2":{"carga":20},"K":{"T1":76,"T2":10,"carga":42},"K1":{"T1":76,"T2":10,"carga":42},"K2":{"T1":76,"T2":10,"carga":42},"K3":{"T1":76,"T2":10,"carga":42},"K4":{"T1":76,"T2":10,"carga":42},"K5":{"T1":76,"T2":10,"carga":42},"K6":{"T1":76,"T2":10,"carga":42},"K7":{"T1":76,"T2":10,"carga":42},"K8":{"T1":76,"T2":10,"carga":42},"M":{"T1":73,"T2":10,"carga":42},"N":{"T1":72,"carga":42},"P":{"T1":76,"T2":10,"carga":42}},\n"spots":{"7":{"T1":10},"9":{"T1":4},"10":{"T1":4},"11":{"T1":4},"12":{"T1":2},"13":{"T1":6},"14":{"T1":9},"15":{"T1":8},"16":{"T1":7},"24":{"T1":2},"25":{"T1":2},"27":{"T1":6},"28":{"T1":5},"29":{"T1":1},"30":{"T1":5},"31":{"T1":5},"32":{"T1":5},"33":{"T1":5},"34":{"T1":6},"35":{"T1":4},"37":{"carga":6},"38":{"carga":12},"39":{"carga":6},"40":{"carga":5},"41":{"carga":15},"2B":{"T1":1,"T2":3},"2C":{"T1":3,"T2":7}}}'); /* v137: calles y spots por donde ruedan los vuelos de T1, T2 y carga (tools/uso_calles.py) */
   const COL={cerrada:'#dc2626',limitada:'#f59e0b',fuera:'#a855f7',obra:'#0ea5e9',aviso:'#0ea5e9',ok:'#22c55e'};
   const NEF={cerrada:'Cerrado',limitada:'Con límite',fuera:'Fuera de servicio',obra:'Obra',aviso:'Aviso'};
   const NT={calle:['calle','Calles'],spot:['spot','Spots'],psn:['PSN','PSN'],pista:['pista','Pistas'],ayuda:['ayuda','Ayudas'],punto:['punto','Otros'],otro:['otro','Otros']};
@@ -14940,7 +14966,7 @@ if(PAGINA==='notam')(function(){
   const MODS={B:'ATR 42',C:'A320, B737, ATR 72',D:'B767, A300',E:'A330, B787, B777',F:'B747-8, A380'};
   const BOG=-5*3600,DIA=86400;
   const hoy0=()=>Math.floor((Date.now()/1000+BOG)/DIA)*DIA-BOG; /* medianoche de Bogotá, en segundos */
-  const ST={dia:hoy0(),min:null,oculto:new Set(),fil:'',abierto:null,con:null}; /* con: consulta del historial escogida a mano */
+  const ST={dia:hoy0(),min:null,oculto:new Set(),fil:'',fo:'',abierto:null,con:null}; /* con: consulta del historial escogida a mano */
   const diaIso=d=>new Date((d+BOG)*1000).toISOString().slice(0,10);
   const dos=n=>String(n).padStart(2,'0');
   const hb=t=>{const m=Math.round((t+BOG)/60);return dos(Math.floor(m/60)%24)+':'+dos(m%60);};
@@ -14950,10 +14976,13 @@ if(PAGINA==='notam')(function(){
     return d?d+(d===1?' día':' días')+(h&&d<10?' '+h+' h':''):h?h+' h'+(x?' '+x+' min':''):x+' min';};
   const junta=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
 
+  /* extremos del tramo: «P y PSN 11» */
+  const tr=e=>e.tramo.map(x=>/^\d\d[LR]/.test(x)?'pista '+x:IDS.includes(x)&&!calle(x).length?'PSN '+x:x).join(' y ');
+
   /* ---------- geometría ---------- */
   const refDe=tw=>tw.ref||((/^Rodaje (\S+)$/.exec(tw.name||'')||[])[1])||'';
   const calle=r=>TAXI.filter(t=>refDe(t)===r&&t.pts&&t.pts.length>1).map(t=>t.pts);
-  const lineas=id=>/^\d\d[LR]/.test(id)?(p=>p?[p.map(c=>GEO.rw[c])]:[])(Object.entries(RW).filter(([k])=>k.includes(id.split('/')[0])).map(x=>x[1])[0]):calle(id);
+  const lineas=id=>/^\d\d[LR]/.test(id)?(p=>p?[p.map(c=>GEO.rw[c])]:[])(Object.entries(RW).filter(([k])=>k.includes(id.split('/')[0])).map(x=>x[1])[0]):IDS.includes(id)&&!calle(id).length&&GEO.pos[id]?[[[GEO.pos[id].x,GEO.pos[id].y],[GEO.pos[id].x+1,GEO.pos[id].y]]]:calle(id);
   const cerca=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],q=dx*dx+dy*dy,t=q?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/q)):0;const x=a[0]+dx*t,y=a[1]+dy*t;return[Math.hypot(p[0]-x,p[1]-y),x,y];};
   /* punto donde se encuentran (o más se acercan) dos calles */
   function cruce(A,B){let m=null;for(const [X,Y] of [[A,B],[B,A]])for(const l of X)for(const p of l)for(const k of Y)for(let i=1;i<k.length;i++){const c=cerca(p,k[i-1],k[i]);if(!m||c[0]<m[0])m=c;}
@@ -14964,7 +14993,7 @@ if(PAGINA==='notam')(function(){
   /* deja solo la parte de la calle entre las otras dos */
   function tramo(L,a,b){
     const A=lineas(a),B=lineas(b);if(!A.length||!B.length)return null;
-    const p=cruce(L,A),q=cruce(L,B);if(!p||!q||p[0]>120||q[0]>120)return null;
+    const p=cruce(L,A),q=cruce(L,B);const mx=x=>IDS.includes(x)&&!calle(x).length?320:120;if(!p||!q||p[0]>mx(a)||q[0]>mx(b))return null; /* una PSN queda a un lado de la calle */
     const u=[q[1]-p[1],q[2]-p[2]],l2=u[0]*u[0]+u[1]*u[1];if(l2<400)return null;
     const pr=c=>((c[0]-p[1])*u[0]+(c[1]-p[2])*u[1])/l2,o=[];
     for(const l of L)for(let i=1;i<l.length;i++){let a0=l[i-1],b0=l[i],s=pr(a0),e=pr(b0);if(Math.max(s,e)<=0||Math.min(s,e)>=1)continue;
@@ -15005,15 +15034,22 @@ if(PAGINA==='notam')(function(){
     if(!p.length)return n.texto.length>70?n.texto.slice(0,68)+'…':n.texto;
     const q={cerrada:'cierre',limitada:'uso con límite',fuera:'fuera de servicio',obra:'obra en curso',aviso:'aviso'}[n.ef];
     const t=E.find(e=>e.tramo);
-    return p.join(' y ')+': '+q+(t?' entre '+t.tramo.join(' y '):'')+(n.cat?', hasta categoría '+n.cat:n.env?', hasta '+String(n.env).replace('.',',')+' m de envergadura':'');
+    return p.join(' y ')+': '+q+(t?' entre '+tr(t):'')+(n.cat?', hasta categoría '+n.cat:n.env?', hasta '+String(n.env).replace('.',',')+' m de envergadura':'');
   }
   const psnDeSpot=s=>Object.keys(PLT.psn).filter(i=>PLT.psn[i].s.includes(s));
   const ordN=a=>[...new Set(a)].sort((x,y)=>x.localeCompare(y,'es',{numeric:true}));
+  /* PSN que dan a esa calle; si es un tramo, las que quedan frente a él según el mapa */
+  function psnCalle(e){
+    const l=Object.keys(PLT.psn).filter(i=>PLT.psn[i].c===e.id&&GEO.pos[i]);if(!e.tramo)return l;
+    const T=tramo(calle(e.id),...e.tramo);if(!T)return[];
+    const d=(i,L)=>{let m=Infinity;const p=[GEO.pos[i].x,GEO.pos[i].y];for(const k of L)for(let j=1;j<k.length;j++)m=Math.min(m,cerca(p,k[j-1],k[j])[0]);return m;},C=calle(e.id);
+    return l.filter(i=>d(i,T)<=d(i,C)+6);
+  }
   /* PSN cuya salida pasa por lo afectado (asociación propuesta en Plataforma y spots) */
   function psnDe(n){const o=[];for(const e of afecta(n)){
     if(e.t==='psn')o.push(e.id);
     if(e.t==='spot')o.push(...psnDeSpot(e.id));
-    if(e.t==='calle'&&!e.tramo)for(const i in PLT.psn)if(PLT.psn[i].c===e.id)o.push(i);}
+    if(e.t==='calle')o.push(...psnCalle(e));}
     return ordN(o);}
   /* lo que la AIP (y el Plan Operativo) dice de cada calle, spot o PSN del NOTAM, sin contar el NOTAM */
   function base(n){
@@ -15043,7 +15079,7 @@ if(PAGINA==='notam')(function(){
     for(const e of afecta(n)){
       if(e.t==='calle'&&e.ok){
         const v=vecinas(e.id).slice();for(const k in RW){const c=cruce(calle(e.id),lineas(k));if(c&&c[0]<=50)v.push('la pista '+k);}
-        if(v.length||CAB[e.id]||e.tramo)o.push(`<b>Calle ${e.id}</b>${e.tramo?' (entre '+e.tramo.join(' y ')+')':''}: ${v.length?'se conecta con '+junta(v):'afectada'}.`+(CAB[e.id]?` Es una de las entradas a la cabecera <b>${CAB[e.id]}</b>.`:''));
+        if(v.length||CAB[e.id]||e.tramo)o.push(`<b>Calle ${e.id}</b>${e.tramo?' (entre '+tr(e)+')':''}: ${v.length?'se conecta con '+junta(v):'afectada'}.`+(CAB[e.id]?` Es una de las entradas a la cabecera <b>${CAB[e.id]}</b>.`:''));
         const s=Object.keys(PLT.spots).filter(k=>PLT.spots[k].c===e.id);if(s.length)o.push(`En la ${e.id} están ${s.length>1?'los spots':'el spot'} <b>${junta(ordN(s))}</b>${e.tramo?'; revisa cuáles caen en el tramo':''}.`);
       }else if(e.t==='pista')o.push(n.ef==='cerrada'?`Mientras esté cerrada la <b>${e.id}</b>, la operación queda en la <b>${Object.keys(RW).find(k=>k!==e.id)}</b>, si no tiene otro NOTAM.`:`Afecta la pista <b>${e.id}</b>.`);
       else if(e.t==='psn'&&e.ok)o.push(`<b>PSN ${e.id}</b>: ${esc((P[e.id]&&P[e.id].max)?'admite hasta categoría '+P[e.id].max:'')}${salas(e.id)}.`);
@@ -15052,13 +15088,77 @@ if(PAGINA==='notam')(function(){
       if(!e.ok)o.push(`⚠️ ${NT[e.t][0]} <b>${esc(e.id)}</b> no está en el mapa.`);
     }
     const ps=psnDe(n).filter(i=>!afecta(n).some(e=>e.t==='psn'&&e.id===i));
-    if(ps.length)o.push(`PSN que salen por ahí: <b>${ps.join(', ')}</b> <small>(asociación propuesta en Plataforma y spots)</small>.`);
+    if(ps.length)o.push(`PSN que salen por ahí: <b>${ps.join(', ')}</b> <small>(según el mapa y la asociación propuesta en Plataforma y spots)</small>.`);
     if(n.exc.length)o.push(`Excepción que trae el texto: «${esc(n.exc.join(' · '))}».`);
     if(!n.el.length)o.push('El texto no nombra una calle, spot, posición o pista afectada. No se dibuja en el mapa.');
     return o;
   }
   const tipoDe=n=>{const t=new Set(afecta(n).map(e=>e.t));return['pista','calle','spot','psn','ayuda'].filter(x=>t.has(x)).concat([...t].some(x=>x==='punto')||!t.size?['otro']:[]);};
   const PESO={cerrada:0,limitada:1,fuera:2,obra:3,aviso:4};
+
+  /* ---------- v137: a quién afecta en la operación ----------
+     si   = toca vuelos públicos de T1, T2 o carga, en su plataforma o por donde ruedan (USO, rutas deducidas)
+     proc = procedimiento de vuelo o espacio aéreo: lo aplica la tripulación, no cierra nada en tierra
+     no   = solo otras zonas (hangares, CATAM, mantenimiento);  rev = no se puede asegurar con el texto */
+  const ZN={T1:'T1',T2:'T2 (Puente Aéreo)',carga:'Carga'},ZT=['T1','T2','carga'];
+  const COP={si:'Operación pública',proc:'Procedimiento de vuelo',no:'Otras zonas',rev:'Por revisar'};
+  const NIV={alta:['🔴','Alta','#dc2626'],media:['🟠','Media','#f59e0b'],baja:['🔵','Informativa','#0ea5e9'],sin:['⚪','Sin efecto en T1, T2 ni carga','#64748b'],rev:['❓','Por revisar','#a855f7']};
+  /* calles de los hangares del norte (la AIP las deja hasta categoría A o B) y de la base militar */
+  const OTRAS={B1:'hangares',B2:'hangares',B3:'hangares',B4:'hangares',B12:'hangares',B14:'hangares',B15:'hangares',B16:'hangares',CATAM:'base militar de CATAM'};
+  /* el NOTAM repite el límite que la AIP ya tenía en todas sus calles */
+  const yaAip=n=>{const c=afecta(n).filter(e=>e.t==='calle');return!!n.cat&&c.length>0&&c.length===afecta(n).length&&c.every(e=>AIP.reglas.some(r=>r.k==='calle'&&r.f==='aip'&&!r.e&&r.c.includes(e.id)&&r.max===n.cat));};
+  function oper(n){
+    const z=new Set(),pq=[],otra=new Set(),dud=[];
+    const fin=c=>({c,z:ZT.filter(x=>z.has(x)),pq,otra:[...otra],niv:c==='si'?(n.op?'media':yaAip(n)||n.ef==='aviso'?'baja':n.ef==='cerrada'?'alta':'media'):c==='proc'?'baja':c==='no'?'sin':'rev'});
+    if(n.op){n.op.z.forEach(x=>z.add(x));pq.push(n.op.cond);return fin('si');}
+    if(n.proc)return fin('proc');
+    const usa=(u,q)=>{for(const k in u)z.add(k);pq.push(q+' la usan vuelos de '+junta(ZT.filter(k=>u[k]).map(k=>ZN[k])));};
+    for(const e of afecta(n)){
+      if(!e.ok){dud.push(NT[e.t][0]+' '+e.id+' no está en el mapa');continue;}
+      if(e.t==='pista'||e.t==='ayuda'){ZT.forEach(x=>z.add(x));pq.push('la pista la comparten T1, T2 y carga');}
+      else if(e.t==='calle'){if(USO.calles[e.id])usa(USO.calles[e.id],'la calle '+e.id);else if(OTRAS[e.id])otra.add(OTRAS[e.id]);else dud.push('la calle '+e.id+' no sale en las rutas habituales');}
+      else if(e.t==='spot'){if(USO.spots[e.id]){for(const k in USO.spots[e.id])z.add(k);pq.push('del spot '+e.id+' salen vuelos de '+junta(ZT.filter(k=>USO.spots[e.id][k]).map(k=>ZN[k])));}else dud.push('el spot '+e.id+' no sale en las rutas habituales');}
+      else if(e.t==='psn'){const g=P[e.id].gate;if(g==='Manto'||g==='Recinto')otra.add('mantenimiento');else{z.add(/^E/.test(e.id)?'carga':/^F/.test(e.id)?'T2':'T1');pq.push('la PSN '+e.id+' es de esa zona');}}
+      else dud.push('es un punto por coordenadas');
+    }
+    if(!afecta(n).length)dud.push('el texto no dice en qué parte del aeropuerto');
+    if(z.size)return fin('si');
+    if(dud.length){pq.push(...dud);return fin('rev');}
+    pq.push('solo toca '+junta([...otra]));return fin('no');
+  }
+  /* con qué aviones */
+  function quien(n){
+    if(n.op&&n.op.q)return n.op.q;
+    if(n.proc)return'Los vuelos que usen ese procedimiento o pasen por ahí';
+    if(yaAip(n))return'Ninguno nuevo: la AIP ya tenía ese límite (hasta categoría '+n.cat+')';
+    if(n.cat){const m=CATS.filter(c=>CATS.indexOf(c)>CATS.indexOf(n.cat));return m.length?'Aviones de categoría '+junta(m)+' ('+m.map(c=>MODS[c]).join(', ')+')':'Ninguno: admite todas las categorías';}
+    if(n.env)return'Aviones de más de '+String(n.env).replace('.',',')+' m de envergadura';
+    if(n.motor)return'Los que enciendan motores ahí';
+    const a=afecta(n).filter(e=>e.t==='ayuda');if(a.length)return'Los que aterrizan por la '+junta(a.map(e=>e.id));
+    return n.ef==='aviso'?'Sin restricción directa':'Todos los aviones';
+  }
+  const opTxt=n=>{const o=oper(n);return`<li>${chipOp(o)}${o.pq.length?' '+esc(o.pq.join('; '))+'.':''}</li><li><b>Aviones:</b> ${esc(quien(n))}.</li>`;};
+  const donde=o=>o.c==='si'?junta(o.z.map(k=>ZN[k])):COP[o.c];
+  const chipOp=o=>`<span class="nt-op ${o.c}">${o.c==='si'?'✈️ '+donde(o):COP[o.c]}</span>`;
+  function alertas(botones){
+    const R0={alta:0,media:1},A=D.filter(enHora).map(x=>({x,o:oper(x.n)})),si=A.filter(a=>a.o.niv in R0).sort((a,b)=>R0[a.o.niv]-R0[b.o.niv]||a.x.r[0][0]-b.x.r[0][0]);
+    const fila=({x,o})=>{const q=`<b>${NIV[o.niv][0]} ${esc(titulo(x.n))}</b><span><b>Cuándo:</b> ${ratosT(x)}${o.c==='si'&&x.n.op?'. '+esc(x.n.op.cond):''}</span><span><b>A quién:</b> ${esc(quien(x.n))}</span><span><b>Vuelos de:</b> ${donde(o)}</span>`;
+      return botones?`<button class="nt-al" style="--c:${NIV[o.niv][2]}" data-abre="${x.n.num}">${q}</button>`:`<div class="nt-al" style="--c:${NIV[o.niv][2]}">${q}</div>`;};
+    let h=si.length?si.map(fila).join(''):'<div class="nt-ok">✔ Ningún NOTAM de este día cierra o limita la operación pública de T1, T2 o carga.</div>';
+    const rv=A.filter(a=>a.o.c==='rev');if(rv.length)h+=`<div class="nt-al" style="--c:${NIV.rev[2]}"><b>❓ Por revisar</b>${rv.map(a=>`<span>${esc(titulo(a.x.n))}: ${esc(a.o.pq[0])}.</span>`).join('')}</div>`;
+    /* quien está de noche mira «hoy» y el cierre empieza a las 00:00 del día siguiente */
+    const m0=ST.dia+DIA,mad=NOTAM.todos().map(n=>({n,r:NOTAM.ratos(n,m0,m0+6*3600)})).filter(y=>y.r.length&&total(y)<6*3600-60&&oper(y.n).niv==='alta');
+    if(mad.length)h+=`<div class="nt-al" style="--c:${NIV.alta[2]}"><b>🌙 En la madrugada siguiente (${fvDia(m0)})</b>${mad.map(y=>`<span>${esc(titulo(y.n))}: ${y.r.map(([a,b])=>hb(a)+' a '+hb(b)).join(' · ')}.</span>`).join('')}</div>`;
+    return h;
+  }
+  /* qué es cada categoría */
+  const QEF={cerrada:'No se puede usar mientras el NOTAM esté activo.',limitada:'Se puede usar, pero con una condición: cierto tamaño de avión, un punto para encender motores o pedirlo antes.',fuera:'Un equipo o unas luces no funcionan. La calle o la pista puede seguir abierta.',obra:'Hay personal, equipos o trabajos cerca. Se pide precaución.',aviso:'Informa un cambio de procedimiento, carta o espacio aéreo. No cierra nada en plataforma.'};
+  const QOP={si:'Toca vuelos de pasajeros o carga que trabajan en T1, T2 (Puente Aéreo) o la zona de carga: su posición, la pista o una calle por donde ruedan.',proc:'Lo aplican las tripulaciones y el despacho al planear el vuelo.',no:'Solo toca hangares, aviación general, militar o mantenimiento.',rev:'El texto no alcanza para asegurar a quién afecta. Confírmalo.'};
+  const QAV=[['A','menos de 15 m','avionetas'],['B','15 a menos de 24 m','ATR 42, aviones regionales pequeños'],['C','24 a menos de 36 m',MODS.C],['D','36 a menos de 52 m',MODS.D],['E','52 a menos de 65 m',MODS.E],['F','65 a menos de 80 m',MODS.F]];
+  const ayudaCat=()=>`<b>Tipo de NOTAM</b><dl class="nt-qc">${Object.keys(QEF).map(k=>`<dt><span class="nt-et${k==='limitada'?' osc':''}" style="--c:${COL[k]}">${NEF[k]}</span></dt><dd>${QEF[k]}</dd>`).join('')}</dl>
+    <b>A quién afecta</b><dl class="nt-qc">${Object.keys(QOP).map(k=>`<dt><span class="nt-op ${k}">${COP[k]}</span></dt><dd>${QOP[k]}</dd>`).join('')}</dl>
+    <b>Categoría del avión, por envergadura (de punta a punta del ala)</b><dl class="nt-qc">${QAV.map(([c,m,x])=>`<dt><b>${c}</b></dt><dd>${m}. ${x}.</dd>`).join('')}</dl>
+    <small class="lp-note">«Hasta categoría C» quiere decir que pasan A, B y C, y que D, E y F no pueden. La clasificación por zona sale de las rutas más cortas del mapa, no de una estadística de la operación.</small>`;
 
   /* ---------- lo del día ---------- */
   let D=[];
@@ -15151,13 +15251,14 @@ if(PAGINA==='notam')(function(){
     const n=x.n,ab=ST.abierto===n.num,ef=otro?null:!enHora(x);
     const b=otro?'':`<div class="nt-dia24" title="Horas activas del día">${x.r.map(([a,f])=>`<i style="left:${(a-ST.dia)/DIA*100}%;width:${Math.max(.6,(f-a)/DIA*100)}%"></i>`).join('')}${ST.min!==null?`<u style="left:${ST.min/14.4}%"></u>`:''}</div>`;
     const per=n.ini?fvLarga(n.ini).replace(/^\S+ /,'')+' → '+(n.fin===Infinity?(n.sinFecha?'sin fecha de fin legible':n.ufn?'hasta nuevo aviso':'permanente'):fvLarga(n.fin).replace(/^\S+ /,'')):'Permanente';
-    let h=`<div class="nt-c${ab?' sel':''}${ef?' off':''}" style="--c:${COL[n.ef]}"><div class="nt-cab">${otro?'':`<input type="checkbox" data-ver="${n.num}" ${ST.oculto.has(n.num)?'':'checked'} aria-label="Ver ${n.num} en el mapa">`}<button data-abre="${n.num}" aria-expanded="${ab}"><span class="nt-et${n.ef==='limitada'?' osc':''}">${NEF[n.ef]}</span>${n.ubicado||n.ef==='aviso'?'':'<small style="display:inline">sin ubicar</small>'}<b>${esc(titulo(n))}</b><small>${n.nums.join(' / ')} · ${otro?per:ratosT(x)}</small></button></div>${b}`;
+    let h=`<div class="nt-c${ab?' sel':''}${ef?' off':''}" style="--c:${COL[n.ef]}"><div class="nt-cab">${otro?'':`<input type="checkbox" data-ver="${n.num}" ${ST.oculto.has(n.num)?'':'checked'} aria-label="Ver ${n.num} en el mapa">`}<button data-abre="${n.num}" aria-expanded="${ab}"><span class="nt-et${n.ef==='limitada'?' osc':''}">${NEF[n.ef]}</span>${n.ubicado||n.ef==='aviso'?'':'<small style="display:inline">sin ubicar</small>'}<b>${esc(titulo(n))}</b><small>${n.nums.join(' / ')} · ${otro?per:ratosT(x)}</small>${chipOp(oper(n))}</button></div>${b}`;
     if(ab){
       const ah=Date.now()/1000,falta=n.fin===Infinity?'':ah<n.ini?'Empieza en '+dur(n.ini-ah):ah<n.fin?'Le quedan '+dur(n.fin-ah):'Ya terminó';
       h+=`<div class="nt-det"><dl><dt>Vigencia</dt><dd>${per}${n.est?' <b>(fin estimado)</b>':''}${n.ini?`<br><small>${utc(n.ini)}${n.fin<Infinity?' → '+utc(n.fin):''}</small>`:''}</dd>
         <dt>Duración</dt><dd>${n.fin===Infinity||!n.ini?'Sin fecha de fin':dur(n.fin-n.ini)+' en total. '+falta+'.'}</dd>
         ${otro?'':`<dt>Este día</dt><dd>${ratosT(x)}${total(x)>=DIA-60?'':' ('+dur(total(x))+')'}</dd>`}
         ${n.d?`<dt>Horario</dt><dd>${esc(n.d)} <small>(UTC)</small>${n.horNo?' ⚠️ No pude interpretar este horario: se muestra activo todo el día.':''}</dd>`:''}</dl>
+        ${n.exp?`<p>${esc(n.exp)}</p>`:''}<b>A quién afecta</b><ul class="nt-con">${opTxt(n)}</ul>
         <b>Afectación</b><ul class="nt-con">${efectos(n).map(t=>'<li>'+t+'</li>').join('')}</ul>
         ${(x=>x.length?`<b>Límite base, sin el NOTAM</b><ul class="nt-con">${x.map(t=>'<li>'+t+'</li>').join('')}</ul><small class="lp-note">El NOTAM manda sobre la AIP mientras esté vigente. <a href="${AIP.fuentes.aip.u}" target="_blank" rel="noopener">AIP</a> ${AIP.fuentes.aip.f}, leída en una copia de aerocartas.com.</small>`:'')(base(n))}
         <b>${n.res?'Resumen del texto':'Texto original'}</b><div class="nt-raw">${esc(n.nums[0]+'  '+n.texto)}${n.otro?'\n\n'+esc(n.nums[1]+'  '+n.otro):''}</div>
@@ -15181,13 +15282,13 @@ if(PAGINA==='notam')(function(){
     const s=NOTAM.estado(),u=s.mio;let a='',nota='',ok=false;
     const horas=t=>(Date.now()/1000-t)/3600;
     if(u&&u.modo==='solo'){const h=horas(u.ts);a=`<b>Falta la verificación de hoy.</b> La última fue hace ${dur(h*3600)}, el ${fvLarga(u.ts)}. Puede haber NOTAM nuevos o cancelados.`;}
-    else a=`<b>Lista por confirmar.</b> La fuente pública la actualizó por última vez el ${largaF(s.emb.act)}. Pueden faltar NOTAM nuevos y sobrar cancelados. Compárala con la oficial.`;
+    else a=`<b>Lista por confirmar.</b> La que trae la aplicación es del ${largaF(s.emb.act)}. Pueden faltar NOTAM nuevos y sobrar cancelados. Compárala con la oficial.`;
     const vb=' <button class="pl-b" data-verif>🔄 Verificar los NOTAM de hoy</button>',ver=NOTAM.viendo;
     if(ver)a=`<b>Estás viendo la consulta del ${fvLarga(ver)}.</b> Así estaba la lista en ese momento. <button class="pl-b" data-actual>Volver a la lista de hoy</button>`;
     else{const hc=NOTAM.hist().c;if(ST.dia<hoy0()&&hc.length)a='<b>No hay consultas guardadas de ese día.</b> Se usa la lista actual: pueden faltar NOTAM que ya vencieron.';
       else if(u&&u.modo==='solo'&&u.ts>=hoy0()){pon('ntAviso',`<div class="nt-ok">✔ <b>Verificado hoy a las ${hb(u.ts)}</b> (${u.lista.length} NOTAM de SKBO).${vb.replace('los NOTAM de hoy','otra vez')}</div>`);a='';ok=true;}
       else a+=vb;}
-    nota=(u?`Cargado por ti: ${esc(u.fuente)}, ${fvLarga(u.ts)} (${u.lista.length} NOTAM). `:'')+(u&&u.modo==='solo'?'':`Fuente incluida: <a href="${s.emb.url}" target="_blank" rel="noopener">${s.emb.fuente}</a>, actualizada el ${largaF(s.emb.act)} y consultada el ${largaF(s.emb.consulta)}. `)+'Horas en hora de Bogotá; el NOTAM las trae en UTC. La afectación la deduce la aplicación del texto: es una ayuda para planear y no reemplaza el NOTAM oficial.';
+    nota=(u?`Cargado por ti: ${esc(u.fuente)}, ${fvLarga(u.ts)} (${u.lista.length} NOTAM). `:'')+(u&&u.modo==='solo'?'':`Lista incluida: ${esc(s.emb.fuente[0].toLowerCase()+s.emb.fuente.slice(1))} del ${largaF(s.emb.act)}. `)+'Horas en hora de Bogotá; el NOTAM las trae en UTC. La afectación la deduce la aplicación del texto: es una ayuda para planear y no reemplaza el NOTAM oficial.';
     if(!ok)pon('ntAviso',a?`<div class="pl-aviso">${a}</div>`:'');pon('ntNota',nota);$('ntQuita').hidden=!u;
   }
   function pinta(enc){
@@ -15197,7 +15298,10 @@ if(PAGINA==='notam')(function(){
     aviso();historial();pon('ntRes',analisis());
     const cu={};D.forEach(x=>tipoDe(x.n).forEach(t=>{cu[t]=(cu[t]||0)+1;}));if(ST.fil&&!cu[ST.fil])ST.fil='';
     pon('ntFil',Object.keys(cu).length<2?'':`<button data-fil="" class="${ST.fil?'':'on'}">Todos ${D.length}</button>`+['pista','calle','spot','psn','ayuda','otro'].filter(t=>cu[t]).map(t=>`<button data-fil="${t}" class="${ST.fil===t?'on':''}">${NT[t][1]} ${cu[t]}</button>`).join(''));
-    const v=D.filter(x=>!ST.fil||tipoDe(x.n).includes(ST.fil));
+    const deO={};D.forEach(x=>{const o=oper(x.n);x.o=[o.c,...o.z];x.o.forEach(k=>{deO[k]=(deO[k]||0)+1;});});if(ST.fo&&!deO[ST.fo])ST.fo='';
+    pon('ntFilO',`<button data-fo="" class="${ST.fo?'':'on'}">Todos</button>`+[['si','✈️ '+COP.si],['T1','T1'],['T2','T2'],['carga','Carga'],['proc',COP.proc],['no',COP.no],['rev',COP.rev]].filter(([k])=>deO[k]).map(([k,t])=>`<button data-fo="${k}" class="${ST.fo===k?'on':''}">${t} ${deO[k]}</button>`).join(''));
+    pon('ntAl',alertas(true));
+    const v=D.filter(x=>(!ST.fil||tipoDe(x.n).includes(ST.fil))&&(!ST.fo||x.o.includes(ST.fo)));
     $('ntListaT').textContent='NOTAM del día ('+v.length+')';
     pon('ntLista',v.map(x=>ficha(x)).join('')||'<p class="pl-vacio">Nada para este día.</p>');
     const ids=new Set(D.map(x=>x.n.num)),ot=NOTAM.todos().filter(n=>!ids.has(n.num)).sort((a,b)=>a.ini-b.ini);
@@ -15209,6 +15313,7 @@ if(PAGINA==='notam')(function(){
     ST.abierto=ST.abierto===num&&!mover?null:num;if(ST.abierto)ST.oculto.delete(num);
     if(ST.abierto&&!D.some(x=>x.n.num===num)){const n=NOTAM.todos().find(z=>z.num===num);if(n&&n.ini){ST.dia=Math.floor((n.ini+BOG)/DIA)*DIA-BOG;ST.min=null;}}
     if(ST.fil&&ST.abierto){const x=NOTAM.todos().find(z=>z.num===num);if(x&&!tipoDe(x).includes(ST.fil))ST.fil='';}
+    if(ST.abierto)ST.fo='';
     pinta(true);
     if(ST.abierto){const b=document.querySelector(`#ntLista [data-abre="${num}"]`);if(b)b.closest('.nt-c').scrollIntoView({block:'nearest'});}
   }
@@ -15334,7 +15439,7 @@ if(PAGINA==='notam')(function(){
     if(v)o.push(`Se usó la consulta guardada del <b>${fvLarga(v)}</b>, como estaba la lista ese día.`);
     else{
       if(u&&u.modo==='solo'){const viejo=u.ts<hoy0();mal=viejo;o.push(`Lista oficial que cargaste el <b>${fvLarga(u.ts)}</b> (${esc(u.fuente)}).`+(viejo?' Falta la verificación de hoy.':''));}
-      else{mal=true;o.push(`Lista de ${esc(s.emb.fuente)}, actualizada por la fuente el <b>${largaF(s.emb.act)}</b>${u?', más lo que cargaste el '+fvLarga(u.ts):''}. Está por confirmar con la lista oficial.`);}
+      else{mal=true;o.push(`Lista del ${esc(s.emb.fuente[0].toLowerCase()+s.emb.fuente.slice(1))} del <b>${largaF(s.emb.act)}</b>${u?', más lo que cargaste el '+fvLarga(u.ts):''}. Está por confirmar con la lista oficial.`);}
       if(ST.dia<hoy0()){mal=true;o.push('No hay una consulta guardada de ese día: pueden faltar NOTAM que ya vencieron.');}
       else if(ST.dia>hoy0())o.push('Es un día futuro: pueden publicarse NOTAM nuevos antes de esa fecha.');
       if(QC.red==='nueva')o.push('Se encontró una lista más nueva y ya está aplicada.');
@@ -15345,8 +15450,8 @@ if(PAGINA==='notam')(function(){
   /* qué pasa, en una o dos frases sencillas */
   function describe(n){
     const E=afecta(n).filter(e=>e.t!=='punto'),art={calle:['la calle ','las calles '],spot:['el spot ','los spots '],psn:['la PSN ','las PSN '],pista:['la pista ','las pistas '],ayuda:['la ayuda de la cabecera ','las ayudas de las cabeceras ']};
-    if(n.res||!E.length)return n.texto;
-    const q=junta(Object.keys(art).map(t=>{const l=E.filter(e=>e.t===t);return l.length?art[t][l.length>1?1:0]+junta(l.map(e=>e.id+(e.tramo?' (entre '+e.tramo.join(' y ')+')':''))):'';}).filter(Boolean));
+    if(n.exp)return n.exp;if(n.res||!E.length)return n.texto;
+    const q=junta(Object.keys(art).map(t=>{const l=E.filter(e=>e.t===t);return l.length?art[t][l.length>1?1:0]+junta(l.map(e=>e.id+(e.tramo?' (entre '+tr(e)+')':''))):'';}).filter(Boolean));
     const v=E.length>1,per=n.el.filter(e=>e.rol==='permitido').map(e=>e.id);
     let t=q[0].toUpperCase()+q.slice(1)+' '+{cerrada:v?'no se pueden usar':'no se puede usar',limitada:v?'se pueden usar, pero con límite':'se puede usar, pero con límite',fuera:v?'están fuera de servicio':'está fuera de servicio',obra:v?'tienen una obra en curso':'tiene una obra en curso',aviso:v?'tienen un aviso':'tiene un aviso'}[n.ef];
     if(n.cat)t+=': solo aviones de categoría '+n.cat+' o menor';else if(n.env)t+=': solo aviones de hasta '+String(n.env).replace('.',',')+' m de envergadura';
@@ -15360,14 +15465,15 @@ if(PAGINA==='notam')(function(){
     const [o,mal]=origen(),op=D.filter(x=>x.n.ef!=='aviso');
     $('ntInfE').textContent=`Consulta hecha el ${fvLarga(QC.ts)} · ${D.length} ${D.length===1?'NOTAM vigente':'NOTAM vigentes'}`;
     let h=`<h2 class="ni-t">Análisis de los NOTAM del ${fvDia(ST.dia)}</h2><div class="${mal?'pl-aviso':'nt-ok'}">${o}${mal?' <button class="pl-b ni-no" data-ni="verif">🔄 Verificar con la lista oficial</button>':''}</div>`;
-    h+=`<section class="ni-s"><h3>Resumen del día</h3>${analisis()}</section>`;
+    h+=`<section class="ni-s"><h3>🚨 Alertas de operación en T1, T2 y carga</h3>${alertas(false)}</section><section class="ni-s"><h3>Resumen del día</h3>${analisis()}</section>`;
     if(op.length)h+=`<section class="ni-s"><h3>Horas de cada afectación</h3><div class="ni-h"><span></span><span class="ni-e">${[0,6,12,18,24].map(k=>'<i style="left:'+k/24*100+'%">'+dos(k)+'</i>').join('')}</span></div>${op.map(x=>`<div class="ni-h"><span>${esc(titulo(x.n).replace(/: .*/,''))}</span><span class="ni-b" style="--c:${COL[x.n.ef]}" title="${ratosT(x)}">${x.r.map(([a,f])=>`<i style="left:${(a-ST.dia)/DIA*100}%;width:${Math.max(.6,(f-a)/DIA*100)}%"></i>`).join('')}</span></div>`).join('')}</section>`;
     for(const [ef,nom] of GR){const l=D.filter(x=>x.n.ef===ef);if(!l.length)continue;
       h+=`<section class="ni-s"><h3>${nom} (${l.length})</h3>${l.map(x=>{const n=x.n,b=base(n);return`<article class="ni-c" style="--c:${COL[ef]}"><h4><span class="nt-et${ef==='limitada'?' osc':''}">${NEF[ef]}</span> ${esc(titulo(n))}</h4><small>NOTAM ${n.nums.join(' / ')}</small>
-        <p>${esc(describe(n))}</p><dl><dt>Ese día</dt><dd>${ratosT(x)}${total(x)>=DIA-60?'':' ('+dur(total(x))+')'}${n.horNo?' ⚠️ No pude interpretar su horario, confírmalo: '+esc(n.d):''}</dd><dt>Vigencia</dt><dd>${vig(n)}</dd><dt>Duración</dt><dd>${queda(n)}</dd></dl>
+        <p>${esc(describe(n))}</p><dl><dt>Ese día</dt><dd>${ratosT(x)}${total(x)>=DIA-60?'':' ('+dur(total(x))+')'}${n.horNo?' ⚠️ No pude interpretar su horario, confírmalo: '+esc(n.d):''}</dd><dt>Vigencia</dt><dd>${vig(n)}</dd><dt>Duración</dt><dd>${queda(n)}</dd><dt>A quién</dt><dd>${chipOp(oper(n))} ${esc(quien(n))}.</dd></dl>
         ${ef==='aviso'&&!n.ubicado||!efectos(n).length?'':`<b>Qué afecta</b><ul class="nt-con">${efectos(n).map(t=>'<li>'+t+'</li>').join('')}</ul>`}${b.length?`<b>Límite de la AIP, sin el NOTAM</b><ul class="nt-con">${b.map(t=>'<li>'+t+'</li>').join('')}</ul>`:''}
         ${n.res?'<small>Texto resumido: el completo está en la lista oficial.</small>':`<b>Texto original</b><div class="nt-raw">${esc(n.nums[0]+'  '+n.texto)}</div>`}
         ${n.ubicado?`<button class="pl-b ni-no" data-ni="mapa" data-n="${n.num}">🗺️ Ver en el mapa</button>`:''}</article>`;}).join('')}</section>`;}
+    h+=`<section class="ni-s"><h3>Qué significa cada categoría</h3>${ayudaCat()}</section>`;
     h+='<small class="lp-note">Horas en hora de Bogotá. La afectación se deduce del texto: es una ayuda para planear y no reemplaza el NOTAM oficial.</small>';
     $('ntInfC').innerHTML=h;$('ntInfB').removeAttribute('aria-busy');
   }
@@ -15376,7 +15482,7 @@ if(PAGINA==='notam')(function(){
     const pl=h=>new DOMParser().parseFromString(h,'text/html').body.textContent.replace(/\s+/g,' ').trim(),o=[`NOTAM DE EL DORADO · ${fvDia(ST.dia)}`,`Consulta: ${fvLarga(QC.ts)}`,pl(origen()[0]),''];
     if(!D.length)o.push('No hay NOTAM vigentes para ese día en la lista usada.');
     for(const [ef,nom] of GR){const l=D.filter(x=>x.n.ef===ef);if(!l.length)continue;o.push(nom.toUpperCase());
-      for(const x of l)o.push(`• ${titulo(x.n)} (${x.n.nums.join(' / ')})`,`  ${describe(x.n)}`,`  Ese día: ${ratosT(x)}. Vigencia: ${vig(x.n)}.`);o.push('');}
+      for(const x of l)o.push(`• ${titulo(x.n)} (${x.n.nums.join(' / ')})`,`  ${describe(x.n)}`,`  Ese día: ${ratosT(x)}. Vigencia: ${vig(x.n)}.`,`  Afecta: ${donde(oper(x.n))}. ${quien(x.n)}.`);o.push('');}
     return o.join('\n').trim();
   }
   $('ntInfX').onclick=cierraInf;$('ntInfo').onclick=()=>consulta(ST.dia);
@@ -15404,7 +15510,7 @@ if(PAGINA==='notam')(function(){
     else if('actual' in d)irDia(hoy0());
     else if(d.con){const t=+d.con;irDia(Math.floor((t+BOG)/DIA)*DIA-BOG);ST.con=t;pinta(true);$('ntBody').scrollTop=0;}
     else if(d.conq){NOTAM.olvidaCon(+d.conq);ST.con=null;pinta(false);}
-    else if(d.abre)abre(d.abre);else if('fil' in d){ST.fil=d.fil;pinta(false);}
+    else if(d.abre)abre(d.abre);else if('fil' in d){ST.fil=d.fil;pinta(false);}else if('fo' in d){ST.fo=d.fo;pinta(false);}
     else if(d.ubq){NOTAM.ubica(d.ubq,null);pinta(true);}});
   panel.addEventListener('change',e=>{const d=e.target.dataset;
     if(d.ver){if(e.target.checked)ST.oculto.delete(d.ver);else{ST.oculto.add(d.ver);if(ST.abierto===d.ver)ST.abierto=null;}pinta(false);}
@@ -15419,8 +15525,112 @@ if(PAGINA==='notam')(function(){
   handleNodeTap=function(id){const x=D.filter(z=>enHora(z)&&psnDe(z.n).includes(id));if(x.length)abre(x[0].n.num,true);else toast('PSN '+id+': ningún NOTAM de este día la nombra ni toca su salida.');};
 
   panel.hidden=false;LAY.ocu=false;try{applyLayers();render();}catch(e){}
-  window.__notam={ST,colores:()=>{const v=D.filter(x=>!ST.oculto.has(x.n.num)&&x.n.ubicado),o=new Set(v.filter(enHora).map(x=>x.n.ef));if(v.some(x=>!enHora(x)))o.add('no');if(v.some(x=>x.n.el.some(e=>e.rol==='permitido')))o.add('ok');return o;},pinta,abre,irDia,consulta,informeTxt,describe,usa,pdfTexto,geo,titulo,efectos,base,get D(){return D;}};
+  window.__notam={ST,colores:()=>{const v=D.filter(x=>!ST.oculto.has(x.n.num)&&x.n.ubicado),o=new Set(v.filter(enHora).map(x=>x.n.ef));if(v.some(x=>!enHora(x)))o.add('no');if(v.some(x=>x.n.el.some(e=>e.rol==='permitido')))o.add('ok');return o;},pinta,abre,irDia,consulta,informeTxt,describe,oper,quien,tr,alertas,psnDe,diaIso,usa,pdfTexto,geo,titulo,efectos,base,get D(){return D;}};
+  $('ntCatC').innerHTML=ayudaCat();
   nombresCalles();pinta(false);setTimeout(()=>encuadra(CAJA,0),500);
+})();
+/* ===================== v137: REPORTE DIARIO DE NOTAM (página notam/) =====================
+   Descarga la lista con el formato del reporte que entrega el usuario: tabla NOTAM / DESCRIPCIÓN en amarillo,
+   filas alternadas en azul claro y al pie la fecha y hora de la lista usada (no la de la descarga).
+   Excel, PDF e imagen se arman aquí mismo, sin bibliotecas: funcionan sin internet. */
+if(PAGINA==='notam')(function(){
+  const N=window.__notam,AMA='FFFF00',AZU='DCE6F1',DIA=86400;
+  /* ---------- contenido ---------- */
+  /* fecha real de la lista: la consulta guardada que se está viendo, la lista completa cargada o la incluida */
+  function sello(){const s=NOTAM.estado(),t=NOTAM.viendo||(s.mio&&s.mio.modo==='solo'?s.mio.ts:Date.parse(s.emb.act)/1000);
+    const d=new Date((t-5*3600)*1000).toISOString();return`${d.slice(8,10)}-${d.slice(5,7)}-${d.slice(0,4)} ${d.slice(11,16)} HL.`;}
+  /* todos los que no han vencido al comenzar el día elegido, también los que empiezan después */
+  function filas(){
+    return NOTAM.todos().filter(n=>n.fin>N.ST.dia).sort((a,b)=>a.num.localeCompare(b.num)).map(n=>{
+      const f=[n.b,n.c,n.d].filter(Boolean).join(' ');
+      return[n.num[0]+' '+n.num.slice(1,5),f+(/PERM/.test(n.c)?'\n':' ')+n.texto];});
+  }
+  const PIE=()=>'ULTIMA ACTUALIZACION  '+sello(),nombre=x=>`reporte-notam-skbo-${N.diaIso(N.ST.dia)}.${x}`;
+  function parte(t,mide,max){const o=[];for(const p of t.split('\n')){let l='';for(const w of p.split(' ')){const x=l?l+' '+w:w;if(l&&mide(x)>max){o.push(l);l=w;}else l=x;}o.push(l);}return o;}
+  const u8=s=>new TextEncoder().encode(s);
+
+  /* ---------- Excel: un .xlsx es un zip con varios XML; aquí va sin comprimir ---------- */
+  const TCRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+  const crc=b=>{let c=~0;for(const x of b)c=TCRC[(c^x)&255]^(c>>>8);return(~c)>>>0;};
+  function zip(A){
+    const o=[],cd=[];let pos=0;const num=(v,n)=>Array.from({length:n},(_,i)=>(v>>>(8*i))&255),pon=b=>{o.push(b);pos+=b.length;};
+    for(const [n,t] of A){const nb=u8(n),d=u8(t),cab=[...num(20,2),...num(0x800,2),0,0,0,0,...num(0x5A21,2),...num(crc(d),4),...num(d.length,4),...num(d.length,4),...num(nb.length,2),0,0];
+      cd.push([cab,nb,pos]);pon(new Uint8Array([80,75,3,4,...cab]));pon(nb);pon(d);}
+    const ini=pos;for(const [cab,nb,p] of cd){pon(new Uint8Array([80,75,1,2,20,0,...cab,0,0,0,0,0,0,0,0,0,0,...num(p,4)]));pon(nb);}
+    pon(new Uint8Array([80,75,5,6,0,0,0,0,...num(cd.length,2),...num(cd.length,2),...num(pos-ini,4),...num(ini,4),0,0]));
+    return new Blob(o,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  }
+  const xm=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+  function excel(){
+    const F=filas(),fin=F.length+2,c=(r,s,t)=>`<c r="${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xm(t)}</t></is></c>`,H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',NS='http://schemas.openxmlformats.org/';
+    const alto=t=>parte(t,x=>ancho(x,0,11),680).length*15+3; /* la columna B mide unos 680 puntos */
+    const hoja=H+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="17" customWidth="1"/><col min="2" max="2" width="125" customWidth="1"/></cols><sheetData>`
+      +`<row r="1" ht="20" customHeight="1">${c('A1',1,'NOTAM')}${c('B1',1,'DESCRIPCIÓN')}</row>`
+      +F.map(([n,t],i)=>`<row r="${i+2}" ht="${Math.min(409,alto(t))}" customHeight="1">${c('A'+(i+2),1,n)}${c('B'+(i+2),i%2?2:3,t)}</row>`).join('')
+      +`<row r="${fin}" ht="20" customHeight="1"><c r="A${fin}" s="1"/>${c('B'+fin,1,PIE())}</row></sheetData><autoFilter ref="A1:B${fin-1}"/><pageMargins left="0.4" right="0.4" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+    const fu=b=>`<font>${b?'<b/>':''}<sz val="${b?12:11}"/><color rgb="FF000000"/><name val="Arial"/></font>`,re=x=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${x}"/></patternFill></fill>`,la=['left','right','top','bottom'].map(k=>`<${k} style="thin"><color rgb="FF000000"/></${k}>`).join('');
+    const xf=(f,r,h)=>`<xf numFmtId="0" fontId="${f}" fillId="${r}" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}" vertical="center" wrapText="1"/></xf>`;
+    const est=H+`<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="2">${fu(0)}${fu(1)}</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${re(AMA)}${re(AZU)}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${la}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(1,2,'center')}${xf(0,0,'left')}${xf(0,3,'left')}</cellXfs></styleSheet>`;
+    const RT='application/vnd.openxmlformats-',OR=NS+'officeDocument/2006/relationships';
+    return zip([
+      ['[Content_Types].xml',H+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="${RT}package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${RT}officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${RT}officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${RT}officedocument.spreadsheetml.styles+xml"/></Types>`],
+      ['_rels/.rels',H+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${OR}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ['xl/workbook.xml',H+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${OR}"><sheets><sheet name="NOTAM" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">NOTAM!$A$1:$B$${fin-1}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">NOTAM!$1:$1</definedName></definedNames></workbook>`],
+      ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${OR}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${OR}/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml',est],['xl/worksheets/sheet1.xml',hoja]]);
+  }
+
+  /* ---------- PDF con letra Helvetica (la trae todo lector); anchos por letra desde el espacio ---------- */
+  const AN=['278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584','278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584'].map(x=>x.split(',').map(Number));
+  const ancho=(t,b,s)=>{let w=0;for(const c of t.normalize('NFD').replace(/[\u0300-\u036f]/g,'')){const k=AN[b][c.charCodeAt(0)-32];w+=k===undefined?600:k;}return w*s/1000;};
+  function pdf(){
+    const W=792,Hh=612,M=26,C1=84,s=9.5,il=12.4,X2=M+C1,A2=W-2*M-C1,F=filas(),pags=[];let o,y;
+    const col=h=>[0,2,4].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ');
+    const lt=t=>'('+t.replace(/[\u2013\u2014]/g,'-').replace(/[^\x20-\xff]/g,'?').replace(/[\\()]/g,'\\$&')+')';
+    const caja=(x,yy,w,h,f)=>{o+=`${col(f)} rg 0 0 0 RG .6 w ${x} ${(yy-h).toFixed(2)} ${w} ${h.toFixed(2)} re B\n`;};
+    const txt=(t,x,yy,b,z)=>{o+=`BT 0 g /F${b+1} ${z} Tf ${x.toFixed(2)} ${yy.toFixed(2)} Td ${lt(t)} Tj ET\n`;};
+    const cen=(t,x,w,yy,z)=>txt(t,x+(w-ancho(t,1,z))/2,yy,1,z);
+    const pagina=()=>{o='';pags.push(null);y=Hh-M;caja(M,y,C1,17,AMA);caja(X2,y,A2,17,AMA);cen('NOTAM',M,C1,y-12.4,10.5);cen('DESCRIPCIÓN',X2,A2,y-12.4,10.5);y-=17;};
+    const cierra=()=>{pags[pags.length-1]=o;};
+    pagina();
+    F.forEach(([n,t],i)=>{let l=parte(t,x=>ancho(x,0,s),A2-8);const tope=Hh-2*M-17-20;
+      /* si no cabe pasa a otra hoja; si es más alto que una hoja se parte */
+      while(l.length){let cabe=Math.floor((y-M-20-5)/il);if(cabe<l.length&&l.length*il+5<=tope){cierra();pagina();cabe=l.length;}else if(cabe<1){cierra();pagina();cabe=Math.floor((y-M-20-5)/il);}
+        const q=l.splice(0,cabe),h=q.length*il+5;caja(M,y,C1,h,AMA);caja(X2,y,A2,h,i%2?'FFFFFF':AZU);cen(n,M,C1,y-h/2-3.6,10.5);q.forEach((r,k)=>txt(r,X2+4,y-il*(k+1)+.6,0,s));y-=h;}});
+    caja(M,y,C1,17,AMA);caja(X2,y,A2,17,AMA);cen(PIE(),X2,A2,y-12.4,10.5);cierra();
+    const n=pags.length,ob=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Count ${n}/Kids[${pags.map((_,i)=>5+2*i+' 0 R').join(' ')}]>>`,...['Helvetica','Helvetica-Bold'].map(f=>`<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`)];
+    pags.forEach((c,i)=>ob.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${Hh}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+2*i} 0 R>>`,`<</Length ${c.length}>>stream\n${c}endstream`));
+    let d='%PDF-1.4\n';const pos=ob.map((x,i)=>{const p=d.length;d+=`${i+1} 0 obj\n${x}\nendobj\n`;return p;}),xr=d.length;
+    d+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n${pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size ${ob.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+    return new Blob([Uint8Array.from(d,c=>c.charCodeAt(0)&255)],{type:'application/pdf'});
+  }
+
+  /* ---------- imagen, para mandarla por el celular ---------- */
+  function imagen(){
+    const W=1440,C1=164,z=23,il=31,cv=document.createElement('canvas'),g=cv.getContext('2d'),fr=`${z}px Arial, Helvetica, sans-serif`,fb='bold '+fr;
+    g.font=fr;const F=filas().map(([n,t])=>[n,parte(t,x=>g.measureText(x).width,W-C1-12)]);
+    cv.width=W;cv.height=F.reduce((a,f)=>a+f[1].length*il,0)+2*il+1;
+    const caja=(x,y,w,h,c)=>{g.fillStyle='#'+c;g.fillRect(x,y,w,h);g.strokeStyle='#000';g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1+(x?0:1),h);};
+    const cen=(t,x,w,y,h)=>{g.font=fb;g.fillStyle='#000';g.textAlign='center';g.fillText(t,x+w/2,y+h/2+1);g.textAlign='left';};
+    g.textBaseline='middle';let y=0;const borde=(a,b)=>{caja(0,y,C1,il,AMA);caja(C1,y,W-C1,il,AMA);cen(a,0,C1,y,il);cen(b,C1,W-C1,y,il);y+=il;};
+    borde('NOTAM','DESCRIPCIÓN');
+    F.forEach(([n,l],i)=>{const h=l.length*il;caja(0,y,C1,h,AMA);caja(C1,y,W-C1,h,i%2?'FFFFFF':AZU);cen(n,0,C1,y,h);g.font=fr;g.fillStyle='#000';l.forEach((t,k)=>g.fillText(t,C1+5,y+il*k+il/2+1));y+=h;});
+    borde('',PIE());
+    return new Promise((si,no)=>cv.toBlob(b=>b?si(b):no(Error('imagen')),'image/png'));
+  }
+
+  /* ---------- entregar ---------- */
+  function baja(b,n){const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+  async function reporte(q){
+    if(!filas().length){toast('No hay NOTAM para el reporte de ese día.',true);return;}
+    try{
+      if(q==='env'){const f=new File([await imagen()],nombre('png'),{type:'image/png'});await navigator.share({files:[f],title:'Reporte diario de NOTAM'});return;}
+      baja(q==='xlsx'?excel():q==='pdf'?pdf():await imagen(),nombre(q));toast('Reporte descargado. Lista del '+sello());
+    }catch(e){if(e.name!=='AbortError')toast('No se pudo crear el reporte.',true);}
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rep]');if(b)reporte(b.dataset.rep);});
+  try{$('ntEnv').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}));}catch(e){}
+  Object.assign(N,{rep:{filas,sello,excel,pdf,imagen}});
 })();
 /* ===== v83: aviación general =====
    La aviación general (y la de Estado: FAC, Ejército, Armada, Policía) opera en hangares privados,
