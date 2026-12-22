@@ -11249,7 +11249,7 @@ if(PAGINA==='vivo')(function(){
   }
   panel.addEventListener('click',e=>{
     const b=e.target.closest('[data-p]');if(b&&typeof focusPsn==='function'){focusPsn(b.dataset.p);if(matchMedia('(max-width:899px)').matches)panel.classList.add('min');return;}
-    const t=e.target.closest('[data-tab]');if(t){TV.tab=t.dataset.tab;panel.dataset.tab=TV.tab;panel.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===t));panel.classList.remove('min');}
+    const t=e.target.closest('button[data-tab]');if(t){TV.tab=t.dataset.tab;panel.dataset.tab=TV.tab;panel.querySelectorAll('button[data-tab]').forEach(x=>x.classList.toggle('on',x===t));panel.classList.remove('min');}
   });
   /* v104: actualizar a gusto (trae ya la última foto; el robot la toma cada 5 min) */
   panel.addEventListener('click',e=>{if(e.target.closest('#tvRef')){e.stopPropagation();const b=e.target.closest('#tvRef');b.disabled=true;b.textContent='⏳';
