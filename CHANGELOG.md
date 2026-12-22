@@ -1,5 +1,9 @@
 # Historial
 
+## v115 — Operación en tiempo real de primera en el menú
+- En el menú inicial la tarjeta **🔴 Operación en tiempo real** pasa a ser la primera: en el celular
+  quedaba de cuarta y había que bajar para verla.
+
 ## v114 — Restricciones en tiempo real y PSN F para JetSMART, Clic y SATENA
 - En **Operación en tiempo real** cada PSN ocupada (por ADS-B o por el tablero) cierra a sus vecinas
   con las mismas reglas de Restricciones, según la categoría del avión que tiene. Las cerradas se ven
