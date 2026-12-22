@@ -309,8 +309,22 @@
 <!-- v121: plataforma, calles de rodaje y spots (solo en plataforma/, 45-plataforma.js) -->
 <aside class="tv-panel pl-panel" id="plPanel" hidden aria-label="Plataforma y spots">
   <div class="tv-head"><b>🛞 Plataforma y spots</b><span><button class="tv-ref" id="plTodo" title="Quitar la ruta y ver toda la plataforma">Ver todo</button><button class="lp-x" id="plMin" aria-label="Plegar o desplegar">▾</button></span></div>
-  <div class="tv-tabs" id="plModo"><button data-m="sal" class="on">🛫 Salida</button><button data-m="tras">🔁 Traslado</button><button data-m="lleg">🛬 Llegada</button></div>
+  <div class="tv-tabs" id="plModo"><button data-m="sal" class="on">🛫 Salida</button><button data-m="tras">🔁 Traslado</button><button data-m="lleg">🛬 Llegada</button><button data-m="multi">🔀 Varias</button></div>
+  <!-- v129: varias operaciones a la vez; el reloj queda a la vista aunque el panel esté plegado -->
+  <div class="pl-sim" id="plSim" hidden>
+    <div class="pls-top"><b id="plsHora">00:00</b><span id="plsRes" aria-live="off"></span></div>
+    <div class="pls-tira"><svg id="plsTira" viewBox="0 0 288 30" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="plsT" min="0" max="86399" step="1" aria-label="Hora del día"></div>
+    <div class="pls-row"><button id="plsAtr" aria-label="Cinco minutos atrás">−5</button><button id="plsPlay" class="pri">▶ Reproducir</button><button id="plsAde" aria-label="Cinco minutos adelante">+5</button><span class="pls-vel" id="plsVel" role="group" aria-label="Velocidad"><button data-x="10">×10</button><button data-x="30">×30</button><button data-x="90">×90</button></span></div>
+  </div>
   <div class="tv-body" id="plBody">
+    <div id="plMulti" hidden>
+      <div id="plmSel"></div>
+      <div class="pl-sub">En movimiento ahora</div><div id="plmAhora" class="plm-ops"></div>
+      <div class="pl-sub" id="plmCalT">Calles de rodaje</div><div id="plmCal"></div>
+      <div class="pl-sub" id="plmCoiT">Coincidencias</div><div id="plmCoi" class="plm-ops"></div>
+      <details class="pl-sec" id="plmMias"><summary id="plmMiasT">➕ Mis operaciones</summary><div id="plmForm"></div><div id="plmLista" class="plm-ops"></div></details>
+      <details class="pl-sec" id="plmCfg"><summary>⚙️ Qué se simula</summary><div id="plmOpc"></div></details>
+    </div>
     <div id="plForm"></div>
     <div id="plRes" aria-live="polite"></div>
     <details class="pl-sec" id="plEdSec"><summary id="plEdTit">✏️ Corregir los spots</summary>

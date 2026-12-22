@@ -20,7 +20,7 @@ if(PAGINA==='plat')(function(){
   let ED={};try{ED=JSON.parse(localStorage.getItem(KS)||'{}')||{};}catch(e){}
   const ST={modo:'sal',psn:null,dest:null,rwy:'14L',rwyL:'14L',exit:'',cerr:['L'],elige:null,verSpot:null};
   try{const s=JSON.parse(localStorage.getItem(KP)||'{}');for(const k of ['modo','rwy','rwyL','cerr'])if(s[k])ST[k]=s[k];}catch(e){}
-  if(!['sal','tras','lleg'].includes(ST.modo))ST.modo='sal';
+  if(!['sal','tras','lleg','multi'].includes(ST.modo))ST.modo='sal';
   if(!RWYS[ST.rwy])ST.rwy='14L';if(!RWYS[ST.rwyL])ST.rwyL='14L';if(!Array.isArray(ST.cerr))ST.cerr=['L'];
   const guarda=()=>{try{localStorage.setItem(KP,JSON.stringify({modo:ST.modo,rwy:ST.rwy,rwyL:ST.rwyL,cerr:ST.cerr}));}catch(e){}};
   const guardaED=()=>{try{localStorage.setItem(KS,JSON.stringify(ED));__touch();}catch(e){toast('No se pudo guardar en este navegador.',true);}};
@@ -99,7 +99,7 @@ if(PAGINA==='plat')(function(){
   const MEMO=new Map();
   function camino(ini,fin,k){
     const c=ini.join()+'>'+k+'|'+ST.cerr.join();
-    if(!MEMO.has(c)){if(MEMO.size>400)MEMO.clear();MEMO.set(c,camino0(ini,fin));}
+    if(!MEMO.has(c)){if(MEMO.size>1500)MEMO.clear();MEMO.set(c,camino0(ini,fin));}
     return MEMO.get(c);
   }
   function camino0(ini,fin){
@@ -154,9 +154,10 @@ if(PAGINA==='plat')(function(){
     if(ST.modo==='tras'){const n=RED.ent[ST.dest];return[e=>e.t===n,'n'+n];}
     const h=new Set(esperas(RWYS[ST.rwy],true));return[(e,i)=>h.has(i),ST.rwy];
   }
-  function opciones(){
-    const id=ST.psn;if(!id)return[];
-    const [fin,kf]=finDe(),o=[];
+  const opciones=()=>ST.psn?opcionesDe(ST.psn,...finDe()):[];
+  /* v129: suelta, para que «Varias a la vez» la use con cualquier PSN y destino */
+  function opcionesDe(id,fin,kf){
+    const o=[];
     const lista=[...princ(id).map(s=>[s,0]),...alter(id).map(s=>[s,1])];
     for(const [s,alt] of lista){
       if(RED.spot[s]===undefined)continue;
@@ -301,6 +302,10 @@ if(PAGINA==='plat')(function(){
     return `<table class="pl-tab"><thead><tr><th>PSN</th><th>Spots</th><th>Alternos</th></tr></thead><tbody>${ordPsn.map(i=>`<tr class="${duda(i)?'dud':''}"><td><button data-psn="${i}">${i}</button></td><td>${princ(i).join(', ')||'—'}${editada(i)?' ✏️':''}</td><td>${alter(i).join(', ')||'—'}</td></tr>`).join('')}</tbody></table>`;
   }
   function pinta(encuadrar){
+    const multi=ST.modo==='multi'; /* v129: varias operaciones a la vez (48-plataforma-varias.js) */
+    document.body.classList.toggle('pl-multi',multi);
+    for(const i of ['plForm','plRes'])$(i).hidden=multi;$('plSim').hidden=$('plMulti').hidden=!multi;
+    if(multi){ST.psn=ST.dest=ST.verSpot=ST.elige=null;}
     calcula();
     document.querySelectorAll('#plModo button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.modo));
     const pon=(id,h)=>{const e=$(id);if(e.__h!==h){e.__h=h;e.innerHTML=h;}}; /* v123: solo se rehace lo que cambió */
@@ -320,7 +325,8 @@ if(PAGINA==='plat')(function(){
     $('plCerrTit').textContent='🚧 Calles cerradas'+(ST.cerr.length?': '+ST.cerr.join(', '):'');
     if($('plTabSec').open)$('plTab').innerHTML=tablaHtml();
     pintaRuta(ST.verSpot?null:ACT,ST.verSpot?null:LLE);marca();
-    if(encuadrar)encuadra(CAJA);
+    if(encuadrar)encuadra(multi?PLAT:CAJA);
+    if(window.__platVarias)__platVarias.sinc();
   }
   function marca(){
     const act=ST.verSpot||(ACT&&ACT.s)||'',cand=new Set(ST.verSpot?[]:OPS.map(o=>o.s));
@@ -345,7 +351,7 @@ if(PAGINA==='plat')(function(){
     if(chico())panel.classList.remove('min');
     ponPsn(id,ST.modo==='tras'&&!!ST.psn&&id!==ST.psn&&!ST.verSpot);
   };
-  function ponSpot(s){ST.verSpot=s;if(chico())panel.classList.remove('min');pinta(false);
+  function ponSpot(s){if(ST.modo==='multi')return;ST.verSpot=s;if(chico())panel.classList.remove('min');pinta(false);
     const v=psnDe(s),n=RED.N[RED.spot[s]],ps=[n,...v.map(i=>[GEO.pos[i].x,GEO.pos[i].y])];
     encuadra({x1:Math.min(...ps.map(p=>p[0])),y1:Math.min(...ps.map(p=>p[1])),x2:Math.max(...ps.map(p=>p[0])),y2:Math.max(...ps.map(p=>p[1]))});}
   /* el mapa captura el puntero: el toque en un spot se reconoce aquí, sin arrastre */
@@ -385,6 +391,9 @@ if(PAGINA==='plat')(function(){
   armaRed();pintaSpots();pintaCalles();pinta(false);
   setTimeout(()=>encuadra(PLAT,0),500);
   /* para las pruebas y la consola */
-  window.__plat={ST,PLT,get red(){return RED;},pinta,opciones:(id,rwy)=>{ST.modo='sal';ST.psn=id;ST.rwy=rwy||ST.rwy;ST.elige=null;ST.verSpot=null;pinta(false);return OPS.map(o=>({s:o.s,d:o.d,alt:o.alt,emp:Math.round(o.emp.m),m:o.r?Math.round(o.r.m):null,c:o.r?calles(o.r):[]}));},
+  window.__plat={ST,PLT,
+    /* v129: lo que usa 48-plataforma-varias.js */
+    motor:{RWYS,EXIT,U,LISTA:ordPsn,princ,duda,esperas,camino,opcionesDe,entrada,encuadra,chico,ED:()=>ED,dPista},
+    get red(){return RED;},pinta,opciones:(id,rwy)=>{ST.modo='sal';ST.psn=id;ST.rwy=rwy||ST.rwy;ST.elige=null;ST.verSpot=null;pinta(false);return OPS.map(o=>({s:o.s,d:o.d,alt:o.alt,emp:Math.round(o.emp.m),m:o.r?Math.round(o.r.m):null,c:o.r?calles(o.r):[]}));},
     ruta:()=>({act:ACT&&ACT.s,m:ACT&&ACT.r?ACT.r.m:LLE&&LLE.r?LLE.r.m:null,c:ACT&&ACT.r?calles(ACT.r):LLE&&LLE.r?calles(LLE.r):[]})};
 })();

@@ -1,5 +1,15 @@
 # Historial
 
+## v129 — Varias operaciones a la vez en Plataforma
+- En **🛞 Plataforma y spots** hay un apartado nuevo, **🔀 Varias**: el día completo con las llegadas y
+  las salidas moviéndose a la vez por sus calles y spots. Tiene reloj, reproducción y tres velocidades.
+- Se ve qué tramos de calle están ocupados en cada momento, qué tan ocupada está cada calle en la hora y
+  dónde coinciden dos aviones: de frente, en un cruce, muy seguidos o con el spot ocupado.
+- Los aviones pueden **esperar su turno** (y dice quién espera, cuánto y por quién) o moverse **sin
+  esperas**, para ver todas las coincidencias. En la pista salen y llegan con una separación mínima.
+- Se simula el día de ejemplo, un día de vuelos reales o solo tus operaciones. Puedes agregar
+  llegadas, salidas y traslados propios, y cambiar el sentido, las pistas y los tiempos.
+
 ## v128 — Editor de textos
 - Entrada nueva **🔤 Editor de textos** en el menú de inicio: la lista de los textos de la aplicación (menús,
   botones, avisos, leyendas y los pasos de cada guía), con buscador y por sección. Escribes encima y
