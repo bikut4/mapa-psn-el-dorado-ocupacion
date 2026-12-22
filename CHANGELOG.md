@@ -1,6 +1,6 @@
 # Historial
 
-## v126 — Varias operaciones a la vez en Plataforma
+## v127 — Varias operaciones a la vez en Plataforma
 - En **🛞 Plataforma y spots** hay un apartado nuevo, **🔀 Varias**: el día completo con las llegadas y
   las salidas moviéndose a la vez por sus calles y spots. Tiene reloj, reproducción y tres velocidades.
 - Se ve qué tramos de calle están ocupados en cada momento, qué tan ocupada está cada calle en la hora y
@@ -9,6 +9,12 @@
   esperas**, para ver todas las coincidencias. En la pista salen y llegan con una separación mínima.
 - Se simula el día de ejemplo, un día de vuelos reales o solo tus operaciones. Puedes agregar
   llegadas, salidas y traslados propios, y cambiar el sentido, las pistas y los tiempos.
+
+## v126 — Siempre se ve qué fecha se está mirando
+- En la Línea del tiempo, Ocupación, Tiempo real y el análisis técnico aparece arriba un aviso con el
+  día, la fecha y la hora de lo que está en el mapa: el momento de la línea (y el rango si son varios
+  días), la foto en vivo o la foto pasada, el periodo y el momento elegido, o el rango analizado.
+  Cambia al mover la línea. En Tiempo real también va junto a «Actualizado a las…».
 
 ## v125 — Avisos de restricción más discretos y a tu medida
 - Los avisos ✕ (no se puede usar) y ! (con límite) son más pequeños, y el círculo de la PSN elegida

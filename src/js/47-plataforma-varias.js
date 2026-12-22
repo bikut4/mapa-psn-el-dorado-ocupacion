@@ -1,4 +1,4 @@
-/* ===================== v126: VARIAS OPERACIONES A LA VEZ (Plataforma, pestaña «🔀 Varias») =====================
+/* ===================== v127: VARIAS OPERACIONES A LA VEZ (Plataforma, pestaña «🔀 Varias») =====================
    Simula el día completo: cada llegada, salida y traslado rueda por la ruta que calcula 45-plataforma.js.
    - Operación (`O`): k = 'L' llegada | 'S' salida | 'T' traslado, t = segundo del día en que empieza.
    - `arma()` le pone horas a cada una; `reserva` guarda quién pasa por cada nodo y tramo de la red y a
@@ -293,7 +293,7 @@ if(PAGINA==='plat')(function(){
   function muestra(todo,juega){
     if(!activa())return;
     $('plsHora').textContent=hms(T,1);const R=$('plsT');if(document.activeElement!==R||juega||todo)R.value=T;
-    if(!juega)lienzo();
+    fecha();if(!juega)lienzo();
     if(!LISTO)return;
     const n=k=>VIVAS.filter(o=>o.k===k).length,ref=new Map();
     $('plsRes').innerHTML=VIVAS.length?`<b>${VIVAS.length}</b> en movimiento · 🛬 ${n('L')} · 🛫 ${n('S')}${n('T')?' · 🔁 '+n('T'):''}`:'Nadie se mueve ahora';
@@ -313,7 +313,11 @@ if(PAGINA==='plat')(function(){
     pon('plmCal',K.length?`<table class="plm-tab"><thead><tr><th>Calle</th><th>Ocupada en la hora</th><th title="Máximo de aviones a la vez">Máx.</th><th>Ahora</th></tr></thead><tbody>${K.slice(0,TODAS?99:8).map(x=>`<tr class="${ref.has(x.r)?'oc':''}"><td><b>${esc(x.r)}</b></td><td><i style="--w:${Math.round(x.oc)}%"></i><span>${Math.round(x.oc)} %</span></td><td>${x.mx}</td><td>${ref.get(x.r)||'—'}</td></tr>`).join('')}</tbody></table>${K.length>8?`<button class="pl-b" data-mascal>${TODAS?'Ver menos':'Ver las '+K.length+' calles'}</button>`:''}`:'<p class="pl-vacio">Ninguna calle se usa en esta hora.</p>');
     selec();
   }
-  let HC=[],TODAS=false;
+  let HC=[],TODAS=false,FEC=null;
+  /* qué día se está mirando, en el aviso común de 46-fecha-vista.js; solo cambia con el minuto */
+  function fecha(){
+    const m=Math.floor(T/60)*60,x=!activa()?null:C.src==='real'&&REAL.t0?REAL.t0+m:(C.src==='mias'?'Solo tus operaciones · ':'Día de ejemplo · ')+hms(m);
+    if(x!==FEC){FEC=x;fechaVista(x);}}
   function selec(){
     if(!SEL){pon('plmSel','');return;}
     const o=SEL,c=nombres(o);
@@ -411,7 +415,7 @@ if(PAGINA==='plat')(function(){
   /* la llama 45-plataforma.js en cada pinta(): entrar, salir, o rehacer si cambiaron calles o spots */
   function sinc(){
     const on=activa();cv.hidden=!on;
-    if(!on){if(JUEGA)para();return;}
+    if(!on){if(JUEGA)para();fecha();return;}
     try{leyPinta();}catch(e){}
     const f=ST.cerr.join()+JSON.stringify(M.ED());
     if(f===FIRMA){muestra(true);return;}
