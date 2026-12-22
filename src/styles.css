@@ -2216,3 +2216,12 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 #sinApp>b{font-size:22px;line-height:1.25}#sinApp p{margin:0;max-width:34em}
 #sinApp a{align-self:flex-start;background:#1d4ed8;color:#fff;font-weight:700;text-decoration:none;border-radius:12px;padding:12px 18px}
 @keyframes sinApp{to{visibility:visible}}
+
+/* ===== v124: sin círculos de ocupación; PSN vacías tenues y ocupadas destacadas en todos los apartados ===== */
+.ocu-ring,.lin-fill,.lin-in,.lin-out{display:none!important}
+:root body.atenua .pos{transition:opacity .2s}
+:root body.atenua .pos:not(.ocu-on):not(.sel):not(.blocked):not(.limited):not(.move){opacity:.22}
+:root body.atenua .pos.ocu-blk{opacity:.6}
+:root body.atenua .pos.ocu-on{opacity:1}
+/* tiempo real: lo ocupado solo por el tablero ya no va punteado */
+:root body.pag-vivo .pos.tv-tab .ic{stroke-dasharray:none;fill-opacity:.8}

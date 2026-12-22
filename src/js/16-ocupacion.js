@@ -27,6 +27,17 @@ function etqAvion(g,id,llega,sale,cls,estilo){
   if(llega&&sale&&llega.replace(/\s/g,'')===sale.replace(/\s/g,''))llega='';
   pon(sale,1,'out');pon(llega,-1,'in');
 }
+/* v124: en todos los apartados la ocupación ya no se marca con círculos: las PSN ocupadas quedan
+   destacadas y las vacías tenues (como en Operación en tiempo real). set = PSN ocupadas; blk = cerradas
+   por restricción (se ven a media luz). Sin set, todo vuelve a verse normal. */
+function marcaOcupadas(set,blk){
+  if(PAGINA==='vivo')return;      /* tiempo real lo hace con sus propias clases (tv-vacia) */
+  const on=!!set;
+  document.body.classList.toggle('atenua',on);
+  for(const id in nodes){const g=nodes[id].g;
+    g.classList.toggle('ocu-on',on&&set.has(id));
+    g.classList.toggle('ocu-blk',on&&!!blk&&blk.has(id)&&!set.has(id));}
+}
 function paintAsg(g){
   const vistos=new Set();
   for(const r of (ASG||[])){
@@ -42,9 +53,10 @@ function paintAsg(g){
 }
 function paintOcu(){
   const g=$('g-ocu');g.replaceChildren();
-  if(!LAY.ocu||!OCU)return;
-  if(ASG&&ASG.some(r=>r.psn)){paintAsg(g);return;}
+  if(!LAY.ocu||!OCU){marcaOcupadas(null);return;}
+  if(ASG&&ASG.some(r=>r.psn)){paintAsg(g);marcaOcupadas(new Set(ASG.filter(r=>r.psn).map(r=>r.psn)));return;}
   const m=ocuByPsn();
+  marcaOcupadas(new Set(m.keys()));
   for(const [pid,a] of m){
     const n=nodes[pid],p=L[pid];if(!n||!p||n.g.style.display==='none')continue;
     if(SECFOCUS&&!enSector(pid,SECFOCUS)&&!state.selected.includes(pid))continue;
