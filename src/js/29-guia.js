@@ -56,6 +56,7 @@
       [null,'🛞 Plataforma y spots',`Aquí ves a qué spot sale cada PSN, hacia dónde queda mirando el avión y por qué calles de rodaje se mueve.`],
       MENU,
       ['#plModo','Los movimientos',`${B('🛫 Salida','suave')} de la PSN a la pista, ${B('🔁 Traslado','suave')} de una PSN a otra y ${B('🛬 Llegada','suave')} de la pista a la PSN. En ${B('🔀 Varias','suave')} se mueven muchos aviones a la vez con el reloj corriendo, y ves qué calles están ocupadas y dónde coinciden dos.`],
+      ['#plNot','NOTAM del día',`Elige el día y la hora: las rutas, los avisos y los tiempos usan los NOTAM vigentes en ese momento. Con el botón los activas o los desactivas para comparar.`],
       ['#plModo [data-m="reg"]','Restricciones',`${B('🚧 Límites','suave')} reúne las restricciones de calles y spots, cada una con su fuente y fecha. Las puedes apagar, cambiar o agregar, y las rutas se ajustan.`],
       ['#nodes','Toca el mapa',`Toca una PSN para ver su ruta. En Traslado, la primera es el origen y la segunda el destino. Toca un spot amarillo para ver qué PSN lo usan.`],
       ['#plPanel','El resultado',`Muestra el spot recomendado, las calles en orden, ${B('⏱️ cuánto dura','suave')} con calles libres, normal y hora pico, y las restricciones que pesan. Si la asociación es dudosa te avisa, y en ${B('✏️ Corregir los spots','suave')} la cambias. En ${B('🚧 Calles cerradas','suave')} pruebas la ruta sin una calle.`],

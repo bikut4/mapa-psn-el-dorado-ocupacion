@@ -2431,3 +2431,17 @@ button.nt-al{cursor:pointer}.nt-al>span{display:block;font-size:.86rem;margin-to
 /* ===== v139: formato del reporte de NOTAM ===== */
 .nt-repm{display:flex;flex:1 1 100%;gap:0;border:1px solid var(--border-strong);border-radius:10px;overflow:hidden}
 .nt-repm button{border:0;border-radius:0}.nt-repm button.on{background:var(--primary);color:var(--on-primary)}
+
+/* ===== v142: día y hora de los NOTAM en Plataforma ===== */
+.pl-not{margin:2px 0 10px;padding:9px 11px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-surface-2)}
+.pl-not.no{border-color:var(--gold);background:var(--gold-soft)}
+.pln-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#plnOn{min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--border-strong);background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}
+#plnOn[aria-checked=true]{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.pln-fr{display:grid;gap:4px;margin-top:8px}
+.pln-fr button{display:flex;gap:8px;align-items:baseline;text-align:left;padding:7px 9px;min-height:38px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:.78rem;cursor:pointer}
+.pln-fr button.on{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.pln-fr button:disabled{cursor:default;color:var(--text-primary)}
+.pln-fr b{flex:none;font-variant-numeric:tabular-nums}.pln-fr i{font-style:normal;font-weight:800;display:block}
+#plnDet{margin-top:8px}#plnDet summary{cursor:pointer;font-weight:700;font-size:.8rem;padding:6px 0;color:var(--text-primary)}
+.pl-not{margin:10px 0}.pln-top .pl-b{margin:0 0 0 auto}

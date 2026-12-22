@@ -258,7 +258,18 @@ if(PAGINA==='plat')(function(){
     else if(ST.psn&&(ST.modo==='sal'||(ST.dest&&ST.dest!==ST.psn))){OPS=opciones();ACT=OPS.find(o=>o.s===ST.elige)||OPS[0]||null;}
   }
   /* v135: aviso de ingreso remolcado de la PSN tocada (la de destino en un traslado) */
-  const resHtml=()=>{const id=ST.modo==='tras'&&ST.dest||ST.psn;return(id&&!ST.verSpot?INGR.html(id,ST.cat).replace(/🚜 /g,`🚜 PSN ${id}: `):'')+(id&&!ST.verSpot&&ST.modo!=='tras'?RG.pistaCerrada(ST.modo==='lleg'?ST.rwyL:ST.rwy):'')+resHtml0();};
+  const resHtml=()=>{const id=ST.modo==='tras'&&ST.dest||ST.psn;return(id&&!ST.verSpot?INGR.html(id,ST.cat).replace(/🚜 /g,`🚜 PSN ${id}: `):'')+(id&&!ST.verSpot&&ST.modo!=='tras'?RG.pistaCerrada(ST.modo==='lleg'?ST.rwyL:ST.rwy):'')+(id&&!ST.verSpot?RG.psnAviso([ST.psn,ST.modo==='tras'?ST.dest:'']):'')+(id&&!ST.verSpot?cambioHtml():'')+resHtml0();};
+  /* v142: el mismo movimiento con lo vigente en otra franja: null = todavía no hay movimiento; r null = sin ruta */
+  function mide(X){return RG.con(X,()=>{
+    if(!ST.psn||ST.verSpot||(ST.modo==='tras'&&(!ST.dest||ST.dest===ST.psn)))return null;
+    let o;if(ST.modo==='lleg')o=llegada();else{const l=opciones();o=l.find(x=>x.s===ST.elige)||l[0];}
+    if(!o)return null;const rw=ST.modo==='lleg'?ST.rwyL:ST.modo==='sal'?ST.rwy:'';
+    return{m:o.r?o.r.m+(ST.modo==='lleg'?entrada(ST.psn).m:ST.modo==='tras'?entrada(ST.dest).m:0):null,c:o.r?calles(o.r).join(' · '):'',s:o.s||'',pis:!!rw&&RG.pistaNo(rw),
+      psn:X?X.psn.some(x=>x.efecto==='cerrada'&&(x.ref===ST.psn||(ST.modo==='tras'&&x.ref===ST.dest))):false,mal:o.mal.some(r=>r.f==='notam'&&!r.max)};});}
+  function cambioHtml(){
+    if(!RG.VN.on)return '<div class="pl-aviso">⚠️ <b>Sin NOTAM.</b> Esta ruta no tiene en cuenta lo que esté cerrado o limitado por NOTAM.</div>';
+    const a=mide(RG.X),b=mide(null);if(!a||!b||a.m===null||b.m===null||(a.c===b.c&&a.s===b.s))return '';
+    return `<div class="pl-aviso">📌 <b>Los NOTAM cambian esta ruta:</b> ${metros(a.m)} en vez de ${metros(b.m)}. Sin NOTAM iría${b.s!==a.s?' por el spot '+b.s:''} por ${b.c}.</div>`;}
   function resHtml0(){
     if(ST.verSpot)return spotHtml(ST.verSpot);
     if(!ST.psn)return `<p class="pl-vacio">👆 Toca una PSN en el mapa para ver su spot y su ruta, o toca un spot amarillo para ver qué PSN lo usan.</p>`;
@@ -322,7 +333,7 @@ if(PAGINA==='plat')(function(){
     for(const i of ['plForm','plRes'])$(i).hidden=multi||reg;$('plSim').hidden=$('plMulti').hidden=!multi;$('plReg').hidden=!reg;
     $('plTabSec').hidden=$('plCerrSec').hidden=$('plNota').hidden=reg;if(reg)RG.pinta();
     if(multi||reg){ST.psn=ST.dest=ST.verSpot=ST.elige=null;}
-    calcula();
+    calcula();if(window.__platNot)__platNot.pinta();
     document.querySelectorAll('#plModo button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.modo));
     const pon=(id,h)=>{const e=$(id);if(e.__h!==h){e.__h=h;e.innerHTML=h;}}; /* v123: solo se rehace lo que cambió */
     const seg=()=>`<div class="pl-seg" role="group" aria-label="Pista">${Object.keys(RWYS).map(r=>`<button data-rwy="${r}" >${r}</button>`).join('')}</div>`;
@@ -422,7 +433,7 @@ if(PAGINA==='plat')(function(){
   armaRed();RG.prepara(RED,LISTA);pintaSpots();pintaCalles();pinta(false);
   setTimeout(()=>encuadra(PLAT,0),500);
   /* para las pruebas y la consola */
-  window.__plat={ST,PLT,
+  window.__plat={ST,PLT,mide,metros,
     /* v129: lo que usa 48-plataforma-varias.js */
     motor:{calles,RWYS,EXIT,U,LISTA:ordPsn,princ,duda,esperas,camino,opcionesDe,entrada,auto,catDe,encuadra,chico,ED:()=>ED,dPista},
     get red(){return RED;},pinta,opciones:(id,rwy)=>{ST.modo='sal';ST.psn=id;ST.rwy=rwy||ST.rwy;ST.elige=null;ST.verSpot=null;pinta(false);return OPS.map(o=>({s:o.s,d:o.d,alt:o.alt,emp:Math.round(o.emp.m),m:o.r?Math.round(o.r.m):null,c:o.r?calles(o.r):[]}));},

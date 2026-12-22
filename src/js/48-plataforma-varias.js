@@ -25,7 +25,7 @@ if(PAGINA==='plat')(function(){
   const hms=(t,seg)=>{t=Math.max(0,Math.min(DIA-1,Math.floor(t)));return dos(Math.floor(t/3600))+':'+dos(Math.floor(t/60)%60)+(seg?':'+dos(t%60):'');};
   const dura=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min'+(Math.round(s%60)?' '+Math.round(s%60)+' s':'');
   const PIS=q=>({'14':{n:'14L',s:'14R'},'32':{n:'32R',s:'32L'}})[C.dir][q];
-  const pistasDe=q=>q==='amb'?[PIS('n'),PIS('s')]:[PIS(q)];
+  const pistasDe=q=>{const l=q==='amb'?[PIS('n'),PIS('s')]:[PIS(q)],a=l.filter(w=>!RG.pistaNo(w));return a.length?a:l;}; /* v142: la cerrada por NOTAM a esa hora no se usa, si hay otra */
 
   /* ---------- de dónde salen los vuelos ---------- */
   let OPS=[],FUERA=0,OCUP={}, /* OCUP: a qué horas está ocupada cada PSN */REAL={dia:'',dias:[],stays:null};
@@ -193,10 +193,10 @@ if(PAGINA==='plat')(function(){
     $('plsRes').textContent='Calculando…';lienzo();
     const O=vuelos().sort((a,b)=>a.t-b.t),ok=[];let t=performance.now();
     const cede=async()=>{if(performance.now()-t<24)return true;await pausa();t=performance.now();return yo===TURNO;};
-    for(const o of O)if(o.k==='L'){o.listo=programaLlegada(o);if(!await cede())return;}
+    for(const o of O)if(o.k==='L'){o.listo=RG.aHora(o.t,()=>programaLlegada(o));if(!await cede())return;}
     /* las llegadas ya tienen pista y van primero cuando empatan */
     O.sort((a,b)=>(a.k==='L'?a.tp+ROLL:a.t)-(b.k==='L'?b.tp+ROLL:b.t));
-    for(const o of O){if((o.k==='L'&&!o.listo)||!programa(o)){SINR++;continue;}ok.push(o);if(!await cede())return;}
+    for(const o of O){if((o.k==='L'&&!o.listo)||!RG.aHora(o.t,()=>programa(o))){SINR++;continue;}ok.push(o);if(!await cede())return;}
     OPS=ok.sort((a,b)=>a.t0-b.t0);OPS.forEach((o,i)=>o.i=i);
     EV=[];for(const o of OPS){if(o.por)EV.push({o,...{c:o.por},t:o.k==='L'?o.V.a-o.d:o.t});for(const c of o.hit)EV.push({o,c,t:c.t});}
     EV.sort((a,b)=>a.t-b.t);
@@ -393,7 +393,7 @@ if(PAGINA==='plat')(function(){
       +grupo('Los traslados van',[bot('tr','rem','Remolcados'),bot('tr','rod','Rodando')])
       +(C.tr==='rem'?grupo('Velocidad con remolque',[5,8,10].map(v=>bot('vt',v,v+' nudos'))):'')
       +grupo('Separación en la misma pista',[60,90,120].map(v=>bot('sep',v,dura(v))))
-      +`<small class="lp-note tv-nota">${LISTO?`Se simulan <b>${OPS.length}</b> movimientos.${FUERA?` ${FUERA} estancias quedaron por fuera porque su PSN no está en este mapa.`:''}${SINR?` ${SINR} no tienen ruta con las calles abiertas.${RG.cierres()}`:''} `:''}${C.src==='banco'?'En el día de ejemplo la llegada lleva el número del vuelo que ese avión saca después. ':C.src==='real'?'Las horas salen de la señal de cada avión y son aproximadas; la PSN es la que se vio o, si no, la que propone la asignación. ':''}Con «Las dos», cada avión usa la pista que le quede más rápido. Es una simulación para analizar, no reemplaza las instrucciones de la torre.</small>`);
+      +`<small class="lp-note tv-nota">${LISTO?`Se simulan <b>${OPS.length}</b> movimientos.${FUERA?` ${FUERA} estancias quedaron por fuera porque su PSN no está en este mapa.`:''}${SINR?` ${SINR} no tienen ruta con las calles abiertas a su hora.`:''} `:''}${C.src==='banco'?'En el día de ejemplo la llegada lleva el número del vuelo que ese avión saca después. ':C.src==='real'?'Las horas salen de la señal de cada avión y son aproximadas; la PSN es la que se vio o, si no, la que propone la asignación. ':''}Con «Las dos», cada avión usa la pista que le quede más rápido. Es una simulación para analizar, no reemplaza las instrucciones de la torre.</small>`);
   }
   let FO={k:'S',psn:'',dest:'',hora:'',v:'',cat:'C'};
   function mias(){

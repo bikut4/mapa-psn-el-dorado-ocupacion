@@ -3,7 +3,7 @@
      NOTAM.calles(t0,t1) -> [{ref,efecto:'cerrada'|'limitada',max,tramo,num,texto,ini,fin}]  (t en segundos;
                                max = categoría mayor que puede usarla, '' si está cerrada, null si el límite es otro;
                                tramo = [desde,hasta] o null si es toda la calle)
-     NOTAM.spots(t0,t1)  -> lo mismo con spots;  NOTAM.pistas(t0,t1) -> lo mismo con pistas (ref «14R/32L»)
+     NOTAM.spots(t0,t1)  -> lo mismo con spots;  NOTAM.pistas(t0,t1) -> lo mismo con pistas (ref «14R/32L»);  NOTAM.psns(t0,t1) -> con PSN
      Un extremo del tramo que es una PSN va solo con su número («11»).
    - data/notam.json: última lista leída (con la fecha en que la fuente la actualizó).
    - psn_v133_notam {modo:'suma'|'solo',ts,fuente,lista}: lo que cargó el usuario (PDF o texto pegado).
@@ -219,5 +219,5 @@ var NOTAM=(function(){
   function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}
   const pide=(tp,t0,t1)=>{const o=[];for(const n of todos()){if(n.ef!=='cerrada'&&n.ef!=='limitada')continue;
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
-  return{renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),olvida:()=>{G=null;}};
+  return{renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
 })();
