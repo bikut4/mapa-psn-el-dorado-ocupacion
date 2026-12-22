@@ -93,6 +93,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `14-e15-formas.js` | E15 unificada, sombras, editor de calles y edificios, aviso de versión entre dispositivos |
 | `15-lista-psn.js` | Lista de PSN y vista aislada (`focusPsn`) |
 | `16-ocupacion.js` | Ocupación estimada con datos públicos: `OCU`, pintado en el mapa, histórico `HIST`, análisis `AN` |
+| (v120) `etqAvion` | En `16-ocupacion.js`: `etqAvion(g,id,llega,sale,cls,estilo)` escribe el vuelo de llegada en la cola y el de salida en la nariz según `L[id].rot` (nariz hacia −y con rot 0); par / impar alterna la distancia. Lo usan `paintAsg`, `paintOcu` (en vivo, salida = `__tvf.proxSalida`) y la línea (`s.vin` / `s.vuelo`). `text.tvcat` de tiempo real va debajo del número |
 | `17-asignacion.js` | Criterios de asignación: `asignar`, `costoPsn`, muelles por aerolínea, anticipación 40/90 min |
 | `18-salidas.js` | Ejemplo de banco de salidas (`SAL`), cruce de salas, puertas de T2 |
 | `19-tarjeta-psn.js` | Tarjeta al elegir una PSN (v92 también en teléfono y tablet: `popTipo()` = `pc` / `flota` / `hoja`, `popTactil()`; en táctil esconde la hoja de resultados y `POPNO` evita que se reabra sola tras cerrarla); apertura de los paneles de Ocupación (`openOcuPanel`) y de la Línea del tiempo (`openLinPanel`) |

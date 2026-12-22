@@ -2146,3 +2146,8 @@ body.tv-cel-solo #tvPanel{display:none!important}
 .lsg-f b{font-size:.92rem}.lsg-f small{color:var(--text-secondary)}
 .lsg-f.nal{border-left-color:#059669}.lsg-f.int{border-left-color:#db2777}.lsg-f.dud{border-left-color:#d97706}
 .lin-sg .lp-actions button:not(.on){background:var(--bg-surface-2);color:var(--text-primary);box-shadow:none}
+
+/* ===== v120: vuelo de llegada en la cola y de salida en la nariz (etqAvion, 16-ocupacion.js) ===== */
+.ocu-lb.etq-in,.ocu-lb.etq-out,.lin-lb.etq-in,.lin-lb.etq-out{font-size:14px;stroke-width:5px}
+/* llegada (cola) en cursiva y más suave; salida (nariz) en negrita */
+.ocu-lb.etq-in,.lin-lb.etq-in{font-weight:700;font-style:italic;opacity:.85}
