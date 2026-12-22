@@ -2449,3 +2449,10 @@ button.nt-al{cursor:pointer}.nt-al>span{display:block;font-size:.86rem;margin-to
 /* ===== v143: botón para prender y apagar el fondo del mapa (en la barra, solo en el mapa real) ===== */
 body:not(.geo-mode) #bgFab{display:none!important}
 :root body #bgFab.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary,#fff)}
+
+/* ===== v145: Swing gate con embarques y desembarques simulados; textos que no se encimen ===== */
+:root body .tv-act>div{min-width:0}
+:root body .tv-act b,:root body .tv-act small{white-space:normal;overflow-wrap:anywhere}
+:root body .tv-act .tv-fecha{display:block;font-size:.85em}
+:root body .tv-lin .lin-row{flex-wrap:wrap;row-gap:6px}
+:root body .tv-lin .lin-row b{min-width:0;flex:1 1 110px;white-space:normal;line-height:1.2}

@@ -15,7 +15,8 @@ function fvDia(ts){return fvLarga(ts).replace(/ · .*$/,'');}
 function fvRango(t0,t1){return fvDia(t0)===fvDia(t1)?fvDia(t0):fvDia(t0)+' al '+fvDia(t1);}
 window.fechaVista=function(x){FV_PROPIO=x==null?null:x;try{fvPinta();}catch(e){}};
 (function(){
-  if(!['ocu','linea','vivo','plat','notam'].includes(PAGINA))return;
+  /* en Tiempo real la fecha ya va en «Actualizado a las…» y en la línea (el aviso se montaba en el Swing gate) */
+  if(!['ocu','linea','plat','notam'].includes(PAGINA))return;
   const el=document.createElement('div');el.id='fechaVis';el.className='fecha-vis';el.setAttribute('role','status');el.hidden=true;
   document.body.append(el);
   function texto(){

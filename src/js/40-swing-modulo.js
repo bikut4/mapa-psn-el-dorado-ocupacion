@@ -22,6 +22,7 @@ if(PAGINA==='vivo')(function(){
   const dia0=ts=>{const d=new Date((ts-5*3600)*1000);d.setUTCHours(0,0,0,0);return d.getTime()/1000+5*3600;};
   const esquema=()=>!document.body.classList.contains('geo-mode');
   const ahora=()=>(VIVO.os&&VIVO.os._hist&&VIVO.os.epoch)||Date.now()/1000;
+  const mm0=()=>{const T=ahora();return Math.round((T-dia0(T))/60);};
 
   mod.innerHTML=`<div class="sgm-h"><b>🚪 Swing gate</b>
       <div class="sgm-tabs" role="tablist"><button data-t="res">Resumen</button><button data-t="470">Plano 4.70</button><button data-t="870">Plano 8.70</button><button data-t="vue">Llegan y salen</button></div>
@@ -72,7 +73,37 @@ if(PAGINA==='vivo')(function(){
       const a=m.get(x.p),ant=(a&&a.cat&&window.TVF_ANT&&TVF_ANT[a.cat])||40;
       const fin=mm(s.t),ini=Math.max(0,fin-ant);if(fin<=0||ini>=1440)continue;
       ops.push({psn:x.p,acc:'emb',tipo:x.k,ini,dur:Math.max(5,fin-ini),v:`${s.v.join(' / ')} · ${s.d||'?'} · ${hm(s.t)}`});}
+    /* v145: los aviones que están en una PSN del Swing gate y no tienen vuelo en la bitácora ni en el
+       tablero (fotos pasadas, horas estimadas, OPAIN): se simula su desembarque al llegar y su embarque
+       antes de salir, con las fotos guardadas; si la sala no se sabe, se supone por el número de vuelo. */
+    const cubre=(p,a0,a1)=>ops.some(o=>o.psn===p&&o.ini<a1&&o.ini+o.dur>a0);
+    for(const [p,a] of m){
+      if(!SGP[p])continue;
+      let ti=a.tipoOp==='int'?'int':a.tipoOp==='nal'?'nal':null,sup='';
+      if(!ti){const g=supone(a);ti=g.t;sup=' · supuesto: '+g.porque;}
+      const tp=tipoOk(p,ti),cs=a.cs||a.matricula||a.icao||'avión';
+      const turno=(a.cat&&a.cat>'C')?90:45,ant=(a.cat&&window.TVF_ANT&&TVF_ANT[a.cat])||40;
+      let es=null;try{es=window.__tvLin&&__tvLin.estancia(a.icao,p,T);}catch(e){}
+      const t=mm(T);
+      /* sin fotos de su llegada se supone que acaba de llegar (desembarca ahora y embarca al final del turno) */
+      const visto=es&&es.desdeVisto,desde=visto?es.desde:T-5*60,sl=visto?'llegó a la PSN '+hm(desde):'supuesto: sin fotos de su llegada';
+      /* desembarque: al llegar a la PSN (20 min) */
+      {const ini=Math.max(0,mm(desde));if(ini<1440&&!cubre(p,ini,ini+20))ops.push({psn:p,acc:'des',tipo:tp,ini,dur:20,v:`${cs} · desembarque (${sl})${sup}`});}
+      /* embarque: termina cuando sale de la PSN (o la salida del tablero, o lo usual de un turno) */
+      let ps=null;try{ps=F&&F.proxSalida(p,a,null,L);}catch(e){}
+      let fin=es&&es.hasta?mm(es.hasta):ps&&ps.s?mm(ps.s.t):null,cual=es&&es.hasta?'salió de la PSN':ps&&ps.s?'salida del tablero':'';
+      if(fin==null){fin=Math.max(t+10,mm(desde)+turno);cual='supuesto: turno de '+turno+' min';}
+      const ini=Math.max(mm(desde)+20,fin-ant);
+      if(fin>ini&&ini<1440&&!cubre(p,ini,fin))ops.push({psn:p,acc:'emb',tipo:tp,ini,dur:Math.max(5,fin-ini),v:`${cs} · embarque (${cual})${sup}`});
+    }
     return{ops:ops.sort((a,b)=>a.ini-b.ini),t:mm(T)};
+  }
+  /* sala de un vuelo por confirmar: los indicativos de 4 cifras de las aerolíneas que vuelan en los
+     dos (AVA, ARE, LAN…) son nacionales y los de 1 a 3 cifras internacionales; si no, nacional */
+  function supone(a){
+    const cs=(a.cs||'').toUpperCase().replace(/[^A-Z0-9]/g,''),mt=cs.match(/^[A-Z]{2,3}(\d+)/);
+    if(mt){const n=mt[1].replace(/^0+/,'');return n.length>=4?{t:'nal',porque:'nacional por el número de vuelo'}:{t:'int',porque:'internacional por el número de vuelo'};}
+    return{t:'nal',porque:'nacional, sin dato de ruta'};
   }
   /* v117: qué avión y qué vuelo hay en cada PSN del Swing gate (lo que se escribe en los planos) */
   function etiquetas(){
@@ -97,7 +128,8 @@ if(PAGINA==='vivo')(function(){
     const {ops,t}=sgOps(),lab=etiquetas(),k=JSON.stringify(ops)+'|'+t+'|'+tab+'|'+JSON.stringify(lab);
     if(k===ultEnvio)return;ultEnvio=k;
     try{$('sgmIf').contentWindow.postMessage({sgEmb:1,acc:ops,lab,t,nivel:tab==='870'?'870':'470'},'*');}catch(e){}
-    $('sgmPn').textContent=`${ops.length} vuelos de hoy en el Swing gate, a las ${hm(ahora())}: las puertas abiertas y cerradas las calcula la app de Swing gate.`;
+    {const t=mm0(),act=ops.filter(o=>o.ini<=t&&o.ini+o.dur>t),sup=act.filter(o=>/supuesto/.test(o.v)).length;
+    $('sgmPn').textContent=`${act.length?act.map(o=>(o.acc==='des'?'🛬 ':'🛫 ')+o.psn+' '+(o.tipo==='int'?'int':'nal')).join(' · '):'Ningún embarque ni desembarque'} a las ${hm(ahora())} (${ops.length} en el día)${sup?' · '+sup+' con sala supuesta: mira «Llegan y salen»':''}. Los pasillos muestran el recorrido y las puertas salen de esos vuelos.`;}
   }
   addEventListener('message',e=>{const d=e.data;if(!d)return;
     if(d.sgEmbListo){ifListo=true;ultEnvio='';manda();}

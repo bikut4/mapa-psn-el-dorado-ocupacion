@@ -186,7 +186,24 @@ if(PAGINA==='vivo')(function(){
     toast(mal?`Flightradar24: ${mal}${n?` (alcanzaron a llegar ${n} fotos)`:''}`:`Llegaron ${n} fotos de Flightradar24.`,!!mal);
     pinta();
   }
-  window.__tvLin={trae,ir,vivo,pinta,diaAnterior,frPasado};
+  /* v145: desde cuándo y hasta cuándo estuvo un avión en una PSN, según las fotos guardadas (para
+     simular su desembarque y su embarque en el Swing gate). hasta=null si sigue en la última foto. */
+  const ESTM=new Map();
+  function estancia(icao,p,T){
+    const F=TVT.fotos;if(!icao||!F.length)return null;
+    let k=-1;for(let i=F.length-1;i>=0;i--)if(F[i].e<=T+60){k=i;break;}
+    if(k<0)return null;
+    const mk=icao+'|'+p+'|'+F[k].e+'|'+F.length;if(ESTM.has(mk))return ESTM.get(mk);
+    const en=fo=>{const r=fo.a.find(x=>x[0]===icao);if(!r||r[2]==null)return false;const u=vivoPsn(r[2],r[3],r[1]);return u.psn===p&&u.dist<=VIVO_CERCA;};
+    let res=null;
+    if(en(F[k])){
+      let i=k;while(i>0&&F[i].e-F[i-1].e<5400&&en(F[i-1]))i--;
+      let j=k;while(j<F.length-1&&F[j+1].e-F[j].e<5400&&en(F[j+1]))j++;
+      res={desde:F[i].e,desdeVisto:i>0,hasta:j<F.length-1?F[j].e+150:null};
+    }
+    if(ESTM.size>400)ESTM.clear();ESTM.set(mk,res);return res;
+  }
+  window.__tvLin={trae,ir,vivo,pinta,diaAnterior,frPasado,estancia};
   leeLocal().then(L=>{mezcla(L);pinta();trae();});
   setInterval(()=>{if(!document.hidden)trae();},5*60000);
   pinta();
