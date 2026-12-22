@@ -1,0 +1,42 @@
+# v144: NOTAM del día. A la 01:00 de Bogotá (06:00 UTC) baja los PDF Charlie2 y Alfa2 de la Aerocivil y deja
+# notam.json en la rama "notam", que leen la página y el archivo suelto del informe.
+# El robots.txt de la Aerocivil no deja que un programa baje esos archivos: se hace con el permiso que la Aerocivil dio
+# y que el dueño del repositorio confirmó el 22 dic 2026, para los dos PDF, una vez al día a la 01:00.
+# No aumentar la frecuencia ni bajar otros archivos sin otro permiso.  Para apagarlo: quitar NOTAM_PERMISO.
+name: NOTAM del día
+on:
+  schedule:
+    - cron: '0 6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: notam
+  cancel-in-progress: false
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer la última lista
+        run: |
+          if git fetch --depth=1 origin notam:notam 2>/dev/null; then git worktree add sal notam
+          else git worktree add --orphan -b notam sal; fi
+      - name: Bajar y leer los PDF
+        id: robot
+        continue-on-error: true
+        env:
+          NOTAM_PERMISO: si
+        run: node tools/notam_robot.mjs sal
+      - name: Publicar
+        run: |
+          cd sal
+          git config user.name "robot-notam"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A .
+          # Un solo commit que se reemplaza: la rama no crece.
+          git commit -q --amend -m "NOTAM del día" 2>/dev/null || git commit -q -m "NOTAM del día"
+          git push -q --force origin HEAD:notam
+      - name: Avisar si falló
+        if: steps.robot.outcome == 'failure'
+        run: exit 1

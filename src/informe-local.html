@@ -22,7 +22,7 @@ body.solo-informe .toast{z-index:2147483001}
   <div class="il-c">
     <label for="ilDia">Día del informe</label>
     <div class="il-d"><input type="date" id="ilDia"><button id="ilHoy">Hoy</button></div>
-    <button id="ilVer" aria-expanded="false" aria-controls="ilCarga">🔄 Verificar los NOTAM del día</button>
+    <button id="ilVer" aria-expanded="false" aria-controls="ilCarga">🔄 Actualizar los datos ahora</button>
     <div id="ilVerR" role="status"></div>
     <div id="ilCarga" hidden></div>
     <button id="ilBaja">📥 Descargar el informe en Excel</button>
@@ -39,23 +39,20 @@ body.solo-informe .toast{z-index:2147483001}
   /* el mismo cuadro de carga de la página de NOTAM */
   const C=q('ntCarga');q('ilCarga').append(C);C.open=true;
   function dia(){const t=Date.parse(q('ilDia').value+'T00:00:00Z')/1000;return isFinite(t)&&t>=1577836800?t-BOG:null;}
-  /* v144: Verificar. Busca la lista publicada en el repositorio del mapa y abre los pasos de la lista oficial, que
-     descarga la persona: la Aerocivil no permite que un programa baje esos archivos. */
-  const PUB='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado-ocupacion/main/data/notam.json';
+  /* v144: Actualizar (cuando el usuario quiera). Busca la lista publicada en el repositorio del mapa y abre los pasos de la lista oficial, que
+     descarga la persona.  La del robot diario (tools/notam_robot.mjs) llega sola al abrir. */
   const oficial=()=>{const u=NOTAM.estado().mio;return u&&u.modo==='solo'?u.ts:0;};
+  const robot=()=>{const e=NOTAM.estado();return!e.mio&&e.emb.robot?Date.parse(e.emb.consulta)/1000:0;};
   const hora=t=>new Date((t+BOG)*1000).toISOString().slice(11,16);
-  async function publicada(){
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
-    try{const r=await fetch(PUB+'?t='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)return'sin';return NOTAM.renueva(await r.json())?'nueva':'igual';}
-    catch(e){return'sin';}finally{clearTimeout(t);}
-  }
-  const estadoVer=()=>{const t=oficial();q('ilVerR').innerHTML=t>=hoy()?`✔ <b>Verificado hoy a las ${hora(t)}</b> con la lista que cargaste.`:'<b>Falta verificar hoy</b> con la lista oficial.';};
+  const publicada=()=>NOTAM.trae();
+  const estadoVer=()=>{const t=oficial(),r=robot(),e=NOTAM.estado().emb;q('ilVerR').innerHTML=r>=hoy()&&!e.fallo?`✔ <b>Actualizada sola hoy a las ${hora(r)}</b> con los PDF de la Aerocivil.`+(m=>m?`<br>${m}`:'')([(e.sigue||[]).length?`${e.sigue.join(', ')}: su serie no viene en esos PDF; se conserva hasta que venza.`:'',(e.malos||[]).length?`No se pudieron leer: ${e.malos.join(', ')}. Revísalos en la lista oficial.`:''].filter(Boolean).join(' ')):t>=hoy()?`✔ <b>Verificado hoy a las ${hora(t)}</b> con la lista que cargaste.`:(e.fallo?'<b>La actualización automática falló.</b> ':'')+'<b>Falta verificar hoy</b> con la lista oficial.';};
   q('ilVer').onclick=async()=>{
     const b=q('ilVer');b.disabled=true;q('ilVerR').textContent='🔄 Buscando una lista más nueva…';
     const r=await publicada();b.disabled=false;
     q('ilCarga').hidden=false;b.setAttribute('aria-expanded','true');
     if(dia()!==null)N.irDia(dia());pinta();
-    q('ilVerR').innerHTML={nueva:'Se encontró una lista más nueva en la página del mapa.',igual:'En la página del mapa no hay una lista más nueva.',sin:'No se pudo consultar la página del mapa (¿sin internet?).'}[r]+(oficial()?' Se sigue usando la lista que cargaste.':'')+' Para verificar con la lista oficial, sigue estos dos pasos:';
+    const e=NOTAM.estado(),f=`La lista es del <b>${R.sello()}</b>`,a=hora(Date.now()/1000);
+    q('ilVerR').innerHTML=(r==='sin'?`<b>No se pudo consultar a las ${a}</b> (¿sin internet?). ${f}`:`✔ <b>Consultado a las ${a}</b>. ${r==='nueva'?'Llegó una lista más nueva.':'No hay una más nueva publicada.'} ${f}`)+(e.mio?' Es la que cargaste tú.':'')+(e.emb.fallo?' La actualización automática más reciente falló.':'')+' Si necesitas algo más reciente, carga los PDF oficiales:';
   };
   function pinta(){
     const d=dia();q('ilBaja').disabled=d===null;
@@ -80,6 +77,6 @@ body.solo-informe .toast{z-index:2147483001}
   new MutationObserver(()=>{q('ilR').textContent='';pinta();estadoVer();}).observe(q('ntCargaR'),{childList:true,characterData:true,subtree:true});
   q('ntQuita').addEventListener('click',()=>{pinta();estadoVer();});
   pinta();estadoVer();
-  publicada().then(r=>{if(r==='nueva'){N.irDia(N.ST.dia);pinta();}}); /* al abrir la busca sola; sin internet sigue con la que trae */
+  publicada().then(()=>{N.irDia(N.ST.dia);pinta();estadoVer();}); /* al abrir la busca sola; sin internet sigue con la que trae */
 })();
 </script>
