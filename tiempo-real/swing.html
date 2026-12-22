@@ -28,6 +28,14 @@ html.sg-emb .plan{margin-top:4px!important}
 html.sg-emb text.sg-lab{font:800 12px system-ui,sans-serif;fill:currentColor;paint-order:stroke;stroke:var(--card,#fff);stroke-width:3px;pointer-events:none}
 html.sg-emb text.sg-lab.nal{fill:#059669}html.sg-emb text.sg-lab.int{fill:#db2777}html.sg-emb text.sg-lab.dud{fill:#d97706}
 html.sg-emb text.sg-lab .sg-lab2{font-weight:600;font-size:11px}
+/* v146: en pantallas bajas (celular acostado) el plano necesita el alto: sin la barra de tamaño y con las puertas compactas */
+@media (max-height:360px){
+  html.sg-emb .zoom{display:none!important}
+  html.sg-emb .estado{padding:0 4px 4px!important;gap:2px 10px!important}
+  html.sg-emb .estado .chip{min-height:24px!important;font-size:12px!important;padding:0 6px!important}
+  html.sg-emb .fila3>b{font-size:12px!important}
+  html.sg-emb figcaption{display:none!important}
+}
 </style>
 
 <meta charset="utf-8">
