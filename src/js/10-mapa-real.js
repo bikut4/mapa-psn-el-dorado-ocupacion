@@ -2,16 +2,37 @@
 const GEO=/*@geo_mapa@*/;
 const SC=GEO.S,CIRC=40075016.686;
 window.__lay={};
-const LAY={rw:true,twy:true,ap:true,bld:true,ocu:true,spot:false,pos:true,lbl:true,lines:true,pills:true,fluido:true,cache:true};
+const LAY={rw:true,twy:true,ap:true,bld:true,ocu:true,spot:false,pos:true,lbl:true,lines:true,pills:true,fluido:true,cache:true,limpia:true};
 window.__lay=LAY;
 const PKEY='psn_v29_prefs',TWKEY='psn_v29_twy';
-const PR={geo:true,bg:'sat',op:100,dx:0,dy:0};
+const PR={geo:true,bg:'sat',op:100,dx:0,dy:0,ax:0,ay:0};
 try{const s=JSON.parse(localStorage.getItem(PKEY)||'{}');Object.assign(PR,s);if(s.lay)Object.assign(LAY,s.lay);}catch(e){}
 /* v143: el fondo (foto satelital o calles) arranca SIEMPRE apagado, para no descargar nada al abrir.
    PR.tipo guarda cuál se eligió la última vez; PR.bg es lo que se ve ahora ('none' = sin fondo).
    El botón #bgFab (en la barra de botones, solo en el mapa real) lo prende y lo apaga. */
-PR.tipo=PR.tipo||(PR.bg&&PR.bg!=='none'?PR.bg:'sat');PR.bg='none';
-const savePR=()=>{try{localStorage.setItem(PKEY,JSON.stringify({geo:!!window.__geoOn,tipo:PR.tipo,op:PR.op,dx:PR.dx,dy:PR.dy,lay:LAY}));}catch(e){}};
+/* v149: fondos.  Las tres vistas «Aérea 2025» son la misma ortofoto oficial de Bogotá (IDECA, 5 cm por píxel,
+   CC BY 4.0, tomada con cielo nublado: casi sin sombras).  El servidor entrega cada cuadro ya aclarado o con más
+   contraste (regla `regla`), igual para todos los cuadros, así no se notan las uniones.  `z` = acercamiento máximo.
+   La esquina noroccidental no entró en el vuelo: ahí se completa con Esri (AEREA_HUECO). */
+const AEREA_URL='https://serviciosgis.catastrobogota.gov.co/image/rest/services/imagenesfunciones/orthourbana2025funcion/ImageServer/exportImage';
+const AEREA_HUECO={w:-74.1745,e:-74.1525,s:4.704,n:4.7185};
+const AEREA_CRED='Ortoimagen Bogotá 2025 © SDP / IDECA – UAECD, CC BY 4.0';
+const regla=(g,lo,hi)=>'&renderingRule='+encodeURIComponent(JSON.stringify({rasterFunction:'Stretch',rasterFunctionArguments:{StretchType:5,DRA:false,UseGamma:true,
+  Gamma:[g,g,g],Min:0,Max:255,Statistics:[0,0,0].map(()=>[lo,hi,100,40]),Raster:{rasterFunction:'ExtractBand',rasterFunctionArguments:{BandIDs:[0,1,2]}}}}));
+const FONDOS={
+  a25c:{nom:'aérea 2025 clara',ic:'📷',z:21,aerea:true,regla:regla(1.6,8,190),cred:AEREA_CRED+' (aclarada) · esquina NO: Esri',
+    nota:'La más limpia: 5 cm por píxel, casi sin sombras y aclarada. Tomada en 2025.'},
+  a25:{nom:'aérea 2025 natural',ic:'📷',z:21,aerea:true,regla:'',cred:AEREA_CRED+' · esquina NO: Esri',
+    nota:'La misma foto de 2025 (5 cm por píxel) con sus colores originales.'},
+  a25m:{nom:'aérea 2025 marcas',ic:'📷',z:21,aerea:true,regla:regla(1,45,175),cred:AEREA_CRED+' (más contraste) · esquina NO: Esri',
+    nota:'La misma foto de 2025 con más contraste: resaltan los números de PSN, los spots y las líneas pintadas.'},
+  sat:{nom:'foto satelital',ic:'🛰',z:18,cred:'Imágenes © Esri, Maxar, Earthstar Geographics',nota:'Satélite de Esri: menos detalle de cerca, pero cubre también los alrededores.'},
+  osm:{nom:'calles',ic:'🗺',z:18,cred:'© colaboradores de OpenStreetMap',nota:'Mapa de calles de OpenStreetMap.'}};
+const esAerea=()=>!!(FONDOS[PR.bg]&&FONDOS[PR.bg].aerea);
+/* la primera vez con v149 el botón pasa a la aérea clara; después manda lo que elija el usuario */
+if(!PR.v149||!FONDOS[PR.tipo])PR.tipo='a25c';
+PR.v149=1;PR.bg='none';
+const savePR=()=>{try{localStorage.setItem(PKEY,JSON.stringify({geo:!!window.__geoOn,tipo:PR.tipo,op:PR.op,dx:PR.dx,dy:PR.dy,ax:PR.ax,ay:PR.ay,v149:1,lay:LAY}));}catch(e){}};
 const DEFV=GEO.netv||1;
 let TAXI=JSON.parse(JSON.stringify(GEO.taxi)),BLDG=JSON.parse(JSON.stringify(GEO.blds||[]));
 window.__netUpd=0;
@@ -155,18 +176,29 @@ window.__tileCam=function(cw,ch){
   window.__camT(tileG,'translate3d('+(cw/2-cam.cx*k)+'px,'+(ch/2-cam.cy*k)+'px,0) scale('+k+')');
 };
 let tileCur=null,tileCurZ=null,tileMap=new Map(),tileFail=new Set(),tileTimer=0;
-const tileURL=(z,x,y)=>PR.bg==='sat'?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`:`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+/* cuadro z/x/y de la aérea: el servicio no trae cuadros hechos, se le pide el rectángulo exacto.
+   Los cuadros van a 512 px: con la cuarta parte de los pedidos se ve igual de nítido (ver el cálculo de z en doTiles). */
+const AEREA_PX=512;
+function aereaURL(z,x,y,regla){
+  const M=CIRC/2,t=CIRC/Math.pow(2,z);
+  return AEREA_URL+'?bbox='+[x*t-M,M-(y+1)*t,(x+1)*t-M,M-y*t].map(v=>v.toFixed(3)).join(',')+
+    '&bboxSR=3857&imageSR=3857&size='+AEREA_PX+','+AEREA_PX+'&format=jpgpng&f=image'+regla;
+}
+const tileURL=(z,x,y,bg=PR.bg)=>FONDOS[bg]&&FONDOS[bg].aerea?aereaURL(z,x,y,FONDOS[bg].regla):bg==='sat'?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`:`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 const lonOfTx=(x,z)=>x/Math.pow(2,z)*360-180;
 const latOfTy=(y,z)=>{const n=Math.PI-2*Math.PI*y/Math.pow(2,z);return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)));};
 const txOf=(lon,z)=>(lon+180)/360*Math.pow(2,z);
 const tyOf=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);};
 function resetTiles(){tileG.replaceChildren();tileCur=null;tileCurZ=null;tileMap=new Map();tileFail=new Set();tileBase=null;}
-function tileImg(z,tx,ty,ox,oy){
+function tileImg(z,tx,ty,ox,oy,bg=PR.bg){
   const A=ll2w(latOfTy(ty,z),lonOfTx(tx,z)),B=ll2w(latOfTy(ty+1,z),lonOfTx(tx+1,z));
   const im=document.createElement('img');
   im.decoding='async';im.loading='eager';im.alt='';
-  im.style.cssText='position:absolute;left:'+(A.x+ox-.5)+'px;top:'+(A.y+oy-.5)+'px;width:'+(B.x-A.x+1)+'px;height:'+(B.y-A.y+1)+'px';
-  im.src=tileURL(z,tx,ty);
+  /* cada cuadro monta apenas sobre el vecino para que no se vea la unión; de cerca medio metro ya corría las líneas (v149) */
+  const m=Math.min(.5,(B.x-A.x)*.002);
+  im.style.cssText='position:absolute;left:'+(A.x+ox-m)+'px;top:'+(A.y+oy-m)+'px;width:'+(B.x-A.x+2*m)+'px;height:'+(B.y-A.y+2*m)+'px';
+  if(FONDOS[bg]&&FONDOS[bg].aerea&&/^http/.test(location.protocol))im.crossOrigin='anonymous'; /* así la copia sin internet ocupa lo justo */
+  im.src=tileURL(z,tx,ty,bg);
   return im;
 }
 /* v80: fondo fijo de baja resolución (z15, unas 30 teselas) con TODO el aeropuerto, siempre
@@ -176,7 +208,13 @@ let tileBase=null;const TILE_BASE_Z=15;
 function tileBaseArma(lim,ox,oy){
   if(tileBase&&tileBase.isConnected)return;
   tileBase=document.createElement('div');tileBase.style.cssText='position:absolute;left:0;top:0';
-  const z=TILE_BASE_Z;
+  if(esAerea()){ /* lo que el vuelo de 2025 no cubrió, debajo de todo */
+    const h=AEREA_HUECO,q=16;
+    for(let ty=Math.floor(tyOf(h.n,q));ty<=Math.floor(tyOf(h.s,q));ty++)
+      for(let tx=Math.floor(txOf(h.w,q));tx<=Math.floor(txOf(h.e,q));tx++){
+        const im=tileImg(q,tx,ty,PR.dx*SC,-PR.dy*SC,'sat');im.addEventListener('error',()=>im.remove());tileBase.append(im);}
+  }
+  const z=esAerea()?TILE_BASE_Z-1:TILE_BASE_Z;
   for(let ty=Math.floor(tyOf(lim.n,z));ty<=Math.floor(tyOf(lim.s,z));ty++)
     for(let tx=Math.floor(txOf(lim.w,z));tx<=Math.floor(txOf(lim.e,z));tx++){
       const im=tileImg(z,tx,ty,ox,oy);im.addEventListener('error',()=>im.remove());tileBase.append(im);}
@@ -189,6 +227,7 @@ function tileBaseArma(lim,ox,oy){
 const TPRE={map:new Map(),cola:[],activos:0,total:0,listos:0,bg:null};
 function tilePrecarga(lim){
   if((PAGINA==='plat'||PAGINA==='notam')&&matchMedia('(pointer:coarse)').matches)return; /* v131: en tablet y teléfono no se guardan las 460 teselas: la memoria se agotaba */
+  TPRE.cola=[];if(esAerea()){TPRE.bg=PR.bg;TPRE.total=0;return;} /* v149: la aérea solo pide lo que se ve */
   if(TPRE.bg===PR.bg&&TPRE.total)return;
   TPRE.bg=PR.bg;TPRE.cola=[];TPRE.listos=0;TPRE.map=new Map();
   for(const z of [16,17])
@@ -207,15 +246,17 @@ function tilePreSigue(){
 }
 function tilePreAviso(){
   const a=$('attrib');if(!a)return;
-  const base=PR.bg==='sat'?'Imágenes © Esri, Maxar, Earthstar Geographics':'© colaboradores de OpenStreetMap';
+  if(PR.bg==='none'||esAerea())return;
+  const base=FONDOS[PR.bg].cred;
   a.textContent=TPRE.listos<TPRE.total?base+' · precargando satélite '+Math.round(100*TPRE.listos/TPRE.total)+' %':base;
 }
 function updateTiles(){clearTimeout(tileTimer);tileTimer=setTimeout(doTiles,100);}
 function doTiles(){
   if(!window.__geoOn||PR.bg==='none'){if(tileG.firstChild)resetTiles();return;}
-  const cw=vw(),ch=vh(),k=cam.k,ox=PR.dx*SC,oy=-PR.dy*SC;
+  const cw=vw(),ch=vh(),k=cam.k,ae=esAerea(),ox=(ae?PR.ax:PR.dx)*SC,oy=-(ae?PR.ay:PR.dy)*SC;
   const nw=w2ll(cam.cx-cw/2/k-ox,cam.cy-ch/2/k-oy),se=w2ll(cam.cx+cw/2/k-ox,cam.cy+ch/2/k-oy);
-  let z=Math.round(Math.log2(CIRC*Math.cos(GEO.lat0*Math.PI/180)*SC*k/256)+.4);z=Math.max(11,Math.min(18,z));
+  const ppm=CIRC*Math.cos(GEO.lat0*Math.PI/180)*SC*k;
+  let z=ae?Math.round(Math.log2(ppm*Math.min(2,window.devicePixelRatio||1)/AEREA_PX)+.15):Math.round(Math.log2(ppm/256)+.4);z=Math.max(11,Math.min(FONDOS[PR.bg].z,z));
   const bm=300*SC,a0=w2ll(-bm-ox,-bm-oy),a1=w2ll(W+bm-ox,H+bm-oy);
   const lim={n:Math.max(a0.lat,a1.lat),s:Math.min(a0.lat,a1.lat),w:Math.min(a0.lon,a1.lon),e:Math.max(a0.lon,a1.lon)};
   let x0,x1,y0,y1;
@@ -232,7 +273,7 @@ function doTiles(){
     const old=tileCur;
     tileCur=document.createElement('div');tileCur.style.cssText='position:absolute;left:0;top:0';
     tileG.append(tileCur);tileCurZ=z;tileMap=new Map();
-    if(old){const cur=tileCur;let n=0;const quita=()=>{if(old.isConnected)old.remove();};setTimeout(quita,5000);
+    if(old){const cur=tileCur;let n=0;const quita=()=>{if(old.isConnected)old.remove();};setTimeout(quita,ae?15000:5000);
       cur.__listo=()=>{if(++n>=cur.__total)quita();};}
   }
   const keep=new Set(),cur=tileCur;
@@ -251,16 +292,27 @@ function doTiles(){
   tileG.style.opacity=PR.op/100;
   window.__tileCam(vw(),vh());
 }
+/* v149: con la aérea, esconder lo dibujado que tapa la foto (casilla «Foto despejada»; en Edición no) */
+function limpiaUI(){
+  const ae=esAerea()&&!!window.__geoOn;
+  document.body.classList.toggle('foto-aerea',ae);
+  document.body.classList.toggle('foto-limpia',ae&&LAY.limpia!==false&&PAGINA!=='edit');
+}
 function applyBgUI(){
   const on=PR.bg!=='none';
   $('geo').classList.toggle('has-bg',on&&!!window.__geoOn);
   document.body.classList.toggle('has-bg-on',on);
-  $('attrib').textContent=PR.bg==='sat'?'Imágenes © Esri, Maxar, Earthstar Geographics':'© colaboradores de OpenStreetMap';
+  const F=FONDOS[on?PR.bg:PR.tipo],ae=esAerea();
+  if(on)$('attrib').textContent=F.cred;
+  $('bgNota').textContent=on?F.nota:'Sin fondo no se descarga nada. El botón «Ver fondo» prende: '+F.nom+'.';
+  limpiaUI();
+  /* v149: con la aérea se puede acercar hasta unos 6 cm por punto de pantalla */
+  kMax=ae&&window.__geoOn?8:2.5;if(cam.k>kMax){cam.k=kMax;camPinta();}
   document.querySelectorAll('#bgSeg button').forEach(b=>b.classList.toggle('on',b.dataset.bg===PR.bg));
   const f=$('bgFab');if(f){f.classList.toggle('on',on);f.setAttribute('aria-pressed',on);
-    f.innerHTML='<span>'+(PR.tipo==='osm'?'🗺':'🛰')+'</span><span class="plbl">'+(on?'Quitar fondo':'Ver fondo')+'</span>';
-    f.title=on?'Quitar el fondo del mapa (deja de descargar imágenes)':'Mostrar el fondo del mapa ('+(PR.tipo==='osm'?'calles':'foto satelital')+')';}
-  $('bgOp').value=PR.op;$('bgDx').value=PR.dx;$('bgDy').value=PR.dy;
+    f.innerHTML='<span>'+F.ic+'</span><span class="plbl">'+(on?'Quitar fondo':'Ver fondo')+'</span>';
+    f.title=on?'Quitar el fondo del mapa (deja de descargar imágenes)':'Mostrar el fondo del mapa ('+F.nom+')';}
+  $('bgOp').value=PR.op;$('bgDx').value=ae?PR.ax:PR.dx;$('bgDy').value=ae?PR.ay:PR.dy;
 }
 function applyLayers(){
   const D=(id,on)=>$(id).style.display=on?'':'none';
@@ -268,6 +320,7 @@ function applyLayers(){
   D('nodes',LAY.pos);D('lines',LAY.lines&&LAY.pos);
   nodesG.classList.toggle('hide-lb',!LAY.lbl);
   document.body.classList.toggle('fluido',LAY.fluido!==false);
+  limpiaUI();
   document.querySelectorAll('[data-lay]').forEach(c=>c.checked=!!LAY[c.dataset.lay]);
   if(window.__updatePills)window.__updatePills();
 }
@@ -277,6 +330,7 @@ window.__geoCam=function(){
   updateTiles();
   if(window.__edActive&&window.__edActive())renderTwyEdit();
   if(window.__gesto())return;/* v80: la escala gráfica se actualiza al soltar */
+  document.body.classList.toggle('foto-cerca',cam.k>1.8);
   const mpp=1/(SC*cam.k),target=mpp*110,len=Math.max(1,niceLen(target/2)),px=len/mpp;
   $('sbLine').style.width=px+'px';$('sbTxt').textContent=len>=1000?(len/1000)+' km':len+' m';
 };
@@ -316,9 +370,9 @@ document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>setGeo(b.d
 function ponFondo(bg){if(bg!=='none')PR.tipo=bg;PR.bg=bg;resetTiles();applyBgUI();doTiles();savePR();}
 window.__fondo=ponFondo;
 document.querySelectorAll('#bgSeg button').forEach(b=>b.onclick=()=>ponFondo(b.dataset.bg));
-$('bgFab').onclick=e=>{e.stopPropagation();ponFondo(PR.bg==='none'?(PR.tipo||'sat'):'none');};
+$('bgFab').onclick=e=>{e.stopPropagation();ponFondo(PR.bg==='none'?(PR.tipo||'a25c'):'none');};
 $('bgOp').oninput=e=>{PR.op=+e.target.value;tileG.style.opacity=PR.op/100;savePR();};
-const nudge=()=>{PR.dx=+$('bgDx').value||0;PR.dy=+$('bgDy').value||0;resetTiles();doTiles();savePR();};
+const nudge=()=>{const x=+$('bgDx').value||0,y=+$('bgDy').value||0;if(esAerea()){PR.ax=x;PR.ay=y;}else{PR.dx=x;PR.dy=y;}resetTiles();doTiles();savePR();};
 $('bgDx').onchange=nudge;$('bgDy').onchange=nudge;
 document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset.lay]=c.checked;applyLayers();savePR();});
 /* ===== visibilidad de los controles ===== */

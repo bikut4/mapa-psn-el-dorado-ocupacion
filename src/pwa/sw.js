@@ -23,7 +23,7 @@ self.addEventListener('activate',e=>{
     if(vieja)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url.replace(/#.*$/,'')).catch(()=>{});
   })());
 });
-const esTesela=u=>/server\.arcgisonline\.com|tile\.openstreetmap\.org/.test(u.hostname);
+const esTesela=u=>/serviciosgis\.catastrobogota\.gov\.co|server\.arcgisonline\.com|tile\.openstreetmap\.org/.test(u.hostname);
 async function recorta(){
   const c=await caches.open(TES),ks=await c.keys();
   for(let i=0;i<ks.length-TMAX;i++)await c.delete(ks[i]);

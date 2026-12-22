@@ -656,8 +656,10 @@
     <button class="lp-cfg" id="lpCfg" type="button">⚙️ Ajustes de pantalla <small>vista, fluidez, apariencia, transparencias y botones</small></button>
     <div id="lpGeo">
       <div class="lp-t">Fondo del mapa</div>
-      <div class="seg" id="bgSeg"><button data-bg="sat">Satélite</button><button data-bg="osm">Calles</button><button data-bg="none">Sin fondo</button></div>
-      <small class="lp-note">El fondo se descarga de internet (Esri / OpenStreetMap). Sin conexión se ven las pistas y plataformas dibujadas.</small>
+      <div class="seg bg-seg" id="bgSeg"><button data-bg="a25c">📷 Aérea 2025 clara</button><button data-bg="a25">Aérea 2025 natural</button><button data-bg="a25m">Aérea 2025 marcas</button><button data-bg="sat">Satélite</button><button data-bg="osm">Calles</button><button data-bg="none">Sin fondo</button></div>
+      <small class="lp-note" id="bgNota"></small>
+      <label class="lp-chk"><input type="checkbox" data-lay="limpia"> Foto despejada (con la aérea, esconde pistas, calles y edificios dibujados)</label>
+      <small class="lp-note">El fondo se descarga de internet solo cuando lo prendes, y solo lo que estás viendo. Sin conexión se ven las pistas y plataformas dibujadas.</small>
       <div class="lp-t">Qué mostrar</div>
       <label class="lp-chk"><input type="checkbox" data-lay="rw"> Pistas (4)</label>
       <label class="lp-chk"><input type="checkbox" data-lay="twy"> Calles de rodaje</label>
@@ -693,7 +695,7 @@
     <div class="lp-t">🎨 Colores y tamaños</div>
       <small class="lp-note">La paleta de colores, la letra, la transparencia, el tamaño de los menús y de los aviones se eligen en el <a href="#" class="ir-inicio">menú de inicio</a> y valen para todas las aplicaciones. Aquí solo queda el botón claro / oscuro (esquina superior izquierda).</small>
     <div id="cfgGeo">
-      <div class="lp-t">Fondo satelital</div>
+      <div class="lp-t">Foto de fondo</div>
       <label class="lp-row"><span>Transparencia del fondo</span><input type="range" id="bgOp" min="15" max="100" value="100"></label>
       <div class="lp-t">Ajuste fino del fondo (metros)</div>
       <div class="lp-nudge"><label>→ Este <input type="number" id="bgDx" step="5" value="0"></label><label>↑ Norte <input type="number" id="bgDy" step="5" value="0"></label></div>
