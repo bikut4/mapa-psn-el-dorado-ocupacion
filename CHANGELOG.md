@@ -1,5 +1,16 @@
 # Historial
 
+## v118 — Salas y Swing gate en la Línea del tiempo
+- En la Línea del tiempo, dentro del análisis, hay una sección nueva **🚪 Salas y Swing gate** que
+  sigue la hora elegida mientras recorres el día: cuántas salas trabajan como nacionales y cuántas
+  como internacionales, cada PSN del Swing gate (17, 19, 20, 22 y 24) con su vuelo, su avión y la
+  sala a la que da el puente, y la lista de salas en uso.
+- Con **Plano 4.70** o **Plano 8.70** se ve el plano de la app de Swing gate con las puertas abiertas
+  y cerradas a esa hora y el vuelo escrito junto a cada PSN.
+- En la operación del día y en la semana, nacional o internacional sale de la sala y del destino del
+  vuelo; en la línea medida (ADS-B) se estima por el indicativo, y lo que no se sabe queda en naranja
+  «por confirmar».
+
 ## v117 — Vuelo y avión en cada PSN de los planos del Swing gate
 - En el módulo del Swing gate de Operación en tiempo real, los planos 4.70 y 8.70 ahora escriben al
   lado de cada PSN qué avión la ocupa (indicativo y modelo) y su próxima salida o su categoría, en

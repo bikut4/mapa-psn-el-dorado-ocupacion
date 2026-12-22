@@ -2126,3 +2126,23 @@ body.tv-cel-solo #tvPanel{display:none!important}
 .tvc-p.lim{color:#ea580c;border:2px dashed #ea580c;background:var(--bg-surface,#fff)}
 .tvc-ley .blk{color:#dc2626}
 .tv-sg.tv-sgblk{border-color:#dc2626;color:#dc2626}
+
+/* ===== v118: salas y Swing gate en la Línea del tiempo (44-linea-salas.js) ===== */
+.lsg-sum{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.lsg-sum i{font-style:normal;font-size:.78rem;padding:4px 9px;border-radius:12px;background:var(--bg-surface-2);color:var(--text-secondary)}
+.lsg-sum i b{display:block;font-size:1rem;color:var(--text-primary)}
+.lsg-sum i.nal b{color:#059669}.lsg-sum i.int b{color:#db2777}.lsg-sum i.dud b{color:#d97706}
+.lsg-sw{display:grid;gap:5px}
+.lsg-p{display:grid;grid-template-columns:42px 1fr;column-gap:8px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--bg-surface-2);border-left:4px solid var(--border-strong)}
+.lsg-p>b{grid-row:span 2;font-size:1.05rem;text-align:center}
+.lsg-p span{font-size:.84rem;color:var(--text-primary)}.lsg-p small{font-size:.74rem;color:var(--text-secondary)}
+.lsg-p.nal{border-left-color:#059669}.lsg-p.int{border-left-color:#db2777}.lsg-p.dud{border-left-color:#d97706}
+.lsg-p.libre{opacity:.65}
+.lin-sg .lp-actions button.on{background:var(--primary);color:var(--on-primary)}
+.lsg-plano iframe{width:100%;height:min(62vh,520px);border:0;border-radius:12px;background:var(--bg-surface)}
+.lsg-salas{margin-top:6px}
+.lsg-salas>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;margin-top:4px}
+.lsg-f{display:flex;flex-direction:column;padding:4px 8px;border-radius:10px;background:var(--bg-surface-2);border-left:4px solid var(--border-strong);font-size:.78rem}
+.lsg-f b{font-size:.92rem}.lsg-f small{color:var(--text-secondary)}
+.lsg-f.nal{border-left-color:#059669}.lsg-f.int{border-left-color:#db2777}.lsg-f.dud{border-left-color:#d97706}
+.lin-sg .lp-actions button:not(.on){background:var(--bg-surface-2);color:var(--text-primary);box-shadow:none}

@@ -40,6 +40,7 @@
       ['#tvLin','Línea del tiempo',`Cada foto se guarda. Mueve la línea, toca una barra o usa ◀ ▶ para volver a cualquier momento, ▶ para reproducir, y ${B('🔴 En vivo','mal')} para regresar a ahora. Las barras rayadas son horas sin foto, estimadas con la operación real de la última semana.`],
       ['#tvSgMod','Módulo del Swing gate',`Solo en el esquema: cada PSN de puente flexible con sus dos salas (C nacional y B internacional) y cuál está activa según el vuelo que hay ahí.`],
       ['#nodes','El mapa',`Las posiciones se pintan según la hora elegida. Toca una para ver quién la ocupa.`],
+      ['#linSg','Salas y Swing gate',`En el análisis, ${B('🚪 Salas y Swing gate','suave')} sigue la hora elegida: qué sala usa cada avión, si va nacional (verde) o internacional (rosado), y con ${B('Plano 4.70','suave')} o ${B('Plano 8.70','suave')} las puertas abiertas y cerradas del Swing gate.`,()=>{const p=$('linPanel');return !!(p&&p.classList.contains('open'));}],
       ['#ltMas','Mostrar',`${B('🗂 Mostrar','suave')} trae Ver todo el aeropuerto, mapa real o esquema, ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')}.`,LTON],
       [SECT[0],SECT[1],SECT[2],()=>!LTON()],[VISTA[0],VISTA[1],VISTA[2],()=>!LTON()],
       LEY,
