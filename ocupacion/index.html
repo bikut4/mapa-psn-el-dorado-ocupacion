@@ -2090,6 +2090,11 @@ body.tv-pasado .tv-lin{box-shadow:0 0 0 2px var(--primary,#1d4ed8),0 10px 30px #
 /* ===== v108: rotación: con qué vuelo llegó el avión que sale ===== */
 .tvf-rot{display:inline-block;margin-top:2px;color:var(--text-secondary,#475569)}
 p.tvf-rot{display:block;font-size:.8rem}
+/* ===== v111: operación real hacia atrás (robot) ===== */
+.tv-lin .lin-strip i.est{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--primary,#1d4ed8) 35%,transparent) 0 3px,transparent 3px 6px)}
+.tv-lin .lin-strip i.est.now{background:var(--danger,#dc2626)}
+.per-robot{font-size:.74rem;color:var(--text-secondary,#475569)}
+.per-robot:empty{display:none}
 </style>
 </head>
 <body>
@@ -2497,6 +2502,7 @@ p.tvf-rot{display:block;font-size:.8rem}
       <div class="psn-chips" id="perFuente">
         <button data-f="banco" class="on" title="Horarios públicos con rotaciones simuladas">🗓 Banco de pruebas</button>
         <button data-f="archivo" title="CSV o JSON del AODB, del FIDS o tuyo; puedes elegir varios a la vez">📄 Archivo propio</button>
+        <button data-f="robot" title="Llegadas y salidas reales de los últimos días que guarda el robot (OpenSky)">🛰 Operación real</button>
         <button data-f="red" title="Salidas y llegadas de OpenSky (histórico corto)">🌐 Traer de internet</button>
       </div>
       <div class="ocu-stamp" id="perVue"></div>
@@ -2505,6 +2511,7 @@ p.tvf-rot{display:block;font-size:.8rem}
       <div class="lp-actions ocu-act"><button id="perRun">↻ Actualizar el periodo</button><button id="perSim">▶ Simular la franja</button><button id="perVer">⏱ Verlo en la línea del tiempo</button><button id="perCsv">⬇ Descargar la simulación</button></div>
       <input type="file" id="perFile" accept=".csv,.json,.txt,.tsv" multiple hidden>
       <div class="ocu-stamp" id="perEstado"></div>
+      <div class="ocu-stamp per-robot" id="perRobot"></div>
       <div id="perCurva" class="per-curva"></div>
       <!-- v79: línea del tiempo dentro del análisis -->
       <div class="per-mom">
@@ -2596,7 +2603,7 @@ p.tvf-rot{display:block;font-size:.8rem}
         <div class="per-form"><label>Desde la hora <input type="time" id="anlH0" step="900"></label><label>Hasta la hora <input type="time" id="anlH1" step="900"></label></div></div>
       <div class="anl-f"><span class="mf-l">Días de la semana</span><div class="psn-chips per-dsem" id="anlDsem"></div>
         <span class="mf-l">Agrupar por</span><div class="psn-chips per-chips" id="anlAgr"><button data-g="hora">Hora del día</button><button data-g="dia">Día</button><button data-g="semana">Semana</button><button data-g="mes">Mes</button></div>
-        <span class="mf-l">Vuelos</span><div class="psn-chips per-chips" id="anlFuente"><button data-f="banco">🗓 Banco de pruebas</button><button data-f="archivo" title="Los archivos cargados en Ocupación → Cargar tiempos y PSN">📄 Mis archivos</button></div>
+        <span class="mf-l">Vuelos</span><div class="psn-chips per-chips" id="anlFuente"><button data-f="banco">🗓 Banco de pruebas</button><button data-f="archivo" title="Los archivos cargados en Ocupación → Cargar tiempos y PSN">📄 Mis archivos</button><button data-f="robot" title="Llegadas y salidas reales de los últimos días (robot, OpenSky)">🛰 Operación real</button></div>
         <span class="mf-l">Aviación general y militar</span><div class="psn-chips per-chips ga-modo" id="anlGa"></div></div>
     </div>
     <div class="lp-actions ocu-act"><button id="anlRun">↻ Analizar</button><button id="anlMant">🔧 Mantenimientos</button><button id="anlCsv">⬇ Descargar (CSV)</button></div>
@@ -10163,7 +10170,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['#ltSide','El análisis',`A la derecha están las cifras, la curva, los movimientos y el uso de las posiciones. ${B('📊 Análisis','suave')} lo muestra u oculta.`,LTON],
       ['#openLin','Abre la línea',`${B('⏱ Línea del tiempo','suave')} abre la curva. Elige de dónde salen los datos (medido, operación del día o la semana), toca ${B('▶','suave')} para reproducir y ${B('▭ Solo la línea','suave')} para dejar solo la curva sobre el mapa.`,()=>!LTON()],
       ['#tvRef','Actualizar',`${B('🔄 Actualizar','suave')} trae ya la última foto del robot, sin esperar el minuto. ${B('🕘 Línea del tiempo','suave')} y ${B('🚪 Módulo Swing gate','suave')} muestran u ocultan esos módulos de abajo.`],
-      ['#tvLin','Línea del tiempo',`Cada foto se guarda. Mueve la línea, toca una barra o usa ◀ ▶ para volver a cualquier momento, ▶ para reproducir, y ${B('🔴 En vivo','mal')} para regresar a ahora.`],
+      ['#tvLin','Línea del tiempo',`Cada foto se guarda. Mueve la línea, toca una barra o usa ◀ ▶ para volver a cualquier momento, ▶ para reproducir, y ${B('🔴 En vivo','mal')} para regresar a ahora. Las barras rayadas son horas sin foto, estimadas con la operación real de la última semana.`],
       ['#tvSgMod','Módulo del Swing gate',`Solo en el esquema: cada PSN de puente flexible con sus dos salas (C nacional y B internacional) y cuál está activa según el vuelo que hay ahí.`],
       ['#nodes','El mapa',`Las posiciones se pintan según la hora elegida. Toca una para ver quién la ocupa.`],
       ['#ltMas','Mostrar',`${B('🗂 Mostrar','suave')} trae Ver todo el aeropuerto, mapa real o esquema, ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')}.`,LTON],
@@ -11195,7 +11202,7 @@ if(PAGINA==='vivo')(function(){
     const viejo=edad!=null&&edad>20*60&&!(os&&os._hist);
     $('tvAct').className='tv-act'+(viejo?' viejo':'')+(!e?' sin':'')+(os&&os._hist?' hist':'');
     $('tvAct').innerHTML=os&&os._hist?
-      `<span class="tv-dot"></span><div><b>🕘 Viendo las ${hora(e)}</b><small>foto guardada de ${hace(edad).replace('hace ','hace ')} · toca <b>🔴 En vivo</b> en la línea del tiempo para volver</small></div>`:e?
+      `<span class="tv-dot"></span><div><b>🕘 Viendo las ${hora(e)}</b><small>${/^Estimado/.test(os.fuente||'')?'hora sin foto: estimada con llegadas y salidas reales de OpenSky y los criterios de asignación':'foto guardada de '+hace(edad)} · toca <b>🔴 En vivo</b> en la línea del tiempo para volver</small></div>`:e?
       `<span class="tv-dot"></span><div><b>Actualizado a las ${hora(e)}</b><small>${hace(edad)} · ${esc((os.fuente||'OpenSky').replace(/ \(ADS-B\)$/,''))}${os.red2&&(os.red2.aeronaves||[]).length?' + '+esc(os.red2.fuente.replace(/ \(ADS-B\)$/,'')):''}${VIVO.op?' + OPAIN':''}</small></div>`:
       `<span class="tv-dot"></span><div><b>${VIVO.err?'Sin datos en vivo':'Buscando datos en vivo…'}</b><small>${esc(VIVO.err||'')}</small></div>`;
     const prox=rev!=null?Math.max(0,60-rev):null;
@@ -11682,6 +11689,7 @@ if(PAGINA==='vivo')(function(){
   function expande(fo){
     const os={epoch:fo.e,hora_local:fo.h,fuente:'Foto guardada',aeronaves:[],memoria:[],red2:{fuente:'segunda red',epoch:fo.e,aeronaves:[],memoria:[]},_hist:true,
       bitacora:(TVT.live&&TVT.live.bitacora)||[]};
+    if(fo.est)os.fuente='Estimado (vuelos reales de OpenSky, PSN por criterios)';
     for(const r of fo.a){
       const a={icao:r[0],cs:r[1],lat:r[2],lon:r[3],vel:r[4],suelo:true,visto:fo.e};
       if(r[5])a.tipo=r[5];if(r[8]!=null)a.intl=!!r[8];
@@ -11782,16 +11790,17 @@ if(PAGINA==='vivo')(function(){
     const mx=Math.max(1,...vals.map(v=>v[1]));
     st.replaceChildren(...vals.map(([i,m])=>{const b=document.createElement('i');b.style.height=(8+92*m/mx)+'%';b.dataset.i=i;
       if(TVT.t&&TVT.i>=i&&TVT.i<i+paso)b.className='now';else if(!TVT.t&&i+paso>=n)b.className='now';
-      b.title=hm(F[i].e)+' · '+m+' PSN con avión';return b;}));
+      if(F[i].est)b.classList.add('est');b.title=hm(F[i].e)+' · '+m+' PSN con avión'+(F[i].est?' (estimado)':'');return b;}));
     /* horas */
     const t0=F[0].e,t1=F[n-1].e,span=Math.max(1,t1-t0),tk=$('tvLinTicks');
     const marcas=[];const salto=span>2*86400?6:span>86400?4:span>8*3600?3:1;
     let h=Math.ceil(t0/3600)*3600;for(;h<=t1;h+=3600){const hh=+new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',hour:'numeric',hour12:false}).format(new Date(h*1000))%24;if(hh%salto===0)marcas.push(h);}
     tk.innerHTML=marcas.slice(0,9).map(x=>`<span>${hh(x)}</span>`).join('');
     const f=TVT.t?F[TVT.i]:null;
-    $('tvLinT').textContent=f?`${dia(f.e)} · ${hm(f.e)} · ${ocupadas(f)} PSN`:`🔴 Ahora${TVT.live?' · foto de las '+hm(TVT.live.epoch):''}`;
+    $('tvLinT').textContent=f?`${dia(f.e)} · ${hm(f.e)} · ${ocupadas(f)} PSN${f.est?' (estimado)':''}`:`🔴 Ahora${TVT.live?' · foto de las '+hm(TVT.live.epoch):''}`;
     $('tvLinVivo').classList.toggle('on',!TVT.t);
-    $('tvLinN').textContent=`${n} fotos guardadas, desde ${dia(t0)} ${hm(t0)}, del robot (cada 5 min cuando GitHub lo deja correr) y las que esta página ha traído; quedan guardadas en este navegador.`;
+    const nE=F.filter(x=>x.est).length;
+    $('tvLinN').textContent=`${n-nE} fotos guardadas, del robot (cada 5 min cuando GitHub lo deja correr) y las que esta página ha traído; quedan guardadas en este navegador.`+(nE?` Las barras rayadas (${nE}) son horas sin foto, estimadas con las llegadas y salidas reales de OpenSky y los criterios de asignación. Desde ${dia(t0)} ${hm(t0)}.`:` Desde ${dia(t0)} ${hm(t0)}.`);
     document.body.classList.toggle('tv-pasado',!!TVT.t);
   }
   const hh=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',hour12:true}).format(new Date(ts*1000)).replace(/\s?a\.\s?m\.|\s?p\.\s?m\./,m=>/p/.test(m)?'p':'a');
@@ -12076,6 +12085,139 @@ if(PAGINA==='vivo')(function(){
   setTimeout(()=>trae(true),900);
   pinta();
 })();
+/* ===================== v110: OPERACIÓN REAL HACIA ATRÁS (semana.json del robot) =====================
+   El robot (tools/semana.py) deja en la rama envivo las llegadas y salidas reales de El Dorado
+   (OpenSky, un día por consulta, hasta 60 días). Aquí se convierten en filas del periodo
+   (A = llegada, D = salida, con el código del avión como matrícula para emparejarlas) y alimentan:
+   - Ocupación → periodo (fuente «🛰 Operación real», PER.fuente='robot') y el análisis técnico;
+   - Línea del tiempo → «📅 Semana» (los siete días reales) y «📈 Periodo»;
+   - Operación en tiempo real → las horas sin foto se llenan con fotos estimadas (vuelos reales,
+     PSN por los criterios de asignación, o la real si el robot vio dónde parqueó).
+   Si el usuario no ha cargado datos propios, se usa sola (PER.auto) y la semana se va corriendo. */
+var SEMR={j:null,err:'',rot:null,C:null,filas:null,prom:null};
+const SEMR_URL=VIVO_URL.replace(/envivo\.json$/,'semana.json');
+const SEMR_CARGA=/^(LCO|LAE|ABX|UPS|FDX|DHL|DAE|GTI|CKS|AJT|KRE|CLX|BCS|TPA|MAA|CWC|SWN|GEC|BOX|LTG|CAO|QAC|ATN|KYE)/;
+function semrTrae(forzar){
+  if(SEMR.prom&&!forzar)return SEMR.prom;
+  /* primero el índice (pequeño): solo si el robot ya dejó semana.json se pide (sin error 404 antes) */
+  const IDX=VIVO_URL.replace(/envivo\.json$/,'historia/indice.json');
+  SEMR.prom=fetch(IDX+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
+    .then(ix=>{if(!ix||!ix.semana||!ix.semana.dias)throw new Error('el robot aún no ha dejado la operación de los últimos días');
+      return fetch(SEMR_URL+'?t='+Date.now(),{cache:'no-store'});}).then(r=>{if(!r.ok)throw new Error(r.status===404?'el robot aún no ha dejado la operación de los últimos días':'respuesta '+r.status);return r.json();})
+    .then(j=>{SEMR.j=j;SEMR.err='';SEMR.rot=null;SEMR.filas=null;return j;})
+    .catch(e=>{SEMR.err=e.message;SEMR.prom=null;return null;});
+  return SEMR.prom;
+}
+/* días que trae el archivo (fecha de Bogotá), con cuántos vuelos */
+function semrDias(){const J=SEMR.j;if(!J||!J.dias)return[];
+  return Object.keys(J.dias).sort().map(d=>({d,n:((J.dias[d].ll||[]).length+(J.dias[d].sa||[]).length)})).filter(x=>x.n>0);}
+function semrFilas(){
+  if(SEMR.filas)return SEMR.filas;
+  const J=SEMR.j;if(!J||!J.dias)return[];
+  const zona=(cs,ap)=>SEMR_CARGA.test(cs)?'carga':(ap&&ap.length===4&&!/^SK/.test(ap))?'int':'nal';
+  const psnDe=q=>{if(!q)return'';try{const u=vivoPsn(q[0],q[1]);return u.dist<=VIVO_CERCA?u.psn:'';}catch(e){return'';}};
+  const F=[];
+  for(const d in J.dias){const D=J.dias[d];
+    for(const [ic,cs,t,ap,tipo,reg,q] of D.ll||[]){if(!cs||!t)continue;
+      const o={k:'A',f:perISO(t),z:zona(cs,ap),vin:cs,mat:String(ic).toUpperCase(),ld:t,ti:t+8*60};
+      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q);if(p)o.psn=p;F.push(o);}
+    for(const [ic,cs,t,ap,tipo,reg,q] of D.sa||[]){if(!cs||!t)continue;
+      const o={k:'D',f:perISO(t),z:zona(cs,ap),v:cs,mat:String(ic).toUpperCase(),tk:t,to:t-12*60};
+      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q);if(p)o.psn=p;F.push(o);}
+  }
+  SEMR.filas=F;return F;
+}
+function semrRot(){if(!SEMR.j)return null;if(!SEMR.rot){const r=perCruza(semrFilas());SEMR.rot=r.rot;SEMR.C=r.C;}return SEMR.rot;}
+
+/* el periodo y el análisis técnico: con la fuente «robot», las rotaciones son las del robot */
+const _semrPerRot=perRotaciones;
+perRotaciones=function(){if(PER.fuente==='robot')return semrRot();return _semrPerRot();};
+/* la semana de la Línea del tiempo: los siete días reales cuando el robot los tiene */
+const _semrSemD=semanaDatos;
+semanaDatos=function(){
+  if(SEMANA)return SEMANA;
+  const rot=semrRot();
+  if(rot&&rot.length){SEMANA=periodoDatos(semanaInicio(),7,{vuelos:rot});if(SEMANA){SEMANA.real=true;return SEMANA;}}
+  return _semrSemD();
+};
+/* pone el periodo en los últimos 7 días que tenga el robot y lo usa */
+function semrPeriodo(){
+  const D=semrDias();if(!D.length)return false;
+  const fin=D[D.length-1].d,ini=perISO(perMedianoche(fin)-6*86400+3600);
+  PER.ini=ini<D[0].d?D[0].d:ini;PER.fin=fin;return true;
+}
+async function semrUsa(auto){
+  const j=await semrTrae();
+  if(!j||!semrDias().length){if(!auto)toast('No se pudo traer la operación real: '+(SEMR.err||'el archivo del robot está vacío')+'.',true);return false;}
+  PER.fuente='robot';PER.auto=!!auto;semrPeriodo();perGuarda();
+  try{perSyncUI();}catch(e){}
+  semrRefresca();
+  if(!auto){const r=semrRot()||[],D=semrDias();toast(`Operación real: ${D.length} días (${D[0].d} a ${D[D.length-1].d}), ${r.length} rotaciones de OpenSky.`);}
+  return true;
+}
+/* rehace lo que esté abierto con los datos nuevos */
+function semrRefresca(){
+  try{SEMANA=null;}catch(e){}
+  try{if(PERD||($('perBox')&&!$('perBox').hidden))perActualiza(true);}catch(e){}
+  try{if(typeof LIN!=='undefined'&&LIN.on&&(LIN.src==='semana'||LIN.src==='rango'))linFuente(LIN.src,true);}catch(e){}
+  try{if(typeof renderSemana==='function'&&$('semList'))renderSemana();}catch(e){}
+  try{semrEstado();}catch(e){}
+}
+/* texto de estado bajo las fuentes del periodo */
+function semrEstado(){
+  const el=$('perRobot');if(!el)return;
+  const D=semrDias();
+  el.innerHTML=SEMR.j&&D.length?`🛰 Operación real del robot: <b>${D.length}</b> días, del ${D[0].d} al ${D[D.length-1].d}${SEMR.C?` · ${SEMR.rot.length} rotaciones (${SEMR.C.mat} llegada+salida del mismo avión)`:''}. Fuente: OpenSky; la hora de llegada es la última señal en el aire y la de salida la primera, así que la PSN se estima con los criterios de asignación (o la real, si el robot vio dónde parqueó).`
+    :SEMR.err?`🛰 Operación real: ${esc(SEMR.err)}.`:'🛰 Buscando la operación real del robot…';
+}
+
+/* botones «🛰 Operación real» del periodo y del análisis técnico (en captura: el manejador viejo no se entera) */
+for(const id of ['perFuente','anlFuente'])try{const box=$(id);if(box)box.addEventListener('click',e=>{
+  const b=e.target.closest('[data-f="robot"]');if(!b)return;e.stopPropagation();
+  b.disabled=true;semrUsa(false).finally(()=>{b.disabled=false;try{anlSync();anlCorre(true);}catch(x){}marcaBotones();});},true);}catch(e){}
+function marcaBotones(){document.querySelectorAll('[data-f="robot"]').forEach(b=>b.classList.toggle('on',PER.fuente==='robot'));
+  if(PER.fuente==='robot')document.querySelectorAll('#perFuente button:not([data-f="robot"]),#anlFuente button:not([data-f="robot"])').forEach(b=>b.classList.remove('on'));}
+try{const _ps=perSyncUI;perSyncUI=function(){const r=_ps.apply(this,arguments);try{marcaBotones();semrEstado();}catch(e){}return r;};}catch(e){}
+try{const _as=anlSync;anlSync=function(){const r=_as.apply(this,arguments);try{marcaBotones();}catch(e){}return r;};}catch(e){}
+/* si el usuario elige otra fuente, deja de correrse sola */
+document.addEventListener('click',e=>{const b=e.target.closest('#perFuente [data-f],#anlFuente [data-f]');if(b&&b.dataset.f!=='robot'){PER.auto=false;perGuarda();}},true);
+
+/* ---------- Operación en tiempo real: fotos estimadas donde no hay foto del robot ---------- */
+function semrFotosVivo(){
+  const T=window.TVT,rot=semrRot();if(!T||!rot||!rot.length)return 0;
+  const D=semrDias();if(!D.length)return 0;
+  const hoy=perISO(Date.now()/1000),t0=perMedianoche(perISO(perMedianoche(hoy)-6*86400+3600)),dias=7;
+  const P2=periodoDatos(t0,dias,{vuelos:rot});if(!P2)return 0;
+  const reales=T.fotos.filter(f=>!f.est).map(f=>f.e),ahora=Date.now()/1000;
+  const cerca=t=>{let lo=0,hi=reales.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(Math.abs(reales[m]-t)<=20*60)return true;if(reales[m]<t)lo=m+1;else hi=m-1;}return false;};
+  const por=Array.from({length:P2.n},()=>[]);
+  for(const s of P2.stays){if(!GEO.pos[s.psn])continue;const q=GEO.pos[s.psn],ll=w2ll(q.x,q.y);
+    const fila=['est'+s.psn+'_'+s.i0,s.cs||s.vin||'',+ll.lat.toFixed(5),+ll.lon.toFixed(5),0,s.modelo||'',0,0,null];
+    for(let i=Math.max(0,s.i0);i<Math.min(P2.n,s.i1);i++)por[i].push(fila);}
+  const est=[];
+  for(let i=0;i<P2.n;i++){const t=P2.t0+i*P2.paso;if(t>ahora-15*60)break;if(cerca(t))continue;
+    est.push({e:t,h:'',est:1,a:por[i]});}
+  T.fotos=T.fotos.filter(f=>!f.est).concat(est).sort((a,b)=>a.e-b.e);
+  T.ocu.clear();
+  try{window.__tvLin&&__tvLin.pinta();}catch(e){}
+  return est.length;
+}
+
+/* ---------- arranque ---------- */
+setTimeout(()=>{
+  if(!['ocu','linea','vivo'].includes(PAGINA))return;
+  semrTrae().then(j=>{
+    if(!j){try{semrEstado();}catch(e){}return;}
+    /* sin datos propios (o si ya venía corriéndose sola), la operación real reemplaza al banco de pruebas */
+    const sinPropios=!(PERVUE&&PERVUE.length);
+    if(PAGINA!=='vivo'&&((PER.fuente==='banco'&&sinPropios)||(PER.fuente==='robot'&&PER.auto))){semrUsa(true);return;}
+    if(PER.fuente==='robot'||true)semrRefresca();
+    if(PAGINA==='vivo'){const go=()=>{const n=semrFotosVivo();if(n)window.__semrEst=n;};
+      /* espera a que lleguen las fotos reales para no tapar ninguna */
+      setTimeout(go,4000);setInterval(()=>{if(!document.hidden)go();},30*60000);}
+  });
+},1200);
+window.__semr={trae:semrTrae,usa:semrUsa,rot:semrRot,dias:semrDias,fotosVivo:semrFotosVivo};
 /* ===== v83: aviación general =====
    La aviación general (y la de Estado: FAC, Ejército, Armada, Policía) opera en hangares privados,
    no en las posiciones de las terminales.  Con «Sacar la aviación general» encendido (de fábrica):
