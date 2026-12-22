@@ -2427,3 +2427,7 @@ button.nt-al{cursor:pointer}.nt-al>span{display:block;font-size:.86rem;margin-to
 .nt-rep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.nt-rep b{flex:1 1 100%}
 .nt-rep button{flex:1;min-height:42px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-surface-2);color:var(--text-primary);font:inherit;font-weight:700;cursor:pointer}
 @media print{.nt-al{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* ===== v139: formato del reporte de NOTAM ===== */
+.nt-repm{display:flex;flex:1 1 100%;gap:0;border:1px solid var(--border-strong);border-radius:10px;overflow:hidden}
+.nt-repm button{border:0;border-radius:0}.nt-repm button.on{background:var(--primary);color:var(--on-primary)}
