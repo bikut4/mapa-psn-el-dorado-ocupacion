@@ -1893,7 +1893,7 @@ body #map{background:var(--bg-app)}
 /* ===== v99: hangares de aviación general y de Estado en el análisis ===== */
 .ga-sec .ga-cap{width:64px;min-height:36px;font:inherit;font-weight:700;text-align:center;border-radius:10px;border:1px solid var(--border-color,#cbd5e1);background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a)}
 .ga-sec td small{color:var(--text-muted,#64748b)}
-/* ===== v108: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
+/* ===== v109: quitar la aviación general (Línea del tiempo, periodo y análisis) ===== */
 .ga-box-in{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px}
 .ga-modo button{white-space:nowrap}
 
@@ -2087,6 +2087,9 @@ body.tv-pasado .tv-lin{box-shadow:0 0 0 2px var(--primary,#1d4ed8),0 10px 30px #
 .tv-tbrow .tv-pp{outline:2px dashed var(--opc);outline-offset:-2px}
 .tv-tbnota{font-size:.74rem;color:var(--text-muted,#64748b);margin:6px 2px}
 .sgm.tv-tbrow{border-style:dashed;border-left-style:dashed}
+/* ===== v108: rotación: con qué vuelo llegó el avión que sale ===== */
+.tvf-rot{display:inline-block;margin-top:2px;color:var(--text-secondary,#475569)}
+p.tvf-rot{display:block;font-size:.8rem}
 </style>
 </head>
 <body>
@@ -10171,7 +10174,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       [null,'🔴 Operación en tiempo real',`Aquí ves la ocupación de ahora, con la señal pública de los aviones (ADS-B). Se actualiza sola: no tienes que tocar nada.`],
       MENU,
       ['#tvAct','Última actualización',`Siempre a la vista: a qué hora es la foto y hace cuánto llegó. El robot toma una foto cada 5 minutos y la página la revisa cada minuto. Si se pone en ${B('rojo','mal')}, la foto es vieja.`],
-      ['#tvPanel','Ocupación y Swing gate',`${B('🛩️ Ocupación','suave')} cuenta las posiciones con avión y las lista. ${B('🚪 Swing gate','suave')} muestra las PSN 17, 19, 20, 22 y 24 y si su sala está trabajando como nacional o internacional. Toca una fila para ver sus vuelos. En ${B('🛫 Salidas','suave')} pegas la tabla de salidas de eldorado.aero para que cada PSN muestre su itinerario. Con el tablero pegado, la PSN de cada sala asignada se marca ocupada (borde punteado 📋) desde 50, 70 o 90 min antes de la salida, según la categoría.`],
+      ['#tvPanel','Ocupación y Swing gate',`${B('🛩️ Ocupación','suave')} cuenta las posiciones con avión y las lista. ${B('🚪 Swing gate','suave')} muestra las PSN 17, 19, 20, 22 y 24 y si su sala está trabajando como nacional o internacional. Toca una fila para ver sus vuelos. En ${B('🛫 Salidas','suave')} pegas la tabla de salidas de eldorado.aero para que cada PSN muestre su itinerario. Con el tablero pegado, la PSN de cada sala asignada se marca ocupada (borde punteado 📋) desde 50, 70 o 90 min antes de la salida, según la categoría, y 🔁 muestra con qué vuelo llegó el avión que va a salir (su desembarque).`],
       ['#nodes','El mapa',`Las posiciones con avión llevan un aro. Con borde punteado, el avión apagó la señal y es el último visto ahí. Toca una PSN y se abre una ventana con su llegada (aterrizaje y origen), su salida (itinerario y destino) y lo que se operó ahí; el mapa no se mueve.`],
       LEY,VOLVER],
     edit:[
@@ -10617,7 +10620,7 @@ function anlCalcula(D,B){
   const ini=new Array(n+1),fin=new Array(n+1);
   for(const s of D.stays){const a=Math.max(0,s.i0),b=Math.min(n,s.i1);if(b<=a)continue;(ini[a]=ini[a]||[]).push(s);(fin[b]=fin[b]||[]).push(s);}
   const occ=new Map(),blkN=new Int16Array(n),blkH={},causa={},par={};
-  /* v108: cerradas por espigón a cada paso, y quién las cierra (pasajeros o carga, y desde qué espigón) */
+  /* v109: cerradas por espigón a cada paso, y quién las cierra (pasajeros o carga, y desde qué espigón) */
   const ZK=PER_ZONAS.map(z=>z[0]),zDe={},zIdx=k=>ZK.indexOf(k);
   const blkZ=ZK.map(()=>new Int16Array(n)),causaCls={pax:0,carga:0},causaZ={};
   for(let i=0;i<n;i++){
@@ -10692,7 +10695,7 @@ function anlCalcula(D,B){
   const zonas=PER_ZONAS.map(([k,nom])=>{const cu=zona[k],tot=IDS.filter(id=>perZonaDe(id)===k).length;const m=cu?perMaxI(cu,M):{max:0,i:0};
     let mt=0;for(const [id,s] of MR.porPsn)if(perZonaDe(id)===k)mt+=s;
     return{k,nom,tot,max:m.max,i:m.i,prom:cu?prom(cu):0,mant:mt*ph};}).filter(z=>z.tot);
-  /* v108: pasajeros y carga por separado */
+  /* v109: pasajeros y carga por separado */
   const clsDe=s=>s.carga?'carga':'pax';
   const cls=perCurvas(D.stays,n,clsDe);
   const sep=['pax','carga'].map(k=>{
@@ -10706,7 +10709,7 @@ function anlCalcula(D,B){
     const zTop=Object.keys(zs).sort((a,b)=>zs[b]-zs[a]).slice(0,3).map(z=>((PER_ZONAS.find(x=>x[0]===z)||[z,z])[1])+' '+Math.round(zs[z]/Math.max(1,pa)*100)+' %');
     return{k,nom:k==='carga'?'Carga':'Pasajeros',vuelos:vu,llegan:ll,salen:sa,max:m.max,i:m.i,prom:cu?prom(cu):0,horas:pa*ph,psn:ps.size,
       cont:pa?cn/pa*100:0,sin,cierra:causaCls[k]*ph,zTop};});
-  /* v108: ocupación y restricciones por espigón */
+  /* v109: ocupación y restricciones por espigón */
   const espig=PER_ZONAS.map(([k,nom],zi)=>{
     const ids=IDS.filter(id=>perZonaDe(id)===k),tot=ids.length;if(!tot)return null;
     const cu=zona[k],m=cu?perMaxI(cu,M):{max:0,i:0};
@@ -10854,7 +10857,7 @@ function anlPinta(){
       if(c.ej.length)h+='<small class="lp-note">Ejemplos: '+c.ej.map(e=>esc(e.v)+' de '+esc(e.de)+' a '+esc(e.a)).join(' · ')+'</small>';}
   }else h+='<small class="lp-note">No hay mantenimientos ni restricciones temporales que toquen este periodo.</small>';
   h+='</div>';
-  /* v108: pasajeros y carga por separado */
+  /* v109: pasajeros y carga por separado */
   {const [P1,C1]=R.sep;const f=(t,a,b)=>[t,a(P1),a(C1)];
    h+=`<div class="anl-sec"><div class="an-t">✈️ Pasajeros y 📦 carga, por separado</div>${anlTabla(['','✈️ Pasajeros','📦 Carga'],[
      f('Vuelos atendidos',x=>'<b>'+x.vuelos+'</b>'),
@@ -10868,7 +10871,7 @@ function anlPinta(){
      f('Horas-PSN que cierra a sus vecinas',x=>anlH(x.cierra)),
      f('Dónde se parquea más',x=>x.zTop.map(esc).join('<br>')||'—')],'anl-sep')}
      <small class="lp-note">Carga son los vuelos marcados como carga (en el banco de pruebas, o la zona «carga» de tus archivos); todo lo demás cuenta como pasajeros.</small></div>`;}
-  /* v108: ocupación y restricciones por espigón */
+  /* v109: ocupación y restricciones por espigón */
   h+=`<div class="anl-sec"><div class="an-t">Ocupación y restricciones por espigón</div>${anlTabla(['Espigón','PSN','Pico','Cuándo','Prom.','Uso prom.','Horas pasajeros','Horas carga','Cerradas a la vez (máx.)','Cerradas prom.','Horas-PSN cerradas','Libres en el pico','La más cerrada','La cierra sobre todo','Manto.'],
     R.espig.map(z=>['<b>'+esc(z.nom)+'</b>',z.tot,'<b>'+z.max+'</b>',z.max?anlIr(z.i,hp(z.i)):'—',anlN(z.prom,1),pct(z.uso),anlH(z.horasPax),z.horasCarga?anlH(z.horasCarga):'—',
       z.blkMax?'<b>'+z.blkMax+'</b> · '+anlIr(z.blkI,hp(z.blkI)):'0',anlN(z.blkProm,1),anlH(z.blkH),z.libres,
@@ -11236,7 +11239,7 @@ if(PAGINA==='vivo')(function(){
     if(tbSolo.length||sinPsn.length){
       const OPN2={nal:'Nacional',int:'Internacional'};
       $('tvList').innerHTML+=`<h4 class="tv-tbh">📋 Ocupadas por el tablero de salidas (sin avión visto por ADS-B)</h4>`+
-        tbSolo.sort((x,y)=>x[1].s.t-y[1].s.t).map(([id,b])=>`<button class="ocu-row tv-tbrow" data-p="${esc(id)}"><span class="oc-p tv-pp" style="--opc:${OPCOL[b.tipo]}">${esc(id)}</span><span class="oc-t"><b>${esc(b.s.v.map(v=>v.replace(/^([A-Z0-9]{2})/,'$1 ')).join(' / '))} → ${esc(b.s.d||'?')}</b><small><b style="color:${OPCOL[b.tipo]}">${OPN2[b.tipo]}</b> · sala ${esc(b.s.s)} · sale ${hora(b.s.t)} · ocupada desde ${hora(b.desde)} (${b.ant} min, cat. ${esc(b.cat)})${b.s.e?' · '+esc(b.s.e):''}</small></span></button>`).join('')+
+        tbSolo.sort((x,y)=>x[1].s.t-y[1].s.t).map(([id,b])=>`<button class="ocu-row tv-tbrow" data-p="${esc(id)}"><span class="oc-p tv-pp" style="--opc:${OPCOL[b.tipo]}">${esc(id)}</span><span class="oc-t"><b>${esc(b.s.v.map(v=>v.replace(/^([A-Z0-9]{2})/,'$1 ')).join(' / '))} → ${esc(b.s.d||'?')}</b><small><b style="color:${OPCOL[b.tipo]}">${OPN2[b.tipo]}</b> · sala ${esc(b.s.s)} · sale ${hora(b.s.t)} · ocupada desde ${hora(b.desde)} (${b.ant} min, cat. ${esc(b.cat)})${b.s.e?' · '+esc(b.s.e):''}${(()=>{try{const r=__tvf.rotacion(b.s,TB);return r?'<br>🔁 '+__tvf.txtLleg(r):'';}catch(e){return '';}})()}</small></span></button>`).join('')+
         (sinPsn.length?`<div class="tv-tbnota">Salas sin PSN en la tabla oficial (abordaje por bus, la posición no se sabe): ${[...new Set(sinPsn.map(x=>x.s))].map(esc).join(', ')}.</div>`:'');
     }
     $('tvNota').innerHTML='Datos públicos de ADS-B: no es la asignación oficial de OPAIN. Un avión que apaga el transpondedor se sigue contando, con borde punteado, hasta que se le vea moverse. '+
@@ -11442,6 +11445,52 @@ if(PAGINA==='vivo')(function(){
     return L.filter(s=>salas.includes(s.s)&&s.t>ahora()-10*60&&s.t-ant*60<ahora()+60*60).slice(0,3).map(s=>({s,ant}));
   }
 
+  /* v108: rotación. Para cada salida del tablero se busca el avión que la opera y, con ese avión,
+     el vuelo con el que llegó (su desembarque). El avión sale de, en orden:
+       1. un avión visto (ADS-B o Flightradar24) que ya usa el indicativo de la salida;
+       2. la bitácora del robot (el indicativo con el que salió de la PSN);
+       3. Flightradar24 (resumen de vuelos: hex y matrícula del vuelo de salida);
+       4. el avión que está en la PSN de la sala asignada (probable).
+     La llegada sale de Flightradar24 (aterrizaje real) o de la bitácora (indicativo de llegada,
+     ruta y hora aproximada). Devuelve {icao, reg, tipo, psn, como, seguro, lleg:{cs, orig, ater, llego, fuente}} o null. */
+  const mismo=(x,cs)=>{const a=vuelo(x),b=vuelo(cs);return a&&b&&a.al===b.al&&a.n===b.n;};
+  const esDe=(s,cs)=>!!cs&&s.v.some(x=>mismo(x,cs));
+  function rotacion(s,TB){
+    const t=ahora(),B=(VIVO.os&&VIVO.os.bitacora)||[],R=VIVO.frRes||[];
+    const vistos=[].concat((VIVO.cruce&&VIVO.cruce.aeronaves)||[],(VIVO.fr&&VIVO.fr.aeronaves)||[]);
+    let av=null;
+    const a1=vistos.find(a=>esDe(s,a.cs));
+    if(a1)av={icao:a1.icao,reg:a1.matricula,tipo:a1.tipo,psn:a1.psn||null,como:'ya usa el indicativo '+a1.cs,seguro:true};
+    if(!av){const e=B.filter(e=>esDe(s,e.cs_out)&&(e.llego||0)<=s.t+3600).sort((a,b)=>(b.llego||0)-(a.llego||0))[0];
+      if(e)av={icao:e.icao,reg:e.matricula,tipo:e.tipo,psn:e._psn||null,como:'bitácora: salió como '+e.cs_out,seguro:true};}
+    if(!av){const f=R.find(x=>x.o==='SKBO'&&(esDe(s,x.vuelo)||esDe(s,x.cs))&&(!x.desp||Math.abs(x.desp-s.t)<4*3600));
+      if(f&&f.hex)av={icao:f.hex,reg:f.reg,tipo:f.tipo,psn:null,como:'Flightradar24: vuelo '+(f.vuelo||f.cs),seguro:true};}
+    if(!av&&TB){for(const [id,b] of TB)if(b.s.t===s.t&&b.s.v[0]===s.v[0]&&b.adsb){const a=vistos.find(z=>z.psn===id&&z.estado!=='rodando');
+      if(a)av={icao:a.icao,reg:a.matricula,tipo:a.tipo,psn:id,como:'está en la PSN de la sala '+s.s,seguro:false};break;}}
+    if(!av||!av.icao)return av;
+    const icao=String(av.icao).toLowerCase();
+    let lleg=null;
+    const fl=R.filter(x=>x.hex===icao&&x.d==='SKBO'&&x.ater&&x.ater<=s.t).sort((a,b)=>b.ater-a.ater)[0];
+    if(fl&&s.t-fl.ater<18*3600)lleg={cs:fl.vuelo||fl.cs,orig:fl.oi||fl.o,ater:fl.ater,fuente:'Flightradar24'};
+    const e=B.filter(e=>String(e.icao).toLowerCase()===icao&&(e.llego||0)<=s.t&&s.t-(e.llego||0)<18*3600).sort((a,b)=>(b.llego||0)-(a.llego||0))[0];
+    if(e){if(e._psn===undefined&&e.lat!=null){const u=vivoPsn(e.lat,e.lon);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
+      if(!av.psn&&e._psn)av.psn=e._psn;
+      const ri=e.ruta_in,orig=ri&&esBog(ri[1])?ruta(ri,0):null;
+      if(lleg){lleg.llego=e.llego;lleg.psn=e._psn;if(!lleg.cs&&e.cs_in)lleg.cs=e.cs_in;}
+      else if(e.cs_in||e.aterrizo||orig)lleg={cs:e.cs_in&&!esDe(s,e.cs_in)?e.cs_in:(e.cs_in||null),orig,ater:e.aterrizo||null,llego:e.llego,psn:e._psn,fuente:'robot, ADS-B'};}
+    if(!lleg){const a=vistos.find(z=>String(z.icao).toLowerCase()===icao&&z.destino==='SKBO'&&!esDe(s,z.cs));
+      if(a)lleg={cs:a.cs,orig:(a.ruta||'').split(' – ')[0]||a.origen,ater:null,llego:null,psn:a.psn,fuente:'ruta del indicativo'};}
+    av.lleg=lleg;
+    return av;
+  }
+  /* todas las salidas del tablero con su rotación (para la lista, el Swing gate y los conteos) */
+  function rotaciones(){let TB=null;try{TB=tabOcupa();}catch(e){}
+    return salidas().map(s=>({s,r:rotacion(s,TB)}));}
+  const txtLleg=r=>{if(!r)return '';const l=r.lleg;
+    const av=esc(r.reg||r.icao||'avión');
+    if(!l)return `Avión ${av}${r.seguro?'':' (probable)'}: no se encontró con qué vuelo llegó`;
+    return `Avión ${av}${r.seguro?'':' (probable)'} llegó${l.cs?' como <b>'+esc(String(l.cs).replace(/^([A-Z]{2})(\d)/,'$1 $2'))+'</b>':''}${l.orig?' de <b>'+esc(l.orig)+'</b>':''}${l.ater?' · aterrizó '+hm(l.ater):''}${l.llego?' · en PSN'+(l.psn?' '+esc(l.psn):'')+' '+hm(l.llego):''} <small>(${esc(l.fuente)})</small>`;};
+
   /* v107: ocupación por el tablero. Si un vuelo tiene sala asignada, la PSN de esa sala se da por
      ocupada desde la anticipación (50 min cat. C o menor, 70 D, 90 E o mayor) hasta la hora de salida
      (con 10 min de gracia por la salida del avión). Si la sala tiene dos PSN, se usa la que tenga avión
@@ -11512,13 +11561,17 @@ if(PAGINA==='vivo')(function(){
       if(ps){const s=ps.s;
         h+=`<p>${txtVuelo(s,ps.op||(a&&a.cs))} → <b>${esc(s.d||'destino ?')}</b></p><p>Itinerario: <b>${hm(s.t)}</b> · sala ${esc(s.s||'?')}${ps.seguro?'':' <span class="tvf-prob">(probable: misma sala y aerolínea)</span>'}</p>`+
           `<p><small>Con la regla de ${ps.ant} min el avión debía estar en la PSN desde las ${hm(s.t-ps.ant*60)}</small></p>`;
+        /* v108: con qué vuelo llegó el avión que sale (desembarque) */
+        const rt=rotacion(s);if(rt&&rt.lleg&&!fl&&!(e&&e.cs_in))h+=`<p class="tvf-rot">🔁 ${txtLleg(rt)}</p>`;
+        else if(rt&&rt.icao&&a&&String(rt.icao).toLowerCase()!==String(a.icao).toLowerCase())h+=`<p class="tvf-rot tvf-prob">🔁 Ojo: esa salida la opera otro avión (${esc(rt.reg||rt.icao)}, ${esc(rt.como)}).</p>`;
       }else if(ro){h+=`<p>Destino: <b>${esc(ruta(ro,1)||'?')}</b>${e&&e.cs_out?` <small>(${esc(e.cs_out)})</small>`:''}</p><p><small>Sin tablero de salidas no se sabe la hora del itinerario.</small></p>`;}
       else h+=`<p><small>Aún no se sabe. ${L.length?'Ningún vuelo del tablero encaja con esta PSN.':'Pega el tablero de salidas (pestaña 🛫 Salidas) para ver el itinerario.'}</small></p>`;
       h+=`</div>`;
     }else{
       h+=`<div class="tvf-av tvf-libre">Sin avión ahora.</div>`;
       const pl=porLlegar(id,L);
-      if(pl.length)h+=`<div class="tvf-s"><h4>⏳ Por llegar (salidas de su sala)</h4>`+pl.map(({s,ant})=>`<p>${txtVuelo(s)} → <b>${esc(s.d||'?')}</b> · ${hm(s.t)} · sala ${esc(s.s)}<br><small>el avión debería estar desde las ${hm(s.t-ant*60)} (${ant} min antes)</small></p>`).join('')+`</div>`;
+      if(pl.length)h+=`<div class="tvf-s"><h4>⏳ Por llegar (salidas de su sala)</h4>`+pl.map(({s,ant})=>{const rt=rotacion(s);
+        return `<p>${txtVuelo(s)} → <b>${esc(s.d||'?')}</b> · ${hm(s.t)} · sala ${esc(s.s)}<br><small>el avión debería estar desde las ${hm(s.t-ant*60)} (${ant} min antes)</small>${rt?`<br><small class="tvf-rot">🔁 ${txtLleg(rt)}${rt.psn&&rt.psn!==id?' · <b>está en la PSN '+esc(rt.psn)+'</b>':''}</small>`:''}</p>`;}).join('')+`</div>`;
     }
     /* vuelos operados hoy en la PSN */
     const ops=hist.filter(z=>z!==e).slice(0,8);
@@ -11572,8 +11625,12 @@ if(PAGINA==='vivo')(function(){
     q.hidden=!TAB;
     $('tvTabEst').innerHTML=TAB?`Tablero cargado a las ${hm(TAB.t)}: <b>${L.length}</b> salidas${L.filter(s=>s.comp).length?`, ${L.filter(s=>s.comp).length} con código compartido`:''}.`+(ahora()-TAB.t>3*3600?' <b class="tvf-prob">Tiene más de 3 h: conviene pegarlo de nuevo.</b>':''):'Sin tablero de salidas.';
     const prox=L.filter(s=>s.t>ahora()-15*60).slice(0,12);
-    $('tvTabList').innerHTML=prox.map(s=>{const ps=SALA_PSN[s.s]||[];
-      return `<div class="tvf-fila">${hm(s.t)} · ${txtVuelo(s)} → ${esc(s.d||'?')} · sala ${esc(s.s||'?')}${ps.length?' · PSN '+ps.map(p=>`<button class="tvf-psn" data-p="${esc(p)}">${esc(p)}</button>`).join(' '):s.s?' · <span class="tvf-prob">sala sin PSN en la tabla oficial</span>':''}${s.e?' · '+esc(s.e):''}</div>`;}).join('');
+    let TB=null;try{TB=tabOcupa();}catch(e){}
+    const RT=new Map(prox.map(s=>[s,rotacion(s,TB)]));
+    const nR=[...RT.values()].filter(r=>r&&r.lleg).length;
+    if(TAB&&prox.length)$('tvTabEst').innerHTML+=` 🔁 Desembarque cruzado en <b>${nR}</b> de ${prox.length} próximas salidas${nR<prox.length?' (el resto aún no tiene avión visto, o le falta la clave de Flightradar24 en el menú inicial)':''}.`;
+    $('tvTabList').innerHTML=prox.map(s=>{const ps=SALA_PSN[s.s]||[],rt=RT.get(s);
+      return `<div class="tvf-fila">${hm(s.t)} · ${txtVuelo(s)} → ${esc(s.d||'?')} · sala ${esc(s.s||'?')}${ps.length?' · PSN '+ps.map(p=>`<button class="tvf-psn" data-p="${esc(p)}">${esc(p)}</button>`).join(' '):s.s?' · <span class="tvf-prob">sala sin PSN en la tabla oficial</span>':''}${s.e?' · '+esc(s.e):''}${rt?`<br><small class="tvf-rot">🔁 ${txtLleg(rt)}</small>`:''}</div>`;}).join('');
   }
   function usa(txt){
     const f=leeTablero(txt);
@@ -11591,7 +11648,7 @@ if(PAGINA==='vivo')(function(){
     usa(t);ev.target.value='';};
   $('tvTabQuita').onclick=()=>{TAB=null;try{localStorage.removeItem(TK);}catch(e){}tabPinta();repinta();if(popId)abreEn(popId);};
   tabPinta();
-  window.__tvf={leeTablero,tvfAgrupa,vuelo,proxSalida,salidas,tabOcupa,tabSinPsn};
+  window.__tvf={leeTablero,tvfAgrupa,vuelo,proxSalida,salidas,tabOcupa,tabSinPsn,rotacion,rotaciones,txtLleg};
   /* el tablero no cambia solo, pero el reloj sí: cada minuto se rehace quién ya debería estar en la PSN */
   setInterval(()=>{if(TAB&&!document.hidden)repinta();},60000);
   if(TAB)setTimeout(repinta,0);
@@ -11840,7 +11897,15 @@ if(PAGINA==='vivo')(function(){
     /* embarques del tablero de salidas en las salas del Swing gate */
     const sala2={};for(const p in SGP)for(const k in SGP[p])sala2[SGP[p][k]]={p,k};
     sala2.C7=sala2.C7A;sala2.B7=sala2.B7A;
+    const desHechos=new Set(ops.filter(o=>o.acc==='des').map(o=>o.psn+'|'+o.ini));
     for(const s of L){const x=sala2[s.s];if(!x)continue;
+      /* v108: el desembarque del avión que va a salir (rotación: con qué vuelo llegó) */
+      let rt=null;try{rt=F.rotacion(s);}catch(e){}
+      const l=rt&&rt.lleg,lt=l&&(l.llego||(l.ater&&l.ater+8*60));
+      if(lt&&lt<=T&&lt>=d0-3600&&(!rt.psn||rt.psn===x.p)){const ini=Math.max(0,mm(lt)),k=x.p+'|'+ini;
+        const oi=l.orig&&String(l.orig).length===4?!/^SK/.test(l.orig):null;
+        if(![...desHechos].some(z=>z.split('|')[0]===x.p&&Math.abs(+z.split('|')[1]-ini)<25)){desHechos.add(k);
+          ops.push({psn:x.p,acc:'des',tipo:tipoOk(x.p,oi?'int':'nal'),ini,dur:20,v:`${l.cs||rt.reg||rt.icao} · desembarque${l.orig?' · de '+l.orig:''} · luego sale ${s.v[0]}`});}}
       if(s.v.some(v=>vistos.has(v)))continue;
       const a=m.get(x.p),ant=(a&&a.cat&&window.TVF_ANT&&TVF_ANT[a.cat])||40;
       const fin=mm(s.t),ini=Math.max(0,fin-ant);if(fin<=0||ini>=1440)continue;
@@ -12020,7 +12085,7 @@ if(PAGINA==='vivo')(function(){
    Con el ajuste apagado, todas se ubican en las terminales y se resaltan igual. */
 /* Todo con var y armado en gaIni(): el mapa se dibuja al cargar, antes de que este archivo corra. */
 var GA_K,GA_CFG,GA_COL,GA_MAT,GA_ESTADO,GA_MOD,GA_MOTIVO;
-/* v108: tres formas de tratarla. quitar = fuera de todo, sin excepción; hangar = a sus hangares
+/* v109: tres formas de tratarla. quitar = fuera de todo, sin excepción; hangar = a sus hangares
    mientras quepan (si se llenan, la C o mayor va a la terminal en rosado); contar = en las terminales */
 var GA_MODOS={quitar:'🚫 Quitarla de todo',hangar:'🛩 A sus hangares',contar:'Contarla en las terminales'};
 var GA_MODOS_TIT={quitar:'Toda la aviación general y militar sale de los análisis y de las líneas del tiempo, sin excepción',
@@ -12225,7 +12290,7 @@ document.addEventListener('change',e=>{
   GA_HANG[z].cap=v;gaHangGuarda();gaRecalcula();
   toast(GA_HANG[z].nom+': '+v+' espacios supuestos.');
 });
-/* ---- v108: el mismo apartado en la Línea del tiempo y en el periodo de Ocupación ---- */
+/* ---- v109: el mismo apartado en la Línea del tiempo y en el periodo de Ocupación ---- */
 function gaPonApartados(){
   const caja=(id)=>{const d=document.createElement('details');d.className='ocu-sec ga-box';d.id=id;d.open=true;
     d.innerHTML='<summary>🛩 Aviación general y militar</summary><div class="psn-chips per-chips ga-modo"></div>'+
