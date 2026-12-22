@@ -3,6 +3,7 @@
    'edit' es la página de edición del mapa: la única con el menú «Zoom y vista» y los editores.
    Cada página guarda sus propios ajustes de pantalla: las claves de AJ_PAG se guardan con
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
+(function(){var a=document.getElementById('sinApp');if(a)a.remove();})(); /* v122: la aplicación sí corre */
 var PAGINA='/*%PAGINA%*/';
 var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma'};
 var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa',vivo:'Operación en tiempo real',plat:'Plataforma y spots'};

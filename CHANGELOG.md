@@ -1,5 +1,9 @@
 # Historial
 
+## v122 — Aviso cuando el celular no deja abrir el mapa
+- Si abres el archivo en un visor que no deja correr la aplicación (como la vista previa del celular),
+  ya no queda una pantalla vacía: sale un aviso con cómo abrirlo en Chrome.
+
 ## v121 — Plataforma y spots
 - Sección nueva **🛞 Plataforma y spots**, con su entrada en el menú: el mapa real con las calles de
   rodaje y los 37 spots, cada uno con la flecha hacia donde queda mirando el avión.

@@ -2232,9 +2232,16 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
 @media (max-width:899px) and (orientation:portrait){body.pag-plat .pl-panel{max-height:46vh}}
 .pl-cal.en{font-size:calc(38px*var(--plz,1));stroke:#0e7490;stroke-width:calc(9px*var(--plz,1))}
 @media (max-width:899px) and (orientation:landscape) and (max-height:500px){body.pag-plat .hud{right:calc(min(330px,46vw) + 16px);bottom:auto;padding-top:58px}}
+/* ===== v122: aviso cuando el visor no deja correr la aplicación ===== */
+#sinApp{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;background:#fff;color:#0f172a;font:400 17px/1.5 system-ui,sans-serif;visibility:hidden;animation:sinApp 0s linear 3s forwards}
+#sinApp>b{font-size:22px;line-height:1.25}#sinApp p{margin:0;max-width:34em}
+#sinApp a{align-self:flex-start;background:#1d4ed8;color:#fff;font-weight:700;text-decoration:none;border-radius:12px;padding:12px 18px}
+@keyframes sinApp{to{visibility:visible}}
 </style>
 </head>
 <body>
+<!-- v122: si el visor no deja correr la aplicación (vista previa del celular), este aviso aparece a los 3 s; 00-pagina.js lo quita -->
+<div id="sinApp" role="alert"><b>Esta vista previa no puede abrir el mapa</b><p>El visor de archivos no deja correr la aplicación. Abre el archivo con <b>Chrome</b>: descárgalo, tócalo en Descargas y elige «Abrir con» → Chrome. También puedes entrar por el enlace publicado.</p><a href="https://bikut4.github.io/mapa-psn-el-dorado-ocupacion/">Abrir la versión publicada</a></div>
 
 <div id="tileWrap"><div id="tileLayer"></div></div>
 <div id="mapWrap"><svg id="map" xmlns="http://www.w3.org/2000/svg">
@@ -3113,6 +3120,7 @@ body.pag-plat .twy-name,body.pag-plat #g-ocu{display:none}
    'edit' es la página de edición del mapa: la única con el menú «Zoom y vista» y los editores.
    Cada página guarda sus propios ajustes de pantalla: las claves de AJ_PAG se guardan con
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
+(function(){var a=document.getElementById('sinApp');if(a)a.remove();})(); /* v122: la aplicación sí corre */
 var PAGINA='plat';
 var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma'};
 var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa',vivo:'Operación en tiempo real',plat:'Plataforma y spots'};
