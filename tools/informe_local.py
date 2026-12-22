@@ -9,7 +9,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 h=(R/'notam/index.html').read_text(encoding='utf-8')
 # sin servidor no sirven el manifiesto, los iconos ni el trabajador de la app
 h,n=re.subn(r'<link rel="(?:manifest|icon|apple-touch-icon)"[^>]*>\n?','',h);assert n==3
-ini='''<!-- lo único que pide a internet es la lista de NOTAM publicada, al presionar Verificar -->
+ini='''<!-- lo único que pide a internet es la lista de NOTAM publicada, al abrir y al presionar Verificar -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado-ocupacion/main/data/notam.json">
 <script>window.SOLO_INFORME=1;
 /* algunos celulares no dejan guardar nada al abrir un archivo: se guarda solo mientras está abierto */

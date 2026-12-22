@@ -80,5 +80,6 @@ body.solo-informe .toast{z-index:2147483001}
   new MutationObserver(()=>{q('ilR').textContent='';pinta();estadoVer();}).observe(q('ntCargaR'),{childList:true,characterData:true,subtree:true});
   q('ntQuita').addEventListener('click',()=>{pinta();estadoVer();});
   pinta();estadoVer();
+  publicada().then(r=>{if(r==='nueva'){N.irDia(N.ST.dia);pinta();}}); /* al abrir la busca sola; sin internet sigue con la que trae */
 })();
 </script>
