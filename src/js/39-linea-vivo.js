@@ -27,6 +27,7 @@ if(PAGINA==='vivo')(function(){
   function expande(fo){
     const os={epoch:fo.e,hora_local:fo.h,fuente:'Foto guardada',aeronaves:[],memoria:[],red2:{fuente:'segunda red',epoch:fo.e,aeronaves:[],memoria:[]},_hist:true,
       bitacora:(TVT.live&&TVT.live.bitacora)||[]};
+    if(fo.est)os.fuente='Estimado (vuelos reales de OpenSky, PSN por criterios)';
     for(const r of fo.a){
       const a={icao:r[0],cs:r[1],lat:r[2],lon:r[3],vel:r[4],suelo:true,visto:fo.e};
       if(r[5])a.tipo=r[5];if(r[8]!=null)a.intl=!!r[8];
@@ -127,16 +128,17 @@ if(PAGINA==='vivo')(function(){
     const mx=Math.max(1,...vals.map(v=>v[1]));
     st.replaceChildren(...vals.map(([i,m])=>{const b=document.createElement('i');b.style.height=(8+92*m/mx)+'%';b.dataset.i=i;
       if(TVT.t&&TVT.i>=i&&TVT.i<i+paso)b.className='now';else if(!TVT.t&&i+paso>=n)b.className='now';
-      b.title=hm(F[i].e)+' · '+m+' PSN con avión';return b;}));
+      if(F[i].est)b.classList.add('est');b.title=hm(F[i].e)+' · '+m+' PSN con avión'+(F[i].est?' (estimado)':'');return b;}));
     /* horas */
     const t0=F[0].e,t1=F[n-1].e,span=Math.max(1,t1-t0),tk=$('tvLinTicks');
     const marcas=[];const salto=span>2*86400?6:span>86400?4:span>8*3600?3:1;
     let h=Math.ceil(t0/3600)*3600;for(;h<=t1;h+=3600){const hh=+new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',hour:'numeric',hour12:false}).format(new Date(h*1000))%24;if(hh%salto===0)marcas.push(h);}
     tk.innerHTML=marcas.slice(0,9).map(x=>`<span>${hh(x)}</span>`).join('');
     const f=TVT.t?F[TVT.i]:null;
-    $('tvLinT').textContent=f?`${dia(f.e)} · ${hm(f.e)} · ${ocupadas(f)} PSN`:`🔴 Ahora${TVT.live?' · foto de las '+hm(TVT.live.epoch):''}`;
+    $('tvLinT').textContent=f?`${dia(f.e)} · ${hm(f.e)} · ${ocupadas(f)} PSN${f.est?' (estimado)':''}`:`🔴 Ahora${TVT.live?' · foto de las '+hm(TVT.live.epoch):''}`;
     $('tvLinVivo').classList.toggle('on',!TVT.t);
-    $('tvLinN').textContent=`${n} fotos guardadas, desde ${dia(t0)} ${hm(t0)}, del robot (cada 5 min cuando GitHub lo deja correr) y las que esta página ha traído; quedan guardadas en este navegador.`;
+    const nE=F.filter(x=>x.est).length;
+    $('tvLinN').textContent=`${n-nE} fotos guardadas, del robot (cada 5 min cuando GitHub lo deja correr) y las que esta página ha traído; quedan guardadas en este navegador.`+(nE?` Las barras rayadas (${nE}) son horas sin foto, estimadas con las llegadas y salidas reales de OpenSky y los criterios de asignación. Desde ${dia(t0)} ${hm(t0)}.`:` Desde ${dia(t0)} ${hm(t0)}.`);
     document.body.classList.toggle('tv-pasado',!!TVT.t);
   }
   const hh=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',hour12:true}).format(new Date(ts*1000)).replace(/\s?a\.\s?m\.|\s?p\.\s?m\./,m=>/p/.test(m)?'p':'a');

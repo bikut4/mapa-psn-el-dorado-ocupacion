@@ -2072,3 +2072,8 @@ body.tv-pasado .tv-lin{box-shadow:0 0 0 2px var(--primary,#1d4ed8),0 10px 30px #
 /* ===== v108: rotación: con qué vuelo llegó el avión que sale ===== */
 .tvf-rot{display:inline-block;margin-top:2px;color:var(--text-secondary,#475569)}
 p.tvf-rot{display:block;font-size:.8rem}
+/* ===== v111: operación real hacia atrás (robot) ===== */
+.tv-lin .lin-strip i.est{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--primary,#1d4ed8) 35%,transparent) 0 3px,transparent 3px 6px)}
+.tv-lin .lin-strip i.est.now{background:var(--danger,#dc2626)}
+.per-robot{font-size:.74rem;color:var(--text-secondary,#475569)}
+.per-robot:empty{display:none}

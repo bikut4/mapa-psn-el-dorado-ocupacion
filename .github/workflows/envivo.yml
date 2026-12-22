@@ -15,7 +15,7 @@ concurrency:
 jobs:
   foto:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
       - name: Traer la foto anterior
@@ -27,12 +27,18 @@ jobs:
           OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
           OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
         run: python3 -I tools/envivo.py vivo
+      - name: Operación de los últimos días (llegadas y salidas)
+        continue-on-error: true
+        env:
+          OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
+          OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
+        run: python3 -I tools/semana.py vivo
       - name: Publicar
         run: |
           cd vivo
           git config user.name "robot-envivo"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A envivo.json tipos.json rutas.json historia.json historia
+          git add -A envivo.json tipos.json rutas.json historia.json historia semana.json
           # Un solo commit que se reemplaza: la rama no crece.
           git commit -q --amend -m "Foto en vivo" 2>/dev/null || git commit -q -m "Foto en vivo"
           git push -q --force origin HEAD:envivo

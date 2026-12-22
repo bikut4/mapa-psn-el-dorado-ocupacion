@@ -1,5 +1,19 @@
 # Historial
 
+## v111 — Una semana de operación real hacia atrás en todas las líneas del tiempo
+- El robot ahora trae de OpenSky las **llegadas y salidas reales de El Dorado de los últimos 7
+  días** (un día por consulta) y las va guardando hasta **60 días**. Los días ya cerrados no se
+  vuelven a pedir; hoy y ayer se renuevan cada 3 horas.
+- **Ocupación → periodo** y el **📊 Análisis técnico** tienen la fuente **🛰 Operación real**.
+  Si no has cargado archivos propios, se usa sola con los últimos 7 días y se va corriendo cada día.
+- **Línea del tiempo → 📅 Semana** muestra esos siete días reales (antes era el banco de pruebas),
+  y **📈 Periodo** sigue lo que elijas en Ocupación.
+- **Operación en tiempo real**: las horas sin foto del robot se llenan con **fotos estimadas**
+  (barras rayadas en la línea del tiempo): los vuelos son reales y la PSN sale de los criterios
+  de asignación, o la real si el robot vio dónde parqueó el avión.
+- Límites: OpenSky da la última señal en el aire al llegar y la primera al salir (no la hora en
+  calzos), procesa cada día en la noche (el día de hoy llega incompleto) y no trae la PSN.
+
 ## v110 — El botón ▾ de Operación en tiempo real vuelve a plegar el panel
 - En teléfono y tablet en vertical, el botón ▾ del panel no lo dejaba ocultar: cualquier toque
   dentro del panel lo volvía a abrir. Ya se pliega y se despliega normal.

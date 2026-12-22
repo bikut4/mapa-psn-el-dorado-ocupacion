@@ -41,7 +41,7 @@ if(PAGINA==='vivo')(function(){
     const viejo=edad!=null&&edad>20*60&&!(os&&os._hist);
     $('tvAct').className='tv-act'+(viejo?' viejo':'')+(!e?' sin':'')+(os&&os._hist?' hist':'');
     $('tvAct').innerHTML=os&&os._hist?
-      `<span class="tv-dot"></span><div><b>🕘 Viendo las ${hora(e)}</b><small>foto guardada de ${hace(edad).replace('hace ','hace ')} · toca <b>🔴 En vivo</b> en la línea del tiempo para volver</small></div>`:e?
+      `<span class="tv-dot"></span><div><b>🕘 Viendo las ${hora(e)}</b><small>${/^Estimado/.test(os.fuente||'')?'hora sin foto: estimada con llegadas y salidas reales de OpenSky y los criterios de asignación':'foto guardada de '+hace(edad)} · toca <b>🔴 En vivo</b> en la línea del tiempo para volver</small></div>`:e?
       `<span class="tv-dot"></span><div><b>Actualizado a las ${hora(e)}</b><small>${hace(edad)} · ${esc((os.fuente||'OpenSky').replace(/ \(ADS-B\)$/,''))}${os.red2&&(os.red2.aeronaves||[]).length?' + '+esc(os.red2.fuente.replace(/ \(ADS-B\)$/,'')):''}${VIVO.op?' + OPAIN':''}</small></div>`:
       `<span class="tv-dot"></span><div><b>${VIVO.err?'Sin datos en vivo':'Buscando datos en vivo…'}</b><small>${esc(VIVO.err||'')}</small></div>`;
     const prox=rev!=null?Math.max(0,60-rev):null;

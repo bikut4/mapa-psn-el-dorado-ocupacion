@@ -404,6 +404,7 @@
       <div class="psn-chips" id="perFuente">
         <button data-f="banco" class="on" title="Horarios públicos con rotaciones simuladas">🗓 Banco de pruebas</button>
         <button data-f="archivo" title="CSV o JSON del AODB, del FIDS o tuyo; puedes elegir varios a la vez">📄 Archivo propio</button>
+        <button data-f="robot" title="Llegadas y salidas reales de los últimos días que guarda el robot (OpenSky)">🛰 Operación real</button>
         <button data-f="red" title="Salidas y llegadas de OpenSky (histórico corto)">🌐 Traer de internet</button>
       </div>
       <div class="ocu-stamp" id="perVue"></div>
@@ -412,6 +413,7 @@
       <div class="lp-actions ocu-act"><button id="perRun">↻ Actualizar el periodo</button><button id="perSim">▶ Simular la franja</button><button id="perVer">⏱ Verlo en la línea del tiempo</button><button id="perCsv">⬇ Descargar la simulación</button></div>
       <input type="file" id="perFile" accept=".csv,.json,.txt,.tsv" multiple hidden>
       <div class="ocu-stamp" id="perEstado"></div>
+      <div class="ocu-stamp per-robot" id="perRobot"></div>
       <div id="perCurva" class="per-curva"></div>
       <!-- v79: línea del tiempo dentro del análisis -->
       <div class="per-mom">
@@ -503,7 +505,7 @@
         <div class="per-form"><label>Desde la hora <input type="time" id="anlH0" step="900"></label><label>Hasta la hora <input type="time" id="anlH1" step="900"></label></div></div>
       <div class="anl-f"><span class="mf-l">Días de la semana</span><div class="psn-chips per-dsem" id="anlDsem"></div>
         <span class="mf-l">Agrupar por</span><div class="psn-chips per-chips" id="anlAgr"><button data-g="hora">Hora del día</button><button data-g="dia">Día</button><button data-g="semana">Semana</button><button data-g="mes">Mes</button></div>
-        <span class="mf-l">Vuelos</span><div class="psn-chips per-chips" id="anlFuente"><button data-f="banco">🗓 Banco de pruebas</button><button data-f="archivo" title="Los archivos cargados en Ocupación → Cargar tiempos y PSN">📄 Mis archivos</button></div>
+        <span class="mf-l">Vuelos</span><div class="psn-chips per-chips" id="anlFuente"><button data-f="banco">🗓 Banco de pruebas</button><button data-f="archivo" title="Los archivos cargados en Ocupación → Cargar tiempos y PSN">📄 Mis archivos</button><button data-f="robot" title="Llegadas y salidas reales de los últimos días (robot, OpenSky)">🛰 Operación real</button></div>
         <span class="mf-l">Aviación general y militar</span><div class="psn-chips per-chips ga-modo" id="anlGa"></div></div>
     </div>
     <div class="lp-actions ocu-act"><button id="anlRun">↻ Analizar</button><button id="anlMant">🔧 Mantenimientos</button><button id="anlCsv">⬇ Descargar (CSV)</button></div>

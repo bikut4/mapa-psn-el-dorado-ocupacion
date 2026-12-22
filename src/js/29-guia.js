@@ -37,7 +37,7 @@
       ['#ltSide','El análisis',`A la derecha están las cifras, la curva, los movimientos y el uso de las posiciones. ${B('📊 Análisis','suave')} lo muestra u oculta.`,LTON],
       ['#openLin','Abre la línea',`${B('⏱ Línea del tiempo','suave')} abre la curva. Elige de dónde salen los datos (medido, operación del día o la semana), toca ${B('▶','suave')} para reproducir y ${B('▭ Solo la línea','suave')} para dejar solo la curva sobre el mapa.`,()=>!LTON()],
       ['#tvRef','Actualizar',`${B('🔄 Actualizar','suave')} trae ya la última foto del robot, sin esperar el minuto. ${B('🕘 Línea del tiempo','suave')} y ${B('🚪 Módulo Swing gate','suave')} muestran u ocultan esos módulos de abajo.`],
-      ['#tvLin','Línea del tiempo',`Cada foto se guarda. Mueve la línea, toca una barra o usa ◀ ▶ para volver a cualquier momento, ▶ para reproducir, y ${B('🔴 En vivo','mal')} para regresar a ahora.`],
+      ['#tvLin','Línea del tiempo',`Cada foto se guarda. Mueve la línea, toca una barra o usa ◀ ▶ para volver a cualquier momento, ▶ para reproducir, y ${B('🔴 En vivo','mal')} para regresar a ahora. Las barras rayadas son horas sin foto, estimadas con la operación real de la última semana.`],
       ['#tvSgMod','Módulo del Swing gate',`Solo en el esquema: cada PSN de puente flexible con sus dos salas (C nacional y B internacional) y cuál está activa según el vuelo que hay ahí.`],
       ['#nodes','El mapa',`Las posiciones se pintan según la hora elegida. Toca una para ver quién la ocupa.`],
       ['#ltMas','Mostrar',`${B('🗂 Mostrar','suave')} trae Ver todo el aeropuerto, mapa real o esquema, ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')}.`,LTON],
