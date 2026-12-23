@@ -246,7 +246,7 @@ var FOTO=(function(){
         F.listos++;if(F.listos%10===0)avisa();
       }
     }
-    await Promise.all([uno(),uno(),uno(),uno()]);
+    await Promise.all([1,2,3,4,5,6].map(uno));
     if(yo!==turno)return;
     F.estado=mal>=8?'pausa':'lista';avisa();
   };

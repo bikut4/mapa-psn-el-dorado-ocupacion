@@ -3555,7 +3555,7 @@ var FOTO=(function(){
         F.listos++;if(F.listos%10===0)avisa();
       }
     }
-    await Promise.all([uno(),uno(),uno(),uno()]);
+    await Promise.all([1,2,3,4,5,6].map(uno));
     if(yo!==turno)return;
     F.estado=mal>=8?'pausa':'lista';avisa();
   };
@@ -7087,13 +7087,13 @@ const OBRA={
     const P=a=>'M'+a.map(p=>p[0]+' '+-p[1]).join('L'),Z=a=>P(a)+'Z';
     let h='';
     /* piso */
-    const piso=Z([[1334,860.5],[1395,860.5],[1395,878.5],[1503,881.5],[1524,881.5],[1524,861.5],[1514,861.5],[1514,812],[1510,812],[1510,727],[1504.7,727],[1504.7,668],[1326,668],[1326,706],[1334,714]]);
+    const piso=Z([[1334,860.5],[1395,860.5],[1395,878.5],[1503,881.5],[1524,881.5],[1524,861.5],[1514,861.5],[1514,812],[1511.3,812],[1511.3,727],[1504.7,727],[1504.7,668],[1326,668],[1326,706],[1334,714]]);
     h+=d(Z([[1326,669],[1391,669],[1391,627],[1345,627],[1333,641]]),'fill="'+ASF+'"');
     h+=d(piso,'fill="'+LOSA+'"');
     /* losas: tonos apenas distintos (siempre los mismos) y juntas */
     let s=7;const az=()=>(s=(s*16807)%2147483647)/2147483647,cl=['',''];
     for(let y=672;y<856;y+=7.5)for(let x=1342;x<1502;x+=7.5){const r=az();if(r<.42)cl[r<.24?0:1]+='M'+x+' '+-(y+7.5)+'h7.5v7.5h-7.5z';}
-    h+=d(cl[0],'fill="#000" opacity=".016"')+d(cl[1],'fill="#fff" opacity=".035"');
+    h+=d(cl[0],'fill="#000" opacity=".03"')+d(cl[1],'fill="#fff" opacity=".055"');
     let j='';for(let x=1342;x<1509;x+=7.5)j+='M'+x+' -858V-670';for(let y=672;y<859;y+=7.5)j+='M1335 '+-y+'H1504';
     h+=d(j,lin(JUNTA,.12,'opacity=".55"'));
     /* vías de vehículos: bordes y eje punteado */
