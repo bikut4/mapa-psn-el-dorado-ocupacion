@@ -2,9 +2,9 @@
 
 ## v150 — La foto del aeropuerto se descarga desde el inicio, y las PSN 62 a 68 ya se ven terminadas
 - La foto de fondo queda **limitada a la zona del aeropuerto**: el resto de la ciudad ya no se descarga ni se muestra.
-- La foto **empieza a bajar apenas abres la aplicación**, desde el menú, y queda guardada en el equipo. Son unos 120 MB
+- La foto **empieza a bajar apenas abres la aplicación**, desde el menú, y queda guardada en el equipo. Son unos 130 MB
   una sola vez, con el mayor detalle cerca de las PSN y los spots. La descarga cede el paso mientras mueves el mapa.
-  Con datos móviles solo baja la vista general (unos 30 MB) y con el ahorro de datos no baja nada por adelantado.
+  Con datos móviles solo baja la vista general (unos 35 MB) y con el ahorro de datos no baja nada por adelantado.
   Se apaga en **Capas → Descargar la foto del aeropuerto al abrir**. El mapa sigue abriendo sin fondo.
 - Cada cuadro de la foto pesa hasta diez veces menos que antes en la vista general, con el mismo detalle.
 - **Plataforma 62 a 68**: la foto de 2025 se tomó cuando estaba en obra. Encima va un **dibujo** de la plataforma terminada,
