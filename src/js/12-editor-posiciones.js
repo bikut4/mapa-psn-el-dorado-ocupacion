@@ -5,6 +5,9 @@ const POSK='psn_v30_pos';
 let POS={geo:{},esq:{},sz:{}};
 try{const s=JSON.parse(localStorage.getItem(POSK)||'{}');if(s.geo)POS.geo=s.geo;if(s.esq)POS.esq=s.esq;if(s.sz)POS.sz=s.sz;}catch(e){}
 POS.sz=POS.sz||{};PSZ=POS.sz;
+/* v150: 65 a 68 pasan a la ubicación oficial de la AIP solo si siguen donde se publicaron a ojo (si alguien las movió, se respetan) */
+{const V={65:[8524,5109],66:[8586,5035],67:[8642,4968],68:[8697,4901]};
+ for(const id in V){const p=POS.geo[id];if(p&&p.x===V[id][0]&&p.y===V[id][1]&&p.rot===127)delete POS.geo[id];}}
 for(const id in POS.geo)if(GEO.pos[id])Object.assign(GEO.pos[id],POS.geo[id]);
 for(const id in POS.esq)if(L[id])Object.assign(L[id],POS.esq[id]);
 const savePos=()=>{try{localStorage.setItem(POSK,JSON.stringify(POS));__touch();}catch(e){}};

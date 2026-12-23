@@ -87,6 +87,7 @@ a.card::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;back
 #instalar{margin:18px 0 0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 #instalar button{font:inherit;font-weight:700;font-size:.95rem;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--primary);color:var(--on-primary);cursor:pointer}
 #instalar small{color:var(--text-muted)}
+#fotoBaja{margin:16px 0 0;text-align:center;font-size:.85rem;color:var(--text-secondary)}
 footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center;max-width:640px;line-height:1.4}
 /* único botón visual dentro de las aplicaciones: claro / oscuro (esquina superior izquierda) */
 .tema-fab{position:fixed;z-index:31;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
@@ -226,6 +227,7 @@ footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center
   </div>
 </details>
 <div class="cl-ini"><button type="button" id="claveBot"></button></div>
+<p id="fotoBaja" role="status" hidden></p>
 <footer>Las reglas, posiciones y datos que cargues se comparten entre todas las secciones en este dispositivo: lo que cambies en Edición del mapa se ve en las demás.</footer>
 <script>
 /* v105: Flightradar24 (API oficial). Clave psn_v105_fr24 en este navegador; la lee 41-fr24.js en tiempo real. */
@@ -251,6 +253,10 @@ $('frProbar').onclick=function(){guarda();if(!C.token){est('Primero pega la clav
     var n=(j&&j.data||[]).length;est('✅ Conectado. Flightradar24 ve <b>'+n+'</b> aviones ahora mismo en El Dorado. Ya lo puedes usar en Operación en tiempo real.');});})
   .catch(function(e){est('No se pudo llamar a la API desde esta página ('+e.message+'). Si dice «Failed to fetch», el navegador bloqueó la llamada (Flightradar24 no permite llamadas desde una página web) o no hay internet. En ese caso se puede guardar la clave como secreto del repositorio para que la use el robot: pídelo.',true);});};
 pinta();})();
+</script>
+<script>
+/* v150: avance de la foto del aeropuerto (src/foto.js) */
+addEventListener('foto',function(){var e=document.getElementById('fotoBaja');e.textContent=FOTO.texto();e.hidden=!e.textContent;});
 </script>
 <script>
 /* abierto con doble clic (file://) hay que nombrar el index.html de cada carpeta */

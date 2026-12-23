@@ -1,5 +1,17 @@
 # Historial
 
+## v150 — La foto del aeropuerto se descarga desde el inicio, y las PSN 62 a 68 ya se ven terminadas
+- La foto de fondo queda **limitada a la zona del aeropuerto**: el resto de la ciudad ya no se descarga ni se muestra.
+- La foto **empieza a bajar apenas abres la aplicación**, desde el menú, y queda guardada en el equipo. Son unos 120 MB
+  una sola vez, con el mayor detalle cerca de las PSN y los spots. La descarga cede el paso mientras mueves el mapa.
+  Con datos móviles solo baja la vista general (unos 30 MB) y con el ahorro de datos no baja nada por adelantado.
+  Se apaga en **Capas → Descargar la foto del aeropuerto al abrir**. El mapa sigue abriendo sin fondo.
+- Cada cuadro de la foto pesa hasta diez veces menos que antes en la vista general, con el mismo detalle.
+- **Plataforma 62 a 68**: la foto de 2025 se tomó cuando estaba en obra. Encima va un **dibujo** de la plataforma terminada,
+  trazado con el plano oficial de la AIP (vigente desde el 9 de julio de 2026). Se apaga en **Capas → Plataforma 62–68 terminada**.
+- Las PSN **62 a 68** quedaron en su ubicación y orientación oficiales: 62, 63 y 64 miraban al lado contrario. Si ya habías
+  movido alguna en tu equipo, se respeta donde la dejaste.
+
 ## v149 — Foto aérea nítida del aeropuerto como fondo del mapa
 - En **Capas → Fondo del mapa** hay tres opciones nuevas con la foto aérea oficial de Bogotá de 2025: **clara** (la más
   limpia), **natural** y **marcas** (con más contraste, para leer los números de PSN, los spots y las líneas del piso).

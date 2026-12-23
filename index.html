@@ -140,6 +140,121 @@
   addEventListener('storage',function(e){if(e.key===KEY||e.key===null)aplica();});
   aplica();
 })();
+/* v150: la foto de fondo y su descarga.  Va en el menú y en todas las páginas, para empezar a bajar la foto
+   desde que se abre la aplicación (antes de llegar al mapa).
+   - FOTO.dentro(z,x,y): ¿el cuadro toca la zona del aeropuerto?  Fuera de ella no se pide nada.
+   - FOTO.url(tipo,z,x,y): dirección del cuadro.
+   - FOTO.baja(): descarga en segundo plano la zona del aeropuerto del fondo elegido y la deja guardada en el
+     equipo (caché psn-teselas-v1, la misma de sw.js); lo que ya está guardado no se vuelve a pedir. */
+var FOTO=(function(){
+  var CIRC=40075016.686,PKEY='psn_v29_prefs',CACHE='psn-teselas-v1';
+  var URLA='https://serviciosgis.catastrobogota.gov.co/image/rest/services/imagenesfunciones/orthourbana2025funcion/ImageServer/exportImage';
+  /* esquina noroccidental que no entró en el vuelo de 2025: ahí se ve Esri por debajo */
+  var HUECO={w:-74.1745,e:-74.1525,s:4.704,n:4.7185},HUECO_Z=17;
+  /* contorno del aeropuerto [lon,lat] y puntos (PSN y spots) donde se baja el mayor detalle: los pone tools/build.py */
+  var ZONA=[[-74.170691,4.711447],[-74.167896,4.714929],[-74.166184,4.715336],[-74.164652,4.714658],[-74.158117,4.709684],[-74.154512,4.714025],[-74.151762,4.714567],[-74.123415,4.693089],[-74.121838,4.691235],[-74.123731,4.688431],[-74.125488,4.686351],[-74.128598,4.688838],[-74.131167,4.689788],[-74.133465,4.685989],[-74.136124,4.683728],[-74.137837,4.684768],[-74.170691,4.709639]],PUNTOS=[[-74.14237,4.699198],[-74.142632,4.699455],[-74.142938,4.699654],[-74.143249,4.699998],[-74.143695,4.700391],[-74.143695,4.700663],[-74.144335,4.701002],[-74.144011,4.701449],[-74.143497,4.701305],[-74.143173,4.701056],[-74.14274,4.700749],[-74.142501,4.700468],[-74.142244,4.700396],[-74.142041,4.700577],[-74.141879,4.700188],[-74.141776,4.699939],[-74.141478,4.70012],[-74.141284,4.699822],[-74.14132,4.699555],[-74.140978,4.699238],[-74.14073,4.699437],[-74.140716,4.699166],[-74.140473,4.699351],[-74.140266,4.698981],[-74.140198,4.698718],[-74.139856,4.698944],[-74.139684,4.698546],[-74.139301,4.698153],[-74.138806,4.697918],[-74.138571,4.697651],[-74.138405,4.697434],[-74.138112,4.697597],[-74.13794,4.697145],[-74.137792,4.696919],[-74.137476,4.697068],[-74.1374,4.696579],[-74.137183,4.696742],[-74.136922,4.696616],[-74.136818,4.696141],[-74.136602,4.696304],[-74.136322,4.6962],[-74.136106,4.695842],[-74.135786,4.695598],[-74.135097,4.695535],[-74.135317,4.695241],[-74.135534,4.694947],[-74.13484,4.694481],[-74.13456,4.69478],[-74.134317,4.695105],[-74.13402,4.695503],[-74.143695,4.698017],[-74.143984,4.698248],[-74.144281,4.69847],[-74.144574,4.698696],[-74.14502,4.698895],[-74.14539,4.699157],[-74.145832,4.699252],[-74.14575,4.69899],[-74.146021,4.698999],[-74.146174,4.698754],[-74.146034,4.698524],[-74.146251,4.698356],[-74.145723,4.698225],[-74.14548,4.698058],[-74.145192,4.697823],[-74.144899,4.697619],[-74.144606,4.697398],[-74.144308,4.69719],[-74.144015,4.696968],[-74.14534,4.696403],[-74.145638,4.696611],[-74.145931,4.696833],[-74.146224,4.697054],[-74.146512,4.697276],[-74.146805,4.697497],[-74.147093,4.697714],[-74.138661,4.692107],[-74.138941,4.692216],[-74.138215,4.691935],[-74.138359,4.691705],[-74.137724,4.691492],[-74.137201,4.691099],[-74.136683,4.690706],[-74.136142,4.690312],[-74.135637,4.689914],[-74.142082,4.694129],[-74.141361,4.693509],[-74.140793,4.693138],[-74.140212,4.692691],[-74.139608,4.692234],[-74.142352,4.694142],[-74.142019,4.693866],[-74.141613,4.693604],[-74.141131,4.693369],[-74.141064,4.693107],[-74.140707,4.692881],[-74.140482,4.692691],[-74.140122,4.692433],[-74.139878,4.692252],[-74.139536,4.691972],[-74.135137,4.689684],[-74.134925,4.689507],[-74.135245,4.689435],[-74.135507,4.689358],[-74.135043,4.689259],[-74.134781,4.689168],[-74.134358,4.688842],[-74.134367,4.688042],[-74.134146,4.688336],[-74.133186,4.687608],[-74.133407,4.687314],[-74.133623,4.687025],[-74.1342,4.686699],[-74.134659,4.686848],[-74.134948,4.68707],[-74.135426,4.687278],[-74.135714,4.6875],[-74.135935,4.687757],[-74.133718,4.695119],[-74.133609,4.694866],[-74.13397,4.69464],[-74.134321,4.6943],[-74.134403,4.694038],[-74.132582,4.694422],[-74.132803,4.694129],[-74.133024,4.693839],[-74.13324,4.693545],[-74.133461,4.693292],[-74.16727,4.713921],[-74.166842,4.713939],[-74.16617,4.713776],[-74.165494,4.713618],[-74.166959,4.713455],[-74.167058,4.713039],[-74.166292,4.713053],[-74.165769,4.712659],[-74.164643,4.712632],[-74.130297,4.693545],[-74.131293,4.6943],[-74.132302,4.695051],[-74.133168,4.69473],[-74.133722,4.693993],[-74.133853,4.696227],[-74.135714,4.697642],[-74.126304,4.690529],[-74.136079,4.697018],[-74.136976,4.697696],[-74.137165,4.697841],[-74.138021,4.698488],[-74.138427,4.698795],[-74.139279,4.699437],[-74.140022,4.700002],[-74.141307,4.700975],[-74.141789,4.701336],[-74.143461,4.702042],[-74.144002,4.702942],[-74.144827,4.701843],[-74.145133,4.701436],[-74.144926,4.700287],[-74.143903,4.699514],[-74.144092,4.699406],[-74.145165,4.699971],[-74.144142,4.699198],[-74.146309,4.699876],[-74.146958,4.699012],[-74.146296,4.697864],[-74.145358,4.696964],[-74.144592,4.696575],[-74.147621,4.698126],[-74.142627,4.693111],[-74.141118,4.691972],[-74.137823,4.690181],[-74.136214,4.688965],[-74.13497,4.688024]];
+  function regla(g,lo,hi){return '&renderingRule='+encodeURIComponent(JSON.stringify({rasterFunction:'Stretch',rasterFunctionArguments:{StretchType:5,DRA:false,UseGamma:true,
+    Gamma:[g,g,g],Min:0,Max:255,Statistics:[0,0,0].map(function(){return [lo,hi,100,40];}),Raster:{rasterFunction:'ExtractBand',rasterFunctionArguments:{BandIDs:[0,1,2]}}}}));}
+  var TONO={a25c:[1.6,8,190],a25:null,a25m:[1,45,175]},REG={};
+  for(var k in TONO)REG[k]=TONO[k]?regla.apply(null,TONO[k]):'';
+  function tx(lon,z){return (lon+180)/360*Math.pow(2,z);}
+  function ty(lat,z){var r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);}
+  /* contorno en cuadros de cada acercamiento */
+  var PZ={};
+  function pol(z){return PZ[z]||(PZ[z]=ZONA.map(function(p){return [tx(p[0],z),ty(p[1],z)];}));}
+  function en(P,x,y){var r=false;for(var i=0,j=P.length-1;i<P.length;j=i++){var a=P[i],b=P[j];
+    if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r;}return r;}
+  function lado(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+  function corta(a,b,c,d){return lado(a,b,c)*lado(a,b,d)<0&&lado(c,d,a)*lado(c,d,b)<0;}
+  function dentro(z,x,y){
+    var P=pol(z),C=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],i,j;
+    if(!P.length)return true;
+    for(i=0;i<4;i++)if(en(P,C[i][0],C[i][1]))return true;
+    for(i=0;i<P.length;i++){var a=P[i],b=P[(i+1)%P.length];
+      if(a[0]>=x&&a[0]<=x+1&&a[1]>=y&&a[1]<=y+1)return true;
+      for(j=0;j<4;j++)if(corta(a,b,C[j],C[(j+1)%4]))return true;}
+    return false;
+  }
+  function enHueco(z,x,y){return x+1>tx(HUECO.w,z)&&x<tx(HUECO.e,z)&&y+1>ty(HUECO.n,z)&&y<ty(HUECO.s,z);}
+  function url(t,z,x,y){
+    if(t==='sat')return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
+    if(!(t in TONO))return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';
+    /* el servicio no trae cuadros hechos: se le pide el rectángulo exacto a 512 px.  Con transparencia solo
+       donde el vuelo no llegó; en lo demás JPG, que pesa hasta diez veces menos */
+    var M=CIRC/2,q=CIRC/Math.pow(2,z);
+    return URLA+'?bbox='+[x*q-M,M-(y+1)*q,(x+1)*q-M,M-y*q].map(function(v){return v.toFixed(3);}).join(',')+
+      '&bboxSR=3857&imageSR=3857&size=512,512&format='+(enHueco(z,x,y)?'jpgpng':'jpg')+'&f=image'+REG[t];
+  }
+  function cuadros(z,f){
+    var P=pol(z),X=P.map(function(p){return p[0];}),Y=P.map(function(p){return p[1];}),o=[];
+    for(var y=Math.floor(Math.min.apply(0,Y));y<=Math.max.apply(0,Y);y++)
+      for(var x=Math.floor(Math.min.apply(0,X));x<=Math.max.apply(0,X);x++)if((!f||f(x,y))&&dentro(z,x,y))o.push([z,x,y]);
+    return o;
+  }
+  /* cuadros a menos de unos 65 m de una PSN o un spot, para el acercamiento de mayor detalle */
+  function cerca(z){var r=65/(CIRC*.9966/Math.pow(2,z)),Q=PUNTOS.map(function(p){return [tx(p[0],z)-.5,ty(p[1],z)-.5];});
+    return function(x,y){for(var i=0;i<Q.length;i++)if(Math.hypot(Q[i][0]-x,Q[i][1]-y)<r)return true;return false;};}
+  /* la terminal primero, después lo demás */
+  var CEN=[-74.1385,4.6975];
+  function orden(L){return L.sort(function(a,b){function d(c){return Math.hypot(c[1]+.5-tx(CEN[0],c[0]),c[2]+.5-ty(CEN[1],c[0]))/Math.pow(2,c[0]);}
+    return a[0]-b[0]||d(a)-d(b);});}
+  function lista(t,corta){
+    var L=[],z,u=function(t){return function(c){return url(t,c[0],c[1],c[2]);};};
+    if(t==='sat'){for(z=15;z<=(corta?17:18);z++)L=L.concat(orden(cuadros(z)));return L.map(u('sat'));}
+    if(!(t in TONO))return []; /* OpenStreetMap no permite bajar zonas enteras: solo lo que se ve */
+    for(z=14;z<=(corta?18:19);z++)L=L.concat(orden(cuadros(z)));
+    L=L.map(u(t));
+    var h=cuadros(HUECO_Z,function(x,y){return enHueco(HUECO_Z,x,y);}).map(u('sat'));
+    return h.concat(L,corta?[]:orden(cuadros(20,cerca(20))).map(u(t)));
+  }
+  function prefs(){try{return JSON.parse(localStorage.getItem(PKEY)||'{}')||{};}catch(e){return {};}}
+  function tipo(){var p=prefs();return p.v149&&(p.tipo in TONO||p.tipo==='sat'||p.tipo==='osm')?p.tipo:'a25c';}
+  var F={HUECO:HUECO,HUECO_Z:HUECO_Z,ZONA:ZONA,TONO:TONO,regla:REG,url:url,dentro:dentro,enHueco:enHueco,lista:lista,
+    total:0,listos:0,estado:'',ocupado:null}; /* ocupado(): la página avisa que se está moviendo el mapa o cargando lo que se ve */
+  var turno=0;
+  function avisa(){try{dispatchEvent(new Event('foto'));}catch(e){}}
+  F.texto=function(){
+    if(F.estado==='baja')return '📷 Descargando la foto del aeropuerto: '+Math.floor(100*F.listos/Math.max(1,F.total))+' %';
+    if(F.estado==='lista')return F.corta?'📷 Vista general de la foto guardada. Con datos móviles, el detalle se baja al acercarte o al conectarte a wifi.':'📷 Foto del aeropuerto guardada en este equipo.';
+    if(F.estado==='pausa')return '📷 La descarga de la foto quedó en pausa: sigue la próxima vez que abras la aplicación con internet.';
+    return '';
+  };
+  F.para=function(){turno++;F.estado='';avisa();};
+  F.baja=async function(t){
+    var yo=++turno,p=prefs(),con=navigator.connection||{};
+    t=t||tipo();F.estado='';
+    /* con el ahorro de datos del teléfono, con la casilla apagada o abierta desde un archivo no se baja nada por adelantado */
+    if((p.lay&&p.lay.pre===false)||con.saveData||!/^http/.test(location.protocol)||!('caches' in window)){avisa();return;}
+    F.corta=con.type==='cellular';
+    var c,ya=new Set();
+    try{c=await caches.open(CACHE);(await c.keys()).forEach(function(r){ya.add(r.url);});}catch(e){return;}
+    if(yo!==turno)return;
+    var L=lista(t,F.corta),Q=L.filter(function(u){return !ya.has(u);}),mal=0,i=0;
+    F.total=L.length;F.listos=L.length-Q.length;F.estado=!L.length?'':Q.length?'baja':'lista';avisa();
+    async function uno(){
+      while(i<Q.length&&yo===turno&&mal<8){
+        if(F.ocupado&&F.ocupado()){await new Promise(function(r){setTimeout(r,300);});continue;}
+        var u=Q[i++];
+        try{
+          var r=await fetch(u,{mode:'cors',credentials:'omit',priority:'low'});
+          if(!r.ok)throw 0;
+          /* si el trabajador de la aplicación ya manda en la página, él la guarda */
+          if(navigator.serviceWorker&&navigator.serviceWorker.controller)await r.arrayBuffer();else await c.put(u,r);
+          mal=0;
+        }catch(e){mal++;Q.push(u);if(Q.length>L.length+60)mal=8;await new Promise(function(r){setTimeout(r,1500);});continue;}
+        if(yo!==turno)return;
+        F.listos++;if(F.listos%10===0)avisa();
+      }
+    }
+    await Promise.all([uno(),uno(),uno(),uno()]);
+    if(yo!==turno)return;
+    F.estado=mal>=8?'pausa':'lista';avisa();
+  };
+  addEventListener('online',function(){if(F.estado==='pausa')F.baja();});
+  addEventListener('load',function(){setTimeout(function(){if(!F.estado)F.baja();},1500);});
+  return F;
+})();
+window.FOTO=FOTO;
 
 /* ===== v128: textos editables =====
    Una sola pieza que llevan el menú de inicio, todas las secciones, el editor (textos/), Swing gate y
@@ -569,6 +684,7 @@ a.card::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;back
 #instalar{margin:18px 0 0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 #instalar button{font:inherit;font-weight:700;font-size:.95rem;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--primary);color:var(--on-primary);cursor:pointer}
 #instalar small{color:var(--text-muted)}
+#fotoBaja{margin:16px 0 0;text-align:center;font-size:.85rem;color:var(--text-secondary)}
 footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center;max-width:640px;line-height:1.4}
 /* único botón visual dentro de las aplicaciones: claro / oscuro (esquina superior izquierda) */
 .tema-fab{position:fixed;z-index:31;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
@@ -708,6 +824,7 @@ footer{margin-top:26px;color:var(--text-muted);font-size:.8rem;text-align:center
   </div>
 </details>
 <div class="cl-ini"><button type="button" id="claveBot"></button></div>
+<p id="fotoBaja" role="status" hidden></p>
 <footer>Las reglas, posiciones y datos que cargues se comparten entre todas las secciones en este dispositivo: lo que cambies en Edición del mapa se ve en las demás.</footer>
 <script>
 /* v105: Flightradar24 (API oficial). Clave psn_v105_fr24 en este navegador; la lee 41-fr24.js en tiempo real. */
@@ -733,6 +850,10 @@ $('frProbar').onclick=function(){guarda();if(!C.token){est('Primero pega la clav
     var n=(j&&j.data||[]).length;est('✅ Conectado. Flightradar24 ve <b>'+n+'</b> aviones ahora mismo en El Dorado. Ya lo puedes usar en Operación en tiempo real.');});})
   .catch(function(e){est('No se pudo llamar a la API desde esta página ('+e.message+'). Si dice «Failed to fetch», el navegador bloqueó la llamada (Flightradar24 no permite llamadas desde una página web) o no hay internet. En ese caso se puede guardar la clave como secreto del repositorio para que la use el robot: pídelo.',true);});};
 pinta();})();
+</script>
+<script>
+/* v150: avance de la foto del aeropuerto (src/foto.js) */
+addEventListener('foto',function(){var e=document.getElementById('fotoBaja');e.textContent=FOTO.texto();e.hidden=!e.textContent;});
 </script>
 <script>
 /* abierto con doble clic (file://) hay que nombrar el index.html de cada carpeta */
