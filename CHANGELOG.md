@@ -1,5 +1,18 @@
 # Historial
 
+## v151 — Centro de turno, una aplicación nueva
+Está en el menú de inicio y en **☰ Menú** de todas las secciones. Las demás secciones siguen igual.
+- **Ahora**: los conflictos de las próximas 3 horas, lo que entra y sale en 90 minutos, los cierres por NOTAM y cada posición con
+  su estado. Con la barra de la hora ves cómo va a quedar más tarde. También avisa si un avión se ve en una PSN distinta a la del plan.
+- **Ubicar**: escribes el vuelo o el tipo de avión y la hora, y salen las mejores posiciones con la razón de cada una y por qué
+  las otras no sirven. Usa las mismas restricciones y criterios de asignación del mapa.
+- **Plan**: el turno dibujado por posición. Los vuelos se traen de lo que se ve en vivo, del tablero de salidas, de Excel o a mano.
+  Marca dos aviones en la misma PSN, cierres por una vecina, tamaño, mantenimientos y NOTAM. Si una PSN falla, la sacas de
+  servicio y propone a dónde mover cada vuelo. Todo se puede deshacer.
+- **Novedades**: bitácora del turno y **entrega de turno** que se arma sola, para compartir por WhatsApp o imprimir.
+- **Tiempos**: cronómetro para medir en plataforma remolques, entradas, empujes y tránsitos, con el tiempo típico de cada uno.
+- Lo que anotas queda en ese equipo. Para pasarle el turno a otro, se descarga una copia y se carga allá.
+
 ## v150 — La foto del aeropuerto se descarga desde el inicio, y las PSN 62 a 68 ya se ven terminadas
 - La foto de fondo queda **limitada a la zona del aeropuerto**: el resto de la ciudad ya no se descarga ni se muestra.
 - La foto **empieza a bajar apenas abres la aplicación**, desde el menú, y queda guardada en el equipo. Son unos 130 MB

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Centro de turno">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<title>El Dorado · Centro de turno</title>
+<script>
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
+  addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});});
+/*@@ESTILO@@*/
+/*@@TEXTOS@@*/
+</script>
+<style>
+/*@@CSS@@*/
+</style>
+</head>
+<body>
+<header class="cab" id="cab">
+  <button class="tema" id="tema" type="button" aria-label="Versión oscura">🌙</button>
+  <div class="cab-t"><span class="etq">SKBO · BOG</span><h1>🧭 Centro de turno</h1></div>
+  <div class="cab-h"><b id="reloj"></b><small id="fecha"></small></div>
+  <button class="ayuda" data-a="guia" type="button" aria-label="Guía: cómo usar la aplicación" title="Guía: cómo usar la aplicación">ⓘ</button>
+</header>
+<nav class="nav" id="nav" aria-label="Partes de la aplicación">
+  <button type="button" data-tab="ahora"><i>📍</i><span>Ahora</span><em id="nAhora" hidden></em></button>
+  <button type="button" data-tab="ubicar"><i>🎯</i><span>Ubicar</span></button>
+  <button type="button" data-tab="plan"><i>📅</i><span>Plan</span><em id="nPlan" hidden></em></button>
+  <button type="button" data-tab="nov"><i>📝</i><span>Novedades</span><em id="nNov" hidden></em></button>
+  <button type="button" data-tab="cron"><i>⏱️</i><span>Tiempos</span><em id="nCron" hidden></em></button>
+  <button type="button" data-a="menu" class="b-menu"><i>☰</i><span>Menú</span></button>
+</nav>
+<main id="pag"></main>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<div id="aviso" role="status" aria-live="polite" hidden></div>
+<section id="impreso" aria-hidden="true"></section>
+<input type="file" id="arch" hidden>
+<script>
+/*@@APP@@*/
+</script>
+</body>
+</html>
