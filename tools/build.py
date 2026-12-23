@@ -30,18 +30,25 @@ EST=leer('src/estilo.js')
 TXJ=leer('src/textos.js')
 # v140: la clave de los módulos de edición va siempre después de los textos (mismo lugar en todas las páginas)
 CLV=leer('src/clave.js');TXJ+=CLV
+# v150: la foto de fondo (src/foto.js) va en el menú y en las páginas del mapa: la zona del aeropuerto
+# (data/zona_foto.json, en unidades del mapa) y los puntos de más detalle pasan a longitud y latitud
+G=json.loads(leer('data/geo_mapa.json'))
+def ll(p):return [round(G['lon0']+(p[0]/G['S']+G['EMIN'])/G['KX'],6),round(G['lat0']+(G['NMAX']-p[1]/G['S'])/G['KY'],6)]
+FOT=leer('src/foto.js')
+for a,b in (('/*@@ZONA@@*/[]',[ll(p) for p in json.loads(leer('data/zona_foto.json'))]),('/*@@PUNTOS@@*/[]',[ll((p['x'],p['y'])) for p in list(G['pos'].values())+G['spots']])):
+    assert FOT.count(a)==1,a;FOT=FOT.replace(a,json.dumps(b,separators=(',',':')))
 sys.path.insert(0,R+'tools');sys.dont_write_bytecode=True;import textos
 def incr(o):return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','<\\/').replace('\u2028','').replace('\u2029','')
 menu=leer('src/menu.html');assert '/*@@ESTILO@@*/' in menu and '/*@@TEXTOS@@*/' in menu
 menu=menu.replace('/*@@TEXTOS@@*/',TXJ)
-salida={'index.html':menu.replace('/*@@ESTILO@@*/',EST),'manifest.webmanifest':leer('src/pwa/manifest.webmanifest')}
+salida={'index.html':menu.replace('/*@@ESTILO@@*/',EST+FOT),'manifest.webmanifest':leer('src/pwa/manifest.webmanifest')}
 for m,d,nom in PAGINAS:
     head=leer('src/head.html');assert TIT in head
     head=head.replace(TIT,'<title>El Dorado · '+nom+' (PSN)</title>')
     j=js.replace("'/*%PAGINA%*/'","'"+m+"'",1)
     # cada parte ya termina en salto de línea; se pegan tal cual
     salida[d+'/index.html']=(head+'<style>\n'+leer('src/styles.css')+'</style>\n'+
-        leer('src/body.html')+'<script>\n'+EST+TXJ+j+'</script>\n'+leer('src/tail.html'))
+        leer('src/body.html')+'<script>\n'+EST+FOT+TXJ+j+'</script>\n'+leer('src/tail.html'))
 ed=leer('src/textos.html')
 for a,b in (('/*@@ESTILO@@*/',EST),('/*@@TEXTOS@@*/',TXJ),('/*@@CATALOGO@@*/[]',incr(textos.catalogo(R))),('/*@@PASOS@@*/null',textos.pasos_js(leer('src/js/29-guia.js'))),('/*@@PASOSW@@*/null',textos.pasos_swing(leer('src/vendor/swing-gate.html')))):
     assert ed.count(a)==1,a;ed=ed.replace(a,b)

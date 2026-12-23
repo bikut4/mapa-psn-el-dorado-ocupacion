@@ -1,10 +1,10 @@
 /* v83: trabajador de la app instalable.  Lo arma tools/build.py; la versión cambia con cada armado,
    así el celular descarga las páginas nuevas la próxima vez que abra con internet.
    - Páginas: primero la red (para tener siempre la última versión) y, sin internet, la copia guardada.
-   - Teselas del satélite y del mapa: se guardan las que se van viendo (hasta TMAX) para usarlas sin internet.
+   - Teselas del satélite y del mapa: se guardan las que se van viendo (hasta TMAX) para usarlas sin internet.  v150: src/foto.js pide por adelantado la zona del aeropuerto.
    - Datos en vivo (OpenSky, ocupación publicada): siempre de la red, nunca de la copia. */
-const VER='044b79d3b4';
-const APP='psn-app-'+VER, TES='psn-teselas-v1', TMAX=2500;
+const VER='8af4422e7e';
+const APP='psn-app-'+VER, TES='psn-teselas-v1', TMAX=7000;
 const BASE=['./','restricciones/','ocupacion/','linea-del-tiempo/','edicion/','tiempo-real/','tiempo-real/swing.html','plataforma/','notam/','textos/','manifest.webmanifest',
   'icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{
@@ -24,7 +24,9 @@ self.addEventListener('activate',e=>{
   })());
 });
 const esTesela=u=>/serviciosgis\.catastrobogota\.gov\.co|server\.arcgisonline\.com|tile\.openstreetmap\.org/.test(u.hostname);
+let puestos=0;
 async function recorta(){
+  if(++puestos%100)return; /* contar miles de cuadros cuesta: se revisa cada 100 */
   const c=await caches.open(TES),ks=await c.keys();
   for(let i=0;i<ks.length-TMAX;i++)await c.delete(ks[i]);
 }
@@ -33,7 +35,7 @@ self.addEventListener('fetch',e=>{
   const u=new URL(r.url);
   if(esTesela(u)){
     e.respondWith(caches.open(TES).then(async c=>{
-      const g=await c.match(r);if(g)return g;
+      const g=await c.match(r,{ignoreVary:true});if(g)return g;
       const n=await fetch(r);
       if(n&&(n.ok||n.type==='opaque')){c.put(r,n.clone());recorta();}
       return n;
