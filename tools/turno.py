@@ -60,7 +60,7 @@ def arma(leer,datos,cadena,est,txj):
          "const P=DATA.positions,RULES=DATA.rules,IDS=Object.keys(P),CATS=['B','C','D','E','F'];\n"
          +leer('src/turno/base.js'))
     m=''.join(corta(leer('src/js/'+f+'.js'),a,b,f) for f,a,b in CORTES)
-    cod=pre+datos(m+leer('src/js/49-notam-datos.js'))+leer('src/turno/turno.js')
+    cod=pre+datos(m+leer('src/js/49-notam-datos.js'))+leer('src/turno/turno.js').replace('/*@auto@*/',leer('src/turno/auto.js'))
     h=leer('src/turno/turno.html')
     for a,b in (('/*@@ESTILO@@*/',est),('/*@@TEXTOS@@*/',txj),('/*@@CSS@@*/',leer('src/turno/turno.css')),('/*@@APP@@*/',cod)):
         assert h.count(a)==1,a;h=h.replace(a,b)

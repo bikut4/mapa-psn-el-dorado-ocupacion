@@ -91,7 +91,8 @@ def red2_consulta():
 
 def airplanes_live(url):
     j = get(url)
-    ahora = int((j.get('now') or time.time() * 1000) / 1000)
+    ahora = j.get('now') or time.time()
+    ahora = int(ahora / 1000 if ahora > 1e11 else ahora)      # adsb.fi da segundos; las otras, milisegundos
     vistos = {}
     for a in j.get('ac') or j.get('aircraft') or []:
         lat, lon = a.get('lat'), a.get('lon')

@@ -167,7 +167,7 @@ def catalogo(R):
         if b.startswith('29-guia'):s=sin_pasos(s)
         try:de_js(s,en(SEC.get(b[:2],'Otros')))
         except (IndexError,ValueError) as e:print('textos.py: no pude leer',b,'(',e,') — sus textos no salen en la lista')
-    saca_html(re.sub(r'/\*@@\w+@@\*/','',leer('src/turno/turno.html')),en('Centro de turno'));de_js(leer('src/turno/turno.js'),en('Centro de turno'))
+    saca_html(re.sub(r'/\*@@\w+@@\*/','',leer('src/turno/turno.html')),en('Centro de turno'));de_js(leer('src/turno/turno.js')+leer('src/turno/auto.js'),en('Centro de turno'))
     s=leer('src/vendor/swing-gate.html');a,b=s.index(SWP[0]),s.index(SWP[1])
     saca_html((s[:a]+'{let k=0,nivAntes'+s[b+len(SWP[1]):]).replace(leer('src/textos.js'),''),en('Swing gate'))
     for t in json.loads(leer('src/vendor/estudio-textos.json')):en('Estudio de restricciones')(t)

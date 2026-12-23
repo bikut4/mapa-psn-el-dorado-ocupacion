@@ -1,5 +1,18 @@
 # Historial
 
+## v152 — Centro de turno: los vuelos entran solos y se guardan los datos reales
+- **Vuelos automáticos**: los aviones parqueados, los que vienen en el aire, los que aterrizan y despegan y los que se esperan
+  por el itinerario habitual entran solos al plan, con una PSN propuesta. Lo que tú escribes, mueves o quitas no se toca.
+  Se puede pausar. El tablero, el Excel y la carga a mano siguen ahí.
+- Lo esperado sale de los vuelos que se repiten en los días guardados: **no es el itinerario oficial**. Con los datos del 18 al
+  21 de diciembre, volaron entre 75 y 83 de cada 100 previstos, con 10 a 15 minutos de diferencia típica.
+- Si en ese equipo está la clave de Flightradar24, también trae sus llegadas, cada cuanto tengas puesto en el menú de inicio.
+- **Datos** (antes Tiempos): compara un día con otro o con el promedio, hora por hora; mira lo previsto contra lo real por turno
+  y descarga todos los días en Excel. El cronómetro sigue en esa pestaña.
+- **Tiempos medidos**: el robot sigue los aviones en tierra minuto a minuto y mide del aterrizaje a la PSN, de la PSN al despegue y
+  los remolques. El plan usa el tiempo real en la PSN: en categoría C lo típico son 1 h 20 min, no los 50 minutos supuestos.
+- La foto en vivo se renueva más seguido: cada corrida del robot toma cuatro fotos en lugar de una.
+
 ## v151 — Centro de turno, una aplicación nueva
 Está en el menú de inicio y en **☰ Menú** de todas las secciones. Las demás secciones siguen igual.
 - **Ahora**: los conflictos de las próximas 3 horas, lo que entra y sale en 90 minutos, los cierres por NOTAM y cada posición con

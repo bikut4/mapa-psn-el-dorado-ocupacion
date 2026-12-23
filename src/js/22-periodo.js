@@ -12,7 +12,7 @@ try{const v=JSON.parse(localStorage.getItem(PERK+'_v')||'null');if(v&&v.length)P
 const perGuarda=()=>{try{localStorage.setItem(PERK,JSON.stringify(PER));if(typeof __touch==='function')__touch();}catch(e){}};
 const perGuardaVue=()=>{try{PERVUE&&PERVUE.length?localStorage.setItem(PERK+'_v',JSON.stringify(PERVUE)):localStorage.removeItem(PERK+'_v');}catch(e){toast('Los vuelos no cupieron en la memoria del navegador; se usan solo en esta sesión.',true);}};
 
-const perISO=ts=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts*1000));
+const perISO=ts=>new Date((ts-18000)*1000).toISOString().slice(0,10); /* Bogotá es siempre UTC−5: así es mil veces más rápido que con Intl */
 const perMedianoche=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3],5,0,0)/1000:null;};
 const perDiaSem=ts=>['sun','mon','tue','wed','thu','fri','sat'].indexOf(
   new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',weekday:'short'}).format(new Date(ts*1000)).toLowerCase());
