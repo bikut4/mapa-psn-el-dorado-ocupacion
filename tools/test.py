@@ -30,7 +30,7 @@ with sync_playwright() as p:
         pg.goto(U+'index.html');pg.wait_for_timeout(300)
         menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
-        menu=menu==9 and pg.evaluate("PAGINA")=='restr'
+        menu=menu==10 and pg.evaluate("PAGINA")=='restr'
         guia=pg.evaluate("!!(window.__guia&&__guia.abierta())")   # v89: la guía se abre sola la primera vez
         pg.evaluate("__guia.cierra();document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
         guia=guia and pg.is_visible('#openRules')
@@ -190,6 +190,16 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           return a&&b&&(await h(N.rep.excel(),2))==='PK'&&(await h(N.rep.pdf(),5))==='%PDF-'&&(await h(N.rep.imagen(),4)).endsWith('PNG')&&(await h(N.rep.excel2(),2))==='PK'&&(await h(N.rep.excelAmbos(),2))==='PK'&&(await h(N.rep.pdf2(),5))==='%PDF-'&&(await h(N.rep.imagen2(),4)).endsWith('PNG')&&N.rep.detalle().g.reduce((a,g)=>a+g[1].length,0)===14;})()""")
         notam=notam and inf and rep
         menu=menu and notam and pg.is_visible('#ntPanel')
+        # v151: Centro de turno: el ejemplo, mismo cálculo de cierres que el mapa, conflictos, reubicar, novedades y nada se desborda
+        pg.goto(U+'turno/index.html');pg.wait_for_timeout(400);tur=pg.is_visible('.guia');pg.click('[data-a=gS]')
+        tur=tur and pg.evaluate("""(()=>{for(const s of IDS)for(const c of CATS){if(s==='G8'||c<P[s].min||c>P[s].max)continue;const m=computeAffectedFor(s,null,c);
+            for(const t of IDS){const e=m.get(t),r=t!==s&&regla({psn:s,cat:c},{psn:t,cat:P[t].max});if(t!==s&&!!(e&&e.kind==='blocked')!==!!(r&&r.c==='queda cerrada'))return false;}}
+          S.cfg.auto=0;ponTurno('n','2026-12-22');const T='Vuelo llegada;Llegada;Vuelo;Salida;PSN;Tipo\\nAV 1;23:10;AV 2;00:40;74;A320\\nLA 1;00:10;LA 2;01:00;74;A320';
+          const a=mete(deArchivo(T).o),b=mete(deArchivo(T).o);guarda('plan');const c=conflictos().filter(x=>x.s==='mal').length===1;
+          const r=reubica(['74'],W().a,W().b),d=r.length===2&&r.every(x=>x.q.length&&x.q[0].id!=='74');return a.n===2&&b.n===0&&S.plan.length===2&&c&&d;})()""")
+        pg.evaluate("AC.ejemplo()")
+        for h in ('ahora','ubicar','plan','nov','cron'):pg.click('[data-tab='+h+']');tur=tur and pg.evaluate("document.documentElement.scrollWidth<=innerWidth&&!!$('pag').textContent")
+        menu=menu and tur and pg.evaluate("S.plan.length>100&&S.plan.every(m=>P[m.psn])")
         # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
         pg.goto(U+'textos/index.html');pg.wait_for_timeout(300)
         txt=pg.evaluate("document.querySelectorAll('.it').length")>=60
@@ -199,8 +209,8 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
         menu=menu and txt
         ok=(guia and menu and esq and n>130 and afecta>0 and ocup and lin>0 and oper>300 and pasos==96 and sem>2000 and semp==336 and capas
             and per>2000 and perp==336 and perc>=5 and permn>10 and permx<=137 and not errs)
-        print(('OK  ' if ok else 'FALLA')+'  %-11s textos=%s plataforma=%s notam=%s guía=%s manto/análisis=%s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
-              nombre,txt,plat,notam,guia,mant and anl,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
+        print(('OK  ' if ok else 'FALLA')+'  %-11s turno=%s textos=%s plataforma=%s notam=%s guía=%s manto/análisis=%s menú=%s esquema=%s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
+              nombre,tur,txt,plat,notam,guia,mant and anl,menu,esq,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
         if not ok:fallos.append(nombre)
         if '--shot' in sys.argv:pg.screenshot(path=R+'tools/_shot_'+nombre+'.png')
         c.close()

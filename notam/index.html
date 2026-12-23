@@ -2589,6 +2589,7 @@ body.foto-aerea #mapWrap,body.foto-aerea #tileLayer{will-change:auto}
       <button data-m="ocu" title="Ocupación" role="menuitem">🛩️<span class="mlbl"> Ocupación</span></button>
       <button data-m="linea" title="Línea del tiempo" role="menuitem">⏱️<span class="mlbl"> Línea del tiempo</span></button>
       <button data-m="vivo" title="Operación en tiempo real" role="menuitem">🔴<span class="mlbl"> Operación en tiempo real</span></button>
+      <button data-m="turno" title="Centro de turno" role="menuitem">🧭<span class="mlbl"> Centro de turno</span></button>
       <button data-m="plat" title="Plataforma y spots" role="menuitem">🛞<span class="mlbl"> Plataforma y spots</span></button>
       <button data-m="notam" title="NOTAM del aeropuerto" role="menuitem">📢<span class="mlbl"> NOTAM del aeropuerto</span></button>
       <button data-m="edit" title="Edición del mapa" role="menuitem">✏️<span class="mlbl"> Edición del mapa</span></button>
@@ -3924,7 +3925,7 @@ window.FOTO=FOTO;
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
 (function(){var a=document.getElementById('sinApp');if(a)a.remove();})(); /* v122: la aplicación sí corre */
 var PAGINA='notam';
-var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma',notam:'notam'};
+var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma',notam:'notam',turno:'turno'}; /* v151: turno/ es una aplicación aparte (src/turno/), no una sección con mapa */
 var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa',vivo:'Operación en tiempo real',plat:'Plataforma y spots',notam:'NOTAM del aeropuerto'};
 /* v96: la apariencia (psn_v62_ap), los tamaños de la línea (psn_v55_tam) y claro/oscuro ya no son de cada
    página: se eligen en el menú de inicio (o con el botón 🌙) y valen para todas. */
@@ -7039,7 +7040,7 @@ function setModo(m,manual){
     :m==='linea'?'Pestaña de la línea del tiempo: recorre el día y mira avanzar la ocupación en el mapa.'
     :'Pestaña de restricciones: elige posiciones en el mapa y mira qué bloquean.');
 }
-document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>(b.dataset.m==='inicio'||PAG_EXT[b.dataset.m])?irPagina(b.dataset.m):setModo(b.dataset.m,true));
+document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>(b.dataset.m==='inicio'||b.dataset.m==='turno'||PAG_EXT[b.dataset.m])?irPagina(b.dataset.m):setModo(b.dataset.m,true));
 applyHud();renderHudList();
 applyHud();renderHudList();
 $('hudFab').onclick=()=>{

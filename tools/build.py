@@ -53,6 +53,9 @@ ed=leer('src/textos.html')
 for a,b in (('/*@@ESTILO@@*/',EST),('/*@@TEXTOS@@*/',TXJ),('/*@@CATALOGO@@*/[]',incr(textos.catalogo(R))),('/*@@PASOS@@*/null',textos.pasos_js(leer('src/js/29-guia.js'))),('/*@@PASOSW@@*/null',textos.pasos_swing(leer('src/vendor/swing-gate.html')))):
     assert ed.count(a)==1,a;ed=ed.replace(a,b)
 salida['textos/index.html']=ed
+# v151: Centro de turno, aplicación aparte (src/turno/) que toma de src/js/ las reglas y los criterios
+import turno
+salida['turno/index.html']=turno.arma(leer,datos,cadena,EST,TXJ)
 # v106: copia de la app de Swing gate (bikut4/mapa-psn-el-dorado, swing-gate/index.html) para verla
 # dentro de Operación en tiempo real. Se le agrega un puente: no guarda nada y recibe los vuelos.
 sg=leer('src/vendor/swing-gate.html');assert '</head>' in sg and '</body>' in sg
