@@ -589,6 +589,7 @@
     </div>
     <div class="lp-actions ocu-act"><button id="anlRun">↻ Analizar</button><button id="anlMant">🔧 Mantenimientos</button><button id="anlCsv">⬇ Descargar (CSV)</button></div>
     <div class="ocu-stamp" id="anlEstado"></div>
+    <details class="anl-sec cdias" id="anlComp"><summary>📅 Comparar días guardados</summary><div id="anlCompOut"></div></details>
     <div id="anlOut"></div>
   </div>
 </div>
@@ -602,7 +603,7 @@
       <div class="lp-actions ocu-act"><button id="linOpen">⏱ Abrir línea del tiempo</button></div>
       <div class="ocu-stamp" id="linResumen"></div>
       <div id="linUso"></div>
-      <small class="lp-note">Dos líneas del tiempo: <b>Medido</b> (últimas 18 h, nivel real de ADS-B) y <b>Operación del día</b> (banco de pruebas con las 446 salidas del día y sus rotaciones, 00:00 a 24:00). Recorre de 15 en 15 min. El mapa resalta las ocupadas y, en rojo, las cerradas por restricción. Las aeronaves en tierra son las que midió el ADS-B; el reparto entre posiciones usa los criterios de la asignación sugerida.</small>
+      <small class="lp-note">Las líneas del tiempo: <b>Medido</b> (los aviones que se vieron en su posición), <b>Hoy y mañana</b> (lo que pasó y, de ahora en adelante, lo que se espera) y <b>Operación del día</b> (banco de pruebas con las 446 salidas del día y sus rotaciones, 00:00 a 24:00). Recorre de 15 en 15 min. El mapa resalta las ocupadas y, en rojo, las cerradas por restricción. Las aeronaves en tierra son las que midió el ADS-B; el reparto entre posiciones usa los criterios de la asignación sugerida.</small>
     </details>
   </div>
   <div class="lin-slot" id="linSlot"></div>
@@ -610,7 +611,7 @@
 
 <!-- v51: barra de la línea del tiempo -->
 <div class="lin-bar" id="linBar" hidden role="group" aria-label="Línea del tiempo de ocupación">
-  <div class="lin-src" id="linSrc"><button data-s="adsb" class="on" title="Ocupación medida por ADS-B en las últimas 18 h">📡<span class="slbl"> Medido (18 h)</span></button><button data-s="oper" title="Operación completa del día, banco de pruebas">🗓<span class="slbl"> Día</span></button><button data-s="semana" title="Siete días de operación, con carga">📅<span class="slbl"> Semana</span></button><button data-s="rango" title="El periodo de fechas que elijas en Ocupación">📈<span class="slbl"> Periodo</span></button></div>
+  <div class="lin-src" id="linSrc"><button data-s="adsb" class="on" title="Ocupación medida por ADS-B en las últimas 18 h">📡<span class="slbl"> Medido (18 h)</span></button><button data-s="hoy" title="Lo que pasó hoy y lo que se espera hasta mañana">🤖<span class="slbl"> Hoy y mañana</span></button><button data-s="oper" title="Operación completa del día, banco de pruebas">🗓<span class="slbl"> Día</span></button><button data-s="semana" title="Siete días de operación, con carga">📅<span class="slbl"> Semana</span></button><button data-s="rango" title="El periodo de fechas que elijas en Ocupación">📈<span class="slbl"> Periodo</span></button></div>
   <div class="lin-kpi" id="linKpi"></div>
   <div class="lin-strip" id="linStrip"></div>
   <div class="lin-ticks" id="linTicks"></div>

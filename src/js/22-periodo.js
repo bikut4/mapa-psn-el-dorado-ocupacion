@@ -12,7 +12,7 @@ try{const v=JSON.parse(localStorage.getItem(PERK+'_v')||'null');if(v&&v.length)P
 const perGuarda=()=>{try{localStorage.setItem(PERK,JSON.stringify(PER));if(typeof __touch==='function')__touch();}catch(e){}};
 const perGuardaVue=()=>{try{PERVUE&&PERVUE.length?localStorage.setItem(PERK+'_v',JSON.stringify(PERVUE)):localStorage.removeItem(PERK+'_v');}catch(e){toast('Los vuelos no cupieron en la memoria del navegador; se usan solo en esta sesión.',true);}};
 
-const perISO=ts=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts*1000));
+const perISO=ts=>new Date((ts-18000)*1000).toISOString().slice(0,10); /* Bogotá es siempre UTC−5: así es mil veces más rápido que con Intl */
 const perMedianoche=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3],5,0,0)/1000:null;};
 const perDiaSem=ts=>['sun','mon','tue','wed','thu','fri','sat'].indexOf(
   new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',weekday:'short'}).format(new Date(ts*1000)).toLowerCase());
@@ -124,10 +124,10 @@ function periodoDatos(t0,nDiasPed,opts){
     stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],
       nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',modelo:it.mod,cat:it.cat,psn:r.psn,
       i0:Math.max(0,it.i0),i1:it.i1,origen:r.origen,real:!!it.s.real,carga:it.s.z==='carga',dia:it.d,ga:it.ga,z:it.s.z||'',sala:it.s.p||'',
-      motivo:(it.ga?GA_MOTIVO:'')+(it.s.z==='carga'?'carga · ':'')+(r.motivo||'')+(it.s.tramo===1?' · remolcado a '+it.s.psn+' a las '+perHMde(it.s.tw):it.s.tramo===2?' · llegó remolcado desde '+((it.prev&&it.prev.psn)||it.s.psn1):'')+(it.s.soloIn?' · llegó '+(it.s.in||'')+', sin salida en los datos':it.s.tramo===1?'':' · sale '+it.s.h)+(it.s.d?' a '+it.s.d:'')+(it.s.mat?' · '+it.s.mat:''),
+      motivo:(it.ga?GA_MOTIVO:'')+(it.s.esp?RD_ESP[it.s.esp]+' · ':'')+(it.s.z==='carga'?'carga · ':'')+(r.motivo||'')+(it.s.tramo===1?' · remolcado a '+it.s.psn+' a las '+perHMde(it.s.tw):it.s.tramo===2?' · llegó remolcado desde '+((it.prev&&it.prev.psn)||it.s.psn1):'')+(it.s.soloIn?' · llegó '+(it.s.in||'')+', sin salida en los datos':it.s.tramo===1?'':' · sale '+it.s.h)+(it.s.d?' a '+it.s.d:'')+(it.s.mat?' · '+it.s.mat:''),
       mat:it.s.mat||'',vin:it.s.vin||'',cruce:it.s.cruce||'',
       dur:it.dur!=null?it.dur:(it.i1-it.i0)*paso/60,durTot:it.durTot!=null?it.durTot:(it.i1-it.i0)*paso/60,
-      tIn:it.s.tIn||null,tOut:it.s.tOut||null,ld:it.s.ld||null,tk:it.s.tk||null,tramo:it.s.tramo||0,
+      tIn:it.s.tIn||null,tOut:it.s.tOut||null,ld:it.s.ld||null,tk:it.s.tk||null,tramo:it.s.tramo||0,esp:it.s.esp||'',
       desde:it.s.tramo===2?((it.prev&&it.prev.psn)||(it.s.psn1!=='*'?it.s.psn1:'')):'',sinSal:!!(it.s.soloIn||it.s.tramo===1)});
   }
   const nivE=new Array(n).fill(0);
@@ -152,7 +152,7 @@ function periodoDatos(t0,nDiasPed,opts){
     diasR[d].pico=mx;diasR[d].horaPico=('0'+Math.floor(min/60)).slice(-2)+':'+('0'+(min%60)).slice(-2);
   }
   return{stays:staysR,dias:diasR,n:nR,paso,t0:t0R,niv,dem,sinPsn,sinCat,choque,porDia,nDias:nDiasPed,perdidos,gaFuera,gaHang:{reg:gaL.reg.map(r=>Object.assign({},r,{i0:Math.max(0,r.i0-porDia),i1:Math.min(nDiasPed*porDia,r.i1-porDia)})).filter(r=>r.i1>r.i0),desb:gaL.desb,llenoB:gaL.llenoB},sinMant:!!opts.sinMant,
-         fuente:vuelos?'propios':'banco'};
+         fuente:vuelos?'propios':'banco',robot:!!vuelos&&vuelos===SEMR.rot};
 }
 
 /* ---------- la línea del tiempo también puede mostrar el periodo ---------- */
@@ -325,7 +325,7 @@ function renderPeriodo(){
   const horas=Math.round(D.n*D.paso/3600),hF=Math.round(A.nM*D.paso/3600);
   est.innerHTML='<b>'+D.dias.length+(D.dias.length===1?' día':' días')+'</b> · franja <b>'+esc(A.fr.txt)+'</b>'+
     (A.nM<D.n?' ('+hF+' de '+horas+' h)':' ('+horas+' h)')+' · pasos de '+(D.paso/60)+' min · '+
-    D.stays.length+' estancias · fuente: <b>'+(D.fuente==='propios'?'datos propios':'banco de pruebas')+'</b>'+
+    D.stays.length+' estancias · fuente: <b>'+rdFuente(D)+'</b>'+
     (A.fr.vacia?'<br><b>Ninguna hora del periodo cae en esa franja</b>; se muestra el periodo completo.':'')+
     gaAvisoHtml(D.stays,D.gaFuera||0);
   /* curva */
@@ -479,7 +479,7 @@ function perTsCelda(val,fecha){
   if(!h||!f)return null;
   const b=perMedianoche(f);return b==null?null:b+((+h[1])*60+(+h[2]))*60;
 }
-const perHMde=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts*1000)).replace(/^24/,'00');
+const perHMde=ts=>new Date((ts-18000)*1000).toISOString().slice(11,16);   /* v153: sin Intl, que era lo más lento de cruzar miles de vuelos */
 /* El AODB y los tableros traen el tipo en código OACI (A20N, B788…); el mapa usa el de IATA (32N, 788…) */
 const PER_OACI={A318:'318',A319:'319',A320:'320',A321:'321',A19N:'31N',A20N:'32N',A21N:'32Q',A332:'332',A333:'333',
   A339:'333',A338:'332',A342:'342',A343:'343',A345:'345',A346:'346',A359:'359',A35K:'351',A388:'388',A306:'ABY',A30B:'ABY',
@@ -609,7 +609,7 @@ function perFilaVieja(s){
   if(s.p)r.p=s.p;if(s.m)r.m=s.m;
   return r;
 }
-const perEstCorta=cat=>({A:40,B:40,C:50,D:90,E:150,F:150}[cat]||60);
+const perEstCorta=cat=>(window.MEDIDO&&MEDIDO.enPsn(cat))||({A:40,B:40,C:50,D:90,E:150,F:150}[cat]||60);
 /* empareja llegadas con salidas: primero por matrícula, después por vuelo de llegada enlazado */
 let PERCRUCE=null,PERROT=null;
 /* v79: qué archivos se cargaron y qué columnas se entendieron de cada uno */
@@ -678,13 +678,14 @@ function perRot(a,d,cruce){
   let tOut=d?d.to:null;
   const soloIn=!d;
   if(soloIn)tOut=a.ti+perEstCorta(cat)*60*((a.z==='carga')?1.6:1);
+  if(soloIn&&a.sigue)tOut=Math.max(tOut,a.sigue+1800);   /* v153: sigue parqueado en la última foto */
   const v=(d&&d.v)||(a&&(a.v||a.vin))||'';
   const pIn=a?(a.psn||''):(d.pi||d.psn||''),pOut=d?(d.psn||''):'';
   return{v:perVueloStd(v),vin:a?(a.vin||a.v||''):(d.vin||''),mat:s.mat||(a&&a.mat)||'',
     h:perHMde(tOut),in:tIn?perHMde(tIn):null,tOut,tIn,fecha:perISO(tOut),
     ld:(a&&a.ld)||(d&&d.ld)||null,tk:(d&&d.tk)||null,
     p:(d&&d.p)||(a&&a.p)||'',psn:pOut||pIn,psn1:(pIn&&pOut&&pIn!==pOut)?pIn:'',z:(d&&d.z!=='nal'?d.z:(a&&a.z))||(d&&d.z)||'nal',
-    m:mod,real:1,cruce,soloIn};
+    m:mod,real:1,cruce,soloIn,esp:(a&&a.esp)||(d&&d.esp?(a?'sal':'hab'):'')};
 }
 /* hora de entrada y de salida de una rotación; sin llegada, la regla 40/90 min antes de salir */
 function perTiempos(s){

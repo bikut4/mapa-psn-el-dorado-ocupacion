@@ -37,6 +37,10 @@ if(PAGINA==='plat')window.__platTiempos=(function(){
       return{hs,m:pct(a,.5),a:pct(a,.1),b:pct(a,.9),e,n:Math.round(hs.reduce((s,h)=>s+n[h],0)/hs.length)};};
     return{pico:res(pico),normal:res(normal),h:H.map(l=>l.map(x=>x.t).sort((x,y)=>x-y)[6]),hp:pico,tot:V.ops.length};
   }
+  /* v153: lo que midió el robot en tierra, para comparar con el cálculo */
+  const medido=()=>{const M=RDAT.t&&RDAT.t.med||{},f=[['in','Del aterrizaje a la PSN'],['out','De la PSN al despegue'],['rem','Remolque entre PSN']].filter(([k])=>M[k]&&M[k][0]);
+    return f.length?`<small class="lp-note"><b>Medido por el robot, todas las PSN:</b> ${f.map(([k,t])=>`${t}, ${Math.round(M[k][1])} min (la mayoría de ${Math.round(M[k][2])} a ${Math.round(M[k][3])}; ${M[k][0]} casos)`).join('. ')}.</small>`:'';};
+  if(window.rdTrae)setTimeout(()=>rdTrae(),1500);
   const horas=hs=>{const o=[];for(const h of [...hs].sort((a,b)=>a-b)){const u=o[o.length-1];if(u&&u[1]===h)u[1]=h+1;else o.push([h,h+1]);}return o.map(([a,b])=>`${a} a ${b} h`).join(', ');};
   const bot=(k,v,t)=>`<button data-t="${k}" data-v="${v}" class="${String(C[k])===String(v)?'on':''}">${t}</button>`;
   const grupo=(t,l)=>`<div class="pl-lab">${t}</div><div class="pl-seg plm-seg" role="group" aria-label="${t}">${l.join('')}</div>`;
@@ -58,6 +62,7 @@ if(PAGINA==='plat')window.__platTiempos=(function(){
       ${rem||b.limM>=15?grupo('Velocidad con remolque',[5,8,10].map(v=>bot('vt',v,v+' nudos'))):''}
       ${rem?grupo('Enganchar y soltar el tractor',[0,5,10].map(v=>bot('con',v,v+' min'))):q.o.k==='L'?'':grupo('Empuje y encendido',[3,5,7].map(v=>bot('emp',v,v+' min')))}
       ${grupo('Rodaje más lento en hora pico',[0,10,20].map(v=>bot('len',v,v+' %')))}
+      ${medido()}
       <small class="lp-note">Son supuestos, no datos medidos. La espera sale de meter este movimiento cada 5 minutos en ${C.src==='real'?'los vuelos reales':C.src==='mias'?'tus operaciones':'el día de ejemplo'} de «Varias», ${C.dir==='14'?'con operación por las 14':'con operación por las 32'}. En hora normal se usa la mitad de la demora de la hora pico. ${q.o.k==='S'?'Va desde que empieza el empuje hasta que puede entrar a la pista.':q.o.k==='L'?'Va desde que deja la pista hasta la PSN.':'Va desde que se engancha el tractor, o empieza el empuje, hasta la PSN de destino.'} El rango deja por fuera el 10 % más corto y el 10 % más largo.</small></details>`;
     e.className='pl-dur';if(e.__h!==h){e.__h=h;e.innerHTML=h;}
   }

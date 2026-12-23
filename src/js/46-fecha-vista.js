@@ -26,7 +26,8 @@ window.fechaVista=function(x){FV_PROPIO=x==null?null:x;try{fvPinta();}catch(e){}
     if(LIN.on&&LIN.n){
       const ts=LIN.t0+LIN.i*LIN.paso;
       const r=LIN.n*LIN.paso>86400?' (de '+fvRango(LIN.t0,LIN.t0+(LIN.n-1)*LIN.paso)+')':'';
-      return['🕘 Viendo',fvLarga(ts)+r];
+      const esp=LIN.src!=='oper'&&LIN.src!=='adsb'&&!(LIN.src==='rango'&&PER.fuente!=='robot')&&rdEsp(ts);
+      return[esp?'🔮 Esperado':'🕘 Viendo',fvLarga(ts)+r];
     }
     if(PAGINA==='vivo'){
       let os=null;try{os=VIVO.os;}catch(e){}if(!os||!os.epoch)return null;

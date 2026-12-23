@@ -1,5 +1,8 @@
-# v83: ocupación en vivo. Cada 5 minutos pide a OpenSky los aviones en El Dorado
-# y deja envivo.json en la rama "envivo", que la aplicación lee.
+# v83: ocupación en vivo. Pide a OpenSky los aviones en El Dorado y deja envivo.json en la rama
+# "envivo", que la aplicación lee.
+# v152: GitHub atrasa mucho el horario de 5 min (en la práctica corre cada 40 o 50): por eso cada
+# corrida toma FOTOS fotos, una cada 6 minutos, y la foto casi nunca pasa de 30 minutos. En cada una
+# tools/operacion.py lee además lo que viene en el aire y los recorridos en tierra, minuto a minuto.
 # Para más consultas al día, agregar en Settings > Secrets > Actions:
 #   OPENSKY_CLIENT_ID y OPENSKY_CLIENT_SECRET (cuenta gratis de opensky-network.org).
 name: Ocupación en vivo
@@ -19,30 +22,32 @@ concurrency:
 jobs:
   foto:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Traer la foto anterior
         run: |
           if git fetch --depth=1 origin envivo:envivo 2>/dev/null; then git worktree add vivo envivo
           else git worktree add --orphan -b envivo vivo; fi
-      - name: Consultar OpenSky
+      - name: Fotos en vivo, operación y publicación
         env:
+          FOTOS: 4
           OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
           OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
-        run: python3 -I tools/envivo.py vivo
-      - name: Operación de los últimos días (llegadas y salidas)
-        continue-on-error: true
-        env:
-          OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
-          OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
-        run: python3 -I tools/semana.py vivo
-      - name: Publicar
         run: |
-          cd vivo
-          git config user.name "robot-envivo"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A envivo.json tipos.json rutas.json historia.json historia semana.json
-          # Un solo commit que se reemplaza: la rama no crece.
-          git commit -q --amend -m "Foto en vivo" 2>/dev/null || git commit -q -m "Foto en vivo"
-          git push -q --force origin HEAD:envivo
+          git config --global user.name "robot-envivo"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mal=0
+          for i in $(seq 1 "$FOTOS"); do
+            inicio=$(date +%s)
+            timeout 240 python3 -I tools/envivo.py vivo || mal=$((mal+1))
+            resumen=""
+            if [ "$i" = 1 ]; then timeout 240 python3 -I tools/semana.py vivo || true; resumen="--resumen"; fi
+            timeout 300 python3 -I tools/operacion.py vivo $resumen || true
+            # Un solo commit que se reemplaza: la rama no crece.
+            ( cd vivo && git add -A . && { git commit -q --amend -m "Foto en vivo" 2>/dev/null || git commit -q -m "Foto en vivo"; } \
+              && git push -q --force origin HEAD:envivo ) || mal=$((mal+1))
+            falta=$((360 - $(date +%s) + inicio))
+            if [ "$i" -lt "$FOTOS" ] && [ "$falta" -gt 0 ]; then sleep "$falta"; fi
+          done
+          [ "$mal" -lt "$FOTOS" ]

@@ -551,18 +551,19 @@ function linBarPos(){
   b.style.bottom=Math.max(12,base)+'px';
 }
 function linFuente(src,quieto){
+  if(src==='hoy'&&!SEMR.j){toast('Trayendo los vuelos de hoy y mañana…');semrTrae().then(j=>j?linFuente('hoy',quieto):toast('No se pudieron traer los vuelos: '+(SEMR.err||'sin conexión')+'.',true));return;}
   LIN.src=src;LIN.stays=null;LIN.blkCache=new Map();LIN.pos0=null;
   document.querySelectorAll('#linSrc button').forEach(b=>b.classList.toggle('on',b.dataset.s===src));
   if(!linArma()){toast('No hay datos para esa línea del tiempo.',true);return;}
   const r=$('linRange');if(r)r.max=LIN.n-1;
   linPintaStrip();linTicks();
-  linIr(src==='oper'?Math.round(LIN.n*0.5):src==='semana'?LIN.n-24:src==='rango'?Math.round(LIN.n*0.5):LIN.n-1);
-  if(!quieto)toast(src==='semana'?'Semana completa: siete días de operación, de 30 en 30 minutos.'
+  linIr(src==='hoy'?Math.max(0,Math.min(LIN.n-1,Math.floor((Date.now()/1000-LIN.t0)/LIN.paso))):src==='oper'?Math.round(LIN.n*0.5):src==='semana'?LIN.n-24:src==='rango'?Math.round(LIN.n*0.5):LIN.n-1);
+  if(!quieto)toast(src==='hoy'?'Hoy y mañana: hasta ahora lo que pasó; de ahora en adelante, lo que se espera.':src==='semana'?'Semana completa: siete días de operación, de 30 en 30 minutos.'
     :src==='oper'?'Operación del día: las salidas con sus rotaciones, de 15 en 15 minutos.'
     :src==='rango'?'Periodo elegido por ti. Cámbialo en Ocupación → «Ocupación del aeropuerto en el periodo».'
-    :'Ocupación medida por ADS-B en las últimas 18 h.');
+    :'Ocupación medida por ADS-B en las últimas '+(RD_FOTOS?24:18)+' h.');
 }
-function linArma(){return LIN.src==='rango'?linBuildRango():LIN.src==='semana'?linBuildSemana():LIN.src==='oper'?linBuildOper():linBuild();}
+function linArma(){return LIN.src==='hoy'?linBuildHoy():LIN.src==='adsb'&&RD_FOTOS?linBuildFotos():LIN.src==='rango'?linBuildRango():LIN.src==='semana'?linBuildSemana():LIN.src==='oper'?linBuildOper():linBuild();}
 function linAbrir(on,quieto){
   if(on&&!LIN.stays&&!linArma()){if(!quieto)toast('Todavía no hay histórico para la línea del tiempo.',true);return;}
   LIN.on=on;document.body.classList.toggle('lin-on',on);

@@ -10,7 +10,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KP='psn_v151_turno_',DIA=86400,H=3600;
 const lee=(k,d)=>{try{const x=JSON.parse(localStorage.getItem(KP+k)||'null');return x==null?d:x;}catch(e){return d;}};
-const S={plan:lee('plan',[]),fs:lee('fs',[]),nov:lee('nov',[]),cron:lee('cron',[]),cfg:lee('cfg',{})};
+const S={plan:lee('plan',[]),fs:lee('fs',[]),nov:lee('nov',[]),cron:lee('cron',[]),cfg:lee('cfg',{}),hist:lee('hist',[])};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const ahora=()=>Math.floor(Date.now()/1000);
 const nat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
@@ -53,6 +53,8 @@ const mismaM=(a,b)=>!!a&&!!b&&vivoMat(a)===vivoMat(b);
 
 /* ---------- qué le pasa a un avión en una PSN ---------- */
 const RS={};for(const r of RULES)(RS[r.source]=RS[r.source]||[]).push(r);
+/* PSN que tienen alguna regla con cada una: con las demás no hay nada que revisar */
+const VEC={};for(const i of IDS)VEC[i]=new Set([i]);for(const r of RULES)if(VEC[r.source]&&VEC[r.target]){VEC[r.source].add(r.target);VEC[r.target].add(r.source);}
 const cruzan=(a,b)=>a.t0<b.t1&&b.t0<a.t1;
 function cabe(id,m){const p=P[id];if(!p)return false;
   const g=m.m&&modelGroups[m.m];if(g)return g.some(x=>p.groups.includes(x))&&!physBanned(id,m.m);
@@ -88,7 +90,7 @@ const notamAct=()=>{try{const e=NOTAM.estado(),t=e.mio?e.mio.ts:Date.parse(e.emb
 /* problemas de la PSN en sí: tamaño, fuera de servicio, mantenimientos y NOTAM */
 function propios(m){
   const o=[],id=m.psn;
-  if(!cabe(id,m))o.push({s:'mal',t:'La '+id+' no admite '+(m.m?'el '+m.m+' (categoría '+catM(m)+')':'categoría '+catM(m))+': recibe de '+P[id].min+' a '+P[id].max+'.'});
+  if(!cabe(id,m))o.push({s:'mal',t:'La '+id+' no admite '+(m.m?'el '+m.m:'categoría '+catM(m))+(catM(m)>=P[id].min&&catM(m)<=P[id].max?', aunque sí otros de categoría '+catM(m)+'.':': recibe '+(P[id].min===P[id].max?'solo categoría '+P[id].min:'de '+P[id].min+' a '+P[id].max)+'.')});
   for(const f of S.fs)if(f.psns.includes(id)&&cruzan(m,f))o.push({s:'mal',t:'La '+id+' está fuera de servicio '+rango(f.t0,f.t1)+(f.mot?' ('+f.mot+')':'')+'.'});
   for(const x of mantIdx().get(id)||[])if(x.a<m.t1&&x.b>m.t0){const n=mantNom(x.r)+', '+rango(x.a,x.b);
     if(x.ef==='cerrada')o.push({s:'mal',t:'La '+id+' está cerrada: '+n+'.'});
@@ -116,17 +118,17 @@ function conflictos(){
   const L=S.plan.filter(m=>P[m.psn]).sort((a,b)=>a.t0-b.t0),o=[],mg=S.cfg.margen*60;
   L.forEach((m,i)=>{
     for(const x of propios(m))if(!(x.k==='sala'))o.push(Object.assign(x,{ids:[m.id],ta:m.t0,tb:m.t1}));
-    for(let j=i+1;j<L.length&&L[j].t0<m.t1+mg;j++)for(const x of entre(m,L[j]))o.push(Object.assign(x,{ids:[L[j].id,m.id],ta:Math.max(m.t0,L[j].t0),tb:Math.min(m.t1,L[j].t1)}));
+    for(let j=i+1;j<L.length&&L[j].t0<m.t1+mg;j++)if(VEC[m.psn].has(L[j].psn))for(const x of entre(m,L[j]))o.push(Object.assign(x,{ids:[L[j].id,m.id],ta:Math.max(m.t0,L[j].t0),tb:Math.min(m.t1,L[j].t1)}));
     if(/^G/.test(m.psn))for(const [t,n] of [[m.t0,'entrar a'],[m.t1,'salir de']]){const e=encerrada(m,L,t);if(e)o.push({s:'mal',t:nom(m)+' no podría '+n+' la '+m.psn+' a las '+hm(t)+': '+e,ids:[m.id],ta:t,tb:t+1});}
   });
   o.sort((a,b)=>a.ta-b.ta||(a.s==='mal'?0:1)-(b.s==='mal'?0:1));
   CFV=VER;return CF=o;}
 const afecta=(id,m,k)=>id==='G8'?[]:[...computeAffectedFor(id,m.m||null,catM(m))].filter(q=>q[1].kind===k&&!q[1].isMove).map(q=>q[0]);
-const evalua=(m,otros)=>{const o=propios(m);for(const x of otros)if(P[x.psn]&&x.id!==m.id)o.push(...entre(m,x));
+const evalua=(m,otros)=>{const o=propios(m);for(const x of otros)if(P[x.psn]&&x.id!==m.id&&VEC[m.psn].has(x.psn))o.push(...entre(m,x));
   for(const [t,n] of [[m.t0,'entrar a'],[m.t1,'salir de']]){const e=encerrada(m,otros,t);if(e)o.push({s:'mal',t:'No podría '+n+' la '+m.psn+' a las '+hm(t)+': '+e});}return o;};
 
 /* ---------- ¿dónde lo pongo?  Mismos criterios de asignación de Ocupación ---------- */
-function opciones(m,otros){
+function opciones(m,otros,rap){ /* rap: sin las vecinas que cierra, para asignar muchos */
   const cat=catM(m),cd=alDe(m),carga=m.op==='carga',info={cd,cat,modelo:m.m||null,zona:OPZ[m.op],min:minDe(m.t0)};
   let zs=carga?['carga']:m.op==='ga'?[]:zonasDe(paraMotor(m));
   if(carga&&ic(cat)<=ic('C'))zs=['cargaCD','carga'];
@@ -139,7 +141,7 @@ function opciones(m,otros){
     const zi=zs.findIndex(z=>z==='cargaCD'?/^E(1[89]|2[0-8])$/.test(id):zonaPsn(z,id));
     si.push({id,ojo:e.map(q=>q.t),sala:e.some(q=>q.k==='sala')?1:0,sug:prefUsuario(id,info),f:prefF(cd,id),z:zi<0?9:zi,zn:zi<0?'':zs[zi],
       con:isContactPos(id)?0:1,co:costoPsn(id,cat),aj:ic(P[id].max)-ic(cat),lib:Math.min(...cerca.filter(q=>q.psn===id&&q.t0>=m.t1).map(q=>q.t0),Infinity),
-      cie:afecta(id,m,'blocked'),lim:afecta(id,m,'limited')});
+      cie:rap?[]:afecta(id,m,'blocked'),lim:rap?[]:afecta(id,m,'limited')});
   }
   si.sort((a,b)=>b.sug-a.sug||a.sala-b.sala||(a.z===9)-(b.z===9)||a.f-b.f||a.z-b.z||a.con-b.con||a.ojo.length-b.ojo.length||a.co-b.co||a.aj-b.aj||nat(a.id,b.id));
   return{si,no};}
@@ -175,7 +177,11 @@ async function traeVivo(mano){
     let n=0;const t=ahora();if(t-LV.epoch<30*60)for(const m of S.plan)if(m.src==='vivo'&&m.sup&&m.t1<t+15*60&&m.t1>t-3*H){const a=LV.por.get(m.psn);if(a&&esEl(a,m)){m.t1=Math.ceil((t+20*60)/300)*300;n++;}}
     if(n)guarda('plan');if(mano)avisa('Listo: '+LV.l.length+' aviones vistos en posición.');
   }catch(e){LV.err='No se pudo traer la foto en vivo';if(mano)avisa(LV.err+'. Revisa la conexión.');}
-  if(tab==='ahora'||mano)pinta();insignias();}
+  await auTrae(mano);const c=sinc();
+  if(!escribe()&&!D.open&&!document.querySelector('.guia')&&(tab==='ahora'||mano||c||tab==='cron'))pinta();insignias();}
+const traeTodo=()=>traeVivo();
+/* lo que el usuario quita no vuelve a entrar solo */
+function olvida(L){S.cfg.no=lista(S.cfg.no).concat(L.map(m=>({v:m.v,vs:m.vs,kl:m.kl,ks:m.ks,icao:m.icao,mat:m.mat,t0:m.t0,t1:m.t1,t:ahora()}))).slice(-200);guarda('cfg');}
 const esEl=(a,m)=>mismaM(a.matricula,m.mat)||mismoV(a.cs,m.v)||mismoV(a.cs,m.vs)||(!!m.icao&&m.icao===a.icao);
 const vivoSirve=()=>LV.epoch&&ahora()-LV.epoch<30*60;
 /* plan contra lo que se ve */
@@ -189,7 +195,7 @@ function contraste(){
   return o;}
 
 /* ---------- traer movimientos al plan ---------- */
-const durMin=c=>perEstCorta(c)*60,r5=t=>Math.round(t/300)*300;
+const r5=t=>Math.round(t/300)*300;
 /* suma sin repetir: si ya está (vuelo o matrícula a la misma hora) completa lo que falta */
 function mete(L){
   let n=0,u=0;
@@ -249,7 +255,7 @@ function deEjemplo(){
     e.psn=cand[0]||'';if(!e.psn){const q=opciones(e,o).si[0];e.psn=q?q.id:'';}
     o.push(e);}
   return o;}
-function asignaTodos(){let n=0,f=0;for(const m of S.plan.filter(x=>!P[x.psn]).sort((a,b)=>a.t0-b.t0)){const q=opciones(m,S.plan).si[0];if(q){m.psn=q.id;n++;}else f++;}return{n,f};}
+function asignaTodos(){let n=0,f=0;for(const m of S.plan.filter(x=>!P[x.psn]).sort((a,b)=>a.t0-b.t0)){const q=opciones(m,S.plan,true).si[0];if(q){m.psn=q.id;n++;}else f++;}return{n,f};}
 
 /* ---------- contingencia: sacar PSN de servicio y reubicar ---------- */
 function reubica(psns,t0,t1,yo){
@@ -258,6 +264,7 @@ function reubica(psns,t0,t1,yo){
   for(const m of L){const q=opciones(m,fijos).si.slice(0,8);const y=q[0];if(y)fijos.push(Object.assign({},m,{psn:y.id}));o.push({m,q});}
   S.fs.pop();return o;}
 
+/*@auto@*/
 /* ===================== pantalla ===================== */
 let tab='ahora',T=null,avT=0; /* T: momento del tablero de PSN; null = ahora */
 const UB={v:'',m:'',cat:'',op:'nal',t0:null,t1:null,ver:6,no:false,id:null};
@@ -304,16 +311,16 @@ function hAhora(){
   const pr=[];for(const m of S.plan){if(m.t0>t-10*60&&m.t0<t+90*60)pr.push([m.t0,'🛬',m,'entra a la ']);if(m.t1>t-10*60&&m.t1<t+90*60)pr.push([m.t1,'🛫',m,'sale de la ']);}pr.sort((a,b)=>a[0]-b[0]);
   const ab=S.nov.filter(n=>!n.tc),ed=LV.epoch?t-LV.epoch:null;
   const cal=[],nv=new Set(),na=notamAct();for(const k of ['pistas','calles'])for(const x of notamDe(k,t,t+3*H))if(x.efecto==='cerrada'&&!nv.has(x.ref)){nv.add(x.ref);cal.push([NTN[k],x]);}
-  let h=avEj()+'<div class="kpi"><div><b>'+o.size+'</b><span>ocupadas ahora</span></div><div><b>'+lib.filter(isContactPos).length+'</b><span>de contacto libres</span></div><div><b>'+lib.filter(i=>!isContactPos(i)).length+'</b><span>remotas libres</span></div><div class="'+(mal.length?'mal':'bien')+'"><b>'+mal.length+'</b><span>conflictos en 3 horas</span></div></div>';
+  let h=avEj()+hAuto()+'<div class="kpi"><div><b>'+o.size+'</b><span>ocupadas ahora</span></div><div><b>'+lib.filter(isContactPos).length+'</b><span>de contacto libres</span></div><div><b>'+lib.filter(i=>!isContactPos(i)).length+'</b><span>remotas libres</span></div><div class="'+(mal.length?'mal':'bien')+'"><b>'+mal.length+'</b><span>conflictos en 3 horas</span></div></div>';
   h+='<p class="fuente">'+(ed==null?(LV.err?esc(LV.err)+'. Se muestra solo tu plan.':'Buscando la foto en vivo…'):(ed>30*60?'⚠️ La última foto en vivo es de las '+hmd(LV.epoch)+' ('+dur(ed)+'): por vieja, no se cuenta aquí.':'Foto en vivo de las '+hm(LV.epoch)+', hace '+dur(ed)+'. Los aviones con el transpondedor apagado pueden faltar.'))+' '+btn('vivo','🔄 Actualizar','chico')+'</p>';
-  if(!S.plan.length)h+='<section class="tarj vacio"><h2>Empieza por el plan del turno</h2><p>Con los vuelos y sus posiciones, aquí verás los conflictos antes de que pasen, lo que entra y sale en la próxima hora y media, y dónde reubicar.</p><div class="fila">'+btn('traer','📥 Traer vuelos','pri')+btn('nuevo','＋ Agregar uno')+btn('ejemplo','Ver un ejemplo')+'</div></section>';
+  if(!S.plan.length)h+='<section class="tarj vacio"><h2>Empieza por el plan del turno</h2><p>'+(auto()?'Los vuelos entran solos cuando hay internet; también puedes ponerlos tú. ':'')+'Con los vuelos y sus posiciones, aquí verás los conflictos antes de que pasen, lo que entra y sale en la próxima hora y media, y dónde reubicar.</p><div class="fila">'+btn('traer','📥 Traer vuelos','pri')+btn('nuevo','＋ Agregar uno')+btn('ejemplo','Ver un ejemplo')+'</div></section>';
   h+='<div class="dos"><div>';
   h+='<section class="tarj"><h2>Atención</h2>'+(cf.length||ct.otra.length||ct.dist.length||cal.length?'<ul class="lista">'+cf.slice(0,8).map(hConf).join('')+
     ct.otra.map(x=>'<li class="ojo"><div>'+esc(nom(x.m))+' está en la <b>'+x.a.psn+'</b> y en el plan aparece en la <b>'+x.m.psn+'</b>.</div>'+btn('corrige','Corregir plan','chico',' data-v="'+x.m.id+'" data-w="'+x.a.psn+'"')+'</li>').join('')+
     ct.dist.map(x=>'<li class="ojo"><div>En la <b>'+x.m.psn+'</b> se ve '+esc(x.a.cs||x.a.matricula)+' y el plan dice '+esc(nom(x.m))+'.</div>'+btn('edita','Revisar','chico',' data-v="'+x.m.id+'"')+'</li>').join('')+
     cal.map(([k,x])=>'<li class="ojo"><div><b>'+k+esc(x.ref)+'</b> cerrada por NOTAM '+esc(x.num)+', '+x.h+(x.tramo?', entre '+esc(x.tramo.join(' y ')):'')+'.</div></li>').join('')+'</ul>'+(cf.length>8?btn('irPlan','Ver los '+cf.length+' en el plan','chico'):''):'<p class="ok">Nada por atender en las próximas 3 horas'+(S.plan.length?'.':', según los NOTAM. Sin plan no se pueden buscar conflictos.')+'</p>')+
     (ct.sin.length?'<p class="fuente">'+ct.sin.length+(ct.sin.length===1?' avión visto no está':' aviones vistos no están')+' en el plan. '+btn('sumaVivo','Agregarlos','chico')+'</p>':'')+(ct.novisto?'<p class="fuente">'+ct.novisto+' del plan no se ven en vivo: pueden tener el transpondedor apagado o no haber llegado.</p>':'')+(na?'<p class="fuente">NOTAM según la lista del '+dia(na)+', '+hm(na)+'.</p>':'')+'</section>';
-  h+='</div><div><section class="tarj"><h2>Próximos 90 minutos</h2>'+(pr.length?'<ul class="lista mov">'+pr.slice(0,14).map(([x,i,m,q])=>'<li><button type="button" class="lin" data-a="edita" data-v="'+m.id+'"><b>'+hm(x)+'</b><span>'+i+' '+esc(nom(m))+' '+(P[m.psn]?q+'<b>'+m.psn+'</b>':'<b class="mal">sin PSN</b>')+(m.sup&&i==='🛫'?' <small>hora supuesta</small>':'')+'</span><small>'+(x>t?'en '+dur(x-t):(t-x<60?'ahora':'hace '+dur(t-x)))+'</small></button></li>').join('')+'</ul>'+(pr.length>14?'<p class="fuente">y '+(pr.length-14)+' más en el plan.</p>':''):'<p class="fuente">Sin movimientos en el plan.</p>')+'</section>';
+  h+='</div><div><section class="tarj"><h2>Próximos 90 minutos</h2>'+(pr.length?'<ul class="lista mov">'+pr.slice(0,14).map(([x,i,m,q])=>'<li><button type="button" class="lin" data-a="edita" data-v="'+m.id+'"><b>'+hm(x)+'</b><span>'+i+' '+esc(nom(m))+' '+(P[m.psn]?q+'<b>'+m.psn+'</b>':'<b class="mal">sin PSN</b>')+(i==='🛬'&&m.est==='hab'?' <small>se espera</small>':i==='🛬'&&m.est==='aire'?' <small>viene en el aire</small>':m.sup&&i==='🛫'?' <small>'+(m.es==='hab'?'se espera':'hora supuesta')+'</small>':'')+(m.prop?' <small>PSN propuesta</small>':'')+'</span><small>'+(x>t?'en '+dur(x-t):(t-x<60?'ahora':'hace '+dur(t-x)))+'</small></button></li>').join('')+'</ul>'+(pr.length>14?'<p class="fuente">y '+(pr.length-14)+' más en el plan.</p>':''):'<p class="fuente">Sin movimientos en el plan.</p>')+'</section>';
   if(ab.length)h+='<section class="tarj"><h2>Novedades abiertas</h2><ul class="lista">'+ab.sort((a,b)=>(b.p||0)-(a.p||0)||b.t-a.t).slice(0,5).map(hNov).join('')+'</ul></section>';
   return h+'</div></div>'+hTablero();}
 
@@ -340,10 +347,10 @@ let PC=false;
 function hPlan(){
   const w=W(),a=w.a-H,b=w.b+H,cf=conflictos().filter(c=>c.tb>w.a&&c.ta<w.b),peor={};
   for(const c of cf)for(const i of c.ids)if(peor[i]!=='mal')peor[i]=c.s;
-  const V=S.plan.filter(m=>m.t0<b&&m.t1>a),sin=V.filter(m=>!P[m.psn]),fsV=S.fs.filter(f=>f.t0<b&&f.t1>a),mal=cf.filter(c=>c.s==='mal').length;
+  const V=S.plan.filter(m=>m.t0<b&&m.t1>a),sin=V.filter(m=>!P[m.psn]&&!(m.au&&m.t1<=ahora())),fsV=S.fs.filter(f=>f.t0<b&&f.t1>a),mal=cf.filter(c=>c.s==='mal').length;
   let filas=[...new Set(V.filter(m=>P[m.psn]).map(m=>m.psn).concat(fsV.flatMap(f=>f.psns)))];if(PC)filas=filas.filter(p=>V.some(m=>m.psn===p&&peor[m.id]));filas.sort((x,y)=>nat(/^\d/.test(x)?'0'+x:x,/^\d/.test(y)?'0'+y:y));
   const pc=t=>((Math.max(a,Math.min(b,t))-a)/(b-a)*100).toFixed(3),n=Math.round((b-a)/H);
-  let h=avEj()+'<section class="tarj"><div class="tit"><h2>Plan del turno</h2><span class="chip">'+dia(w.a)+' · '+hm(w.a)+'–'+hm(w.b)+'</span></div><div class="fila">'+seg('turno',{m:'Mañana',t:'Tarde',n:'Noche',p:'Otro'},S.cfg.k)+'<input type="date" id="tDia" value="'+S.cfg.dia+'" aria-label="Día del turno">'+(S.cfg.auto?'':btn('tHoy','Turno actual','chico'))+'</div>'+
+  let h=avEj()+hAuto()+'<section class="tarj"><div class="tit"><h2>Plan del turno</h2><span class="chip">'+dia(w.a)+' · '+hm(w.a)+'–'+hm(w.b)+'</span></div><div class="fila">'+seg('turno',{m:'Mañana',t:'Tarde',n:'Noche',p:'Otro'},S.cfg.k)+'<input type="date" id="tDia" value="'+S.cfg.dia+'" aria-label="Día del turno">'+(S.cfg.auto?'':btn('tHoy','Turno actual','chico'))+'</div>'+
    (S.cfg.k==='p'?'<div class="fila">'+campo('Desde','<input type="time" id="tIni" value="'+S.cfg.ini+'">')+campo('Hasta','<input type="time" id="tFin" value="'+S.cfg.fin+'">')+'</div>':'')+
    '<div class="fila">'+btn('traer','📥 Traer vuelos','pri')+btn('nuevo','＋ Movimiento')+btn('fuera','🚫 PSN fuera de servicio')+btn('deshace','↩ Deshacer','',PASOS.length?'':' disabled')+btn('csv','⬇ Descargar','',S.plan.length?'':' disabled')+btn('vacia','🗑 Vaciar','',S.plan.length||S.fs.length?'':' disabled')+'</div></section>';
   if(sin.length)h+='<div class="nota"><b>'+sin.length+(sin.length===1?' movimiento no tiene':' movimientos no tienen')+' PSN:</b> '+sin.slice(0,12).map(m=>btn('edita',esc(nom(m))+' '+hm(m.t0),'chico',' data-v="'+m.id+'"')).join(' ')+(sin.length>12?' …':'')+' '+btn('asigna','Asignarlas con los criterios','pri chico')+'</div>';
@@ -353,8 +360,8 @@ function hPlan(){
   h+='<section class="tarj"><div class="tit"><h2>'+V.length+' movimientos en '+filas.length+' posiciones</h2><label class="chk"><input type="checkbox" id="pcf"'+(PC?' checked':'')+'> Solo con conflicto</label></div><div class="gan" id="gan" tabindex="0" aria-label="Línea del turno por posición"><div class="gin" style="--n:'+n+'"><div class="gh"><b></b><div>'+Array.from({length:n},(_,i)=>'<span style="left:'+(i/n*100)+'%">'+hm(a+i*H)+'</span>').join('')+'</div></div>';
   const t=ahora();
   for(const p of filas)h+='<div class="gf"><b>'+p+'</b><div>'+fsV.filter(f=>f.psns.includes(p)).map(f=>'<button type="button" class="gfs" data-a="fsVer" data-v="'+f.id+'" style="left:'+pc(f.t0)+'%;width:'+(pc(f.t1)-pc(f.t0))+'%">🚫 '+esc(f.mot||'Fuera de servicio')+'</button>').join('')+
-    V.filter(m=>m.psn===p).sort((x,y)=>x.t0-y.t0).map(m=>'<button type="button" class="gb '+m.op+(m.sup?' sup':'')+(peor[m.id]?' c-'+peor[m.id]:'')+'" data-a="edita" data-v="'+m.id+'" title="'+esc(nomL(m)+' · '+rango(m.t0,m.t1)+sup(m))+'" style="left:'+pc(m.t0)+'%;width:'+Math.max(.8,pc(m.t1)-pc(m.t0))+'%">'+(peor[m.id]?(peor[m.id]==='mal'?'✕ ':'! '):'')+esc(nom(m))+'</button>').join('')+'</div></div>';
-  return h+(t>a&&t<b?'<div class="gnow" style="--x:'+(pc(t)/100)+'"></div>':'')+'</div></div><div class="ley"><span class="p nal">Nacional</span><span class="p int">Internacional</span><span class="p carga">Carga</span><span class="p ga">Av. general</span><span class="p supu">Salida supuesta</span></div></section>';}
+    V.filter(m=>m.psn===p).sort((x,y)=>x.t0-y.t0).map(m=>'<button type="button" class="gb '+m.op+(m.sup?' sup':'')+(m.prop?' prop':'')+(peor[m.id]?' c-'+peor[m.id]:'')+'" data-a="edita" data-v="'+m.id+'" title="'+esc([nomL(m),rango(m.t0,m.t1)+sup(m),origen(m)].filter(Boolean).join(' · '))+'" style="left:'+pc(m.t0)+'%;width:'+Math.max(.8,pc(m.t1)-pc(m.t0))+'%">'+(peor[m.id]?(peor[m.id]==='mal'?'✕ ':'! '):'')+esc(nom(m))+'</button>').join('')+'</div></div>';
+  return h+(t>a&&t<b?'<div class="gnow" style="--x:'+(pc(t)/100)+'"></div>':'')+'</div></div><div class="ley"><span class="p nal">Nacional</span><span class="p int">Internacional</span><span class="p carga">Carga</span><span class="p ga">Av. general</span><span class="p supu">Salida supuesta</span><span class="p propu">PSN propuesta</span></div></section>';}
 
 /* ---------- Novedades y entrega ---------- */
 const NK=['Puente o equipo','Posición o plataforma','Derrame u objeto en el piso (FOD)','Vuelo demorado o cancelado','Remolque','Seguridad operacional','Personal','Otra'];
@@ -377,7 +384,7 @@ function informe(){
   pon('Novedades cerradas en el turno',S.nov.filter(n=>n.tc>=w.a&&n.tc<w.b+2*H).sort((a,b)=>a.t-b.t).map(n=>n1(n)+' → cerrada '+hm(n.tc)+(n.res?': '+n.res:'')));
   const lim=Math.min(Math.max(w.a,ahora()),w.b);
   pon('Conflictos por resolver',conflictos().filter(c=>c.s==='mal'&&c.tb>lim&&c.ta<sg).slice(0,25).map(c=>c.t));
-  pon('Quedan en posición al cierre del turno',V.filter(m=>P[m.psn]&&m.t0<w.b&&m.t1>w.b).sort((a,b)=>nat(a.psn,b.psn)).map(m=>'PSN '+m.psn+': '+nomL(m)+', sale '+hmd(m.t1)+sup(m)));
+  pon('Quedan en posición al cierre del turno',V.filter(m=>P[m.psn]&&m.t0<w.b&&m.t1>w.b).sort((a,b)=>nat(a.psn,b.psn)).map(m=>'PSN '+m.psn+(m.prop?' (propuesta)':'')+': '+nomL(m)+', sale '+hmd(m.t1)+sup(m)));
   const ce=S.fs.filter(f=>f.t1>lim&&f.t0<sg).map(f=>'PSN '+f.psns.join(', ')+': fuera de servicio '+rango(f.t0,f.t1)+(f.mot?' ('+f.mot+')':''));
   for(const [id,l] of mantIdx())for(const x of l)if(x.b>lim&&x.a<sg)ce.push('PSN '+id+': '+MANT_EF_CORTO[x.ef]+', '+mantNom(x.r)+', '+rango(x.a,x.b));
   for(const k in NTN)for(const x of notamDe(k,lim,sg)){const y=NTN[k]+x.ref+': '+(x.efecto==='cerrada'?'cerrada':'limitada')+' por NOTAM '+x.num+', '+x.h+(x.tramo?', entre '+x.tramo.join(' y '):'');if(!ce.includes(y))ce.push(y);}
@@ -393,6 +400,7 @@ const infHtml=i=>'<h3>'+esc(infCab(i)[0])+'</h3>'+infCab(i).slice(1).map(x=>'<p>
 const CR={remolque:['Remolque','🚜',['Enganchado','Empieza a mover','Llega a la PSN']],entrada:['Entrada a la PSN','🛬',['Deja la calle de rodaje','Calzos puestos','Puente conectado']],salida:['Salida y empuje','🛫',['Puente retirado','Empieza el empuje','Empieza a rodar']],transito:['Tránsito completo','🔁',['Puertas abiertas','Fin del desembarque','Inicio del embarque','Puertas cerradas']],desembarque:['Desembarque','🚶',['Primer pasajero','Último pasajero']],embarque:['Embarque','🎫',['Primer pasajero','Último pasajero']],otro:['Otro','⏱️',['Marca']]};
 const rel=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/H),m=Math.floor(s%H/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0');};
 function est(L){const d=L.map(x=>x.t1-x.t0).sort((a,b)=>a-b),n=d.length,q=p=>{const i=(n-1)*p,k=Math.floor(i);return d[k]+(d[Math.min(k+1,n-1)]-d[k])*(i-k);};return{n,med:q(.5),p90:q(.9),min:d[0],max:d[n-1]};}
+function hDatos(){return seg('dv',{dias:'Comparar días',prev:'Previsto y real',cron:'⏱️ Cronómetro'},DV)+(DV==='dias'?CD.dias()+CD.medido():DV==='prev'?hPrev():hCron());}
 function hCron(){
   const act=S.cron.filter(x=>!x.t1).sort((a,b)=>b.t0-a.t0),fin=S.cron.filter(x=>x.t1).sort((a,b)=>b.t0-a.t0),ks=Object.keys(CR).filter(k=>fin.some(x=>x.k===k));
   return '<div class="dos"><div><section class="tarj"><h2>Medir un tiempo</h2><p class="fuente">Mide en plataforma cuánto toma de verdad cada maniobra. Puedes tener varias a la vez y cerrar la aplicación: el tiempo sigue corriendo.</p>'+seg('ck',Object.fromEntries(Object.entries(CR).map(([k,v])=>[k,v[1]+' '+v[0]])),CK)+'<form id="fCron" class="forma">'+campo(CK==='remolque'?'Desde la PSN':'PSN',inp('psn','','list="lpsn"'))+(CK==='remolque'?campo('Hasta la PSN',inp('a','','list="lpsn"')):'')+campo('Vuelo o matrícula',inp('v',''))+campo('Categoría',selCat('','Sin anotar'))+LMOD+'<div class="fila ancho"><button class="btn pri grande">▶ Empezar</button></div></form></section>'+
@@ -401,7 +409,7 @@ function hCron(){
 const titC=x=>CR[x.k][0]+(x.psn?' '+x.psn:'')+(x.a?' → '+x.a:'')+(x.v?' · '+x.v:'')+(x.cat?' · cat. '+x.cat:'');
 
 /* ---------- pintar ---------- */
-const HOJAS={ahora:hAhora,ubicar:hUbicar,plan:hPlan,nov:hNovs,cron:hCron};
+const HOJAS={ahora:hAhora,ubicar:hUbicar,plan:hPlan,nov:hNovs,cron:hDatos};
 function pinta(){
   const g=$('gan'),sx=g&&[g.scrollLeft,g.scrollTop],y=scrollY;
   $('pag').innerHTML=HOJAS[tab]();$('pag').className='t-'+tab;
@@ -428,10 +436,10 @@ function dMov(m,nuevo){
     const o=S.plan.filter(y=>y.id!==x.id),p=P[x.psn]?evalua(x,o):[];
     e.innerHTML=(x._m?'<p class="nota">No conozco ese tipo de avión: se usa la categoría '+catM(x)+'.</p>':'')+(!x.psn?'<p class="nota">Sin PSN todavía.</p>':!P[x.psn]?'<p class="nota">La PSN «'+esc(x.psn)+'» no existe en el mapa.</p>':p.length?'<ul class="lista">'+p.map(q=>'<li class="'+q.s+'"><div>'+esc(q.t)+'</div></li>').join('')+'</ul>':'<p class="ok">La '+x.psn+' le sirve y no choca con nadie.</p>')+
       '<p class="fuente">Mejores opciones a esa hora:</p><div class="fila">'+(opciones(x,o).si.slice(0,7).map(q=>btn('mvPsn',q.id,'chico'+(q.id===x.psn?' pri':''),' data-v="'+q.id+'" title="'+esc(razones(q,x).join(' · '))+'"')).join('')||'Ninguna libre')+'</div>';};
-  abre(nuevo?'Nuevo movimiento':'Movimiento','<form id="fMov" class="forma">'+campo('Vuelo que llega',inp('v',m.v,'placeholder="AV 9301"'))+campo('Vuelo que sale',inp('vs',m.vs))+campo('Tipo de avión',inp('m',m.m,'list="lmod"'))+campo('Categoría',selCat(m.m?'':m.cat))+campo('Matrícula',inp('mat',m.mat))+campo('Operación',selOp(m.op))+campo('Entra a la PSN',inp('t0',mantLocal(m.t0),'type="datetime-local"'))+campo('Sale de la PSN'+(m.sup?' (supuesta)':''),inp('t1',mantLocal(m.t1),'type="datetime-local"'))+campo('PSN',inp('psn',m.psn,'list="lpsn"'))+campo('Nota',inp('nota',m.nota||''))+LMOD+'</form><div id="mvE"></div><div class="fila pie">'+btn('mvGuarda','Guardar','pri')+(nuevo?'':btn('mvBorra','Quitar del plan'))+'</div>',{
+  abre(nuevo?'Nuevo movimiento':'Movimiento','<form id="fMov" class="forma">'+campo('Vuelo que llega',inp('v',m.v,'placeholder="AV 9301"'))+campo('Vuelo que sale',inp('vs',m.vs))+campo('Tipo de avión',inp('m',m.m,'list="lmod"'))+campo('Categoría',selCat(m.m?'':m.cat))+campo('Matrícula',inp('mat',m.mat))+campo('Operación',selOp(m.op))+campo('Entra a la PSN',inp('t0',mantLocal(m.t0),'type="datetime-local"'))+campo('Sale de la PSN'+(m.sup?' (supuesta)':''),inp('t1',mantLocal(m.t1),'type="datetime-local"'))+campo('PSN',inp('psn',m.psn,'list="lpsn"'))+campo('Nota',inp('nota',m.nota||''))+LMOD+'</form>'+(!nuevo&&origen(m)?'<p class="fuente">'+(m.au&&!m.fijo?'🤖 ':'')+esc(origen(m))+(m.au&&!m.fijo?'. Si lo guardas, la aplicación ya no lo cambia.':'.')+'</p>':'')+'<div id="mvE"></div><div class="fila pie">'+btn('mvGuarda','Guardar','pri')+(nuevo?'':btn('mvBorra','Quitar del plan'))+'</div>',{
     mvPsn:b=>{$('fMov').elements.psn.value=b.dataset.v;ver();},
-    mvGuarda:()=>{const x=L();if(x.t0==null||x.t1==null||x.t1<=x.t0)return avisa('Revisa las horas: la salida va después de la entrada.');if(x.psn&&!P[x.psn])return avisa('Esa PSN no existe en el mapa.');delete x._m;antes();const i=S.plan.findIndex(y=>y.id===x.id);i<0?S.plan.push(x):S.plan[i]=x;guarda('plan');cierra();pinta();dos('Guardado en el plan.');},
-    mvBorra:()=>{antes();S.plan=S.plan.filter(y=>y.id!==m.id);guarda('plan');cierra();pinta();dos(nom(m)+' salió del plan.');}});
+    mvGuarda:()=>{const x=L();if(x.t0==null||x.t1==null||x.t1<=x.t0)return avisa('Revisa las horas: la salida va después de la entrada.');if(x.psn&&!P[x.psn])return avisa('Esa PSN no existe en el mapa.');delete x._m;if(x.au)x.fijo=1;delete x.prop;antes();const i=S.plan.findIndex(y=>y.id===x.id);i<0?S.plan.push(x):S.plan[i]=x;guarda('plan');cierra();pinta();dos('Guardado en el plan.');},
+    mvBorra:()=>{antes();if(m.au)olvida([m]);S.plan=S.plan.filter(y=>y.id!==m.id);guarda('plan');cierra();pinta();dos(nom(m)+' salió del plan.');}});
   let tm;$('fMov').oninput=()=>{clearTimeout(tm);tm=setTimeout(ver,250);};$('fMov').onsubmit=e=>e.preventDefault();ver();}
 function dPsn(id){
   const t=T==null?ahora():T,{o,st}=estadoPsn(t),x=o.get(id),s=st[id],L=S.plan.filter(m=>m.psn===id&&m.t1>t-H&&m.t0<t+DIA).sort((a,b)=>a.t0-b.t0),p=P[id],sl=PSN_SALA[id];
@@ -448,7 +456,7 @@ function dFuera(ids,f){
     e.innerHTML='<h3>'+(R.length?R.length+(R.length===1?' vuelo afectado':' vuelos afectados'):'Ningún vuelo del plan se afecta')+'</h3>'+(R.length?'<ul class="lista">'+R.map((r,i)=>'<li><div><b>'+esc(nom(r.m))+'</b> '+rango(r.m.t0,r.m.t1)+(r.m.t0<ahora()&&r.m.t1>ahora()?'<br><small class="ojo">⚠️ Ya está parqueado: tocaría remolcarlo.</small>':'')+'</div><label class="mv">'+r.m.psn+' → <select data-i="'+i+'" aria-label="Nueva PSN para '+esc(nom(r.m))+'">'+r.q.map(o=>'<option value="'+o.id+'">'+o.id+' · '+(o.con?'remota':'contacto')+'</option>').join('')+'<option value="">'+(r.q.length?'Dejarlo sin PSN':'Ninguna le sirve')+'</option><option value="=">Dejarlo en la '+r.m.psn+'</option></select></label></li>').join('')+'</ul>':'');};
   abre(f?'PSN fuera de servicio':'Sacar PSN de servicio','<p class="fuente">Vale solo para este plan. Para que lo vean las demás secciones, usa Mantenimientos en Ocupación.</p><form id="fFs" class="forma">'+campo('PSN',inp('psn',f?f.psns.join(', '):ids||'','placeholder="45, 47, 80-83"'))+campo('Motivo',inp('mot',f?f.mot:'','placeholder="Falla del puente, derrame…"'))+campo('Desde',inp('t0',mantLocal(t),'type="datetime-local"'))+campo('Hasta',inp('t1',mantLocal(f?f.t1:t+4*H),'type="datetime-local"'))+'</form><div id="fsE"></div><div class="fila pie">'+btn('fsGuarda','Guardar y mover los vuelos','pri')+(f?btn('fsQuita','Volver a servicio'):'')+'</div>',{
     fsGuarda:()=>{const x=L();if(!x.psns.length)return avisa('Escribe al menos una PSN que exista en el mapa.');if(x.t0==null||x.t1==null||x.t1<=x.t0)return avisa('Revisa las horas.');
-      const v=[...D.querySelectorAll('#fsE select')].map(s=>[R[s.dataset.i].m,s.value]);antes();let n=0;for(const [m,p] of v)if(p!=='='){m.psn=p;n++;}
+      const v=[...D.querySelectorAll('#fsE select')].map(s=>[R[s.dataset.i].m,s.value]);antes();let n=0;for(const [m,p] of v)if(p!=='='){m.psn=p;m.psnF=1;delete m.prop;n++;}
       if(f)Object.assign(f,x);else S.fs.push(Object.assign({id:nid()},x));guarda('plan');guarda('fs');cierra();pinta();
       dos('PSN '+x.psns.join(', ')+' fuera de servicio'+(n?': '+n+(n===1?' vuelo movido':' vuelos movidos'):'')+'.');},
     fsQuita:()=>{antes();S.fs=S.fs.filter(y=>y!==f);guarda('fs');cierra();pinta();dos('PSN '+f.psns.join(', ')+' otra vez en servicio.');}});
@@ -457,7 +465,7 @@ function leeTab(){try{const x=JSON.parse(localStorage.getItem('psn_v103_tablero'
 function traido(r,ex){guarda('plan');cierra();if(tab!=='plan'){tab='ahora';ir('plan');}else pinta();dos((r.n?r.n+(r.n===1?' movimiento nuevo':' movimientos nuevos'):'Nada nuevo')+(r.u?', '+r.u+' actualizados':'')+(ex||'')+'.');}
 function dTraer(){
   const tb=leeTab(),w=W();
-  abre('Traer vuelos al plan','<div class="ops2"><section><h3>🔴 Lo que se ve en vivo</h3><p class="fuente">'+(vivoSirve()?LV.l.length+' aviones parqueados, foto de las '+hm(LV.epoch)+'. La salida queda supuesta hasta que la confirmes.':LV.epoch?'La última foto es de las '+hmd(LV.epoch)+': está muy vieja para usarla.':'Todavía no hay foto en vivo.')+'</p>'+btn('trVivo','Traer los parqueados','pri',vivoSirve()&&LV.l.length?'':' disabled')+'</section>'+
+  abre('Traer vuelos al plan','<div class="ops2">'+dAuto()+'<section><h3>🔴 Lo que se ve en vivo</h3><p class="fuente">'+(vivoSirve()?LV.l.length+' aviones parqueados, foto de las '+hm(LV.epoch)+'. La salida queda supuesta hasta que la confirmes.':LV.epoch?'La última foto es de las '+hmd(LV.epoch)+': está muy vieja para usarla.':'Todavía no hay foto en vivo.')+'</p>'+btn('trVivo','Traer los parqueados','pri',vivoSirve()&&LV.l.length?'':' disabled')+'</section>'+
    '<section><h3>🛫 Tablero de salidas</h3><p class="fuente">Copia la lista de salidas de la página del aeropuerto y pégala aquí. La PSN sale de la sala.</p>'+(tb?'<div class="fila">'+btn('trTab','Usar el que pegaste en Tiempo real ('+tb.filas.length+' salidas, '+hmd(tb.t)+')','pri')+'</div>':'')+'<textarea id="trT" rows="3" placeholder="Pega aquí el tablero" aria-label="Tablero de salidas"></textarea>'+btn('trTabP','Leer el tablero')+'</section>'+
    '<section><h3>📄 Archivo o Excel</h3><p class="fuente">Copia las celdas de Excel con sus títulos y pégalas, o carga un CSV. Entiende columnas como vuelo llegada, vuelo, llegada, salida, PSN, sala, tipo y matrícula. Si no traen fecha, se toma el turno del '+dia(w.a)+'.</p><textarea id="trX" rows="3" placeholder="Pega aquí las celdas" aria-label="Celdas de Excel"></textarea><div class="fila">'+btn('trXls','Leer lo pegado')+btn('trArch','Cargar un CSV')+btn('trPlant','⬇ Plantilla')+'</div></section>'+
    '<section><h3>🧪 Ejemplo</h3><p class="fuente">Un turno inventado a partir de vuelos públicos, para conocer la aplicación. Reemplaza lo que haya en el plan.</p>'+btn('ejemplo','Cargar el ejemplo')+'</section></div>',{
@@ -476,6 +484,9 @@ $('arch').onchange=function(){const f=this.files[0];if(f)f.text().then(archFn,()
 /* una celda que empieza por = + - @ se ejecutaría como fórmula en Excel */
 const celda=x=>{x=String(x==null?'':x);if(/^[=+\-@\t]/.test(x))x="'"+x;return/[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;};
 const csv=L=>'\uFEFF'+L.map(f=>f.map(celda).join(';')).join('\r\n')+'\r\n';
+/* comparar días: el mismo componente del análisis técnico (src/js/42c-comparar-dias.js) */
+const CD=comparaDias({dias:()=>AU.dias,med:()=>AU.t&&AU.t.med,err:()=>AU.err,btn,campo,seg,esc,dur,dia,ts:mantTs,roda:RODA,enPsn,corta:perEstCorta,csv,baja,
+  pie:()=>'<label class="chk"><input type="checkbox" id="reU"'+(S.cfg.real!==0?' checked':'')+'> Usar lo medido en el plan</label>'});
 const iso=t=>mantLocal(t).replace('T',' ');
 async function copia(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const o=document.execCommand('copy');a.remove();return o;}}
 function dNov(n){abre('Editar novedad','<form id="fNe" class="forma">'+campo('Tipo','<select name="k">'+NK.map(k=>'<option'+(k===n.k?' selected':'')+'>'+k+'</option>').join('')+'</select>')+campo('PSN o lugar',inp('psn',n.psn))+campo('Hora',inp('t',mantLocal(n.t),'type="datetime-local"'))+campo('Qué pasó','<textarea name="txt" rows="4">'+esc(n.txt)+'</textarea>','ancho')+'<label class="chk"><input type="checkbox" name="p"'+(n.p?' checked':'')+'> Urgente</label></form><div class="fila pie">'+btn('neG','Guardar','pri')+btn('neB','Borrar')+'</div>',{
@@ -489,19 +500,19 @@ const de=v=>S.plan.find(m=>m.id===v);
 const AC={
   menu:dMenu,guia:()=>guia(true),vivo:()=>traeVivo(true),tAhora:()=>{T=null;pinta();},traer:dTraer,nuevo:()=>dMov(null,true),fuera:()=>dFuera(),deshace,irPlan:()=>ir('plan'),
   psn:b=>dPsn(b.dataset.v),edita:b=>{const m=de(b.dataset.v);if(m)dMov(m);},
-  corrige:b=>{const m=de(b.dataset.v);if(!m)return;antes();m.psn=b.dataset.w;guarda('plan');pinta();dos(nom(m)+' quedó en la '+m.psn+'.');},
+  corrige:b=>{const m=de(b.dataset.v);if(!m)return;antes();m.psn=b.dataset.w;m.psnF=1;delete m.prop;guarda('plan');pinta();dos(nom(m)+' quedó en la '+m.psn+'.');},
   sumaVivo:()=>{antes();const s=new Set(contraste().sin.map(a=>a.icao)),r=mete(deVivo().filter(m=>s.has(m.icao)));guarda('plan');pinta();dos(r.n+(r.n===1?' avión agregado':' aviones agregados')+' al plan.');},
   resuelve:b=>{const m=de(b.dataset.v);if(!m)return;Object.assign(UB,{id:m.id,v:m.vs||m.v,m:m.m,cat:m.m?'':m.cat,op:m.op,t0:m.t0,t1:m.t1,ver:6,no:false});ir('ubicar');},
   ubMas:()=>{UB.ver+=10;$('rUb').innerHTML=rUbicar();},ubSuelta:()=>{Object.assign(UB,{id:null,v:'',m:'',cat:'',t0:null,t1:null});pinta();},
-  ubPon:b=>{const x=movUb(),v=b.dataset.v;antes();const m=UB.id&&de(UB.id);if(m){const d=m.psn;m.psn=v;if(UB.t0)m.t0=x.t0;if(UB.t1&&UB.t1!==m.t1){m.t1=x.t1;delete m.sup;}guarda('plan');Object.assign(UB,{id:null,v:'',m:'',cat:'',t0:null,t1:null});ir('plan');dos(nom(m)+(d?' pasó de la '+d+' a la '+v:' quedó en la '+v)+'.');return;}
+  ubPon:b=>{const x=movUb(),v=b.dataset.v;antes();const m=UB.id&&de(UB.id);if(m){const d=m.psn;m.psn=v;m.psnF=1;delete m.prop;if(UB.t0&&UB.t0!==m.t0){m.t0=x.t0;m.fijo=1;}if(UB.t1&&UB.t1!==m.t1){m.t1=x.t1;m.fijo=1;delete m.sup;}guarda('plan');Object.assign(UB,{id:null,v:'',m:'',cat:'',t0:null,t1:null});ir('plan');dos(nom(m)+(d?' pasó de la '+d+' a la '+v:' quedó en la '+v)+'.');return;}
     S.plan.push(Object.assign({},x,{id:nid(),psn:v,mat:'',nota:'',src:'mano'},UB.t1?{}:{sup:1}));guarda('plan');pinta();dos((x.v||'El avión')+' quedó en la '+v+', '+rango(x.t0,x.t1)+'.');},
-  turno:b=>{const k=b.dataset.v;S.cfg.auto=0;ponTurno(k,S.cfg.dia);guarda('cfg');T=null;pinta();},tHoy:()=>{turnoActual();guarda('cfg');pinta();},
+  turno:b=>{const k=b.dataset.v;S.cfg.auto=0;ponTurno(k,S.cfg.dia);guarda('cfg');T=null;sinc();pinta();},tHoy:()=>{turnoActual();guarda('cfg');sinc();pinta();},
   fsVer:b=>{const f=S.fs.find(x=>x.id===b.dataset.v);if(f)dFuera('',f);},
   asigna:()=>{antes();const r=asignaTodos();guarda('plan');pinta();dos(r.n+' con PSN'+(r.f?', '+r.f+' sin opción':'')+'.');},
-  vacia:()=>{antes();S.plan=[];S.fs=[];guarda('plan');guarda('fs');pinta();dos('El plan quedó vacío.');},
+  vacia:()=>{antes();const a=auto()&&S.plan.some(m=>m.au);S.plan=[];S.fs=[];if(a){S.cfg.autoV=0;guarda('cfg');}guarda('plan');guarda('fs');pinta();dos(a?'El plan quedó vacío y los vuelos automáticos, en pausa.':'El plan quedó vacío.');},
   ejemplo:()=>{antes();S.plan=deEjemplo();S.fs=[];guarda('plan');guarda('fs');cierra();if(tab!=='plan')ir('plan');else pinta();dos('Ejemplo cargado: '+S.plan.length+' movimientos.');},
-  quitaEj:()=>{antes();S.plan=S.plan.filter(m=>m.src!=='ejemplo');guarda('plan');pinta();dos('Se quitó el ejemplo.');},
-  csv:()=>baja('plan-turno-'+S.cfg.dia+'.csv',csv([['Vuelo llegada','Llegada','Vuelo','Salida','PSN','Tipo','Matrícula','Zona','Categoría','Salida supuesta','Nota']].concat(S.plan.slice().sort((a,b)=>a.t0-b.t0).map(m=>[m.v,iso(m.t0),m.vs,iso(m.t1),m.psn,m.m,m.mat,{nal:'nacional',int:'internacional',carga:'carga',ga:'aviacion general'}[m.op],catM(m),m.sup?'sí':'',m.nota||''])))),
+  quitaEj:()=>{antes();S.plan=S.plan.filter(m=>m.src!=='ejemplo');guarda('plan');sinc();pinta();dos('Se quitó el ejemplo.');},
+  csv:()=>baja('plan-turno-'+S.cfg.dia+'.csv',csv([['Vuelo llegada','Llegada','Vuelo','Salida','PSN','Tipo','Matrícula','Zona','Categoría','Salida supuesta','Nota','PSN propuesta','Origen']].concat(S.plan.slice().sort((a,b)=>a.t0-b.t0).map(m=>[m.v,iso(m.t0),m.vs,iso(m.t1),m.psn,m.m,m.mat,{nal:'nacional',int:'internacional',carga:'carga',ga:'aviacion general'}[m.op],catM(m),m.sup?'sí':'',m.nota||'',m.prop?'sí':'',m.au?origen(Object.assign({},m,{nota:'',prop:0})):''])))),
   nf:b=>{NF=b.dataset.v;pinta();},novEd:b=>{const n=S.nov.find(x=>x.id===b.dataset.v);if(n)dNov(n);},
   novCierra:b=>{const n=S.nov.find(x=>x.id===b.dataset.v);if(!n)return;abre('Cerrar novedad','<p>'+esc(n.txt)+'</p><form id="fNc" class="forma">'+campo('Cómo se resolvió (opcional)',inp('res',''),'ancho')+'</form><div class="fila pie">'+btn('ncG','Cerrar novedad','pri')+'</div>',{ncG:()=>{n.tc=ahora();n.res=datosDe($('fNc')).res;guarda('nov');cierra();pinta();}});$('fNc').onsubmit=e=>{e.preventDefault();dAc.ncG();};},
   novAbre:b=>{const n=S.nov.find(x=>x.id===b.dataset.v);if(n){delete n.tc;delete n.res;guarda('nov');pinta();}},
@@ -510,6 +521,9 @@ const AC={
   infPdf:()=>{$('impreso').innerHTML=infHtml(informe());print();},
   copBaja:()=>baja('copia-centro-de-turno-'+hoy()+'.json',JSON.stringify({centroDeTurno:1,ts:ahora(),plan:S.plan,fs:S.fs,nov:S.nov,cron:S.cron,cfg:S.cfg}),'application/json'),
   copSube:()=>elige('.json',cargaCopia),
+  dv:b=>{DV=b.dataset.v;pinta();},dm:b=>{CD.cual(b.dataset.v);pinta();},diCsv:()=>CD.csv(),
+  auSw:()=>{S.cfg.autoV=auto()?0:1;guarda('cfg');cierra();if(auto()){sinc();traeTodo();}pinta();avisa(auto()?'Los vuelos entran solos otra vez.':'En pausa: lo que ya está en el plan se queda como está.');},
+  auYa:()=>{cierra();traeVivo(true);},
   ck:b=>{CK=b.dataset.v;pinta();},marca:b=>{const x=S.cron.find(y=>y.id===b.dataset.v);if(!x)return;let n=b.dataset.w;if(x.k==='otro')n+=' '+(x.mar.length+1);x.mar.push({n,t:ahora()});guarda('cron');pinta();},
   para:b=>{const x=S.cron.find(y=>y.id===b.dataset.v);if(x){x.t1=Math.max(ahora(),x.t0+1);guarda('cron');pinta();avisa(titC(x)+': '+rel(x.t1-x.t0)+'.','Seguir midiendo',()=>{delete x.t1;guarda('cron');pinta();});}},
   cronQ:b=>{const i=S.cron.findIndex(y=>y.id===b.dataset.v);if(i<0)return;const [x]=S.cron.splice(i,1);guarda('cron');pinta();avisa('Medición borrada.','Deshacer',()=>{S.cron.splice(i,0,x);guarda('cron');pinta();});},
@@ -519,7 +533,7 @@ const AC={
 function cargaCopia(t){
   let d;try{d=JSON.parse(t);}catch(e){}if(!d||d.centroDeTurno!==1)return avisa('Ese archivo no es una copia del Centro de turno.');
   const s=(x,n)=>typeof x==='string'?x.slice(0,n||200):'',n=x=>typeof x==='number'&&isFinite(x)?x:null,id=x=>/^[a-z0-9]{4,24}$/.test(x)?x:nid(),L=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==='object'):[];
-  const nv={plan:L(d.plan).map(m=>({id:id(m.id),v:s(m.v,20),vs:s(m.vs,20),mat:s(m.mat,20),m:modelGroups[m.m]?m.m:'',cat:CATS.includes(m.cat)?m.cat:'C',op:OP[m.op]?m.op:'nal',psn:P[m.psn]?m.psn:'',t0:n(m.t0),t1:n(m.t1),nota:s(m.nota),src:['vivo','tablero','archivo','ejemplo'].includes(m.src)?m.src:'mano',icao:s(m.icao,8),...(m.sup?{sup:1}:{})})).filter(m=>m.t0&&m.t1>m.t0),
+  const nv={plan:L(d.plan).map(m=>({id:id(m.id),v:s(m.v,20),vs:s(m.vs,20),mat:s(m.mat,20),m:modelGroups[m.m]?m.m:'',cat:CATS.includes(m.cat)?m.cat:'C',op:OP[m.op]?m.op:'nal',psn:P[m.psn]?m.psn:'',t0:n(m.t0),t1:n(m.t1),nota:s(m.nota),src:['vivo','tablero','archivo','ejemplo','auto'].includes(m.src)?m.src:'mano',icao:s(m.icao,8),kl:s(m.kl,10),ks:s(m.ks,10),est:EST[m.est]?m.est:'',es:['hab','real'].includes(m.es)?m.es:'',...Object.fromEntries(['au','fijo','prop','psnF'].filter(k=>m[k]).map(k=>[k,1])),...Object.fromEntries(['p','f0','f1','fh','r0','r1'].filter(k=>n(m[k])!=null).map(k=>[k,m[k]])),...(P[m.fp]?{fp:m.fp}:{}),...(P[m.rp]?{rp:m.rp}:{}),...(m.sup?{sup:1}:{})})).filter(m=>m.t0&&m.t1>m.t0),
     fs:L(d.fs).map(f=>({id:id(f.id),psns:(Array.isArray(f.psns)?f.psns:[]).filter(p=>P[p]),t0:n(f.t0),t1:n(f.t1),mot:s(f.mot)})).filter(f=>f.psns.length&&f.t1>f.t0),
     nov:L(d.nov).map(x=>({id:id(x.id),t:n(x.t),k:s(x.k,60),psn:s(x.psn,60),txt:s(x.txt,4000),p:x.p?1:0,...(n(x.tc)?{tc:x.tc,res:s(x.res,1000)}:{})})).filter(x=>x.t&&x.txt),
     cron:L(d.cron).map(x=>({id:id(x.id),k:CR[x.k]?x.k:'otro',psn:s(x.psn,10),a:s(x.a,10),v:s(x.v,20),cat:CATS.includes(x.cat)?x.cat:'',t0:n(x.t0),mar:L(x.mar).map(m=>({n:s(m.n,60),t:n(m.t)})).filter(m=>m.t),...(n(x.t1)?{t1:x.t1}:{})})).filter(x=>x.t0)};
@@ -544,7 +558,9 @@ document.addEventListener('input',e=>{const x=e.target;
   if(x.form&&x.form.id==='fEnt'){Object.assign(S.cfg,datosDe(x.form));guarda('cfg');$('informe').innerHTML=infHtml(informe());}});
 document.addEventListener('change',e=>{const x=e.target;
   if(x.id==='pcf'){PC=x.checked;pinta();}
-  if((x.id==='tDia'||x.id==='tIni'||x.id==='tFin')&&x.value){S.cfg[{tDia:'dia',tIni:'ini',tFin:'fin'}[x.id]]=x.value;S.cfg.auto=0;guarda('cfg');T=null;pinta();}});
+  if(CD.cambia(x))pinta();
+  if(x.id==='reU'){S.cfg.real=x.checked?1:0;guarda('cfg');sinc();pinta();avisa(x.checked?'El plan usa los tiempos medidos.':'El plan usa los tiempos supuestos.');}
+  if((x.id==='tDia'||x.id==='tIni'||x.id==='tFin')&&x.value){S.cfg[{tDia:'dia',tIni:'ini',tFin:'fin'}[x.id]]=x.value;S.cfg.auto=0;guarda('cfg');T=null;sinc();pinta();}});
 document.addEventListener('toggle',e=>{if(e.target.id==='ubNo')UB.no=e.target.open;},true);
 /* otra pestaña cambió algo */
 addEventListener('storage',e=>{if(!e.key)return;if(e.key.startsWith(KP)){const k=e.key.slice(KP.length);if(k in S){S[k]=lee(k,k==='cfg'?S.cfg:[]);VER++;if(!escribe()&&!D.open)pinta();}}
@@ -556,28 +572,31 @@ const GK='psn_v89_guia_turno';
 const GP=[[null,null,'🧭 Centro de turno','Aquí llevas el turno: el plan de posiciones con sus conflictos, dónde ubicar un avión, las novedades con la entrega y los tiempos medidos. Te mostramos cada parte en pocos pasos.'],
  ['ahora','[data-tab=ahora]','Ahora','Lo que hay que atender en las próximas 3 horas, lo que entra y sale, y cada posición con su estado. Mueve la barra de la hora para ver cómo va a quedar.'],
  ['ubicar','[data-tab=ubicar]','Ubicar','Escribe el vuelo o el tipo de avión y la hora: salen las mejores posiciones, con la razón de cada una y por qué las otras no.'],
- ['plan','[data-tab=plan]','Plan','Trae los vuelos y mira el turno por posición. Si una PSN falla, sácala de servicio y la aplicación propone a dónde mover cada vuelo.'],
+ ['plan','[data-tab=plan]','Plan','Los vuelos entran solos y ves el turno por posición; también puedes traerlos o ponerlos a mano. Si una PSN falla, sácala de servicio y la aplicación propone a dónde mover cada vuelo.'],
  ['nov','[data-tab=nov]','Novedades','Anota lo que pasa y la entrega de turno se arma sola, para compartirla o imprimirla.'],
- ['cron','[data-tab=cron]','Tiempos','Un cronómetro para la plataforma: remolques, entradas, empujes y tránsitos. Con varias mediciones ves cuánto toma de verdad cada una.'],
+ ['cron','[data-tab=cron]','Datos','Los días reales que se guardan solos: compara un día con otro y lo previsto con lo que pasó. También está el cronómetro para medir en plataforma.'],
  [null,'[data-a=menu]','El menú','Con ☰ Menú pasas a las otras secciones. Con ⓘ vuelves a ver esta guía.']];
 function guia(mano){
   let i=0;const v=document.createElement('div');v.className='guia';const c0=tab;
-  const fin=()=>{v.remove();document.querySelectorAll('.g-on').forEach(e=>e.classList.remove('g-on'));removeEventListener('keydown',tec);try{localStorage.setItem(GK,'1');}catch(e){}ir(c0);};
+  const fin=()=>{v.remove();document.querySelectorAll('.g-on').forEach(e=>e.classList.remove('g-on'));removeEventListener('keydown',tec);try{localStorage.setItem(GK,'1');}catch(e){}tab=c0;pinta();scrollTo(0,0);};
   const tec=e=>{if(e.key==='Escape')fin();};
   const p=()=>{const [t,s,a,b]=GP[i];if(t&&t!==tab)ir(t);document.querySelectorAll('.g-on').forEach(e=>e.classList.remove('g-on'));const q=s&&document.querySelector('#nav '+s);if(q)q.classList.add('g-on');
     v.innerHTML='<div class="g-caja" role="dialog" aria-modal="true" aria-labelledby="gT"><h2 id="gT">'+a+'</h2><p>'+b+'</p><div class="fila">'+btn('gS','Saltar')+(i?btn('gA','Atrás'):'')+btn('gN',i===GP.length-1?'Empezar':'Siguiente','pri')+'</div><small>'+(i+1)+' de '+GP.length+'</small></div>';v.querySelector('.pri').focus();};
   v.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();const k=b.dataset.a;if(k==='gS')return fin();if(k==='gA')i--;else if(++i>=GP.length)return fin();p();};
   addEventListener('keydown',tec);document.body.append(v);p();}
-window.__turno={S,conflictos,opciones,evalua,deArchivo,mete,deEjemplo,ponVivo,contraste,informe,infTxt,reubica,pinta,ir,cargaCopia,W,get LV(){return LV;}};
+window.__turno={AU,sinc,auArma,S,conflictos,opciones,evalua,deArchivo,mete,deEjemplo,ponVivo,contraste,informe,infTxt,reubica,pinta,ir,cargaCopia,W,get LV(){return LV;}};
 
 /* ---------- arranque ---------- */
 function tema(d){document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';$('tema').textContent=d?'☀️':'🌙';$('tema').setAttribute('aria-label',d?'Versión clara':'Versión oscura');ESTILO.aplica(d);}
 $('tema').onclick=()=>{const d=!document.documentElement.classList.contains('dark');try{localStorage.setItem(ESTILO.TKEY,d?'1':'0');}catch(e){}tema(d);};
 tema(ESTILO.oscuroGuardado());
-{const h=location.hash.slice(1);if(HOJAS[h])tab=h;}
+{const h=location.hash.slice(1);if(HOJAS[h])tab=h;if(S.cron.some(x=>!x.t1))DV='cron';}
 pinta();reloj();TXT.inicia('../');
 try{if(!localStorage.getItem(GK))guia();}catch(e){}
 setInterval(reloj,1000);
 /* cada minuto cambia lo que es «ahora»; no se repinta mientras se escribe o hay una ventana abierta */
 setInterval(()=>{if(document.hidden)return;traeVivo();if(S.cfg.auto){const x=S.cfg.dia+S.cfg.k;turnoActual();if(x!==S.cfg.dia+S.cfg.k)guarda('cfg');}insignias();if((tab==='ahora'||tab==='plan')&&!escribe()&&!D.open&&!document.querySelector('.guia'))pinta();},60000);
 traeVivo();NOTAM.trae().then(r=>{if(r==='nueva'){NPS=null;VER++;if(!escribe()&&!D.open)pinta();}}).catch(()=>{});
+/* lectura de la gráfica de Datos: ratón, dedo o flechas */
+for(const q of ['pointermove','pointerdown'])$('pag').addEventListener(q,CD.mueve);
+$('pag').addEventListener('keydown',CD.tecla);

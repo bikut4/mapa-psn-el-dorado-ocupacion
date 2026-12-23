@@ -99,6 +99,8 @@ with sync_playwright() as p:
         menu=menu and mant and anl
         # v121: Plataforma: todas las PSN tienen ruta a las cuatro pistas, y el traslado y la llegada responden
         abre(pg,'plataforma')
+        # v152: sin los NOTAM de esta hora: entre las 0 y las 4 suele haber calles cerradas y la prueba dependía del reloj
+        pg.evaluate("window.__c0=NOTAM.calles;window.__s0=NOTAM.spots;NOTAM.calles=()=>[];NOTAM.spots=()=>[];NOTAM.olvida()")
         plat=pg.evaluate("""(()=>{let mal=0;for(const r of ['14L','32R','14R','32L'])for(const id in __plat.PLT.psn){const o=__plat.opciones(id,r);if(!o.length||!(o[0].m>0)||!o.every(x=>x.m>0||(id==='81'&&x.s==='36')))mal++;}
           // v132: la P entre K y G está prohibida para categoría E: desde la 81 no se sale por el spot 36
           const a=__plat.opciones('31','32R')[0].s==='15'&&__plat.opciones('31','14L')[0].s==='16'&&__plat.opciones('107','14L')[0].s==='33';
@@ -143,6 +145,7 @@ with sync_playwright() as p:
           q('plnOn').click();const off=m(),adv=q('plRes').textContent.includes('Sin NOTAM');q('plnOn').click();pon('plnHora','10:00');const dia=m();
           N.calles=v;N.olvida();q('plnYa').click();return [libre>0,c===null,fr===2,av,off===libre,adv,dia===libre,V.on,V.dia===null].map(Number).join('');})()""")
         if dn!='111111111':errs.append('NOTAM del día: '+dn)
+        pg.evaluate("NOTAM.calles=__c0;NOTAM.spots=__s0;NOTAM.olvida()")
         # v147: con categoría elegida, las listas solo traen las PSN que la admiten y se suelta la que no
         cat=pg.evaluate("""(()=>{const q=x=>document.getElementById(x),ids=x=>[...q(x).options].map(o=>o.value).filter(Boolean),pon=v=>{q('plCat').value=v;q('plCat').dispatchEvent(new Event('change',{bubbles:true}));};
           __plat.ST.psn=__plat.ST.dest=null;document.querySelector('#plModo [data-m=tras]').click();pon('');const todas=ids('plPsn').length,chica=ids('plPsn').find(i=>P[i].max==='C');handleNodeTap(chica);
@@ -194,12 +197,29 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
         pg.goto(U+'turno/index.html');pg.wait_for_timeout(400);tur=pg.is_visible('.guia');pg.click('[data-a=gS]')
         tur=tur and pg.evaluate("""(()=>{for(const s of IDS)for(const c of CATS){if(s==='G8'||c<P[s].min||c>P[s].max)continue;const m=computeAffectedFor(s,null,c);
             for(const t of IDS){const e=m.get(t),r=t!==s&&regla({psn:s,cat:c},{psn:t,cat:P[t].max});if(t!==s&&!!(e&&e.kind==='blocked')!==!!(r&&r.c==='queda cerrada'))return false;}}
-          S.cfg.auto=0;ponTurno('n','2026-12-22');const T='Vuelo llegada;Llegada;Vuelo;Salida;PSN;Tipo\\nAV 1;23:10;AV 2;00:40;74;A320\\nLA 1;00:10;LA 2;01:00;74;A320';
+          S.cfg.autoV=0;S.plan=[];S.cfg.auto=0;ponTurno('n','2026-12-22');const T='Vuelo llegada;Llegada;Vuelo;Salida;PSN;Tipo\\nAV 1;23:10;AV 2;00:40;74;A320\\nLA 1;00:10;LA 2;01:00;74;A320';
           const a=mete(deArchivo(T).o),b=mete(deArchivo(T).o);guarda('plan');const c=conflictos().filter(x=>x.s==='mal').length===1;
           const r=reubica(['74'],W().a,W().b),d=r.length===2&&r.every(x=>x.q.length&&x.q[0].id!=='74');return a.n===2&&b.n===0&&S.plan.length===2&&c&&d;})()""")
         pg.evaluate("AC.ejemplo()")
         for h in ('ahora','ubicar','plan','nov','cron'):pg.click('[data-tab='+h+']');tur=tur and pg.evaluate("document.documentElement.scrollWidth<=innerWidth&&!!$('pag').textContent")
+        # v152: los vuelos entran solos, no se repiten, respetan lo del usuario y los días se comparan
+        tur=tur and pg.evaluate("""(()=>{S.cfg.autoV=1;S.plan=[];S.fs=[];VER++;const t=ahora(),h=Array(24).fill(5);LV.epoch=0;
+          AU.t={epoch:t,ll_epoch:t,llegan:[{icao:'a1',cs:'AVA9301',eta:t+1800,o:'SKRG',tipo:'A20N',mat:''}],ater:[],desp:[],med:{}};
+          AU.it={base:[],rot:{AVA9301:'AVA9302'},dias:{x:{ll:[['AVA9301',t+2000,1,9,'SKRG','A20N'],['ARE4100',t+7200,.8,9,'SKCL','A320']],sa:[['AVA9302',t+9000,1,9,'SKCL','A20N']]}}};
+          sinc();const a=S.plan.find(m=>m.kl==='AVA9301'),b=S.plan.find(m=>m.kl==='ARE4100');if(S.plan.length!==2||a.vs!=='AV 9302'||!P[a.psn]||!P[b.psn])return false;
+          b.t0+=600;b.fijo=1;const x=b.t0;olvida([a]);S.plan=S.plan.filter(m=>m!==a);sinc();if(S.plan.length!==1||S.plan[0].t0!==x)return false;
+          const d={dia:'',cerrado:true,ll:h,sa:h,tierra:h,est:[9,100,80,120],cat:{},al:{},zona:{},largas:0,med:{},pre:null};AU.dias={cat:{C:[50,100,80,120]},dias:{'2026-12-20':d,'2026-12-21':d}};
+          pinta();const g=!!$('grSvg')&&durMin('C')===4500;S.cfg.autoV=0;return g;})()""")
+        pg.evaluate("AC.ejemplo()")
         menu=menu and tur and pg.evaluate("S.plan.length>100&&S.plan.every(m=>P[m.psn])")
+        # v153: los datos del robot en las líneas del tiempo: lo medido manda y lo esperado va de ahora en adelante
+        abre(pg,'linea-del-tiempo')
+        menu=menu and pg.evaluate("""(()=>{const t=Math.floor(Date.now()/1000),d=perISO(t-7200),fila=(a,b,c,x)=>[a,b,c,x,'A320','',null];
+          SEMR.j={dias:{[d]:{ll:[fila('a1','AVA9301',t-7200,'SKRG'),fila('a2','AVA9400',t-3000,'SKCL')],sa:[fila('a1','AVA9302',t-1800,'SKCL')]}}};SEMR.rot=null;SEMR.filas=null;
+          RDAT.t={epoch:t,ll_epoch:t,ater:[],desp:[],llegan:[{icao:'a3',cs:'ARE4100',eta:t+900,o:'SKMD',tipo:'A320'}],med:{}};RDAT.med={x:{ev:[{k:'in',icao:'a1',t0:t-7200,t1:t-6600,psn:'45'}]}};
+          RDAT.it={rot:{AVA9400:'AVA9401'},dias:{x:{ll:[['ARE4100',t+1000,1,9,'SKMD','A320']],sa:[['AVA9401',t+3600,1,9,'SKRG','A320']]}}};
+          const R=semrRot(),a=R.find(r=>r.mat==='A1'),b=R.find(r=>r.mat==='A2'),c=R.filter(r=>/4100/.test(r.vin));
+          linFuente('hoy',true);return R.length===3&&a.psn==='45'&&a.tIn===t-6600&&!a.esp&&b.esp==='sal'&&b.v==='AV 9401'&&c.length===1&&c[0].esp==='aire'&&LIN.src==='hoy'&&LIN.n===96&&LIN.stays.length>=2;})()""")
         # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
         pg.goto(U+'textos/index.html');pg.wait_for_timeout(300)
         txt=pg.evaluate("document.querySelectorAll('.it').length")>=60
