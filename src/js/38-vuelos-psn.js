@@ -224,12 +224,13 @@ if(PAGINA==='vivo')(function(){
       /* llegada */
       const ri=e&&e.ruta_in;
       const orig=ri&&esBog(ri[1])?ruta(ri,0):(a.origen&&a.destino==='SKBO'?(a.ruta||'').split(' – ')[0]:null);
+      let es=null;try{es=rdRotDe(a.icao);}catch(x){}   /* v153: su vuelo de llegada y la salida habitual que se le espera */
       /* v105: con Flightradar24, la hora real de aterrizaje y el origen de ese avión */
       const fl=window.__fr24&&window.__fr24.llegada(a.icao);
       h+=`<div class="tvf-s"><h4>🛬 Llegada</h4>`+
         (fl?`<p>Origen: <b>${esc(fl.oi||fl.o||'?')}</b> <small>(${esc(fl.cs||fl.vuelo)} · Flightradar24)</small></p><p>Aterrizó: <b>${hm(fl.ater)}</b></p>`:
-        `<p>Origen: <b>${orig?esc(orig):'no se sabe'}</b>${e&&e.cs_in?` <small>(${esc(e.cs_in)})</small>`:''}</p>`+
-        `<p>Aterrizó: <b>${e&&e.aterrizo?hm(e.aterrizo)+' aprox.':'no se vio'}</b></p>`)+
+        `<p>Origen: <b>${orig?esc(orig):'no se sabe'}</b>${e&&e.cs_in?` <small>(${esc(e.cs_in)})</small>`:es&&es.vin?` <small>(${esc(es.vin)})</small>`:''}</p>`+
+        `<p>Aterrizó: <b>${e&&e.aterrizo?hm(e.aterrizo)+' aprox.':es&&es.ld?hm(es.ld):'no se vio'}</b></p>`)+
         `<p>En la PSN desde: <b>${e?(e.llego_ok?'':'antes de ')+hm(e.llego):'—'}</b></p></div>`;
       /* salida */
       const ps=proxSalida(id,a,e,L);
@@ -241,6 +242,7 @@ if(PAGINA==='vivo')(function(){
         /* v108: con qué vuelo llegó el avión que sale (desembarque) */
         const rt=rotacion(s);if(rt&&rt.lleg&&!fl&&!(e&&e.cs_in))h+=`<p class="tvf-rot">🔁 ${txtLleg(rt)}</p>`;
         else if(rt&&rt.icao&&a&&String(rt.icao).toLowerCase()!==String(a.icao).toLowerCase())h+=`<p class="tvf-rot tvf-prob">🔁 Ojo: esa salida la opera otro avión (${esc(rt.reg||rt.icao)}, ${esc(rt.como)}).</p>`;
+      }else if(es&&es.esp==='sal'){h+=`<p>Se espera: <b>${esc(es.v)}</b>, sale de la PSN hacia las <b>${hm(es.tOut)}</b></p><p><small>Calculado con vuelos que se repiten. No es el itinerario oficial.</small></p>`;
       }else if(ro){h+=`<p>Destino: <b>${esc(ruta(ro,1)||'?')}</b>${e&&e.cs_out?` <small>(${esc(e.cs_out)})</small>`:''}</p><p><small>Sin tablero de salidas no se sabe la hora del itinerario.</small></p>`;}
       else h+=`<p><small>Aún no se sabe. ${L.length?'Ningún vuelo del tablero encaja con esta PSN.':'Pega el tablero de salidas (pestaña 🛫 Salidas) para ver el itinerario.'}</small></p>`;
       h+=`</div>`;

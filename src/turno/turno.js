@@ -400,7 +400,7 @@ const infHtml=i=>'<h3>'+esc(infCab(i)[0])+'</h3>'+infCab(i).slice(1).map(x=>'<p>
 const CR={remolque:['Remolque','🚜',['Enganchado','Empieza a mover','Llega a la PSN']],entrada:['Entrada a la PSN','🛬',['Deja la calle de rodaje','Calzos puestos','Puente conectado']],salida:['Salida y empuje','🛫',['Puente retirado','Empieza el empuje','Empieza a rodar']],transito:['Tránsito completo','🔁',['Puertas abiertas','Fin del desembarque','Inicio del embarque','Puertas cerradas']],desembarque:['Desembarque','🚶',['Primer pasajero','Último pasajero']],embarque:['Embarque','🎫',['Primer pasajero','Último pasajero']],otro:['Otro','⏱️',['Marca']]};
 const rel=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/H),m=Math.floor(s%H/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0');};
 function est(L){const d=L.map(x=>x.t1-x.t0).sort((a,b)=>a-b),n=d.length,q=p=>{const i=(n-1)*p,k=Math.floor(i);return d[k]+(d[Math.min(k+1,n-1)]-d[k])*(i-k);};return{n,med:q(.5),p90:q(.9),min:d[0],max:d[n-1]};}
-function hDatos(){return seg('dv',{dias:'Comparar días',prev:'Previsto y real',cron:'⏱️ Cronómetro'},DV)+(DV==='dias'?hDias():DV==='prev'?hPrev():hCron());}
+function hDatos(){return seg('dv',{dias:'Comparar días',prev:'Previsto y real',cron:'⏱️ Cronómetro'},DV)+(DV==='dias'?CD.dias()+CD.medido():DV==='prev'?hPrev():hCron());}
 function hCron(){
   const act=S.cron.filter(x=>!x.t1).sort((a,b)=>b.t0-a.t0),fin=S.cron.filter(x=>x.t1).sort((a,b)=>b.t0-a.t0),ks=Object.keys(CR).filter(k=>fin.some(x=>x.k===k));
   return '<div class="dos"><div><section class="tarj"><h2>Medir un tiempo</h2><p class="fuente">Mide en plataforma cuánto toma de verdad cada maniobra. Puedes tener varias a la vez y cerrar la aplicación: el tiempo sigue corriendo.</p>'+seg('ck',Object.fromEntries(Object.entries(CR).map(([k,v])=>[k,v[1]+' '+v[0]])),CK)+'<form id="fCron" class="forma">'+campo(CK==='remolque'?'Desde la PSN':'PSN',inp('psn','','list="lpsn"'))+(CK==='remolque'?campo('Hasta la PSN',inp('a','','list="lpsn"')):'')+campo('Vuelo o matrícula',inp('v',''))+campo('Categoría',selCat('','Sin anotar'))+LMOD+'<div class="fila ancho"><button class="btn pri grande">▶ Empezar</button></div></form></section>'+
@@ -484,6 +484,9 @@ $('arch').onchange=function(){const f=this.files[0];if(f)f.text().then(archFn,()
 /* una celda que empieza por = + - @ se ejecutaría como fórmula en Excel */
 const celda=x=>{x=String(x==null?'':x);if(/^[=+\-@\t]/.test(x))x="'"+x;return/[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;};
 const csv=L=>'\uFEFF'+L.map(f=>f.map(celda).join(';')).join('\r\n')+'\r\n';
+/* comparar días: el mismo componente del análisis técnico (src/js/42c-comparar-dias.js) */
+const CD=comparaDias({dias:()=>AU.dias,med:()=>AU.t&&AU.t.med,err:()=>AU.err,btn,campo,seg,esc,dur,dia,ts:mantTs,roda:RODA,enPsn,corta:perEstCorta,csv,baja,
+  pie:()=>'<label class="chk"><input type="checkbox" id="reU"'+(S.cfg.real!==0?' checked':'')+'> Usar lo medido en el plan</label>'});
 const iso=t=>mantLocal(t).replace('T',' ');
 async function copia(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const o=document.execCommand('copy');a.remove();return o;}}
 function dNov(n){abre('Editar novedad','<form id="fNe" class="forma">'+campo('Tipo','<select name="k">'+NK.map(k=>'<option'+(k===n.k?' selected':'')+'>'+k+'</option>').join('')+'</select>')+campo('PSN o lugar',inp('psn',n.psn))+campo('Hora',inp('t',mantLocal(n.t),'type="datetime-local"'))+campo('Qué pasó','<textarea name="txt" rows="4">'+esc(n.txt)+'</textarea>','ancho')+'<label class="chk"><input type="checkbox" name="p"'+(n.p?' checked':'')+'> Urgente</label></form><div class="fila pie">'+btn('neG','Guardar','pri')+btn('neB','Borrar')+'</div>',{
@@ -518,7 +521,7 @@ const AC={
   infPdf:()=>{$('impreso').innerHTML=infHtml(informe());print();},
   copBaja:()=>baja('copia-centro-de-turno-'+hoy()+'.json',JSON.stringify({centroDeTurno:1,ts:ahora(),plan:S.plan,fs:S.fs,nov:S.nov,cron:S.cron,cfg:S.cfg}),'application/json'),
   copSube:()=>elige('.json',cargaCopia),
-  dv:b=>{DV=b.dataset.v;pinta();},dm:b=>{DM=b.dataset.v;pinta();},diCsv,
+  dv:b=>{DV=b.dataset.v;pinta();},dm:b=>{CD.cual(b.dataset.v);pinta();},diCsv:()=>CD.csv(),
   auSw:()=>{S.cfg.autoV=auto()?0:1;guarda('cfg');cierra();if(auto()){sinc();traeTodo();}pinta();avisa(auto()?'Los vuelos entran solos otra vez.':'En pausa: lo que ya está en el plan se queda como está.');},
   auYa:()=>{cierra();traeVivo(true);},
   ck:b=>{CK=b.dataset.v;pinta();},marca:b=>{const x=S.cron.find(y=>y.id===b.dataset.v);if(!x)return;let n=b.dataset.w;if(x.k==='otro')n+=' '+(x.mar.length+1);x.mar.push({n,t:ahora()});guarda('cron');pinta();},
@@ -555,7 +558,7 @@ document.addEventListener('input',e=>{const x=e.target;
   if(x.form&&x.form.id==='fEnt'){Object.assign(S.cfg,datosDe(x.form));guarda('cfg');$('informe').innerHTML=infHtml(informe());}});
 document.addEventListener('change',e=>{const x=e.target;
   if(x.id==='pcf'){PC=x.checked;pinta();}
-  if(x.id==='dA'){DA=x.value;pinta();}if(x.id==='dB'){DB=x.value;pinta();}
+  if(CD.cambia(x))pinta();
   if(x.id==='reU'){S.cfg.real=x.checked?1:0;guarda('cfg');sinc();pinta();avisa(x.checked?'El plan usa los tiempos medidos.':'El plan usa los tiempos supuestos.');}
   if((x.id==='tDia'||x.id==='tIni'||x.id==='tFin')&&x.value){S.cfg[{tDia:'dia',tIni:'ini',tFin:'fin'}[x.id]]=x.value;S.cfg.auto=0;guarda('cfg');T=null;sinc();pinta();}});
 document.addEventListener('toggle',e=>{if(e.target.id==='ubNo')UB.no=e.target.open;},true);
@@ -595,5 +598,5 @@ setInterval(reloj,1000);
 setInterval(()=>{if(document.hidden)return;traeVivo();if(S.cfg.auto){const x=S.cfg.dia+S.cfg.k;turnoActual();if(x!==S.cfg.dia+S.cfg.k)guarda('cfg');}insignias();if((tab==='ahora'||tab==='plan')&&!escribe()&&!D.open&&!document.querySelector('.guia'))pinta();},60000);
 traeVivo();NOTAM.trae().then(r=>{if(r==='nueva'){NPS=null;VER++;if(!escribe()&&!D.open)pinta();}}).catch(()=>{});
 /* lectura de la gráfica de Datos: ratón, dedo o flechas */
-for(const q of ['pointermove','pointerdown'])$('pag').addEventListener(q,e=>{const s=e.target.closest&&e.target.closest('#grSvg');if(s){const r=s.getBoundingClientRect();grLee(Math.round(((e.clientX-r.left)/r.width*646-34)/(600/23)));}else if(grI>=0)grLee(-1);});
-$('pag').addEventListener('keydown',e=>{if(e.target.id!=='grSvg')return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();grLee(grI<0?0:grI+d);}else if(e.key==='Escape')grLee(-1);});
+for(const q of ['pointermove','pointerdown'])$('pag').addEventListener(q,CD.mueve);
+$('pag').addEventListener('keydown',CD.tecla);

@@ -92,6 +92,8 @@ if(PAGINA==='vivo')(function(){
       /* embarque: termina cuando sale de la PSN (o la salida del tablero, o lo usual de un turno) */
       let ps=null;try{ps=F&&F.proxSalida(p,a,null,L);}catch(e){}
       let fin=es&&es.hasta?mm(es.hasta):ps&&ps.s?mm(ps.s.t):null,cual=es&&es.hasta?'salió de la PSN':ps&&ps.s?'salida del tablero':'';
+      /* v153: la salida que se espera para ese avión */
+      if(fin==null){let r=null;try{r=rdRotDe(a.icao);}catch(e){}if(r&&r.esp&&!r.soloIn&&r.tOut>T){fin=mm(r.tOut);cual='salida esperada, vuelo habitual '+r.v;}}
       if(fin==null){fin=Math.max(t+10,mm(desde)+turno);cual='supuesto: turno de '+turno+' min';}
       const ini=Math.max(mm(desde)+20,fin-ant);
       if(fin>ini&&ini<1440&&!cubre(p,ini,fin))ops.push({psn:p,acc:'emb',tipo:tp,ini,dur:Math.max(5,fin-ini),v:`${cs} · embarque (${cual})${sup}`});

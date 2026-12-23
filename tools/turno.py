@@ -26,6 +26,7 @@ CORTES=[
  ('28-envivo','const VIVO_URL=','\n'),
  ('28-envivo','const VIVO_QUIETO=','const vivoMismo='),
  ('30-mantenimientos',"var MANTK=",'/* una vista de «blk»'),
+ ('42c-comparar-dias','function comparaDias(H){','\nreturn{dias:hDias'),
  ('38-vuelos-psn','const IATA={','const hm='),
  ('38-vuelos-psn','/* «AVA9301» ->','const alDe='),
  ('38-vuelos-psn','const ESTADOS=','/* códigos compartidos: misma hora'),
@@ -36,6 +37,7 @@ def corta(s,a,b,quien):
     assert s.count(a)==1,'turno.py: no encuentro (una sola vez) «'+a+'» en '+quien
     i=s.index(a);j=s.index(b,i+len(a))
     if b=='\n  }':j+=len(b)
+    if b.startswith('\nreturn{dias:'):j=s.index('\n',j+1)   # el componente completo, con su cierre
     return s[i:j].rstrip()+'\n'
 def reglas(leer):
     """Las reglas que mandan son las de emb.json (ver CLAUDE.md)."""

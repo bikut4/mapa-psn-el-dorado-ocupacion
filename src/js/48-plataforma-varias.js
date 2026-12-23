@@ -49,7 +49,7 @@ if(PAGINA==='plat')(function(){
   async function traeReal(dia){
     const j=await semrTrae();const D=j?semrDias():[];
     if(!D.length)throw new Error(SEMR.err||'no hay vuelos guardados');
-    REAL.dias=D;REAL.dia=D.some(x=>x.d===dia)?dia:(D.length>1?D[D.length-2]:D[0]).d; /* el último día completo */
+    REAL.dias=D.concat(rdFuturo());REAL.dia=REAL.dias.some(x=>x.d===dia)?dia:(D.length>1?D[D.length-2]:D[0]).d; /* el último día completo */
     REAL.t0=perMedianoche(REAL.dia);
     const p=periodoDatos(REAL.t0,1,{vuelos:semrRot()});REAL.stays=p?p.stays:[];
   }
@@ -383,7 +383,7 @@ if(PAGINA==='plat')(function(){
   const grupo=(t,l)=>`<div class="pl-lab">${t}</div><div class="pl-seg plm-seg" role="group" aria-label="${t}">${l.join('')}</div>`;
   function opciones(){
     pon('plmOpc',grupo('Vuelos',[bot('src','banco','Día de ejemplo'),bot('src','real','Vuelos reales'),bot('src','mias','Solo los míos')])
-      +(C.src==='real'&&REAL.dias.length?`<label class="pl-sel">Día<select id="plmDia">${REAL.dias.map(d=>`<option value="${d.d}"${d.d===REAL.dia?' selected':''}>${d.d} (${d.n} movimientos)</option>`).join('')}</select></label>`:'')
+      +(C.src==='real'&&REAL.dias.length?`<label class="pl-sel">Día<select id="plmDia">${REAL.dias.map(d=>`<option value="${d.d}"${d.d===REAL.dia?' selected':''}>${d.d} (${d.n} ${d.esp?'esperados':'movimientos'})</option>`).join('')}</select></label>`:'')
       +grupo('Cuando dos coinciden',[bot('esp',true,'Esperan su turno'),bot('esp',false,'Sin esperas')])
       +grupo('Sentido de la operación',[bot('dir','14','Por las 14'),bot('dir','32','Por las 32')])
       +grupo('Aterrizan por',[bot('lle','amb','Las dos'),bot('lle','n',PIS('n')),bot('lle','s',PIS('s'))])

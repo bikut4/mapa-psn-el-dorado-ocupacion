@@ -7,7 +7,7 @@
    - Operación en tiempo real → las horas sin foto se llenan con fotos estimadas (vuelos reales,
      PSN por los criterios de asignación, o la real si el robot vio dónde parqueó).
    Si el usuario no ha cargado datos propios, se usa sola (PER.auto) y la semana se va corriendo. */
-var SEMR={j:null,err:'',rot:null,C:null,filas:null,prom:null};
+var SEMR={j:null,ver:0,err:'',rot:null,C:null,filas:null,prom:null};
 const SEMR_URL=VIVO_URL.replace(/envivo\.json$/,'semana.json');
 const SEMR_CARGA=/^(LCO|LAE|ABX|UPS|FDX|DHL|DAE|GTI|CKS|AJT|KRE|CLX|BCS|TPA|MAA|CWC|SWN|GEC|BOX|LTG|CAO|QAC|ATN|KYE)/;
 /* v113: semana traída de Flightradar24 con la clave del usuario (solo en este navegador, no viaja) */
@@ -31,14 +31,14 @@ function semrTrae(forzar){
     .then(ix=>{
       const pide=u=>fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
       /* v116: semana2 = archivo histórico abierto de adsb.lol (sin cuenta) */
-      return Promise.all([ix&&ix.semana?pide(SEMR_URL):null,ix&&ix.semana2&&ix.semana2.dias?pide(SEMR_URL.replace(/semana\.json$/,'semana_adsblol.json')):null]);})
+      return Promise.all([ix&&ix.semana?pide(SEMR_URL):null,ix&&ix.semana2&&ix.semana2.dias?pide(SEMR_URL.replace(/semana\.json$/,'semana_adsblol.json')):null,rdTrae(forzar)]);})
     .then(([rob,ad])=>{SEMR.ad=ad;
       SEMR.rob=rob;
       const f=rob&&(rob.fallas||[]).join(' ');
       SEMR.robErr=!rob?'el robot aún no ha dejado la operación de los últimos días':
         (!Object.keys(rob.dias||{}).length?(/403|401/.test(f||'')?'OpenSky no deja al robot traer vuelos pasados sin una cuenta (gratis) de OpenSky':'OpenSky no entregó vuelos pasados'+(f?' ('+f.slice(0,80)+')':'')):'');
       const j=semrJunta(rob,semrFrLee(),ad);
-      SEMR.j=j;SEMR.rot=null;SEMR.filas=null;SEMR.err=j?'':SEMR.robErr;
+      SEMR.j=j;SEMR.ver++;SEMR.rot=null;SEMR.filas=null;SEMR.err=j?'':SEMR.robErr;
       if(!j){SEMR.prom=null;return null;}
       return j;})
     .catch(e=>{SEMR.err=e.message;SEMR.prom=null;return null;});
@@ -84,18 +84,19 @@ async function semrBotonFr(){
 /* días que trae el archivo (fecha de Bogotá), con cuántos vuelos */
 function semrDias(){const J=SEMR.j;if(!J||!J.dias)return[];
   return Object.keys(J.dias).sort().map(d=>({d,n:((J.dias[d].ll||[]).length+(J.dias[d].sa||[]).length)})).filter(x=>x.n>0);}
+const semrZona=(cs,ap)=>SEMR_CARGA.test(cs)?'carga':(ap&&ap.length===4&&!/^SK/.test(ap))?'int':'nal';
 function semrFilas(){
   if(SEMR.filas)return SEMR.filas;
   const J=SEMR.j;if(!J||!J.dias)return[];
-  const zona=(cs,ap)=>SEMR_CARGA.test(cs)?'carga':(ap&&ap.length===4&&!/^SK/.test(ap))?'int':'nal';
+  const zona=semrZona,rin=MEDIDO.in()*60,rout=(MEDIDO.de('out')||12)*60;
   const psnDe=(q,cs)=>{if(!q)return'';try{const u=vivoPsn(q[0],q[1],cs);return u.dist<=VIVO_CERCA?u.psn:'';}catch(e){return'';}};
   const F=[];let nSala=0,nSal=0;
   for(const d in J.dias){const D=J.dias[d];
     for(const [ic,cs,t,ap,tipo,reg,q] of D.ll||[]){if(!cs||!t)continue;
-      const o={k:'A',f:perISO(t),z:zona(cs,ap),vin:cs,mat:String(ic).toUpperCase(),ld:t,ti:t+8*60};
+      const o={k:'A',f:perISO(t),z:zona(cs,ap),vin:cs,mat:String(ic).toUpperCase(),ld:t,ti:t+rin};
       const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q,cs);if(p)o.psn=p;F.push(o);}
     for(const [ic,cs,t,ap,tipo,reg,q] of D.sa||[]){if(!cs||!t)continue;
-      const o={k:'D',f:perISO(t),z:zona(cs,ap),v:cs,mat:String(ic).toUpperCase(),tk:t,to:t-12*60};
+      const o={k:'D',f:perISO(t),z:zona(cs,ap),v:cs,mat:String(ic).toUpperCase(),tk:t,to:t-rout};
       const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q,cs);if(p)o.psn=p;
       /* v119: la sala que tuvo esa salida (tablero pegado, archivo de salas o muestra) */
       let sl=null;try{sl=salhSala(cs,t);}catch(e){}
@@ -103,7 +104,8 @@ function semrFilas(){
       nSal++;F.push(o);}
   }
   SEMR.nSala=nSala;SEMR.nSal=nSal;
-  SEMR.filas=F;return F;
+  /* v153: lo medido por el robot y lo que se espera de ahora en adelante */
+  SEMR.filas=rdCompleta(F);return SEMR.filas;
 }
 function semrRot(){if(!SEMR.j)return null;if(!SEMR.rot){const r=perCruza(semrFilas());SEMR.rot=r.rot;SEMR.C=r.C;}return SEMR.rot;}
 
@@ -137,8 +139,9 @@ async function semrUsa(auto){
 function semrRefresca(){
   try{SEMANA=null;}catch(e){}
   try{if(PERD||($('perBox')&&!$('perBox').hidden))perActualiza(true);}catch(e){}
-  try{if(typeof LIN!=='undefined'&&LIN.on&&(LIN.src==='semana'||LIN.src==='rango'))linFuente(LIN.src,true);}catch(e){}
+  try{if(typeof LIN!=='undefined'&&LIN.on&&['semana','rango','hoy'].includes(LIN.src))linFuente(LIN.src,true);}catch(e){}
   try{if(typeof renderSemana==='function'&&$('semList'))renderSemana();}catch(e){}
+  try{const a=$('anlPanel');if(a&&a.classList.contains('open')){anlSync();anlCorre();}else anlMarcaViejo();}catch(e){}
   try{semrEstado();}catch(e){}
 }
 /* texto de estado bajo las fuentes del periodo */
@@ -150,6 +153,7 @@ function semrEstado(){
   if(SEMR.j&&D.length)el.innerHTML=el.innerHTML.replace('Operación real del robot','Operación real ('+esc(SEMR.j.fuente||'robot')+')').replace('Fuente: OpenSky; la hora','La hora');
   try{if(SEMR.j&&D.length){if(!SEMR.filas)semrFilas();const C=salhCuenta();
     el.innerHTML+=`<br>🚪 Salas: <b>${SEMR.nSala||0}</b> de ${SEMR.nSal||0} salidas tienen la sala que tuvieron asignada (tablero pegado, archivo o muestra); esas van a la PSN de su sala, el resto se estima con los criterios. Salas guardadas: ${C.n}${C.dias.length?' ('+C.dias[0]+(C.dias.length>1?' a '+C.dias[C.dias.length-1]:'')+')':''}. <button class="tv-ref" id="semrSalas" type="button">📥 Cargar salas</button><input type="file" id="semrSalasF" accept=".csv,.txt,.json,text/csv,application/json" hidden>`;}}catch(e){}
+  if(SEMR.j&&D.length&&RDAT.it)el.innerHTML+=`<br>🤖 De ahora en adelante, hasta mañana, van los vuelos esperados: los que vienen en el aire y los que se repiten en los días guardados. No es el itinerario oficial.${RDAT.nMed?` <b>${RDAT.nMed}</b> llegadas y salidas tienen la hora medida en su PSN.`:''}`;
   if(semrFrCfg())el.innerHTML+=` <button class="tv-ref" id="semrFr" type="button">✈ Traer 7 días de Flightradar24</button>`;
   const bf=$('semrFr');if(bf)bf.onclick=()=>semrBotonFr();
   const bs=$('semrSalas'),fs=$('semrSalasF');

@@ -14,13 +14,14 @@ const anlGuarda=()=>{try{localStorage.setItem(ANLK,JSON.stringify(ANL));}catch(e
 function anlMarcaViejo(){__anlViejo=true;const p=$('anlPanel');if(p&&p.classList.contains('open'))anlCorre();}
 
 /* ---------- periodos rápidos ---------- */
-const ANL_RAP=[['hoy','Hoy'],['ayer','Ayer'],['7d','Últimos 7 días'],['sem','Esta semana'],['30d','Últimos 30 días'],['mes','Este mes'],['mesant','Mes anterior'],['90d','Últimos 3 meses']];
+const ANL_RAP=[['hoy','Hoy'],['man','Mañana'],['ayer','Ayer'],['7d','Últimos 7 días'],['sem','Esta semana'],['30d','Últimos 30 días'],['mes','Este mes'],['mesant','Mes anterior'],['90d','Últimos 3 meses']];
 function anlRapido(k){
   const hoy=operMedianoche(),iso=perISO;
   const loc=new Date((hoy-18000+43200)*1000),Y=loc.getUTCFullYear(),Mo=loc.getUTCMonth(),dw=(loc.getUTCDay()+6)%7;
   const md=(y,m,d)=>Date.UTC(y,m,d,5)/1000;
   let a=hoy,b=hoy;
   if(k==='ayer'){a=b=hoy-86400;}
+  else if(k==='man')a=b=hoy+86400;
   else if(k==='7d')a=hoy-6*86400;
   else if(k==='sem'){a=hoy-dw*86400;b=a+6*86400;}
   else if(k==='30d')a=hoy-29*86400;
@@ -256,7 +257,7 @@ function anlPinta(){
   const pct=x=>Math.round(x)+' %';
   const hp=i=>perHora(D,i);
   const kpi=(v,t,cls,sub)=>`<div class="anl-k ${cls||''}"><b>${v}</b><span>${t}</span>${sub?`<small>${sub}</small>`:''}</div>`;
-  let h=`<div class="ocu-stamp">${D.dias.length} ${D.dias.length===1?'día':'días'} (${perFecha(D.t0)} a ${perFecha(D.t0+(D.nDias-1)*86400)})${r&&r.pedidos>r.dias?' · <b>se recortó a '+PER_MAX_DIAS+' días</b>':''} · franja <b>${esc(anlFranjaTxt())}</b> · ${anlN(R.nM*ph)} h analizadas · fuente: <b>${D.fuente==='propios'?'datos propios':'banco de pruebas'}</b>${R.vacia?' · <b>ninguna hora cae en la franja; se muestra todo</b>':''}</div>`;
+  let h=`<div class="ocu-stamp">${D.dias.length} ${D.dias.length===1?'día':'días'} (${perFecha(D.t0)} a ${perFecha(D.t0+(D.nDias-1)*86400)})${r&&r.pedidos>r.dias?' · <b>se recortó a '+PER_MAX_DIAS+' días</b>':''} · franja <b>${esc(anlFranjaTxt())}</b> · ${anlN(R.nM*ph)} h analizadas · fuente: <b>${rdFuente(D)}</b>${R.vacia?' · <b>ninguna hora cae en la franja; se muestra todo</b>':''}</div>`;
   h+='<div class="anl-kpis">'+
     kpi(R.pico.v,'pico de aeronaves en tierra a la vez','az',anlIr(R.pico.i,hp(R.pico.i)))+
     kpi(anlN(R.prom,1),'promedio en tierra','',pct(R.prom/R.capC*100)+' de la capacidad práctica ('+R.capC+')')+
@@ -361,7 +362,7 @@ function anlFranjaTxt(){
 function anlCorre(rearma){
   const r=anlDias(),est=$('anlEstado');
   if(!r){toast('Elige las fechas: desde y hasta.',true);return;}
-  const firma=[ANL.ini,ANL.fin,PER.fuente,MANT_VER,PERVUE?PERVUE.length:0,GA_CFG.modo,JSON.stringify(gaHangCfg())].join('|');
+  const firma=[ANL.ini,ANL.fin,PER.fuente,MANT_VER,PERVUE?PERVUE.length:0,GA_CFG.modo,JSON.stringify(gaHangCfg()),PER.fuente==='robot'?SEMR.ver:0].join('|');
   if(rearma||__anlViejo||!ANLD||ANLD.__f!==firma){
     est.textContent='Armando la ocupación de '+r.dias+(r.dias===1?' día':' días')+'…'+(r.dias>31?' (con tres meses puede tardar unos segundos)':'');
     setTimeout(()=>{
@@ -452,6 +453,7 @@ function anlAbrir(on){
     b.onclick=e=>{e.stopPropagation();$('modoRow').classList.remove('abierto');anlAbrir(true);};
     const ref=ml.querySelector('[data-m="edit"]');ml.insertBefore(b,ref);}
   /* el menú principal y las otras secciones llegan con #analisis */
+  if(PAGINA==='ocu'&&/dias/.test(location.hash))setTimeout(()=>{anlAbrir(true);$('anlComp').open=true;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}},900);
   if(PAGINA==='ocu'&&/analisis/.test(location.hash))setTimeout(()=>{anlAbrir(true);try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}},500);
 }
 /* el análisis del periodo (Ocupación) también cuenta los mantenimientos */

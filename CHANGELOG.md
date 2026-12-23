@@ -1,5 +1,16 @@
 # Historial
 
+## v153 — Los datos del robot, en todas las secciones
+- **Línea del tiempo**: botón nuevo **🤖 Hoy y mañana**: hasta ahora lo que pasó y, de ahora en adelante, lo que se espera (en
+  barras rayadas). **Medido** usa ahora los aviones que el robot vio en su posición en las últimas 24 horas.
+- **Semana, Periodo y análisis técnico**: con «Operación real» usan la PSN y las horas medidas en tierra cuando las hay, y para lo
+  demás los tiempos típicos medidos en vez de los supuestos. El análisis también puede ver **Mañana**.
+- **Comparar días guardados** también está en el análisis técnico, igual que en el Centro de turno.
+- **Tiempo real**: apartado **🛬 Lo que viene** con lo que está en el aire, las llegadas y salidas esperadas y la última hora. Al
+  tocar una PSN se ve la salida que se le espera a ese avión.
+- **Plataforma**: se pueden simular hoy y mañana con vuelos reales y esperados, y «Cuánto dura» muestra al lado lo que midió el robot.
+- Lo esperado sale de los vuelos que se repiten: no es el itinerario oficial. Siempre va marcado como esperado.
+
 ## v152 — Centro de turno: los vuelos entran solos y se guardan los datos reales
 - **Vuelos automáticos**: los aviones parqueados, los que vienen en el aire, los que aterrizan y despegan y los que se esperan
   por el itinerario habitual entran solos al plan, con una PSN propuesta. Lo que tú escribes, mueves o quitas no se toca.

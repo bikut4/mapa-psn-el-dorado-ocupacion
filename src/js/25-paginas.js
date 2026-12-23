@@ -42,6 +42,7 @@ if(PAGINA){
   if(h)setTimeout(()=>{
     try{
       if(PAGINA==='linea'&&h==='semana'){openLinPanel(true);linFuente('semana');}
+      else if(PAGINA==='linea'&&h==='hoy'){openLinPanel(true);linFuente('hoy');}
       else if(PAGINA==='linea'&&/^per=\d+$/.test(h)){PERD=perConstruye();if(PERD)perALinea(+h.slice(4));}
       else if(PAGINA==='ocu'&&h==='periodo'){openOcuPanel(true);$('perBox').open=true;perActualiza(true);}
     }catch(e){}

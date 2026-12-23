@@ -212,6 +212,14 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           pinta();const g=!!$('grSvg')&&durMin('C')===4500;S.cfg.autoV=0;return g;})()""")
         pg.evaluate("AC.ejemplo()")
         menu=menu and tur and pg.evaluate("S.plan.length>100&&S.plan.every(m=>P[m.psn])")
+        # v153: los datos del robot en las líneas del tiempo: lo medido manda y lo esperado va de ahora en adelante
+        abre(pg,'linea-del-tiempo')
+        menu=menu and pg.evaluate("""(()=>{const t=Math.floor(Date.now()/1000),d=perISO(t-7200),fila=(a,b,c,x)=>[a,b,c,x,'A320','',null];
+          SEMR.j={dias:{[d]:{ll:[fila('a1','AVA9301',t-7200,'SKRG'),fila('a2','AVA9400',t-3000,'SKCL')],sa:[fila('a1','AVA9302',t-1800,'SKCL')]}}};SEMR.rot=null;SEMR.filas=null;
+          RDAT.t={epoch:t,ll_epoch:t,ater:[],desp:[],llegan:[{icao:'a3',cs:'ARE4100',eta:t+900,o:'SKMD',tipo:'A320'}],med:{}};RDAT.med={x:{ev:[{k:'in',icao:'a1',t0:t-7200,t1:t-6600,psn:'45'}]}};
+          RDAT.it={rot:{AVA9400:'AVA9401'},dias:{x:{ll:[['ARE4100',t+1000,1,9,'SKMD','A320']],sa:[['AVA9401',t+3600,1,9,'SKRG','A320']]}}};
+          const R=semrRot(),a=R.find(r=>r.mat==='A1'),b=R.find(r=>r.mat==='A2'),c=R.filter(r=>/4100/.test(r.vin));
+          linFuente('hoy',true);return R.length===3&&a.psn==='45'&&a.tIn===t-6600&&!a.esp&&b.esp==='sal'&&b.v==='AV 9401'&&c.length===1&&c[0].esp==='aire'&&LIN.src==='hoy'&&LIN.n===96&&LIN.stays.length>=2;})()""")
         # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
         pg.goto(U+'textos/index.html');pg.wait_for_timeout(300)
         txt=pg.evaluate("document.querySelectorAll('.it').length")>=60
