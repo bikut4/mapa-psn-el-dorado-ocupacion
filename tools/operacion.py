@@ -427,6 +427,11 @@ def main():
             resumen(ahora)
         except Exception as e:
             fallas.append('resumen: ' + repr(e)[:160])
+    # días con recorridos medidos: dias.json solo trae los cerrados, y las páginas también usan los de hoy
+    try:
+        o['md'] = sorted(f[:10] for f in os.listdir(os.path.join(OUT, 'medidas')) if f[:1] == '2')
+    except OSError:
+        o['md'] = []
     o['fallas'] = fallas
     guarda('turno.json', o)
     print('en el aire hacia Bogotá: %d | aterrizaron %d y despegaron %d en 14 h | fallas %s' % (

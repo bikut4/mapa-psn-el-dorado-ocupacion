@@ -25,10 +25,11 @@ function rdTrae(forzar){
   return RDAT.prom=Promise.all(['turno.json','itinerario.json','dias.json','envivo.json'].map(pide)).then(async([t,it,di,fo])=>{
     if(t&&t.epoch)RDAT.t=t;if(it&&it.dias)RDAT.it=it;if(di&&di.dias)RDAT.dias=di;if(fo&&fo.epoch)RDAT.foto=fo;
     try{RDAT.fr=JSON.parse(localStorage.getItem(RD_FRLL)||'null');}catch(e){}
-    /* recorridos en tierra: solo los días que el resumen dice que tienen medidas; los cerrados no cambian */
+    /* recorridos en tierra: solo los días que tienen medidas (turno.json los lista en md, también hoy); los cerrados no cambian */
     const D=RDAT.dias?RDAT.dias.dias:{};
-    await Promise.all(Object.keys(D).filter(d=>D[d].med&&Object.keys(D[d].med).length&&!(RDAT.med[d]&&RDAT.med[d].fin)).slice(-31).map(async d=>{
-      const j=await pide('medidas/'+d+'.json');if(j&&Array.isArray(j.ev))RDAT.med[d]={ev:j.ev,fin:!!D[d].cerrado};}));
+    const md=new Set(rdL(RDAT.t&&RDAT.t.md).concat(Object.keys(D).filter(d=>D[d].med&&Object.keys(D[d].med).length)));
+    await Promise.all([...md].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&!(RDAT.med[d]&&RDAT.med[d].fin)).sort().slice(-31).map(async d=>{
+      const j=await pide('medidas/'+d+'.json');if(j&&Array.isArray(j.ev))RDAT.med[d]={ev:j.ev,fin:!!(D[d]&&D[d].cerrado)};}));
     return RDAT;});
 }
 function rdCompleta(F){

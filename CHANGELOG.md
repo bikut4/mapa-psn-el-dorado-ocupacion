@@ -9,6 +9,7 @@
 - **Tiempo real**: apartado **🛬 Lo que viene** con lo que está en el aire, las llegadas y salidas esperadas y la última hora. Al
   tocar una PSN se ve la salida que se le espera a ese avión.
 - **Plataforma**: se pueden simular hoy y mañana con vuelos reales y esperados, y «Cuánto dura» muestra al lado lo que midió el robot.
+- Las horas y PSN medidas de hoy entran el mismo día, sin esperar a que se cierre.
 - Lo esperado sale de los vuelos que se repiten: no es el itinerario oficial. Siempre va marcado como esperado.
 
 ## v152 — Centro de turno: los vuelos entran solos y se guardan los datos reales
