@@ -1,7 +1,7 @@
 /* ===================== v142: DÍA Y HORA DE LOS NOTAM EN PLATAFORMA (#plNot) =====================
    Elige el momento que se mira y si los NOTAM cuentan (RG.VN, en 45-plataforma-reglas.js). Solo cambia lo que se ve: no edita
    ni guarda restricciones, por eso va sin clave. Cada franja del día dice qué se cierra y cómo queda el movimiento elegido. */
-if(PAGINA==='plat')window.__platNot=(function(){
+if(EN_PLAT)window.__platNot=(function(){
   const RG=window.__plReg,VN=RG.VN,ST=__plat.ST,box=$('plNot'),dos=n=>('0'+n).slice(-2);
   box.innerHTML=`<div class="pln-top"><b>📋 NOTAM</b><button class="pl-b" id="plnYa">Volver a ahora</button><button id="plnOn" role="switch"></button></div>
     <div id="plnSi"><div class="pl-dos"><label class="pl-sel">Día<input type="date" id="plnDia"></label><label class="pl-sel" id="plnHL">Hora de Bogotá<input type="time" id="plnHora"></label></div>

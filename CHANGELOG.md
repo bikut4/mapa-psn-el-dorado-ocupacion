@@ -1,5 +1,18 @@
 # Historial
 
+## v154 — Simulación 3D y X-Plane, una sección nueva
+Está en el menú de inicio y en **☰ Menú**. Las demás secciones siguen igual.
+- **El día completo en 3D**: aterrizajes, rodaje, empujes, despegues y aviones parqueados, con las mismas rutas, esperas, NOTAM y
+  límites de Plataforma. Sirve con el día de ejemplo, con vuelos reales, con lo esperado de hoy y mañana o con tus operaciones.
+- **Cámaras**: libre, desde la torre, siguiendo un avión, desde la cabina o el mapa plano. Al tocar un avión se ve su ficha y su
+  ruta. De noche se prenden las luces. En rojo salen las calles cerradas por NOTAM y las PSN cerradas por un avión vecino.
+- **X-Plane 12**: con un programa pequeño que se descarga ahí mismo (el puente), la página pone tu avión en cualquier PSN o en
+  final, le manda a X-Plane los demás vuelos de la hora y muestra tu avión en este mapa. Te dice si vas en tu ruta, si entraste a
+  una calle cerrada, si la PSN admite tu avión o si te sales de la senda.
+- **Comparar el escenario**: revisa qué PSN tienen puesto en el El Dorado de X-Plane, cuáles están corridas y cuáles faltan.
+- Hace falta X-Plane 12.4 en un computador. El puente se probó contra un X-Plane simulado, todavía no contra el de verdad.
+- Las alturas de los edificios y los colores de cola son aproximados.
+
 ## v153 — Los datos del robot, en todas las secciones
 - **Línea del tiempo**: botón nuevo **🤖 Hoy y mañana**: hasta ahora lo que pasó y, de ahora en adelante, lo que se espera (en
   barras rayadas). **Medido** usa ahora los aviones que el robot vio en su posición en las últimas 24 horas.

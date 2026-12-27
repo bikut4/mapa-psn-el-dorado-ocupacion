@@ -1,12 +1,13 @@
 /* ===== v82: una página por sección =====
-   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu', 'linea', 'edit', (v99) 'vivo' (v121) 'plat' o (v133) 'notam'.
+   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu', 'linea', 'edit', (v99) 'vivo' (v121) 'plat', (v133) 'notam' o (v154) 'sim'.
    'edit' es la página de edición del mapa: la única con el menú «Zoom y vista» y los editores.
    Cada página guarda sus propios ajustes de pantalla: las claves de AJ_PAG se guardan con
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
 (function(){var a=document.getElementById('sinApp');if(a)a.remove();})(); /* v122: la aplicación sí corre */
 var PAGINA='/*%PAGINA%*/';
-var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma',notam:'notam',turno:'turno'}; /* v151: turno/ es una aplicación aparte (src/turno/), no una sección con mapa */
-var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa',vivo:'Operación en tiempo real',plat:'Plataforma y spots',notam:'NOTAM del aeropuerto'};
+var EN_PLAT=PAGINA==='plat'||PAGINA==='sim'; /* v154: la simulación 3D usa el mismo motor de Plataforma (45, 45c, 48, 48b) */
+var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma',sim:'simulacion',notam:'notam',turno:'turno'}; /* v151: turno/ es una aplicación aparte (src/turno/), no una sección con mapa */
+var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa',vivo:'Operación en tiempo real',plat:'Plataforma y spots',sim:'Simulación 3D y X-Plane',notam:'NOTAM del aeropuerto'};
 /* v96: la apariencia (psn_v62_ap), los tamaños de la línea (psn_v55_tam) y claro/oscuro ya no son de cada
    página: se eligen en el menú de inicio (o con el botón 🌙) y valen para todas. */
 var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1};

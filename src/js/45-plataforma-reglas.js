@@ -8,7 +8,7 @@
    - ocupa: lo mismo mientras la PSN p está ocupada; dm = desde qué categoría pesa; rem = solo obliga a remolcar.
    - par:   las PSN de p no pueden empujar a la vez.   - rem: entra (e) o sale (s) con remolque.   - nota: solo avisa.
    Los cambios del usuario van en psn_v132_plreg {off:[id], ed:{id:regla}, mias:[regla]} y viajan con la copia (CKEYS). */
-if(PAGINA==='plat')window.__plReg=(function(){
+if(EN_PLAT)window.__plReg=(function(){
   const DAT=INGR.DAT; /* v135: los datos los incrusta 19b-ingreso-remolcado.js */
   const K='psn_v132_plreg',FU=DAT.fuentes,CT=['A','B','C','D','E','F'];
   let U={off:[],ed:{},mias:[]},VER=1,RED=null,LISTA=[],TR=new Map();

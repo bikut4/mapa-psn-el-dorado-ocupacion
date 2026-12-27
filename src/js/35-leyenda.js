@@ -10,7 +10,7 @@ var _leyTxt='';
 const leyItem=(c,f,txt,sim)=>`<span class="ly" title="${txt}"><i class="ly-${f}" style="--c:${c}">${sim||''}</i><em>${txt}</em></span>`;
 function leyItems(){
   const P=(typeof PAGINA!=='undefined'&&PAGINA)||MODO||'restr';
-  if(P==='edit')return [];
+  if(P==='edit'||P==='sim')return []; /* v154: en la simulación los colores se explican en su panel */
   const it=[];
   if(P==='plat'&&document.body.classList.contains('pl-multi'))return [leyItem('#22c55e','f','Llega'),leyItem('#f97316','f','Sale'),leyItem('#a855f7','f','Traslado'),leyItem('#facc15','f','Calle ocupada'),leyItem('#dc2626','r','Coinciden dos aviones')]; /* v129 */
   if(P==='notam'){ /* v133: solo los colores que hay ese día */

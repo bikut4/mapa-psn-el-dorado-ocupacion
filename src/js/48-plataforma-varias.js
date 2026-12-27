@@ -7,12 +7,12 @@
    - Las pistas se reparten con una separación mínima; los que esperan para despegar hacen cola.
    - Los aviones se pintan en un canvas ENCIMA del mapa (#plLienzo). No los pases al SVG: cada cuadro
      redibujaría el mapa entero y en celular se ahoga (ver v123). */
-if(PAGINA==='plat')(function(){
+if(EN_PLAT)(function(){
   const M=__plat.motor,ST=__plat.ST,PLT=__plat.PLT,RG=window.__plReg,red=()=>__plat.red;
-  const KC='psn_v125_sim',KO='psn_v125_ops',DIA=86400;
+  const KC=PAGINA==='sim'?'psn_v154_sim':'psn_v125_sim',KO='psn_v125_ops',DIA=86400;
   const COL={L:'#22c55e',S:'#f97316',T:'#a855f7'},ICO={L:'🛬',S:'🛫',T:'🔁'},NOM={L:'Llegada',S:'Salida',T:'Traslado'};
   const HOLG=15,COLA=70*SC,ROLL=55,TOPE=1800; /* s entre dos aviones por un punto; m entre los de la cola; s en pista; espera máxima */
-  const C={src:'banco',dir:'14',lle:'amb',sal:'amb',esp:true,v:15,emp:5,sep:90,x:30,
+  const C={src:'banco',dir:'14',lle:'amb',sal:'amb',esp:true,v:15,emp:5,sep:90,x:PAGINA==='sim'?1:30,
     vt:8,tr:'rem',con:5,len:10}; /* v132: nudos remolcado, traslado remolcado o rodando ('rod'), min para enganchar el tractor, % más lento en hora pico */
   try{const s=JSON.parse(localStorage.getItem(KC)||'{}');for(const k in C)if(typeof s[k]===typeof C[k])C[k]=s[k];}catch(e){}
   if(!['banco','real','mias'].includes(C.src))C.src='banco';
@@ -28,18 +28,20 @@ if(PAGINA==='plat')(function(){
   const pistasDe=q=>{const l=q==='amb'?[PIS('n'),PIS('s')]:[PIS(q)],a=l.filter(w=>!RG.pistaNo(w));return a.length?a:l;}; /* v142: la cerrada por NOTAM a esa hora no se usa, si hay otra */
 
   /* ---------- de dónde salen los vuelos ---------- */
+  let ESTS=[],L3=null; /* v154: L3 = quien dibuja en 3D (53-simulador.js) */
   let OPS=[],FUERA=0,OCUP={}, /* OCUP: a qué horas está ocupada cada PSN */REAL={dia:'',dias:[],stays:null};
   const deEstancias=(L,m)=>{const o=[];
     for(const s of L){
       if(!PLT.psn[s.psn]||!M.LISTA.includes(s.psn)){FUERA++;continue;}
-      const {ll,sa,vl,vs}=m(s),b={psn:s.psn,mod:s.modelo,cat:s.cat};
+      const {ll,sa,vl,vs}=m(s),b={psn:s.psn,mod:s.modelo,cat:s.cat,est:s};
+      s.__s=[ll==null?0:ll+600,sa==null?DIA:sa,vl||'',vs||''];ESTS.push(s); /* v154: la estancia, para dibujar los parqueados en 3D */
       (OCUP[s.psn]=OCUP[s.psn]||[]).push([ll==null?0:ll+600,sa==null?DIA:sa]);
       if(ll!=null&&ll>=0&&ll<DIA)o.push({...b,k:'L',v:vl,t:ll});
       if(sa!=null&&sa>=0&&sa<DIA)o.push({...b,k:'S',v:vs,t:sa});
     }
     return o;};
   function vuelos(){
-    FUERA=0;OCUP={};let o=[];
+    FUERA=0;OCUP={};ESTS=[];let o=[];
     if(C.src==='banco'){if(linBuildOper())o=deEstancias(LIN.stays,s=>({ll:s.mLl==null?null:s.mLl*60,sa:s.mSa==null?null:s.mSa*60,vl:s.vuelo,vs:s.vuelo}));}
     else if(C.src==='real'&&REAL.stays){const t0=REAL.t0;
       o=deEstancias(REAL.stays,s=>({ll:s.tIn?(s.ld||s.tIn-480)-t0:null,sa:s.sinSal||!s.tOut?null:s.tOut-t0,vl:s.vin||s.vuelo||'',vs:s.vuelo||''}));}
@@ -264,6 +266,7 @@ if(PAGINA==='plat')(function(){
   const nitidez=(w,h)=>{const d=Math.min(devicePixelRatio||1,2);return TACTIL?Math.max(1,Math.min(d,Math.sqrt(1.6e6/(w*h)))):d;};
   function lienzo(){
     if(!activa())return;
+    if(L3){prepara(T);L3(T);return;}
     const w=vw(),h=vh(),r=nitidez(w,h),W=Math.round(w*r),H=Math.round(h*r);
     if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv.style.width=w+'px';cv.style.height=h+'px';}
     cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,W,H);PUNTOS=[];if(!LISTO)return;
@@ -294,6 +297,8 @@ if(PAGINA==='plat')(function(){
     if(rot||SEL){cx.font='800 11px system-ui,sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.lineJoin='round';
       for(const [o,x,y] of PUNTOS){if(!rot&&o!==SEL)continue;const t=o.v||o.psn,f=y+Math.max(24,env2(o)*K*.6+12);cx.strokeStyle='#0f172a';cx.strokeText(t,x,f);cx.fillStyle='#fff';cx.fillText(t,x,f);}}
   }
+  /* v154: deja listos los que se mueven en t (la cola de la pista depende de ellos) */
+  function prepara(t){VIVAS=LISTO?OPS.filter(o=>o.t0-.5<=t&&t<o.t1):[];for(const o of VIVAS)o.s=estado(o,t);return VIVAS;}
   const env2=o=>(ENV_STD[o.cat]||35)*SC;
   /* sigue al mapa cuando se mueve o se acerca */
   let pend=0;const _gcV=window.__geoCam;
@@ -480,6 +485,6 @@ if(PAGINA==='plat')(function(){
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&JUEGA)para();});
   addEventListener('resize',()=>{if(activa())requestAnimationFrame(lienzo);});
-  window.__platVarias={sinc,asegura,sondea,mide,cambia,deOp,firma,C,arma,va,estado,get T(){return T;},get listo(){return LISTO;},get ops(){return OPS;},get ev(){return EV;},get mias(){return MIAS;},anda,para,calles,get sinRuta(){return SINR;},get puntos(){return PUNTOS;}};
+  window.__platVarias={prepara,elige,nomV,deA,FASE,COL,ICO,ROLL,dibuja3d:f=>{L3=f;lienzo();},get ests(){return ESTS;},get sel(){return SEL;},get juega(){return JUEGA;},get real(){return C.src==='real'&&REAL.t0?REAL.t0:null;},sinc,asegura,sondea,mide,cambia,deOp,firma,C,arma,va,estado,get T(){return T;},get listo(){return LISTO;},get ops(){return OPS;},get ev(){return EV;},get mias(){return MIAS;},anda,para,calles,get sinRuta(){return SINR;},get puntos(){return PUNTOS;}};
   if(activa())sinc();
 })();

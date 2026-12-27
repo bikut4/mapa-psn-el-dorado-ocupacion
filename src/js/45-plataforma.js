@@ -7,7 +7,7 @@
    - Las correcciones del usuario van en psn_v121_spots {psn:[spots]} y viajan con la copia (CKEYS).
    - La red sale de TAXI (las calles del mapa, con las ediciones del usuario): se parte en los cruces
      y se busca el camino más corto sin giros cerrados ni pasar por una pista. */
-if(PAGINA==='plat')(function(){
+if(EN_PLAT)(function(){
   const PLT=/*@plataforma@*/,RG=window.__plReg; /* v132: restricciones, en 45-plataforma-reglas.js */
   const KS='psn_v121_spots',KP='psn_v121_plat';
   const U={izq:[-.8,-.6],der:[.8,.6],arr:[.6,-.8],aba:[-.6,.8]};
@@ -20,8 +20,9 @@ if(PAGINA==='plat')(function(){
   const ST={modo:'sal',psn:null,dest:null,rwy:'14L',rwyL:'14L',exit:'',cerr:['L'],cat:'',elige:null,verSpot:null};
   try{const s=JSON.parse(localStorage.getItem(KP)||'{}');for(const k of ['modo','rwy','rwyL','cerr','cat'])if(s[k])ST[k]=s[k];}catch(e){}
   if(!['sal','tras','lleg','multi','reg'].includes(ST.modo))ST.modo='sal';
+  if(PAGINA==='sim'){ST.modo='multi';ST.cerr=['L'];} /* v154: siempre el día completo, sin tocar lo que quedó en Plataforma */
   if(!RWYS[ST.rwy])ST.rwy='14L';if(!RWYS[ST.rwyL])ST.rwyL='14L';if(!Array.isArray(ST.cerr))ST.cerr=['L'];
-  const guarda=()=>{try{localStorage.setItem(KP,JSON.stringify({modo:ST.modo,rwy:ST.rwy,rwyL:ST.rwyL,cerr:ST.cerr,cat:ST.cat}));}catch(e){}};
+  const guarda=()=>{if(PAGINA==='sim')return;try{localStorage.setItem(KP,JSON.stringify({modo:ST.modo,rwy:ST.rwy,rwyL:ST.rwyL,cerr:ST.cerr,cat:ST.cat}));}catch(e){}};
   const guardaED=()=>{try{localStorage.setItem(KS,JSON.stringify(ED));__touch();}catch(e){toast('No se pudo guardar en este navegador.',true);}};
 
   /* ---------- asociación PSN <-> spot ---------- */
