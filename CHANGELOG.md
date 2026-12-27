@@ -1,5 +1,8 @@
 # Historial
 
+## Swing gate: el bloque central por dentro
+- La copia del Swing gate en tiempo real se puso al día: baños, tiendas y cuartos por dentro, y las revisiones de esterilización también los recorren.
+
 ## v159 — Asignación corregida, buses reales, y aviones, puentes y luces más reales
 - **Asignación.** Los ATR y todo lo de categoría B o menor nunca van a contacto y no usan escaleras. La carga va siempre a las posiciones E.
   La PSN 82 no recibe categoría C (solo los ATR). Aplica en todas las secciones y en el Centro de turno, no solo en la simulación.
@@ -11,6 +14,7 @@
   amanecer. La baliza tiñe de rojo lo que tiene cerca y la luz de logo ilumina la cola.
 - **El botón de ocultar los controles esconde todo** en todas las secciones: queda solo la vista y el propio botón, casi transparente.
 - **Vehículos.** Un repaso final quita la salida que rozaría a otro vehículo o pasaría a menos de 3 m de un avión en movimiento.
+
 ## Swing gate: ruta en el piso, turno del inspector y bloque interno en 3D
 - **El inspector pasa libremente por todas las puertas** al caminar, también las de los puentes, las de servicio y las de emergencia: se abren a su paso y se cierran detrás. Solo lo detiene una puerta marcada como dañada.
 - La copia del Swing gate en tiempo real se puso al día: flechas en el piso, puertas en orden para el inspector, puertas de los puentes, baños, locales y conversación con los pasajeros.
