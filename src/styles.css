@@ -2561,3 +2561,10 @@ body.pag-sim .pls-row button{min-width:0;padding:0 5px;font-size:.78rem}
   :root body.pag-sim .fecha-vis{top:calc(max(10px,env(safe-area-inset-top)) + 10px)!important;left:calc(50% + 24px);max-width:calc(100vw - 160px);font-size:.76rem}
   #simCam{gap:3px}#simCam button{padding:0 5px;font-size:.72rem}
 }
+/* ===== v159: vista limpia: el botón de ocultar los controles (#hudFab) lo esconde todo =====
+   Se dice lo que QUEDA, no lo que se va: así un panel nuevo también se esconde solo. Quedan el mapa (o la vista 3D), la clave de
+   edición, el crédito de las imágenes (lo pide su licencia) y el propio botón, casi transparente, para volver. */
+:root body.hud-off>*:not(#mapWrap):not(#tileWrap):not(#sim3d):not(#plLienzo):not(#hudFab):not(#attrib):not(.clave):not(#sinApp),
+:root body.hud-off #sim3d>*:not(#simGL){display:none!important}
+body.hud-off .hud-fab{opacity:.32;box-shadow:none;transition:opacity .25s}
+body.hud-off .hud-fab:hover,body.hud-off .hud-fab:focus-visible{opacity:1}

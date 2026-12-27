@@ -460,6 +460,8 @@ $('hudFab').onclick=()=>{
   const off=document.body.classList.toggle('hud-off');
   $('hudFab').textContent=off?'◎':'◉';
   $('hudFab').title=off?'Mostrar los controles':'Ocultar los controles';
+  /* v159: queda solo la vista (ver «vista limpia» en styles.css); al volver, todo aparece como estaba */
+  requestAnimationFrame(()=>{window.dispatchEvent(new Event('resize'));if(window.__sim)__sim.pide();});
   if(off){openLayers(false);openCfg(false);openOcuPanel(false);if(typeof openPsnPanel==='function')openPsnPanel(false);}
 };
 function openLayers(open){

@@ -22,11 +22,14 @@ if(PAGINA==='sim')window.__ent=(function(){
   const imagen=(t,s)=>new Promise((si,no)=>{const m=new Image();m.onload=()=>si(m);m.onerror=no;m.src='data:image/'+t+';base64,'+s;});
   /* vías internas (v158): trazadas a mano sobre la foto aérea de 2025, siguiendo la pintura (data/vias_internas.json, metros de
      este mundo). Reemplazan las del mapa abierto dentro de la plataforma, que no coincidían; las de afuera se quedan */
-  const vin=/*@vias_internas@*/.map(p=>({k:6,w:7,p})),plata=anillos(O.plata),SV=vin.flatMap(v=>v.p.slice(1).map((b,i)=>[v.p[i],b])),
+  /* v159: puentes, brazos fijos y parqueadero de buses medidos sobre la foto (tools/pintura/puentes.py): `puentes` = PSN que atiende,
+     base giratoria `r` y punta recogida `c`; `buses` = centro de los 31 puestos pintados, rumbo y sus calles */
+  const PB=/*@puentes@*/;
+  const vin=/*@vias_internas@*/.concat(PB.buses.vias).map(p=>({k:6,w:7,p})),plata=anillos(O.plata),SV=vin.flatMap(v=>v.p.slice(1).map((b,i)=>[v.p[i],b])),
     ds=(x,z,a,b)=>{const u=b[0]-a[0],w=b[1]-a[1],q=u*u+w*w,t=q?Math.max(0,Math.min(1,((x-a[0])*u+(z-a[1])*w)/q)):0;return Math.hypot(x-a[0]-u*t,z-a[1]-w*t);},
     den=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;},
     fuera=vias(O.serv).flatMap(v=>{const o=[];let u=null;for(let i=1;i<v.p.length;i++){const a=v.p[i-1],b=v.p[i],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;if(SV.some(s=>ds(x,z,...s)<40)||plata.some(p=>den(p,x,z)))u=null;else if(u)u.push(b);else o.push(u=[a,b]);}return o.map(p=>({...v,p}));});
-  return{vin,HAN,GRE,MUR,t1:O.t1,t2:O.t2,t1alto:O.t1alto,brazos:O.brazos,puertas:O.puertas,edi,vias:vias(O.vias),serv:[...fuera,...vin],plata,lotes:anillos(O.lotes),verde:anillos(O.verde),muros:anillos(O.muros),
+  return{vin,HAN,GRE,MUR,t1:O.t1,t2:O.t2,t1alto:O.t1alto,brazos:PB.brazos,puentes:PB.puentes,buses:PB.buses,edi,vias:vias(O.vias),serv:[...fuera,...vin],plata,lotes:anillos(O.lotes),verde:anillos(O.verde),muros:anillos(O.muros),
     casas(max){const u=by(O.casas),d=new DataView(u.buffer),n=Math.min(max,u.length/8),o=[];for(let i=0;i<n;i++)o.push({x:d.getInt16(i*8,true)*U,z:d.getInt16(i*8+2,true)*U,w:u[i*8+4]/4,l:u[i*8+5]/4,a:u[i*8+6]/256*Math.PI,h:(u[i*8+7]>>4)*2.75+.4,v:(u[i*8+7]>>1&7)/7,teja:u[i*8+7]&1});return o;},
     cuadros:O.cuadros,reli:O.reli,foto:n=>n==='relieve'?imagen('png',O.fotos.relieve):imagen('webp',O.fotos[n])};
 })();

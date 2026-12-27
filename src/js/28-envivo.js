@@ -13,7 +13,7 @@ const VIVO_QUIETO=3,VIVO_EN=45,VIVO_CERCA=90;   /* nudos; metros al centro de la
 /* v114: si el avión queda entre varias PSN (a menos de VIVO_ENTRE m de la más cercana), se elige
    primero la F para JA/VE/9R, luego la de contacto y luego la más cercana */
 const VIVO_ENTRE=20;
-function vivoPsn(lat,lon,cs){
+function vivoPsn(lat,lon,cs,mod){
   const w=ll2w(lat,lon),L=[];
   for(const id in GEO.pos){const p=GEO.pos[id];if(!p||!P[id])continue;
     L.push([id,Math.hypot(p.x-w.x,p.y-w.y)/SC]);}
@@ -21,7 +21,10 @@ function vivoPsn(lat,lon,cs){
   L.sort((a,b)=>a[1]-b[1]);
   const d0=L[0][1];
   let cod=null;try{cod=cs?codeOf({cs:String(cs).trim().toUpperCase()}):null;}catch(e){}
-  const cerca=L.filter(x=>x[1]<=d0+VIVO_ENTRE&&x[1]<=VIVO_CERCA);
+  let cerca=L.filter(x=>x[1]<=d0+VIVO_ENTRE&&x[1]<=VIVO_CERCA);
+  /* v159: entre las cercanas, solo las que admiten ese avión (un ATR no está en un puente, la carga está en las E) */
+  if(cerca.length){const cg=cod&&AL[cod]&&AL[cod].type==='cargo',m=mod&&modelGroups[mod]?mod:null,va=x=>m?psnVa(x[0],catOf(m),m,cg):!cg||/^E/.test(x[0]);
+    if(m||cg){const b=cerca.filter(va);cerca=b.length?b:L.filter(x=>x[1]<=VIVO_CERCA&&va(x)).slice(0,1).concat(cerca).slice(0,1);}}
   if(cerca.length>1)cerca.sort((a,b)=>prefF(cod,a[0])-prefF(cod,b[0])||(isContactPos(a[0])?0:1)-(isContactPos(b[0])?0:1)||a[1]-b[1]);
   const b=cerca.length?cerca[0]:L[0];
   return {psn:b[0],dist:Math.round(b[1])};
@@ -41,7 +44,7 @@ function vivoUbica(a,fuente){
   if(r.psn&&P[r.psn]){r.estado='en_psn';r.dist=r.dist||0;return r;}
   if(r.lat==null||r.lon==null||isNaN(r.lat)||isNaN(r.lon))return null;
   if(r.suelo===false)return null;                           /* en el aire */
-  const u=vivoPsn(r.lat,r.lon,r.cs);r.dist=u.dist;
+  const u=vivoPsn(r.lat,r.lon,r.cs,r.modelo);r.dist=u.dist;
   r.estado=(r.vel||0)>=VIVO_QUIETO?'rodando':u.dist<=VIVO_EN?'en_psn':u.dist<=VIVO_CERCA?'cerca':'fuera';
   r.psn=r.estado==='en_psn'||r.estado==='cerca'?u.psn:null;
   if(fuente==='os')r.vel=(r.vel||0)/1.943844;   /* el resto de la app cuenta en m/s */

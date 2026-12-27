@@ -40,7 +40,7 @@ if(PAGINA==='sim')window.__tray=(function(){
     const L=d.l,B=d.b,w=d.w||L*.052,al=(d.high||d.prop)?.03:.13,sw=Math.tan((d.sw||27)*rad)*(d.prop?.1:1);
     q={L,B,w,nariz:L/2-Math.min(5.2,L*.135),bat:L/2-Math.min(5.2,L*.135)+L*.01,k:Math.round(L*10)+'_'+Math.round(B*10),r:hip(L/2,B/2)+1,
       s:[[L/2-w,0,-L/2+w,0,w],[L*al,0,L*al-B/2*sw-L*.03,B/2-.8,.8],[L*al,0,L*al-B/2*sw-L*.03,-B/2+.8,.8],[-L*.42,0,-L*.45,B*.17,.6],[-L*.42,0,-L*.45,-B*.17,.6]]};
-    q.tip=MODT[mod]||null;DIM.set(d,q);return q;}
+    q.tip=MODT[mod]||null;q.av=avDe(mod,cat);DIM.set(d,q);return q;}
   const cuerpo=(q,x,y,h)=>{const c=Math.cos(h),s=Math.sin(h);return q.s.map(v=>[x+c*v[0]-s*v[1],y+s*v[0]+c*v[1],x+c*v[2]-s*v[3],y+s*v[2]+c*v[3],v[4]]);};
   const ps=(px,py,a,b,c,d)=>{const x=c-a,y=d-b,q=x*x+y*y;let t=q?((px-a)*x+(py-b)*y)/q:0;t=t<0?0:t>1?1:t;return hip(px-a-x*t,py-b-y*t);};
   function sepa(A,B){let m=1e9;for(const p of A)for(const q of B){
@@ -258,6 +258,8 @@ if(PAGINA==='sim')window.__tray=(function(){
     const real=c.src==='real',ZM=e=>e.psn==='G1'||e.psn==='G2',MUDA=new Set();
     if(window.__ent&&P.G1&&P.G2&&!(real&&ESTS.some(ZM))&&!O.some(o=>o.mia&&(/^G[12]$/.test(o.psn)||/^G[12]$/.test(o.dest||'')))){
       for(const e of ESTS)if(ZM(e))MUDA.add(e);
+      /* v159: el avión de mantenimiento sale del hangar por G6 (regla «MOVE» de G2): lo que pernocta ahí pasa a otra PSN, si hay */
+      for(const e of ESTS)if(!real&&e.psn==='G6')MUDA.add(e);
       const E0=[{psn:'G2',modelo:'320',cat:'C',vuelo:'AV mantenimiento',cs:'AV',pm:1}],N=[];
       for(const h of PRU){const a={...E0[0],psn:'G1'},b={...E0[0]},d=E0[E0.length-1];N.push({k:'T',psn:'G2',dest:'G1',t:h,v:'AV prueba de motores',cat:'C',mod:'320',pm:1,desde:d,est:a},{k:'T',psn:'G1',dest:'G2',t:h+3300,v:'AV prueba de motores',cat:'C',mod:'320',pm:1,desde:a,est:b});E0.push(a,b);}
       O=[...O,...N].sort((a,b)=>a.t-b.t);ESTS=[...ESTS,...E0];}
@@ -268,15 +270,15 @@ if(PAGINA==='sim')window.__tray=(function(){
     const MOVI=[];
     function reubica(o,z){
       const q=z.s.q,b0=base(o.psn),fin1=z.o?z.o.t+1800:Infinity,ini=o.t-300;if(o.probo===undefined)o.probo=new Set([o.psn]);if(o.probo.size>24||/^G/.test(o.psn))return false;
-      const L=M.LISTA.filter(i=>!o.probo.has(i)&&!/^G/.test(i)&&/^E/.test(i)===/^E/.test(o.psn)&&M.cabe(i,o.cat||'C')).map(i=>[hip(base(i).x-b0.x,base(i).y-b0.y),i]).sort((a,b)=>a[0]-b[0]);
+      const L=M.LISTA.filter(i=>!o.probo.has(i)&&!/^G/.test(i)&&/^E/.test(i)===/^E/.test(o.psn)&&psnVa(i,o.cat||'C',o.mod,esCarga({cs:o.v,vuelo:o.v}))).map(i=>[hip(base(i).x-b0.x,base(i).y-b0.y),i]).sort((a,b)=>a[0]-b[0]);
       for(const [,i] of L){const s=SITIO(i,q);let ok=!choca2(s);
         for(const id in PS){if(!ok)break;for(const y of PS[id]){if(y===z)continue;const a=y.a===Infinity?(y.l&&!y.l.nada?y.l.t:Infinity):y.a,b=y.b<Infinity?y.b:y.o?y.o.t+1500:Infinity;if(a>=fin1||b<=ini)continue;if(id===i||(hip(y.s.x-s.x,y.s.y-s.y)<q.r+y.s.q.r&&sepa(y.s.c,s.c)<3)){ok=false;break;}}}
         if(!ok)continue;const de=o.de0||o.psn;PS[z.psn]=PS[z.psn].filter(y=>y!==z);z.psn=i;z.s=s;(PS[i]=PS[i]||[]).push(z);o.probo.add(i);o.de0=de;o.psn=i;if(z.o)z.o.psn=i;return true;}
       return false;}
     for(const e of MUDA){const z=EST.get(e),q=z.s.q,b0=base('62'),ini=z.l?z.l.t-300:-1,fin1=z.o?z.o.t+1800:Infinity;let bien=null;
-      const L=M.LISTA.filter(i=>!/^G/.test(i)&&M.cabe(i,e.cat||'C')).map(i=>[hip(base(i).x-b0.x,base(i).y-b0.y)+(/^E/.test(i)?9e3:0),i]).concat(['G3','G4','G5','G6','G7','G8','G9'].filter(i=>P[i]&&M.cabe(i,e.cat||'C')).map((i,n)=>[2e4+n,i])).sort((a,b)=>a[0]-b[0]);
+      const L=M.LISTA.filter(i=>!/^G/.test(i)&&psnVa(i,e.cat||'C',e.modelo,e.z==='carga')).map(i=>[hip(base(i).x-b0.x,base(i).y-b0.y)+(/^E/.test(i)?9e3:0),i]).concat(['G3','G4','G5','G7','G8','G9'].filter(i=>P[i]&&M.cabe(i,e.cat||'C')).map((i,n)=>[2e4+n,i])).sort((a,b)=>a[0]-b[0]);
       for(const [,i] of L){const s=SITIO(i,q);let ok=!choca2(s);for(const id in PS){if(!ok)break;for(const y of PS[id]){if(y===z)continue;const a=y.a===Infinity?(y.l?y.l.t:Infinity):y.a,b=y.o?y.o.t+1500:Infinity;if(a>=fin1||b<=ini)continue;if(id===i||(hip(y.s.x-s.x,y.s.y-s.y)<q.r+y.s.q.r&&sepa(y.s.c,s.c)<3)){ok=false;break;}}}if(ok){bien={i,s};break;}}
-      PS[z.psn]=PS[z.psn].filter(y=>y!==z);if(!bien){z.a=Infinity;for(const o of [z.l,z.o])if(o){o.nada=1;SIN.push(o);}continue;}
+      if(!bien&&z.psn==='G6')continue;PS[z.psn]=PS[z.psn].filter(y=>y!==z);if(!bien){z.a=Infinity;for(const o of [z.l,z.o])if(o){o.nada=1;SIN.push(o);}continue;}
       const de=z.psn;z.psn=bien.i;z.s=bien.s;(PS[bien.i]=PS[bien.i]||[]).push(z);for(const o of [z.l,z.o])if(o){o.de0=o.de0||de;o.psn=bien.i;}}
     const cola=O.filter(o=>!o.nada).map(o=>({o,k:o.t+(o.k==='L'?-60:0),n:0})),sube=()=>cola.sort((a,b)=>b.k-a.k);sube();
     const mete=x=>{let a=0,b=cola.length;while(a<b){const m=(a+b)>>1;if(cola[m].k>x.k)a=m+1;else b=m;}cola.splice(a,0,x);};

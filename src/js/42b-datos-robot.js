@@ -60,7 +60,7 @@ function rdCompleta(F){
   const fo=RDAT.foto;
   if(fo&&t-fo.epoch<3*RD_H)for(const a of rdL(fo.aeronaves).concat(rdL(fo.memoria))){if(a.suelo===false||(a.vel||0)>=VIVO_QUIETO||a.lat==null)continue;
     const f=ultA[M(a.icao)];if(!f||ultD[f.mat]>f.ld)continue;f.sigue=fo.epoch;
-    const u=vivoPsn(a.lat,a.lon,a.cs);if(u.dist<=VIVO_CERCA&&!f.psn)f.psn=u.psn;}
+    const u=vivoPsn(a.lat,a.lon,a.cs,f.m);if(u.dist<=VIVO_CERCA&&!f.psn)f.psn=u.psn;}
   /* 4. de ahora en adelante: lo que viene en el aire y lo habitual */
   if(!I&&!T.ll_epoch&&!RDAT.fr)return F;
   const cs1={};for(const f of F)if((f.k==='A'?f.ld:f.tk)>t-12*RD_H){const k=f.k+(f.k==='A'?f.vin:f.v);(cs1[k]=cs1[k]||[]).push(hora(f));}

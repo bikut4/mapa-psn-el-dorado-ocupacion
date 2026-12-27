@@ -136,6 +136,7 @@ function opciones(m,otros,rap){ /* rap: sin las vecinas que cierra, para asignar
   for(const id of IDS){
     const g=P[id].gate;if(g==='Recinto'||g==='Manto'&&m.op!=='ga'&&m.t1-m.t0<4*H)continue;
     if(!cabe(id,m)){no.push({id,t:'no admite '+(m.m||'categoría '+cat)});continue;}
+    if(!psnVa(id,cat,m.m,carga)){no.push({id,t:carga?'la carga va a las posiciones E':esChico(cat,m.m)&&conPuente(id)?'es de contacto y este avión no usa puente':'no admite '+(m.m||'categoría '+cat)});continue;}
     const x=Object.assign({},m,{psn:id}),e=evalua(x,cerca),mal=e.find(q=>q.s==='mal');
     if(mal){no.push({id,t:mal.t});continue;}
     const zi=zs.findIndex(z=>z==='cargaCD'?/^E(1[89]|2[0-8])$/.test(id):zonaPsn(z,id));

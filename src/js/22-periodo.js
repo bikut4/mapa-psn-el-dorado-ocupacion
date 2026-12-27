@@ -112,7 +112,11 @@ function periodoDatos(t0,nDiasPed,opts){
     const it=items[k];
     if(tipo===1){if(!it.psn)continue;taken.delete(it.psn);linLibera(it.psn,it.cat,blk);continue;}
     /* v78: si el archivo trae la posición real, manda esa (si está libre); si no, se simula */
-    let r=null;const pr=it.s.psn;
+    let r=null,pr=it.s.psn;
+    /* v159: en los datos del robot la PSN se deduce de la posición del avión: si ese avión no puede ir ahí, es la vecina que sí lo admite */
+    if(pr&&P[pr]&&vuelos&&vuelos===SEMR.rot&&!psnVa(pr,it.cat,it.mod,it.s.z==='carga')){
+      const a=GEO.pos[pr];let b=null;if(a)for(const id of IDS){const q=GEO.pos[id];if(!q||taken.has(id)||P[id].gate==='Manto'||P[id].gate==='Recinto'||!psnVa(id,it.cat,it.mod,it.s.z==='carga'))continue;const d=Math.hypot(q.x-a.x,q.y-a.y)/SC;if(d<70&&(!b||d<b.d))b={d,id};}
+      pr=b?b.id:null;}
     if(pr&&P[pr]){
       if(!taken.has(pr))r={psn:pr,origen:'real',motivo:'posición real del archivo'};
       else{choque++;}
