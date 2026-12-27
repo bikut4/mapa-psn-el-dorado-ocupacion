@@ -1,5 +1,8 @@
 # Historial
 
+## Swing gate: caminar por la terminal en 3D
+- La copia del Swing gate en tiempo real se puso al día: botón «🚶 Caminar» para moverte por dentro como pasajero o como inspector.
+
 ## Swing gate: plataforma y edificio transparente en 3D
 - La copia del Swing gate en tiempo real se puso al día con el modelo 3D nuevo: señaleros, equipos de plataforma, tractor de salida y edificio con transparencia.
 
