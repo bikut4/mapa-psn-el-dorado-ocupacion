@@ -12,6 +12,12 @@
 - **Distancias entre aviones.** Los que se mueven guardan 4,5 m hasta categoría C y 7,5 m de D en adelante, y en fila 50 o 75 m (esto último es
   supuesto). Si un avión no tiene cómo pasar en todo el día sin tocar a otro, ese vuelo no se simula: son 12 de 1.044 en el día de ejemplo.
 
+## Swing gate: caminar por la terminal en 3D
+- La copia del Swing gate en tiempo real se puso al día: botón «🚶 Caminar» para moverte por dentro como pasajero o como inspector.
+
+## Swing gate: plataforma y edificio transparente en 3D
+- La copia del Swing gate en tiempo real se puso al día con el modelo 3D nuevo: señaleros, equipos de plataforma, tractor de salida y edificio con transparencia.
+
 ## v157 — Vehículos en su sitio, zona de motores, luces y señaleros
 - **Los vehículos vuelven a su zona.** Cada uno sale de su puesto de espera, trabaja y regresa. No esperan en las calles de rodaje: antes
   de cruzar, aguardan a que el cruce esté libre. Sus zonas quedaron pintadas en el piso y lejos de por donde barre un avión. Cuando no
