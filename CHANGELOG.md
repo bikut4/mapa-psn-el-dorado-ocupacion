@@ -1,5 +1,8 @@
 # Historial
 
+## Swing gate: ruta en el piso, turno del inspector y bloque interno en 3D
+- La copia del Swing gate en tiempo real se puso al día: flechas en el piso, puertas en orden para el inspector, puertas de los puentes, baños, locales y conversación con los pasajeros.
+
 ## v158 — La foto real como piso, ejes, martillos y distancias de seguridad
 - **El piso de la simulación es la foto aérea de verdad** (Bogotá 2025, 5 cm), con todas sus señales. Se borraron los aviones y puentes que
   estaban ese día. El botón «🛰 Foto aérea» vuelve al piso dibujado. Donde la foto no sirve (obra de la 62 a la 68 y la esquina
