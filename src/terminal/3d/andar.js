@@ -89,14 +89,16 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   addEventListener('keydown',e=>{if(!on||!que.hidden||/^(TEXTAREA)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(!e.repeat){if(e.code==='KeyE'){if(acc&&!acc.off)accion('accion');else mueveP();e.preventDefault()}if(e.code==='KeyH'){habla();e.preventDefault()}}if(!VALE[e.code])return;tec.add(e.code);e.preventDefault();e.stopPropagation()},true);
   addEventListener('keyup',e=>tec.delete(e.code));addEventListener('blur',()=>tec.clear());
 
+  /* punto de la línea que queda d metros adelante: seguirlo mantiene a la persona sobre ella, aunque la línea doble en una puerta */
+  function adel(d){for(let i=1;i<linea.length;i++){const a=linea[i-1],b=linea[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l>=d){const k=d/l;return [a[0]+(b[0]-a[0])*k,0,a[2]+(b[2]-a[2])*k]}d-=l}return linea[linea.length-1]}
   /* ---- un cuadro ---- */
   function paso(dt){if(!on)return;const T=k=>tec.has(k)?1:0;let ad=T('KeyW')+T('ArrowUp')-T('KeyS')-T('ArrowDown')-mPal.y,la=T('KeyD')-T('KeyA')+mPal.x;
     const giro=T('ArrowRight')-T('ArrowLeft');if(giro){yo.mira-=giro*2*dt;c.ensucia()}
-    let l=Math.hypot(ad,la);yo.m=false;const deAuto=auto&&l<.12&&cha.hidden&&linea&&linea.length>1;
-    if(deAuto){let q=1;while(q<linea.length-1&&Math.hypot(linea[q][0]-yo.x,linea[q][2]-yo.z)<.55)q++;const X=linea[q][0]-yo.x,Zz=linea[q][2]-yo.z,g=Math.atan2(X,Zz),d=Math.atan2(Math.sin(g-yo.mira),Math.cos(g-yo.mira));if(largo(linea)>.7){yo.mira+=d*(1-Math.exp(-dt*3.2));ad=Math.cos(d);la=-Math.sin(d);l=1}}else if(auto&&l>.5){auto=false;boton()}
+    let l=Math.hypot(ad,la);yo.m=false;let tope=9;const deAuto=auto&&l<.12&&cha.hidden&&linea&&linea.length>1;
+    if(deAuto){const D=adel(yo.q>4?.15:.75),X=D[0]-yo.x,Zz=D[2]-yo.z,g=Math.atan2(X,Zz),d=Math.atan2(Math.sin(g-yo.mira),Math.cos(g-yo.mira));if(largo(linea)>.7){yo.mira+=d*(1-Math.exp(-dt*3.2));const g2=g-yo.mira;ad=Math.cos(g2);la=-Math.sin(g2);l=1;tope=Math.max(.02,Math.hypot(X,Zz))}}else if(auto&&l>.5){auto=false;boton()}
     for(const q of E.TR.cintasP)if(yo.x>q[0]&&yo.x<q[1]&&yo.z>q[2]&&yo.z<q[3]&&Math.abs(yo.y-q[4])<.5){M.anda(yo,q[5]*.75*dt,0);c.ensucia()}
     if(l>.12){if(l>1){ad/=l;la/=l;l=1}yo.mira-=mPal.x*Math.abs(mPal.x)*1.25*dt; /* con un solo dedo también se voltea */
-      const s=Math.sin(yo.mira),k=Math.cos(yo.mira),v=(corre||T('ShiftLeft')||T('ShiftRight')?CORRE:VA)*(deAuto?1.25:1)*dt,dx=(s*ad-k*la)*v,dz=(k*ad+s*la)*v,h=M.anda(yo,dx,dz);
+      const s=Math.sin(yo.mira),k=Math.cos(yo.mira),v0=(corre||T('ShiftLeft')||T('ShiftRight')?CORRE:VA)*(deAuto?1.25:1)*dt,v=Math.min(tope,v0),dx=(s*ad-k*la)*v,dz=(k*ad+s*la)*v,h=M.anda(yo,dx,dz);if(deAuto)yo.q=h<v*.2?(yo.q||0)+1:0;
       const g=Math.atan2(dx,dz),d=Math.atan2(Math.sin(g-yo.g),Math.cos(g-yo.g));yo.g+=d*(1-Math.exp(-dt*11));yo.s+=h;yo.m=h>v*.12;
       if(yo.m){const H=yo.huella;if(!H.length||yo.s-H[H.length-1].s>.15)H.push({x:yo.x,y:yo.y,z:yo.z,s:yo.s});if(H.length>20)H.shift()}
       if(yo.tope&&PID[yo.tope]){if(!deAuto||!acc)dice(VJ.porque(yo.tope),1)}else if(yo.tope&&!abre(yo.tope))dice(rol==='ins'?`${mayus(nomP(yo.tope))} está dañada y no abre.`:`${mayus(nomP(yo.tope))} está cerrada: por aquí no puedes pasar.`,1);if(charla&&Math.hypot(charla.o.x-yo.x,charla.o.z-yo.z)>3.6)finCharla();c.ensucia()}

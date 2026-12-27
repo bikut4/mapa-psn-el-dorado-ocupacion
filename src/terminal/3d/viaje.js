@@ -23,7 +23,7 @@ export function creaViaje(c,E,VU,api){
   /* arranca un viaje. Devuelve dónde aparece la persona y a qué hora */
   function empieza(id,k,t){hecho={};cinta=null;ab=null;i=0;P=[];v=id?dame(id):null;puertaIni=k;if(!v){return {I:lugarIni(k||'T1:7:2'),h:t}}
     const n=v.nodo;
-    if(v.llega){const pre=[];if(v.t2){const b=puertaT2(v.a.psn);P=[{k:'fin',n:'Salir por el hall de la Terminal 2',P:[pt(905,-66,P1)]}];return {I:['',X(b[0]),P1,Z(b[1]),n.lado>0?-Math.PI/2:Math.PI/2],h:ult(t,v.ini+1,v.ini+30)}}
+    if(v.llega){if(v.t2)hecho.ab=n.k;const pre=[];if(v.t2){const b=puertaT2(v.a.psn);P=[{k:'fin',n:'Salir por el hall de la Terminal 2',P:[pt(905,-66,P1)]}];return {I:['',X(b[0]),P1,Z(b[1]),n.lado>0?-Math.PI/2:Math.PI/2],h:ult(t,v.ini+1,v.ini+30)}}
       const int=v.a.tipo==='int';if(v.sg)P.push({k:'swing',n:int?'Seguir a inmigración':'Seguir a llegadas nacionales'});
       if(int)P.push({k:'IN',n:'Pasar inmigración',P:[pt(100,-126.4,P1)],g:'IN'},{k:'maleta',n:`Recoger la maleta en la banda ${v.banda+1}`,P:[pt(36+v.banda*22+3.1,-97,P1)]},{k:'ad',n:'Pasar la aduana y salir',P:[pt(50,-60,P1)]},{k:'fin',n:'Salir a la calle por la puerta 4 o 5',P:[pt(43.6,-46,P1),pt(4,-44.6,P1)]});
       else{const c=[-42,-26,-10,6,22,38][v.banda];P.push({k:'maleta',n:`Recoger la maleta en la banda ${v.banda+6}`,P:[pt(-76,c+3.1,P1)]},{k:'ad',n:'Salir a la sala de llegadas',P:[pt(-40,0,P1),pt(-40,17,P1)]},{k:'fin',n:'Salir a la calle por la puerta 7 u 8',P:[pt(-16.5,9.7,P1),pt(-16.5,20,P1)]})}
@@ -39,11 +39,11 @@ export function creaViaje(c,E,VU,api){
   const lado=(q,o)=>{const e=(q.e==='z'?o.z-q.z:o.x-q.x)*q.s;return e>.35};/* ya está del otro lado */
   function pasa(id){const q=TR.PID[id],rol=c.rol(),o=c.yo();if(!q)return true;if(rol==='ins')return q.t!=='emb'||true;if(q.t==='salida')return !o||!lado(q,o)&&Math.abs(o.y-q.y)<1.5&&enSalida(q,o);if(q.g==='IN')return !!hecho.IN||false;if(q.g==='EM'&&rol==='nal')return false;if(q.t==='emb')return !!(hecho.ab===q.g);if(q.t==='mig')return !!hecho[q.g];return !!hecho[q.t+q.g]||!!(o&&lado(q,o)&&dentro(q,o))}
   /* las puertas de salida solo se cruzan hacia afuera */
-  const enSalida=(q,o)=>q.g==='AD'?V(o.z)<q.v+.5&&U(o.x)>20&&U(o.x)<172:U(o.x)<q.u+.5&&V(o.z)>-66;
+  const enSalida=(q,o)=>q.g==='S2'?V(o.z)<q.v+.5&&U(o.x)>800:q.g==='AD'?V(o.z)<q.v+.5&&U(o.x)>20&&U(o.x)<172:U(o.x)<q.u+.5&&V(o.z)>-66;
   const dentro=(q,o)=>Math.hypot(o.x-q.x,o.z-q.z)<14;
   /* para trazar la ruta: los controles que todavía se pueden hacer cuentan como paso */
   function costo(id){const q=TR.PID[id],rol=c.rol(),o=c.yo();if(!q)return 0;if(rol==='ins')return q.t==='salida'&&o&&!enSalida(q,o)&&!lado(q,o)?60:2;
-    if(q.t==='salida')return o&&enSalida(q,o)||llego()?2:Infinity;if(q.t==='emb')return hecho.ab===q.g?0:Infinity;if(q.g==='IN')return hecho.IN?0:llego()||!v&&o&&o.y<6.7&&V(o.z)<-121.5?2:Infinity;if(llego())return Infinity;
+    if(q.t==='salida')return o&&enSalida(q,o)||llego()?2:Infinity;if(q.t==='emb')return hecho.ab===q.g&&!(llego()&&!v.t2)?0:Infinity;if(q.g==='IN')return hecho.IN?0:llego()||!v&&o&&o.y<6.7&&V(o.z)<-121.5?2:Infinity;if(llego())return Infinity;
     if(q.g==='EM')return rol==='nal'?Infinity:2;if(v&&q.g!==v.cab)return pasa(id)?0:Infinity;return 2}
   const llego=()=>v&&v.llega;
   const porque=id=>{const q=TR.PID[id],r=c.rol();if(!q)return '';if(q.t==='lector')return v&&q.g!==v.cab?`Este acceso es de los ${MUE[q.g]}; tu sala, ${sala(v)}, va por ${MUE[v.cab]}.`.replace('los muelle C','el muelle C').replace('los muelle D','el muelle D').replace('los Terminal','la Terminal'):'Acerca tu pasabordo al lector para que abra.';if(q.t==='filtro')return 'Primero deja tus cosas en la banda del equipo de rayos X.';if(q.g==='EM')return r==='nal'?'Por emigración solo pasan los pasajeros internacionales.':'Muestra tu pasaporte para que abra.';if(q.g==='IN')return 'Muestra tu documento para que abra.';if(q.t==='salida')return 'Por aquí solo se sale: no se puede entrar.';if(q.t==='emb')return v&&!v.llega&&v.nodo&&v.nodo.k===q.g?`La puerta abre cuando empiece el embarque, a las ${h(v.iniAb)}.`:'Esta puerta solo abre para su vuelo.';return ''};

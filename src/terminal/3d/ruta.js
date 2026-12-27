@@ -6,7 +6,7 @@ export class Red{
   constructor(M){this.M=M;this.N=new Map()}
   nodo(i,j,y){const h=this.M.suelo(i*P,j*P,y,true);if(h===null)return null;const k=i+','+j+','+Math.round(h*2);let n=this.N.get(k);if(n!==undefined)return n;
     const x=i*P,z=j*P,q=this.M.fijo(x,z,h);n=q===1?null:{k,i,j,x,y:h,z,d:q||null,c:this.M.muro(x,z,h,.6)?1.7:1,v:null};this.N.set(k,n);return n}
-  vec(n){if(n.v)return n.v;const V=[],r=D8.map(([a,b])=>this.nodo(n.i+a,n.j+b,n.y));for(let q=0;q<8;q++){const m=r[q];if(!m)continue;if(q>3){const [a,b]=D8[q];if(!r[a>0?0:1]||!r[b>0?2:3])continue}V.push(m,q>3?P*1.4142:P)}return n.v=V}
+  vec(n){if(n.v)return n.v;const V=[],r=D8.map(([a,b])=>this.nodo(n.i+a,n.j+b,n.y));for(let q=0;q<8;q++){const m=r[q];if(!m)continue;const w=this.M.suelo((n.x+m.x)/2,(n.z+m.z)/2,(n.y+m.y)/2,true);if(w===null||Math.abs(w-(n.y+m.y)/2)>.3)continue;/* sin huecos entre los dos puntos */if(q>3){const [a,b]=D8[q];if(!r[a>0?0:1]||!r[b>0?2:3])continue}V.push(m,q>3?P*1.4142:P)}return n.v=V}
   /* punto de la red más cercano */
   cerca(x,y,z){let m=null,md=1e9;const a=Math.round(x/P),b=Math.round(z/P);for(let r=0;r<7&&!m;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const n=this.nodo(a+i,b+j,y);if(!n)continue;const d=Math.hypot(n.x-x,n.z-z);if(d<md){md=d;m=n}}return m}
   /* pasa(id) = metros de más por cruzar esa puerta (Infinity: no se cruza). guia = recorrido oficial, que se prefiere */
@@ -19,7 +19,7 @@ export class Red{
   /* quita los quiebres de la cuadrícula donde se puede ir derecho; las puertas quedan anotadas en orden */
   alisa(L){const O=[L[0]],pu=[];for(const n of L)if(n.d&&pu[pu.length-1]!==n.d)pu.push(n.d);let i=0;while(i<L.length-1){let j=Math.min(L.length-1,i+44);for(;j>i+1;j=j-i>8?j-4:j-1)if(this.libre(L[i],L[j]))break;O.push(L[j]);i=j}
     const Q=O.map(n=>[n.x,n.y,n.z]);Q.pu=pu;return Q}
-  libre(a,b){const l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(l/.3);let y=a.y;for(let i=1;i<n;i++){const k=i/n,x=a.x+(b.x-a.x)*k,z=a.z+(b.z-a.z)*k,h=this.M.suelo(x,z,y,true);if(h===null||Math.abs(h-(a.y+(b.y-a.y)*k))>.1||this.M.muro(x,z,h,.42)||this.M.fijo(x,z,h)===1)return false;y=h}return Math.abs(b.y-y)<.4}
+  libre(a,b){const l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(l/.15);let y=a.y;for(let i=1;i<n;i++){const k=i/n,x=a.x+(b.x-a.x)*k,z=a.z+(b.z-a.z)*k,h=this.M.suelo(x,z,y,true);if(h===null||Math.abs(h-(a.y+(b.y-a.y)*k))>.1||this.M.muro(x,z,h,.42)||this.M.fijo(x,z,h)===1)return false;y=h}return Math.abs(b.y-y)<.4}
 }
 export const largo=L=>{let s=0;for(let i=1;i<L.length;i++)s+=Math.hypot(L[i][0]-L[i-1][0],L[i][2]-L[i-1][2]);return s};
 /* recorta la línea desde el punto más cercano a la persona; devuelve cuánto se alejó de ella */

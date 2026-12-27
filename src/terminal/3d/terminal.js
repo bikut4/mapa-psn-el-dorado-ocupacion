@@ -55,9 +55,9 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   /* ---- piezas ---- */
   /* escalera eléctrica entre dos puntos, sobre un eje; las dos van de lado a lado */
   function electrica(z,A,B,n){const dy=B[2]-A[2],enU=Math.abs(B[0]-A[0])>.1,l=enU?B[0]-A[0]:B[1]-A[1],s=Math.sign(l),k=Math.round(Math.abs(l)/.42);
-    for(let q=0;q<2;q++){const o=q?1.3:-1.3,P=(p)=>enU?[p[0],p[1]+o,p[2]]:[p[0]+o,p[1],p[2]],a=P(A),b=P(B);cuesta(n,a,b,.46,.35);
+    for(let q=0;q<2;q++){const o=q?1.3:-1.3,P=(p)=>enU?[p[0],p[1]+o,p[2]]:[p[0]+o,p[1],p[2]],a=P(A),b=P(B);cuesta(n,a,b,.46,.35);for(const [e,w] of [[b,s],[a,-s]])if(enU)piso(n,e[2],...[e[0]-w*.2,e[0]+w*1.5].sort((p,q)=>p-q),e[1]-.5,e[1]+.5);else piso(n,e[2],e[0]-.5,e[0]+.5,...[e[1]-w*.2,e[1]+w*1.5].sort((p,q)=>p-q));
       for(let i=0;i<k;i++){const t0=i/k,t1=(i+1)/k,y=a[2]+dy*(i+.5)/k-z.y;if(enU)z.s(M.goma,a[0]+l*t0,a[0]+l*t1,y-.35,y,a[1]-.5,a[1]+.5);else z.s(M.goma,a[0]-.5,a[0]+.5,y-.35,y,a[1]+l*t0,a[1]+l*t1)}
-      for(const d of [-.66,.66])for(let i=0;i<8;i++){const t0=i/8,t1=(i+1)/8,y=a[2]+dy*(i+.5)/8-z.y;const r=enU?[a[0]+l*t0,a[0]+l*t1,a[1]+d-.05,a[1]+d+.05]:[a[0]+d-.05,a[0]+d+.05,a[1]+l*t0,a[1]+l*t1];z.c(M.aluminio,r[0],r[1],y-.5,y+.12,r[2],r[3]);z.s(M.vsala,r[0],r[1],y+.1,y+.95,r[2],r[3]);z.s(M.goma,r[0],r[1],y+.93,y+1.02,r[2],r[3])}
+      for(const d of [-.66,.66])for(let i=0;i<8;i++){const t0=i/8,t1=(i+1)/8,y=a[2]+dy*(i+.5)/8-z.y;const r=enU?[a[0]+l*t0,a[0]+l*t1,a[1]+d-.05,a[1]+d+.05]:[a[0]+d-.05,a[0]+d+.05,a[1]+l*t0,a[1]+l*t1];muros.push([X(Math.min(r[0],r[1])),X(Math.max(r[0],r[1])),Z(Math.min(r[2],r[3])),Z(Math.max(r[2],r[3])),y-.5+z.y,y+1+z.y]);z.c(M.aluminio,r[0],r[1],y-.5,y+.12,r[2],r[3]);z.s(M.vsala,r[0],r[1],y+.1,y+.95,r[2],r[3]);z.s(M.goma,r[0],r[1],y+.93,y+1.02,r[2],r[3])}
     }}
   /* baranda de vidrio alrededor de un hueco, con el lado de llegada abierto */
   const baranda=(z,[u0,u1,v0,v1],sin)=>{const b=(a,c,d,e)=>{z.c(M.vsala,a,c,.05,1.05,d,e);z.s(M.aluminio,a,c,1.03,1.1,d,e)};if(sin!=='u-')b(u0-.05,u0+.05,v0,v1);if(sin!=='u+')b(u1-.05,u1+.05,v0,v1);if(sin!=='v-')b(u0,u1,v0-.05,v0+.05);if(sin!=='v+')b(u0,u1,v1-.05,v1+.05)};
@@ -83,7 +83,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
       else if(t==='mig'){const bio=o.bio&&i>=o.bio;c=bio?(a+b)/2:b-.55;an=.85;if(bio){R(M.aluminio,a,c-.44,0,1.1,-1,1);if(i===n-1)R(M.aluminio,c+.44,b,0,1.1,-1,1);R(N.azul,a+.02,c-.46,1.1,1.75,-.3,-.2,1);R(N.verdeL,a+.08,c-.5,1.4,1.55,-.32,-.3,1)}
         else{R(N.gris,a,b-1.05,0,1.05,-1.2,1.2);R(M.vsala,a,b-1.05,1.05,2.1,-1.2,1.2);R(N.azul,a,b-1.05,2.1,2.3,-1.25,1.25,1);if(i%3!==1){const p=PT((a+b-1.05)/2+.0,.3);persona(z.y,p[0],p[1],mira+Math.PI,i%2?'m1':'f1','#24344f')}if(i===n-1)R(N.gris,b-.1,b,0,1.05,-1.2,1.2)}}
       else{c=(a+b)/2;an=w-.5;R(M.aluminio,a,a+.2,0,1,-.6,.6);R(M.aluminio,b-.2,b,0,1,-.6,.6)}
-      const [u,v]=PT(c,0),id=g+':'+t+i;pasos.push({id,g,t,i,u,v,x:X(u),z:Z(v),y:z.y,e:eje==='v'?'z':'x',a:an+.5,s,bio:t==='mig'&&o.bio&&i>=o.bio});}
+      const [u,v]=PT(c,0),id=g+':'+t+(i+(o.b||0));pasos.push({id,g,t,i,u,v,x:X(u),z:Z(v),y:z.y,e:eje==='v'?'z':'x',a:an+.5,s,bio:t==='mig'&&o.bio&&i>=o.bio});}
     const [u,v]=PT((q0+q1)/2,t==='filtro'?-6.2:-2);puntos.push({t,g,u,v,y:z.y,r:t==='filtro'?4.2:3,larga:eje==='v'?'u':'v',l:(q1-q0)/2,s,eje,en})}
   /* fila en zigzag: postes y cintas, sin tapar el paso de frente */
   function zigzag(z,u0,u1,v0,v1,eje){const n=Math.max(1,Math.floor((eje==='v'?u1-u0:v1-v0)/2.6));for(let i=0;i<=n;i++){const q=(eje==='v'?u0:v0)+(eje==='v'?u1-u0:v1-v0)*i/n;const a=eje==='v'?v0:u0,b=eje==='v'?v1:u1;for(let d=a;d<=b+.01;d+=(b-a)/3){const [u,v]=eje==='v'?[q,d]:[d,q];z.L.muros=null;z.cil(M.oscuro,u,v,.035,0,.98,8);z.cil(M.oscuro,u,v,.16,0,.03,10);z.L.muros=muros}
@@ -235,7 +235,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   /* =====================  PISO 1, LLEGADAS  ===================== */
   const z1=zona(P1),z1i=zona(P1),z1n=zona(P1),z1f=zona(P1);poli('t1p',P1,T1B);placa(z1f,T1B,M.piso,.02);placa(z1f,T1B,M.cielo,P2-.55,HUECOS2,4.8,true);
   fachada(z1f,T1B,()=>P2-.6,PUERTAS.map(d=>[d.u,d.v,4]));for(const d of PUERTAS)puertaCalle(z1f,d,T1B);
-  z1.mv(-113,44,-66,[],8);z1.mv(56,195,-66,[],8);z1.s(M.muro,44,56,3.2,8,-66.12,-65.88);z1.mu(-46,-66,71,[[0,9],[17,9]],8);
+  z1.mv(-113,-106,-66,[],8);z1.mv(-106,-98,-66,[],4.2);z1.mv(-98,44,-66,[],8);z1.mv(56,195,-66,[],8);z1.s(M.muro,44,56,3.2,8,-66.12,-65.88);z1.mu(-46,-66,71,[[0,9],[17,9]],8);
   lugar(P1,-22,195,-66,-49,'Llegadas internacionales');lugar(P1,-46,-21,-50,71,'Llegadas nacionales');lugar(P1,-46,-10,-66,-49,'Hall de llegadas');
   for(let u=6;u<195;u+=14)columna(z1,u,-60.6,8,.5);for(let v=-32;v<70;v+=14)if(Math.abs(v-38)>5)columna(z1n,-36.5,v,8,.5);
   senal(z1,50,-63.6,'v+',[{t:'Salida de pasajeros internacionales'}],3.8,6.4);senal(z1n,-43.6,8.5,'u+',[{t:'Salida de pasajeros nacionales'}],3.8,6.4);
@@ -244,11 +244,12 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   for(const u of [43,57])z1.c(M.aluminio,u-.05,u+.05,.9,1,-66,-61.5);for(const v of [-5,5,12,22])z1n.c(M.aluminio,-46,-41.5,.9,1,v-.05,v+.05);
   for(let i=0;i<7;i++)persona(P1,58.6+i*1.1-(i%2),-61.8+(i%3)*.5,-Math.PI/2-.3,['m1','f1','f4','m1','f1','m1','f4'][i],['#e4e1da','#2f4a6d','#7a2e34','#3f5f4a','#b98f57','#24282e','#6b5876'][i]);for(let i=0;i<5;i++)persona(P1,-39.6+(i%2)*.6,6.2+i*1.05,-Math.PI/2,['f1','m1','f4','m1','f1'][i],['#cfd4d9','#a9503a','#2f4a6d','#e4e1da','#7a2e34'][i]);
   /* inmigración */
-  z1i.mv(20,62,-122,[],8);z1i.mv(150,195,-122,[],8);z1i.mu(20,-146,-66,[],8);z1i.mu(172,-122,-66,[],8);z1i.mu(62,-146.5,-122,[],8);fila(z1i,{eje:'v',en:-122,q0:63,q1:149.8,s:1,g:'IN',t:'mig',n:62,bio:33});z1i.s(M.muro,62,150,3.4,8,-122.1,-121.9);nom(z1i,'Migración Colombia · Inmigración',100,-124,3.6,'v-',10,'#24344f',10);nom(z1i,'Biomig',130,-123.9,2.7,'v-',2.4,'#1457b8');zigzag(z1i,66,146,-139,-128,'v');
+  z1i.mv(20,62,-122,[],8);z1i.mv(150,195,-122,[],8);for(const u of [20,62]){z1i.mu(u,-146.4,-139,[],8);z1i.mu(u,-139,-131.8,[],4.2);z1i.mu(u,-131.8,u===20?-66:-122,[],8)} /* más bajos donde pasa el entrepiso de llegadas */
+  z1i.mu(172,-122,-66,[],8);fila(z1i,{eje:'v',en:-122,q0:63,q1:149.8,s:1,g:'IN',t:'mig',n:62,bio:33});z1i.s(M.muro,62,150,3.4,8,-122.1,-121.9);nom(z1i,'Migración Colombia · Inmigración',100,-124,3.6,'v-',10,'#24344f',10);nom(z1i,'Biomig',130,-123.9,2.7,'v-',2.4,'#1457b8');zigzag(z1i,66,146,-139,-128,'v');
   lugar(P1,62,195,-147,-122,'Inmigración');lugar(P1,20,172,-122,-76,'Reclamo de equipaje internacional');lugar(P1,20,172,-76,-66,'Aduana');[36,58,80,102,124].forEach((u,i)=>banda(z1i,u,-97,22,'v',i+1));
   for(const u of [40,60]){z1i.c(N.blanco,u-.7,u+.7,0,1.5,-75,-72);z1i.c(N.cinta,u-.5,u+.5,.6,.72,-79,-68.6);persona(P1,u+1.4,-73,-Math.PI/2,'m1','#1b6b43')}fila(z1i,{eje:'v',en:-67.4,q0:44.2,q1:55.8,s:1,g:'AD',t:'salida',n:3});nom(z1i,'Aduana · DIAN',50,-70.5,3.4,'v-',4.4,'#1b6b43');z1i.mv(20,40,-78,[],0.01);
   /* reclamo nacional */
-  lugar(P1,-113,-46,-66,71,'Reclamo de equipaje nacional');[-42,-26,-10,6,22,38].forEach((v,i)=>banda(z1n,-76,v,24,'u',i+6));fila(z1n,{eje:'u',en:-46.6,q0:-4.4,q1:4.4,s:1,g:'SN',t:'salida',n:2});fila(z1n,{eje:'u',en:-46.6,q0:12.6,q1:21.4,s:1,g:'SN',t:'salida',n:2});
+  lugar(P1,-113,-46,-66,71,'Reclamo de equipaje nacional');[-42,-26,-10,6,22,38].forEach((v,i)=>banda(z1n,-76,v,24,'u',i+6));fila(z1n,{eje:'u',en:-46.6,q0:-4.4,q1:4.4,s:1,g:'SN',t:'salida',n:2});fila(z1n,{eje:'u',en:-46.6,q0:12.6,q1:21.4,s:1,g:'SN',t:'salida',n:2,b:2});
   /* servicios del piso 1 */
   z1.c(N.gris,178,188,0,1.1,-64.6,-64);nom(z1,'Sanidad · Vacunación',183,-65.7,2.6,'v+',4.4,'#1b6b43');persona(P1,183,-65.1,0,'f1','#f4f6f8');nom(z1,'Objetos perdidos',172,-65.7,2.6,'v+',3.4,COL.gris);z1.c(N.gris,169,175,0,1.1,-64.6,-64);persona(P1,172,-65.1,0,'m1','#2f4a6d');nom(z1n,'Guardaequipaje',-45.7,62,2.6,'u+',3.4,COL.gris);z1n.c(N.gris,-44.6,-44,0,1.1,59,65);persona(P1,-45.1,62,Math.PI/2,'m1','#5b2f1a');
   electricaBaranda();function electricaBaranda(){}
@@ -262,7 +263,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
     const lu=u1-u0>v1-v0;for(let q=(lu?u0:v0)+4;q<(lu?u1:v1)-1;q+=7){lu?z.p(M.lampara,q,q+1.6,(v0+v1)/2-.15,(v0+v1)/2+.15,3.03,1,true):z.p(M.lampara,(u0+u1)/2-.15,(u0+u1)/2+.15,q,q+1.6,3.03,1,true)}};
   const hu=(q)=>NODOS.filter(q).map(n=>[n.u,3]);
   const nB=n=>n.s===-1&&n.k[0]!=='D'&&n.u<150,nA=n=>n.s===-1&&n.k[0]==='A'&&n.u>150;
-  pas(z4,-231.8,150,-139,-131.8,'Pasillo de llegadas internacionales',{v0:hu(nB),v1:1});for(const n of NODOS.filter(nB))pas(z4,n.u-1.6,n.u+1.6,n.b-.2,-138.9,'Pasillo de llegadas internacionales',{u0:1,u1:1});
+  pas(z4,-231.8,150,-139,-131.8,'Pasillo de llegadas internacionales',{v0:[...hu(nB),[143,5]],v1:1});for(const n of NODOS.filter(nB))pas(z4,n.u-1.6,n.u+1.6,n.b-.2,-138.9,'Pasillo de llegadas internacionales',{u0:1,u1:1});
   z4.mu(150,-139,-137.4,[],3.05,M.vsala,.05);z4.mu(150,-133,-131.8,[],3.05,M.vsala,.05);electrica(z4,[150.2,-135.2,E1],[158.6,-135.2,P1],'Escalera a inmigración');
   pas(z4a,178,518,-139,-131.8,'Pasillo de llegadas internacionales',{v0:hu(nA),v1:1,u1:1});for(const n of NODOS.filter(nA))if(n.u>178)pas(z4a,n.u-1.6,n.u+1.6,n.b-.2,-138.9,'Pasillo de llegadas internacionales',{u0:1,u1:1});
   z4a.mu(178,-139,-137.4,[],3.05,M.vsala,.05);z4a.mu(178,-133,-131.8,[],3.05,M.vsala,.05);electrica(z4a,[177.8,-135.2,E1],[169.4,-135.2,P1],'Escalera a inmigración');
@@ -280,16 +281,19 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   NODOS.forEach((n,i)=>{const z=zu[n.k[0]==='D'?0:n.k[0]==='A'?n.u>195?1:2:3],s=n.s;z.L.muros=null;
     let O; /* punto donde empieza el puente, a 4,70 */
     if(s){const u=n.u,b=n.b,d=n.d,v=q=>b+s*q;
-      if(d){piso('Rampa de embarque',P2,u-1.7,u+1.7,v(0),v(5.8));z.c(M.alfombra,u-1.8,u+1.8,P2-.2,P2,Math.min(v(0),v(5.9)),Math.max(v(0),v(5.9)));const u0=u+d*1.6,u1=u+d*20.5;tubo(z,[u0,v(4.6),P2],[u1,v(4.6),6.7],1.02);tubo(z,[u1,v(2.1),6.7],[u0,v(2.1),E1],1.02);piso('Rampa de embarque',6.7,u1-.4*d,u1+d*2.6,v(1),v(5.7));z.c(M.alfombra,Math.min(u1,u1+d*2.7),Math.max(u1,u1+d*2.7),6.5,6.7,Math.min(v(1),v(5.8)),Math.max(v(1),v(5.8)));
+      if(d){piso('Rampa de embarque',P2,u-2,u+2,v(-.8),v(5.8));z.c(M.alfombra,u-1.8,u+1.8,P2-.2,P2,Math.min(v(0),v(5.9)),Math.max(v(0),v(5.9)));const u0=u+d*1.6,u1=u+d*20.5;tubo(z,[u0,v(4.6),P2],[u1,v(4.6),6.7],1.02);tubo(z,[u1,v(2.1),6.7],[u0,v(2.1),E1],1.02);piso('Rampa de embarque',6.7,u1-.4*d,u1+d*2.6,v(.9),v(5.8));z.c(M.alfombra,Math.min(u1,u1+d*2.7),Math.max(u1,u1+d*2.7),6.5,6.7,Math.min(v(1),v(5.8)),Math.max(v(1),v(5.8)));
         z.s(N.fach,Math.min(u1+d*2.6,u1+d*2.7),Math.max(u1+d*2.6,u1+d*2.7),6.6,9.2,Math.min(v(1),v(5.8)),Math.max(v(1),v(5.8)));z.s(N.fach,Math.min(u-d*1.8,u1+d*2.7),Math.max(u-d*1.8,u1+d*2.7),11.3,11.45,Math.min(v(.3),v(5.9)),Math.max(v(.3),v(5.9)));for(const q of [.3,1])z.s(M.aluminio,u+d*(20.5*q)-.15,u+d*(20.5*q)+.15,0,q<1?7.6:6.5,v(3.35)-.15,v(3.35)+.15);
         for(const y of [P2,E1])z.s(M.vidrio,u-d*1.75-.04,u-d*1.75+.04,y,y+2.4,Math.min(v(.2),v(5.8)),Math.max(v(.2),v(5.8)));z.s(M.vidrio,u-1.8,u+1.8,P2,P2+2.4,v(5.86)-.04,v(5.86)+.04)}
       else tubo(z,[u,v(-.2),P2],[u-4,v(9),6.6],1.1);
-      if(d){piso('Puente de embarque',E1,u-1.7,u+1.7,v(-.6),v(7));z.s(M.alfombra,u-1.8,u+1.8,E1-.2,E1,Math.min(v(0),v(7)),Math.max(v(0),v(7)));O=[u,v(6.8),E1]}else{O=[u-4,v(9),6.6];piso('Puente de embarque',6.6,u-5.4,u-2.6,v(8),v(10.4))}}
-    else{O=[-404.4,n.v,P2];piso('Puente de embarque',P2,-406,-401.4,n.v-1.6,n.v+1.6);z.s(M.alfombra,-406,-401.8,P2-.2,P2,n.v-1.7,n.v+1.7)}
+      if(d){piso('Puente de embarque',E1,u-2.6,u+2.6,v(-.8),v(7.4));z.s(M.alfombra,u-1.8,u+1.8,E1-.2,E1,Math.min(v(0),v(7)),Math.max(v(0),v(7)));O=[u,v(6.8),E1]}else{O=[u-4,v(9),6.6];piso('Puente de embarque',6.6,u-5.4,u-2.6,v(8),v(10.4));piso('Puente de embarque',P2,u-1.6,u+1.3,v(-.8),v(.6))}}
+    else{O=[-404.4,n.v,P2];piso('Puente de embarque',P2,-406,-400.8,n.v-1.6,n.v+1.6);z.s(M.alfombra,-406,-401.8,P2-.2,P2,n.v-1.7,n.v+1.7)}
     n.o=O;for(const p of n.p){const S=SITIO[p];if(!S)continue;const [nu,nv,r,pu,pv]=S,h=r*Math.PI/180,iz=[Math.sin(h),-Math.cos(h)],C=[pu+iz[0]*1.4,pv+iz[1]*1.4,3.95],D=Math.hypot(C[0]-O[0],C[1]-O[1]);puentes[p]={n,O,C,P:[pu,pv,3.55],D,S,h}}
     /* se dibuja el tubo fijo hasta cerca de cada avión que atiende; varios puestos comparten el tramo de la rotonda */
-    const lista=n.p.filter(p=>puentes[p]);for(const p of lista){const q=puentes[p];tubo(z,q.O,q.C,1.15);z.L.muros=null;z.cil(N.fach,q.C[0],q.C[1],1.7,3.7,6.5,14);z.cil(M.aluminio,q.O[0]+(q.C[0]-q.O[0])*.75,q.O[1]+(q.C[1]-q.O[1])*.75,.2,0,4.1,8)}z.cil(N.fach,O[0],O[1],2,O[2]-.4,O[2]+.0,16);z.cil(M.aluminio,O[0],O[1],.35,0,O[2]-.3,10);piso2disco('Puente de embarque',O,1.9);for(const p of lista)piso2disco('Puente de embarque',puentes[p].C,1.5);z.L.muros=muros;
+    const lista=n.p.filter(p=>puentes[p]);for(const p of lista){const q=puentes[p];tubo(z,q.O,q.C,1.15);z.L.muros=null;z.cil(N.fach,q.C[0],q.C[1],1.7,3.7,6.5,14);z.cil(M.aluminio,q.O[0]+(q.C[0]-q.O[0])*.75,q.O[1]+(q.C[1]-q.O[1])*.75,.2,0,4.1,8)}z.cil(N.fach,O[0],O[1],2,O[2]-.4,O[2]+.0,16);z.cil(M.aluminio,O[0],O[1],.35,0,O[2]-.3,10);piso2disco('Puente de embarque',O,s?2.9:1.9);for(const p of lista)piso2disco('Puente de embarque',puentes[p].C,1.5);z.L.muros=muros;
     for(const p of lista){const q=puentes[p];cuesta('Puerta del avión',q.C,q.P,.8,.5)}});
+  /* punta del muelle D: galería entre los dos puentes y escalera al pasillo de llegadas del entrepiso */
+  {const z=zu[0],n='Galería de llegadas del muelle D';z.L.muros=null;piso(n,P2,-406,-404.6,187.6,205.4);z.s(M.alfombra,-406,-404.6,P2-.2,P2,187.6,205.4);piso(n,P2,-404.8,-402.4,202.3,205.4);cuesta(n,[-403.6,202.4,P2],[-403.6,196.4,E1],.9,.2);piso(n,E1,-404.8,-401,193.4,196.8);z.s(M.alfombra,-404.7,-401.8,E1-.2,E1,193.4,196.8);
+    for(let i=0;i<14;i++){const t=(i+.5)/14;z.s(M.goma,-404.5,-402.7,E1+4*(1-t)-.3,E1+4*(1-t),202.4-6*t-.22,202.4-6*t+.22)}z.s(M.vidrio,-406.05,-405.95,P2,P2+2.4,187.6,205.4);z.s(N.fach,-406.1,-402,P2+2.5,P2+2.65,187.6,205.4);z.L.muros=muros;muros.push([X(-404.8),X(-404.6),Z(190.7),Z(202.2),E1,P2+1.2])}
   function piso2disco(n,[u,v,y],r){const x=X(u),z=Z(v);pisos.push({n,x0:x-r,x1:x+r,z0:z-r,z1:z+r,en(a,b){return Math.hypot(a-x,b-z)<r?y:null}})}
 
   /* =====================  TERMINAL 2  ===================== */
@@ -297,7 +301,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   const B1=[884.8,905.2,-257,-111],B2=[1049.5,1064,-313,-111];for(const [n,b] of [['Terminal 2, puertas H1 a H5',B1],['Terminal 2, puertas G1 a G5',B2]]){piso(n,P1,...b);z2b.p(M.piso,...b,.02);z2b.p(M.cielo,...b,3.9,4.8,true);lugar(P1,...b,n)}
   fachada(z2,T2,()=>8.4,[...PUERTAS2.map(d=>[d.u,d.v,4]),[895,-111.2,19],[1056.8,-111.2,13]]);for(const d of PUERTAS2)puertaCalle(z2,d,T2,1);
   const pg=n=>[n.brazo===1?(n.lado>0?905.2:884.8):1049.5,n.v];const bz=(b,z0)=>{fachada(z2b,[[b[0],b[3]],[b[0],b[2]],[b[1],b[2]],[b[1],b[3]]],()=>3.9,NODOS2.map(n=>[...pg(n),2.6]),(a,c)=>a[1]===b[3]&&c[1]===b[3])};bz(B1);bz(B2);
-  z2.mv(829.5,945,-104,[],4.4);z2.mv(985,1066,-104,[],4.4);z2.s(M.muro,945,985,3.2,4.4,-104.1,-103.9);z2.mu(945,-104,-84,[],3.4);z2.mu(985,-104,-84,[],3.4);
+  z2.mv(829.5,945,-104,[[870,3.4]],4.4);fila(z2,{eje:'v',en:-104,q0:868.4,q1:871.6,s:1,g:'S2',t:'salida',n:1});nom(z2,'Salida',870,-104.2,2.95,'v-',2.6,'#1b8a4b');z2.mv(985,1066,-104,[],4.4);z2.s(M.muro,945,985,3.2,4.4,-104.1,-103.9);z2.mu(945,-104,-84,[],3.4);z2.mu(985,-104,-84,[],3.4);
   fila(z2,{eje:'v',en:-85,q0:945,q1:985,s:-1,g:'T2',t:'lector',n:14});fila(z2,{eje:'v',en:-96.4,q0:945,q1:985,s:-1,g:'T2',t:'filtro',n:9});senal(z2,965,-82.6,'v+',[{c:[['G',COL.T2]],t:'Todas las puertas · filtro de seguridad'}],3.4,8);
   for(const I of ISLAS2){I.pu=[];z2.mv(I.u0,I.u1,-96.4,[],3.4);nom(z2,I.n[0],(I.u0+I.u1)/2,-96.2,2.95,'v+',5,{VE:'#0c8f6e','9R':'#1a4f8b',JA:'#0e2a5c'}[I.k]);for(let u=I.u0+1.5;u<I.u1-1;u+=2.6){z2.c(N.gris,u-.6,u+.6,0,1.1,-94,-93.3);z2.s(N.blanco,u-.65,u+.65,1.1,1.14,-94.05,-93.25);z2.c(M.aluminio,u+.7,u+1.6,0,.3,-94.2,-93.2);if(Math.round(u)%3)persona(P1,u,-95.2,0,Math.round(u)&1?'f1':'m1',{VE:'#0c8f6e','9R':'#1a4f8b',JA:'#c8102e'}[I.k]);I.pu.push([u,-92.2,Math.PI])}puntos.push({t:'check',isla:I.k,t2:1,u:(I.u0+I.u1)/2,v:-91.8,y:P1,r:2.6,larga:'u',l:(I.u1-I.u0)/2,n:I.n[0]});zigzag(z2,I.u0+3,I.u1-3,-88.5,-84.5,'v')}
   bano(z2,836,852,-83,-76,'v+','Baños de la Terminal 2');local(z2,[1000,1012,-103.8,-97,'v+','cafe','Café de la terminal']);
@@ -305,7 +309,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   lugar(P1,829,1067,-104,-63,'Hall de la Terminal 2');lugar(P1,945,985,-104,-84,'Filtro de seguridad, Terminal 2');lugar(P1,829,1067,-111.3,-104,'Pasillo a las puertas de la Terminal 2');
   for(let u=842;u<1066;u+=16)if(Math.abs(u-970)>18)columna(z2,u,-88+(u>940?12:0),8.6,.45);
   piso('Plazoleta de la Terminal 2',4.6,1018,1064,-96,-67);z2m.s(M.piso,1018,1064,-.4,0,-96,-67);z2m.p(M.piso,1018,1064,-96,-67,.01);const b2=(a,c,d,e)=>{z2m.c(M.vsala,a,c,.05,1.1,d,e);z2m.s(M.aluminio,a,c,1.08,1.15,d,e)};b2(1018,1018.1,-96,-74.4);b2(1018,1018.1,-69.6,-67);b2(1018,1064,-67.1,-67);b2(1018,1064,-96,-95.9);electrica(z2m,[1009.4,-72,P1],[1017.8,-72,4.6],'Escalera eléctrica');[[1024,1034,-95.6,-88,'v+','cafe','Punto Rápido'],[1036,1048,-95.6,-88,'v+','cafe','Kokoriko T2'],[1050,1062,-95.6,-88,'v+','cafe','Presto T2']].forEach(l=>local(z2m,l,2.9));for(let u=1026;u<1062;u+=5)for(const v of [-82,-77,-72])mesa(z2m,u,v);lugar(4.6,1018,1064,-96,-67,'Plazoleta de comidas de la Terminal 2');
-  for(const n of NODOS2){const [u,v]=pg(n),s=n.lado;n.pt=[u,v];bn=n.sil=[];pasos.push({id:'emb:'+n.k,g:n.k,t:'emb',u,v,x:X(u),z:Z(v),y:P1,e:'x',a:2.2,s});puntos.push({t:'emb',nodo:n.k,u:u-s*3,v,y:P1,r:2.8,s});n.pe=[u-s*3,v];n.es=[u-s*(n.brazo===1?10:9),v];n.rot=[u-s*.4,v,s>0?'u-':'u+'];n.z=z2b;z2b.c(N.azul,u-s*2-.3,u-s*2+.3,0,1.05,v+1.3,v+2.3);persona(P1,u-s*1.4,v+1.8,s>0?-Math.PI/2:Math.PI/2,'f1','#24344f');
+  for(const n of NODOS2){const [u,v]=pg(n),s=n.lado;n.pt=[u,v];piso('Salida a la plataforma',P1,u-1,u+1,v-1.1,v+1.1);bn=n.sil=[];pasos.push({id:'emb:'+n.k,g:n.k,t:'emb',u,v,x:X(u),z:Z(v),y:P1,e:'x',a:2.2,s});puntos.push({t:'emb',nodo:n.k,u:u-s*3,v,y:P1,r:2.8,s});n.pe=[u-s*3,v];n.es=[u-s*(n.brazo===1?10:9),v];n.rot=[u-s*.4,v,s>0?'u-':'u+'];n.z=z2b;z2b.c(N.azul,u-s*2-.3,u-s*2+.3,0,1.05,v+1.3,v+2.3);persona(P1,u-s*1.4,v+1.8,s>0?-Math.PI/2:Math.PI/2,'f1','#24344f');
     n.bl=[];const x0=u-s*5.4;for(const l of [-1,1]){const a=v+l*7;bancas(z2b,Math.min(x0,u-s*2),Math.max(x0,u-s*2),a-4,a+2)}
     /* andén pintado hasta la escalerilla del avión */
     const q=n.f,S=[n.brazo===1?-1:1];}
@@ -342,5 +346,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   const PID={};for(const q of pasos)PID[q.id]=q;
   function mueve(dt){let v=false;for(const p of puertas){if(p.ab!==p.quiere){const d=p.quiere-p.ab;p.ab=Math.abs(d)<.03?p.quiere:p.ab+Math.sign(d)*Math.min(Math.abs(d),dt*2.2);for(const h of p.hojas)h.h.position.x=h.s*(.98+p.ab*.95);v=true}}return v}
   const nomLugar=o=>{const u=U(o.x),v=V(o.z);let m=null;for(const l of lugares)if(Math.abs(l[0]-o.y)<1.6&&u>=l[1]&&u<=l[2]&&v>=l[3]&&v<=l[4]){const a=(l[2]-l[1])*(l[4]-l[3]);if(!m||a<m.a)m={a,n:l[5]}}return m&&m.n};
+  /* las paredes del piso 1 llegan hasta la losa del entrepiso: no estorban a quien va por el pasillo de llegadas */
+  for(const m of muros)if(m[4]<3&&m[5]>4.6&&m[5]<7&&m[0]<X(530))m[5]=4.6;
   return {TT,zonas,pisos:(x,z)=>ix.get(Math.floor(x/C8)*4096+Math.floor(z/C8)),pasosEn:(x,z)=>ic.get(Math.floor(x/4)*4096+Math.floor(z/4)),PID,pasos,puntos,gente,puertas,pantallas,banos,cintas,cintasP,puentes,ponPuerta,aviones,mueve,nomLugar,COL,ncol,NODOS,NODOS2,ISLAS,ISLAS2}
 }

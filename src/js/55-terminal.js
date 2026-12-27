@@ -19,11 +19,12 @@ if(PAGINA==='term')window.__term=(function(){
     return M;}
   function arma(){
     let ok=false;if(fuente==='hoy')try{ok=linBuildHoy();}catch(e){ok=false;}
-    const real=ok;if(!ok)linBuildOper();
+    let fuera=0;const real=ok;if(!ok)linBuildOper();
     const L=lugares(),q0=LIN.paso/60,V=[],A=[],mn=(i,x)=>x!=null?x:Math.round(i*q0);
     for(const s of LIN.stays){if(s.carga||s.ga||!s.psn||/^carga$/.test(s.z||''))continue;const p=String(s.psn),sg=SGP[p];
       if(!sg&&p[0]!=='F'&&!PSN_SALA[p])continue;
       let z=s.z==='int'?'int':'nal';if(sg&&!sg[z])z=sg.nal?'nal':'int';
+      if(PSN_SALA[p]&&!PSN_SALA[p][z]){fuera++;continue;} /* la PSN no tiene sala para ese tipo de vuelo */
       const ll=s.i0>0?mn(s.i0,real?null:s.mLl!=null?s.mLl+10:null):null,sa=real?(s.i1<1440/q0?mn(s.i1):null):s.mSa!=null?s.mSa:null;
       if((ll==null||ll>=1440)&&sa==null)continue;
       const v={p,s:sg?sg[z]:s.sala||'',z,cd:s.cd||'',an:(s.nom||'').replace(/ *\(.*/,''),m:s.modelo||'',c:s.cat||'C',ll:ll!=null&&ll<1440?ll:null,sa,vl:s.vin||'',vs:sa!=null?s.vuelo||'':'',o:L['l'+s.vin]||'',d:L['s'+s.vuelo]||''};
@@ -32,7 +33,7 @@ if(PAGINA==='term')window.__term=(function(){
         if(v.ll!=null)A.push({psn:p,acc:'des',tipo:z,ini:v.ll,dur:20,r,tk:p+'|d|'+v.ll,v:(v.vl||n)+(v.o?' · de '+v.o:'')});
         if(v.sa!=null&&v.sa>15){const an=Math.min(z==='int'?60:40,v.ll!=null?v.sa-v.ll-22:99,v.sa);if(an>=10)A.push({psn:p,acc:'emb',tipo:z,ini:v.sa-an,dur:an,r,tk:p+'|e|'+v.sa,v:(v.vs||n)+(v.d?' · '+v.d:'')});}}
     }
-    D={vuelos:V,acc:A,real};
+    D={vuelos:V,acc:A,real,fuera};
     bar.querySelectorAll('[data-f]').forEach(b=>{b.classList.toggle('on',b.dataset.f===fuente);b.setAttribute('aria-pressed',b.dataset.f===fuente);});
     $('termN').textContent=fuente==='hoy'&&!real?'No hay vuelos de hoy por ahora: se usa el día de ejemplo.':`${V.length} aviones en salas y puertas${real?', con los vuelos de hoy':''}`;
     return D;}
@@ -44,7 +45,7 @@ if(PAGINA==='term')window.__term=(function(){
   /* de dónde sale cada cosa */
   const dl=document.createElement('dialog');dl.className='term-dl';dl.innerHTML=`<h3>De dónde sale este modelo</h3>
     <p><b>Con dato:</b> el contorno de las dos terminales, los muelles y los puentes (OpenStreetMap, Overture Maps y la foto aérea Bogotá 2025 de IDECA, CC BY 4.0); la posición de cada PSN (este proyecto); las nueve puertas del piso 2, los mostradores por aerolínea, los servicios y las salas VIP (información pública del aeropuerto y de las aerolíneas); la cantidad de módulos de migración: 37 y 20 de Biomig a la salida, 33 y 29 a la llegada. El tramo del Swing gate es el mismo modelo de esa sección.</p>
-    <p><b>Supuesto:</b> no encontramos un plano oficial del interior. La forma de las filas, la cantidad de equipos de rayos X, los locales y su ubicación exacta, las bandas de cada vuelo, la numeración de las puertas de la Terminal 2, las alturas y la cantidad de pasajeros son aproximados.</p>
+    <p><b>Supuesto:</b> no encontramos un plano oficial del interior. Los pocos vuelos que el ejemplo pone en una posición sin sala de su tipo no se muestran. La forma de las filas, la cantidad de equipos de rayos X, los locales y su ubicación exacta, las bandas de cada vuelo, la numeración de las puertas de la Terminal 2, las alturas y la cantidad de pasajeros son aproximados.</p>
     <p>No muestra procedimientos ni información reservada de seguridad. Sirve para orientarse y entrenar; no reemplaza la señalización del aeropuerto.</p><form method="dialog"><button>Entendido</button></form>`;
   document.body.append(dl);$('termInfo').onclick=()=>dl.showModal();
   /* 90-aviacion-general.js carga después: se arma cuando ya está todo */

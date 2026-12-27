@@ -29,18 +29,18 @@ export const SITIO2={F1:[1025,-296,0],F2:[1025,-256,0],F3:[1025,-215,0],F4:[1026
 /* Nodos de embarque: cada uno es una puerta de la fachada, con su puente. s = hacia dónde sale (−1 = v menor, 1 = v mayor, 0 = punta del muelle),
    b = borde de la fachada, d = hacia dónde corre la rampa, p = PSN que atiende. Las del swing gate (15 a 27) no van aquí. */
 export const NODOS=[
-  {k:'C1',u:-157,b:-104.9,s:1,d:-1,p:['11']},{k:'C2',u:-190,b:-105.6,s:1,d:-1,p:['12']},{k:'C3',u:-222,b:-105.5,s:1,d:0,p:['13']},
+  {k:'C1',u:-157,b:-104.9,s:1,d:-1,p:['11']},{k:'C2',u:-190,b:-105.6,s:1,d:-1,p:['12']},{k:'C3',u:-222,b:-105.5,s:1,d:-1,p:['13']},
   {k:'B2',u:-188,b:-144.3,s:-1,d:-1,p:['28','29','30']},{k:'B1',u:-120,b:-146.1,s:-1,d:-1,p:['31','32','33']},
   {k:'A1',u:-54.2,b:-146.4,s:-1,d:-1,p:['34','35']},{k:'A2',u:27.8,b:-146.7,s:-1,d:-1,p:['36','37','38','39']},{k:'A4',u:106,b:-146.9,s:-1,d:-1,p:['40','41','42']},{k:'A5',u:162,b:-147.1,s:-1,d:-1,p:['43']},
   {k:'A6',u:220,b:-147.4,s:-1,d:-1,p:['44','45','46']},{k:'A8',u:281.9,b:-147.9,s:-1,d:-1,p:['47']},{k:'A10',u:341,b:-148.4,s:-1,d:-1,p:['48','49','50']},{k:'A11',u:440,b:-149.3,s:-1,d:-1,p:['51','52','53']},{k:'A13',u:508,b:-149.9,s:-1,d:-1,p:['54','55','56']},
   {k:'D1',u:-163,b:173.5,s:-1,d:-1,p:['71']},{k:'D3',u:-203,b:173.8,s:-1,d:-1,p:['72']},{k:'D5',u:-243.4,b:174.1,s:-1,d:-1,p:['73']},{k:'D9',u:-285.4,b:174.4,s:-1,d:-1,p:['74']},{k:'D11',u:-327.2,b:174.7,s:-1,d:-1,p:['75']},{k:'D13',u:-375.2,b:175.1,s:-1,d:1,p:['76']},
-  {k:'D2',u:-157.5,b:214.8,s:1,d:-1,p:['89']},{k:'D4',u:-194.7,b:214.7,s:1,d:-1,p:['88']},{k:'D8',u:-243.1,b:214.7,s:1,d:-1,p:['87']},{k:'D10',u:-284.9,b:214.7,s:1,d:-1,p:['86']},{k:'D12',u:-327,b:214.6,s:1,d:-1,p:['85']},{k:'D14',u:-364,b:214.6,s:1,d:1,p:['84','83']},
+  {k:'D2',u:-157.5,b:214.8,s:1,d:-1,p:['89']},{k:'D4',u:-194.7,b:214.7,s:1,d:-1,p:['88']},{k:'D8',u:-243.1,b:214.7,s:1,d:-1,p:['87']},{k:'D10',u:-284.9,b:214.7,s:1,d:-1,p:['86']},{k:'D12',u:-327,b:214.6,s:1,d:-1,p:['85']},{k:'D14',u:-364,b:214.6,s:1,d:-1,p:['84','83']},
   {k:'D15C',u:-401.8,b:-401.8,v:189,s:0,p:['77','78','79']},{k:'D15B',u:-401.8,b:-401.8,v:204,s:0,p:['80','81','82']}];
 export const PIER={C:'C',B:'B',A:'A',D:'D'};
 /* sala de los puestos que la tabla de salas no nombra: la del mismo nodo */
 export const nodoDe=p=>NODOS.find(n=>n.p.includes(p));
 /* puertas de T2: por la calle de cada brazo, a nivel de plataforma */
-export const NODOS2=Object.entries(SITIO2).map(([p,[u,v,h]],i)=>({k:i<5?'G'+(i+1):'H'+(i-4),p:[p],f:p,brazo:i<5?2:1,lado:i===9?-1:i<5?-1:1,u:i<5?1050:i===9?886:904,v:i===9?-250:v}));
+export const NODOS2=Object.entries(SITIO2).map(([p,[u,v,h]],i)=>({k:i<5?'G'+(i+1):'H'+(i-4),p:[p],f:p,brazo:i<5?2:1,lado:i===9?-1:i<5?-1:1,u:i<5?1050:i===9?886:904,v:i>=8?-250:v}));
 
 /* locales: [u0,u1,v0,v1,frente (hacia dónde mira: 'v+','v-','u+','u-'),tipo,nombre]. Nombres y sector de fuentes públicas; tamaño y orden, supuestos */
 export const LOCALES2=[
