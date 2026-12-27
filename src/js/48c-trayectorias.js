@@ -40,10 +40,15 @@ if(PAGINA==='sim')window.__tray=(function(){
   {const R=__plat.red,D=__plat.PLT.psn;for(const id in NUE)if(D[id]&&R.ent['62']!==undefined){R.ent[id]=R.ent['62'];D[id]={...D['62']};}}
   /* retoques de menos de 4 m [adelante, derecha] donde dos vecinas que se usan a la vez quedaban rozándose */
   const AJU={'83':[0,-2.5],'77':[-1,-4],'E18':[-3,6]};
-  let BLO=null;const SIT=new Map(),BAS={};
+  let BLO=null,MU2=null;/* muros del mapa y pasarelas reales del T2 */const SIT=new Map(),BAS={};
   const choca1=(x,y,h)=>{ /* metros desde el punto, hacia adelante, hasta el primer edificio */
     if(!BLO)BLO=BLDG.filter(b=>b.pts&&b.pts.length>2).flatMap(b=>b.pts.map((p,i)=>[...met(p),...met(b.pts[(i+1)%b.pts.length])]));
-    const c=Math.cos(h),s=Math.sin(h);let m=Infinity;for(const [a,b,e,f] of BLO){const dx=e-a,dy=f-b,k=c*dy-s*dx;if(Math.abs(k)<1e-9)continue;const t=((a-x)*dy-(b-y)*dx)/k,u=((a-x)*s-(b-y)*c)/k;if(u>=0&&u<=1&&t>-6&&t<m)m=t;}return m;};
+    if(!MU2&&window.__ent)MU2=[__ent.t2,...__ent.brazos.filter(b=>b[1]===2).map(b=>b[0])].flatMap(P=>P.map((p,i)=>{const q=P[(i+1)%P.length];return[p[0]+7000/SC,p[1]+4300/SC,q[0]+7000/SC,q[1]+4300/SC];}));
+    const c=Math.cos(h),s=Math.sin(h);let m=Infinity;for(const [a,b,e,f] of MU2?BLO.concat(MU2):BLO){const dx=e-a,dy=f-b,k=c*dy-s*dx;if(Math.abs(k)<1e-9)continue;const t=((a-x)*dy-(b-y)*dx)/k,u=((a-x)*s-(b-y)*c)/k;if(u>=0&&u<=1&&t>-6&&t<m)m=t;}return m;};
+  /* metros desde el centro del avión hasta la vía de servicio que le cruza por delante */
+  let VSE=null;
+  function viaDel(x,y,h){if(!VSE)VSE=!window.__ent?[]:__ent.serv.flatMap(v=>v.p.slice(1).map((p,i)=>[v.p[i][0]+7000/SC,v.p[i][1]+4300/SC,p[0]+7000/SC,p[1]+4300/SC]));
+    const c=Math.cos(h),s=Math.sin(h);let m=Infinity;for(const [a,b,e,f] of VSE){const dx=e-a,dy=f-b,l=hip(dx,dy),k=c*dy-s*dx;if(Math.abs(k)<.3*l)continue;const t=((a-x)*dy-(b-y)*dx)/k,u=((a-x)*s-(b-y)*c)/k;if(u>=-.02&&u<=1.02&&t>4&&t<m)m=t;}return m;}
   /* un edificio debajo del avión parqueado */
   const choca2=s=>!limpio(s.x,s.y,s.h,s.q)||[0,Math.PI].some(g=>choca1(s.x,s.y,s.h+g)<s.q.L/2+1)||[1,-1].some(g=>choca1(s.x,s.y,s.h+g*Math.PI/2)<s.q.B/2);
   function base(id){
@@ -55,7 +60,9 @@ if(PAGINA==='sim')window.__tray=(function(){
     if(NUE[id]){const n=NUE[id],p=AIP(n[1],n[0]),z=AIP(1429,n[0]),l=hip(p[0]-z[0],p[1]-z[1]),u=[(p[0]-z[0])/l,(p[1]-z[1])/l];s={id,x:p[0]-u[0]*q.nariz,y:p[1]-u[1]*q.nariz,h:Math.atan2(u[1],u[0]),q,xp:0};s.c=cuerpo(q,s.x,s.y,s.h);SIT.set(k,s);return s;}
     const b=base(id),c=Math.cos(b.h),e=Math.sin(b.h);
     /* de frente y con los hombros del avión */
-    const D=Math.min(...[0,3,-3].map(o=>choca1(b.x-e*o,b.y+c*o,b.h))),f=b.xp?Math.min(0,D-q.L/2-5):Math.min(D<90&&!/^(3[67]|E15D|80)$/.test(id)?16:0,D-q.L/2-5);
+    const D=Math.min(...[0,3,-3].map(o=>choca1(b.x-e*o,b.y+c*o,b.h))),f0=b.xp?Math.min(0,D-q.L/2-5):Math.min(D<90&&!/^(3[67]|E15D|80)$/.test(id)?16:0,D-q.L/2-5);let f=f0;
+    /* la nariz para antes de la vía de servicio que pasa por delante (vía real, 52a), si para eso basta con correrlo unos metros */
+    const g=viaDel(b.x+c*f,b.y+e*f,b.h)-q.L/2-3.9;if(g<0&&g>-13)f+=g;
     const a=AJU[id]||[0,0];s={id,x:b.x+c*(f+a[0])-e*a[1],y:b.y+e*(f+a[0])+c*a[1],h:b.h,q,xp:b.xp};s.c=cuerpo(q,s.x,s.y,s.h);SIT.set(k,s);return s;}
 
   /* ---------- curvas ---------- */
@@ -282,5 +289,5 @@ if(PAGINA==='sim')window.__tray=(function(){
     return{x:m('x')*SC,y:m('y')*SC,h:T.h[i]+gira(T.h[i],T.h[j])*g,alt:m('z'),pitch:m('p'),vel:cola?0:m('v'),fase:cola?'cola':FA[T.f[i]],ref:T.ref[i]};}
   /* calles por las que pasa, con hora de entrada y salida */
   function calles(o){const v=o.tr,T=v.T,z=[];for(let i=0;i<=T.n;i++){const r=T.ref[i];if(!r)continue;const t=hora(v,i,1),u=z[z.length-1];if(u&&u.r===r&&t-u.b<6)u.b=t;else z.push({r,a:t,b:t});}return z.filter(q=>q.b-q.a>1);}
-  return{get SIN(){return SINX;},recorre,toca,arma,pose,calles,SITIO,dim,cuerpo,sepa,idx,fin,IF,DES,sitioDe:(id,mod,cat)=>SITIO(id,dim(mod,cat)),lleva};
+  return{carril,hora,cuer,get SIN(){return SINX;},recorre,toca,arma,pose,calles,SITIO,dim,cuerpo,sepa,idx,fin,IF,DES,sitioDe:(id,mod,cat)=>SITIO(id,dim(mod,cat)),lleva};
 })();
