@@ -1,6 +1,7 @@
 # Historial
 
 ## Swing gate: ruta en el piso, turno del inspector y bloque interno en 3D
+- **El inspector pasa libremente por todas las puertas** al caminar, también las de los puentes, las de servicio y las de emergencia: se abren a su paso y se cierran detrás. Solo lo detiene una puerta marcada como dañada.
 - La copia del Swing gate en tiempo real se puso al día: flechas en el piso, puertas en orden para el inspector, puertas de los puentes, baños, locales y conversación con los pasajeros.
 
 ## v158 — La foto real como piso, ejes, martillos y distancias de seguridad
