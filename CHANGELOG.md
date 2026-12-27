@@ -44,6 +44,9 @@ Está en el menú de inicio y en **☰ Menú**. Las demás secciones siguen igua
 - Hace falta X-Plane 12.4 en un computador. El puente se probó contra un X-Plane simulado, todavía no contra el de verdad.
 - Las alturas de los edificios y los colores de cola son aproximados.
 
+## Swing gate: personas reales, cambios de sala con inspector y vuelos simulados
+- La copia del Swing gate en tiempo real lleva las reglas nuevas de la 19 y la 20 (B6 cerrada, sin rutas alternas ni desembarques que se crucen) y el desembarque con pasajeros en sala.
+
 ## v153 — Los datos del robot, en todas las secciones
 - **Línea del tiempo**: botón nuevo **🤖 Hoy y mañana**: hasta ahora lo que pasó y, de ahora en adelante, lo que se espera (en
   barras rayadas). **Medido** usa ahora los aviones que el robot vio en su posición en las últimas 24 horas.
