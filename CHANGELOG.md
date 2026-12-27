@@ -1,5 +1,17 @@
 # Historial
 
+## v159 — Asignación corregida, buses reales, y aviones, puentes y luces más reales
+- **Asignación.** Los ATR y todo lo de categoría B o menor nunca van a contacto y no usan escaleras. La carga va siempre a las posiciones E.
+  La PSN 82 no recibe categoría C (solo los ATR). Aplica en todas las secciones y en el Centro de turno, no solo en la simulación.
+- **Parqueo real de los buses de pasajeros**, tomado de la foto aérea. Los buses de las remotas salen de ahí y vuelven ahí.
+- **Puentes de embarque** ubicados donde están en la foto, cada uno acoplado a su puerta y sin cruzarse. Se rehicieron con túneles que se
+  recogen, cabina, ruedas y escalera de servicio. En 37, 38, 52 y 55 los aviones grandes usan dos puentes, como pide OPAIN (GOP-ET-008).
+- **Aviones rehechos** con las medidas de cada modelo y la forma que se ve en la foto aérea: alas, motores, cola, puertas y ventanas.
+- **Luces.** Los faros de rodaje, salida de pista y aterrizaje alumbran de verdad el piso y a los demás aviones, desde el atardecer hasta el
+  amanecer. La baliza tiñe de rojo lo que tiene cerca y la luz de logo ilumina la cola.
+- **El botón de ocultar los controles esconde todo** en todas las secciones: queda solo la vista y el propio botón, casi transparente.
+- **Vehículos.** Un repaso final quita la salida que rozaría a otro vehículo o pasaría a menos de 3 m de un avión en movimiento.
+
 ## v158 — La foto real como piso, ejes, martillos y distancias de seguridad
 - **El piso de la simulación es la foto aérea de verdad** (Bogotá 2025, 5 cm), con todas sus señales. Se borraron los aviones y puentes que
   estaban ese día. El botón «🛰 Foto aérea» vuelve al piso dibujado. Donde la foto no sirve (obra de la 62 a la 68 y la esquina

@@ -18,29 +18,19 @@ if(PAGINA==='sim')window.__serv=(function(){
 
   /* ---------- puentes ---------- */
   const doorOf=(s,q)=>{const r=q.w,f=q.L/2-(q.L<40?Math.min(r*2.5,6.6):Math.min(r*2.5,6.6));return[s.x+Math.cos(s.h)*f+Math.sin(s.h)*(r+2.6),s.z+Math.sin(s.h)*f-Math.cos(s.h)*(r+2.6)];};
-  const PUE=(()=>{const M=new Map(),br=new Map(),SOB=[],chi=TY.dim('AT7','C'),cuA=SITIOS.map(s=>{if(s.id[0]!=='F')return null;const p=TY.SITIO(s.id,chi);return TY.cuerpo(chi,p.x-OX,p.y-OZ,p.h);});
-    for(const [x,z,ref] of E.puertas){let i=enBr(x,z,2.5);if(i<0)continue;const id=(E.brazos[i][1]===2?'F':'')+ref,s=SI[id];if(!s)continue;const k=E.brazos[i][1]===2?'F'+ref:i;(br.get(k)||br.set(k,[]).get(k)).push({id,x,z,i});}
-    for(const L of br.values()){const usa=[];
-      for(const g of L){const s=SI[g.id],d=doorOf(s,s.q);let x=g.x,z=g.z;const l=hip(d[0]-x,d[1]-z)||1,u=[(d[0]-x)/l,(d[1]-z)/l];let k=0;const P=E.brazos[g.i][0];while(k<30&&dentro(P,x,z)){x+=u[0]*.5;z+=u[1]*.5;k++;}x+=u[0]*1.2;z+=u[1]*1.2;
-        g.r=[x,z];g.d=d;g.l=hip(d[0]-x,d[1]-z);g.s=s;}
-      /* dos PSN que no se usan a la vez comparten puente */
-      L.sort((a,b)=>a.l-b.l);for(const g of L){const o=usa.find(u=>hip(u.r[0]-g.r[0],u.r[1]-g.r[1])<10||u.g.every(h=>TY.sepa(TY.cuerpo(h.s.q,h.s.x,h.s.z,h.s.h),TY.cuerpo(g.s.q,g.s.x,g.s.z,g.s.h))<1.5));if(o)o.g.push(g);else usa.push({g:[g],r:g.r});}
-      /* un puente que tendría que pasar por encima de su avión o del vecino no se dibuja: esa PSN embarca con escaleras */
-      for(const u of usa)u.g=u.g.filter(g=>{const c=TY.cuerpo(g.s.q,g.s.x,g.s.z,g.s.h),l=hip(g.d[0]-u.r[0],g.d[1]-u.r[1]),v=[(g.d[0]-u.r[0])/l,(g.d[1]-u.r[1])/l],T=[u.r[0],u.r[1],g.d[0]-v[0]*2.5,g.d[1]-v[1]*2.5,1.6],bien=l<45&&TY.sepa([T],c)>=0&&SITIOS.every((o,j)=>o.id===g.id||hip(o.x-g.s.x,o.z-g.s.z)>90||TY.sepa(cuerpos[j],c)<1.5||TY.sepa([T],cuerpos[j])>=0);if(!bien)SOB.push(g.id);return bien;});
-      for(const u of usa)for(const g of u.g)M.set(g.id,{id:g.id,r:u.r,s:g.s,i:g.i,u});}
-    const F=[...new Set([...M.values()].map(p=>p.u))],mu=[E.t1,E.t2],PK=[];
-    /* si la puerta del avión queda a menos de 9 m de la punta del brazo, ese brazo es la parte de afuera del puente: el tramo
-       móvil sale de él, sin torre giratoria. El eje es la dirección en la que el brazo tiene más largo hacia adentro */
-    for(const f of F){const l=Math.min(...f.g.map(g=>hip(g.d[0]-f.r[0],g.d[1]-f.r[1])));if(l>=9)continue;const P=E.brazos[f.g[0].i][0],x=f.r[0],z=f.r[1];let b=null;for(let i=0;i<72;i++){const h=i*5*rad,c=Math.cos(h),d=Math.sin(h);let n=0;for(let k=1;k<=16;k++)if(dentro(P,x-c*k,z-d*k))n=k;else if(k>3)break;const D=f.g[0].d,g=Math.cos(Math.atan2(D[1]-z,D[0]-x)-h);if(n>3&&g>.5&&(!b||n+g*3>b.v))b={v:n+g*3,h,n};}
-      if(!b)continue;const at=Math.min(b.n-1,7);f.fijo=1;f.r=[x-Math.cos(b.h)*at,z-Math.sin(b.h)*at];for(const g of f.g)M.get(g.id).r=f.r;f.p={h:b.h,L:at+1.4,S:[...f.r,x+Math.cos(b.h)*1.4,z+Math.sin(b.h)*1.4,1.9],m:1};PK.push(f.p.S);}
-    for(const f of F){if(f.fijo)continue;let b=null;const r=f.r,d=f.g[0].d,h0=Math.atan2(d[1]-r[1],d[0]-r[0]);
-      for(const L of [11,9,7.5])for(let i=0;i<48;i++){const h=i*7.5*rad,e=[r[0]+Math.cos(h)*L,r[1]+Math.sin(h)*L],S=[...r,...e,1.9];let m=1e9;cuerpos.forEach((c,j)=>{if(hip(SITIOS[j].x-r[0],SITIOS[j].z-r[1])<90)m=Math.min(m,TY.sepa([S],c),cuA[j]?TY.sepa([S],cuA[j]):9);});for(const o of PK)m=Math.min(m,TY.sepa([S],[o])-.5);
-          for(const o of F)if(o!==f)m=Math.min(m,TY.sepa([S],[[...o.r,o.r[0]+.1,o.r[1],2.4]]));
-          for(const q of [.45,.75,1.12]){const x=r[0]+(e[0]-r[0])*q,z=r[1]+(e[1]-r[1])*q;if(mu.some(p=>W.cre(p,2.2,x,z))||q>.5&&enBr(x,z,2)>=0)m=-9;}
-          const n=Math.min(m,2)*3-Math.abs(gira(h,h0))*1.1+(L>10?.4:0);if(!f.mm||m>f.mm)f.mm=m;if(m>.15&&(!b||n>b.n))b={n,h,L,S,m};}
-      f.p=b;if(b)PK.push(b.S);}
-    M.mal=[...M].filter(([,p])=>!p.u.p).map(([id,p])=>[id,p.u.mm]);for(const [id,p] of [...M])if(!p.u.p)M.delete(id);
-    M.fis=F.filter(f=>f.p);M.sob=SOB;return M;})();
+  /* v159: cada puente sale de la base que se ve en la foto aérea y atiende solo a las PSN que le corresponden. Las que en la tabla de la
+     operación son remotas (26, 30, 33, 42, 50, 57 a 68, 77, 78, 82 y 101 a 107) no tienen puente. `sob` = las que quedarían pasando
+     por encima de un avión: no se dibujan y embarcan con escaleras */
+  /* PSN de dos puentes para aviones D y E (OPAIN GOP-ET-008): el oriental, que normalmente atiende otra PSN, llega a la puerta L2 */
+  const DOS={39:['37','38'],53:['52'],56:['55']};
+  const puerta2=(s,q)=>{const a=q.av,p=W.puerta2(a.d,a.k);if(!p)return null;const f=q.L/2-p,r=q.w+2.55;return[s.x+Math.cos(s.h)*f+Math.sin(s.h)*r,s.z+Math.sin(s.h)*f-Math.cos(s.h)*r];};
+  const PUE=(()=>{const M=new Map(),SOB=[],F=[];
+    for(const b of E.puentes){const r=b.r,L=hip(b.c[0]-r[0],b.c[1]-r[1]),h=Math.atan2(b.c[1]-r[1],b.c[0]-r[0]),f={r,fijo:b.t2||0,p:{h,L,S:[...r,...b.c,1.9]},g:[],dos:DOS[b.g[0]]||[]};
+      for(const id of b.g){const s=SI[id];if(!s)continue;const d=doorOf(s,s.q),l=hip(d[0]-r[0],d[1]-r[1]),v=[(d[0]-r[0])/l,(d[1]-r[1])/l];
+        if(l>48||TY.sepa([[...r,d[0]-v[0]*2.5,d[1]-v[1]*2.5,1.6]],TY.cuerpo(s.q,s.x,s.z,s.h))<0){SOB.push(id);continue;}
+        const g={id,r,s,d,l,u:f};f.g.push(g);M.set(id,g);}
+      F.push(f);}
+    M.fis=F;M.sob=SOB;return M;})();
   /* extremo del puente: 0 = recogido, 1 = pegado al avión */
   function tunel(p,D,f){const g=p.u.p,l=hip(D[0]-p.r[0],D[1]-p.r[1]),h=Math.atan2(D[1]-p.r[1],D[0]-p.r[0]),a=g.h+gira(g.h,h)*lim(f*1.7,0,1),b=g.L+(l-g.L)*lim(f*1.7-.7,0,1);return[p.r[0]+Math.cos(a)*b,p.r[1]+Math.sin(a)*b,gira(0,g.h+gira(g.h,D[2])*f)];}
 
@@ -82,6 +72,7 @@ if(PAGINA==='sim')window.__serv=(function(){
     for(const b of W.EDI)pz(b.p,1.7);for(const p of [...W.COLU.map(c=>[c[0],c[1],2.0]),...C.MAS.map(m=>[m[0],m[1],2.3])])marca([p[0],p[1],p[0],p[1]],p[2],no);
     for(const [a,b] of E.MUR)if(hip(a[0]-sx,a[1]-sz)<RA+90)marca([...a,...b],2.6,no); /* hangar y recinto de motores: se entra solo por el frente */
     for(const f of PUE.fis||[]){marca([...f.r,...f.r],3.9,no);const S=f.p.S;marca(S,3.4,caro(8));}const P=PUE.get(id);if(P){const D=doorOf({x:sx,z:sz,h:s.h},q);marca([...P.r,...D],3.4,caro(9));marca([D[0],D[1],D[0],D[1]],3.2,no);}
+    if(q.w>2.4)for(const f of PUE.fis||[])if(f.dos.includes(id)){const D=puerta2({x:sx,z:sz,h:s.h},q);if(D){marca([...f.r,...D],3.4,caro(9));marca([D[0],D[1],D[0],D[1]],3.2,no);}}
     /* los sitios de trabajo de los demás vehículos: se rodean */
     const vz=new Set();for(const b of [6000,20000])for(const T of tareas({psn:id,a:1000,b},q,q.k,'C')){const kk=T.k+T.fw;if(vz.has(kk))continue;vz.add(kk);const x=sx+c*T.fw-d*T.de,z=sz+d*T.fw+c*T.de,S=capsu({x,z,h:s.h+T.h*rad},T.k);marca(S,S[4]+1.9,caro(5));}
     /* inundación */
@@ -99,25 +90,35 @@ if(PAGINA==='sim')window.__serv=(function(){
   const suma=P=>{const c=[0];for(let i=1;i<P.length;i++)c.push(c[i-1]+hip(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return c;};
   const quita=P=>{const o=[];for(const p of P)if(!o.length||hip(p[0]-o[o.length-1][0],p[1]-o[o.length-1][1])>.25)o.push(p);return o;};
   /* se corre a la derecha y se redondean las esquinas */
-  const derecha=(P,d)=>{P=quita(P);const n=P.length;if(n<2)return P;return P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],x=b[0]-a[0],z=b[1]-a[1],l=hip(x,z)||1;return[p[0]-z/l*d,p[1]+x/l*d];});};
+  /* las calles del parqueadero de buses son de un solo sentido: por ellas se va por el centro */
+  const enLote=(x,z)=>x>-262&&x<-165&&z>80&&z<195&&E.buses.vias.some(v=>v.some((b,i)=>i&&dseg(x,z,v[i-1],b)<3));
+  const derecha=(P,D)=>{P=quita(P);const n=P.length;if(n<2)return P;return P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],x=b[0]-a[0],z=b[1]-a[1],l=hip(x,z)||1,d=enLote(p[0],p[1])?0:D;return[p[0]-z/l*d,p[1]+x/l*d];});};
   function curva(P,r=7){P=quita(P);const c=suma(P),T=c[c.length-1],n=Math.max(2,Math.ceil(T/1.2)),R=[];let j=0;for(let i=0;i<=n;i++){const s=T*i/n;while(j<c.length-2&&c[j+1]<s)j++;const f=(s-c[j])/(c[j+1]-c[j]||1);R.push([P[j][0]+(P[j+1][0]-P[j][0])*f,P[j][1]+(P[j+1][1]-P[j][1])*f]);}
     const w=Math.round(r/2.4);for(let k=0;k<2;k++){const Q=R.map((p,i)=>{const m=Math.min(w,i,n-i);let x=0,z=0;for(let e=-m;e<=m;e++){x+=R[i+e][0];z+=R[i+e][1];}return[x/(2*m+1),z/(2*m+1)];});for(let i=0;i<=n;i++)R[i]=Q[i];}return R;}
   /* punto de enlace en la vía: arista e, punto p. Camino por la red entre dos enlaces */
   function porRed(e1,p1,e2,p2){if(e1===e2)return{P:[],l:hip(p1[0]-p2[0],p1[1]-p2[1])};let b=null;for(const i of RED.ED[e1]){const D=RED.desde(i);for(const j of RED.ED[e2]){const l=hip(p1[0]-RED.N[i][0],p1[1]-RED.N[i][1])+D.d[j]+hip(p2[0]-RED.N[j][0],p2[1]-RED.N[j][1]);if(l<1e8&&(!b||l<b.l))b={l,i,j,D};}}if(!b)return null;const P=[];for(let k=b.j;k>=0;k=b.D.pr[k])P.push(RED.N[k]);return{P:P.reverse(),l:b.l};}
 
   /* ---------- puestos de espera: concreto libre al lado de la vía ---------- */
-  const PUES=(()=>{const o=[];const enP=(x,z)=>E.plata.some(p=>W.cre(p,0,x,z));RED.ED.forEach(([i,j],e)=>{if(RED.tam[RED.comp[i]]<10)return;const a=RED.N[i],b=RED.N[j],l=hip(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l];for(let s=2.2;s<l;s+=4.4)for(const g of [1,-1])for(const d of [7,9.5,12,18]){const x=a[0]+u[0]*s-u[1]*g*d,z=a[1]+u[1]*s+u[0]*g*d;if(o.some(p=>hip(p.x-x,p.z-z)<4.2))continue;const p=(m,n)=>[x+u[0]*n-u[1]*g*m,z+u[1]*n+u[0]*g*m];
+  const PUES=(()=>{const o=[];const enP=(x,z)=>E.plata.some(p=>W.cre(p,0,x,z));
+    const BU=E.buses.p,hb=E.buses.h*rad,ub=[Math.cos(hb),Math.sin(hb)],wb=[-.795,-.607],enlace=(x,z)=>{let m=null;RED.ED.forEach(([i,j],e)=>{const a=RED.N[i],b=RED.N[j],X=b[0]-a[0],Z=b[1]-a[1],t=lim(((x-a[0])*X+(z-a[1])*Z)/(X*X+Z*Z),0,1),p=[a[0]+X*t,a[1]+Z*t],d=hip(p[0]-x,p[1]-z);if(!m||d<m.d)m={d,e,p};});return m;};
+    /* se usa un puesto de por medio: con todos llenos, la cola del que sale barre al vecino */
+    let fi=0;for(const [k,[x,z]] of BU.entries()){if(k&&hip(x-BU[k-1][0],z-BU[k-1][1])>9)fi=k;if((k-fi)%2||k===25)continue;const q=(d,w)=>[x+ub[0]*d+wb[0]*w,z+ub[1]*d+wb[1]*w],a=enlace(...q(-13,-9)),b=enlace(...q(13,9));o.push({x,z,h:hb+Math.PI,e:a.e,p:a.p,u:ub,g:1,c:RED.comp[RED.ED[a.e][0]],o:null,m:0,bus:{x,z,h:hb,e:a.e,eb:b.e,a:a.p,b:b.p,ent:[a.p,q(-11,0),[x,z]],sal:[[x,z],q(11,0),b.p],rev:0}});}
+    RED.ED.forEach(([i,j],e)=>{if(RED.tam[RED.comp[i]]<10)return;const a=RED.N[i],b=RED.N[j],l=hip(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l];for(let s=2.2;s<l;s+=4.4)for(const g of [1,-1])for(const d of [7,9.5,12,18]){const x=a[0]+u[0]*s-u[1]*g*d,z=a[1]+u[1]*s+u[0]*g*d;if(o.some(p=>hip(p.x-x,p.z-z)<(p.bus?10:4.2)))continue;const p=(m,n)=>[x+u[0]*n-u[1]*g*m,z+u[1]*n+u[0]*g*m];
           if(![[0,0],[4,0],[-3,0],[4,1.5],[4,-1.5]].every(q=>enP(...p(...q)))||[-3,0,4,6].some(m=>{const q=p(m,0);return W.enEdi(q[0],q[1],1);})||[-3,0,4].some(m=>C.LIB(...p(m,0))<(m<0?-2:.8))||PUE.fis.some(f=>hip(f.r[0]-x,f.r[1]-z)<16)||E.brazos.some(b=>W.cre(b[0],5,x,z))||C.MAS.some(m=>hip(m[0]-x,m[1]-z)<5)||W.COLU.some(m=>hip(m[0]-x,m[1]-z)<5))continue;
           o.push({x,z,h:Math.atan2(-u[0]*g,u[1]*g),e,p:[a[0]+u[0]*s,a[1]+u[1]*s],u,g,c:RED.comp[i],o:null,m:[8,16,28,45].reduce((a,m)=>a+(W.enEdi(x,z,m)?0:90),0)});}});return o;})();
 
   /* ---------- tareas de cada estancia ---------- */
   const LAR={mula:15,cargador:5,gasolina:5.4,comida:4.6,bus:7.2,escalera:4.2,banda:4.6,planta:2.2,tractor:3.3,dolly:15};
-  const carga=(z,mod)=>/^E/.test(z)||/F$/.test(mod||'');
+  const carga=(z,mod)=>/F$/.test(mod||'')||(z.e?z.e.z==='carga'||!!z.e.carga||esCarga({cs:z.e.vuelo||'',vuelo:z.e.vuelo||''}):/^E/.test(z.psn));
   /* [tipo, adelante, derecha, rumbo respecto al avión, llega, se va, entra derecho por detrás] */
-  function tareas(z,q,mod,cat){const a=z.a,b=z.b,r=q.w,L=q.L,B=q.B,ca=carga(z.psn,mod),con=PUE.has(z.psn)&&L>25,o=[],n=W.ruido(a*.01+L,z.psn.charCodeAt(z.psn.length-1)),az=i=>W.ruido(n*97,i),la=a>0,lb=b<86400,lar=b-a>9000;if(L<18||z.e&&z.e.pm||z.psn==='G1'||z.psn==='G2')return o;
-    const T=(k,fw,de,h,x,y)=>{if(y-x>150&&x<86000)o.push({k,fw,de,h,a:x,b:y});};
+  function tareas(z,q,mod,cat){const a=z.a,b=z.b,r=q.w,L=q.L,B=q.B,ca=carga(z,mod),con=PUE.has(z.psn)&&L>25&&!esChico(cat,mod),o=[],n=W.ruido(a*.01+L,z.psn.charCodeAt(z.psn.length-1)),az=i=>W.ruido(n*97,i),la=a>0,lb=b<86400,lar=b-a>9000;if(L<18||z.e&&z.e.pm||z.psn==='G1'||z.psn==='G2')return o;
+    const ch=esChico(cat,mod),T=(k,fw,de,h,x,y)=>{if(y-x>150&&x<86000)o.push({k,fw,de,h,a:x,b:y});};
     const lapso=(k,fw,de,h,x0,x1,y0,y1)=>{ /* llega x0 s después de parquear y se va y1 antes de salir; si la estancia es larga, son dos visitas */
       if(!lar)T(k,fw,de,h,a+x0,b-y1);else{if(la)T(k,fw,de,h,a+x0,a+x1);if(lb)T(k,fw,de,h,b-y0,b-y1);}};
+    /* v159: los ATR y demás aviones pequeños no usan puente, escaleras, bandas ni cargador: traen su escalerilla atrás a la izquierda y
+       el equipaje sube a mano por la puerta de adelante. En el Puente Aéreo los pasajeros van a pie; en las remotas, en bus */
+    if(ch){lapso('mula',L/2-7,-(r+5),0,150+az(1)*60,1100,2300,520+az(2)*60);lapso('planta',L/2+1.5,r+3,180,70,1300,2500,330);if((lb||!la)&&az(6)>.35)T('gasolina',-1,B/2+3.6,180,lar?b-2500:a+500,lar?b-1500:Math.min(a+1200,b-700));
+      if(z.psn[0]!=='F'){const e=-L/2-3;if(la)T('bus',e,-(r+8),0,a+90,a+620);if(lb)T('bus',e,-(r+8),0,b-1500,b-560);}return o;}
     if(ca&&L>34){lapso('cargador',L*.27,-(r+5.6),90,240,3300,5200,700);lapso('dolly',L*.27+4,-(r+15),180,420,3200,5000,800);if(B>40)lapso('banda',-L*.30,r+4.8,-90,300,2400,4200,760);}
     else{lapso('banda',L*.2,r+4.6,-90,120+az(1)*60,1500,3000,560+az(2)*60);lapso('mula',L*.2-3.5,r+8.4,-90,170+az(3)*60,1400,2900,620+az(4)*60);if(az(5)>.35&&L>30){lapso('banda',-L*.25,r+4.6,-90,170,1300,2700,600);}}
     if(!ca)lapso('planta',L/2-1.2,r+3,180,75,1500,3000,430);
@@ -193,7 +194,7 @@ if(PAGINA==='sim')window.__serv=(function(){
   const reves=P=>P.slice().reverse();
   /* el sitio de trabajo y por dónde se llega: camino de ida desde la vía; los últimos metros, derecho */
   function lugar(id,q,k,fw,de,hr,s){const c=Math.cos(s.h),d=Math.sin(s.h),x=s.x-OX+c*fw-d*de,z=s.y-OZ+d*fw+c*de,h=s.h+hr*rad,u=[Math.cos(h),Math.sin(h)],A=acceso(id,q);
-    const m=k==='bus'||k==='tractor'||k==='gasolina'||k==='planta'?[3,0]:[8,6,4,2.5];for(const e of m){const p=[x-u[0]*e,z-u[1]*e];if(!A.libre(...p))continue;const r=A.hasta(...p);if(r)return{x,z,h,e:r.e,P:[...r.P,p,[x,z]],i:r.P[0],u,rec:e};}return null;}
+    const m=k==='bus'?[12,9,6,3,0]:k==='tractor'||k==='gasolina'||k==='planta'?[3,0]:[8,6,4,2.5];for(const e of m){const p=[x-u[0]*e,z-u[1]*e];if(!A.libre(...p))continue;const r=A.hasta(...p);if(r)return{x,z,h,e:r.e,P:[...r.P,p,[x,z]],i:r.P[0],u,rec:e};}return null;}
   /* el tractor: dónde se engancha y dónde suelta, con el camino de cada punto */
   function remol(t){const psn=t.psn,q=t.q,n=q.nariz;
     const en=lugar(psn,q,'tractor',n+8.3,0,0,t.s)||lugar(psn,q,'tractor',n+8.3,5,0,t.s)||lugar(psn,q,'tractor',n+8.3,-5,0,t.s);if(!en)return null;let l=en,l2=en;
@@ -212,38 +213,61 @@ if(PAGINA==='sim')window.__serv=(function(){
       else if(o.k==='L'&&q.L>18){const f=T.f.indexOf(F.remolque);if(f>=0)TA.push({k:'tractor',rec:o,psn:o.psn,q,s:TY.SITIO(o.psn,q),a:v.t0+f+110,b:TY.fin(v)+40,i:f,v});}}
     for(const o of V.ops){const v=o.tr,T=v.T,q=T.q,F=TY.IF;if(q.L<=18)continue;for(let i=0;i<=T.n;i++)if([F.empuje,F.hala,F.remolque].includes(T.f[i])){const g=Math.floor(TY.hora(v,i)/2);if(g===anota.g)continue;anota.g=g;const c=Math.cos(T.h[i]),d=Math.sin(T.h[i]),x=T.x[i]-OX,z=T.y[i]-OZ;anota(g,[x+c*(q.nariz+1),z+d*(q.nariz+1),x+c*(q.nariz+10),z+d*(q.nariz+10),1.4],-9);}}
     if(window.__ven){const [a,b]=__ven;for(let i=TA.length-1;i>=0;i--)if(TA[i].a<a||TA[i].a>b)TA.splice(i,1);}/* primero lo que se va a ver: de una hora antes de la hora en pantalla en adelante */
-    const T0=(V.T||0)-3600,or=t=>(t.a>=T0?t.a:t.a+1e5)-(t.k==='tractor'?2400:0);TA.sort((a,b)=>or(a)-or(b));EST.tareas=TA.length;FIJ=[];CAM.clear();const vis=new Set();for(const t of TA)if(t.z){const k=t.k+t.z.psn+t.z.e.modelo+t.z.e.cat;if(vis.has(k))continue;vis.add(k);const l=lugar(t.z.psn,t.q,t.k,t.fw,t.de,t.h,t.s);if(l){FIJ.push(capsu(l,t.k));camino_(l.P,t.k==='mula'||t.k==='dolly'?4.3:3.8);}}
+    const T0=(V.T||0)-3600,or=t=>(t.a>=T0?t.a:t.a+1e5)-(t.k==='tractor'?2400:t.k==='bus'?2000:0);TA.sort((a,b)=>or(a)-or(b));EST.tareas=TA.length;FIJ=[];CAM.clear();const vis=new Set();for(const t of TA)if(t.z){const k=t.k+t.z.psn+t.z.e.modelo+t.z.e.cat;if(vis.has(k))continue;vis.add(k);const l=lugar(t.z.psn,t.q,t.k,t.fw,t.de,t.h,t.s);if(l){FIJ.push(capsu(l,t.k));camino_(l.P,t.k==='bus'?5.2:t.k==='mula'||t.k==='dolly'?4.3:3.8);}}
     for(const t of TA)if(t.k==='tractor'){const L=remol(t);if(L){camino_(L[0].P,3.8);camino_(L[1].P,3.8);}}
     for(const s of SITIOS){const q=s.q;if(q.L>18)for(const e of [0,5,-5]){const l=lugar(s.id,q,'tractor',q.nariz+8.3,e,0,{x:s.x+OX,y:s.z+OZ,h:s.h});if(l){camino_(l.P,3.8);break;}}}
     for(const t of TA){if(!(await cede()))return;const psn=t.psn||t.z.psn,q=t.q,n=q.nariz;let l,l2;
       if(t.k!=='tractor'){l=l2=lugar(psn,q,t.k,t.fw,t.de,t.h,t.s);}
       else{const L=remol(t);if(!L){falla('sitio tractor '+psn);continue;}[l,l2]=L;}
       if(!l){falla('sitio '+t.k+' '+psn);continue;}
+      const otros=t.k!=='bus'?[]:[[3,-3],[-4,-2],[7,-6],[-8,0],[0,-8]].map(([a,b])=>lugar(psn,q,'bus',t.fw+a,t.de+b,t.h,t.s)).filter(Boolean);/* si el sitio del bus está ocupado, se cuadra unos metros más allá */
       /* el vehículo libre más cercano o, si ninguno puede, otro de su puesto. Ida, trabajo y vuelta se planean juntos: si no hay
          cómo volver a su zona sin estorbar, no sale */
       const co=RED.comp[RED.ED[l.e][0]],LI=FLO.filter(f=>f.k===t.k&&f.c===co).map(f=>({f,l:hip(f.home.x-l.x,f.home.z-l.z)})).sort((a,b)=>a.l-b.l).slice(0,14);let ok=null,por='sin puesto comp'+co;
-      for(const {f} of LI){ok=plan(f,t,l,l2);if(ok)break;}
-      if(!ok)for(let n=0;n<3&&!ok;n++){let b=null;for(const p of PUES){if(p.o||p.c!==co||p.x0===t)continue;const d=hip(p.x-l.x,p.z-l.z)+p.m;if(b&&d>=b.d)continue;if(p.no&&p.no[t.k])continue;const h=hogar(p,t.k);if(!cabe(h,t.k)){(p.no=p.no||{})[t.k]=1;continue;}b={d,p,h};}if(!b)break;por='sin turno '+t.k;
-        const f={k:t.k,c:co,home:b.h,oc:[],tr:[],n:FLO.length};ok=plan(f,t,l,l2);if(ok){b.p.o=f;f.pu=b.p;FLO.push(f);camino_(b.h.ent,2.6);camino_(b.h.sal,2.6);quieto(capsu(b.h,t.k),-1e9,1e9,f.n);}else b.p.x0=t;}
+      for(const m of [l,...otros]){for(const {f} of LI){ok=plan(f,t,m,otros.length?m:l2);if(ok)break;}if(ok){l=m;break;}}
+      if(!ok)for(let n=0;n<3&&!ok;n++){let b=null;for(const p of PUES){if(p.o||p.c!==co||p.x0===t||(t.k==='bus')!==!!p.bus)continue;const d=hip(p.x-l.x,p.z-l.z)+p.m;if(b&&d>=b.d)continue;if(p.no&&p.no[t.k])continue;const h=hogar(p,t.k);if(!p.bus&&!cabe(h,t.k)){(p.no=p.no||{})[t.k]=1;continue;}b={d,p,h};}if(!b)break;por='sin turno '+t.k;
+        const f={k:t.k,c:co,home:b.h,oc:[],tr:[],n:FLO.length};for(const m of [l,...otros]){ok=plan(f,t,m,otros.length?m:l2);if(ok){l=m;break;}}if(ok){b.p.o=f;f.pu=b.p;FLO.push(f);camino_(b.h.ent,2.6);camino_(b.h.sal,2.6);quieto(capsu(b.h,t.k),-1e9,1e9,f.n);}else b.p.x0=t;}
       if(!ok){falla(por);continue;}
       const {f,ida,vue}=ok;if(ida.b>t.a+60)EST.tarde++;EST.espera+=ida.es+vue.es;
       ida.tk=vue.tk=t;vue.casa=1;f.tr.push(ida);if(t.k==='tractor')f.tr.push({t:Math.max(ida.b,t.emp?t.v.t0:t.v.t0+t.i+150),b:t.emp?t.b-25:TY.fin(t.v),pega:t});f.tr.push(vue);f.tr.sort((a,b)=>a.t-b.t);f.oc.push([ida.t,vue.b+20]);
-      apunta(ida,f.k,f.n);apunta(vue,f.k,f.n);if(t.k!=='tractor')quieto(capsu(l,f.k),ida.b,vue.t,f.n);else if(ida.b<t.v.t0+(t.rec?t.i+150:0))quieto(capsu(l,f.k),ida.b,t.v.t0+(t.rec?t.i+150:0),f.n);}
+      apunta(ida,f.k,f.n);apunta(vue,f.k,f.n);if(t.k!=='tractor')quieto(capsu(ida.alto||l,f.k),ida.b,vue.t,f.n);else if(ida.b<t.v.t0+(t.rec?t.i+150:0))quieto(capsu(l,f.k),ida.b,t.v.t0+(t.rec?t.i+150:0),f.n);}
+    {const t0=performance.now();if(!(await repasa(cede)))return;EST.repaso=Math.round(performance.now()-t0);}
     if(tk===TOK){LISTA=true;SEG=new Map();VED=new Map();BLQ=new Map();PQC=new Map();YA.clear();}window.__sim&&__sim.pide();}
+  /* v159: último repaso, como lo vería alguien mirando la plataforma: cada 5 s se mide la distancia entre todos los vehículos con
+     su tamaño real. Si dos se rozan se quita la salida que menos falta hace (el tractor y el bus se quedan), y se vuelve a mirar */
+  const PESO={tractor:9,bus:8,escalera:7,gasolina:6,cargador:5,dolly:5,mula:4,planta:3,comida:2,banda:1};
+  async function repasa(cede){const S=[],HO=new Map(),kk=(x,z)=>Math.floor(x/20)*4096+Math.floor(z/20);
+    for(const f of FLO){const r=capsu(f.home,f.k),k=kk(f.home.x,f.home.z);HO.has(k)||HO.set(k,[]);HO.get(k).push([f,r]);
+      for(const v of f.tr)if(v.casa){const i=f.tr.find(x=>x.tk===v.tk&&!x.casa);if(i)S.push({a:i.t,b:v.b,f,tk:v.tk});}}
+    /* contra los aviones que se mueven: a menos de 3 m, esa salida no va; y si tocan un puesto de espera, ahí no se parquea nadie */
+    const BU=new Map(),fuera=new Set();for(const o of S)for(let g=Math.floor(o.a/60);g<=Math.floor(o.b/60);g++){BU.has(g)||BU.set(g,[]);BU.get(g).push(o);}
+    EST.cerca=0;for(const o of V.ops){const v=o.tr,T=v&&v.T;if(!T)continue;if(!(await cede()))return false;for(let i=0;i<=T.n;i+=3){const t=TY.hora(v,i),X=T.x[i]-OX,Z=T.y[i]-OZ;let cu=null;const toca=(c,m)=>{cu=cu||TY.cuerpo(T.q,X,Z,T.h[i]);return TY.sepa(cu,[c])<m;};
+      for(const u of BU.get(Math.floor(t/60))||[]){if(u.no||u.f.k==='tractor'||t<u.a||t>u.b)continue;const p=pos(u.f,t);if(p.pega||p.casa||Math.abs(p.x-X)>55||Math.abs(p.z-Z)>55)continue;if(toca(capsu(p,u.f.k),3)){u.no=1;EST.cerca++;u.f.tr=u.f.tr.filter(r=>r.tk!==u.tk);u.f.oc=u.f.oc.filter(q=>q[0]!==u.a);}}
+      for(let a=-3;a<4;a++)for(let b=-3;b<4;b++)for(const [f,r] of HO.get((Math.floor(X/20)+a)*4096+Math.floor(Z/20)+b)||[])if(!fuera.has(f)&&toca(r,1.6))fuera.add(f);}}
+    if(fuera.size){EST.fuera=fuera.size;for(const f of fuera)if(f.pu)f.pu.o=null;FLO=FLO.filter(f=>!fuera.has(f));for(const [k,l] of HO)HO.set(k,l.filter(x=>!fuera.has(x[0])));for(let i=S.length-1;i>=0;i--)if(S[i].no||fuera.has(S[i].f))S.splice(i,1);}
+    for(let i=S.length-1;i>=0;i--)if(S[i].no)S.splice(i,1);
+    S.sort((a,b)=>a.a-b.a);EST.roces=0;let n=0,A=[];const quita=o=>{o.no=1;EST.roces++;const f=o.f;f.tr=f.tr.filter(r=>r.tk!==o.tk&&r.pega!==o.tk);f.oc=f.oc.filter(q=>q[0]!==o.a);};
+    if(S.length)for(let t=Math.floor(S[0].a/5)*5;n<S.length||A.length;t+=5){while(n<S.length&&S[n].a<=t)A.push(S[n++]);A=A.filter(o=>!o.no&&o.b>t);if(!A.length){if(n<S.length)t=Math.floor(S[n].a/5)*5;continue;}if(!(t%60)&&!(await cede()))return false;
+      const G=new Map();for(const o of A){const p=pos(o.f,t);if(p.pega||p.casa)continue;const c=capsu(p,o.f.k),x=Math.floor(p.x/20),z=Math.floor(p.z/20);
+        for(let i=-1;i<2&&!o.no;i++)for(let j=-1;j<2&&!o.no;j++){const k=(x+i)*4096+z+j;for(const [g,r] of HO.get(k)||[])if(g!==o.f&&TY.sepa([c],[r])<-.05&&pos(g,t).casa){quita(o);break;}
+          for(const e of G.get(k)||[]){if(e.o.no||o.no)continue;if(TY.sepa([c],[e.c])<-.05)quita(PESO[o.f.k]<=PESO[e.o.f.k]?o:e.o);}}
+        if(!o.no){const k=x*4096+z;G.has(k)||G.set(k,[]);G.get(k).push({o,c});}}}
+    return true;}
   /* un puesto de espera según el vehículo: de frente contra el borde (sale en reversa) o, los trenes, a lo largo de la vía */
-  function hogar(p,k){if(!TREN[k])return{x:p.x,z:p.z,h:p.h+Math.PI,e:p.e,a:p.p,b:p.p,ent:[p.p,[p.x,p.z]],sal:[[p.x,p.z],p.p],rev:hip(p.p[0]-p.x,p.p[1]-p.z)-1.5};
+  function hogar(p,k){if(p.bus)return p.bus;if(!TREN[k])return{x:p.x,z:p.z,h:p.h+Math.PI,e:p.e,a:p.p,b:p.p,ent:[p.p,[p.x,p.z]],sal:[[p.x,p.z],p.p],rev:hip(p.p[0]-p.x,p.p[1]-p.z)-1.5};
     const u=[p.u[0]*p.g,p.u[1]*p.g],q=(o,d)=>[o[0]+u[0]*d,o[1]+u[1]*d],c=[p.x,p.z],a=q(p.p,-15),b=q(p.p,17);return{x:p.x+u[0]*5,z:p.z+u[1]*5,h:Math.atan2(u[1],u[0]),e:p.e,a,b,ent:[a,q(c,-6),q(c,5)],sal:[q(c,5),q(c,9),b],rev:0};}
   /* de un punto de la vía a otro, por la derecha */
-  const enVia=(e1,p1,e2,p2)=>{const r=porRed(e1,p1,e2,p2);return r&&{P:derecha([p1,...r.P,p2],1.7),l:r.l};};
+  const enVia=(e1,p1,e2,p2)=>{const r=porRed(e1,p1,e2,p2);return r&&{P:derecha([p1,...r.P,p2],2.1),l:r.l};};
   const ocup=(f,a,b)=>f.oc.some(o=>o[0]<b&&o[1]>a);
-  function plan(f,t,l,l2){const H=f.home,A=f.k,v=VEL[A],i=enVia(H.e,H.b,l.e,l.P[0]),w=enVia(l2.e,l2.P[0],H.e,H.a);if(!i||!w)return null;
+  const alto=(r,l)=>{const T=r.c[r.c.length-1],p=enP(r,T);return{x:p[0],z:p[1],h:rumbo(r,T)};};
+  function plan(f,t,l,l2){const H=f.home,A=f.k,v=VEL[A],i=enVia(H.eb??H.e,H.b,l.e,l.P[0]),w=enVia(l2.e,l2.P[0],H.e,H.a);if(!i||!w)return null;
     const PI=curva([...H.sal,...i.P.slice(1,-1),...l.P]),sa=reves(l2.P);if(l2.ade)sa.splice(0,2,sa[0],sa[1]);const PV=curva([...sa,...w.P.slice(1,-1),...H.ent]),L=TREN[A]?13:3.5;
     PI.c=suma(PI);const du=PI.c[PI.c.length-1]/(v*.62)+30;let ida=null;
-    for(const d of t.k==='tractor'?[0,-40,40,-90,90,-150,-220,-300,-400]:[0,-25,25,-60,60,110,160,220,300,400,520,660]){const t0=t.a-du+d;if(ocup(f,t0,t.b)||t0<0&&t.a>0&&t0<-600)continue;const r=rueda(PI,Math.round(t0),v,{lento:22,sale:6,salvo:t.v,lar:3});if(!r||r.b>t.b-90)continue;r.rev=H.rev;if(choque(r,A,f.n,t.psn||t.z.psn))continue;if(t.k!=='tractor'&&(choca([capsu(l,A)],r.b,t.b,f.n)||barrido(capsu(l,A),r.b,t.b,t.v)||parado(capsu(l,A),r.b,t.b,t.z.psn)))continue;ida=r;break;}
+    for(const d of t.k==='tractor'?[0,-40,40,-90,90,-150,-220,-300,-400]:A==='bus'?[0,-15,15,-35,35,-60,60,90,-90,120,150,185,220,260,300,350,400,460,520,600]:[0,-25,25,-60,60,110,160,220,300,400,520,660]){const t0=t.a-du+d;if(ocup(f,t0,t.b)||t0<0&&t.a>0&&t0<-600)continue;const r=rueda(PI,Math.round(t0),v,{lento:22,sale:6,salvo:t.v,lar:3});if(!r||r.b>t.b-90)continue;r.rev=H.rev;if(choque(r,A,f.n,t.psn||t.z.psn))continue;if(t.k!=='tractor'){/* v159: el sitio que ocupa es con el rumbo con el que de verdad llega */const q=alto(r,l),S=capsu(q,A);if(choca([S],r.b,t.b,f.n)||barrido(S,r.b,t.b,t.v)||parado(S,r.b,t.b,t.z.psn)||A==='bus'&&TY.sepa([[S[0]+OX,S[1]+OZ,S[2]+OX,S[3]+OZ,S[4]]],t.s.c)<.8)continue;r.alto=q;}ida=r;break;}
     if(!ida)return null;
     /* el tractor que soltó el avión se aparta antes de que ese avión arranque */
     const TOPE=t.k==='tractor'&&t.emp&&t.emp.k==='S'?TY.hora(t.v,t.v.T.sale)-25:1e9;
-    for(let k=0;k<26;k++){const t1=Math.round(t.b+k*12);if(t1>TOPE)return null;if(k&&barrido(capsu(l2,A),t1-12,t1,t.v))return null;const r=rueda(PV,t1,v,{lento:14,sale:16,salvo:t.v,lar:L});if(!r)continue;if(l2.rec)r.rev=l2.rec;if(choque(r,A,f.n,t.psn||t.z.psn)||k&&choca([capsu(l2,A)],t.b,t1,f.n))continue;if(ocup(f,ida.t,r.b+20))return null;return{f,ida,vue:r};}
+    for(let k=0;k<26;k++){const t1=Math.round(t.b+k*12);if(t1>TOPE)return null;if(k&&barrido(capsu(ida.alto||l2,A),t1-12,t1,t.v))return null;const r=rueda(PV,t1,v,{lento:14,sale:16,salvo:t.v,lar:L});if(!r)continue;if(l2.rec)r.rev=l2.rec;if(choque(r,A,f.n,t.psn||t.z.psn)||k&&choca([capsu(ida.alto||l2,A)],t.b,t1,f.n))continue;if(ocup(f,ida.t,r.b+20))return null;return{f,ida,vue:r};}
     return null;}
   /* primero sale en reversa los metros por los que entró derecho */
   /* dos puestos vecinos no pueden montarse uno sobre otro con lo que mide cada vehículo */
@@ -267,26 +291,36 @@ if(PAGINA==='sim')window.__serv=(function(){
   function suelto(t){const T=t.v.T,i=t.emp?t.i:T.n,n=T.q.nariz+8.3;return{x:T.x[i]-OX+Math.cos(T.h[i])*n,z:T.y[i]-OZ+Math.sin(T.h[i])*n,h:T.h[i]};}
 
   /* ---------- lo que se dibuja ---------- */
+  let LPU=[]; /* reflector de cada puente */
   let VEH=[]; /* vehículos en servicio a la vista: x, z, rumbo, medio largo (para sus luces) */
   function copias(t,LAV,modelo,OJO,lejos){
     VEH=[];
     if(V.listo&&V.ops!==LKO&&V.ops.length&&V.ops[0].tr)programa();
     const L={},pon=(k,x,y,z,h,c,e)=>(L[k]=L[k]||[]).push(x,y,z,h,...(c||[1,1,1]),...(e||[1,1,1,0])),cerca=(x,z)=>hip(x-OJO[0],OJO[1],z-OJO[2])<lejos,pq=new Map();for(const a of LAV)if(a.park)pq.set(a.psn,a);
-    for(const f of PUE.fis){if(!cerca(...f.r))continue;let p=null,a=null;for(const g of f.g){const b=pq.get(g.id);if(b&&(!a||b.des>a.des)){a=b;p=PUE.get(g.id);}}p=p||PUE.get(f.g[0].id);
-      let D=null,al=3.6,k=0;const m=a&&modelo(a.mod,a.cat);if(m&&m.L>25&&m.yc>2.4){const c=Math.cos(a.h),d=Math.sin(a.h),X=a.x/SC-OX,Z=a.y/SC-OZ,fw=-m.pta[2],b=m.pta[0]-2.55;D=[X+c*fw-d*b,Z+d*fw+c*b,a.h+Math.PI/2];al=m.pta[1];const l=hip(D[0]-f.r[0],D[1]-f.r[1]);if(l>(f.fijo?f.p.L-.5:5)&&l<48)k=Math.min(lim((t-a.des-60)/80,0,1),lim((a.has-180-t)/80,0,1));k=k*k*(3-2*k);}
-      const h0=f.p.h,En=D&&k>0?tunel(p,D,k):[f.r[0]+Math.cos(h0)*f.p.L,f.r[1]+Math.sin(h0)*f.p.L,h0],y=3.6+(al-3.6)*k,dx=En[0]-f.r[0],dz=En[1]-f.r[1],l=hip(dx,dz),h=Math.atan2(dz,dx),ux=dx/l,uz=dz/l,pe=(y-4.6)/l;
-      if(!f.fijo)pon('rotonda',f.r[0],0,f.r[1],h);const l1=l*.56,l2=l*.52;pon('tunel',f.r[0]+ux*1.6,4.6+pe*1.6,f.r[1]+uz*1.6,h,0,[1.04,1,l1,pe]);pon('tunel',f.r[0]+ux*(l-l2),4.66+pe*(l-l2),f.r[1]+uz*(l-l2),h,0,[.88,.92,Math.max(.5,l2-1.2),pe]);pon('cabina',En[0],y,En[1],En[2]);const q=l*.74,yk=4.35+pe*q;pon('pata',f.r[0]+ux*q,.6,f.r[1]+uz*q,h,0,[1.25,yk-.7,1,0]);pon('bogie',f.r[0]+ux*q,0,f.r[1]+uz*q,h);}
+    LPU=[];for(const f of PUE.fis){if(!cerca(...f.r))continue;let p=null,a=null,B=0;for(const g of f.g){const b=pq.get(g.id);if(b&&(!a||b.des>a.des)){a=b;p=PUE.get(g.id);}}p=p||PUE.get(f.g[0].id);
+      if(!a)for(const id of f.dos){const b=pq.get(id);if(b&&(!a||b.des>a.des)&&b.cat>'C'){a=b;B=1;}}
+      let D=null,al=3.6,k=0;const m=a&&modelo(a.mod,a.cat),pt=m&&(B?m.ptb:m.pta);if(pt&&m.L>25&&m.yc>2.4&&!esChico(a.cat,a.mod)){const c=Math.cos(a.h),d=Math.sin(a.h),X=a.x/SC-OX,Z=a.y/SC-OZ,fw=-pt[2],b=pt[0]-2.55;D=[X+c*fw-d*b,Z+d*fw+c*b,a.h+Math.PI/2];al=pt[1];const l=hip(D[0]-f.r[0],D[1]-f.r[1]);
+        /* con dos puentes: en 37, 38 y 52 primero llega el de adelante y primero se va el de atrás; en 55, al revés */const o=B===(a.psn==='55'?1:0)?0:B||a.psn==='55'?45:0;if(l>(f.fijo?f.p.L-.5:5)&&l<48)k=Math.min(lim((t-a.des-60-o)/80,0,1),lim((a.has-180-(B&&a.psn!=='55'?50:0)-t)/80,0,1));k=k*k*(3-2*k);}
+      const h0=f.p.h,En=D&&k>0?tunel(p,D,k):[f.r[0]+Math.cos(h0)*f.p.L,f.r[1]+Math.sin(h0)*f.p.L,h0],y=3.6+(al-3.6)*k,dx=En[0]-f.r[0],dz=En[1]-f.r[1],l=hip(dx,dz),h=Math.atan2(dz,dx),ux=dx/l,uz=dz/l,pe=(y-4.6)/l,en=(s,o,q=0)=>pon(q||'marco',f.r[0]+ux*s,4.6+pe*s,f.r[1]+uz*s,h,0,[o,1,1,0]);
+      if(!f.fijo)pon('rotonda',f.r[0],0,f.r[1],h);
+      /* tres túneles, o dos si es corto; cada uno se mete en el siguiente */
+      const T=l<13?[[1.6,l*.62,.90],[l*.50,l-1.2,1]]:[[1.6,l*.45,.82],[l*.36,l*.74,.91],[l*.64,l-1.2,1]];for(const [a0,b0,w] of T){pon('tunel',f.r[0]+ux*a0,4.6+pe*a0+(w-1)*.35,f.r[1]+uz*a0,h,[b0-a0,0,0],[w,.93+w*.07,b0-a0,pe]);en(a0+.1,w*.985);en(b0-.1,w*.985);}
+      pon('cabina',En[0],y,En[1],En[2]);const q=l*.80,yk=4.6+pe*q-.6;pon('travesa',f.r[0]+ux*q,yk+.6,f.r[1]+uz*q,h);pon('pata',f.r[0]+ux*q,.8,f.r[1]+uz*q,h,0,[1,yk-.5,1,0]);pon('bogie',f.r[0]+ux*q,0,f.r[1]+uz*q,h);
+      /* la escalera va por el lado contrario al avión */
+      if(l>11){const g=gira(h,En[2])>=0?-1:1,e=l-2.6,X=f.r[0]+ux*e-uz*g*1.95,Z=f.r[1]+uz*e+ux*g*1.95;pon('escaserv',X,0,Z,h,0,[1,4.6+pe*e,1,0]);}
+      const cx=Math.cos(En[2]),sx=Math.sin(En[2]);LPU.push([En[0]-sx*2.1-cx*.4,y+2.2,En[1]+cx*2.1-sx*.4,En[2],k]);}
     /* el tractor va pegado a la nariz mientras empuja o hala */
     const tira=(a,m,emp)=>{const c=Math.cos(a.hs),d=Math.sin(a.hs),X=a.x/SC-OX,Z=a.y/SC-OZ,n=TY.dim(a.mod,a.cat).nariz;pon('barra',X+c*(n+2.75),0,Z+d*(n+2.75),a.hs+Math.PI,0,[1,1,1.14,0]);pon('tractor',X+c*(n+8.3),0,Z+d*(n+8.3),emp?a.hs+Math.PI:a.hs);VEH.push([X+c*(n+8.3),Z+d*(n+8.3),emp?a.hs+Math.PI:a.hs,2.9]);};
     for(const a of LAV){if(a.yo||a.park)continue;const X=a.x/SC-OX,Z=a.y/SC-OZ;if(!cerca(X,Z))continue;const m=modelo(a.mod,a.cat);if(m.L<=18)continue;if(a.fase==='empuje')tira(a,m,1);else if(a.fase==='hala'||a.fase==='remolque'&&(a.vel>.05||a.o.k!=='L'))tira(a,m,0);}
-    for(const f of FLO){const p=pos(f,t);{const H=f.home;if(cerca(H.x,H.z)){const [l]=MED[f.k],T=TREN[f.k],g=T?-6:0;pon(T?'cajonT':'cajon',H.x+Math.cos(H.h)*g,0,H.z+Math.sin(H.h)*g,H.h,0,[1,1,T?1:(l+.7)/4.7,0]);}}if(p.pega)continue;if(!cerca(p.x,p.z))continue;if(!p.casa)VEH.push([p.x,p.z,p.h,TREN[f.k]?1.6:MED[f.k][0]-.3]);
+    for(const f of FLO){const p=pos(f,t);{const H=f.home;if(f.k!=='bus'&&cerca(H.x,H.z)){const [l]=MED[f.k],T=TREN[f.k],g=T?-6:0;pon(T?'cajonT':'cajon',H.x+Math.cos(H.h)*g,0,H.z+Math.sin(H.h)*g,H.h,0,[1,1,T?1:(l+.7)/4.7,0]);}}if(p.pega)continue;if(!cerca(p.x,p.z))continue;if(!p.casa)VEH.push([p.x,p.z,p.h,TREN[f.k]?1.6:MED[f.k][0]-.3]);
       if(f.k==='mula'||f.k==='dolly'){pon('mula',p.x,0,p.z,p.h);const pz=f.k==='mula'?'carreta':'dolly',D=f.k==='mula'?[3.4,6.7,10]:[4,8.2];for(const e of D){let q,h;if(p.r&&!(p.r.rev&&p.s<p.r.rev+4)&&p.s>=e){q=enP(p.r,p.s-e);h=rumbo(p.r,p.s-e);}else{q=[p.x-Math.cos(p.h)*e,p.z-Math.sin(p.h)*e];h=p.h;}pon(pz,q[0],0,q[1],h);}}
       else pon(f.k,p.x,0,p.z,p.h);}
     /* conos: los ponen y los quitan los guías de punta de ala. La gente la pone 52e */
     if(window.__gente)__gente.copias(t,pon,cerca,OJO);
     for(const a of pq.values()){const X=a.x/SC-OX,Z=a.y/SC-OZ;if(hip(X-OJO[0],OJO[1],Z-OJO[2])>lejos*.6)continue;const m=modelo(a.mod,a.cat);if(m.L<18)continue;const re=t-a.des,fa=a.has-t;if(!((re>40&&re<2400)||fa<3000))continue;if(fa<30)continue;const c=Math.cos(a.h),d=Math.sin(a.h),q=(f,b)=>[X+c*f-d*b,0,Z+d*f+c*b];
+      if(re>70&&fa>240&&esChico(a.cat,a.mod)&&m.L>25)pon('escalerilla',...q(-m.L/2+7,-(m.r+.95)),a.h+Math.PI/2);
       if(re>70&&fa>330)for(const g of [1,-1]){pon('cono',...q(m.L/2+2.2,g*1.6),0);pon('cono',...q(-m.L*.03-m.B*.18,g*(m.B/2+1)),0);}
 }
     return L;}
-  return{get VEH(){return VEH;},marg,TRAS,DEL,PUE,RED,acceso,FLO:()=>FLO,calle,pos,copias,programa,PUES,tunel,doorOf,avion,get listo(){return LISTA;},get est(){return{...EST,flota:FLO.length,usadas:PUES.filter(p=>p.o).length,puestos:PUES.length};}};
+  return{get VEH(){return VEH;},get LPU(){return LPU;},marg,TRAS,DEL,PUE,RED,acceso,FLO:()=>FLO,calle,pos,copias,programa,PUES,tunel,doorOf,avion,get listo(){return LISTA;},get est(){return{...EST,flota:FLO.length,usadas:PUES.filter(p=>p.o).length,puestos:PUES.length};}};
 })();

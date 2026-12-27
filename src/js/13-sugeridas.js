@@ -39,7 +39,7 @@ function psnSugerida(info,cat,taken,blk){
     if(taken&&taken.has(id))continue;
     if(blk&&blk.get&&blk.get(id)>0)continue;
     if(p.gate==='Manto'||p.gate==='Recinto')continue;
-    if(CATS.indexOf(cat)<CATS.indexOf(p.min)||CATS.indexOf(cat)>CATS.indexOf(p.max))continue;
+    if(!psnVa(id,cat,info.modelo,info.zona==='carga'))continue;
     const c=costoPsn(id,cat);
     if(pu>pt||(pu===pt&&c<co)){mejor=id;pt=pu;co=c;}
   }

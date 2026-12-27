@@ -1079,6 +1079,25 @@ function catDe(a){
   }
   return 'C';
 }
+/* v159: qué avión puede ir a qué PSN, además del tamaño y de las restricciones con las vecinas. Lo pidió la operación:
+   - los ATR y los demás turbohélices, y todo lo de categoría B o menor, nunca van a una posición con puente;
+   - la carga solo va a las posiciones E;
+   - manda el grupo de modelos de la tabla de la PSN, no solo la letra: en la 82 y la F10 (28 m de envergadura) no cabe un A320.
+     Si no se conoce el modelo, un categoría C se toma como A320 (grupo C3). */
+const TURBO=/^(AT[4-7R]|DH[1-8]|F50|A58|C27|DC3|DF7|SF3|J41|BE\d|DH6)$/;
+const esChico=(cat,mod)=>cat==='A'||cat==='B'||TURBO.test(mod||'');
+const conPuente=id=>!!P[id]&&!/^[EF]/.test(id)&&!['Remote','Cargo','Manto','Recinto'].includes(P[id].gate);
+function psnVa(id,cat,mod,carga){
+  const p=P[id];if(!p)return false;
+  if(cat==='A')cat='B';
+  const c=CATS.indexOf(cat);if(c<CATS.indexOf(p.min)||c>CATS.indexOf(p.max))return false;
+  if(carga&&!/^E/.test(id))return false;
+  if(esChico(cat,mod)&&conPuente(id))return false;
+  if(mod&&modelGroups[mod]&&physBanned(id,mod))return false;
+  const g=p.groups||[],mg=mod&&modelGroups[mod];
+  if(!g.length)return true;
+  return mg?mg.some(x=>g.includes(x)):cat==='C'?g.some(x=>/^C[3-6]$/.test(x)):g.some(x=>x[0]===cat);
+}
 const zonaPsn=(z,id)=>FZONES[z]&&FZONES[z].f(id);
 const MUELLE_NAL={AV:'sur',P5:'sur',VB:'sur',LA:'norte'};
 const MUELLE_TXT={sur:'muelle D',norte:'muelle C'};
@@ -1260,7 +1279,7 @@ const VIVO_QUIETO=3,VIVO_EN=45,VIVO_CERCA=90;   /* nudos; metros al centro de la
 /* v114: si el avión queda entre varias PSN (a menos de VIVO_ENTRE m de la más cercana), se elige
    primero la F para JA/VE/9R, luego la de contacto y luego la más cercana */
 const VIVO_ENTRE=20;
-function vivoPsn(lat,lon,cs){
+function vivoPsn(lat,lon,cs,mod){
   const w=ll2w(lat,lon),L=[];
   for(const id in GEO.pos){const p=GEO.pos[id];if(!p||!P[id])continue;
     L.push([id,Math.hypot(p.x-w.x,p.y-w.y)/SC]);}
@@ -1268,7 +1287,10 @@ function vivoPsn(lat,lon,cs){
   L.sort((a,b)=>a[1]-b[1]);
   const d0=L[0][1];
   let cod=null;try{cod=cs?codeOf({cs:String(cs).trim().toUpperCase()}):null;}catch(e){}
-  const cerca=L.filter(x=>x[1]<=d0+VIVO_ENTRE&&x[1]<=VIVO_CERCA);
+  let cerca=L.filter(x=>x[1]<=d0+VIVO_ENTRE&&x[1]<=VIVO_CERCA);
+  /* v159: entre las cercanas, solo las que admiten ese avión (un ATR no está en un puente, la carga está en las E) */
+  if(cerca.length){const cg=cod&&AL[cod]&&AL[cod].type==='cargo',m=mod&&modelGroups[mod]?mod:null,va=x=>m?psnVa(x[0],catOf(m),m,cg):!cg||/^E/.test(x[0]);
+    if(m||cg){const b=cerca.filter(va);cerca=b.length?b:L.filter(x=>x[1]<=VIVO_CERCA&&va(x)).slice(0,1).concat(cerca).slice(0,1);}}
   if(cerca.length>1)cerca.sort((a,b)=>prefF(cod,a[0])-prefF(cod,b[0])||(isContactPos(a[0])?0:1)-(isContactPos(b[0])?0:1)||a[1]-b[1]);
   const b=cerca.length?cerca[0]:L[0];
   return {psn:b[0],dist:Math.round(b[1])};
@@ -1288,7 +1310,7 @@ function vivoUbica(a,fuente){
   if(r.psn&&P[r.psn]){r.estado='en_psn';r.dist=r.dist||0;return r;}
   if(r.lat==null||r.lon==null||isNaN(r.lat)||isNaN(r.lon))return null;
   if(r.suelo===false)return null;                           /* en el aire */
-  const u=vivoPsn(r.lat,r.lon,r.cs);r.dist=u.dist;
+  const u=vivoPsn(r.lat,r.lon,r.cs,r.modelo);r.dist=u.dist;
   r.estado=(r.vel||0)>=VIVO_QUIETO?'rodando':u.dist<=VIVO_EN?'en_psn':u.dist<=VIVO_CERCA?'cerca':'fuera';
   r.psn=r.estado==='en_psn'||r.estado==='cerca'?u.psn:null;
   if(fuente==='os')r.vel=(r.vel||0)/1.943844;   /* el resto de la app cuenta en m/s */
@@ -1901,6 +1923,7 @@ function opciones(m,otros,rap){ /* rap: sin las vecinas que cierra, para asignar
   for(const id of IDS){
     const g=P[id].gate;if(g==='Recinto'||g==='Manto'&&m.op!=='ga'&&m.t1-m.t0<4*H)continue;
     if(!cabe(id,m)){no.push({id,t:'no admite '+(m.m||'categoría '+cat)});continue;}
+    if(!psnVa(id,cat,m.m,carga)){no.push({id,t:carga?'la carga va a las posiciones E':esChico(cat,m.m)&&conPuente(id)?'es de contacto y este avión no usa puente':'no admite '+(m.m||'categoría '+cat)});continue;}
     const x=Object.assign({},m,{psn:id}),e=evalua(x,cerca),mal=e.find(q=>q.s==='mal');
     if(mal){no.push({id,t:mal.t});continue;}
     const zi=zs.findIndex(z=>z==='cargaCD'?/^E(1[89]|2[0-8])$/.test(id):zonaPsn(z,id));

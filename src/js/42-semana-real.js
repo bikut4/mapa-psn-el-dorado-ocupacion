@@ -89,15 +89,15 @@ function semrFilas(){
   if(SEMR.filas)return SEMR.filas;
   const J=SEMR.j;if(!J||!J.dias)return[];
   const zona=semrZona,rin=MEDIDO.in()*60,rout=(MEDIDO.de('out')||12)*60;
-  const psnDe=(q,cs)=>{if(!q)return'';try{const u=vivoPsn(q[0],q[1],cs);return u.dist<=VIVO_CERCA?u.psn:'';}catch(e){return'';}};
+  const psnDe=(q,cs,m)=>{if(!q)return'';try{const u=vivoPsn(q[0],q[1],cs,m);return u.dist<=VIVO_CERCA?u.psn:'';}catch(e){return'';}};
   const F=[];let nSala=0,nSal=0;
   for(const d in J.dias){const D=J.dias[d];
     for(const [ic,cs,t,ap,tipo,reg,q] of D.ll||[]){if(!cs||!t)continue;
       const o={k:'A',f:perISO(t),z:zona(cs,ap),vin:cs,mat:String(ic).toUpperCase(),ld:t,ti:t+rin};
-      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q,cs);if(p)o.psn=p;F.push(o);}
+      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q,cs,m);if(p)o.psn=p;F.push(o);}
     for(const [ic,cs,t,ap,tipo,reg,q] of D.sa||[]){if(!cs||!t)continue;
       const o={k:'D',f:perISO(t),z:zona(cs,ap),v:cs,mat:String(ic).toUpperCase(),tk:t,to:t-rout};
-      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q,cs);if(p)o.psn=p;
+      const m=perModelo(tipo);if(m)o.m=m;const p=psnDe(q,cs,m);if(p)o.psn=p;
       /* v119: la sala que tuvo esa salida (tablero pegado, archivo de salas o muestra) */
       let sl=null;try{sl=salhSala(cs,t);}catch(e){}
       if(sl){o.p=sl.s;nSala++;if(o.z==='nal'&&/^B/.test(sl.s))o.z='int';}

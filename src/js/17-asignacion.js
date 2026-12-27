@@ -22,6 +22,25 @@ function catDe(a){
   }
   return 'C';
 }
+/* v159: qué avión puede ir a qué PSN, además del tamaño y de las restricciones con las vecinas. Lo pidió la operación:
+   - los ATR y los demás turbohélices, y todo lo de categoría B o menor, nunca van a una posición con puente;
+   - la carga solo va a las posiciones E;
+   - manda el grupo de modelos de la tabla de la PSN, no solo la letra: en la 82 y la F10 (28 m de envergadura) no cabe un A320.
+     Si no se conoce el modelo, un categoría C se toma como A320 (grupo C3). */
+const TURBO=/^(AT[4-7R]|DH[1-8]|F50|A58|C27|DC3|DF7|SF3|J41|BE\d|DH6)$/;
+const esChico=(cat,mod)=>cat==='A'||cat==='B'||TURBO.test(mod||'');
+const conPuente=id=>!!P[id]&&!/^[EF]/.test(id)&&!['Remote','Cargo','Manto','Recinto'].includes(P[id].gate);
+function psnVa(id,cat,mod,carga){
+  const p=P[id];if(!p)return false;
+  if(cat==='A')cat='B';
+  const c=CATS.indexOf(cat);if(c<CATS.indexOf(p.min)||c>CATS.indexOf(p.max))return false;
+  if(carga&&!/^E/.test(id))return false;
+  if(esChico(cat,mod)&&conPuente(id))return false;
+  if(mod&&modelGroups[mod]&&physBanned(id,mod))return false;
+  const g=p.groups||[],mg=mod&&modelGroups[mod];
+  if(!g.length)return true;
+  return mg?mg.some(x=>g.includes(x)):cat==='C'?g.some(x=>/^C[3-6]$/.test(x)):g.some(x=>x[0]===cat);
+}
 const zonaPsn=(z,id)=>FZONES[z]&&FZONES[z].f(id);
 /* una posición se considera ocupada desde 40 min antes de la salida (cat C o menor) o 90 min (cat mayor) */
 const ANTIC_C=40, ANTIC_GRANDE=90;
@@ -107,8 +126,7 @@ function asignar(){
     const b=(OCU.tablero||[]).find(x=>x.puerta&&x.vuelo&&x.vuelo.replace(/\s+/g,'')===vu);
     if(!b)continue;
     const cat=catDe(a);
-    const cands=salaCand(b.puerta).filter(x=>P[x]&&!taken.has(x)&&!blocked.has(x)&&
-      CATS.indexOf(cat)>=CATS.indexOf(P[x].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[x].max));
+    const cands=salaCand(b.puerta).filter(x=>!taken.has(x)&&!blocked.has(x)&&psnVa(x,cat,a.modelo,esCarga(a)));
     if(!cands.length)continue;
     cands.sort((x,y)=>costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
     const id=cands[0];
@@ -126,8 +144,7 @@ function asignar(){
     const fake={vuelo:b.vuelo,cs:b.vuelo,tipo:null,cat:null,operador:null,salida:true,destino:b.destino};
     const cat=vw.cat;
     if(gaDecide(fake,cat)==='fuera')continue;
-    const cands=salaCand(b.puerta).filter(x=>P[x]&&!taken.has(x)&&!blocked.has(x)&&
-      CATS.indexOf(cat)>=CATS.indexOf(P[x].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[x].max));
+    const cands=salaCand(b.puerta).filter(x=>!taken.has(x)&&!blocked.has(x)&&psnVa(x,cat,null,esCarga(fake)));
     if(!cands.length)continue;
     cands.sort((x,y)=>costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
     const id=cands[0];
@@ -154,8 +171,7 @@ function asignar(){
         if(taken.has(id)||blocked.has(id)||!P[id])return false;
         if(z==='cargaCD'){if(!CARGA_CHICA(id))return false;}
         else if(!zonaPsn(z,id))return false;
-        const p=P[id];
-        if(CATS.indexOf(cat)<CATS.indexOf(p.min)||CATS.indexOf(cat)>CATS.indexOf(p.max))return false;
+        if(!psnVa(id,cat,a.modelo,carga))return false;
         if(P[id].gate==='Manto'||P[id].gate==='Recinto')return false;
         return true;
       });

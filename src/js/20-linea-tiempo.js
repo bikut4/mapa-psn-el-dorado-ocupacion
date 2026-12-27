@@ -14,17 +14,17 @@ function operMedianoche(){
 function operPsn(s,cat,taken,blk,largo,minDia){
   const g=(s.p||'').toUpperCase();
   const cand=T2_PSN[g]?[T2_PSN[g]].concat(Object.values(T2_PSN)):(SALA_PSN[g]||[]).slice();
-  for(const x of cand)if(P[x]&&!taken.has(x)&&!(blk.get(x)>0)&&
-    CATS.indexOf(cat)>=CATS.indexOf(P[x].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[x].max))
+  const cargaS=s.z==='carga',mod=s.m||salModelo({v:s.v})||null;
+  for(const x of cand)if(!taken.has(x)&&!(blk.get(x)>0)&&psnVa(x,cat,mod,cargaS))
     return{psn:x,origen:(x===cand[0]?'sala':'criterio'),motivo:'sala '+g};
   let cod=(s.v||'').split(' ')[0];
   if(!AL[cod]){try{cod=codeOf({cs:String(s.v||'').toUpperCase()})||cod;}catch(e){}}   /* v114: indicativo OACI (JES123 -> JA) */
   const mn=MUELLE_NAL[cod];
-  const carga=s.z==='carga';
+  const carga=cargaS;
   const zona=carga?'carga':s.z==='int'?'internacional':s.z==='t2'?'t2':'nacional';
   /* v74: manda la sugerida configurada que esté libre */
   const zonaP=esGA(s)?'ga':zona;   /* v83: las sugeridas pueden apuntar a aviación general */
-  const sugU=(typeof psnSugerida==='function')?psnSugerida({cd:cod,cat,modelo:s.m||null,zona:zonaP,min:minDia},cat,taken,blk):null;
+  const sugU=(typeof psnSugerida==='function')?psnSugerida({cd:cod,cat,modelo:mod,zona:zonaP,min:minDia},cat,taken,blk):null;
   if(sugU)return{psn:sugU,origen:'criterio',motivo:'sugerida por configuración'};
   /* la carga va a la plataforma E; la de categoría C o menor, a E18–E28 */
   const zs=carga?(CATS.indexOf(cat)<=CATS.indexOf('C')?['cargaCD','carga']:['carga'])
@@ -33,20 +33,18 @@ function operPsn(s,cat,taken,blk,largo,minDia){
   for(const z of zs){
     const c2=IDS.filter(id=>!taken.has(id)&&!(blk.get(id)>0)&&P[id]&&
       (z==='cargaCD'?CARGA_CHICA(id):zonaPsn(z,id))&&
-      P[id].gate!=='Manto'&&P[id].gate!=='Recinto'&&(carga||!/^E/.test(id))&&
-      CATS.indexOf(cat)>=CATS.indexOf(P[id].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[id].max));
+      P[id].gate!=='Manto'&&P[id].gate!=='Recinto'&&(carga||!/^E/.test(id))&&psnVa(id,cat,mod,carga));
     if(!c2.length)continue;
-    const inf={cd:cod,cat,modelo:s.m||null,zona:zonaP,min:minDia};
+    const inf={cd:cod,cat,modelo:mod,zona:zonaP,min:minDia};
     c2.sort((x,y)=>prefUsuario(y,inf)-prefUsuario(x,inf)||prefF(cod,x)-prefF(cod,y)||(carga?0:(isContactPos(x)?0:1)-(isContactPos(y)?0:1))||costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
     return{psn:c2[0],origen:'criterio',motivo:(FZONES[z]&&FZONES[z].t)||z};
   }
   /* v76: una aeronave que se queda varias horas no ocupa una posición de contacto toda la noche:
      se parquea donde quepa, incluidas la plataforma de carga y la zona de mantenimiento. */
   if(largo){
-    const c3=IDS.filter(id=>!taken.has(id)&&!(blk.get(id)>0)&&P[id]&&
-      CATS.indexOf(cat)>=CATS.indexOf(P[id].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[id].max));
+    const c3=IDS.filter(id=>!taken.has(id)&&!(blk.get(id)>0)&&psnVa(id,cat,mod,carga));
     if(c3.length){
-      c3.sort((x,y)=>(isContactPos(x)?1:0)-(isContactPos(y)?1:0)||costoPsn(x,cat)-costoPsn(y,cat)
+      c3.sort((x,y)=>(isContactPos(x)?1:0)-(isContactPos(y)?1:0)||(carga?0:(/^E/.test(x)?1:0)-(/^E/.test(y)?1:0))||costoPsn(x,cat)-costoPsn(y,cat)
         ||x.localeCompare(y,undefined,{numeric:true}));
       return{psn:c3[0],origen:'criterio',motivo:'parqueo prolongado'};
     }
@@ -177,10 +175,9 @@ function linVuelo(rnd,hora){
 }
 const linMenor=(a,b)=>{for(let i=0;i<a.length;i++){if(a[i]!==b[i])return a[i]<b[i];}return false;};
 /* elige posición con los mismos criterios de la asignación sugerida */
-function linLibre(id,cat,taken,blk){
+function linLibre(id,cat,taken,blk,mod,carga){
   const p=P[id];
-  return !!p&&!taken.has(id)&&!(blk.get(id)>0)&&p.gate!=='Manto'&&p.gate!=='Recinto'&&
-    CATS.indexOf(cat)>=CATS.indexOf(p.min)&&CATS.indexOf(cat)<=CATS.indexOf(p.max);
+  return !!p&&!taken.has(id)&&!(blk.get(id)>0)&&p.gate!=='Manto'&&p.gate!=='Recinto'&&psnVa(id,cat,mod,carga);
 }
 function linPsnPara(v,taken,blk,pref){
   const cat=v.cat;
@@ -201,7 +198,7 @@ function linPsnPara(v,taken,blk,pref){
       else if(!zonaPsn(z,id))continue;
       const p=P[id];
       if(p.gate==='Manto'||p.gate==='Recinto')continue;
-      if(CATS.indexOf(cat)<CATS.indexOf(p.min)||CATS.indexOf(cat)>CATS.indexOf(p.max))continue;
+      if(!psnVa(id,cat,v.modelo,v.carga))continue;
       const k=[-prefUsuario(id,inf),
                -(pf[id]||0),isContactPos(id)?0:1,costoPsn(id,cat),CATS.indexOf(p.max)-CATS.indexOf(cat)];
       if(!best||linMenor(k,bk)){best=id;bk=k;}
@@ -263,7 +260,7 @@ function linBuild(){
       const bm=mantVista(blk,ts,ts+paso,v.cat,true);
       if(v.psnReal&&linLibre(v.psnReal,v.cat,taken,blk)){id=v.psnReal;origen='adsb';motivo='posición confirmada por ADS-B';}
       if(!id&&v.psnSala&&v.psnSala.length){
-        const c=v.psnSala.filter(x=>linLibre(x,v.cat,taken,bm));
+        const c=v.psnSala.filter(x=>linLibre(x,v.cat,taken,bm,v.modelo,v.carga));
         if(c.length){c.sort((x,y)=>costoPsn(x,v.cat)-costoPsn(y,v.cat)||x.localeCompare(y,undefined,{numeric:true}));
           id=c[0];origen='sala';motivo='banda '+(v.banda||'')+' · posición asumida de la sala';}
       }
