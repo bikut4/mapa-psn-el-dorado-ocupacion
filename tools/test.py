@@ -30,7 +30,7 @@ with sync_playwright() as p:
         pg.goto(U+'index.html');pg.wait_for_timeout(300)
         menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
-        menu=menu==10 and pg.evaluate("PAGINA")=='restr'
+        menu=menu==11 and pg.evaluate("PAGINA")=='restr'
         guia=pg.evaluate("!!(window.__guia&&__guia.abierta())")   # v89: la guía se abre sola la primera vez
         pg.evaluate("__guia.cierra();document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
         guia=guia and pg.is_visible('#openRules')
@@ -193,6 +193,21 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           return a&&b&&(await h(N.rep.excel(),2))==='PK'&&(await h(N.rep.pdf(),5))==='%PDF-'&&(await h(N.rep.imagen(),4)).endsWith('PNG')&&(await h(N.rep.excel2(),2))==='PK'&&(await h(N.rep.excelAmbos(),2))==='PK'&&(await h(N.rep.pdf2(),5))==='%PDF-'&&(await h(N.rep.imagen2(),4)).endsWith('PNG')&&N.rep.detalle().g.reduce((a,g)=>a+g[1].length,0)===14;})()""")
         notam=notam and inf and rep
         menu=menu and notam and pg.is_visible('#ntPanel')
+        # v154: simulación 3D: el mismo día en 3D, continuo entre el aire y la pista, y lo que se le manda a X-Plane
+        abre(pg,'simulacion');pg.wait_for_function('__platVarias.listo',timeout=60000)
+        s3=pg.evaluate("""(async()=>{const S=__sim,V=__platVarias,X=__simXp,r=[],d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)/SC;V.va(36000);
+          const L=S.aviones(36000),ids=new Set(L.map(a=>a.id));r.push(L.length>30&&ids.size===L.length&&L.some(a=>a.park)&&L.some(a=>a.o));
+          let ok=true;for(const o of V.ops.filter((o,i)=>i%25===0)){const t=o.k==='L'?[o.tp,o.tp+60]:o.k==='S'?[o.tp,o.t1]:[];
+            for(const x of t){V.prepara(x-.2);const a=S.est3(o,x-.2);V.prepara(x+.2);const b=S.est3(o,x+.2);if(d(a,b)>60||Math.abs(a.alt-b.alt)>6)ok=false;}}r.push(ok);
+          const G=GEO.pos['45'],[la,lo]=S.ll(G.x,G.y),p=S.deLL(la,lo);r.push(Math.abs(p[0]-G.x)<.01&&Math.abs(p[1]-G.y)<.01&&Math.abs(la-4.698)<.01&&Math.abs(lo+74.14)<.02);
+          const o=V.ops.find(o=>o.k==='S'&&o.t0>36300),g=await X.guion(o.t0-30,120,S.idDe(o));r.push(g.aviones.length>20&&g.aviones.every(a=>a.q.length&&a.q.every((q,i)=>q.length===6&&(!i||q[0]>a.q[i-1][0])))&&!g.aviones.some(a=>a.cs===o.v&&a.q.length>9));
+          const f=X.pedido(X.lugar('fin:14L')),n=X.pedido(X.lugar('psn:45'));r.push(f.alt>3200&&Math.abs(f.rumbo-127)<2&&f.lon<-74.2&&n.alt===undefined&&n.lat>4.69&&n.hora>=0&&n.dia<366);
+          const e=X.apt('1 8361 1 0 SKBO Bogota\\n1300 '+la+' '+lo+' 217 gate jets Gate 45\\n1301 C airline ava\\n1202 1 2 twoway taxiway A\\n1 1 0 0 KXXX Otro\\n1300 1 1 1 gate jets Z'),c=X.compara(e).find(x=>x.id==='45');r.push(e.ram.length===1&&e.calles.has('A')&&c.e==='ok'&&X.esc.c.filter(x=>x.e==='ok').length>90&&X.puestos().size>90);
+          r.push(X.analiza({x:o.x.r.pts[3][0],y:o.x.r.pts[3][1],alt:0,h:0,cat:'C',vel:5}).length>0);
+          /* v155: en todo el día, cada media hora, ningún avión encima de otro ni nadie remolcado por el aire */
+          let en=0;for(let t=0;t<86400;t+=1800){const Q=S.aviones(t).filter(a=>a.alt<1).map(a=>({x:a.x/SC,y:a.y/SC,c:__tray.cuerpo(__tray.dim(a.mod,a.cat),a.x/SC,a.y/SC,a.h)}));for(let i=0;i<Q.length;i++)for(let j=0;j<i;j++)if(Math.hypot(Q[i].x-Q[j].x,Q[i].y-Q[j].y)<90&&__tray.sepa(Q[i].c,Q[j].c)<-.3)en++;}
+          r.push(en===0&&__serv.PUE.size>55&&__serv.RED.N.length>300&&__ciudad.MAS.length>40&&V.ops.length>900&&V.ops.filter(o=>o.pm&&o.tr).length===4&&__gente.plan(V.ops.find(o=>o.k==='L'&&o.tr.T.q.L>30)).length===3&&!V.ops.some(o=>o.k==='T'&&o.tr.T.z.some(z=>z>1)));S.cam('plano');r.push(!document.getElementById('plLienzo').hidden);return r.map(Number).join('');})()""")
+        if s3!='111111111' or not pg.is_visible('#simCam' if pg.evaluate('__sim.webgl') else '#plPanel'):errs.append('simulación 3D: '+s3)
         # v151: Centro de turno: el ejemplo, mismo cálculo de cierres que el mapa, conflictos, reubicar, novedades y nada se desborda
         pg.goto(U+'turno/index.html');pg.wait_for_timeout(400);tur=pg.is_visible('.guia');pg.click('[data-a=gS]')
         tur=tur and pg.evaluate("""(()=>{for(const s of IDS)for(const c of CATS){if(s==='G8'||c<P[s].min||c>P[s].max)continue;const m=computeAffectedFor(s,null,c);

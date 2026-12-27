@@ -6,7 +6,13 @@
    (ajuste con las marcas pintadas de las PSN 60 y 61 y las coordenadas publicadas: error de 1,2 m o menos).
    Se apaga en Capas con «Plataforma 62–68 terminada» (LAY.obra).  Va sin animaciones ni filtros. */
 const OBRA={
-  MZ:[1.62086,1.20975,-1.20975,1.62086,5271.970,4448.164],caja:[8090,4600,800,720],
+  MZ:[1.62086,1.20975,-1.20975,1.62086,5271.970,4448.164],
+  /* del plano al mapa; por dónde se llega a cada puesto: carril que sale de la C (AIP), eje de cada puesto y barra donde
+     para el tren de nariz [y del eje, x de la barra] */
+  punto(x,y){const m=this.MZ;return[m[0]*x+m[2]*-y+m[4],m[1]*x+m[3]*-y+m[5]];},
+  NUE:{'62':[784,1367],'63':[743.6,1367],'64':[703.5,1367],'65':[708.5,1490.5],'66':[753.2,1491.7],'67':[797.8,1491.7],'68':[852.5,1491.7]},
+  carril(id){const n=this.NUE[id];if(!n)return null;return(id==='68'?[[1340,848.7],[1400,848.7],[1415,850],[1441,852.5],[1475,852.5]]:[[1340,848.7],[1398,848.7],[1410,846],[1420,840],[1427,830],[1429,818],[1429,n[0]]]).map(p=>this.punto(...p));},
+ caja:[8090,4600,800,720],
   /* AXES: amarillo; ROJ: límites de los puestos; BLA: vías de vehículos.  y hacia abajo = −Y del plano */
   dibujo(tipo){
     const T=FOTO.TONO[tipo],c=(r,g,b)=>'rgb('+[r,g,b].map(v=>T?Math.round(255*Math.pow(Math.max(0,Math.min(1,(v-T[1])/(T[2]-T[1]))),1/T[0])):v).join(',')+')';

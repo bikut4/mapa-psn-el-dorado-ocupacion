@@ -7,7 +7,7 @@
    - Las correcciones del usuario van en psn_v121_spots {psn:[spots]} y viajan con la copia (CKEYS).
    - La red sale de TAXI (las calles del mapa, con las ediciones del usuario): se parte en los cruces
      y se busca el camino más corto sin giros cerrados ni pasar por una pista. */
-if(PAGINA==='plat')(function(){
+if(EN_PLAT)(function(){
   const PLT=/*@plataforma@*/,RG=window.__plReg; /* v132: restricciones, en 45-plataforma-reglas.js */
   const KS='psn_v121_spots',KP='psn_v121_plat';
   const U={izq:[-.8,-.6],der:[.8,.6],arr:[.6,-.8],aba:[-.6,.8]};
@@ -20,8 +20,9 @@ if(PAGINA==='plat')(function(){
   const ST={modo:'sal',psn:null,dest:null,rwy:'14L',rwyL:'14L',exit:'',cerr:['L'],cat:'',elige:null,verSpot:null};
   try{const s=JSON.parse(localStorage.getItem(KP)||'{}');for(const k of ['modo','rwy','rwyL','cerr','cat'])if(s[k])ST[k]=s[k];}catch(e){}
   if(!['sal','tras','lleg','multi','reg'].includes(ST.modo))ST.modo='sal';
+  if(PAGINA==='sim'){ST.modo='multi';ST.cerr=['L'];} /* v154: siempre el día completo, sin tocar lo que quedó en Plataforma */
   if(!RWYS[ST.rwy])ST.rwy='14L';if(!RWYS[ST.rwyL])ST.rwyL='14L';if(!Array.isArray(ST.cerr))ST.cerr=['L'];
-  const guarda=()=>{try{localStorage.setItem(KP,JSON.stringify({modo:ST.modo,rwy:ST.rwy,rwyL:ST.rwyL,cerr:ST.cerr,cat:ST.cat}));}catch(e){}};
+  const guarda=()=>{if(PAGINA==='sim')return;try{localStorage.setItem(KP,JSON.stringify({modo:ST.modo,rwy:ST.rwy,rwyL:ST.rwyL,cerr:ST.cerr,cat:ST.cat}));}catch(e){}};
   const guardaED=()=>{try{localStorage.setItem(KS,JSON.stringify(ED));__touch();}catch(e){toast('No se pudo guardar en este navegador.',true);}};
 
   /* ---------- asociación PSN <-> spot ---------- */
@@ -65,7 +66,7 @@ if(PAGINA==='plat')(function(){
       if(!m)return ref?pega(p,''):null;m.s.c.push([m.t,m.x,m.y]);return[m.x,m.y];};
     const spot={},ent={};
     for(const s of GEO.spots)if(PLT.spots[s.id])spot[s.id]=pega([s.x,s.y],PLT.spots[s.id].c);
-    for(const id of LISTA)ent[id]=pega([GEO.pos[id].x,GEO.pos[id].y],dato(id).c);
+    for(const id of LISTA){const g=GEO.pos[/^6[5-8]$/.test(id)&&dato(id).c==='C'&&GEO.pos['62']?'62':id];ent[id]=pega([g.x,g.y],dato(id).c);} /* 65 a 68: por el mismo carril de la 62 (AIP) */
     /* nodos y tramos */
     const N=[],idx=new Map(),V=[];
     const nodo=p=>{const x=Math.round(p[0]),y=Math.round(p[1]);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const k=idx.get((x+i)+','+(y+j));if(k!==undefined)return k;}
@@ -140,13 +141,16 @@ if(PAGINA==='plat')(function(){
     return s;};
   const porSpots=(r,quita)=>{const o=[];for(const i of r.t){const s=RED.spotDe.get(RED.E[i].t);if(s&&s!==quita&&!o.includes(s))o.push(s);}return o;};
   const puntos=r=>r&&r.t.length?[RED.N[RED.E[r.t[0]].f],...r.t.map(i=>RED.N[RED.E[i].t])]:[];
+  /* 62 a 68: el tramo entre la calle C y el puesto va por el carril de la plataforma nueva */
+  const porCarril=id=>{if(dato(id).c!=='C')return null;const l=OBRA.carril(id),q=RED.N[RED.ent[id]],p=GEO.pos[id];if(!l)return null;const P=[q,...l.slice(1),[p.x,p.y]];let m=0;for(let i=1;i<P.length;i++)m+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return{P,m:m/SC,d:a=>'M'+a.map(v=>v[0].toFixed(1)+' '+v[1].toFixed(1)).join('L')};};
   /* empuje: de la PSN a su calle y, por la calle, hasta el spot */
   function empuje(id,s){
     const p=GEO.pos[id],q=RED.N[RED.ent[id]],b=RED.N[RED.spot[s]],l=Math.hypot(b[0]-q[0],b[1]-q[1]);
+    const v=porCarril(id);if(v){const P=[...v.P].reverse();return{d:v.d([...P,b]),m:v.m+l/SC,pts:[...P,b]};}
     const c=l?Math.min(l,80):0,k=l?[q[0]+(b[0]-q[0])*c/l,q[1]+(b[1]-q[1])*c/l]:q;
     return{d:`M${p.x} ${p.y}Q${q[0]} ${q[1]} ${k[0]} ${k[1]}L${b[0]} ${b[1]}`,m:(Math.hypot(q[0]-p.x,q[1]-p.y)+l)/SC,pts:[[p.x,p.y],q,b]};
   }
-  const entrada=id=>{const p=GEO.pos[id],q=RED.N[RED.ent[id]];return{d:`M${q[0]} ${q[1]}L${p.x} ${p.y}`,m:Math.hypot(q[0]-p.x,q[1]-p.y)/SC,pts:[[p.x,p.y]]};};
+  const entrada=id=>{const v=porCarril(id);if(v)return{d:v.d(v.P),m:v.m,pts:v.P.slice(1)};const p=GEO.pos[id],q=RED.N[RED.ent[id]];return{d:`M${q[0]} ${q[1]}L${p.x} ${p.y}`,m:Math.hypot(q[0]-p.x,q[1]-p.y)/SC,pts:[[p.x,p.y]]};};
 
   /* ---------- cálculo del movimiento ---------- */
   function finDe(){

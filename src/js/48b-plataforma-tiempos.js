@@ -4,7 +4,7 @@
      (`sondea`): lo que espera por otros aviones, por restricciones o por la pista es la demora de esa hora.
      Pico = las 3 horas con más movimientos; normal = las demás con al menos el 40 % de esa cantidad.
    - Los supuestos están a la vista y se cambian ahí mismo; son los mismos ajustes de «Varias». */
-if(PAGINA==='plat')window.__platTiempos=(function(){
+if(EN_PLAT)window.__platTiempos=(function(){
   const V=__platVarias,C=V.C,M=__plat.motor,ST=__plat.ST,KT=.5144;
   let TURNO=0,ABRE=false,ULT=null;const MEMO=new Map();
   const min=s=>Math.max(1,Math.round(s/60)),espera=ms=>new Promise(r=>setTimeout(r,ms));

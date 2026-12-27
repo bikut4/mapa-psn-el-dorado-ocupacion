@@ -1,5 +1,65 @@
 # Historial
 
+## v157 — Vehículos en su sitio, zona de motores, luces y señaleros
+- **Los vehículos vuelven a su zona.** Cada uno sale de su puesto de espera, trabaja y regresa. No esperan en las calles de rodaje: antes
+  de cruzar, aguardan a que el cruce esté libre. Sus zonas quedaron pintadas en el piso y lejos de por donde barre un avión. Cuando no
+  hay cómo atender un turno sin estorbar, ese vehículo no sale (pasa en cerca de 1 de cada 7 turnos).
+- **Hangar y recinto de motores.** La G2 tiene su hangar de 74 × 73 m, por dentro y por fuera. La G1 tiene el recinto de tres paredes
+  acústicas, con deflector al fondo. Un avión sale remolcado del hangar, prueba motores y vuelve, a las 09:00 y a las 21:00 (supuesto).
+  El botón «🔧 Prueba de motores» lleva allá. Los vuelos de itinerario ya no pernoctan en la G1 ni en la G2 dentro de la simulación.
+- **Luces de los aviones según lo que hacen**: baliza con motores prendidos, navegación, estroboscópicas en pista y en vuelo,
+  aterrizaje, rodaje y logo. Los vehículos llevan baliza ámbar y farolas.
+- **Señaleros.** Uno al frente y uno en cada punta de ala, 2 minutos antes de cada llegada, como pide el estándar de OPAIN. En las salidas
+  y remolques caminan con el avión y se van en el tractor. En la prueba de motores hay señalero y vigía con extintor.
+- **Puentes de embarque.** Se revisó el largo de todos: los de Terminal 2 salen de su brazo real y la 36, que pedía más de 45 m, usa
+  escaleras.
+- **Ciudad.** Solo queda la cercanía del aeropuerto, y el botón «🏙 Quitar la ciudad» deja solo el aeropuerto.
+- **Más textura**: huellas de rueda, aceite, juntas y parches en losas y asfalto, techos, fachadas y paneles de los aviones.
+
+## v156 — El aeropuerto y la ciudad como son
+- **Edificios reales.** Terminal 1, Terminal 2, carga y los demás edificios salen de su contorno en mapas abiertos, no de cajas de
+  relleno. Las alturas y las fachadas son aproximadas.
+- **Por fuera, Bogotá.** Avenida El Dorado, viaducto de Salidas, glorietas, parqueaderos, barrios, humedales y cerros en su sitio,
+  con carros que circulan. Se quitó el bosque.
+- **Puentes de embarque.** Cada uno sale de la puerta que le corresponde en el mapa y ya no se montan entre sí. En 6 PSN (26, 50, 79,
+  84, F9 y F10) el puente pasaría por encima de un avión o no tiene dónde recogerse, así que se ven escaleras.
+- **Los vehículos ya no aparecen de la nada.** Tractores, bandas, equipaje, combustible, comida, buses y escaleras salen de su puesto
+  de espera, van por la vía de servicio, ceden el paso a los aviones y vuelven. La cantidad y los tiempos son supuestos.
+- **Luz del día.** El sol sigue la fecha y la hora de Bogotá y todas las sombras salen de él. De noche alumbran 57 mástiles, y cada
+  avión hace la sombra que le corresponde según el mástil más cercano. La ubicación y la altura de los mástiles (25 m) son supuestas.
+- **PSN 65 a 68 por la calle C**, como dice la AIP, también en **Plataforma y spots**. Antes salían por la B11.
+
+## v155 — Simulación más real, sin aviones encimados
+
+- **Ningún avión queda encima de otro.** Cada avión se mueve con su tamaño real y nadie arranca hasta que su recorrido
+  está libre. En el día de ejemplo se pasó de 264 cruces a un solo roce de 5 segundos (E14 con E15A, 22:50).
+- **Remolques corregidos.** El avión remolcado sigue siendo el mismo, va halado por un tractor y ya no se dibuja
+  despegando y aterrizando otra vez. La salida se empuja con tractor y barra hasta el spot.
+- **Posiciones corregidas.** Los aviones quedan en el puesto del escenario oficial de X-Plane cuando existe, con la nariz
+  al menos a 5 m del edificio. La 62 a la 68 siguen el plano de la AIP y entran por la calle C.
+- **Imagen nueva**: aviones con ventanas, puertas, motores, tren y el nombre de la aerolínea; puentes que se acoplan al
+  llegar y se retiran antes de salir; tractores, bandas, carros de equipaje, combustible y escaleras; losas de concreto,
+  asfalto con caucho, pasto, terminal de vidrio, hangares, ciudad y cerros; sombras según la hora y luces de noche.
+- Si un vuelo no cabe en su PSN por el avión vecino, pasa a la PSN compatible más cercana (12 en el día de ejemplo). Tres
+  movimientos no se dibujan porque no encontraron espacio.
+- Necesita WebGL 2 (los navegadores de los últimos años). Si el equipo no lo tiene, queda el mapa plano.
+
+## v154 — Simulación 3D y X-Plane, una sección nueva
+Está en el menú de inicio y en **☰ Menú**. Las demás secciones siguen igual.
+- **El día completo en 3D**: aterrizajes, rodaje, empujes, despegues y aviones parqueados, con las mismas rutas, esperas, NOTAM y
+  límites de Plataforma. Sirve con el día de ejemplo, con vuelos reales, con lo esperado de hoy y mañana o con tus operaciones.
+- **Cámaras**: libre, desde la torre, siguiendo un avión, desde la cabina o el mapa plano. Al tocar un avión se ve su ficha y su
+  ruta. De noche se prenden las luces. En rojo salen las calles cerradas por NOTAM y las PSN cerradas por un avión vecino.
+- **X-Plane 12**: con un programa pequeño que se descarga ahí mismo (el puente), la página pone tu avión en cualquier PSN o en
+  final, le manda a X-Plane los demás vuelos de la hora y muestra tu avión en este mapa. Te dice si vas en tu ruta, si entraste a
+  una calle cerrada, si la PSN admite tu avión o si te sales de la senda.
+- **El Dorado de X-Plane contra el mapa**: la comparación con el escenario oficial (104453, noviembre de 2024) ya viene hecha y se ve
+  sin tener X-Plane. De 137 PSN, 107 coinciden, 12 están corridas o giradas y 18 no existen allá. También dice qué calles faltan
+  y se descarga en CSV. Si tienes otro escenario instalado, se compara ese.
+- Donde coinciden, tu avión y los demás se parquean en el puesto exacto de X-Plane, que queda unos metros más cerca de la terminal.
+- Hace falta X-Plane 12.4 en un computador. El puente se probó contra un X-Plane simulado, todavía no contra el de verdad.
+- Las alturas de los edificios y los colores de cola son aproximados.
+
 ## Swing gate: ventana Esterilización
 - La copia del Swing gate en tiempo real trae la ventana de procesos de esterilización: un solo inspector, con seguridad, hace todos los cambios de puertas.
 

@@ -379,6 +379,8 @@ const MODOS={
   vivo:{ver:['openHelp','__sec','__leg','toggleGeo','bgFab','openLayers','openCfg','__pop']},
   /* v121: plataforma, calles de rodaje y spots (45-plataforma.js) */
   plat:{ver:['openHelp','__leg','bgFab','openLayers','openCfg']},
+  /* v154: simulación 3D y X-Plane (53-simulador.js) */
+  sim:{ver:['openHelp','bgFab','openLayers','openCfg']},
   /* v133: NOTAM (50-notam.js) */
   notam:{ver:['openHelp','__leg','bgFab','openLayers','openCfg']}
 };

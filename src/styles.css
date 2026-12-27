@@ -2523,3 +2523,41 @@ body.foto-aerea #mapWrap,body.foto-aerea #tileLayer{will-change:auto}
 @media (max-width:600px){.graf svg text{font-size:17px}.cdias th,.cdias td:first-child{white-space:normal}.cdias table{font-size:.76rem}}
 .graf [hidden],#grT[hidden]{display:none}
 @media (max-width:759px){.lin-bar .lin-src button,.lin-slot .lin-src button{white-space:normal;font-size:.68rem;line-height:1.15;padding-inline:2px}.lin-src .slbl{white-space:normal}}
+
+/* ===== v154: simulación 3D y X-Plane (página simulacion/, 53-simulador.js) ===== */
+.solo-sim{display:none}body.pag-sim .solo-sim{display:inline-block}
+#sim3d{position:fixed;inset:0;z-index:2;pointer-events:none}
+#simGL,#simTX{position:absolute;inset:0;width:100%;height:100%}#simTX{pointer-events:auto;touch-action:none;cursor:grab}
+#sim3d.plano #simGL,#sim3d.plano #simTX{display:none}
+body.pag-sim #plModo,body.pag-sim #plRes,body.pag-sim #plForm{display:none}
+body.sim-3d #bgFab,body.sim-3d #openLayers,body.sim-3d #openCfg,body.sim-3d #leyBar{display:none!important}
+#simCam{position:absolute;left:12px;bottom:14px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100vw - min(380px,34vw) - 48px);pointer-events:auto}
+#simCam[hidden]{display:none}
+#simCam button{min-height:42px;padding:0 13px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:.86rem;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#simCam button.on{background:var(--primary);color:var(--on-primary);border-color:transparent}
+#simFicha{position:absolute;left:12px;bottom:66px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;max-width:min(430px,calc(100vw - min(380px,34vw) - 48px));padding:9px 13px;border:1px solid var(--border-strong);border-left:5px solid #22d3ee;border-radius:12px;background:var(--bg-surface);color:var(--text-primary);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#simFicha[hidden]{display:none}#simFicha b{font-size:1.05rem}#simFicha small,#simFicha i{color:var(--text-secondary);font-style:normal}#simFicha span{flex:1 0 100%}
+#simFicha em{font-style:normal;font-weight:800;font-size:1.05rem;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.sim-ops{margin:6px 0 2px}.sim-ops .on{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.sim-ops .lp-note{display:block}
+@media (max-width:899px) and (orientation:portrait){
+  #simCam{top:calc(max(10px,env(safe-area-inset-top)) + 58px);bottom:auto;left:8px;right:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto}
+  #simCam button{flex:1 0 auto;padding:0 9px;font-size:.78rem}
+  #simFicha{top:calc(max(10px,env(safe-area-inset-top)) + 108px);bottom:auto;left:8px;right:8px;max-width:none;padding:6px 10px}
+}
+@media (max-width:899px) and (orientation:landscape) and (max-height:500px){
+  #simCam{max-width:calc(100vw - min(330px,46vw) - 32px);bottom:8px}#simCam button{min-height:36px;padding:0 8px;font-size:.76rem}
+  #simFicha{bottom:50px;padding:5px 10px;max-width:calc(100vw - min(330px,46vw) - 32px)}
+}
+.xp-l{margin:6px 0;padding-left:20px;line-height:1.45}.xp-l li{margin:5px 0}ul.xp-l{padding-left:16px}
+.xp-pri{display:block;width:100%;min-height:44px;background:var(--primary);color:var(--on-primary);border-color:transparent}.xp-pri:disabled,.pl-b:disabled{opacity:.55;cursor:default}
+.xp-f{display:inline-flex;align-items:center}.xp-est{margin:4px 0 6px;font-weight:700}.xp-p{margin:4px 0}
+.xp-an{list-style:none;margin:4px 0;padding:0;display:grid;gap:5px;line-height:1.4}.xp-an li{padding:6px 9px;border-radius:9px;background:var(--bg-surface-2)}
+.xp-an .mal{background:var(--danger-soft)}.xp-an .ojo{background:var(--gold-soft)}.xp-an .ok{background:var(--success-soft)}
+body.sim-3d #quickRow,body.sim-3d #scaleBar{display:none!important}
+body.pag-sim .pls-row button{min-width:0;padding:0 5px;font-size:.78rem}
+@media (max-width:899px){body.pag-sim #quickRow{display:none!important}}
+@media (max-width:899px) and (orientation:portrait){
+  :root body.pag-sim .fecha-vis{top:calc(max(10px,env(safe-area-inset-top)) + 10px)!important;left:calc(50% + 24px);max-width:calc(100vw - 160px);font-size:.76rem}
+  #simCam{gap:3px}#simCam button{padding:0 5px;font-size:.72rem}
+}

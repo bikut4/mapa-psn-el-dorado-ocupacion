@@ -30,8 +30,8 @@ def grupo(i):
     if i in('20','22') or 77<=k<=81:return 'P','23 24 25 31 32 36'.split(),'arr'
     if 11<=k<=19:return 'D',['26','27'],'izq'
     if 24<=k<=61:return 'C','17 16 15 14 13 12 11 10 9 7'.split(),'izq'
-    if 62<=k<=64:return 'C',['7'],'izq'
-    if 65<=k<=68 or i[0]=='F':return 'B11',['2B','2C'],'arr'
+    if 62<=k<=68:return 'C',['7'],'izq' # la AIP entra a toda la plataforma 62-68 por la C
+    if i[0]=='F':return 'B11',['2B','2C'],'arr'
     if 71<=k<=76:return 'F',['29','30'],'izq'
     if 82<=k<=89 or 101<=k<=107:return 'G',['33','34','35'],'izq'
     if i[0]=='E':
@@ -62,7 +62,7 @@ for i in ORD:
     if m0>150:dud='El spot más cercano queda a unos %d m a lo largo de la calle.'%round(m0,-1)
     elif r and r[0][0]-m0<=30:dud='Queda casi a la misma distancia del spot %s y del %s.'%(sent[0][1],r[0][1])
     if calle in('D','F'):al.append('28')
-    if 62<=n(i)<=64:al+=['2B'];dud='Plataforma que en la imagen de 2018 aún estaba en obra, y el spot 7 no sale en la imagen.'
+    if 62<=n(i)<=68:al+=['2B'] if n(i)<=64 else [];dud='Plataforma que en la imagen de 2018 aún estaba en obra, y el spot 7 no sale en la imagen.'+(' Según la AIP se entra por la calle C, no por la B11.' if n(i)>=65 else '')
     if i[0]=='F':dud=dud or 'Se supone que sale rodando de frente hacia la calle B11, sin remolque.'
     AS[i]={'c':calle,'s':pr,'a':al};
     if dud:AS[i]['d']=dud
