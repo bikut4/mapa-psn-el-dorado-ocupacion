@@ -15,53 +15,25 @@ if(PAGINA==='sim')window.__sim=(function(){
   const rumboV=h=>((h/rad+90)%360+360)%360;
   const ELEV=2548; /* m sobre el nivel del mar (8.361 pies) */
 
-  /* ---------- todos los aviones en el segundo t ---------- */
-  let LK=null,LKO=null,IDX=new Map();
-  function enlaza(){const O=V.ops;if(LKO===O)return;LKO=O;LK=new Map();IDX=new Map();V.ests.forEach((e,i)=>IDX.set(e,i));
-    for(const o of O)if(o.est){const l=LK.get(o.est)||{};l[o.k]=o;LK.set(o.est,l);}}
-  const idDe=o=>o.est&&IDX.has(o.est)?'e'+IDX.get(o.est):'o'+o.i;
-  const angulo=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
+  /* ---------- todos los aviones en el segundo t (el movimiento lo calcula 48c-trayectorias.js) ---------- */
+  let LKO=null,IDE=new Map(),SIG=new Map();
+  const TY=__tray,SUBE=0;
+  /* un mismo avión conserva su identificación aunque lo remolquen a otra PSN */
+  function enlaza(){const O=V.ops;if(LKO===O)return;LKO=O;IDE=new Map();SIG=new Map();let n=0;
+    for(const z of V.parq)IDE.set(z.e,'e'+n++);
+    for(const o of O){if(o.k==='T'&&o.desde&&IDE.has(o.desde))IDE.set(o.est,IDE.get(o.desde));if(o.k!=='L')SIG.set(o.k==='T'?o.desde:o.est,o);}}
+  const idDe=o=>{enlaza();return o.est&&IDE.get(o.est)||'o'+o.i;};
   const PQ={};
-  function parqueo(id){if(PQ[id])return PQ[id];const p=GEO.pos[id],R=__plat.red,q=R.N[R.ent[id]],a=[p.x,p.y];
-    return PQ[id]={x:p.x,y:p.y,h:isFinite(p.rot)?(p.rot-90)*rad:M.auto(id)?angulo(a,q):angulo(q,a)};}
-  /* a menos de 45 m de su PSN: cuál es y qué tan cerca está (1 = parqueado). El avión se va alineando con el rumbo del puesto */
-  function junto(o,x,y){let m=null;for(const id of [o.psn,o.dest]){const g=id&&GEO.pos[id];if(!g)continue;const d=Math.hypot(g.x-x,g.y-y)/SC;if(d<45&&(!m||d<m.d))m={id,d};}
-    if(m){const u=1-m.d/45;m.w=u*u*(3-2*u);}return m;}
-  const OPU={'14L':'32R','32R':'14L','14R':'32L','32L':'14R'};
-  const FINAL=180,SUBE=110,PEND=Math.tan(3*rad); /* s antes de tocar y después de decolar que se ven en el aire */
-  function est3(o,t){
-    const k=o.k3||(o.k3={});
-    if(o.k==='L'&&t<o.tp+V.ROLL){
-      const A=GEO.rw[o.rwy],B=GEO.rw[OPU[o.rwy]],l=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/l,(B[1]-A[1])/l];
-      if(!k.v){const p=V.estado(o,o.tp+.5);k.v=Math.max(55,Math.min(95,Math.hypot(p.x-A[0],p.y-A[1])/SC/.5));}
-      if(t<o.tp){const d=(o.tp-t)*k.v;return{x:A[0]-u[0]*d*SC,y:A[1]-u[1]*d*SC,h:Math.atan2(u[1],u[0]),alt:15+d*PEND,pitch:2.5,fase:'final'};}
-      const s=V.estado(o,t),d=((s.x-A[0])*u[0]+(s.y-A[1])*u[1])/SC;s.alt=Math.max(0,15-d*PEND);s.pitch=s.alt>0?3:0;return s;
-    }
-    if(o.k==='S'&&t>=o.tp){
-      const T1=o.tp+V.ROLL;
-      if(!k.v){const a=V.estado(o,T1-1),b=V.estado(o,T1-.01),d=Math.hypot(b.x-a.x,b.y-a.y)/SC/.99;k.v=Math.max(70,d);k.p=b;}
-      let s,d; /* d = metros desde que despega las ruedas */
-      const g=(t-o.tp)/V.ROLL,G0=.78,R=x=>{const f=Math.max(0,(x-.2)/.8);return f*f*2240;};
-      if(t<T1){s=V.estado(o,t);d=Math.max(0,R(g)-R(G0));}
-      else{const e=(t-T1)*k.v;s={x:k.p.x+Math.cos(k.p.h)*e*SC,y:k.p.y+Math.sin(k.p.h)*e*SC,h:k.p.h,fase:'sube'};d=R(1)-R(G0)+e;}
-      s.alt=d*d/(d+320)*.13;s.pitch=g<G0-.06?0:Math.min(11,(g-G0+.06)*90);return s;
-    }
-    const s=V.estado(o,t),c=junto(o,s.x,s.y);s.alt=0;s.pitch=0;
-    if(c){const g=parqueo(c.id).h-s.h;s.h+=Math.atan2(Math.sin(g),Math.cos(g))*c.w;}
-    return s;
-  }
+  function parqueo(id){return PQ[id]||(PQ[id]={x:GEO.pos[id].x,y:GEO.pos[id].y,h:((GEO.pos[id].rot||0)-90)*rad});}
+  const quieto=(id,psn,mod,cat,x)=>{const s=TY.sitioDe(psn,mod,cat);return{id,x:s.x*SC,y:s.y*SC,h:s.h,alt:0,pitch:0,vel:0,park:1,psn,mod,cat:cat||'C',...x};};
+  function est3(o,t){return TY.pose(o,t);}
   function aviones(t){
     if(!V.listo)return[];
-    enlaza();V.prepara(t);const L=[],ya=new Map();
-    const pon=(id,psn,a,x)=>{const y=ya.get(psn);if(y&&y.a>=a)return;const p=parqueo(psn);ya.set(psn,{a,q:{id,...p,alt:0,pitch:0,park:1,psn,...x}});};
-    for(const e of V.ests){const l=LK.get(e)||{},s=e.__s,a=l.L?l.L.t1:s[0],b=l.S?l.S.t0:s[1];
-      if(a<=t&&t<b)pon('e'+IDX.get(e),e.psn,a,{cat:e.cat||'C',mod:e.modelo,v:(l.S?l.S.v:s[3])||(l.L?l.L.v:s[2])||'',sig:l.S||null,o:null});}
-    for(const o of V.ops){
-      if(o.k==='T'&&(t>=o.t1||(t<o.t0&&t>=o.t0-1800)))pon(idDe(o),t>=o.t1?o.dest:o.psn,o.t1,{cat:o.cat||'C',mod:o.mod,v:o.v||'',sig:t<o.t0?o:null,o:null});
-      const a=o.k==='L'?o.tp-FINAL:o.t0,b=o.k==='S'?o.t1+SUBE:o.t1;
-      if(t>=a&&t<b)L.push({id:idDe(o),...est3(o,t),cat:o.cat||'C',mod:o.mod,v:o.v||'',o,psn:o.k==='T'?o.dest:o.psn});
-    }
-    const mov=new Set(L.map(x=>x.id));for(const {q} of ya.values())if(!mov.has(q.id))L.push(q);
+    enlaza();V.prepara(t);const L=[];
+    for(const z of V.parq)if(z.a<=t&&t<z.b){const S=SIG.get(z.e),e=z.e,l=e.__s||[];L.push(quieto(IDE.get(e),z.psn,e.modelo,e.cat,{v:(S?S.v:l[3])||l[2]||e.vuelo||'',sig:S||null,o:null,des:z.a,has:z.b}));}
+    for(const o of V.ops){const v=o.tr,b=TY.fin(v);
+      if(t>=v.t0&&t<b)L.push({id:idDe(o),...TY.pose(o,t),cat:o.cat||'C',mod:o.mod,v:o.v||'',o,psn:o.k==='T'?o.dest:o.psn});
+      else if(!o.est){if(o.k!=='L'&&t<v.t0&&t>v.t0-1800)L.push(quieto(idDe(o),o.psn,o.mod,o.cat,{v:o.v||'',sig:o,o:null,des:v.t0-1800,has:v.t0}));if(o.k!=='S'&&t>=b&&t<b+3600)L.push(quieto(idDe(o),o.dest||o.psn,o.mod,o.cat,{v:o.v||'',sig:null,o:null,des:b,has:b+3600}));}}
     return L;
   }
   /* PSN que quedan cerradas por los que están parqueados, con las mismas reglas del mapa */
@@ -380,5 +352,5 @@ if(PAGINA==='sim')window.__sim=(function(){
   }
   if(LISTO){/* al armar el día llega el primer dibujo */cam3('libre');}
   else{cam3('plano');$('simCam').hidden=true;sec.innerHTML='<div class="pl-aviso">Este equipo no puede mostrar la vista 3D (le falta WebGL). La simulación queda en el mapa plano.</div>';}
-  return{aviones,est3,parqueo,junto,cerradas,ll,deLL,rumboV,ELEV,C3,cam:cam3,elige,pide,foto,idDe,get lista(){return LAV;},get sel(){return SELI;},set yo(a){YO=a;pide();},get yo(){return YO;},get webgl(){return LISTO;},get puntos(){return PUN;}};
+  return{aviones,est3,parqueo,cerradas,ll,deLL,rumboV,ELEV,C3,cam:cam3,elige,pide,foto,idDe,get lista(){return LAV;},get sel(){return SELI;},set yo(a){YO=a;pide();},get yo(){return YO;},get webgl(){return LISTO;},get puntos(){return PUN;}};
 })();

@@ -127,7 +127,7 @@ function periodoDatos(t0,nDiasPed,opts){
       motivo:(it.ga?GA_MOTIVO:'')+(it.s.esp?RD_ESP[it.s.esp]+' · ':'')+(it.s.z==='carga'?'carga · ':'')+(r.motivo||'')+(it.s.tramo===1?' · remolcado a '+it.s.psn+' a las '+perHMde(it.s.tw):it.s.tramo===2?' · llegó remolcado desde '+((it.prev&&it.prev.psn)||it.s.psn1):'')+(it.s.soloIn?' · llegó '+(it.s.in||'')+', sin salida en los datos':it.s.tramo===1?'':' · sale '+it.s.h)+(it.s.d?' a '+it.s.d:'')+(it.s.mat?' · '+it.s.mat:''),
       mat:it.s.mat||'',vin:it.s.vin||'',cruce:it.s.cruce||'',
       dur:it.dur!=null?it.dur:(it.i1-it.i0)*paso/60,durTot:it.durTot!=null?it.durTot:(it.i1-it.i0)*paso/60,
-      tIn:it.s.tIn||null,tOut:it.s.tOut||null,ld:it.s.ld||null,tk:it.s.tk||null,tramo:it.s.tramo||0,esp:it.s.esp||'',
+      tIn:it.s.tIn||null,tOut:it.s.tOut||null,ld:it.s.ld||null,tk:it.s.tk||null,tramo:it.s.tramo||0,tw:it.s.tramo?it.s.tw:null,esp:it.s.esp||'',
       desde:it.s.tramo===2?((it.prev&&it.prev.psn)||(it.s.psn1!=='*'?it.s.psn1:'')):'',sinSal:!!(it.s.soloIn||it.s.tramo===1)});
   }
   const nivE=new Array(n).fill(0);

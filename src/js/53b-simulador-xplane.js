@@ -42,16 +42,12 @@ if(PAGINA==='sim')window.__simXp=(function(){
     for(let s=0;s<=dur;s+=2){
       for(const a of SI.aviones(Math.min(86399,t0+s))){if(a.id===sin)continue;
         let r=R.get(a.id);if(!r)R.set(a.id,r={cs:(a.v||a.psn||'').replace(/\s+/g,' ').trim(),al:aero(a.v),tipo:tipo(a),q:[]});
-        const [la,lo]=SI.ll(...corre(a.x,a.y,a.park?{id:a.psn,w:1}:a.o&&a.alt<1?SI.junto(a.o,a.x,a.y):null));let h=SI.rumboV(a.h);const u=r.q[r.q.length-1];
+        const [la,lo]=SI.ll(a.x,a.y);let h=SI.rumboV(a.h);const u=r.q[r.q.length-1];
         if(u&&!a.park){const g=((h-u[4]+540)%360)-180,m=26;if(Math.abs(g)>m&&s-u[0]<=2)h=(u[4]+Math.sign(g)*m+360)%360;} /* sin giros de golpe */
         const p=[s,+la.toFixed(6),+lo.toFixed(6),a.alt>.5?Math.round((SI.ELEV+a.alt)*3.28084):null,+h.toFixed(1),+(a.pitch||0).toFixed(1)],w=r.q[r.q.length-2],ig=(x,y)=>x[1]===y[1]&&x[2]===y[2]&&x[4]===y[4]&&x[3]===y[3];
         if(u&&w&&ig(u,p)&&ig(w,p))u[0]=s;else r.q.push(p);}
       if(performance.now()-c>25){await new Promise(r=>setTimeout(r,0));c=performance.now();}}
     return{base:t0,dur,aviones:[...R.values()]};}
-
-  /* X-Plane parquea unos metros más cerca de la terminal que el mapa: junto a la PSN se pasa de un punto al otro */
-  const corre=(x,y,c,s=1)=>{const p=c&&PUE.get(c.id);return p?[x+p.dx*c.w*s,y+p.dy*c.w*s]:[x,y];};
-  function delEsc(x,y){let m=null;for(const [id,p] of PUE){const g=GEO.pos[id],d=Math.hypot(g.x+p.dx-x,g.y+p.dy-y)/SC;if(d<45&&(!m||d<m.d))m={id,d,w:Math.min(1,(45-d)/30)};}return corre(x,y,m,-1);}
 
   /* ---------- poner el avión ---------- */
   const FI=8*1852,VF=77; /* m hasta la pista y m/s en final */
@@ -62,7 +58,7 @@ if(PAGINA==='sim')window.__simXp=(function(){
     return q.startsWith('psn:')?{psn:q.slice(4),o:null,t:V.T}:null;}
   function pedido(L){
     let r;
-    if(L.psn){const a=SI.parqueo(L.psn),p=PUE.get(L.psn),[lat,lon]=SI.ll(...corre(a.x,a.y,{id:L.psn,w:1}));r={lat,lon,rumbo:p?p.rumbo:SI.rumboV(a.h)%360,motores:AF.mot};}
+    if(L.psn){const a=__tray.sitioDe(L.psn,L.o&&L.o.mod,L.o?L.o.cat:'C'),p=PUE.get(L.psn),[lat,lon]=p?[p.lat,p.lon]:SI.ll(a.x*SC,a.y*SC);r={lat,lon,rumbo:p?p.rumbo:+(SI.rumboV(a.h)%360).toFixed(1),motores:AF.mot};}
     else{const A=GEO.rw[L.rwy],B=GEO.rw[{'14L':'32R','32R':'14L','14R':'32L','32L':'14R'}[L.rwy]],l=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/l,(B[1]-A[1])/l],[lat,lon]=SI.ll(A[0]-u[0]*FI*SC,A[1]-u[1]*FI*SC);
       r={lat,lon,rumbo:SI.rumboV(Math.atan2(u[1],u[0]))%360,alt:SI.ELEV+15+FI*Math.tan(3*Math.PI/180),vel:VF,motores:true};}
     const d=new Date((V.real||RG.hoyB())*1000-18e6),dia=Math.floor((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,1))/864e5);
@@ -91,7 +87,7 @@ if(PAGINA==='sim')window.__simXp=(function(){
       di(Math.abs(e)<Math.max(15,b.s*.009)?'Vas en la senda de 3 grados.':`Vas ${pi} pies por ${e>0?'encima':'debajo'} de la senda de 3 grados.`,Math.abs(e)<Math.max(15,b.s*.009)?'ok':'ojo');
       if(Math.abs(b.q)>Math.max(40,b.s*.03))di(`Estás ${Math.round(Math.abs(b.q)/10)*10} m a la ${b.q>0?'derecha':'izquierda'} del eje.`,'ojo');
       return o;}
-    let ps=null;for(const id of M.LISTA){const g=GEO.pos[id],d=Math.hypot(g.x-p[0],g.y-p[1])/SC;if(!ps||d<ps.d)ps={id,d};}
+    let ps=null;for(const id of M.LISTA){const g=__tray.sitioDe(id,null,cat),d=Math.hypot(g.x*SC-p[0],g.y*SC-p[1])/SC;if(!ps||d<ps.d)ps={id,d};}
     let ca=null;for(let i=0;i<E.length;i+=2){const d=seg(p,N[E[i].f],N[E[i].t]);if(E[i].ref&&(!ca||d<ca.d))ca={u:i>>1,ref:E[i].ref,d};}
     const pi=[['14L','32R'],['14R','32L']].find(([a,b])=>seg(p,GEO.rw[a],GEO.rw[b])<35);
     if(ps&&ps.d<25){di(`Estás en la PSN ${ps.id}.`,'');
@@ -113,7 +109,7 @@ if(PAGINA==='sim')window.__simXp=(function(){
   const VACIO='<p class="pl-vacio">X-Plane está abierto, pero todavía no hay un vuelo cargado.</p>';
   function recibe(){
     const a=ES&&ES.avion;let h='';
-    if(a&&isFinite(a.lat)&&isFinite(a.lon)){const [x,y]=delEsc(...SI.deLL(a.lat,a.lon));
+    if(a&&isFinite(a.lat)&&isFinite(a.lon)){const [x,y]=SI.deLL(a.lat,a.lon);
       if(Math.hypot(x-7000,y-4300)/SC<60000){const mod=perModelo(a.tipo||'')||null,cat=catOf(mod)||'C';
         const q={id:'yo',yo:1,x,y,alt:a.agl>3?a.agl:0,h:(a.rumbo-90)*Math.PI/180,pitch:a.cab||0,cat,mod:catOf(mod)?mod:null,v:'Tú',vel:(a.vel||0)*1.94384,psn:'',sin:VUE&&VUE.o?SI.idDe(VUE.o):null};
         SI.yo=q;h='<div class="pl-sub">Tu avión</div><ul class="xp-an">'+analiza(q).map(([t,m])=>`<li class="${m}">${m==='mal'?'⛔ ':m==='ojo'?'⚠️ ':m==='ok'?'✓ ':''}${esc(t)}</li>`).join('')+'</ul>';}
@@ -145,14 +141,14 @@ if(PAGINA==='sim')window.__simXp=(function(){
       if(!m)return{id,d:Infinity,r:null,e:'no'};
       const dx=m.r.x-g.x,dy=m.r.y-g.y,ade=(dx*Math.cos(h)+dy*Math.sin(h))/SC,lado=Math.abs(dy*Math.cos(h)-dx*Math.sin(h))/SC,giro=Math.abs((m.r.rumbo-SI.rumboV(h)+900)%360-180);
       return{id,d:m.d,r:m.r,dx,dy,ade,lado,giro,e:lado<=10&&ade>-10&&ade<45&&giro<=25?'ok':'cor'};});}
-  function usaEsc(o,de,of){const c=compara(o);ESC={o,de,c,of};PUE=new Map(c.filter(x=>x.e==='ok').map(x=>[x.id,{dx:x.dx,dy:x.dy,rumbo:+((x.r.rumbo+360)%360).toFixed(1)}]));pintaEsc();}
+  function usaEsc(o,de,of){const c=compara(o);ESC={o,de,c,of};PUE=new Map(c.filter(x=>x.e==='ok').map(x=>[x.id,{lat:x.r.lat,lon:x.r.lon,rumbo:+((x.r.rumbo+360)%360).toFixed(1)}]));pintaEsc();}
   function ponEsc(txt,de){const o=apt(txt);if(!o){toast('En ese archivo no está SKBO.',true);return;}usaEsc(o,esc(de));}
   function pintaEsc(){
     const {o,c,de}=ESC,n=e=>c.filter(x=>x.e===e),l=e=>n(e).map(x=>x.id).join(', '),mias=new Set(__plat.red.E.map(e=>e.ref).filter(r=>/^[A-Z]\d{0,2}$/.test(r||''))),
       or=(a,b)=>a[0].localeCompare(b[0])||(+a.slice(1)||0)-(+b.slice(1)||0),fA=[...mias].filter(x=>!o.calles.has(x)).sort(or),fM=[...o.calles].filter(x=>!mias.has(x)).sort(or);
     $('xpEsc').innerHTML=`<div class="pl-sub">El Dorado de X-Plane contra el mapa</div><p class="xp-p">${de}: ${o.ram.length} puestos y pistas ${esc(o.pis.join(' y '))}.</p>
         <ul class="xp-an"><li class="ok">✓ <b>${n('ok').length}</b> de ${c.length} PSN coinciden en número, línea y rumbo.</li>${n('cor').length?`<li class="ojo">⚠️ <b>${n('cor').length}</b> tienen el número, pero están corridas o giradas: ${l('cor')}.</li>`:''}${n('no').length?`<li class="mal">⛔ <b>${n('no').length}</b> no existen allá: ${l('no')}.</li>`:''}${fA.length?`<li class="ojo">⚠️ Calles que allá no aparecen con su nombre: ${fA.join(', ')}.</li>`:''}${fM.length?`<li class="ojo">⚠️ Calles que solo están allá: ${esc(fM.join(', '))}.</li>`:''}</ul>
-        <button class="pl-b" data-x="csv">⬇ Descargar la comparación (CSV)</button><small class="lp-note">Donde coincide, tu avión y los demás se parquean en el puesto de X-Plane. En las otras se usan nuestras coordenadas, y el piso o el puente pueden verse distintos.</small>`;}
+        <button class="pl-b" data-x="csv">⬇ Descargar la comparación (CSV)</button><small class="lp-note">La simulación parquea los aviones en esos puestos. En las PSN que no existen allá se usan nuestras coordenadas, y en X-Plane el piso o el puente pueden verse distintos.</small>`;}
   function csv(){const f=[['PSN','Categoría máxima','Puesto en X-Plane','Categoría en X-Plane','Adelante o atrás (m)','De lado (m)','Diferencia de rumbo (°)','Resultado'],...ESC.c.map(x=>[x.id,P[x.id].max,x.r?x.r.n:'',x.r&&x.r.cat||'',...(x.r?[x.ade,x.lado,x.giro].map(Math.round):['','','']),{ok:'Coincide',cor:'Corrida o girada',no:'No existe'}[x.e]])];
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+f.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""').replace(/^(?!-?\d+$)[=+@-]/,"'$&")+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='skbo_xplane_contra_mapa.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 
