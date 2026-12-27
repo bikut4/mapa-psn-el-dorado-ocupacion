@@ -1,5 +1,8 @@
 # Historial
 
+## Swing gate: plataforma y edificio transparente en 3D
+- La copia del Swing gate en tiempo real se puso al día con el modelo 3D nuevo: señaleros, equipos de plataforma, tractor de salida y edificio con transparencia.
+
 ## v157 — Vehículos en su sitio, zona de motores, luces y señaleros
 - **Los vehículos vuelven a su zona.** Cada uno sale de su puesto de espera, trabaja y regresa. No esperan en las calles de rodaje: antes
   de cruzar, aguardan a que el cruce esté libre. Sus zonas quedaron pintadas en el piso y lejos de por donde barre un avión. Cuando no
