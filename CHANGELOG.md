@@ -11,6 +11,9 @@
   amanecer. La baliza tiñe de rojo lo que tiene cerca y la luz de logo ilumina la cola.
 - **El botón de ocultar los controles esconde todo** en todas las secciones: queda solo la vista y el propio botón, casi transparente.
 - **Vehículos.** Un repaso final quita la salida que rozaría a otro vehículo o pasaría a menos de 3 m de un avión en movimiento.
+## Swing gate: ruta en el piso, turno del inspector y bloque interno en 3D
+- **El inspector pasa libremente por todas las puertas** al caminar, también las de los puentes, las de servicio y las de emergencia: se abren a su paso y se cierran detrás. Solo lo detiene una puerta marcada como dañada.
+- La copia del Swing gate en tiempo real se puso al día: flechas en el piso, puertas en orden para el inspector, puertas de los puentes, baños, locales y conversación con los pasajeros.
 
 ## v158 — La foto real como piso, ejes, martillos y distancias de seguridad
 - **El piso de la simulación es la foto aérea de verdad** (Bogotá 2025, 5 cm), con todas sus señales. Se borraron los aviones y puentes que
