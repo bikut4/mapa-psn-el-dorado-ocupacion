@@ -2586,6 +2586,28 @@ body.pag-sim .pls-row button{min-width:0;padding:0 5px;font-size:.78rem}
 :root body.hud-off #sim3d>*:not(#simGL){display:none!important}
 body.hud-off .hud-fab{opacity:.32;box-shadow:none;transition:opacity .25s}
 body.hud-off .hud-fab:hover,body.hud-off .hud-fab:focus-visible{opacity:1}
+
+/* ===== v160: interior de la terminal (página terminal/) ===== */
+.term-bar,.term-box{display:none}
+body.pag-term .term-bar{display:flex;position:fixed;z-index:41;left:0;right:0;top:0;height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 calc(58px + env(safe-area-inset-left));
+  box-sizing:border-box;align-items:center;gap:12px;background:var(--bg-surface);border-bottom:1px solid var(--border-color);color:var(--text-primary);font-size:.9rem}
+body.pag-term .term-box{display:block;position:fixed;z-index:40;left:0;right:0;bottom:0;top:calc(52px + env(safe-area-inset-top));background:var(--bg-surface-2)}
+.term-box iframe{width:100%;height:100%;border:0;display:block}
+.term-t{white-space:nowrap}.term-n{flex:1;min-width:0;color:var(--text-secondary);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.term-f{display:flex;flex:none;border:1px solid var(--border-strong);border-radius:9px;overflow:hidden}
+.term-f button,.term-i{border:0;background:transparent;color:var(--text-primary);font:inherit;font-size:.82rem;height:36px;padding:0 11px;cursor:pointer;white-space:nowrap}
+.term-f button.on{background:var(--primary);color:var(--on-primary)}
+.term-i{border:1px solid var(--border-strong);border-radius:9px}
+.term-bar #modoRow.menu-abajo{position:relative;right:auto;bottom:auto;flex:none;z-index:1}
+.term-bar #modoRow.menu-abajo .mact{display:none}
+.term-bar #modoRow.menu-abajo>button.m-tog{height:36px;padding:0 13px!important;font-size:.84rem}
+.term-bar #modoRow.menu-abajo .modo-lista{top:calc(100% + 8px)!important;bottom:auto!important}
+body.pag-term .tema-fab{z-index:42;top:calc(7px + env(safe-area-inset-top))}
+body.pag-term .hud-fab,body.pag-term .hud,body.pag-term #sheet,body.pag-term #showDockBtn,body.pag-term .hint,body.pag-term #zonePills{display:none!important}
+.term-dl{max-width:min(560px,calc(100vw - 32px));border:1px solid var(--border-color);border-radius:14px;background:var(--bg-surface);color:var(--text-primary);padding:18px 20px;font-size:.92rem;line-height:1.5}
+.term-dl::backdrop{background:#0008}.term-dl h3{margin:0 0 8px}.term-dl button{height:42px;padding:0 20px;border:0;border-radius:10px;background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700;cursor:pointer}
+@media (max-width:899px){.term-n{display:none}.term-bar{justify-content:flex-start}.term-bar #modoRow{margin-left:auto}}
+@media (max-width:560px){.term-t{display:none}.term-i span{display:none}.term-bar{gap:8px!important}.term-f button{padding:0 9px}}
 </style>
 </head>
 <body>
@@ -2672,6 +2694,7 @@ body.hud-off .hud-fab:hover,body.hud-off .hud-fab:focus-visible{opacity:1}
       <button data-m="turno" title="Centro de turno" role="menuitem">🧭<span class="mlbl"> Centro de turno</span></button>
       <button data-m="plat" title="Plataforma y spots" role="menuitem">🛞<span class="mlbl"> Plataforma y spots</span></button>
       <button data-m="sim" title="Simulación 3D y X-Plane" role="menuitem">🎮<span class="mlbl"> Simulación 3D y X-Plane</span></button>
+      <button data-m="term" title="Interior de la terminal" role="menuitem">🚶<span class="mlbl"> Interior de la terminal</span></button>
       <button data-m="notam" title="NOTAM del aeropuerto" role="menuitem">📢<span class="mlbl"> NOTAM del aeropuerto</span></button>
       <button data-m="edit" title="Edición del mapa" role="menuitem">✏️<span class="mlbl"> Edición del mapa</span></button>
       <button data-m="swing" class="m-ext" title="Swing gate" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
@@ -4001,15 +4024,15 @@ window.FOTO=FOTO;
   window.CLAVE={abierta:abierta,pide:pide,protege:protege,pagina:pagina,boton:boton,bloquea:bloquea,_h:huella,_l:function(t,s,n){return lenta(new TextEncoder().encode(t),bytes(s),n);}};
 })();
 /* ===== v82: una página por sección =====
-   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu', 'linea', 'edit', (v99) 'vivo' (v121) 'plat', (v133) 'notam' o (v154) 'sim'.
+   El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu', 'linea', 'edit', (v99) 'vivo' (v121) 'plat', (v133) 'notam', (v154) 'sim' o (v160) 'term'.
    'edit' es la página de edición del mapa: la única con el menú «Zoom y vista» y los editores.
    Cada página guarda sus propios ajustes de pantalla: las claves de AJ_PAG se guardan con
    «@página» al final.  Los datos (reglas, posiciones, sugeridas, periodo) se comparten. */
 (function(){var a=document.getElementById('sinApp');if(a)a.remove();})(); /* v122: la aplicación sí corre */
 var PAGINA='vivo';
 var EN_PLAT=PAGINA==='plat'||PAGINA==='sim'; /* v154: la simulación 3D usa el mismo motor de Plataforma (45, 45c, 48, 48b) */
-var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma',sim:'simulacion',notam:'notam',turno:'turno'}; /* v151: turno/ es una aplicación aparte (src/turno/), no una sección con mapa */
-var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa',vivo:'Operación en tiempo real',plat:'Plataforma y spots',sim:'Simulación 3D y X-Plane',notam:'NOTAM del aeropuerto'};
+var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma',sim:'simulacion',term:'terminal',notam:'notam',turno:'turno'}; /* v151: turno/ es una aplicación aparte (src/turno/), no una sección con mapa */
+var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa',vivo:'Operación en tiempo real',plat:'Plataforma y spots',sim:'Simulación 3D y X-Plane',term:'Interior de la terminal',notam:'NOTAM del aeropuerto'};
 /* v96: la apariencia (psn_v62_ap), los tamaños de la línea (psn_v55_tam) y claro/oscuro ya no son de cada
    página: se eligen en el menú de inicio (o con el botón 🌙) y valen para todas. */
 var AJ_PAG={'psn_v29_prefs':1,'psn_v41_hud':1};
@@ -7053,6 +7076,8 @@ const MODOS={
   plat:{ver:['openHelp','__leg','bgFab','openLayers','openCfg']},
   /* v154: simulación 3D y X-Plane (53-simulador.js) */
   sim:{ver:['openHelp','bgFab','openLayers','openCfg']},
+  /* v160: interior de la terminal (55-terminal.js): el mapa no se ve */
+  term:{ver:[]},
   /* v133: NOTAM (50-notam.js) */
   notam:{ver:['openHelp','__leg','bgFab','openLayers','openCfg']}
 };
@@ -11039,7 +11064,7 @@ menusPinta();
   /* v91: al abrir, el desplegable se acomoda para no salirse de la pantalla (izquierda o derecha) */
   const ubica=()=>{const l=$('modoLista');if(!l)return;l.style.left='';l.style.right='';l.style.maxHeight='';
     l.style.maxHeight=Math.max(160,innerHeight-l.getBoundingClientRect().top-8)+'px';
-    if(row.classList.contains('menu-abajo')){l.style.maxHeight=Math.max(160,tog.getBoundingClientRect().top-16)+'px';return;}
+    if(row.classList.contains('menu-abajo')&&PAGINA!=='term'){l.style.maxHeight=Math.max(160,tog.getBoundingClientRect().top-16)+'px';return;}
     const r=l.getBoundingClientRect(),m=8;
     if(r.right>innerWidth-m){l.style.left='auto';l.style.right='0';}
     const r2=l.getBoundingClientRect();if(r2.left<m){l.style.right='auto';l.style.left='0';}};
@@ -11531,6 +11556,14 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['#plPanel','Los movimientos',`La lista de lo que se mueve, las calles ocupadas y quién espera. En ${B('⚙️ Qué se simula','suave')} eliges el día de ejemplo, vuelos reales o los tuyos.`],
       ['#simXp','Volarlo en X-Plane',`Si tienes X-Plane 12 en tu computador, aquí te pones en una PSN o en final, ves estos vuelos dentro del simulador y tu avión aparece en este mapa.`],
       VOLVER],
+    term:[ /* v160 */
+      [null,'🚶 Interior de la terminal',`Las dos terminales por dentro, en 3D. Caminas por donde quieras: puertas de la calle, check-in, filtros, migración, comidas, muelles y salas.`],
+      MENU,
+      ['.term-f','Los vuelos',`${B('Día de ejemplo','suave')} tiene un día completo. ${B('Hoy','suave')} usa los vuelos reales que ya conoce la aplicación.`],
+      ['.term-box','Elige quién eres',`Toca ${B('🚶 Caminar','suave')} y elige pasajero nacional, pasajero internacional o inspector. Después eliges el vuelo y la puerta por la que entras.`],
+      ['.term-box','Sigue la línea',`La línea del piso te lleva por cada paso: check-in, pasabordo, seguridad, migración, sala y avión. En cada control sale un botón para hacerlo. ${B('👣 Seguir la línea','suave')} camina solo.`],
+      ['.term-box','Pide otra ruta',`Con ${B('🧭 Ir a…','suave')} vas a cualquier sala, puerta, mostrador, banco, comida o salida, y con ${B('🚻 Baño','suave')} al más cercano. Acércate a la gente para hablar.`],
+      ['#termInfo','Qué es dato y qué es supuesto',`Aquí dice de dónde sale cada parte del modelo y qué es aproximado.`]],
     notam:[ /* v133 */
       [null,'📢 NOTAM del aeropuerto',`Aquí ves los avisos oficiales (NOTAM) que afectan a El Dorado: qué cierran o limitan, a qué hora y por cuánto tiempo.`],
       MENU,
@@ -12451,7 +12484,7 @@ var _leyTxt='';
 const leyItem=(c,f,txt,sim)=>`<span class="ly" title="${txt}"><i class="ly-${f}" style="--c:${c}">${sim||''}</i><em>${txt}</em></span>`;
 function leyItems(){
   const P=(typeof PAGINA!=='undefined'&&PAGINA)||MODO||'restr';
-  if(P==='edit'||P==='sim')return []; /* v154: en la simulación los colores se explican en su panel */
+  if(P==='edit'||P==='sim'||P==='term')return []; /* v154: en la simulación los colores se explican en su panel */
   const it=[];
   if(P==='plat'&&document.body.classList.contains('pl-multi'))return [leyItem('#22c55e','f','Llega'),leyItem('#f97316','f','Sale'),leyItem('#a855f7','f','Traslado'),leyItem('#facc15','f','Calle ocupada'),leyItem('#dc2626','r','Coinciden dos aviones')]; /* v129 */
   if(P==='notam'){ /* v133: solo los colores que hay ese día */
@@ -18977,6 +19010,59 @@ if(PAGINA==='sim')window.__simXp=(function(){
   usaEsc({ram:XPO.ram.map(r=>({n:r[0],lat:r[1],lon:r[2],rumbo:r[3],cat:r[4]})),calles:new Set(XPO.calles),pis:XPO.pis},`<a href="https://gateway.x-plane.com/airports/SKBO/show" target="_blank" rel="noopener">Escenario oficial ${XPO.pack} ↗</a>, hecho por ${esc(XPO.autor)}, del ${XPO.fecha.split('-').reverse().join('/')}`);
   pinta();
   return{puestos:()=>PUE,get esc(){return ESC;},guion,lugar,pedido,apt,compara,analiza,ponEsc,get estado(){return ES;},set vuelo(x){VUE=x;}};
+})();
+/* ===================== v160: INTERIOR DE LA TERMINAL (página terminal/) =====================
+   Un marco con terminal/interior.html (el modelo de src/terminal/3d/, armado con tools/terminal3d.sh dentro de la app de Swing gate) y
+   una barra propia. Aquí solo se arman los vuelos del día: el día de ejemplo (linBuildOper) o los de hoy (linBuildHoy, robot).
+   - `vuelos`: todo lo que va a una sala: {p: PSN, s: sala, z: nal/int, cd: aerolínea, an: nombre, m: modelo, c: categoría,
+     ll/sa: minuto en que llega a la PSN y en que sale, vl/vs: vuelo que llega y que sale, o/d: origen y destino}.
+   - `acc`: los de las PSN del Swing gate en el formato de esa app; `tk` los une con los de arriba. */
+if(PAGINA==='term')window.__term=(function(){
+  const SGP={'15':{nal:'C5'},'17':{nal:'C6',int:'B8'},'19':{nal:'C7A',int:'B7A'},'20':{nal:'C7B',int:'B7B'},'22':{nal:'C8',int:'B6'},'24':{nal:'C9',int:'B5'},'27':{int:'B3'}};
+  const K='psn_v160_term',bar=document.createElement('div'),box=document.createElement('div');
+  let fuente='ej',listo=false,ult='',D={vuelos:[],acc:[]};try{fuente=localStorage.getItem(K)==='hoy'?'hoy':'ej';}catch(e){}
+  bar.className='term-bar';box.className='term-box';
+  bar.innerHTML=`<b class="term-t">🚶 Interior de la terminal</b><div class="term-f" role="group" aria-label="Qué vuelos se usan"><button data-f="ej">Día de ejemplo</button><button data-f="hoy">Hoy</button></div><span class="term-n" id="termN" role="status"></span><button class="term-i" id="termInfo" aria-label="De dónde salen los datos">ⓘ<span> Fuentes</span></button>`;
+  box.innerHTML='<iframe id="termIf" title="Interior de la terminal en 3D"></iframe>';
+  document.body.append(bar,box);setTimeout(()=>{bar.append($('modoRow'));},0);
+  const marco=box.querySelector('iframe'),ahora=()=>{const d=new Date(Date.now()-5*3600e3);return d.getUTCHours()*60+d.getUTCMinutes();};
+  /* origen y destino por vuelo */
+  function lugares(){const M={};for(const s of (OPER&&OPER.salidas)||[])M['s'+s.v]=s.d||'';
+    if(fuente==='hoy'&&typeof RDAT!=='undefined')try{for(const d of RDAT.it?Object.values(RDAT.it.dias):[])for(const k of ['ll','sa'])for(const r of rdL(d[k])){const c=r[4]&&(typeof aeroNom==='function'?aeroNom(r[4]):r[4]);if(c)M[(k==='ll'?'l':'s')+perVueloStd(r[0])]=c;}}catch(e){}
+    return M;}
+  function arma(){
+    let ok=false;if(fuente==='hoy')try{ok=linBuildHoy();}catch(e){ok=false;}
+    const real=ok;if(!ok)linBuildOper();
+    const L=lugares(),q0=LIN.paso/60,V=[],A=[],mn=(i,x)=>x!=null?x:Math.round(i*q0);
+    for(const s of LIN.stays){if(s.carga||s.ga||!s.psn||/^carga$/.test(s.z||''))continue;const p=String(s.psn),sg=SGP[p];
+      if(!sg&&p[0]!=='F'&&!PSN_SALA[p])continue;
+      let z=s.z==='int'?'int':'nal';if(sg&&!sg[z])z=sg.nal?'nal':'int';
+      const ll=s.i0>0?mn(s.i0,real?null:s.mLl!=null?s.mLl+10:null):null,sa=real?(s.i1<1440/q0?mn(s.i1):null):s.mSa!=null?s.mSa:null;
+      if((ll==null||ll>=1440)&&sa==null)continue;
+      const v={p,s:sg?sg[z]:s.sala||'',z,cd:s.cd||'',an:(s.nom||'').replace(/ *\(.*/,''),m:s.modelo||'',c:s.cat||'C',ll:ll!=null&&ll<1440?ll:null,sa,vl:s.vin||'',vs:sa!=null?s.vuelo||'':'',o:L['l'+s.vin]||'',d:L['s'+s.vuelo]||''};
+      if(v.sa!=null&&v.ll!=null&&v.sa-v.ll<25)v.sa=v.ll+25;V.push(v);
+      if(sg){const r='t'+V.length,n=v.an?'Vuelo de '+v.an:'Sin número';
+        if(v.ll!=null)A.push({psn:p,acc:'des',tipo:z,ini:v.ll,dur:20,r,tk:p+'|d|'+v.ll,v:(v.vl||n)+(v.o?' · de '+v.o:'')});
+        if(v.sa!=null&&v.sa>15){const an=Math.min(z==='int'?60:40,v.ll!=null?v.sa-v.ll-22:99,v.sa);if(an>=10)A.push({psn:p,acc:'emb',tipo:z,ini:v.sa-an,dur:an,r,tk:p+'|e|'+v.sa,v:(v.vs||n)+(v.d?' · '+v.d:'')});}}
+    }
+    D={vuelos:V,acc:A,real};
+    bar.querySelectorAll('[data-f]').forEach(b=>{b.classList.toggle('on',b.dataset.f===fuente);b.setAttribute('aria-pressed',b.dataset.f===fuente);});
+    $('termN').textContent=fuente==='hoy'&&!real?'No hay vuelos de hoy por ahora: se usa el día de ejemplo.':`${V.length} aviones en salas y puertas${real?', con los vuelos de hoy':''}`;
+    return D;}
+  function manda(hora){if(!listo)return;marco.contentWindow.postMessage({term:1,vuelos:D.vuelos,acc:D.acc,t:hora?ahora():null},'*');}
+  function pon(f){fuente=f;try{localStorage.setItem(K,f);}catch(e){}arma();manda(true);if(f==='hoy'&&!D.real)trae();}
+  function trae(){$('termN').textContent='Trayendo los vuelos de hoy…';semrTrae().then(()=>{if(fuente==='hoy'){arma();manda(true);}}).catch(()=>arma());}
+  bar.querySelector('.term-f').onclick=e=>{const b=e.target.closest('[data-f]');if(b)pon(b.dataset.f);};
+  addEventListener('message',e=>{if(e.source!==marco.contentWindow||!e.data)return;if(e.data.termListo){listo=true;manda(true);}});
+  /* de dónde sale cada cosa */
+  const dl=document.createElement('dialog');dl.className='term-dl';dl.innerHTML=`<h3>De dónde sale este modelo</h3>
+    <p><b>Con dato:</b> el contorno de las dos terminales, los muelles y los puentes (OpenStreetMap, Overture Maps y la foto aérea Bogotá 2025 de IDECA, CC BY 4.0); la posición de cada PSN (este proyecto); las nueve puertas del piso 2, los mostradores por aerolínea, los servicios y las salas VIP (información pública del aeropuerto y de las aerolíneas); la cantidad de módulos de migración: 37 y 20 de Biomig a la salida, 33 y 29 a la llegada. El tramo del Swing gate es el mismo modelo de esa sección.</p>
+    <p><b>Supuesto:</b> no encontramos un plano oficial del interior. La forma de las filas, la cantidad de equipos de rayos X, los locales y su ubicación exacta, las bandas de cada vuelo, la numeración de las puertas de la Terminal 2, las alturas y la cantidad de pasajeros son aproximados.</p>
+    <p>No muestra procedimientos ni información reservada de seguridad. Sirve para orientarse y entrenar; no reemplaza la señalización del aeropuerto.</p><form method="dialog"><button>Entendido</button></form>`;
+  document.body.append(dl);$('termInfo').onclick=()=>dl.showModal();
+  /* 90-aviacion-general.js carga después: se arma cuando ya está todo */
+  setTimeout(()=>{arma();marco.src='interior.html';if(fuente==='hoy')trae();},0);
+  return {arma,pon,get D(){return D;},get fuente(){return fuente;},marco};
 })();
 /* ===== v83: aviación general =====
    La aviación general (y la de Estado: FAC, Ejército, Armada, Policía) opera en hangares privados,
