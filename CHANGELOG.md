@@ -2,6 +2,7 @@
 
 ## Swing gate: puertas de la sala C7/B7
 - La copia del Swing gate en tiempo real muestra las dos puertas de embarque de la sala C7/B7, que abren con su vuelo, y A17 en su lugar del plano.
+- La C8 y la C9 nacional piden también las esclusas A22 y A17.
 
 ## Swing gate: personas reales, cambios de sala con inspector y vuelos simulados
 - La copia del Swing gate en tiempo real lleva las reglas nuevas de la 19 y la 20 (B6 cerrada, sin rutas alternas ni desembarques que se crucen) y el desembarque con pasajeros en sala.
