@@ -26,7 +26,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
    <div class="v3man" hidden><button type="button" class="v3b v3ac" data-a="accion" hidden></button><button type="button" class="v3b v3ha" data-a="habla" hidden>💬 Hablar</button><button type="button" class="v3b v3pu" data-a="puerta" hidden></button><button type="button" class="v3b" data-a="corre" aria-pressed="false">🏃 Correr</button><button type="button" class="v3b" data-a="auto" aria-pressed="false" title="Camina solo por la línea del piso">👣 Seguir la línea</button></div>
    <div class="v3char" hidden role="dialog" aria-label="Conversación"><b></b><p aria-live="polite"></p><div></div></div>`;
   const $=q=>caja.querySelector(q),que=$('.v3que'),barra=$('.v3yo'),avi=$('.v3avi'),tar=$('.v3tar'),joy=$('.v3joy'),man=$('.v3man'),bPu=$('.v3pu'),bHa=$('.v3ha'),cha=$('.v3char'),$t=q=>tar.querySelector(q),$m=q=>man.querySelector(q);while(caja.firstChild)c.antes.before(caja.firstChild);
-  const sVu=que.querySelector('.v3vu select'),sIn=que.querySelector('.v3in select'),bSal=tar.querySelector('button'),bYa=$t('.v3yc'),bAc=$m('.v3ac'),sDe=barra.querySelector('.v3dest');let acc=null;
+  const sVu=que.querySelector('.v3vu select'),sIn=que.querySelector('.v3in select'),bSal=tar.querySelector('button'),bYa=$t('.v3yc'),bAc=$m('.v3ac'),bAu=$m('[data-a=auto]'),sDe=barra.querySelector('.v3dest');let acc=null;
   const tactil=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0;
   const hh=t=>api.hhmm(Math.ceil(t-1e-6)),nomP=id=>PID[id]?'este control':id==='PA'||id==='PB'?(api.puntaSala(c.t()).tipo==='nal'?'C7':'B7')+id[1]:nomPuerta(id),nomV=v=>v.nom==='sin número'?'vuelo sin número':v.nom;
 
@@ -159,7 +159,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   const pasa=id=>PID[id]?VJ.costo(id):rol==='ins'?(api.st().danos||{})[id]==='c'?Infinity:esta(id)?0:EMER8[id]||SERV[id]?60:3:esta(id)?0:Infinity;
   function adonde(){const t=c.t();if(VJ.v&&!via&&VJ.paso()?.k==='swing'){const w=deSwing();if(w)via={i:w.i}}
     if(via&&via.fin&&VJ.v&&VJ.paso()?.k==='swing'){via=null;VJ.sigue()}
-    const v=viaV(),mt=VJ.dest||(!tur&&!(via&&VJ.paso()?.k==='swing')?VJ.meta():null);if(mt)return mt;
+    const v=viaV(),mt=VJ.dest||(!tur&&!(via&&VJ.paso()?.k==='swing')?VJ.meta():null);if(mt)return VJ.otra(mt,yo);
     if(tur){const q=tur.pend()[0];if(!q)return null;if(q.rev){const i=q.v.findIndex(x=>!x),p=q.P[i<0?0:i];return {P:[[p[0],p[2]?Y8:Y47,p[1]]],n:p[3]?'Revisa: '+p[3]:'Revisa aquí',cl:'r'+q.rev.id+i}}return {P:[[q.m.x,q.m.f?Y8:Y47,q.m.z]],n:'',cl:'p'+q.id+q.h}}
     if(!v)return null;if(v.llega){const x=[...v.tr].reverse().find(x=>x.ok&&x.t<=t+.01)||v.tr.find(x=>x.ok);return {P:[[147.5,Y47,v.a.tipo==='int'?-11:11.4]],n:v.a.tipo==='int'?'Migración':'Llegadas nacionales',g:x?x.c.c.P:v.base.c.P,cl:'l'}}
     const S=v.S;if(t<v.iniAb){const b=S.bl[S.bl.length-1];return {P:[[(b.x0+b.x1)/2,S.f?Y8:Y47,b.a]],n:'Sala '+api.sala(v.a),g:v.ing.P,cl:'s',sala:1}}
@@ -177,6 +177,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
     const tx=`${ROL[rol][0]} ${L.n} · ${niv}`,s=barra.firstChild;if(s.textContent!==tx)s.textContent=tx;
     /* tareas o recorrido */
     let h='',sal=null,Q=[];const falta=linea?Math.max(0,Math.round(largo(linea)*(fuera?1/K:1))):0;const jh=!tur||VJ.dest?VJ.hud(t,falta,cerr):null;let ya1=false;
+    bAu.classList.toggle('sin',!linea&&!auto);
     acc=VJ.accion(yo,t);
     if(tur){const P=tur.pend().slice(0,4);h=P.length?P.map((q,i)=>{const tarde=t>q.hi+.5;return `<div class="${i?'':'ya'}${tarde?' tar':''}"><b>${i+1}</b> ${mayus(tarea(q))} · ${tarde?`${Math.ceil(t-q.hi)} min tarde`:q.lo>t+1&&!i?`desde las ${hh(q.lo)}`:`antes de las ${hh(q.hi)}`}${!i&&falta>2?` · a ${falta} m`:''}</div>`}).join(''):'<div class="ya">No quedan cambios hoy.</div>';const j=tur.sig(t);if(j)sal=[j,`⏩ Ir a las ${hh(j)}`];
       const vis=new Set();P.forEach((q,i)=>{if(q.rev){if(!i&&meta)Q.push(['1 · Revisar',meta.P[0][0],meta.P[0][1]+1.9,meta.P[0][2],'#b45309']);return}if(vis.has(q.id))return;vis.add(q.id);const d=TODAS[q.id];Q.push([`${i+1} · ${q.ab?'Abrir':'Cerrar'} ${nomP(q.id)}`,d.x,(ALTA(q.id)?Y8:Y47)+(i?2.9:3),d.z,i?'#374151':q.ab?'#0b7a4b':'#b3261e'])})}

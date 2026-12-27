@@ -64,7 +64,7 @@ export const BANOS_T=[[2,166,184,-90,-81,'v+','Baños del hall internacional'],[
   [1,130,146,-66,-59,'v+','Baños de llegadas'],[1,-46,-39,-14,-2,'u+','Baños de llegadas nacionales'],[1,152,168,-112,-104,'v+','Baños de reclamo internacional'],[1,-104,-97,40,54,'u+','Baños de reclamo nacional'],[4,836,852,-104,-97,'v+','Baños de la Terminal 2']];
 /* otros lugares a los que se puede pedir ruta: [grupo, nombre, u, v, y] */
 export const SITIOS=[
-  ['Servicios','Punto de información',-6,-55,P2],['Servicios','Oratorio',188,-58,P2],['Servicios','Cajeros automáticos, hall internacional',179,-79,P2],['Servicios','Cajeros automáticos, hall nacional',-60,64,P2],['Servicios','Sanidad y vacunación',182,-62,P1],['Servicios','Objetos perdidos',172,-62,P1],['Servicios','Guardaequipaje',-36,62,P1],
+  ['Servicios','Punto de información',-6.5,-60,P2],['Servicios','Oratorio',188,-58,P2],['Servicios','Cajeros automáticos, hall internacional',179,-79,P2],['Servicios','Cajeros automáticos, hall nacional',-60,64,P2],['Servicios','Sanidad y vacunación',182,-62,P1],['Servicios','Objetos perdidos',172,-62,P1],['Servicios','Guardaequipaje',-36,62,P1],
   ['Comida','Plazoleta de comidas, piso 3',-82,8,P3],['Comida','Comidas de la sala azul',-84,-128,P2],['Comida','Comidas del muelle D',-58,150,P2],
   ['Salas VIP','El Dorado Lounge',304,-128.5,P2],['Salas VIP','Copa Club',243,-120,P2],['Salas VIP','LATAM y Avianca, piso 3 del muelle A',200,-121,P2],['Salas VIP','Centurion Lounge',168,-124.5,P2],['Salas VIP','Avianca nacional',-126,166,P2],['Salas VIP','Amex, muelle D',-358,195.5,P2],
   ['Salir','Taxis, puerta 5',4,-44,P1],['Salir','Bus a la Terminal 2',152,-45,P1],['Salir','Buses y TransMilenio, puerta 4',43.6,-45,P1]];

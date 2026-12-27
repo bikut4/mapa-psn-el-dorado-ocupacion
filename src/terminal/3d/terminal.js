@@ -41,10 +41,12 @@ export function creaTerminal(E,Lote,lienzo,letrero){
 
   /* ---- letreros ---- */
   const mem={};
-  const mat=(k,f)=>mem[k]=mem[k]||new T.MeshBasicMaterial({map:f(),toneMapped:false,side:T.DoubleSide});
+  const mat=(k,f)=>mem[k]=mem[k]||new T.MeshBasicMaterial({map:f(),toneMapped:false});
   const plano=(z,m,u,v,y,g,w,h)=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),m);p.position.set(X(u),y,Z(v));p.rotation.y=g;p.updateMatrix();p.matrixAutoUpdate=false;z.G.add(p);return p};
   const GIRO={'v+':0,'v-':Math.PI,'u+':Math.PI/2,'u-':-Math.PI/2};
-  const nom=(z,t,u,v,y,dir,w=3,c=AZ,r=5)=>plano(z,mat('n'+t+c+r,()=>letrero(t,c,'#fff',r>6?640:320,64*(r>6?1.25:1))),u,v,y,GIRO[dir],w,w/r);
+  /* respaldo: por detrás el letrero se ve liso, no con las letras al revés */
+  const dorso=(z,u,v,y,dir,w,h)=>{const o=dir[0]==='v',a=w*K/2,d=dir[1]==='+'?-1:1,e=d*.05,f=d*.012;z.s(N.azul,o?u-a:u+Math.min(e,f),o?u+a:u+Math.max(e,f),y-h/2,y+h/2,o?v+Math.min(e,f):v-a,o?v+Math.max(e,f):v+a)};
+  const nom=(z,t,u,v,y,dir,w=3,c=AZ,r=5)=>{dorso(z,u,v,y,dir,w,w/r);return plano(z,mat('n'+t+c+r,()=>letrero(t,c,'#fff',r>6?640:320,64*(r>6?1.25:1))),u,v,y,GIRO[dir],w,w/r)};
   /* letrero colgado de señalización, que se lee por la cara que mira a dir: cuadros de color con la letra del muelle y texto */
   const senal=(z,u,v,dir,filas,y=3.1,w=5.2)=>{const k='s'+JSON.stringify(filas),h=w*.13*filas.length+.12,m=mat(k,()=>lienzo(768,filas.length*100+20,(g,W,H)=>{g.fillStyle=AZ;g.fillRect(0,0,W,H);g.textBaseline='middle';filas.forEach((f,i)=>{let x=18;const y=10+i*100+50;for(const [t,c] of f.c||[]){g.fillStyle=c;g.beginPath();g.roundRect(x,y-38,76,76,12);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font='800 56px system-ui,sans-serif';g.fillText(t,x+38,y+3);x+=88}g.textAlign='left';g.fillStyle='#fff';let q=50;g.font=`700 ${q}px system-ui,sans-serif`;const a=g.measureText(f.t).width;if(a>W-x-24){q*=(W-x-24)/a;g.font=`700 ${q}px system-ui,sans-serif`}g.fillText(f.t,x+6,y+3)})}));
     plano(z,m,u,v,y,GIRO[dir],w,h);const o=dir[0]==='v';z.s(N.azul,o?u-w/2/K*K:u-.05,o?u+w/2:u+.05,y-h/2,y+h/2,o?v-(dir[1]==='+'?.12:-.02):v-w/2,o?v+(dir[1]==='+'?-.02:.12):v+w/2);for(const d of [-w*.4,w*.4])z.s(M.aluminio,(o?u+d:u)-.02,(o?u+d:u)+.02,y+h/2,y+h/2+1.2,(o?v:v+d)-.02,(o?v:v+d)+.02)};

@@ -76,6 +76,9 @@ export function creaViaje(c,E,VU,api){
   function salas(n){const M={B2:['B2'],B1:['B1'],A1:['A1'],A2:['A2','A3'],A4:['A4'],A5:['A5'],A6:['A6'],A8:['A8'],A10:['A10'],A11:['A11','A12'],A13:['A13','A14'],D14:['D14','D15A']}[n.k]||[n.k];return M.map(k=>[k,n])}
   const menu=()=>`<option value="">🧭 Ir a…</option>${v||dest?`<option value="-">${v?'Volver a la ruta de mi vuelo':'Quitar la ruta'}</option>`:''}`+G.map(([g,L])=>`<optgroup label="${g}">${L.map((q,j)=>`<option value="${g}|${j}">${q[0]}</option>`).join('')}</optgroup>`).join('');
   function ve(k){if(!k||k==='-'){dest=null;c.toca();return}const [g,j]=k.split('|'),q=(G.find(x=>x[0]===g)||[0,[]])[1][+j];if(!q)return;dest={n:q[0],P:[q[1]],cl:'d'+k};c.toca()}
+  /* entre las dos terminales no se camina: si el destino queda en la otra, la línea lleva al paradero del bus */
+  const enT2=x=>U(x)>650;
+  function otra(m,o){if(!m.P.length||m.P.some(p=>enT2(p[0])===enT2(o.x)))return m;const s=TR.puntos.find(s=>s.t==='bus'&&enT2(X(s.u))===enT2(o.x));return s?{P:[pt(s.u,s.v,s.y)],n:'Bus a la Terminal '+(s.a==='T2'?2:1),cl:m.cl+'b',g:null}:m}
   const meta=()=>{if(dest)return dest;const p=paso();return p&&p.P?{P:p.P,n:p.k==='sala'?'Sala '+sala(v):p.n.length>34?p.n.slice(0,33)+'…':p.n,cl:'t'+i,g:null}:null};
   /* lo que avanza solo al llegar */
   function cuadro(dt,o,t){if(cinta){cinta.T+=dt;if(cinta.T>5&&!hecho[cinta.k]){hecho[cinta.k]=1;c.dice('✓ Puedes pasar. Recoge tus cosas al otro lado.');av('filtro')}if(cinta.T>16)cinta=null}
@@ -89,5 +92,5 @@ export function creaViaje(c,E,VU,api){
   const corto=x=>({check:'Check-in',lector:'Pasabordo',filtro:'Seguridad',EM:'Migración',IN:'Migración',sala:'Sala',abordo:'Abordar',avion:'Avión',swing:v.llega?'Pasillo':'Sala',maleta:'Maleta',ad:'Salida',fin:'Calle'})[x.k];
   /* respuesta de un pasajero de estos vuelos */
   function dondeVa(q,k,t,o){const n=al(q);if(q.llega)return uno([`Acabo de llegar en el ${n}${q.otro?' de '+q.otro:''}. Voy por mi maleta.`,`Vengo del ${n}. ¿Por aquí se sale?`]);if(o.sent)return `Espero el ${n}${q.otro?' a '+q.otro:''}. Sale a las ${h(q.fin)}.`;return t>q.iniAb?`Voy de afán: el ${n} ya está embarcando en la ${sala(q)}.`:`Voy para la sala ${sala(q)}, a tomar el ${n}${q.otro?' a '+q.otro:''}.`}
-  return {opciones,dame,entradas,libres,empieza,paso,sigue,pasa,costo,porque,accion,meta,menu,ve,hud,cuadro,dondeVa,sala,lugarIni,quita(){v=null;P=[];dest=null;cinta=null;hecho={}},yaCheck(){if(paso()&&paso().k==='check'){hecho.check=1;sigue();c.dice('Listo: ya tienes tu pasabordo en el celular.')}},get v(){return v},get cinta(){return cinta},get dest(){return dest},get hecho(){return hecho},get P(){return P},get i(){return i},set i(x){i=x}}
+  return {opciones,dame,entradas,libres,empieza,paso,sigue,pasa,costo,porque,accion,meta,otra,menu,ve,hud,cuadro,dondeVa,sala,lugarIni,quita(){v=null;P=[];dest=null;cinta=null;hecho={}},yaCheck(){if(paso()&&paso().k==='check'){hecho.check=1;sigue();c.dice('Listo: ya tienes tu pasabordo en el celular.')}},get v(){return v},get cinta(){return cinta},get dest(){return dest},get hecho(){return hecho},get P(){return P},get i(){return i},set i(x){i=x}}
 }
