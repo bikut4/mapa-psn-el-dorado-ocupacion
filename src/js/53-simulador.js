@@ -57,7 +57,7 @@ if(PAGINA==='sim')window.__sim=(function(){
   const gl=cv.getContext('webgl2',{antialias:!TACT||devicePixelRatio<2,alpha:false,stencil:true,powerPreference:'high-performance'});
   document.querySelector('#plPanel .tv-head b').textContent='🎮 Simulación 3D';
   $('plTodo').title='Ver todo el aeropuerto';
-  $('plNota').textContent='Simulación para analizar y entrenar, no una autorización de rodaje. La altura de los edificios, la ciudad, los equipos y los colores de cada aerolínea son aproximados. Los puestos se compararon con el escenario oficial de X-Plane.';
+  $('plNota').textContent='Simulación para analizar y entrenar, no una autorización de rodaje. El contorno de los edificios, las vías, las puertas de embarque y la ciudad son datos reales; sus alturas y fachadas, los mástiles de luz, los vehículos, el tránsito y los colores de cada aerolínea son aproximados. Los puestos se compararon con el escenario oficial de X-Plane. Datos: © colaboradores de OpenStreetMap, Overture Maps, Esri Community Maps, Google Open Buildings y Microsoft; contiene datos modificados de Copernicus Sentinel 2026; relieve de Mapzen y SRTM.';
 
   /* ---------- lo que se sube a la tarjeta gráfica (las formas y materiales están en 52b-sim-mundo.js) ---------- */
   const W3=window.__mundo,CI=window.__ciudad,EN=window.__ent,{G,MA,TORRE,SH,AER,IND,AT}=W3,met=W3.met;

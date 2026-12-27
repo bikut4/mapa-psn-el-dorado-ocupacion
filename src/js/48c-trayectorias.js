@@ -34,9 +34,7 @@ if(PAGINA==='sim')window.__tray=(function(){
   const PROPIO=new Set(['F10','G1','E15A','80','36']); /* en X-Plane están al revés, en otro lado o encima de la vecina */
   /* 62 a 68: plataforma nueva, que X-Plane no tiene. Sale del plano de la AIP que ya usa 10b: carril que sigue la C, eje de
      cada puesto y barra donde para el tren de nariz [y del eje, x de la barra, x del carril] */
-  const AIP=(x,y)=>{const m=OBRA.MZ;return met([m[0]*x+m[2]*-y+m[4],m[1]*x+m[3]*-y+m[5]]);};
-  const NUE={'62':[784,1367],'63':[743.6,1367],'64':[703.5,1367],'65':[708.5,1490.5],'66':[753.2,1491.7],'67':[797.8,1491.7],'68':[852.5,1491.7]};
-  const carril=id=>{const n=NUE[id];if(!n)return null;return(id==='68'?[[1340,848.7],[1400,848.7],[1415,850],[1441,852.5],[1475,852.5]]:[[1340,848.7],[1398,848.7],[1410,846],[1420,840],[1427,830],[1429,818],[1429,n[0]]]).map(p=>AIP(...p));};
+  const AIP=(x,y)=>met(OBRA.punto(x,y)),NUE=OBRA.NUE,carril=id=>{const l=OBRA.carril(id);return l&&l.map(met);};
   {const R=__plat.red,D=__plat.PLT.psn;for(const id in NUE)if(D[id]&&R.ent['62']!==undefined){R.ent[id]=R.ent['62'];D[id]={...D['62']};}}
   /* retoques de menos de 4 m [adelante, derecha] donde dos vecinas que se usan a la vez quedaban rozándose */
   const AJU={'83':[0,-2.5],'77':[-1,-4],'E18':[-3,6]};

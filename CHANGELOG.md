@@ -1,5 +1,18 @@
 # Historial
 
+## v156 — El aeropuerto y la ciudad como son
+- **Edificios reales.** Terminal 1, Terminal 2, carga y los demás edificios salen de su contorno en mapas abiertos, no de cajas de
+  relleno. Las alturas y las fachadas son aproximadas.
+- **Por fuera, Bogotá.** Avenida El Dorado, viaducto de Salidas, glorietas, parqueaderos, barrios, humedales y cerros en su sitio,
+  con carros que circulan. Se quitó el bosque.
+- **Puentes de embarque.** Cada uno sale de la puerta que le corresponde en el mapa y ya no se montan entre sí. En 6 PSN (26, 50, 79,
+  84, F9 y F10) el puente pasaría por encima de un avión o no tiene dónde recogerse, así que se ven escaleras.
+- **Los vehículos ya no aparecen de la nada.** Tractores, bandas, equipaje, combustible, comida, buses y escaleras salen de su puesto
+  de espera, van por la vía de servicio, ceden el paso a los aviones y vuelven. La cantidad y los tiempos son supuestos.
+- **Luz del día.** El sol sigue la fecha y la hora de Bogotá y todas las sombras salen de él. De noche alumbran 57 mástiles, y cada
+  avión hace la sombra que le corresponde según el mástil más cercano. La ubicación y la altura de los mástiles (25 m) son supuestas.
+- **PSN 65 a 68 por la calle C**, como dice la AIP, también en **Plataforma y spots**. Antes salían por la B11.
+
 ## v155 — Simulación más real, sin aviones encimados
 
 - **Ningún avión queda encima de otro.** Cada avión se mueve con su tamaño real y nadie arranca hasta que su recorrido

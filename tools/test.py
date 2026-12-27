@@ -206,7 +206,7 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           r.push(X.analiza({x:o.x.r.pts[3][0],y:o.x.r.pts[3][1],alt:0,h:0,cat:'C',vel:5}).length>0);
           /* v155: en todo el día, cada media hora, ningún avión encima de otro ni nadie remolcado por el aire */
           let en=0;for(let t=0;t<86400;t+=1800){const Q=S.aviones(t).filter(a=>a.alt<1).map(a=>({x:a.x/SC,y:a.y/SC,c:__tray.cuerpo(__tray.dim(a.mod,a.cat),a.x/SC,a.y/SC,a.h)}));for(let i=0;i<Q.length;i++)for(let j=0;j<i;j++)if(Math.hypot(Q[i].x-Q[j].x,Q[i].y-Q[j].y)<90&&__tray.sepa(Q[i].c,Q[j].c)<-.3)en++;}
-          r.push(en===0&&V.ops.length>900&&!V.ops.some(o=>o.k==='T'&&o.tr.T.z.some(z=>z>1)));S.cam('plano');r.push(!document.getElementById('plLienzo').hidden);return r.map(Number).join('');})()""")
+          r.push(en===0&&__serv.PUE.size>55&&__serv.RED.N.length>300&&__ciudad.MAS.length>40&&V.ops.length>900&&!V.ops.some(o=>o.k==='T'&&o.tr.T.z.some(z=>z>1)));S.cam('plano');r.push(!document.getElementById('plLienzo').hidden);return r.map(Number).join('');})()""")
         if s3!='111111111' or not pg.is_visible('#simCam' if pg.evaluate('__sim.webgl') else '#plPanel'):errs.append('simulación 3D: '+s3)
         # v151: Centro de turno: el ejemplo, mismo cálculo de cierres que el mapa, conflictos, reubicar, novedades y nada se desborda
         pg.goto(U+'turno/index.html');pg.wait_for_timeout(400);tur=pg.is_visible('.guia');pg.click('[data-a=gS]')

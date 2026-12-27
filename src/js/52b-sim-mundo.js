@@ -385,6 +385,7 @@ void main(){vec2 p=w.xz,U=(p-MR.xy)/MR.zw;float f=length(fwidth(p));vec4 m=vec4(
  /* pasto */
  float a=fb(p*.011),b=fb(p*.07+3.),g=ru(p*1.9)*.5+ru(p*6.3)*.5,ce=clamp(1.-f*2.,0.,1.);
  vec3 fs=suelo(p),fl=pow(fs,vec3(2.1))*1.35;float veg=smoothstep(-.015,.035,fs.g-.5*(fs.r+fs.b));
+ {float lu_=dot(fl,vec3(.33));fl=mix(fl,vec3(lu_),.30)/(1.+3.2*max(0.,lu_-.10));fs=min(fs,vec3(.46));}
  vec3 pas=mix(vec3(.052,.082,.027),vec3(.112,.128,.050),smoothstep(.35,.7,a*.6+b*.45));pas=mix(pas,vec3(.165,.145,.075),smoothstep(.58,.78,b*.6+a*.45)*.45);pas*=mix(1.,.68+.62*g,ce);vec2 q1=enpista(p,pi1),q2=enpista(p,pi2);
  pas=mix(pas,fl*(.75+.5*g)*1.1,.35*veg);pas*=.70+1.1*dot(fs,vec3(.33))*veg+.33*(1.-veg);pas*=1.+.05*sign(sin(q1.y*.35))*(1.-smoothstep(2.,8.,f))*step(abs(q1.y),150.);
  /* donde el satélite no ve pasto (patios, techos): su propio color, con grano de suelo duro */
