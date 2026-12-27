@@ -241,7 +241,7 @@ if(PAGINA==='sim')window.__tray=(function(){
         let d=0,por=null,ig=null;const TOP=3000;it.log=it.log||[];
         for(let n=0;n<400;n++){
           if(mejor&&d+T.n>=mejor.c)break;
-          const v={T,t0:t0+d-(o.k==='L'?T.tp:0),w:0,o},malo=(q,f)=>{if(window.__tz===o.k+o.psn)console.log(o.k+o.psn,o.v,p.w,'d',d,'+',Math.round(q),f?f.tipo+' '+f.o.k+f.o.psn+' '+f.o.v+' '+(f.x|0)+','+(f.y|0):'pista');por=por||f;d+=Math.max(6,Math.ceil(q));};
+          const v={T,t0:t0+d-(o.k==='L'?T.tp:0),w:0,o},malo=(q,f)=>{por=por||f;d+=Math.max(6,Math.ceil(q));};
           /* pista */
           if(o.k==='L'){const tp=v.t0+T.tp,x=pistaLibre(p.w,tp-25,tp+T.lib,tp);if(x){malo(Math.max(x.b-(tp-25),x.tp+C.sep-tp)+1,null);continue;}}
           else if(o.k==='S'){let k=0;for(let g=0;g<20;g++){const a=v.t0+T.esp+k,x=pistaLibre(p.w,a,v.t0+T.aire+k+8,v.t0+T.roll+k);if(!x)break;k+=Math.ceil(Math.max(x.b-a,x.tp+C.sep-(v.t0+T.roll+k)))+1;}

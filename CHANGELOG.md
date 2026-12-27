@@ -1,5 +1,20 @@
 # Historial
 
+## v155 — Simulación más real, sin aviones encimados
+
+- **Ningún avión queda encima de otro.** Cada avión se mueve con su tamaño real y nadie arranca hasta que su recorrido
+  está libre. En el día de ejemplo se pasó de 264 cruces a un solo roce de 5 segundos (E14 con E15A, 22:50).
+- **Remolques corregidos.** El avión remolcado sigue siendo el mismo, va halado por un tractor y ya no se dibuja
+  despegando y aterrizando otra vez. La salida se empuja con tractor y barra hasta el spot.
+- **Posiciones corregidas.** Los aviones quedan en el puesto del escenario oficial de X-Plane cuando existe, con la nariz
+  al menos a 5 m del edificio. La 62 a la 68 siguen el plano de la AIP y entran por la calle C.
+- **Imagen nueva**: aviones con ventanas, puertas, motores, tren y el nombre de la aerolínea; puentes que se acoplan al
+  llegar y se retiran antes de salir; tractores, bandas, carros de equipaje, combustible y escaleras; losas de concreto,
+  asfalto con caucho, pasto, terminal de vidrio, hangares, ciudad y cerros; sombras según la hora y luces de noche.
+- Si un vuelo no cabe en su PSN por el avión vecino, pasa a la PSN compatible más cercana (12 en el día de ejemplo). Tres
+  movimientos no se dibujan porque no encontraron espacio.
+- Necesita WebGL 2 (los navegadores de los últimos años). Si el equipo no lo tiene, queda el mapa plano.
+
 ## v154 — Simulación 3D y X-Plane, una sección nueva
 Está en el menú de inicio y en **☰ Menú**. Las demás secciones siguen igual.
 - **El día completo en 3D**: aterrizajes, rodaje, empujes, despegues y aviones parqueados, con las mismas rutas, esperas, NOTAM y
