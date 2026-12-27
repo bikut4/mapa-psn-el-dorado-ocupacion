@@ -1,5 +1,21 @@
 # Historial
 
+## v157 — Vehículos en su sitio, zona de motores, luces y señaleros
+- **Los vehículos vuelven a su zona.** Cada uno sale de su puesto de espera, trabaja y regresa. No esperan en las calles de rodaje: antes
+  de cruzar, aguardan a que el cruce esté libre. Sus zonas quedaron pintadas en el piso y lejos de por donde barre un avión. Cuando no
+  hay cómo atender un turno sin estorbar, ese vehículo no sale (pasa en cerca de 1 de cada 7 turnos).
+- **Hangar y recinto de motores.** La G2 tiene su hangar de 74 × 73 m, por dentro y por fuera. La G1 tiene el recinto de tres paredes
+  acústicas, con deflector al fondo. Un avión sale remolcado del hangar, prueba motores y vuelve, a las 09:00 y a las 21:00 (supuesto).
+  El botón «🔧 Prueba de motores» lleva allá. Los vuelos de itinerario ya no pernoctan en la G1 ni en la G2 dentro de la simulación.
+- **Luces de los aviones según lo que hacen**: baliza con motores prendidos, navegación, estroboscópicas en pista y en vuelo,
+  aterrizaje, rodaje y logo. Los vehículos llevan baliza ámbar y farolas.
+- **Señaleros.** Uno al frente y uno en cada punta de ala, 2 minutos antes de cada llegada, como pide el estándar de OPAIN. En las salidas
+  y remolques caminan con el avión y se van en el tractor. En la prueba de motores hay señalero y vigía con extintor.
+- **Puentes de embarque.** Se revisó el largo de todos: los de Terminal 2 salen de su brazo real y la 36, que pedía más de 45 m, usa
+  escaleras.
+- **Ciudad.** Solo queda la cercanía del aeropuerto, y el botón «🏙 Quitar la ciudad» deja solo el aeropuerto.
+- **Más textura**: huellas de rueda, aceite, juntas y parches en losas y asfalto, techos, fachadas y paneles de los aviones.
+
 ## v156 — El aeropuerto y la ciudad como son
 - **Edificios reales.** Terminal 1, Terminal 2, carga y los demás edificios salen de su contorno en mapas abiertos, no de cajas de
   relleno. Las alturas y las fachadas son aproximadas.

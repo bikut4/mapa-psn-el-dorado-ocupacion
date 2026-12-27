@@ -50,13 +50,16 @@ if(PAGINA==='sim')window.__tray=(function(){
   /* un edificio debajo del avión parqueado */
   const choca2=s=>!limpio(s.x,s.y,s.h,s.q)||[0,Math.PI].some(g=>choca1(s.x,s.y,s.h+g)<s.q.L/2+1)||[1,-1].some(g=>choca1(s.x,s.y,s.h+g*Math.PI/2)<s.q.B/2);
   function base(id){
+    /* zona de motores (v157): la G2 en el eje del hangar y la G1 dentro del recinto, mirando hacia la salida: el chorro da contra el
+       muro de atrás. Así lo describe el fabricante (el avión entra y gira adentro) y así está en X-Plane */
+    const Z=window.__ent&&(id==='G2'?[__ent.HAN,36.5,0]:id==='G1'?[__ent.GRE,42,Math.PI]:null);if(Z&&!BAS[id]){const p=Z[0].en(Z[1],0);BAS[id]={x:p[0]+7000/SC,y:p[1]+4300/SC,h:Z[0].h+Z[2],xp:0};}
     if(BAS[id])return BAS[id];const g=GEO.pos[id],[x,y]=met([g.x,g.y]),h=((g.rot||0)-90)*rad;let m=null;
     if(!PROPIO.has(id))for(const [n,la,lo,r] of XPO.ram){if(n.toUpperCase()!==id)continue;const X=((lo-GEO.lon0)*GEO.KX-GEO.EMIN)*GEO.S/SC,Y=(GEO.NMAX-(la-GEO.lat0)*GEO.KY)*GEO.S/SC,d=hip(X-x,Y-y);if(d<75&&(!m||d<m.d))m={x:X,y:Y,h:(r-90)*rad,d,xp:1};}
     return BAS[id]=m||{x,y,h,xp:0};}
   function SITIO(id,q){ /* q = dim() */
     const k=id+q.k;let s=SIT.get(k);if(s)return s;
     if(NUE[id]){const n=NUE[id],p=AIP(n[1],n[0]),z=AIP(1429,n[0]),l=hip(p[0]-z[0],p[1]-z[1]),u=[(p[0]-z[0])/l,(p[1]-z[1])/l];s={id,x:p[0]-u[0]*q.nariz,y:p[1]-u[1]*q.nariz,h:Math.atan2(u[1],u[0]),q,xp:0};s.c=cuerpo(q,s.x,s.y,s.h);SIT.set(k,s);return s;}
-    const b=base(id),c=Math.cos(b.h),e=Math.sin(b.h);
+    const b=base(id),c=Math.cos(b.h),e=Math.sin(b.h);if(id==='G1'||id==='G2'){const f=id==='G1'?-Math.max(0,q.L-45)*.3:0;s={id,x:b.x+c*f,y:b.y+e*f,h:b.h,q,xp:0};s.c=cuerpo(q,s.x,s.y,s.h);SIT.set(k,s);return s;}
     /* de frente y con los hombros del avión */
     const D=Math.min(...[0,3,-3].map(o=>choca1(b.x-e*o,b.y+c*o,b.h))),f0=b.xp?Math.min(0,D-q.L/2-5):Math.min(D<90&&!/^(3[67]|E15D|80)$/.test(id)?16:0,D-q.L/2-5);let f=f0;
     /* la nariz para antes de la vía de servicio que pasa por delante (vía real, 52a), si para eso basta con correrlo unos metros */
@@ -76,6 +79,12 @@ if(PAGINA==='sim')window.__tray=(function(){
     for(let i=0;i<=n;i++){const t=i/n,v=1-t,p=v*v*v,q=3*v*v*t,r=3*v*t*t,s=t*t*t;o.push([p*A[0]+q*a[0]+r*b[0]+s*B[0],p*A[1]+q*a[1]+r*b[1]+s*B[1]]);}return o;}
   const dirEn=(P,c,s)=>{const a=en(P,c,s-3),b=en(P,c,s+3),l=hip(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l];};
   const alarga=(P,m)=>{const n=P.length,a=P[n-1];let i=n-2;while(i>0&&hip(P[i][0]-a[0],P[i][1]-a[1])<8)i--;const l=hip(a[0]-P[i][0],a[1]-P[i][1])||1;return[...P,[a[0]+(a[0]-P[i][0])/l*m,a[1]+(a[1]-P[i][1])/l*m]];};
+  /* al recinto de motores: entra por un costado, da la vuelta adentro y queda mirando hacia la salida */
+  function entraGRE(R,s){const Z=__ent.GRE,q=s.q,r=q.B>45?Math.min(16,38-q.B/2):12,la=Math.max(0,Math.min(14,34-q.B/2)),X=(d,l)=>{const p=Z.en(d,l);return[p[0]+7000/SC,p[1]+4300/SC];},f=-Z.de(s.x-7000/SC,s.y-4300/SC)[0],fo=Math.min(56,90-r-q.B/2),o=[];
+    const P=limpia(R),c=largo(P),k=Math.max(0,c[c.length-1]-(q.B>45?70:50)),A=en(P,c,k),B=X(4,la),h=[Math.cos(Z.h),Math.sin(Z.h)];o.push(...P.filter((_,i)=>c[i]<k-1),...curva(A,dirEn(P,c,k),B,h,.5),X(fo,la));
+    for(let i=1;i<=20;i++){const a=i/20*Math.PI;o.push(X(fo+Math.sin(a)*r,la-r+Math.cos(a)*r));}
+    const l1=la-2*r,d1=-f;for(let i=1;i<=12;i++){const g=i/12;o.push(X(fo+(d1-fo)*g,l1*(1-g*g*(3-2*g))));}
+    return limpia(o);}
   /* de la calle (que termina frente a la PSN) a la línea de parqueo; devuelve el recorrido del centro del avión */
   function entraA(R,s){
     const q=s.q,h=[Math.cos(s.h),Math.sin(s.h)],F=[s.x,s.y],P=suave(alarga(R,70)),c=largo(P);let m=null;
@@ -154,9 +163,9 @@ if(PAGINA==='sim')window.__tray=(function(){
     /* entrada al revés: arranca en la punta de atrás, ya alineado con la calle */
     const h0=Math.atan2(A[1][1]-A[0][1],A[1][0]-A[0][0]),K=arrastra(entraA(A,s),q,h0,s.h);K[K.length-1]=[s.x,s.y,s.h];K.reverse();
     return{K,A:suave(A),sig,hala,s};}
-  const NUD=.5144;
+  const NUD=.5144,PRU=[9*3600,21*3600]; /* a qué hora sale el avión hacia el recinto de motores (supuesto) */
   function recorre(o,x,w){ /* con hora 0 = toca la pista (llegada) o empieza a moverse */
-    const q=dim(o.mod,o.cat),rem=o.k==='T'&&C.tr==='rem',jal=o.k==='L'&&lleva(o,o.psn),k=[o.k,o.psn,o.dest||'',w||'',q.k,x.s,x.x||'',x.r.t.length,x.r.t[0],x.r.t[x.r.t.length-1],Math.round(x.r.m),rem,jal].join('|');
+    const q=dim(o.mod,o.cat),rem=o.k==='T'&&(C.tr==='rem'||!!o.pm),jal=o.k==='L'&&lleva(o,o.psn),k=[o.k,o.psn,o.dest||'',w||'',q.k,x.s,x.x||'',x.r.t.length,x.r.t[0],x.r.t[x.r.t.length-1],Math.round(x.r.m),rem,jal].join('|');
     let T=REC.get(k);if(T)return T;const vr=C.v*NUD,vt=C.vt*NUD,rp=x.r.pts.map(met);
     if(o.k==='L'){
       const R=rw(w),s=SITIO(o.psn,q),con=conector(rp[0],R).reverse(),sx=R.s(con[0]),a=Math.max(500,sx-lim(Math.abs(con.length>1?R.q(con[1]):90)*1.2,45,130));
@@ -170,17 +179,17 @@ if(PAGINA==='sim')window.__tray=(function(){
       T.lib=T.x.findIndex((_,i)=>i>n0&&Math.abs(R.q([T.x[i],T.y[i]]))>75)-DES;
       if(jal){quieto(T,150,'remolque');const J=K.filter((_,i)=>cu[i]>=lj-2.1);J[0]=[T.x[T.x.length-1],T.y[T.y.length-1],T.h[T.h.length-1]];anda(T,J,{v0:0,v1:0,ac:.15,fr:.2,vm:()=>1.6,fase:'remolque'});}
     }else{
-      const S1=saca(o,x,q),s=S1.s;T=nueva([s.x,s.y,s.h],'empuje');
-      anda(T,S1.K,{v0:0,v1:0,ac:.12,fr:.15,vm:(z,l)=>Math.min(1.5,.5+z*.03),fase:'empuje'});
+      const G1=o.psn==='G1',S1=G1?(()=>{const s=SITIO('G1',q),K=[];for(let i=0;i<=17;i++)K.push([s.x+Math.cos(s.h)*i*2,s.y+Math.sin(s.h)*i*2,s.h]);return{K,A:null,sig:[],hala:0,s};})():saca(o,x,q),s=S1.s;T=nueva([s.x,s.y,s.h],'empuje');
+      anda(T,S1.K,{v0:0,v1:0,ac:.12,fr:.15,vm:(z,l)=>Math.min(1.5,.5+z*.03),fase:G1?rem?'remolque':'rueda':'empuje'});
       T.emp=T.x.length-1;const u=T.x.length-1,ini=[T.x[u],T.y[u],T.h[u]],nz=[ini[0],ini[1]];
       let post=rp;if(S1.hala>8||(S1.sig.length&&S1.hala)){
         const P=suave([nz,...S1.A.slice(1),...S1.sig]);
         const K=arrastra(P,q,ini[2]);anda(T,K,{v0:0,v1:0,ac:.15,fr:.2,vm:()=>rem?vt:1.9,fase:rem?'remolque':'hala'});}
       const f=T.x.length-1,p1=[T.x[f],T.y[f],T.h[f]],n1=[p1[0],p1[1]],dl=[Math.cos(p1[2]),Math.sin(p1[2])];
-      quieto(T,rem?25:Math.max(60,C.emp*60-(T.x.length-1)),'spot');T.sale=T.x.length-1;
+      quieto(T,G1?1:rem?25:Math.max(60,C.emp*60-(T.x.length-1)),G1&&rem?'remolque':'spot');T.sale=T.x.length-1;
       /* la calle que queda por delante de la nariz */
       const c=largo(rp);let j=0;while(j<rp.length-1&&((rp[j][0]-n1[0])*dl[0]+(rp[j][1]-n1[1])*dl[1]<6&&c[j]<140))j++;const R1=[n1,...rp.slice(j)];
-      if(o.k==='T'){const d=SITIO(o.dest,q),P=entraA([...R1,...(carril(o.dest)||[])],d),K=arrastra(P,q,p1[2],d.h),cv=curvaV(K,rem?vt:vr);anda(T,K,{v0:0,v1:0,ac:rem?.18:.4,fr:rem?.25:.5,vm:(z,l,i)=>Math.min(cv(z,l,i),l-z<45?1.7:99),fase:(z,l)=>l-z<70?'entra':rem?'remolque':'rueda'});}
+      if(o.k==='T'){const d=SITIO(o.dest,q),P=o.dest==='G1'&&window.__ent?entraGRE(R1,d):entraA([...R1,...(carril(o.dest)||[])],d),K=arrastra(P,q,p1[2],d.h),cv=curvaV(K,rem?vt:vr);anda(T,K,{v0:0,v1:0,ac:rem?.18:.4,fr:rem?.25:.5,vm:(z,l,i)=>Math.min(cv(z,l,i),l-z<45?1.7:99),fase:(z,l)=>rem?'remolque':l-z<70?'entra':'rueda'});}
       else{
         const R=rw(w),R2=suave(R1),cr=largo(R2),R3=R2.filter((_,i)=>cr[i]<=cr[cr.length-1]-q.nariz-2),K=arrastra(R3.length>1?R3:R2.slice(0,2),q,p1[2]);anda(T,K,{v0:0,v1:0,ac:.4,fr:.5,vm:curvaV(K,vr),fase:'rueda'});
         T.esp=T.x.length-1;const g=T.esp,p2=[T.x[g],T.y[g],T.h[g]],n2=[p2[0],p2[1]],con=conector(rp[rp.length-1],R),e=con[con.length-1],pre=con[con.length-2]||n2;
@@ -219,6 +228,15 @@ if(PAGINA==='sim')window.__tray=(function(){
 
   async function arma(O,ESTS,c,h){ /* h: {rutas,pistasDe,cede,falla} */
     C=c;SIT.clear();REC.clear();BLO=null;EDI=null;for(const k in BAS)delete BAS[k];
+    /* zona de motores (v157): al hangar G2 y al recinto G1 no entran vuelos de itinerario. Los que la asignación mandaba a pernoctar
+       allá se reubican, y un avión de mantenimiento (supuesto) sale del hangar, prueba motores en el recinto y vuelve. Con un día real
+       se respeta lo que se vio: solo hay prueba si las dos están libres */
+    const real=c.src==='real',ZM=e=>e.psn==='G1'||e.psn==='G2',MUDA=new Set();
+    if(window.__ent&&P.G1&&P.G2&&!(real&&ESTS.some(ZM))&&!O.some(o=>o.mia&&(/^G[12]$/.test(o.psn)||/^G[12]$/.test(o.dest||'')))){
+      for(const e of ESTS)if(ZM(e))MUDA.add(e);
+      const E0=[{psn:'G2',modelo:'320',cat:'C',vuelo:'AV mantenimiento',cs:'AV',pm:1}],N=[];
+      for(const h of PRU){const a={...E0[0],psn:'G1'},b={...E0[0]},d=E0[E0.length-1];N.push({k:'T',psn:'G2',dest:'G1',t:h,v:'AV prueba de motores',cat:'C',mod:'320',pm:1,desde:d,est:a},{k:'T',psn:'G1',dest:'G2',t:h+3300,v:'AV prueba de motores',cat:'C',mod:'320',pm:1,desde:a,est:b});E0.push(a,b);}
+      O=[...O,...N].sort((a,b)=>a.t-b.t);ESTS=[...ESTS,...E0];}
     const EST=new Map(),PS={},HECHO=[],PIS={},SALE=new Map(),SIN=[];let IGN=0;
     for(const e of ESTS){const q=dim(e.modelo,e.cat),s=SITIO(e.psn,q),z={e,s,psn:e.psn,a:0,b:Infinity,o:null};EST.set(e,z);(PS[e.psn]=PS[e.psn]||[]).push(z);}
     for(const o of O){const z=EST.get(o.k==='T'?o.desde:o.est);if(o.k!=='L'&&z){z.o=o;}const y=EST.get(o.est);if(y&&(o.k==='L'||o.k==='T')){y.a=Infinity;y.l=o;}}
@@ -231,7 +249,12 @@ if(PAGINA==='sim')window.__tray=(function(){
         for(const id in PS){if(!ok)break;for(const y of PS[id]){if(y===z)continue;const a=y.a===Infinity?(y.l&&!y.l.nada?y.l.t:Infinity):y.a,b=y.b<Infinity?y.b:y.o?y.o.t+1500:Infinity;if(a>=fin1||b<=ini)continue;if(id===i||(hip(y.s.x-s.x,y.s.y-s.y)<q.r+y.s.q.r&&sepa(y.s.c,s.c)<3)){ok=false;break;}}}
         if(!ok)continue;const de=o.de0||o.psn;PS[z.psn]=PS[z.psn].filter(y=>y!==z);z.psn=i;z.s=s;(PS[i]=PS[i]||[]).push(z);o.probo.add(i);o.de0=de;o.psn=i;if(z.o)z.o.psn=i;return true;}
       return false;}
-    const cola=O.map(o=>({o,k:o.t+(o.k==='L'?-60:0),n:0})),sube=()=>cola.sort((a,b)=>b.k-a.k);sube();
+    for(const e of MUDA){const z=EST.get(e),q=z.s.q,b0=base('62'),ini=z.l?z.l.t-300:-1,fin1=z.o?z.o.t+1800:Infinity;let bien=null;
+      const L=M.LISTA.filter(i=>!/^G/.test(i)&&M.cabe(i,e.cat||'C')).map(i=>[hip(base(i).x-b0.x,base(i).y-b0.y)+(/^E/.test(i)?9e3:0),i]).concat(['G3','G4','G5','G6','G7','G8','G9'].filter(i=>P[i]&&M.cabe(i,e.cat||'C')).map((i,n)=>[2e4+n,i])).sort((a,b)=>a[0]-b[0]);
+      for(const [,i] of L){const s=SITIO(i,q);let ok=!choca2(s);for(const id in PS){if(!ok)break;for(const y of PS[id]){if(y===z)continue;const a=y.a===Infinity?(y.l?y.l.t:Infinity):y.a,b=y.o?y.o.t+1500:Infinity;if(a>=fin1||b<=ini)continue;if(id===i||(hip(y.s.x-s.x,y.s.y-s.y)<q.r+y.s.q.r&&sepa(y.s.c,s.c)<3)){ok=false;break;}}}if(ok){bien={i,s};break;}}
+      PS[z.psn]=PS[z.psn].filter(y=>y!==z);if(!bien){z.a=Infinity;for(const o of [z.l,z.o])if(o){o.nada=1;SIN.push(o);}continue;}
+      const de=z.psn;z.psn=bien.i;z.s=bien.s;(PS[bien.i]=PS[bien.i]||[]).push(z);for(const o of [z.l,z.o])if(o){o.de0=o.de0||de;o.psn=bien.i;}}
+    const cola=O.filter(o=>!o.nada).map(o=>({o,k:o.t+(o.k==='L'?-60:0),n:0})),sube=()=>cola.sort((a,b)=>b.k-a.k);sube();
     const mete=x=>{let a=0,b=cola.length;while(a<b){const m=(a+b)>>1;if(cola[m].k>x.k)a=m+1;else b=m;}cola.splice(a,0,x);};
     const pistaLibre=(w,a,b,tp)=>{for(const p of PIS[w]||[])if((a<p.b&&p.a<b)||Math.abs(p.tp-tp)<C.sep)return p;return null;};
     let nT=0;
@@ -243,7 +266,7 @@ if(PAGINA==='sim')window.__tray=(function(){
       const t0=Math.max(o.t,o.k!=='L'&&mia&&mia.a>0?mia.a+1500:0,h.ahora||0);
       const ops=(o.k==='T'?[''] :h.pistasDe(o,t0)).flatMap(w=>h.rutas(o,w).map(x=>({w,x})));let mejor=null,espera=null;
       for(const p of ops){let T;try{T=recorre(o,p.x,p.w);}catch(e){console.error('recorrido',o.k,o.psn,e);continue;}
-        let d=0,por=null,ig=null;const TOP=3000;it.log=it.log||[];
+        let d=0,por=null,ig=null;const TOP=o.k==='S'?14400:3000;it.log=it.log||[];
         for(let n=0;n<400;n++){
           if(mejor&&d+T.n>=mejor.c)break;
           const v={T,t0:t0+d-(o.k==='L'?T.tp:0),w:0,o},malo=(q,f)=>{por=por||f;d+=Math.max(6,Math.ceil(q));};

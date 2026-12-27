@@ -176,7 +176,7 @@ def arma(D):
             v=int(np.clip(round((int(rgb[0])+int(rgb[1])+int(rgb[2]))/3/255*7.99-.5),0,7));wr=1 if int(rgb[0])-int(rgb[2])>22 else 0
             CA.append((d,q(o.x),q(o.y),min(255,round(w*s*4)),min(255,round(l*s*4)),int(round((an%math.pi)/math.pi*256))%256,min(15,max(1,round(h/2.75)))<<4|v<<1|wr))
         cont[r['sources'][0]['dataset']]=cont.get(r['sources'][0]['dataset'],0)+1
-    CA.sort();ED.sort(key=lambda e:e[-1]);nz=sum(e[-1]==0 for e in ED);[e.pop() for e in ED]
+    CA=[c for c in CA if c[0]<900];ED=[e for e in ED if e[-1]<1100];CA.sort();ED.sort(key=lambda e:e[-1]);nz=sum(e[-1]==0 for e in ED);[e.pop() for e in ED]
     ca=np.zeros(len(CA),dtype=[('x','<i2'),('z','<i2'),('w','u1'),('l','u1'),('a','u1'),('h','u1')])
     for i,c in enumerate(CA):ca[i]=c[1:]
 
@@ -242,6 +242,8 @@ def arma(D):
             for a,b,c in P:f+=[a,b]+([c] if k&32 else [])
         return np.array(f,dtype='<i2')
     VI.sort(key=lambda v:v[0])
+    # solo la cercanía: vías menores hasta 900 m del aeropuerto y las grandes hasta 2,2 km
+    VI=[v for v in VI if Z.distance(LineString([(p[0]*U,p[1]*U) for p in v[3]]))<(2200 if (v[1]&15)<=2 else 900)]
 
     # --- suelo: plataformas, parqueaderos, zonas verdes, muros ---
     def anillos(L,t,amin,dm):

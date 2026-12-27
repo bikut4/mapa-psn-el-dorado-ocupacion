@@ -44,7 +44,7 @@ if(PAGINA==='sim')window.__ciudad=(function(){
         m.cara(q(a,w/2,-.95),q(b,w/2,-.95),q(b,w/2,.85),q(a,w/2,.85),K,[n[0],0,n[1]]);m.cara(q(a,w/2-.25,0),q(b,w/2-.25,0),q(b,w/2-.25,.85),q(a,w/2-.25,.85),K,[-n[0],0,-n[1]]);m.cara(q(a,w/2-.25,.85),q(b,w/2-.25,.85),q(b,w/2,.85),q(a,w/2,.85),K,[0,1,0]);
         if(g>0)m.cara(q(a,w/2,-.95),q(b,w/2,-.95),q(b,-w/2,-.95),q(a,-w/2,-.95),[.5,.5,.5,MA.mate],[0,-1,0]);}
       let s=0;for(let i=1;i<v.p.length;i++){const a=v.p[i-1],b=v.p[i],l=hip(b[0]-a[0],b[1]-a[1]);for(;s<l;s+=22){const f=s/l,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f,h=a[2]+(b[2]-a[2])*f;if(h>3.6&&!E.vias.some(o=>!o.alta&&o.p.some((p,j)=>j&&Math.abs(p[0]-x)<200&&dseg(x,z,o.p[j-1],p)<o.w/2+.7)))m.barra([x,0,z],[x,h-.9,z],.55,.55,[.66,.66,.65,MA.muro],10);}s-=l;}}
-    for(const p of E.muros)for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=hip(b[0]-a[0],b[1]-a[1]);if(l<.3||W.CALLES.some(t=>t.l.some((q,j)=>j&&dseg((a[0]+b[0])/2,(a[1]+b[1])/2,t.l[j-1],q)<t.w/2+6)))continue;m.cara([a[0],0,a[1]],[b[0],0,b[1]],[b[0],2.1,b[1]],[a[0],2.1,a[1]],[.62,.62,.60,MA.muro],[-(b[1]-a[1]),0,b[0]-a[0]]);}
+    for(const p of E.muros)if(!p.some(q=>hip(q[0]-E.GRE.p[4][0],q[1]-E.GRE.p[4][1])<9))for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=hip(b[0]-a[0],b[1]-a[1]);if(l<.3||W.CALLES.some(t=>t.l.some((q,j)=>j&&dseg((a[0]+b[0])/2,(a[1]+b[1])/2,t.l[j-1],q)<t.w/2+6)))continue;m.cara([a[0],0,a[1]],[b[0],0,b[1]],[b[0],2.1,b[1]],[a[0],2.1,a[1]],[.62,.62,.60,MA.muro],[-(b[1]-a[1]),0,b[0]-a[0]]);}
     /* mástiles: columna de acero que se adelgaza, corona y proyectores hacia las PSN */
     const AC=[.62,.64,.66,MA.mate],NE=[.12,.125,.13,MA.mate];
     for(const M of MAS){const [x,z,h]=M,u=[Math.cos(M[4]),Math.sin(M[4])];m.barra([x,0,z],[x,h,z],.34,.13,AC,10);m.caja(x-.55,x+.55,0,.5,z-.55,z+.55,[.55,.55,.54,MA.muro]);
@@ -65,7 +65,7 @@ if(PAGINA==='sim')window.__ciudad=(function(){
   const LIB=(x,z)=>{ /* metros libres alrededor de un punto en plataforma */
     let m=1e9;for(const s of W.SITIOS){const c=Math.cos(s.h),d=Math.sin(s.h),u=(x-s.x)*c+(z-s.z)*d,v=(z-s.z)*c-(x-s.x)*d,a=Math.max(Math.abs(u)-s.q.L/2,0),b=Math.max(Math.abs(v)-s.q.B/2,0);m=Math.min(m,hip(a,b)-3);if(u<0&&u>-120&&Math.abs(v)<s.q.B/2+4)return-1;}
 for(const [a,b,r,x0,x1,z0,z1] of OBS)if(x>x0-m&&x<x1+m&&z>z0-m&&z<z1+m){m=Math.min(m,dseg(x,z,a,b)-r);if(m<-1)return m;}return m;};
-  const MAS=(()=>{const C=[],S=W.SITIOS,cub=S.map(()=>0),pon=(x,z)=>{if(!W.enEdi(x,z,.9)&&!E.brazos.some(b=>W.cre(b[0],1.6,x,z))&&LIB(x,z)>.4)C.push([x,z]);};
+  const MAS=(()=>{const C=[],S=W.SITIOS,cub=S.map(()=>0),pon=(x,z)=>{if(W.dentro(E.HAN.p,x,z)||W.dentro(E.GRE.p,x,z))return;if(!W.enEdi(x,z,.9)&&!E.brazos.some(b=>W.cre(b[0],1.6,x,z))&&LIB(x,z)>.4)C.push([x,z]);};
     /* candidatos: al pie de los edificios y a los lados de las vías de servicio */
     for(const b of W.EDI)if(b.k==='term'||b.k==='carga')b.p.forEach((a,i)=>{const s=giro(b.p),q=b.p[(i+1)%b.p.length],l=hip(q[0]-a[0],q[1]-a[1]);for(let d=6;d<l;d+=8)for(const o of [2.4,4,7,12,16])pon(a[0]+(q[0]-a[0])*d/l+(q[1]-a[1])/l*s*o,a[1]+(q[1]-a[1])*d/l-(q[0]-a[0])/l*s*o);});
     for(const v of E.serv)for(let i=1;i<v.p.length;i++){const a=v.p[i-1],q=v.p[i],l=hip(q[0]-a[0],q[1]-a[1]);for(let d=5;d<l;d+=9)for(const o of [5.6,-5.6,8,-8])pon(a[0]+(q[0]-a[0])*d/l-(q[1]-a[1])/l*o,a[1]+(q[1]-a[1])*d/l+(q[0]-a[0])/l*o);}
@@ -78,6 +78,8 @@ for(const [a,b,r,x0,x1,z0,z1] of OBS)if(x>x0-m&&x<x1+m&&z>z0-m&&z<z1+m){m=Math.m
   function lucesMapa(){const w=TACT?1024:2048,h=Math.round(w*MR[3]/MR[2]),e=w/MR[2],A=new Float32Array(w*h*2);
     const pinta=(x,z,H,p,ang,R,c)=>{const i0=Math.max(0,Math.floor((x-R-MR[0])*e)),i1=Math.min(w-1,Math.ceil((x+R-MR[0])*e)),j0=Math.max(0,Math.floor((z-R-MR[1])*e)),j1=Math.min(h-1,Math.ceil((z+R-MR[1])*e));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const dx=(i+.5)/e+MR[0]-x,dz=(j+.5)/e+MR[1]-z,d=dx*dx+dz*dz;if(d>R*R)continue;const r=d+H*H,l=Math.sqrt(d)||1,f=ang===null?1:.42+.58*Math.max(0,(dx*Math.cos(ang)+dz*Math.sin(ang))/l*.8+.35);A[(j*w+i)*2+c]+=p*f*H/(r*Math.sqrt(r))*(1-Math.pow(l/R,4));}};
     for(const m of MAS)pinta(m[0],m[1],m[2],620,m[4],150,0);for(const p of POS)pinta(p[0]+p[3]*2,p[1]+p[4]*2,p[2],62,null,42,1);
+    /* luces de adentro del hangar y reflectores de los muros del recinto de motores */
+    for(const d of [12,36,60])for(const l of [-24,0,24]){const q=E.HAN.en(d,l);pinta(...q,16,150,null,34,0);}for(const d of [22,48,74])for(const l of [-37,37]){const q=E.GRE.en(d,l);pinta(...q,12,260,E.GRE.h+(l<0?1:-1)*Math.PI/2,60,0);}
     const u=new Uint8Array(w*h*2);for(let i=0;i<A.length;i++)u[i]=255*Math.sqrt(Math.min(1,A[i]));return{w,h,u};}
 
   /* ---------- tránsito de las vías públicas ----------
