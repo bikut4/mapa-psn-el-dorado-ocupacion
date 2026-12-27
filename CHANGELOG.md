@@ -9,7 +9,10 @@ Está en el menú de inicio y en **☰ Menú**. Las demás secciones siguen igua
 - **X-Plane 12**: con un programa pequeño que se descarga ahí mismo (el puente), la página pone tu avión en cualquier PSN o en
   final, le manda a X-Plane los demás vuelos de la hora y muestra tu avión en este mapa. Te dice si vas en tu ruta, si entraste a
   una calle cerrada, si la PSN admite tu avión o si te sales de la senda.
-- **Comparar el escenario**: revisa qué PSN tienen puesto en el El Dorado de X-Plane, cuáles están corridas y cuáles faltan.
+- **El Dorado de X-Plane contra el mapa**: la comparación con el escenario oficial (104453, noviembre de 2024) ya viene hecha y se ve
+  sin tener X-Plane. De 137 PSN, 107 coinciden, 12 están corridas o giradas y 18 no existen allá. También dice qué calles faltan
+  y se descarga en CSV. Si tienes otro escenario instalado, se compara ese.
+- Donde coinciden, tu avión y los demás se parquean en el puesto exacto de X-Plane, que queda unos metros más cerca de la terminal.
 - Hace falta X-Plane 12.4 en un computador. El puente se probó contra un X-Plane simulado, todavía no contra el de verdad.
 - Las alturas de los edificios y los colores de cola son aproximados.
 

@@ -23,7 +23,10 @@ if(PAGINA==='sim')window.__sim=(function(){
   const angulo=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
   const PQ={};
   function parqueo(id){if(PQ[id])return PQ[id];const p=GEO.pos[id],R=__plat.red,q=R.N[R.ent[id]],a=[p.x,p.y];
-    return PQ[id]={x:p.x,y:p.y,h:M.auto(id)?angulo(a,q):angulo(q,a)};}
+    return PQ[id]={x:p.x,y:p.y,h:isFinite(p.rot)?(p.rot-90)*rad:M.auto(id)?angulo(a,q):angulo(q,a)};}
+  /* a menos de 45 m de su PSN: cuál es y qué tan cerca está (1 = parqueado). El avión se va alineando con el rumbo del puesto */
+  function junto(o,x,y){let m=null;for(const id of [o.psn,o.dest]){const g=id&&GEO.pos[id];if(!g)continue;const d=Math.hypot(g.x-x,g.y-y)/SC;if(d<45&&(!m||d<m.d))m={id,d};}
+    if(m){const u=1-m.d/45;m.w=u*u*(3-2*u);}return m;}
   const OPU={'14L':'32R','32R':'14L','14R':'32L','32L':'14R'};
   const FINAL=180,SUBE=110,PEND=Math.tan(3*rad); /* s antes de tocar y después de decolar que se ven en el aire */
   function est3(o,t){
@@ -43,7 +46,9 @@ if(PAGINA==='sim')window.__sim=(function(){
       else{const e=(t-T1)*k.v;s={x:k.p.x+Math.cos(k.p.h)*e*SC,y:k.p.y+Math.sin(k.p.h)*e*SC,h:k.p.h,fase:'sube'};d=R(1)-R(G0)+e;}
       s.alt=d*d/(d+320)*.13;s.pitch=g<G0-.06?0:Math.min(11,(g-G0+.06)*90);return s;
     }
-    const s=V.estado(o,t);s.alt=0;s.pitch=0;return s;
+    const s=V.estado(o,t),c=junto(o,s.x,s.y);s.alt=0;s.pitch=0;
+    if(c){const g=parqueo(c.id).h-s.h;s.h+=Math.atan2(Math.sin(g),Math.cos(g))*c.w;}
+    return s;
   }
   function aviones(t){
     if(!V.listo)return[];
@@ -375,5 +380,5 @@ if(PAGINA==='sim')window.__sim=(function(){
   }
   if(LISTO){/* al armar el día llega el primer dibujo */cam3('libre');}
   else{cam3('plano');$('simCam').hidden=true;sec.innerHTML='<div class="pl-aviso">Este equipo no puede mostrar la vista 3D (le falta WebGL). La simulación queda en el mapa plano.</div>';}
-  return{aviones,est3,cerradas,ll,deLL,rumboV,ELEV,C3,cam:cam3,elige,pide,foto,idDe,get lista(){return LAV;},get sel(){return SELI;},set yo(a){YO=a;pide();},get yo(){return YO;},get webgl(){return LISTO;},get puntos(){return PUN;}};
+  return{aviones,est3,parqueo,junto,cerradas,ll,deLL,rumboV,ELEV,C3,cam:cam3,elige,pide,foto,idDe,get lista(){return LAV;},get sel(){return SELI;},set yo(a){YO=a;pide();},get yo(){return YO;},get webgl(){return LISTO;},get puntos(){return PUN;}};
 })();

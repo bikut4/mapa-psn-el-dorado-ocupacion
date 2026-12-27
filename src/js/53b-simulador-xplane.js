@@ -6,13 +6,14 @@
    - Tráfico: `guion()` toma una hora de `__sim.aviones(t)` y el puente la reproduce con su propio reloj, porque con
      X-Plane en pantalla completa el navegador se duerme. Los dibuja el complemento XPPlanes.
    - Tu avión: llega 2 veces por segundo; `analiza()` lo compara con la ruta, los NOTAM, los límites y los vecinos.
-   - Escenario: `apt()` lee el bloque SKBO de un apt.dat (filas 1300 y 1301 = puestos, 1202 = calles) y lo compara. */
+   - Escenario: `apt()` lee el bloque SKBO de un apt.dat (filas 1300 y 1301 = puestos, 1202 = calles) y lo compara.
+     El oficial viene incluido en `data/xplane_skbo.json`. `PUE` = PSN que coinciden: ahí se parquea en el puesto de X-Plane. */
 if(PAGINA==='sim')window.__simXp=(function(){
   const V=__platVarias,M=__plat.motor,RG=window.__plReg,SI=__sim,PU='http://127.0.0.1:8087',KX='psn_v154_xp';
   const movil=matchMedia('(pointer:coarse)').matches&&matchMedia('(max-width:899px)').matches;
   const AF={ruta:'Aircraft/Laminar Research/Boeing 737-800/b738.acf',mot:true,clima:true};try{Object.assign(AF,JSON.parse(localStorage.getItem(KX)||'{}'));}catch(e){}
   const guarda=()=>{try{localStorage.setItem(KX,JSON.stringify(AF));}catch(e){}};
-  let CON=false,ES=null,FAL=0,AVS=null,VUE=null,DON='',ESC=null,OCU1=false,rel=0;
+  let CON=false,ES=null,FAL=0,AVS=null,VUE=null,DON='',ESC=null,PUE=new Map(),OCU1=false,rel=0;
   const sec=document.createElement('details');sec.className='pl-sec';sec.id='simXp';sec.innerHTML='<summary>🎮 Volarlo en X-Plane</summary><div id="xpC"></div><div id="xpAv" aria-live="polite"></div><div id="xpEsc"></div>';
   $('plmMias').before(sec);
   const inf=document.createElement('details');inf.className='pl-sec';inf.id='simInf';$('plmCfg').after(inf);
@@ -20,7 +21,7 @@ if(PAGINA==='sim')window.__simXp=(function(){
     <li><b>El Dorado ya viene incluido.</b> En la galería oficial de escenarios la versión recomendada de SKBO es la 104453, de noviembre de 2024: edificios en 3D, puestos de parqueo, calles de rodaje y control de tierra. La hacen voluntarios, así que puede no coincidir con lo de hoy. <a href="https://gateway.x-plane.com/airports/SKBO/show" target="_blank" rel="noopener">Verla ↗</a></li>
     <li><b>Interfaz web local</b> (12.1.1 o más nuevo; para poner un avión en un lugar, 12.4). Es la que usa el puente. <a href="https://developer.x-plane.com/article/x-plane-web-api/" target="_blank" rel="noopener">Documentación ↗</a></li>
     <li><b>Tráfico externo:</b> X-Plane admite hasta 63 aviones en su pantalla anticolisión; dibujarlos lo hace un complemento. Aquí se usa <a href="https://github.com/TwinFan/XPPlanes" target="_blank" rel="noopener">XPPlanes ↗</a>, gratuito.</li>
-    <li><b>Archivo del aeropuerto (apt.dat):</b> pistas, puestos y calles en texto. La comparación de arriba sale de ahí. <a href="https://developer.x-plane.com/article/airport-data-apt-dat-12-00-file-format-specification" target="_blank" rel="noopener">Formato ↗</a></li>
+    <li><b>Archivo del aeropuerto (apt.dat):</b> pistas, puestos y calles en texto. De ahí sale la comparación de «Volarlo en X-Plane». <a href="https://developer.x-plane.com/article/airport-data-apt-dat-12-00-file-format-specification" target="_blank" rel="noopener">Formato ↗</a></li>
     <li><b>Clima real y hora:</b> el vuelo empieza a la hora de esta simulación y, si quieres, con el clima real que baja X-Plane.</li>
     <li>X-Plane es un producto aparte y con licencia propia; esta página no lo trae.</li></ul>`;
 
@@ -41,12 +42,16 @@ if(PAGINA==='sim')window.__simXp=(function(){
     for(let s=0;s<=dur;s+=2){
       for(const a of SI.aviones(Math.min(86399,t0+s))){if(a.id===sin)continue;
         let r=R.get(a.id);if(!r)R.set(a.id,r={cs:(a.v||a.psn||'').replace(/\s+/g,' ').trim(),al:aero(a.v),tipo:tipo(a),q:[]});
-        const [la,lo]=SI.ll(a.x,a.y);let h=SI.rumboV(a.h);const u=r.q[r.q.length-1];
+        const [la,lo]=SI.ll(...corre(a.x,a.y,a.park?{id:a.psn,w:1}:a.o&&a.alt<1?SI.junto(a.o,a.x,a.y):null));let h=SI.rumboV(a.h);const u=r.q[r.q.length-1];
         if(u&&!a.park){const g=((h-u[4]+540)%360)-180,m=26;if(Math.abs(g)>m&&s-u[0]<=2)h=(u[4]+Math.sign(g)*m+360)%360;} /* sin giros de golpe */
         const p=[s,+la.toFixed(6),+lo.toFixed(6),a.alt>.5?Math.round((SI.ELEV+a.alt)*3.28084):null,+h.toFixed(1),+(a.pitch||0).toFixed(1)],w=r.q[r.q.length-2],ig=(x,y)=>x[1]===y[1]&&x[2]===y[2]&&x[4]===y[4]&&x[3]===y[3];
         if(u&&w&&ig(u,p)&&ig(w,p))u[0]=s;else r.q.push(p);}
       if(performance.now()-c>25){await new Promise(r=>setTimeout(r,0));c=performance.now();}}
     return{base:t0,dur,aviones:[...R.values()]};}
+
+  /* X-Plane parquea unos metros más cerca de la terminal que el mapa: junto a la PSN se pasa de un punto al otro */
+  const corre=(x,y,c,s=1)=>{const p=c&&PUE.get(c.id);return p?[x+p.dx*c.w*s,y+p.dy*c.w*s]:[x,y];};
+  function delEsc(x,y){let m=null;for(const [id,p] of PUE){const g=GEO.pos[id],d=Math.hypot(g.x+p.dx-x,g.y+p.dy-y)/SC;if(d<45&&(!m||d<m.d))m={id,d,w:Math.min(1,(45-d)/30)};}return corre(x,y,m,-1);}
 
   /* ---------- poner el avión ---------- */
   const FI=8*1852,VF=77; /* m hasta la pista y m/s en final */
@@ -57,7 +62,7 @@ if(PAGINA==='sim')window.__simXp=(function(){
     return q.startsWith('psn:')?{psn:q.slice(4),o:null,t:V.T}:null;}
   function pedido(L){
     let r;
-    if(L.psn){const a=GEO.pos[L.psn],R=__plat.red,q=R.N[R.ent[L.psn]],h=Math.atan2(a.y-q[1],a.x-q[0]),[lat,lon]=SI.ll(a.x,a.y);r={lat,lon,rumbo:SI.rumboV(M.auto(L.psn)?h+Math.PI:h)%360,motores:AF.mot};}
+    if(L.psn){const a=SI.parqueo(L.psn),p=PUE.get(L.psn),[lat,lon]=SI.ll(...corre(a.x,a.y,{id:L.psn,w:1}));r={lat,lon,rumbo:p?p.rumbo:SI.rumboV(a.h)%360,motores:AF.mot};}
     else{const A=GEO.rw[L.rwy],B=GEO.rw[{'14L':'32R','32R':'14L','14R':'32L','32L':'14R'}[L.rwy]],l=Math.hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0])/l,(B[1]-A[1])/l],[lat,lon]=SI.ll(A[0]-u[0]*FI*SC,A[1]-u[1]*FI*SC);
       r={lat,lon,rumbo:SI.rumboV(Math.atan2(u[1],u[0]))%360,alt:SI.ELEV+15+FI*Math.tan(3*Math.PI/180),vel:VF,motores:true};}
     const d=new Date((V.real||RG.hoyB())*1000-18e6),dia=Math.floor((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,1))/864e5);
@@ -108,7 +113,7 @@ if(PAGINA==='sim')window.__simXp=(function(){
   const VACIO='<p class="pl-vacio">X-Plane está abierto, pero todavía no hay un vuelo cargado.</p>';
   function recibe(){
     const a=ES&&ES.avion;let h='';
-    if(a&&isFinite(a.lat)&&isFinite(a.lon)){const [x,y]=SI.deLL(a.lat,a.lon);
+    if(a&&isFinite(a.lat)&&isFinite(a.lon)){const [x,y]=delEsc(...SI.deLL(a.lat,a.lon));
       if(Math.hypot(x-7000,y-4300)/SC<60000){const mod=perModelo(a.tipo||'')||null,cat=catOf(mod)||'C';
         const q={id:'yo',yo:1,x,y,alt:a.agl>3?a.agl:0,h:(a.rumbo-90)*Math.PI/180,pitch:a.cab||0,cat,mod:catOf(mod)?mod:null,v:'Tú',vel:(a.vel||0)*1.94384,psn:'',sin:VUE&&VUE.o?SI.idDe(VUE.o):null};
         SI.yo=q;h='<div class="pl-sub">Tu avión</div><ul class="xp-an">'+analiza(q).map(([t,m])=>`<li class="${m}">${m==='mal'?'⛔ ':m==='ojo'?'⚠️ ':m==='ok'?'✓ ':''}${esc(t)}</li>`).join('')+'</ul>';}
@@ -127,24 +132,29 @@ if(PAGINA==='sim')window.__simXp=(function(){
   /* ---------- escenario de X-Plane contra nuestras posiciones ---------- */
   function apt(txt){
     const L=txt.split(/\r?\n/);let i=L.findIndex(l=>/^1\s+\S+\s+\S+\s+\S+\s+SKBO\b/.test(l));if(i<0)return null;
-    const o={nombre:L[i].trim().split(/\s+/).slice(5).join(' '),ram:[],tw:0,pis:[]};
+    const o={nombre:L[i].trim().split(/\s+/).slice(5).join(' '),ram:[],calles:new Set(),pis:[]};
     for(i++;i<L.length;i++){const p=L[i].trim().split(/\s+/);if(/^(1|16|17|99)$/.test(p[0]))break;
       if(p[0]==='1300')o.ram.push({lat:+p[1],lon:+p[2],rumbo:+p[3],tipo:p[4],n:p.slice(6).join(' ')});
       else if(p[0]==='1301'&&o.ram.length)o.ram[o.ram.length-1].cat=p[1];
-      else if(p[0]==='1202')o.tw++;else if(p[0]==='100')o.pis.push(p[8]+'/'+p[17]);}
+      else if(p[0]==='1202'){if(p[4]!=='runway'&&/^[A-Z]\d{0,2}$/.test(p[5]||''))o.calles.add(p[5]);}else if(p[0]==='100')o.pis.push(p[8]+'/'+p[17]);}
     o.ram=o.ram.filter(r=>isFinite(r.lat)&&isFinite(r.lon));return o;}
+  /* mismo nombre de PSN (sin «Gate» ni ceros). Que el punto quede más adelante o más atrás sobre la línea de parqueo es normal; de lado, no */
   function compara(o){
-    const R=o.ram.map(r=>{const [x,y]=SI.deLL(r.lat,r.lon);return{...r,x,y};});
-    return M.LISTA.map(id=>{const g=GEO.pos[id];let m=null;for(const r of R){const d=Math.hypot(r.x-g.x,r.y-g.y)/SC;if(!m||d<m.d)m={r,d};}return{id,d:m?m.d:Infinity,r:m&&m.r,e:!m||m.d>40?'no':m.d>15?'cor':'ok'};});}
-  function ponEsc(txt,de){const o=apt(txt);if(!o){toast('En ese archivo no está SKBO.',true);return;}ESC={o,de,c:compara(o)};pintaEsc();}
+    const nom=n=>String(n||'').trim().split(/\s+/).pop().toUpperCase().replace(/^0+/,''),R=o.ram.map(r=>{const [x,y]=SI.deLL(r.lat,r.lon);return{...r,x,y,id:nom(r.n)};});
+    return M.LISTA.map(id=>{const g=GEO.pos[id],h=SI.parqueo(id).h;let m=null;for(const r of R)if(r.id===id){const d=Math.hypot(r.x-g.x,r.y-g.y)/SC;if(!m||d<m.d)m={r,d};}
+      if(!m)return{id,d:Infinity,r:null,e:'no'};
+      const dx=m.r.x-g.x,dy=m.r.y-g.y,ade=(dx*Math.cos(h)+dy*Math.sin(h))/SC,lado=Math.abs(dy*Math.cos(h)-dx*Math.sin(h))/SC,giro=Math.abs((m.r.rumbo-SI.rumboV(h)+900)%360-180);
+      return{id,d:m.d,r:m.r,dx,dy,ade,lado,giro,e:lado<=10&&ade>-10&&ade<45&&giro<=25?'ok':'cor'};});}
+  function usaEsc(o,de,of){const c=compara(o);ESC={o,de,c,of};PUE=new Map(c.filter(x=>x.e==='ok').map(x=>[x.id,{dx:x.dx,dy:x.dy,rumbo:+((x.r.rumbo+360)%360).toFixed(1)}]));pintaEsc();}
+  function ponEsc(txt,de){const o=apt(txt);if(!o){toast('En ese archivo no está SKBO.',true);return;}usaEsc(o,esc(de));}
   function pintaEsc(){
-    let h='';if(ESC){const {o,c,de}=ESC,n=e=>c.filter(x=>x.e===e),l=e=>n(e).map(x=>x.id).join(', ');
-      h=`<div class="pl-sub">Escenario de X-Plane contra el mapa</div><p class="xp-p">${esc(de)}: ${o.ram.length} puestos de parqueo, ${o.tw} tramos de calle, pistas ${esc(o.pis.join(' y '))}.</p>
-        <ul class="xp-an"><li class="ok">✓ <b>${n('ok').length}</b> PSN tienen un puesto a menos de 15 m.</li>${n('cor').length?`<li class="ojo">⚠️ <b>${n('cor').length}</b> quedan corridas entre 15 y 40 m: ${l('cor')}.</li>`:''}${n('no').length?`<li class="mal">⛔ <b>${n('no').length}</b> no tienen puesto cerca: ${l('no')}.</li>`:''}</ul>
-        <button class="pl-b" data-x="csv">⬇ Descargar la comparación (CSV)</button><small class="lp-note">Donde no hay puesto puedes ponerte igual, porque se usan nuestras coordenadas, pero en X-Plane el piso o el puente pueden verse distintos.</small>`;}
-    $('xpEsc').innerHTML=h;}
-  function csv(){const f=[['PSN','Categoría máxima','Puesto en X-Plane','Categoría en X-Plane','Distancia (m)','Resultado'],...ESC.c.map(x=>[x.id,P[x.id].max,x.r?x.r.n:'',x.r&&x.r.cat||'',isFinite(x.d)?Math.round(x.d):'',{ok:'Coincide',cor:'Corrida',no:'Sin puesto cerca'}[x.e]])];
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+f.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""').replace(/^[=+@-]/,"'$&")+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='skbo_xplane_contra_mapa.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+    const {o,c,de}=ESC,n=e=>c.filter(x=>x.e===e),l=e=>n(e).map(x=>x.id).join(', '),mias=new Set(__plat.red.E.map(e=>e.ref).filter(r=>/^[A-Z]\d{0,2}$/.test(r||''))),
+      or=(a,b)=>a[0].localeCompare(b[0])||(+a.slice(1)||0)-(+b.slice(1)||0),fA=[...mias].filter(x=>!o.calles.has(x)).sort(or),fM=[...o.calles].filter(x=>!mias.has(x)).sort(or);
+    $('xpEsc').innerHTML=`<div class="pl-sub">El Dorado de X-Plane contra el mapa</div><p class="xp-p">${de}: ${o.ram.length} puestos y pistas ${esc(o.pis.join(' y '))}.</p>
+        <ul class="xp-an"><li class="ok">✓ <b>${n('ok').length}</b> de ${c.length} PSN coinciden en número, línea y rumbo.</li>${n('cor').length?`<li class="ojo">⚠️ <b>${n('cor').length}</b> tienen el número, pero están corridas o giradas: ${l('cor')}.</li>`:''}${n('no').length?`<li class="mal">⛔ <b>${n('no').length}</b> no existen allá: ${l('no')}.</li>`:''}${fA.length?`<li class="ojo">⚠️ Calles que allá no aparecen con su nombre: ${fA.join(', ')}.</li>`:''}${fM.length?`<li class="ojo">⚠️ Calles que solo están allá: ${esc(fM.join(', '))}.</li>`:''}</ul>
+        <button class="pl-b" data-x="csv">⬇ Descargar la comparación (CSV)</button><small class="lp-note">Donde coincide, tu avión y los demás se parquean en el puesto de X-Plane. En las otras se usan nuestras coordenadas, y el piso o el puente pueden verse distintos.</small>`;}
+  function csv(){const f=[['PSN','Categoría máxima','Puesto en X-Plane','Categoría en X-Plane','Adelante o atrás (m)','De lado (m)','Diferencia de rumbo (°)','Resultado'],...ESC.c.map(x=>[x.id,P[x.id].max,x.r?x.r.n:'',x.r&&x.r.cat||'',...(x.r?[x.ade,x.lado,x.giro].map(Math.round):['','','']),{ok:'Coincide',cor:'Corrida o girada',no:'No existe'}[x.e]])];
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+f.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""').replace(/^(?!-?\d+$)[=+@-]/,"'$&")+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='skbo_xplane_contra_mapa.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 
   /* ---------- panel ---------- */
   const PASOS=`<ol class="xp-l"><li>Instala Python desde <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org ↗</a>, si no lo tienes.</li>
@@ -169,7 +179,7 @@ if(PAGINA==='sim')window.__simXp=(function(){
           <button class="pl-b xp-pri" data-x="vuela"${v3&&!OCU1?'':' disabled'}>✈️ Ponerme ahí</button><small class="lp-note">Reemplaza el vuelo que tengas abierto en X-Plane.</small>
           <button class="pl-b" data-x="${ES.trafico.on?'para':'trafico'}"${OCU1?' disabled':''}>${ES.trafico.on?'⏹ Quitar los demás aviones':'📡 Enviar los demás aviones'}</button>
           <small class="lp-note">${ES.xpplanes===false?'⚠️ No veo XPPlanes en tu X-Plane: sin él, los demás aviones no se dibujan. ':''}Va la próxima hora de esta simulación, a velocidad real. Dentro de X-Plane salen unos 5 segundos después.</small>
-          <button class="pl-b" data-x="esc">🧭 Comparar el escenario con el mapa</button>`;}
+          <button class="pl-b" data-x="esc">🧭 Comparar el escenario que tengo instalado</button>`;}
       h+='<button class="pl-b" data-x="suelta">Desconectar</button>';}
     if(OCU1)h=`<div class="pl-aviso" role="status">⏳ ${OCU1}</div>`+h;
     if($('xpC').__h!==h){$('xpC').__h=h;$('xpC').innerHTML=h;}}
@@ -186,6 +196,9 @@ if(PAGINA==='sim')window.__simXp=(function(){
     if(t.tagName==='SELECT')t.blur();});
   sec.addEventListener('toggle',()=>{if(sec.open)pinta();});
   let ul=null;setInterval(()=>{if(sec.open&&V.sel!==ul){ul=V.sel;if(DON==='op')DON='';pinta();}},700); /* el vuelo elegido cambia la lista */
+  /* el escenario recomendado de la galería viene incluido (tools/xplane_skbo.py); el que lea el puente o abras tú lo reemplaza */
+  const XPO=/*@xplane_skbo@*/;
+  usaEsc({ram:XPO.ram.map(r=>({n:r[0],lat:r[1],lon:r[2],rumbo:r[3],cat:r[4]})),calles:new Set(XPO.calles),pis:XPO.pis},`<a href="https://gateway.x-plane.com/airports/SKBO/show" target="_blank" rel="noopener">Escenario oficial ${XPO.pack} ↗</a>, hecho por ${esc(XPO.autor)}, del ${XPO.fecha.split('-').reverse().join('/')}`);
   pinta();
-  return{guion,lugar,pedido,apt,compara,analiza,ponEsc,get estado(){return ES;},set vuelo(x){VUE=x;}};
+  return{puestos:()=>PUE,get esc(){return ESC;},guion,lugar,pedido,apt,compara,analiza,ponEsc,get estado(){return ES;},set vuelo(x){VUE=x;}};
 })();
