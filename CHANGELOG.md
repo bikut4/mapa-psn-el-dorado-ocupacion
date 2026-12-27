@@ -1,5 +1,8 @@
 # Historial
 
+## Swing gate: ventana Esterilización
+- La copia del Swing gate en tiempo real trae la ventana de procesos de esterilización: un solo inspector, con seguridad, hace todos los cambios de puertas.
+
 ## Swing gate: puertas de la sala C7/B7
 - La copia del Swing gate en tiempo real muestra las dos puertas de embarque de la sala C7/B7, que abren con su vuelo, y A17 en su lugar del plano.
 - La C8 y la C9 nacional piden también las esclusas A22 y A17.
