@@ -57,12 +57,12 @@ if(PAGINA==='sim')window.__sim=(function(){
   const gl=cv.getContext('webgl2',{antialias:!TACT||devicePixelRatio<2,alpha:false,stencil:true,powerPreference:'high-performance'});
   document.querySelector('#plPanel .tv-head b').textContent='🎮 Simulación 3D';
   $('plTodo').title='Ver todo el aeropuerto';
-  $('plNota').textContent='Simulación para analizar y entrenar, no una autorización de rodaje. El contorno de los edificios, las vías, las puertas de embarque y la ciudad son datos reales; sus alturas y fachadas, los mástiles de luz, los vehículos, el tránsito y los colores de cada aerolínea son aproximados. El hangar de la G2 y el recinto de motores de la G1 van en su contorno real; su altura, su interior y las pruebas de las 09:00 y las 21:00 son supuestos. Los señaleros siguen el estándar de plataforma de OPAIN. Los puestos se compararon con el escenario oficial de X-Plane. Datos: © colaboradores de OpenStreetMap, Overture Maps, Esri Community Maps, Google Open Buildings y Microsoft; contiene datos modificados de Copernicus Sentinel 2026; relieve de Mapzen y SRTM.';
+  $('plNota').textContent='Simulación para analizar y entrenar, no una autorización de rodaje. El contorno de los edificios, las vías, las puertas de embarque y la ciudad son datos reales; sus alturas y fachadas, los mástiles de luz, los vehículos, el tránsito y los colores de cada aerolínea son aproximados. El hangar de la G2 y el recinto de motores de la G1 van en su contorno real; su altura, su interior y las pruebas de las 09:00 y las 21:00 son supuestos. Los señaleros siguen el estándar de plataforma de OPAIN. Los puestos se compararon con el escenario oficial de X-Plane. El piso es la ortoimagen de Bogotá 2025 de IDECA (5 cm, CC BY 4.0), con los aviones parqueados ese día borrados; los carros y equipos quietos de la foto son pintura. Vías internas, ejes y martillos se leyeron en ella; los de 62 a 68 salen de la AIP y el de la F10 es supuesto. Vehículos: distancias del procedimiento GOP-PR-0019 de OPAIN. Datos: © colaboradores de OpenStreetMap, Overture Maps, Esri Community Maps, Google Open Buildings y Microsoft; contiene datos modificados de Copernicus Sentinel 2026; relieve de Mapzen y SRTM.';
 
   /* ---------- lo que se sube a la tarjeta gráfica (las formas y materiales están en 52b-sim-mundo.js) ---------- */
   const W3=window.__mundo,CI=window.__ciudad,EN=window.__ent,{G,MA,TORRE,SH,AER,IND,AT}=W3,met=W3.met;
   const norma=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l);},cruz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],pto=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-  let PO,PS,PP,PC,PL,PT,PN,BUF={},LISTO=false,MOD={},FO=null,EQB={},TEX={};
+  let PO,PS,PP,PC,PL,PT,PN,PFO,BUF={},LISTO=false,MOD={},EQB={},TEX={};
   function prog(v,f){const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s.replace(/\/\*[^]*?\*\//g,''));gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h);}
     gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)&&!gl.isContextLost())throw new Error(gl.getProgramInfoLog(p));const o={p};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const u=gl.getActiveUniform(p,i).name;o[u]=gl.getUniformLocation(p,u);}return o;}
   const NI=11; /* por cada copia: x, y, z, rumbo; color; escala x, y, z e inclinación */
@@ -85,7 +85,7 @@ if(PAGINA==='sim')window.__sim=(function(){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);for(const t of T)gl.deleteTexture(t);for(const f of F)gl.deleteFramebuffer(f.f);gl.deleteTexture(F[0].t);gl.deleteProgram(A.p);gl.deleteProgram(B.p);
     gl.bindTexture(gl.TEXTURE_2D,F[1].t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,4);return{t:F[1].t,dz:M.dz};}
   function monta(){
-    PO=prog(SH.VS,SH.FS);PS=prog(SH.VS,SH.FZ);PT=prog(SH.VP,SH.FP);PC=prog(SH.VC,SH.FC);PL=prog(SH.VL,SH.FL);PP=prog(SH.VX,SH.FX);PN=prog(SH.VN,SH.FN);
+    PO=prog(SH.VS,SH.FS);PS=prog(SH.VS,SH.FZ);PT=prog(SH.VP,SH.FP);PC=prog(SH.VC,SH.FC);PL=prog(SH.VL,SH.FL);PP=prog(SH.VX,SH.FX);PN=prog(SH.VN,SH.FN);PFO=prog(SH.VQ,SH.FQ);__foto.monta(gl,()=>pide());
     const plano=(d,n)=>{const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,n,gl.FLOAT,false,0,0);gl.bindVertexArray(null);return a;};
     BUF={calK:'',cal:null,pan:plano([-1,-1,3,-1,-1,3],2),sue:plano([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1],2)};
     TEX={};const T=tapete();TEX.m1=T.t;
@@ -95,7 +95,7 @@ if(PAGINA==='sim')window.__sim=(function(){
     {const g=new Uint8Array([92,104,78]);for(const n of ['cerca','lejos']){const t=TEX[n]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB8,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,g);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
       EN.foto(n).then(i=>{if(gl.isContextLost()||TEX[n]!==t)return;TEX[n]=textura(i,{i:gl.RGB8,f:gl.RGB,m:1});gl.deleteTexture(t);pide();}).catch(()=>{});}}
     CI.relieve().then(m=>{if(gl.isContextLost())return;BUF.cerros=sube(m);pide();}).catch(()=>{});
-    TEX.at=textura(W3.rotulos(),{i:gl.RGB8,f:gl.RGB,m:1});BUF.postes=sube(W3.postes());
+    TEX.at=textura(W3.rotulos(),{i:gl.RGB8,f:gl.RGB,m:1});BUF.mart=sube(W3.martillos());BUF.postes=sube(W3.postes());
     BUF.let=gl.createVertexArray();gl.bindVertexArray(BUF.let);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(W3.LET),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);BUF.letN=W3.LET.length/5;
     BUF.pun=gl.createBuffer();BUF.punA=gl.createVertexArray();gl.bindVertexArray(BUF.punA);gl.bindBuffer(gl.ARRAY_BUFFER,BUF.pun);for(const [k,n,o] of [[0,3,0],[1,3,12],[2,1,24]]){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,n,gl.FLOAT,false,28,o);}gl.bindVertexArray(null);
 BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.auto(),1);copias(BUF.carros,CI.parqueados(),1);BUF.trans=sube(W3.auto(),1);
@@ -137,26 +137,12 @@ BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.au
     const p=new Float32Array([t*h/w,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]);return{pv:mul(p,v),x,y,z};}
   const proy=p=>{const w=PV[3]*p[0]+PV[7]*p[1]+PV[11]*p[2]+PV[15];if(w<=0)return null;return[(PV[0]*p[0]+PV[4]*p[1]+PV[8]*p[2]+PV[12])/w*.5+.5,.5-(PV[1]*p[0]+PV[5]*p[1]+PV[9]*p[2]+PV[13])/w*.5,w];};
 
-  /* ---------- foto aérea del piso (opcional) ---------- */
+  /* ---------- foto aérea del piso ---------- */
   /* 2 = con la ciudad cercana; 0 = solo el aeropuerto. Se recuerda en este equipo */
   let CIU=2;try{CIU=localStorage.getItem('psn_v157_ciudad')==='0'?0:2;}catch(e){}
-  let conFoto=false;
-  function foto(on){conFoto=on;const b=$('simFoto');if(b)b.classList.toggle('on',on);if(on&&!FO)traeFoto(['a25c','sat']);pide();}
-  function traeFoto(T){
-    if(!T.length||!gl){conFoto=false;const b=$('simFoto');if(b)b.classList.remove('on');toast('No se pudo traer la foto aérea. Revisa el internet.',true);return;}
-    const z=16,n=2**z,tX=l=>(l+180)/360*n,tY=l=>{const r=l*rad;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;};
-    const lon=x=>x/n*360-180,lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))/rad;
-    const Z=FOTO.ZONA,X0=Math.floor(Math.min(...Z.map(p=>tX(p[0])))),X1=Math.floor(Math.max(...Z.map(p=>tX(p[0]))))+1,Y0=Math.floor(Math.min(...Z.map(p=>tY(p[1])))),Y1=Math.floor(Math.max(...Z.map(p=>tY(p[1]))))+1;
-    const W=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),TACT?2048:4096),H=W/2,c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d');k.fillStyle='#5c7845';k.fillRect(0,0,W,H);
-    const [a,b]=[deLL(lat(Y0),lon(X0)),deLL(lat(Y1),lon(X1))],yo=FO={r:[mx(a[0]),mz(a[1]),mx(b[0]),mz(b[1])],t:null};
-    let q=0,mal=0,bien=0;const fin=()=>{if(FO!==yo)return;if(!bien){FO=null;traeFoto(T.slice(1));return;}
-      try{const t=yo.t||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-        const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,4);yo.t=t;pide();}catch(e){FO=null;traeFoto(T.slice(1));}};
-    for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){if(!FOTO.dentro(z,x,y))continue;q++;const i=new Image();i.crossOrigin='anonymous';
-      const ya=()=>{if(bien+mal===q)fin();};
-      i.onload=()=>{bien++;k.drawImage(i,(x-X0)/(X1-X0)*W,(y-Y0)/(Y1-Y0)*H,W/(X1-X0)+.5,H/(Y1-Y0)+.5);ya();};i.onerror=()=>{mal++;ya();};i.src=FOTO.url(T[0],z,x,y);}
-  }
+  /* la foto aérea es el piso de fábrica (52f); el botón la quita y deja el piso dibujado */
+  let conFoto=true;
+  function foto(on){conFoto=on;const b=$('simFoto');if(b)b.classList.toggle('on',on);pide();}
 
   /* ---------- lo que cambia en el piso: calles cerradas, PSN cerradas y la ruta elegida ---------- */
   function calcomanias(t,CE){
@@ -215,16 +201,21 @@ BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.au
     gl.bindFramebuffer(gl.FRAMEBUFFER,BUF.fso);gl.viewport(0,0,TACHO,TACHO);gl.clear(gl.DEPTH_BUFFER_BIT);
     if(deDia){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.pv,false,ms);mundo(PS,1);gl.disable(gl.POLYGON_OFFSET_FILL);}
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(...hor,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    [TEX.m1,TEX.at,TEX.so,conFoto&&FO&&FO.t||TEX.at].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);});
+    const FT=conFoto?__foto.lista(e,f,fov*Math.max(1,w/h)):[];
+    [TEX.m1,TEX.at,TEX.so,FT.length?FT[0].t:TEX.at].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);});
     const [p1,p2]=[['14L','32R'],['14R','32L']].map(([a,b])=>met([GEO.rw[a],GEO.rw[b]]).flat()),nie=mez([6500],[11000],dia)[0];
     const usa=p=>{gl.useProgram(p.p);const v3=(n,x)=>p[n]!==undefined&&gl.uniform3fv(p[n],x),v1=(n,x)=>p[n]!==undefined&&gl.uniform1f(p[n],x),v4=(n,x)=>p[n]!==undefined&&gl.uniform4fv(p[n],x),s1=(n,x)=>p[n]!==undefined&&gl.uniform1i(p[n],x);
       if(p.pv)gl.uniformMatrix4fv(p.pv,false,PV);if(p.ms)gl.uniformMatrix4fv(p.ms,false,ms);v3('ojo',e);v3('sol',sol);v3('luz',luz);v3('amb',amb);v3('hor',hor);v3('cen',cen);v1('nie',nie);v1('noche',noche);v1('seg',t);v1('txs',1/TACHO);v1('solo',p===PT&&CIU!==2?1:0);v1('alc',al);v4('MR',W3.MR);v4('pi1',p1);v4('pi2',p2);s1('M1',0);s1('AT',1);s1('SO',2);s1('LU',4);s1('F1',5);s1('F2',6);v4('c1',EN.cuadros.cerca);v4('c2',EN.cuadros.lejos);};
     [TEX.lu,TEX.cerca,TEX.lejos].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE4+i);gl.bindTexture(gl.TEXTURE_2D,x);});
     const ta=Math.tan(fov/2);gl.disable(gl.DEPTH_TEST);
     usa(PC);gl.uniform3fv(PC.fr,q.z.map((z,i)=>-z-q.x[i]*vw3[0]*ta*w/h-q.y[i]*vw3[1]*ta));gl.uniform3fv(PC.de,q.x.map(x=>x*ta*w/h));gl.uniform3fv(PC.ar,q.y.map(y=>y*ta));gl.bindVertexArray(BUF.pan);gl.drawArrays(gl.TRIANGLES,0,3);
-    usa(PT);if(PT.FO!==undefined)gl.uniform1i(PT.FO,3);const fo=conFoto&&FO&&FO.t;gl.uniform1f(PT.cf,fo?1:0);gl.uniform4fv(PT.fr,fo?FO.r:[0,0,1,1]);gl.bindVertexArray(BUF.sue);gl.drawArrays(gl.TRIANGLES,0,6);
-    usa(PO);gl.uniform1f(PO.cab,0);quieta();if(CIU!==2)gl.uniform1f(PO.solo,1);pinta1(BUF.piso);pinta1(BUF.marcas);gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR);pinta1(BUF.manchas);if(EQB.haz.k){gl.blendFunc(gl.ONE,gl.ONE);pintaC(EQB.haz);}gl.disable(gl.BLEND);gl.uniform1f(PO.solo,0);
-    usa(PL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(PL.piso,1);gl.bindVertexArray(BUF.let);gl.drawArrays(gl.TRIANGLES,0,AT.piso);gl.disable(gl.BLEND);
+    usa(PT);if(PT.FO!==undefined)gl.uniform1i(PT.FO,3);gl.uniform1f(PT.cf,FT.length?1:0);gl.uniform4fv(PT.fr,FT.length?FT[0].r:[0,0,1,1]);gl.bindVertexArray(BUF.sue);gl.drawArrays(gl.TRIANGLES,0,6);
+    usa(PO);gl.uniform1f(PO.cab,0);quieta();if(CIU!==2)gl.uniform1f(PO.solo,1);pinta1(BUF.piso);pinta1(BUF.marcas);gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR);pinta1(BUF.manchas);gl.disable(gl.BLEND);
+    usa(PL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(PL.piso,1);gl.bindVertexArray(BUF.let);gl.drawArrays(gl.TRIANGLES,0,AT.p0);
+    /* encima de lo dibujado, la foto (transparente donde no sirve); y sobre ella, los martillos de cada PSN */
+    if(FT.length){usa(PFO);gl.uniform1i(PFO.FO,3);gl.uniform1f(PFO.solo,CIU!==2?1:0);gl.activeTexture(gl.TEXTURE3);gl.bindVertexArray(BUF.sue);for(const q of FT){gl.bindTexture(gl.TEXTURE_2D,q.t);gl.uniform4fv(PFO.rq,q.r);gl.drawArrays(gl.TRIANGLES,0,6);}}
+    gl.disable(gl.BLEND);usa(PO);quieta();pinta1(BUF.mart);if(EQB.haz.k){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);pintaC(EQB.haz);quieta();}
+    usa(PL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(PL.piso,1);gl.bindVertexArray(BUF.let);gl.drawArrays(gl.TRIANGLES,AT.p0,AT.piso-AT.p0);gl.disable(gl.BLEND);
     if(BUF.cal){usa(PO);gl.enable(gl.BLEND);gl.blendColor(0,0,0,.62);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);quieta();pinta1(BUF.cal);gl.disable(gl.BLEND);}
     /* de noche: la sombra que hace cada avión y cada equipo con los tres mástiles que más lo alumbran */
     if(noche>.05){const c=(C3.m==='seguir'||C3.m==='cabina')&&s?[mx(s.x),mz(s.y)]:C3.m==='torre'?[ce[0],ce[2]]:[C3.tx,C3.tz],Q=CI.MAS.map(m=>[Math.hypot(m[0]-c[0],m[1]-c[1]),m]).sort((a,b)=>a[0]-b[0]).slice(0,W3.NM).map(m=>m[1]);
@@ -350,7 +341,7 @@ BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.au
 
   /* ---------- opciones de la vista, dentro del panel ---------- */
   const sec=document.createElement('div');sec.className='sim-ops';
-  sec.innerHTML='<button class="pl-b" id="simCiu">🏙 Ciudad</button><button class="pl-b" id="simMot">🔧 Prueba de motores</button><button class="pl-b" id="simFoto">🛰 Foto aérea alrededor</button><small class="lp-note">Arrastra para moverte y con dos dedos (o el botón derecho y la rueda) gira y acércate. Toca un avión para seguirlo. En rojo: calles cerradas por NOTAM y PSN cerradas por un avión vecino.</small>';
+  sec.innerHTML='<button class="pl-b" id="simCiu">🏙 Ciudad</button><button class="pl-b" id="simMot">🔧 Prueba de motores</button><button class="pl-b on" id="simFoto">🛰 Foto aérea</button><small class="lp-note">Arrastra para moverte y con dos dedos (o el botón derecho y la rueda) gira y acércate. Toca un avión para seguirlo. En rojo: calles cerradas por NOTAM y PSN cerradas por un avión vecino.</small>';
   $('plmSel').before(sec);$('simFoto').onclick=()=>foto(!conFoto);
   /* lleva la hora y la cámara a la prueba de motores más cercana, unos segundos antes de que prendan */
   $('simMot').onclick=()=>{const L=V.ops.filter(o=>o.pm&&o.dest==='G1'&&o.tr).sort((a,b)=>Math.abs(a.t-TV)-Math.abs(b.t-TV));if(!L.length){toast('Ese día no hay prueba de motores: la G1 o la G2 están ocupadas.',true);return;}
@@ -360,7 +351,7 @@ BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.au
   if(gl){
     try{monta();}catch(e){LISTO=false;console.warn('Simulación 3D: '+e.message);}
     cv.addEventListener('webglcontextlost',e=>{e.preventDefault();LISTO=false;});
-    cv.addEventListener('webglcontextrestored',()=>{FO=null;monta();if(conFoto)foto(true);pide();});
+    cv.addEventListener('webglcontextrestored',()=>{monta();pide();});
   }
   if(LISTO){/* al armar el día llega el primer dibujo */cam3('libre');}
   else{cam3('plano');$('simCam').hidden=true;sec.innerHTML='<div class="pl-aviso">Este equipo no puede mostrar la vista 3D (le falta WebGL). La simulación queda en el mapa plano.</div>';}

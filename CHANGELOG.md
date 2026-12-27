@@ -1,5 +1,17 @@
 # Historial
 
+## v158 — La foto real como piso, ejes, martillos y distancias de seguridad
+- **El piso de la simulación es la foto aérea de verdad** (Bogotá 2025, 5 cm), con todas sus señales. Se borraron los aviones y puentes que
+  estaban ese día. El botón «🛰 Foto aérea» vuelve al piso dibujado. Donde la foto no sirve (obra de la 62 a la 68 y la esquina
+  noroccidental) sigue el dibujo.
+- **Ejes y martillos.** Se midió el eje pintado de 120 PSN y sus barras de parada, con los aviones que dice cada rótulo. Cada avión para con
+  la rueda de nariz en la suya. El **mapa real** también quedó con esos ejes; las que más se movieron son E15A, 36, E15B y E6.
+- **Vías internas** trazadas otra vez sobre la foto, siguiendo la pintura. Se recortaron los edificios que las tapaban.
+- **Distancias de los vehículos**, según OPAIN (GOP-PR-0019): nadie cruza por delante de un avión en rodaje a menos de 200 m; por detrás se
+  guardan 75 m, o 125 m si es de fuselaje ancho. Van a 30 km/h, a 15 km/h de noche y a 5 km/h junto al avión.
+- **Distancias entre aviones.** Los que se mueven guardan 4,5 m hasta categoría C y 7,5 m de D en adelante, y en fila 50 o 75 m (esto último es
+  supuesto). Si un avión no tiene cómo pasar en todo el día sin tocar a otro, ese vuelo no se simula: son 12 de 1.044 en el día de ejemplo.
+
 ## Swing gate: caminar por la terminal en 3D
 - La copia del Swing gate en tiempo real se puso al día: botón «🚶 Caminar» para moverte por dentro como pasajero o como inspector.
 

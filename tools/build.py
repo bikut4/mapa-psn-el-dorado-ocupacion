@@ -20,7 +20,7 @@ def datos(txt):
     return re.sub(r'/\*@([a-z0-9_]+)@\*/',sub,txt)
 js=''.join(leer('src/js/'+os.path.basename(f)) for f in sorted(glob.glob(R+'src/js/*.js')))
 # v156: el entorno real pesa 1,9 MB y solo lo usa la simulación: en las demás páginas queda vacío
-assert js.count('/*@@ENTORNO@@*/null')==1
+assert js.count('/*@@ENTORNO@@*/null')==1 and js.count('/*@@FOTOPISO@@*/null')==1
 js=datos(js)
 # v82: una página por sección, cada una en su carpeta, y el menú inicial en la raíz
 PAGINAS=[('restr','restricciones','Restricciones'),('ocu','ocupacion','Ocupación'),('linea','linea-del-tiempo','Línea del tiempo'),('edit','edicion','Edición'),('vivo','tiempo-real','Operación en tiempo real'),('plat','plataforma','Plataforma y spots'),('sim','simulacion','Simulación 3D y X-Plane'),('notam','notam','NOTAM del aeropuerto')]
@@ -48,7 +48,7 @@ for m,d,nom in PAGINAS:
     head=leer('src/head.html');assert TIT in head
     head=head.replace(TIT,'<title>El Dorado · '+nom+' (PSN)</title>')
     j=js.replace("'/*%PAGINA%*/'","'"+m+"'",1)
-    if m=='sim':j=j.replace('/*@@ENTORNO@@*/null',cadena(leer('data/entorno.json')),1)
+    if m=='sim':j=j.replace('/*@@ENTORNO@@*/null',cadena(leer('data/entorno.json')),1).replace('/*@@FOTOPISO@@*/null',cadena(leer('data/foto_piso.json')),1) # v158: la foto del piso
     # cada parte ya termina en salto de línea; se pegan tal cual
     salida[d+'/index.html']=(head+'<style>\n'+leer('src/styles.css')+'</style>\n'+
         leer('src/body.html')+'<script>\n'+EST+FOT+TXJ+j+'</script>\n'+leer('src/tail.html'))

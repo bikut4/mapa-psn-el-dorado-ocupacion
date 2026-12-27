@@ -165,7 +165,15 @@ if(PAGINA==='sim')window.__mundo=(function(){
       const r=D[n]={u:x/AT.W,v:y/AT.H,U:(x+w)/AT.W,V:(y+50)/AT.H,a:w/50};x+=w+4;return r;};
     LET.length=0;const pon=(p,s)=>{const [a,b,d,e]=p,q=s;LET.push(...a,q.u,q.V,...b,q.U,q.V,...d,q.U,q.v,...a,q.u,q.V,...d,q.U,q.v,...e,q.u,q.v);};
     /* número de la PSN pintado en el piso, detrás de la nariz y legible al entrar */
-    for(const s of SITIOS){const q=celda(s.id,''),h=3.6,w=h*q.a,c=Math.cos(s.h),d=Math.sin(s.h),z=(a,b)=>[s.x+c*a-d*b,.02,s.z+d*a+c*b],a=-s.q.L/2-7;pon([z(a,-w/2),z(a,w/2),z(a+h,w/2),z(a+h,-w/2)],q);}
+    const MT=window.__tray.MART;for(const s of SITIOS){if(MT[s.id])continue;const q=celda(s.id,''),h=3.6,w=h*q.a,c=Math.cos(s.h),d=Math.sin(s.h),z=(a,b)=>[s.x+c*a-d*b,.02,s.z+d*a+c*b],a=-s.q.L/2-7;pon([z(a,-w/2),z(a,w/2),z(a+h,w/2),z(a+h,-w/2)],q);}
+    AT.p0=LET.length/5;
+    /* rótulo de cada martillo, a los dos lados del eje, y número de la PSN al final */
+    x=4;y+=54;const chica=t=>{if(D['.'+t])return D['.'+t];k.font='700 24px '+fa;const w=Math.ceil(k.measureText(t).width)+8;if(x+w>AT.W-4){x=4;y+=31;}k.fillStyle='#fff';k.fillText(t,x+4,y+15);const r=D['.'+t]={u:x/AT.W,v:y/AT.H,U:(x+w)/AT.W,V:(y+28)/AT.H,a:w/28};x+=w+3;return r;};
+    AT.neg=[];for(const id in MT){const M=MT[id],h=M[2]*Math.PI/180,c=Math.cos(h),d=Math.sin(h),X=M[0]-3500,Z=M[1]-2150,z=(a,b)=>[X+c*a-d*b,.02,Z+d*a+c*b],caj=(a,b,q,H,W)=>pon([z(a-H/2,b-W/2),z(a-H/2,b+W/2),z(a+H/2,b+W/2),z(a+H/2,b-W/2)],q);
+      const O=M[5];O.forEach(([f,r],i)=>{if(!r)return;const L=r.split('|'),hu=Math.min(i?f-O[i-1][0]:9,i<O.length-1?O[i+1][0]-f:9),H=Math.min(.52,Math.max(.26,hu*.92/L.length)),Q=L.map(chica),W=Math.max(...Q.map(q=>q.a))*H;
+        for(const s of [1,-1]){AT.neg.push([z(f,s*(1.15+W/2)),h,L.length*H+.1,W+.12]);Q.forEach((q,j)=>caj(f+((L.length-1)/2-j)*H,s*(1.15+W/2),q,H*.94,q.a*H*.94));}});
+      if(M[3]){const q=celda(id,''),H=1.5;AT.neg.push([z(M[3],0),h,H+.3,H*q.a+.3]);caj(M[3],0,q,H,H*q.a);}}
+    if(y>AT.H-30)console.warn('no caben los rótulos',y);
     AT.piso=LET.length/5;
     /* letreros de calle: al borde, sin estorbar a ninguna otra calle ni PSN */
     const seg=CALLES.flatMap(t=>t.l.slice(1).map((p,i)=>[...t.l[i],...p,t.w/2])),dis=(x,z,S)=>{const a=S[2]-S[0],b=S[3]-S[1],q=lim(((x-S[0])*a+(z-S[1])*b)/(a*a+b*b||1),0,1);return Math.hypot(x-S[0]-a*q,z-S[1]-b*q)-S[4];};
@@ -196,6 +204,13 @@ if(PAGINA==='sim')window.__mundo=(function(){
       /* número de la pista */
       [[a,14,1],[b,l-14,-1]].forEach(([n,s,d])=>{const T={1:['010','110','010','010','111'],2:['111','001','111','100','111'],3:['111','001','111','001','111'],4:['101','101','111','001','001'],L:['100','100','100','100','111'],R:['110','101','110','101','101']};
         const dg=(ch,s0,q0)=>T[ch].forEach((f,r)=>[...f].forEach((x,c)=>{if(x==='1')caj(s0+(9-r*1.8-1.8)*d,s0+(9-r*1.8)*d,(q0+(c-1)*1.7)*d,1.7);}));dg(n[0],s+42,-3.6);dg(n[1],s+42,3.6);dg(n[2],s+28,0);});}
+    return m;}
+
+  /* ejes y martillos reales de cada PSN (v158): lo que va encima de la foto. Se llama después de rotulos() */
+  function martillos(){const m=G(),AM=[.86,.60,.05,MA.pinta],NE=[.035,.035,.04,MA.pinta],MT=window.__tray.MART;
+    for(const id in MT){const M=MT[id],h=M[2]*Math.PI/180,c=Math.cos(h),d=Math.sin(h),z=(a,b)=>[M[0]-3500+c*a-d*b,M[1]-2150+d*a+c*b],F=M[5].map(x=>x[0]);
+      const a=Math.min(-2,...F)-5,b=M[3]?M[3]-1:Math.max(0,...F)+4;m.cinta([z(a,0),z(b,0)],.34,NE);m.cinta([z(a,0),z(b,0)],.16,AM);for(const f of F){m.cinta([z(f,-1.05),z(f,1.05)],.34,NE);m.cinta([z(f,-1.05),z(f,1.05)],.2,AM);}}
+    for(const [p,h,H,W] of AT.neg){const c=Math.cos(h)*H/2,d=Math.sin(h)*H/2;m.cinta([[p[0]-c,p[2]-d],[p[0]+c,p[2]+d]],W,NE);}
     return m;}
 
   /* huellas de uso: goma de las ruedas en calles y entradas, aceite donde quedan motores y trenes, rastro en las vías de
@@ -412,6 +427,8 @@ void main(){
   const VP=CAB+`layout(location=0)in vec2 p;uniform mat4 pv;uniform vec3 ojo;out vec3 w;void main(){w=vec3(p.x*26000.,0.,p.y*26000.);gl_Position=pv*vec4(w,1.);}`;
   const FP=CAB+COM+`in vec3 w;out vec4 o;uniform sampler2D FO;uniform vec4 fr;uniform float cf;
 void main(){vec2 p=w.xz,U=(p-MR.xy)/MR.zw;float f=length(fwidth(p));vec4 m=vec4(0.);float zo=0.;if(U.x>0.&&U.y>0.&&U.x<1.&&U.y<1.){m=texture(M1,U);zo=m.a;}
+ /* encima va la foto: no hace falta pintarlo */
+ if(cf>0.){vec2 v=(p-fr.xy)/(fr.zw-fr.xy);if(v.x>0.&&v.y>0.&&v.x<1.&&v.y<1.&&texture(FO,v).a>.995&&(solo<.5||zo>.7)){o=vec4(0.,0.,0.,1.);return;}}
  float e=.012+f*.012;float pa=smoothstep(.5-e,.5+e,m.r),co=smoothstep(.47-e,.47+e,m.g);
  /* pasto */
  float a=fb(p*.011),b=fb(p*.07+3.),g=ru(p*1.9)*.5+ru(p*6.3)*.5,ce=clamp(1.-f*2.,0.,1.);
@@ -422,7 +439,7 @@ void main(){vec2 p=w.xz,U=(p-MR.xy)/MR.zw;float f=length(fwidth(p));vec4 m=vec4(
  /* donde el satélite no ve pasto (patios, techos): su propio color, con grano de suelo duro */
  vec3 dur=fl/(1.+2.1*dot(fl,vec3(.33)))*(.66+.34*fb(p*.35)+.24*mix(.5,g,ce))*.92;
  vec3 c=mix(mix(dur,pas,max(veg,smoothstep(.02,.25,m.r))),mix(dur,fl*(.72+.5*mix(.5,g,ce)),veg),1.-smoothstep(.40,.60,zo));
- if(cf>0.){vec2 v=(p-fr.xy)/(fr.zw-fr.xy);if(v.x>0.&&v.y>0.&&v.x<1.&&v.y<1.)c=pow(texture(FO,v).rgb,vec3(2.1))*.95;}
+ 
  /* franja de pasto pisado y arena al borde del pavimento */
  c=mix(c,vec3(.13,.12,.075),smoothstep(.22,.46,m.r)*.35*(.4+b));
  /* asfalto */
@@ -445,6 +462,14 @@ void main(){vec2 p=w.xz,U=(p-MR.xy)/MR.zw;float f=length(fwidth(p));vec4 m=vec4(
  col+=(1.-smoothstep(.40,.60,zo))*(1.-veg)*noche*vec3(1.,.70,.40)*(.012+.030*smoothstep(3.,20.,f));
  if(solo>.5){float z=smoothstep(.35,.65,zo);col=mix((amb+luz*sol.y)*vec3(.115,.120,.118)*(.96+.08*raya(p.x,100.,.8)+.08*raya(p.y,100.,.8)),col,z);}
  o=vec4(tono(bruma(col,w)),1.);}`;
+  /* v158: la foto aérea del piso. Grano fino de cerca, sombra, mástiles y brillo rasante, igual que el resto del suelo */
+  const VQ=CAB+`layout(location=0)in vec2 p;uniform mat4 pv;uniform vec4 rq;out vec3 w;out vec2 q;void main(){q=p*.5+.5;w=vec3(mix(rq.x,rq.z,q.x),0.,mix(rq.y,rq.w,q.y));gl_Position=pv*vec4(w,1.);}`;
+  const FQ=CAB+COM+`in vec3 w;in vec2 q;out vec4 o;uniform sampler2D FO;
+void main(){vec2 p=w.xz,U=(p-MR.xy)/MR.zw;float f=length(fwidth(p));vec4 t=texture(FO,q);vec4 m=U.x>0.&&U.y>0.&&U.x<1.&&U.y<1.?texture(M1,U):vec4(0.);float a=t.a*mix(1.,smoothstep(.35,.65,m.a),solo);if(a<.004)discard;
+ vec3 c=pow(clamp((t.rgb-.02)/.86,0.,1.),vec3(1.95))*.68;float veg=smoothstep(.0,.05,t.g-max(t.r,t.b)),cc=clamp(1.-f*9.,0.,1.);
+ if(cc>0.)c*=1.+cc*mix(.30,.9,veg)*(ru(p*31.)*.55+ru(p*67.)*.45-.5);
+ float pa=(1.-veg)*smoothstep(.45,.55,m.r);vec3 n=vec3(0,1,0),V=normalize(ojo-w);float s=som(w,n);vec3 L=amb+luz*max(dot(n,sol),0.)*s+lampa(foco(p));vec3 col=c*L;col+=cielo(reflect(-V,n))*pow(1.-max(V.y,0.),5.)*.18*pa;
+ o=vec4(tono(bruma(col,w)),a);}`;
   const VC=CAB+`layout(location=0)in vec2 p;out vec2 q;void main(){q=p;gl_Position=vec4(p,.99999,1.);}`;
   const FC=CAB+COM+`in vec2 q;out vec4 o;uniform vec3 fr,de,ar;void main(){vec3 d=normalize(fr+de*q.x+ar*q.y);vec3 c=cielo(d);if(d.y>0.){c+=luz*3.*smoothstep(.99985,.99995,dot(d,sol))*(1.-noche);
  vec2 p=d.xz/(d.y+.09);float n=fb(p*1.15+vec2(seg*.00006,2.)),m=fb(p*3.9+n*2.);float v=smoothstep(.46,.74,n*.72+m*.34)*smoothstep(.0,.16,d.y);float cl=smoothstep(.5,.9,n*.6+m*.5);vec3 nu=mix(luz*.95+amb*.55,amb*.95+hor*.12,cl*.8);c=mix(c,nu,v*.82);
@@ -466,5 +491,5 @@ void main(){vec3 q=p*e.xyz;q.y-=q.z*e.w;float a=cos(i.w),b=sin(i.w);vec3 v=vec3(
  int s=cual==0?s0:cual==1?s1:s2;if(s<0||i.y>1.){gl_Position=vec4(2.,2.,2.,1.);w=vec3(0.);luzm=vec4(0.);return;}
  luzm=mas[s];float H=mas[s].z;float y=min(v.y,H*.86);vec2 g=mas[s].xy+(v.xz-mas[s].xy)*(H/(H-y));w=vec3(g.x,.0,g.y);gl_Position=pv*vec4(w,1.);}`;
   const FN=CAB+COM+`in vec3 w;flat in vec4 luzm;out vec4 o;void main(){vec2 d=luzm.xy-w.xz;float r=dot(d,d)+luzm.z*luzm.z,E=luzm.w*luzm.z/(r*sqrt(r));vec2 f=foco(w.xz)/max(noche,.01);float a=clamp(E/max(f.x+f.y*.6+.02,E),0.,1.);if(a<.02)discard;o=vec4(0.,0.,0.,a*.82*noche);}`;
-  return{cre,enEdi,COLU,area,NM,G,MA,EDI,TORRE,SITIOS,EQ,AER,IND,AT,LET,MR,mx,mz,met,ruido,dentro,corre,orejas,giro,aerolinea,edificios,mascara,rotulos,postes,marcas,manchas,casa,auto,muro,tapa,volumen,dseg,estorba,CARRIL,CALLES,avion3d,SH:{VN,FN,VS,FS,VP,FP,VC,FC,FZ,VL,FL,VX,FX}};
+  return{cre,enEdi,COLU,area,NM,G,MA,EDI,TORRE,SITIOS,EQ,AER,IND,AT,LET,MR,mx,mz,met,ruido,dentro,corre,orejas,giro,aerolinea,edificios,mascara,rotulos,postes,marcas,martillos,manchas,casa,auto,muro,tapa,volumen,dseg,estorba,CARRIL,CALLES,avion3d,SH:{VQ,FQ,VN,FN,VS,FS,VP,FP,VC,FC,FZ,VL,FL,VX,FX}};
 })();
