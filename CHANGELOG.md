@@ -1,5 +1,12 @@
 # Historial
 
+## v163 — Lo nacional y lo internacional ya no se juntan
+- **Corregido**: caminando como pasajero internacional se podía pasar migración y terminar en salas nacionales, y al contrario. Ahora cada
+  pasajero solo pasa por los controles de su zona.
+- **En el Swing gate**, cada sala y cada pasillo compartido es del tipo de vuelo que lo está usando a esa hora. Solo entran pasajeros de ese
+  tipo, y cada quien aborda por el puente de su vuelo. El inspector sigue pasando por todas partes.
+- **«Ir a…» y los sitios para empezar** muestran solo lo de tu zona. Si una sala compartida es del otro tipo de vuelo a esa hora, te lo dice.
+
 ## v162 — La terminal, más real por dentro y por fuera
 - **Alturas y techos de cada zona**: el hall es alto hacia la calle y baja hacia adentro, los muelles suben hacia la fachada de vidrio, y los
   mostradores internacionales, los filtros, el reclamo de equipaje y la aduana tienen su techo bajo.

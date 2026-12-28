@@ -2617,7 +2617,7 @@ body.pag-term .hud-fab,body.pag-term .hud,body.pag-term #sheet,body.pag-term #sh
 #simPisos button,#simPie button{min-height:38px;padding:0 12px;border:1px solid var(--border-strong);border-radius:11px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:.82rem;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 #simPisos button.on{background:var(--primary);color:var(--on-primary);border-color:transparent}
 #simPisos:not([hidden])~#simFicha,#sim3d:has(#simPisos:not([hidden])) #simFicha{left:auto;right:12px}
-#simPie{position:absolute;z-index:2;left:50%;top:calc(max(8px,env(safe-area-inset-top)));transform:translateX(-50%);display:flex;align-items:center;gap:6px;pointer-events:auto}
+#simPie{position:absolute;z-index:2;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)));transform:translateX(-50%);display:flex;align-items:center;gap:6px;pointer-events:auto}
 #simPie b{padding:8px 12px;border-radius:11px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);font-variant-numeric:tabular-nums}
 body.sim-pie>*:not(#sim3d):not(#attrib):not(.clave):not(#sinApp):not(#toast):not(.toast):not(.tema-fab){display:none!important}
 body.sim-pie #sim3d{z-index:60}body.sim-pie #sim3d>:not(#simGL):not(#simDentro):not(#simPie){display:none!important}
@@ -18963,7 +18963,7 @@ if(PAGINA==='sim')window.__interior3d=(function(){
   function entra(){clearInterval(vig);xAntes=V.C.x;jAntes=V.juega;V.C.x=1;V.anda();document.body.classList.add('sim-pie');caja.hidden=false;ver(true);botones();S().cam('pie');lazo();}
   function sale(){document.body.classList.remove('sim-pie');caja.hidden=true;ver(false);if(xAntes!=null)V.C.x=xAntes;if(!jAntes)V.para();xAntes=null;const p=yo;yo=null;botones();S().cam('libre');if(p)Object.assign(S().C3,{tx:p.e[0],tz:p.e[2],d:Math.max(150,S().C3.d>900?500:S().C3.d),p:.6});S().pide();}
   /* aunque la hora esté detenida, quien camina se sigue moviendo */
-  function lazo(){if(!A||!A.AN.on)return;if(!V.juega)S().pide();const h=caja.firstChild,x=Math.floor(V.T),s=('0'+Math.floor(x/3600)).slice(-2)+':'+('0'+Math.floor(x/60)%60).slice(-2)+':'+('0'+x%60).slice(-2);if(h.textContent!==s)h.textContent=s;requestAnimationFrame(lazo);}
+  function lazo(){if(!A||caja.hidden)return;if(!V.juega)S().pide();const h=caja.firstChild,x=Math.floor(V.T),s=('0'+Math.floor(x/3600)).slice(-2)+':'+('0'+Math.floor(x/60)%60).slice(-2)+':'+('0'+x%60).slice(-2);if(h.textContent!==s)h.textContent=s;requestAnimationFrame(lazo);}
   function botones(){caja.querySelector('[data-p=play]').textContent=V.juega?'⏸':'▶';caja.querySelector('[data-p=x]').textContent='×'+V.C.x;document.querySelectorAll('#plsVel button').forEach(b=>b.classList.toggle('on',+b.dataset.x===V.C.x));}
   caja.onclick=e=>{const p=e.target.closest('button')?.dataset.p;if(p==='play')V.juega?V.para():V.anda();if(p==='x'){const L=[1,5,15];V.C.x=L[(L.indexOf(V.C.x)+1)%3];}botones();if(marco)marco.contentWindow.focus();};
   /* ---------- botones de la vista ---------- */

@@ -14,10 +14,10 @@ const franja=(A,B,w,n,mas=.2)=>{const dx=B[0]-A[0],dz=B[2]-A[2],l=Math.hypot(dx,
 const disco=(x0,y,z0,r,n)=>({n,en(x,z){return Math.hypot(x-x0,z-z0)<r?y:null}});
 
 /* dónde se puede empezar: nombre, x, y, z, rumbo */
-export const INICIOS=(()=>{const L=[['Entrada a las salas, lado nacional',148.5,Y8,11.6,-Math.PI/2],['Entrada a las salas, lado internacional',148.5,Y8,-3.6,-Math.PI/2]];
-  for(const k of ['P','22','24','27','17','15']){const b=SALA[k].bl[0];L.push([NOMS[k],b.x0-1.4,SALA[k].f?Y8:Y47,b.a,Math.PI/2])}
-  for(const p in PUENTE){const b=PUENTE[p],F=b.fijo[0],a=b.s?[b.x,b.s*16.5]:[1.6,0];L.push(['Puente de la '+p,F[0],Y47-(b.fijo.length>1?.2:.5),F[1],Math.atan2(a[0]-F[0],a[1]-F[1])])}
-  L.push(['Pasillo, junto a migración',146,Y47,-11,-Math.PI/2],['Pasillo, junto a llegadas nacionales',146,Y47,11.4,-Math.PI/2]);return L})();
+export const INICIOS=(()=>{const L=[['Entrada a las salas, lado nacional',148.5,Y8,11.6,-Math.PI/2,'N'],['Entrada a las salas, lado internacional',148.5,Y8,-3.6,-Math.PI/2,'I']];
+  for(const k of ['P','22','24','27','17','15']){const b=SALA[k].bl[0];L.push([NOMS[k],b.x0-1.4,SALA[k].f?Y8:Y47,b.a,Math.PI/2,k==='P'?'M':k])}
+  for(const p in PUENTE){const b=PUENTE[p],F=b.fijo[0],a=b.s?[b.x,b.s*16.5]:[1.6,0];L.push(['Puente de la '+p,F[0],Y47-(b.fijo.length>1?.2:.5),F[1],Math.atan2(a[0]-F[0],a[1]-F[1]),b.s<0?'I':b.r?'N':''])}
+  L.push(['Pasillo, junto a migración',146,Y47,-11,-Math.PI/2,'I'],['Pasillo, junto a llegadas nacionales',146,Y47,11.4,-Math.PI/2,'N']);return L})();
 
 export class Caminar{
   constructor(E){this.E=E;
@@ -41,7 +41,7 @@ export class Caminar{
     if(m!==null)this.n=n;return m}
   cerrada(id){return this.E.TR.PID[id]?!this.E.pasaT(id):this.E.puertas[id].ab<.55||!!(this.veda&&this.veda(id))}
   /* ¿algo ocupa ese lugar a la altura del cuerpo? Devuelve la puerta si es una puerta cerrada */
-  choca(x,z,y,r=R){if(this.muro(x,z,y,r))return 1;const q=this.fijo(x,z,y,r,true);return q&&q!==1&&(!this.cerrada(q)||this.libre&&this.libre(q))?0:q}
+  choca(x,z,y,r=R){if(this.muro(x,z,y,r)||this.cordon&&this.cordon(x,z,y))return 1;const q=this.fijo(x,z,y,r,true);return q&&q!==1&&(!this.cerrada(q)||this.libre&&this.libre(q))?0:q}
   muro(x,z,y,r){const L=this.C.get(Math.floor(x/2)*1000+Math.floor(z/2));if(L)for(const m of L)if(x>m[0]-r&&x<m[1]+r&&z>m[2]-r&&z<m[3]+r&&y+.32<m[5]&&y+1.6>m[4]){const q=m[6];if(q){/* pared en diagonal */const dx=x-q.x,dz=z-q.z;if(Math.abs(dx*q.c+dz*q.s)>q.hl+r||Math.abs(dz*q.c-dx*q.s)>q.hg+r)continue}return true}return false}
   /* 1 = pared o tabique; el nombre de la puerta si el punto queda en su paso; 0 = libre */
   fijo(x,z,y,r=R,ya){if(!ya&&this.muro(x,z,y,r))return 1;

@@ -225,8 +225,13 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           A.pon('ins','P:-150:195:8.7',false,null);await es(900);r.push(!!A.linea);
           /* v161: están los quince controles y la gente no atraviesa paredes */
           let n=0,mal=0;const o={};for(const v of S.filter((_,i)=>i%9===0)){const p=Q.VU.pax(v,3);for(let s=1;s<p.c.L;s+=1.5){Q.en(p.c,s,p.la,o);n++;if(!(o.x>-2&&o.x<151&&Math.abs(o.z)<17)&&A.M.muro(o.x,o.z,o.h+Q.Y47,.1))mal++;}}
-          r.push(Object.keys(Q.TR.filas).length===15&&n>2000&&mal<n*.002);return r.map(Number).join('');})()""") if fr else 'no abrió'
-        if it!='111111':errs.append('interior de la terminal: '+it)
+          r.push(Object.keys(Q.TR.filas).length===15&&n>2000&&mal<n*.002);
+          /* v163: un pasajero no cruza a la otra zona, ni por los controles ni por las puertas del Swing gate, a ninguna hora */
+          let sep=true;const D=['A16','A17','A22','A23','A13','A10','A12','A4','A1','A3','A5','A20','A24','A28','B1','B3','B5','B6','B7','B8','B9','B10'],de={};
+          for(const rol of ['nal','int']){A.pon(rol,'T1:7:2',false,null);de[rol]=[];for(let t=30;t<1440;t+=45){Q.ponT(t);de[rol].push(D.filter(id=>!A.M.veda(id)));}
+            for(const q of Q.TR.pasos)if(/lector|filtro|mig/.test(q.t)){const suyo=(rol==='int')===['AB','EM','IN'].includes(q.g);A.VJ.hecho[q.t+q.g]=1;A.VJ.hecho[q.g]=1;if(Q.E.pasaT(q.id)!==suyo)sep=false;}}
+          if(de.nal.some((L,i)=>!L.length||!de.int[i].length||L.some(id=>de.int[i].includes(id))))sep=false;r.push(sep);return r.map(Number).join('');})()""") if fr else 'no abrió'
+        if it!='1111111':errs.append('interior de la terminal: '+it)
         # v151: Centro de turno: el ejemplo, mismo cálculo de cierres que el mapa, conflictos, reubicar, novedades y nada se desborda
         pg.goto(U+'turno/index.html');pg.wait_for_timeout(400);tur=pg.is_visible('.guia');pg.click('[data-a=gS]')
         tur=tur and pg.evaluate("""(()=>{for(const s of IDS)for(const c of CATS){if(s==='G8'||c<P[s].min||c>P[s].max)continue;const m=computeAffectedFor(s,null,c);
