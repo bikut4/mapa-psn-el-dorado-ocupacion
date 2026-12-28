@@ -6,6 +6,7 @@ import {hazAvion} from './avion.js';
 import {creaCascara} from './cascara.js';
 import {creaSuelo} from './suelo.js';
 import {interior47,interior87,SERV} from './interior.js';
+import {UL} from './luz.js';
 import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,EMER8,PORTAL,PSALA,PPU,TRAMO,SALA,PASO_BANCA} from './geo.js';
 
 export const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
@@ -57,6 +58,7 @@ export function creaEscena(render){
     vsala:new T.MeshStandardMaterial({color:'#d7eaf2',transparent:true,opacity:.26,roughness:.08,depthWrite:false,side:T.DoubleSide}),
     concreto:std('#ffffff',{map:tx.concreto,roughness:.95}),raya:std('#e8c21b',{roughness:.8}),puente:std('#d5dade',{metalness:.25,roughness:.5}),alfombra:std('#46525e',{roughness:.95}),
     local:std('#5a5048',{emissive:'#ffd9a0',emissiveIntensity:.22}),goma:std('#1c1f23',{roughness:.9}),espejo:std('#c9dbe4',{metalness:.95,roughness:.06}),pa:std('#b4483c',{roughness:.5}),pb:std('#d9b45a',{roughness:.5}),pc:std('#3f6f8c',{roughness:.5}),azul:std('#dfe6e6',{roughness:.25}),pisob:std('#8b8a85',{roughness:.35}),caja:std('#b08d62',{roughness:.9}),pizarra:std('#20242a',{emissive:'#ffb45e',emissiveIntensity:.05}),avion:std('#f4f6f8',{roughness:.3,metalness:.1}),motor:std('#c9ced3',{metalness:.6,roughness:.3}),bus:std('#f2f4f6',{roughness:.35})};
+  M.piso.envMap=S.environment;M.piso.envMapIntensity=.08; /* los reflejos del piso los dan las lámparas de cada techo (luz.js) */
   const sol=new T.DirectionalLight('#fff4e2',2);sol.position.set(40,90,60);S.add(sol,sol.target);sol.target.position.set(75,0,0);
   const hemi=new T.HemisphereLight('#dfeefb','#8d8a85',1.1);S.add(hemi);
   const G0=new T.Group(),G47=new T.Group(),G87=new T.Group(),GR=new T.Group(),letras=new T.Group();S.add(G0,G47,G87,GR,letras);G47.position.y=Y47;G87.position.y=Y47+DY;
@@ -227,8 +229,12 @@ export function creaEscena(render){
   /* cielo: claro en el horizonte y más azul arriba */
   const cie=new T.Mesh(new T.SphereGeometry(600,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{h:{value:new T.Color()},c:{value:new T.Color()}},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:'varying vec3 d;uniform vec3 h,c;void main(){float y=clamp(normalize(d).y,0.,1.);gl_FragColor=vec4(mix(h,c,pow(y,.6)),1.);\n#include <colorspace_fragment>\n}'}));cie.frustumCulled=false;cie.renderOrder=-10;S.add(cie);const zD=new T.Color('#3f86c6'),zN=new T.Color('#04070e');
  S.fog=new T.Fog('#fff',190,420);
-  function hora(t){const h=((t/60)%24+24)%24,d=T.MathUtils.smoothstep(h,5.4,6.6)*(1-T.MathUtils.smoothstep(h,17.5,18.7)),c=4*d*(1-d);S.background.copy(cN).lerp(cD,d).lerp(cT,c*.5);S.fog.color.copy(S.background);cie.material.uniforms.h.value.copy(S.background);cie.material.uniforms.c.value.copy(zN).lerp(zD,d);sol.intensity=.2+1.9*d;hemi.intensity=.55+.35*d;S.environmentIntensity=.4+.2*d;M.cielo.emissiveIntensity=1.25-.45*d;sol.position.set(75+Math.cos((h-6)/12*Math.PI)*110,40+80*d,62);CA.noche(1-d);SU.foco.color.set(d>.6?'#8d9296':'#fff6df')}
+  /* f = cuánto está afuera la cámara: de noche la calle queda oscura y el interior conserva su luz cálida */
+  const hD=new T.Color('#dfeefb'),hN=new T.Color('#ffe7c6'),vD=new T.Color('#b9d8e6'),vN=new T.Color('#1a2636'),kD=new T.Color('#f3f8fc'),kN=new T.Color('#26313f');
+  function hora(t,f=0){const h=((t/60)%24+24)%24,d=T.MathUtils.smoothstep(h,5.4,6.6)*(1-T.MathUtils.smoothstep(h,17.5,18.7)),c=4*d*(1-d),TR=api.TR;S.background.copy(cN).lerp(cD,d).lerp(cT,c*.5);S.fog.color.copy(S.background);cie.material.uniforms.h.value.copy(S.background);cie.material.uniforms.c.value.copy(zN).lerp(zD,d);
+    const n=1-d;UL.uDia.value=d;sol.intensity=.12+1.9*d;sol.color.set('#fff4e2').lerp(cT,c*.6);hemi.color.copy(hN).lerp(hD,d);hemi.intensity=(.6-.34*f)*n+.9*d;S.environmentIntensity=(.42-.2*f)*n+.6*d;M.cielo.emissiveIntensity=1.25-.45*d;M.vidrio.color.copy(vN).lerp(vD,d);M.vidrio.opacity=.17+.17*n*(1-f);
+    if(TR&&TR.noche)TR.noche(d,kN,kD);sol.position.set(75+Math.cos((h-6)/12*Math.PI)*110,40+80*d,62);CA.noche(1-d);SU.foco.color.set(d>.6?'#8d9296':'#fff6df')}
   /* interior del 8.70: k = cuánto se deja ver el 4.70 a través */
   let kp=-1;function ponPisos(k){if(k===kp)return;kp=k;const op={piso:.1,losa:.04,muro:.22,tapa:.1,local:.2,alfombra:.3,tapete:.35};for(const n in op){const m=M8[n],t=k>.01;if(m.transparent!==t){m.transparent=t;m.needsUpdate=true}m.opacity=1-k*(1-op[n]);m.depthWrite=!t}}
-  return {S,G0,G47,G87,GR,GP,letras,zonas,puertas,mueve,ponSala,ponRot,rot,ponAvion,ponCorrea,correas,rampas,CA,ponPisos,sol,muros,tele,hora,M,H4,H8}
+  const api={S,G0,G47,G87,GR,GP,letras,zonas,puertas,mueve,ponSala,ponRot,rot,ponAvion,ponCorrea,correas,rampas,CA,ponPisos,sol,muros,tele,hora,M,M8piso:M8.piso,H4,H8};return api
 }

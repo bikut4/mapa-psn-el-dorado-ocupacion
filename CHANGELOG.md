@@ -1,5 +1,18 @@
 # Historial
 
+## v162 — La terminal, más real por dentro y por fuera
+- **Alturas y techos de cada zona**: el hall es alto hacia la calle y baja hacia adentro, los muelles suben hacia la fachada de vidrio, y los
+  mostradores internacionales, los filtros, el reclamo de equipaje y la aduana tienen su techo bajo.
+- **Luz según la hora y el sitio**: de día entra por los vidrios; de noche alumbran las lámparas del techo, los avisos, los andenes y los postes.
+- **Los mostradores cambian con la hora**: cada uno muestra en su pantalla la aerolínea y el vuelo que atiende, o «cerrado». Hay personal y
+  fila solo donde están atendiendo, y el recorrido te dice a cuáles mostradores ir.
+- **Tráfico en los dos pisos de la calle**: carros, taxis y buses que llegan, paran y se van sin chocarse, más o menos según la hora. El bus
+  gratis entre terminales pasa cada 15 minutos, de 5:00 a 23:00; a otras horas se ofrece taxi.
+- **Gente por dentro**: las filas se reparten, nadie se sienta donde ya hay alguien y las personas ya no se enciman.
+- **Controles revisados uno por uno**: las 24 puertas de la calle y los 219 pasos de control abren y cierran como deben. A la salida
+  internacional primero va seguridad y después migración, como dice la guía de El Dorado.
+- **Corregido**: caminando se podía pasar de la zona nacional a la internacional por dentro del Swing gate, sin migración. Ya no.
+
 ## v161 — La terminal, corregida con información de 2026
 - **Se rehízo la distribución del interior** con el directorio y el mapa públicos de El Dorado (diciembre de 2026), las guías «El Dorado a tu
   ritmo», notas de prensa, fotos y videos de 2025 y 2026, y la foto aérea de Bogotá 2025.

@@ -3,9 +3,10 @@
 import * as T from 'three';
 import {X,Z,U,V,P1,P2,NODOS,NODOS2} from './planta.js';
 import {Y47} from './geo.js';
+import {pintaMostradores,aero} from './mostradores.js';
 const hh=t=>{t=((Math.floor(t)%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
-let clave='';
-export function pinta(TR,VU,t){const k=Math.floor(t/2)+'|'+VU.ver;if(k===clave)return;clave=k;
+let clave='',claveM='';
+export function pinta(TR,VU,t){const kM=Math.floor(t)+"|"+VU.ver;if(kM!==claveM){claveM=kM;pintaMostradores(VU,t)}const k=Math.floor(t/2)+'|'+VU.ver;if(k===clave)return;clave=k;
   const sal=VU.V.filter(v=>!v.llega&&v.fin>t-3),lle=VU.V.filter(v=>v.llega&&v.ini+25>t);
   const tabla=(m,tit,L,col,f)=>{const c=m.c,g=c.getContext('2d'),W=c.width;g.fillStyle='#0b1626';g.fillRect(0,0,W,W);g.fillStyle=col;g.fillRect(0,0,W,92);g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='left';g.font='800 52px system-ui,sans-serif';g.fillText(tit,28,48);g.textAlign='right';g.fillText(hh(t),W-28,48);
     const C=[28,170,370,740,W-28];L.slice(0,15).forEach((v,i)=>{const y=126+i*60,q=f(v);g.fillStyle=i%2?'#0f1e33':'#0b1626';g.fillRect(0,y-30,W,60);g.font='700 34px system-ui,sans-serif';g.textAlign='left';q.forEach((x,j)=>{const [s,co]=Array.isArray(x)?x:[x,'#fff'];g.fillStyle=co;g.textAlign=j===4?'right':'left';let z=s;while(g.measureText(z).width>(C[j+1]||W)-C[j]-14&&j<4&&z.length>3)z=z.slice(0,-1);g.fillText(z,C[j],y)})});m.map.needsUpdate=true};
@@ -20,6 +21,8 @@ export function escenario({TR,VU,G,E,t,cam,AN,colores,F}){const cx=cam.position.
   const abre=(x,y,z)=>{for(const p of TR.puertas)if(Math.abs(p.y-y)<1&&Math.abs(p.x-x)<3.4&&Math.abs(p.z-z)<3.4)p.quiere=1};if(AN.on&&AN.yo)abre(AN.yo.x,AN.yo.y,AN.yo.z);
   const cerca=(x,y,z)=>(x-cx)**2+(z-cz)**2<R2&&Math.abs(y+1.5-cy)<7;
   for(const p of TR.gente)if(cerca(p.x,p.y,p.z))G.ponE(p.id,{x:p.x,z:p.z,f:0,h:p.y-Y47,g:p.g,m:0,pose:24},{ar:p.ar,ab:p.ab});
+  /* en los mostradores solo hay personal en los puestos abiertos a esta hora */
+  for(const I of [...TR.ISLAS,...TR.ISLAS2])if(I.est&&I.de)I.de.forEach((d,i)=>{const e=I.est[i];if(e&&cerca(d.x,d.y,d.z))G.ponE(d.id,{x:d.x,z:d.z,f:0,h:d.y-Y47,g:d.g,m:0,pose:24},{ar:aero(e.cd)[1],ab:'#1f2937'})});
   if(R)for(const v of VU.activos(t)){const col=colores[v.a.tipo+(v.llega?'D':'E')];for(let k=0;k<v.N;k++)if(VU.pos(v,k,AN.on?AN.hora(v,k,t):t,o)&&cerca(o.x,o.h+Y47,o.z)){if(o.m&&(Math.abs(o.h+Y47)<.3||Math.abs(o.h+Y47-P2)<.3))abre(o.x,o.h+Y47,o.z);AN.trata(v,k,o);G.pon(o,v.semilla,k,col,v.i,true)}}
   TR.aviones(VU.aviones(t),cx,cz);
   /* maletas que dan vueltas en su banda */

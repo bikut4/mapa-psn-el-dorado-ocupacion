@@ -4,6 +4,7 @@
 import {X,Z,P1,E1,P2,PM,GV,NODOS,NODOS2,SITIO,SITIO2,SAL2,PUERTAS,PUERTAS1,PUERTAS2,MAB,MC,enM,BANDAS_I,BANDAS_N,nodoDe,K} from './planta.js';
 import {camino,en,Y47} from './geo.js';
 import {islaDe} from './terminal.js';
+import {Mostradores,ventana} from './mostradores.js';
 import {tipoDe} from './avion.js';
 const VEL=72,az=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)},SG=new Set(['15','17','19','20','22','24','27']);
 const W=(u,v,y,w=.6)=>[X(u),Z(v),0,y-Y47,w];
@@ -18,59 +19,68 @@ export class Vuelos{
       const N=t2?26:ancho?70:44;
       if(q.sa!=null&&q.sa>15){const v={...base,i:5000+i++,a:{psn:q.p,tipo,sala:q.s},llega:false,N,nom:q.vs||q.vl||(q.an?'vuelo de '+q.an:'sin número'),otro:q.d||'',fin:q.sa,ini:Math.max(q.ll==null?0:q.ll+8,q.sa-240),iniAb:q.sa-(ancho?50:35)};v.semilla=v.i*37%997;v.tk=q.p+'|e|'+q.sa;this.V.push(v)}
       if(q.ll!=null&&q.ll<1435){const v={...base,i:5000+i++,a:{psn:q.p,tipo,sala:q.s},llega:true,N,nom:q.vl||(q.an?'vuelo de '+q.an:'sin número'),otro:q.o||'',ini:q.ll+7,fin:q.ll+32};v.semilla=v.i*37%997;v.tk=q.p+'|d|'+q.ll;v.banda=t2?0:tipo==='int'?v.i%6:(n&&n.k[0]==='D'?3+v.i%4:v.i%4);this.V.push(v)}}
-    this.V.sort((a,b)=>a.fin-b.fin);this.ver=(this.ver||0)+1;this.pk=''}
+    this.V.sort((a,b)=>a.fin-b.fin);this.MO=new Mostradores(this.V);
+    /* sillas que no ocupan los vuelos que esperan a la vez en la misma sala; los demás esperan de pie */
+    {const M=new Map();for(const v of this.V)if(!v.llega&&v.nodo){const L=M.get(v.nodo)||[],o=L.filter(w=>w.fin>v.fin-105),us=new Set(o.flatMap(w=>w.sillas)),S=v.nodo.sil||[],n=S.length,pa=[17,13,11,7,5].find(x=>n%x)||1;v.sillas=[];for(let i=0,j=v.semilla%(n||1);i<n&&v.sillas.length<v.N;i++,j=(j+pa)%n)if(!us.has(j))v.sillas.push(j);v.pie=o.reduce((a,w)=>Math.max(a,w.pie+Math.max(0,w.N-w.sillas.length)),0);if(v.pie>70)v.pie=0;L.push(v);M.set(v.nodo,L)}}this.ver=(this.ver||0)+1;this.pk=''}
   /* ---- caminos ---- */
-  afuera(d){const y=P2;return [[d.u+d.nu*7,d.v+d.nv*7],[d.u,d.v],[d.u-d.nu*2,d.v-d.nv*2]]}
+  /* desde el borde del andén, donde se bajan del carro */
+  afuera(d,j=0){const l=d.v<-60?(d.u>700?10.4:12.6):6.6;return [[d.u+d.nu*l-d.nv*(j-.5)*5,d.v+d.nv*l+d.nu*(j-.5)*5],[d.u+d.nu*4,d.v+d.nv*4],[d.u,d.v],[d.u-d.nu*2,d.v-d.nv*2]]}
   /* un control: llega a la línea por el paso elegido, espera y sigue. a, b = cuánto antes y después */
   cruza(p,alto,k,j,a,b,esp){const L=this.TR.filas[k],l=L[Math.min(L.length-1,Math.floor(j*L.length))];p(...l.w(-a),.12);if(esp)alto(...esp);p(...l.w(-.9),.05);p(...l.w(.9),.05);p(...l.w(b),.12);return l}
+  /* fila entre cintas: cada persona espera en un punto distinto de la calle A-B, no todas en el mismo */
+  cola(p,alto,A,B,v,k,esp){const x=(k*.618+v.semilla*.137)%1;p(A[0]+(B[0]-A[0])*x,A[1]+(B[1]-A[1])*x,.1);alto(...esp);p(B[0],B[1],.1)}
   /* de la calle a la fila del filtro. Devuelve puntos [u,v,y,w] y en cuáles se detiene [índice, minutos] */
-  sale(v,k){const r=j=>az(v.semilla+j,k),t2=v.t2,I=islaDe(v.cd,t2),y=t2?P1:P2,ds=puertasDe(v.cd,t2),n=ds[r(1)<.62?0:r(1)<.86?1:2],d=(t2?PUERTAS2:PUERTAS).find(p=>p.n===n),P=[],S=[],p=(u,vv,w=.5,yy=y)=>P.push(W(u,vv,yy,w)),alto=(a,b)=>S.push([P.length-1,a+(b-a)*r(20+P.length)]);
-    for(const q of this.afuera(d))p(q[0],q[1],.7);const maleta=r(2)<.72,pu=I.pu[Math.floor(r(3)*I.pu.length)];
+  sale(v,k,sin){const r=j=>az(v.semilla+j,k),t2=v.t2,mo=v.mo[Math.floor(r(3)*v.mo.length)],I=mo[0],y=t2?P1:P2,ds=puertasDe(v.cd,t2),n=ds[r(1)<.62?0:r(1)<.86?1:2],d=(t2?PUERTAS2:PUERTAS).find(p=>p.n===n),P=[],S=[],p=(u,vv,w=.5,yy=y)=>P.push(W(u,vv,yy,w)),alto=(a,b)=>S.push([P.length-1,a+(b-a)*r(20+P.length)]);
+    for(const q of this.afuera(d,r(8.5)))p(q[0],q[1],.7);const maleta=!sin&&r(2)<.72,pu=I.pu[mo[1]];
     if(t2){if(n===1){p(d.u,-67.6,.4);p(956,-67.6,.4);p(953.4,-70.7,.2)}else p(d.u,-70.7,.3);if(maleta){p(pu[0],-70.7,.3);p(pu[0],pu[1],.2);alto(1.2,4);p(pu[0],-70.7,.3)}
       if(v.cab==='G'){p(953.4,-70.7,.3);p(958,-76,.6);p(969.4,-77.6,.4);const l=this.cruza(p,alto,'G:lector',r(5),4,2,[.1,.7]),f=this.TR.filas['G:filtro'],j=Math.max(0,Math.min(2,Math.floor((l.c+86)/5.07)));this.cruza(p,alto,'G:filtro',(j+.5)/f.length,6.4,6.6,[.4,2.6]);p(993.6,-84,.3);p(994,-91,.4)}
       else{const l=858+(r(5)<.5?-1.3:1.3);p(l,-71,.2);p(l,-74,.05);p(l,-83,.05,PM);p(l,-85.6,.2,PM);const y2=(u,vv,w)=>p(u,vv,w,PM);this.cruza(y2,alto,'H:lector',r(6),3.4,1.6,[.1,.7]);this.cruza(y2,alto,'H:filtro',r(7),6.2,6.4,[.4,2.6]);y2(886,-93,.3)}
       return this.sala(v,k,P,S,p)}
     const intl=!!I.s1;
-    if(!intl){const g=pu[1]>I.c?I.c+6.2:I.c-6.2;p(-31.8,d.v,.4);p(-31.8,g,.4);if(maleta){p(-45,g,.5);p(pu[0]+(r(4)-.5)*.8,g,.5);p(pu[0],pu[1],.2);alto(1.5,5);p(pu[0],g,.5)}
+    if(!intl){const g=pu[1]>I.c?I.c+6.2:I.c-6.2;p(-31.8,d.v,.4);p(-31.8,g,.4);if(maleta){p(-45,g,.5);p(pu[0]+(r(4)-.5)*.8,g,.5);this.cola(p,alto,[pu[0],g],[pu[0],pu[1]+(g>pu[1]?.8:-.8)],v,k,[.5,3]);p(pu[0],pu[1],.1);alto(.7,2);p(pu[0],g,.5)}
       if(v.cab==='AB'){p(-31.8,g,.4);p(-31.8,-44,.4);p(-29.6,-58,.5);p(-26.8,-69.4,.4);p(-17,-74.6,.6);p(-4,-85,.8)}
-      else{const u=v.cab==='D'&&g>10&&g<30?-75.9:-75.9;p(u,g,.3);if(v.cab==='C')p(u,-41.2,.3);else{p(u,8.8,.3);p(-93.2,8.8,.5)}}}
-    else{p(d.u,-84,.7);p(d.u,-92.8,.5);if(maleta){p(pu[0],-92.8,.5);p(pu[0],pu[1],.2);alto(1.5,5);p(pu[0],-92.8,.5)}
-      if(v.cab==='AB')p(14,-93,.8);else{p(9,-92.8,.3);p(-4.6,-82,.5);p(-17,-74.6,.6);p(-26.8,-69.4,.4);p(-29.6,-58,.5);p(-31.8,-44,.4);p(-44,-41.6,.3);p(-75.9,-41.2,.3);if(v.cab==='D'){p(-75.9,8.8,.3);p(-93.2,8.8,.5)}}}
-    if(v.cab==='AB'){this.cruza(p,alto,'AB:lector',r(5),3.6,2.4,[.1,.9]);const E=this.TR.filas['EM:mig'],bio=r(6)<.45,j=bio?19+Math.floor(r(7)*20):Math.floor(r(7)*19),e=E[j],m=calle(-24,24,e.c);p(...enM(MAB,m,-11),.2);alto(.3,3);p(...enM(MAB,m,-2.9),.1);this.cruza(p,alto,'EM:mig',(j+.5)/E.length,2.3,5,[.2,1.2]);
-      const f=Math.max(0,Math.min(9,Math.floor((e.c+20)/4.3)));this.cruza(p,alto,'AB:filtro',(f+.5)/10,6.6,6.6,[.5,3]);const a=r(9)<.5?-85.45:-78.95;p(-72,-105.6,.7);p(a,-109.2,.3);p(a,-127.8,.3)}
-    else if(v.cab==='C'){p(-88,-41.2,.6);const l=this.cruza(p,alto,'C:lector',r(5),3.4,1.6,[.1,.8]),m=calle(-106,-92,l.c);p(m,-48,.1);p(m,-55,.2);const f=Math.max(0,Math.min(5,Math.floor((m+109.4)/3.04)));this.cruza(p,alto,'C:filtro',(f+.5)/6,6.6,6.6,[.5,3]);p(...enM(MC,14,-6),1);p(...enM(MC,40,-6),1.2);p(-146,-113.6,.4)}
-    else{p(-93.2,100,1);p(-93.2,121.4,.6);p(-78.6,121.6,.4);const l=this.cruza(p,alto,'D:lector',r(5),4,1.6,[.1,.8]),m=calle(-78,-38,l.c);p(m,133.4,.1);p(m,142.4,.2);const f=Math.max(0,Math.min(9,Math.floor((m+79.4)/4.3)));const q=this.cruza(p,alto,'D:filtro',(f+.5)/10,6.6,6.6,[.5,3]);const a=[-71.45,-64.95,-58.45,-51.95].sort((a,b)=>Math.abs(a-q.c)-Math.abs(b-q.c))[0];p(a,163.6,.3);p(a,180.6,.3);p(-56.1,181,.3);p(-56.1,191,.5);p(-140,191.2,.6)}
+      else{const u=v.cab==='D'&&g>10&&g<30?-75.1:-75.1;p(u,g,.3);if(v.cab==='C')p(u,-41.2,.3);else{p(u,8.8,.3);p(-93.2,8.8,.5)}}}
+    else{p(d.u,-84,.7);p(d.u,-92.8,.5);if(maleta){p(pu[0],-92.8,.5);this.cola(p,alto,[pu[0],-97],[pu[0],pu[1]+.8],v,k,[.5,3]);p(pu[0],pu[1],.1);alto(.7,2);p(pu[0],-92.8,.5)}
+      if(v.cab==='AB')p(14,-93,.8);else{p(9,-92.8,.3);p(-4.6,-82,.5);p(-17,-74.6,.6);p(-26.8,-69.4,.4);p(-29.6,-58,.5);p(-31.8,-44,.4);p(-44,-41.6,.3);p(-75.1,-41.2,.3);if(v.cab==='D'){p(-75.1,8.8,.3);p(-93.2,8.8,.5)}}}
+    if(v.cab==='AB'){this.cruza(p,alto,'AB:lector',r(5),3.6,2.4,[.1,.9]);const f=Math.floor(r(6.5)*10),m0=calle(-24,22,-26.6+(f+.5)*5.32);p(...enM(MAB,m0,-14.6),.2);this.cola(p,alto,enM(MAB,m0,-13.4),enM(MAB,m0,-7),v,k,[.6,4]);this.cruza(p,alto,'AB:filtro',(f+.5)/10,6.2,6.2,[.1,.7]);
+      /* después del filtro, migración: los mostradores con funcionario o las puertas Biomig */
+      const E=this.TR.filas['EM:mig'],bio=r(6)<.45,j=bio?19+Math.floor(r(7)*20):1+Math.floor(r(7)*18),e=E[j],m=calle(-24,24,e.c);p(...enM(MAB,m,8),.2);this.cola(p,alto,enM(MAB,m,8.8),enM(MAB,m,14.4),v,k,[.1,2]);this.cruza(p,alto,'EM:mig',(j+.5)/E.length,2.3,bio?2.6:5.2,[.2,1]);p(...enM(MAB,Math.max(-17,Math.min(17,e.c)),25.4),.3);const a=r(9)<.5?-85.45:-78.95;p(-72,-105.6,.7);p(a,-109.2,.3);p(a,-127.8,.3)}
+    else if(v.cab==='C'){p(-88,-41.2,.6);const l=this.cruza(p,alto,'C:lector',r(5),3.4,1.6,[.1,.8]),m=calle(-106,-92,l.c);p(m,-48,.1);this.cola(p,alto,[m,-48.6],[m,-55.2],v,k,[.6,3.4]);const f=Math.max(0,Math.min(5,Math.floor((m+109.4)/3.04)));this.cruza(p,alto,'C:filtro',(f+.5)/6,6.6,6.6,[.1,.7]);p(...enM(MC,14,-6),1);p(...enM(MC,40,-6),1.2);p(-146,-113.6,.4)}
+    else{p(-93.2,100,1);p(-93.2,121.4,.6);p(-78.6,121.6,.4);const l=this.cruza(p,alto,'D:lector',r(5),4,1.6,[.1,.8]),m=calle(-78,-38,l.c);p(m,133.4,.1);this.cola(p,alto,[m,134],[m,142.6],v,k,[.6,3.4]);const f=Math.max(0,Math.min(9,Math.floor((m+79.4)/4.3)));const q=this.cruza(p,alto,'D:filtro',(f+.5)/10,6.6,6.6,[.1,.7]);const a=[-71.45,-64.95,-58.45,-51.95].sort((a,b)=>Math.abs(a-q.c)-Math.abs(b-q.c))[0];p(a,163.6,.3);p(a,180.6,.3);p(-56.1,181,.3);p(-56.1,191,.5);p(-140,191.2,.6)}
     return this.sala(v,k,P,S,p)}
   sala(v,k,P,S,p){const n=v.nodo,y=n?n.y||(v.t2?P1:P2):P2;if(!n){const int=v.a.tipo==='int';if(int){p(-100,-134.4,.8);p(-216,-133.6,.8)}else p(-224.4,-114,.4);P.push([150,int?-3.6:11.6,0,4,1.5]);return {P,S}}
     if(!v.t2){const g=n.k[0];if(g==='D'){const vv=n.s<0||n.k==='D15C'?188.6:201.6;p(-136,192.4,.3);p(-145,192.4,.3);p(-153,vv<190?189.4:197,.3);if(vv>190)p(-147,vv,.6);if(!n.s){p(n.es[0],vv,.5);p(n.es[0],n.es[1],.4)}}else if(g==='B'){p(-100,-134.2,.6);p(n.es[0],n.es[1],.4)}else if(g==='A'){p(-66,-136.4,.5);p(n.es[0],-136.4,.5)}else p(n.es[0],n.es[1],.6)}
-    const q=n.sil[(k*7+v.semilla)%n.sil.length];if(!v.t2&&n.k[0]==='D'&&n.s)p(q[0],n.s<0?188.6:201.6,.5);p(v.t2?n.es[0]:q[0],n.es[1],.3,y);if(n.s||v.t2)p(q[0],n.es[1],.1,y);p(q[0],q[1],.05,y);return {P,S,q}}
+    const S0=n.sil,ns=v.sillas.length,de=k<ns;let q=de?S0[v.sillas[k]]:null;
+    if(!de){/* no hay más sillas: espera de pie en el corredor, cerca de su puerta */const i=v.pie+k-ns,w=n.s||v.t2?0:1;q=w?[n.es[0]+(i%7)*.7-2.1,n.es[1]+Math.floor(i/7)*.7-1,0,n.s||-1,1]:[n.es[0]+((i%18)-8.5)*.72,n.es[1]+(Math.floor(i/18)*.7-.4)*(n.s||-1)*-1,0,n.s||-1,1]}if(!v.t2&&n.k[0]==='D'&&n.s)p(q[0],n.s<0?188.6:201.6,.5);p(v.t2?n.es[0]:q[0],n.es[1],.3,y);if(n.s||v.t2)p(q[0],n.es[1],.1,y);p(q[0],q[1],.05,y);return {P,S,q}}
   /* de la silla al avión */
   aborda(v,k,q){const n=v.nodo,P=[],p=(u,vv,y,w=.35)=>P.push(W(u,vv,y,w)),y=v.t2?n.y:P2;p(q[0],q[1],y,.05);
     if(v.t2){p(q[0],n.es[1],y,.1);p(...n.es,y,.2);p(...n.pe,y);P.push(...puenteT2(n,v.a.psn,k).map(q=>W(...q)));return P}
     p(q[0],n.es[1],y,.3);if(n.s)p(n.es[0],n.es[1],y,.3);p(...n.pe,y);P.push(...puenteDe(n,v.a.psn).map(q=>W(...q)));return P}
-  llega(v,k){const r=j=>az(v.semilla+j,k),P=[],S=[],p=(u,vv,y,w=.4)=>P.push(W(u,vv,y,w)),alto=(a,b)=>S.push([P.length-1,a+(b-a)*r(20+P.length)]),n=v.nodo,int=v.a.tipo==='int',p1=(u,vv,w)=>p(u,vv,P1,w),fuera=(L,m)=>{const o=L.find(d=>d.n===m);for(const q of this.afuera(o).reverse())p(q[0],q[1],P1,.6)};
-    if(v.t2){const L=puenteT2({y:P1,u:1058,sal:1},v.a.psn,k).reverse();for(const q of L)P.push(W(...q));const d=(r(10)-.5)*11;p1(1058.4,-99.6,.4);p1(1058.4,-91+d,.2);p1(1055.8,-91+d,.1);alto(2,7);p1(1058.4,-91+d,.2);p1(1058.4,-82,.3);this.cruza(p1,alto,'S2:salida',r(11),2,3);fuera(PUERTAS2,4);return {P,S}}
+  llega(v,k){const r=j=>az(v.semilla+j,k),P=[],S=[],p=(u,vv,y,w=.4)=>P.push(W(u,vv,y,w)),alto=(a,b)=>S.push([P.length-1,a+(b-a)*r(20+P.length)]),n=v.nodo,int=v.a.tipo==='int',p1=(u,vv,w)=>p(u,vv,P1,w),fuera=(L,m)=>{const o=L.find(d=>d.n===m);for(const q of this.afuera(o,r(8.5)).reverse())p(q[0],q[1],P1,.6)};
+    if(v.t2){const L=puenteT2({y:P1,u:1058,sal:1},v.a.psn,k).reverse();for(const q of L)P.push(W(...q));const d=(((k*7+v.semilla)%19)/19-.5)*11.4;p1(1058.4,-99.6,.4);p1(1058.4,-91+d,.2);p1(1055.8,-91+d,.1);alto(2,7);p1(1058.4,-91+d,.2);p1(1058.4,-82,.3);this.cruza(p1,alto,'S2:salida',r(11),2,3);fuera(PUERTAS2,4);return {P,S}}
     if(!n){P.push([150,int?-11:11.4,0,0,1.2])}else{const B=puenteDe(n,v.a.psn,1).reverse();for(const q of B)P.push(W(...q));if(!n.s)return {P,S};/* punta del muelle D: baja por la rampa de la sala */p(n.u,int?-135.4:n.k[0]==='D'?195:-110.8,E1,.8)}
     if(int){const M=this.TR.filas['IN:mig'],bio=r(6)<.5,j=bio?17+Math.floor(r(7)*29):Math.floor(r(7)*17),e=M[j],m=calle(143,192,e.c),p4=(u,vv,w)=>p(u,vv,E1,w),l=-93.5+(r(8)<.5?-1.3:1.3);
-      p4(m,-135.4,.5);p4(m,-128.4,.2);alto(.4,5);p4(m,-113.4,.1);this.cruza(p4,alto,'IN:mig',(j+.5)/M.length,2.3,5.4,[.2,1.4]);p4(186.8,-99.4,.4);p4(186.8,l,.2);p4(182.8,l,.05);p1(174.4,l,.05);p1(170,l,.2);
-      const [cu,cv]=BANDAS_I[v.banda],s=cv<-95?1:-1,d=(r(10)-.5)*25;p1(164,-98,.6);p1(cu+d,-98,.6);p1(cu+d,cv+s*2.7,.1);alto(2,9);p1(cu+d,-98,.5);p1(32,-98.4,.6);const rojo=r(9)<.16,g=rojo?-115.2:-108.6;p1(25,g,.4);p1(18,g,.4);if(rojo){p1(3,g,.1);alto(.4,1.5)}p1(-5.6,g,.3);p1(-5.6,-101.4,.4);
+      p4(m,-135.4,.5);p4(m,-128.4,.2);this.cola(p4,alto,[m,-126.6],[m,-114.4],v,k,[.4,5]);p4(m,-113.4,.1);this.cruza(p4,alto,'IN:mig',(j+.5)/M.length,2.3,5.4,[.2,1.4]);p4(186.8,-99.4,.4);p4(186.8,l,.2);p4(182.8,l,.05);p1(174.4,l,.05);p1(170,l,.2);
+      const [cu,cv]=BANDAS_I[v.banda],s=cv<-95?1:-1,d=(((k*17+v.semilla)%41)/41-.5)*25;p1(164,-98,.6);p1(cu+d,-98,.6);p1(cu+d,cv+s*2.7,.1);alto(2,9);p1(cu+d,-98,.5);p1(32,-98.4,.6);const rojo=r(9)<.16,g=rojo?-115.2:-108.6;p1(25,g,.4);p1(18,g,.4);if(rojo){p1(3,g,.1);alto(.4,1.5)}p1(-5.6,g,.3);p1(-5.6,-101.4,.4);
       this.cruza(p1,alto,'AD:salida',r(11),3.2,4);p1(15.4,-91,.4);p1(15.4,-81,.4);if(r(12)<.6){p1(8.6,-74,.4);fuera(PUERTAS1,5)}else{p1(26,-72.7,.2);p1(54.9,-72.7,.2);fuera(PUERTAS1,4)}}
     else{const C=!n||n.k[0]==='C';if(C){const l=r(8)<.5?-100.7:-103.3;if(n)p(-125,-110.8,E1,.8);p(-102,-110.8,E1,.6);p(l,-104,E1,.2);p(l,-62.2,E1,.05);p(l,-53.8,P1,.05);p(l,-51,P1,.1)}else{const l=r(8)<.5?-91.2:-93.8;p(-92.5,195,E1,.6);p(l,188,E1,.2);p(l,59.8,E1,.05);p(l,51.4,P1,.05);p(l,48.6,P1,.1)}
-      const [cu,c]=BANDAS_N[v.banda],s=C&&v.banda||c>30?-1:1,d=(r(10)-.5)*21;p1(-84,C?-48:46,.5);p1(-84,c+s*5,.5);p1(cu+d,c+s*5,.4);p1(cu+d,c+s*2.7,.1);alto(2,9);p1(cu+d,c+s*5,.4);p1(-47.6,c+s*5,.4);const A=c<0,l=this.TR.filas['SN:salida'][(A?0:2)+Math.floor(r(11)*2)];p1(-47.6,l.c,.3);this.cruza(p1,alto,'SN:salida',((A?0:2)+Math.floor(r(11)*2)+.5)/4,2,3);
+      const [cu,c]=BANDAS_N[v.banda],s=C&&v.banda||c>30?-1:1,d=(((k*17+v.semilla)%37)/37-.5)*22;p1(-84,C?-48:46,.5);p1(-84,c+s*5,.5);p1(cu+d,c+s*5,.4);p1(cu+d,c+s*2.7,.1);alto(2,9);p1(cu+d,c+s*5,.4);p1(-47.6,c+s*5,.4);const A=c<0,l=this.TR.filas['SN:salida'][(A?0:2)+Math.floor(r(11)*2)];p1(-47.6,l.c,.3);this.cruza(p1,alto,'SN:salida',((A?0:2)+Math.floor(r(11)*2)+.5)/4,2,3);
       if(A){p1(-33,l.c,.2);p1(-33,-25.6,.3);p1(-27.4,-26.4,.3);p1(-25.4,-31.5,.3);fuera(PUERTAS1,8)}else{p1(-33,l.c,.2);p1(-33,13.4,.2);p1(-26.6,12.2,.3);fuera(PUERTAS1,10)}}
     return {P,S}}
   /* arma el recorrido de cada pasajero la primera vez que se necesita */
   pax(v,k){const L=v.px=v.px||[];if(L[k])return L[k];const p=L[k]={},r=j=>az(v.semilla+j,k);p.vel=VEL*(.86+.3*r(30));p.la=r(31)*2-1;
     if(v.llega){const {P,S}=this.llega(v,k);p.c=camino(P);p.S=S.map(([i,d])=>[p.c.S[i],d]);p.t0=v.ini+.6+11*(k+r(32)*.6)/v.N;if(v.F&&v.F.pax&&v.F.pax.length){const f=v.F.pax[Math.floor(k*v.F.N/v.N)];p.t0=f.alto!==undefined?(f.sale===Infinity?1e9:f.sale+(f.c.L-f.alto)/VEL):f.t0+f.c.L/VEL+(f.pau?f.pau.d:0)}else if(v.sg)p.t0=1e9}
-    else{const {P,S,q}=this.sale(v,k);p.c=camino(P);p.S=S.map(([i,d])=>[p.c.S[i],d]);let T=p.c.L/p.vel;for(const s of p.S)T+=s[1];p.q=q;
+    else{let {P,S,q}=this.sale(v,k);p.c=camino(P);p.S=S.map(([i,d])=>[p.c.S[i],d]);let T=p.c.L/p.vel;for(const s of p.S)T+=s[1];p.q=q;
       if(q){p.b=camino(this.aborda(v,k,q));p.tb=v.iniAb+(v.fin-5-v.iniAb-p.b.L/p.vel)*Math.pow((k+r(33))/v.N,.9);const an=v.a.tipo==='int'?[52,120]:v.t2?[30,70]:[36,85];p.t0=Math.min(p.tb-2,v.fin-an[0]-(an[1]-an[0])*r(34))-T}
       else{/* swing gate: aparece allá el mismo pasajero cuando este llega al comienzo del muelle */const f=v.F&&v.F.pax&&v.F.pax[Math.floor(k*v.F.N/v.N)];p.t0=(f?f.ta:v.fin-50-40*r(34))-T}
-      p.fin=p.t0+T}
+      p.fin=p.t0+T;
+      /* quien ya no alcanza el mostrador llega con el pasabordo hecho y va directo al control */
+      if(!p.sinM&&p.t0+T*.35>ventana(v)[1]-6){const x=this.sale(v,k,1),c=camino(x.P);let t=c.L/p.vel;const s=x.S.map(([i,d])=>[c.S[i],d]);for(const y of s)t+=y[1];p.c=c;p.S=s;p.t0+=T-t;p.sinM=1}}
     return p}
   pos(v,k,t,o){const p=this.pax(v,k);let u=t-p.t0;if(u<0)return false;o.f=0;o.h=0;o.sent=0;o.pose=0;o.m=1;o.banca=1;let s=0;
     for(const [q,d] of p.S){const w=(q-s)/p.vel;if(u<w)break;u-=w;s=q;if(u<d){en(p.c,s,p.la,o);o.s=s;o.m=0;return true}u-=d}
     s+=u*p.vel;if(s<p.c.L){en(p.c,s,p.la,o);o.s=s;return true}
-    if(v.llega||!p.q)return false;if(t<p.tb){o.x=X(p.q[2]);o.z=Z(p.q[1]);o.h=(v.t2?v.nodo.y:P2)-Y47;o.g=p.q[3]>0?Math.PI/2:-Math.PI/2;o.m=0;o.sent=1;o.s=0;return true}
+    if(v.llega||!p.q)return false;if(t<p.tb){o.x=X(p.q[4]?p.q[0]:p.q[2]);o.z=Z(p.q[1]);o.h=(v.t2?v.nodo.y:P2)-Y47;o.g=p.q[4]?(p.q[3]>0?0:Math.PI):p.q[3]>0?Math.PI/2:-Math.PI/2;o.m=0;o.sent=p.q[4]?0:1;o.s=0;return true}
     s=(t-p.tb)*p.vel;if(s>=p.b.L)return false;en(p.b,s,p.la,o);o.s=s;return true}
   /* cada vuelo del swing gate, con su gemelo de allá, para que la misma gente siga de un lado al otro */
   une(F){if(this.pk===F.k+this.ver)return;this.pk=F.k+this.ver;for(const v of this.V)if(v.sg){const f=F.V.find(q=>q&&q.a.tk===v.tk)||null;if(f!==v.F){v.F=f;v.px=[];if(f&&!v.llega)v.iniAb=f.iniAb}}}
