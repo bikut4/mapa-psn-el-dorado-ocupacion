@@ -9,7 +9,7 @@ const TOPE=13.15,CUB=14.05; /* donde termina el vidrio y alto de la cubierta */
 const RESTO=[[LARGO,-MED],[158,-26.8],[672.1,-35.1],[912.2,-35.6],[912.5,-6],[858,-4.4],[858,8.4],[759.3,9],[685.6,-3.5],[600.7,9.5],[589.6,31.1],[589.6,66.4],[406.6,67.1],[396.3,68.1],[387.2,72.9],[377.5,83.3],[372.5,94.9],[373,187.7],[314.9,188.8],[315.5,238.1],[354.8,237.4],[357,329.9],[247.8,332.2],[-6.3,332.9],[-7,293.9],[64.3,291.3],[226.7,289.7],[242.2,286.3],[255.7,279.6],[265.2,272.2],[272.4,265.3],[277.5,257.1],[282.9,245.6],[285.7,234.1],[285.3,159.8],[287.3,82.7],[285.9,64.6],[283.8,54.5],[280.4,47.1],[275.5,39.2],[268.5,31.7],[260.8,25.2],[252.7,19.7],[243.3,15.1],[228.3,MED],[LARGO,MED]];
 
 export function creaCascara(Lote,lienzo,M,G0,S){
-  const C=new T.Group(),L=new Lote();S.add(C);const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.5,...o}),rep=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;return t};
+  const C=new T.Group(),CP=new T.Group(),L=new Lote(),LP=new Lote();S.add(C);const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.5,...o}),rep=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;return t};
   /* lámina con canales y cubierta metálica con juntas */
   const canal=rep(lienzo(64,64,(g,w)=>{const q=g.createLinearGradient(0,0,w,0);q.addColorStop(0,'#c9ccce');q.addColorStop(.12,'#f3f4f4');q.addColorStop(.5,'#eceeee');q.addColorStop(.88,'#f3f4f4');q.addColorStop(1,'#b9bdc0');g.fillStyle=q;g.fillRect(0,0,w,w)}));
   const junta=rep(lienzo(256,256,(g,w)=>{g.fillStyle='#d3d5d5';g.fillRect(0,0,w,w);for(let i=0;i<900;i++){const v=180+Math.random()*50|0;g.fillStyle=`rgba(${v},${v},${v},.18)`;g.fillRect(Math.random()*w,Math.random()*w,3,14)}g.fillStyle='#a9adaf';for(let i=0;i<8;i++)g.fillRect(i*32,0,2,w);g.fillRect(0,0,w,2)}));
@@ -37,15 +37,15 @@ export function creaCascara(Lote,lienzo,M,G0,S){
     for(const [m,a,c] of [[X.lamina,y1-.9,y1+.75],[X.vid,y1+.75,y1+2.1],[X.lamina,y1+2.1,y2+.75],[X.vid,y2+.75,y2+2.1],[X.lamina,y2+2.1,y2+3]]){caja(m,x0,x1,a,c,...z(zf-.12,zf));for(const x of [x0,x1])caja(m,x-(x===x1?.12:0),x+(x===x0?.12:0),a,c,...z(MED+.4,zf))}
     caja(X.blanco,x0-.2,x1+.2,y2+3,y2+3.2,...z(MED+.35,zf+.25));caja(X.alero,x0,x1,y1-.95,y1-.88,...z(MED+.35,zf))}
   /* ---- puentes fijos: cubierta y costados de lámina con una franja de vidrio ---- */
-  const tramo=(m,A,B,w0,w1,h0,h1)=>{const dx=B[0]-A[0],dz=B[2]-A[2],l=Math.hypot(dx,dz)||1,g=new T.BoxGeometry(w1-w0,h1-h0,l),u=g.attributes.uv,q=g.attributes.position,n=g.attributes.normal;for(let i=0;i<q.count;i++)u.setXY(i,q.getZ(i)*1.4,q.getY(i));g.translate((w0+w1)/2,(h0+h1)/2,0);g.rotateX(-Math.atan2(B[1]-A[1],l));g.rotateY(Math.atan2(dx,dz));g.translate((A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2);L.pon(m,g)};
-  const cap=(k,x,y,z)=>{const g=geoDe(EQ[k]),m=new T.Mesh(g,X.puenteV);m.position.set(x,y,z);m.castShadow=true;C.add(m);return m};
+  const tramo=(m,A,B,w0,w1,h0,h1)=>{const dx=B[0]-A[0],dz=B[2]-A[2],l=Math.hypot(dx,dz)||1,g=new T.BoxGeometry(w1-w0,h1-h0,l),u=g.attributes.uv,q=g.attributes.position,n=g.attributes.normal;for(let i=0;i<q.count;i++)u.setXY(i,q.getZ(i)*1.4,q.getY(i));g.translate((w0+w1)/2,(h0+h1)/2,0);g.rotateX(-Math.atan2(B[1]-A[1],l));g.rotateY(Math.atan2(dx,dz));g.translate((A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2);LP.pon(m,g)};
+  const cap=(k,x,y,z)=>{const g=geoDe(EQ[k]),m=new T.Mesh(g,X.puenteV);m.position.set(x,y,z);m.castShadow=true;CP.add(m);return m};
   for(const p in PUENTE){const b=PUENTE[p],P=[b.s?[b.x,Y47,b.s*(b.r?18.9:MED+.3)]:[-.3,Y47,0]];b.fijo.forEach((q,i)=>P.push([q[0],Y47-(i===b.fijo.length-1?.5:.2),q[1]]));
     for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i];for(const s of [-1,1]){const w=s<0?[-1.5,-1.4]:[1.4,1.5];tramo(X.lamina,A,B,...w,-.4,.85);tramo(X.vid,A,B,...w,.85,2.05);tramo(X.lamina,A,B,...w,2.05,2.8)}tramo(X.blanco,A,B,-1.62,1.62,2.8,2.95);tramo(X.alero,A,B,-1.5,1.5,-.55,-.4)}
     const E=P[P.length-1];cap('rotonda',E[0],E[1]-4.25,E[2]);if(P.length>2)cap('rotonda',P[1][0],P[1][1]-4.25,P[1][2]).scale.set(.86,.985,.86)}
-  L.a(C);for(const m of C.children){m.castShadow=false;m.renderOrder=3}
+  L.a(C);LP.a(CP);C.add(CP);for(const m of [...C.children,...CP.children]){m.castShadow=false;m.renderOrder=3}
   /* ---- túnel que se estira y cabina, uno por posición ---- */
   const tu={},gt=geoDe(EQ.tunel,undefined,(x,y,z)=>[-x,y,-z]),gc=geoDe(EQ.cabina),gb=geoDe(EQ.bogie);
-  for(const p in PUENTE){const t=new T.Mesh(gt,X.puenteV),t2=new T.Mesh(gt,X.puenteV),c=new T.Mesh(gc,X.puenteV),r=new T.Mesh(gb,matB());t.renderOrder=t2.renderOrder=c.renderOrder=3;for(const x of [t,t2,c,r])x.castShadow=true;C.add(t,t2,c);G0.add(r);tu[p]={t,t2,c,r}}
+  for(const p in PUENTE){const t=new T.Mesh(gt,X.puenteV),t2=new T.Mesh(gt,X.puenteV),c=new T.Mesh(gc,X.puenteV),r=new T.Mesh(gb,matB());t.renderOrder=t2.renderOrder=c.renderOrder=3;for(const x of [t,t2,c,r])x.castShadow=true;CP.add(t,t2,c);G0.add(r);tu[p]={t,t2,c,r}}
   function matB(){return matB.m=matB.m||matMundo()}
   /* E = rotonda, B = puerta de la cabina, f = rumbo del avión */
   function ponTunel(p,E,B,f){const q=tu[p],l=[f[1],-f[0]],K=[B[0]+l[0]*2.62,B[1],B[2]+l[1]*2.62],dx=K[0]-E[0],dy=K[1]-E[1],dz=K[2]-E[2],d=Math.hypot(dx,dz),h=Math.hypot(d,dy),ry=Math.atan2(dx,dz),rx=-Math.atan2(dy,d);
@@ -66,4 +66,4 @@ export function creaCascara(Lote,lienzo,M,G0,S){
   const FIN={blanco:.1,lamina:.05,techo:.035,alero:0,vid:.03,aire:.05,rej:.03,puenteV:.1};
   let kk=-1;function ponTrans(k){if(k===kk)return;kk=k;for(const n in FIN){const m=X[n],o=Math.pow(1-k,1.35)*(1-FIN[n])+FIN[n],t=k>.01;if(m.transparent!==t){m.transparent=t;m.needsUpdate=true}m.opacity=n==='vid'?o*.86+.0:o;if(n==='vid'&&!m.transparent){m.transparent=true;m.needsUpdate=true}m.depthWrite=!t;m.visible=m.opacity>.004}}
   ponTrans(0);
-  return {C,Q,ponTrans,ponTunel,noche(n){X.vid.emissiveIntensity=.55*n;R.vid.emissiveIntensity=.6*n},som}}
+  return {C,CP,Q,ponTrans,ponTunel,noche(n){X.vid.emissiveIntensity=.55*n;R.vid.emissiveIntensity=.6*n},som}}

@@ -142,7 +142,8 @@ function semrRefresca(){
   try{SEMANA=null;}catch(e){}
   try{if(PERD||($('perBox')&&!$('perBox').hidden))perActualiza(true);}catch(e){}
   try{if(typeof LIN!=='undefined'&&LIN.on&&['semana','rango','hoy'].includes(LIN.src))linFuente(LIN.src,true);}catch(e){}
-  try{if(typeof renderSemana==='function'&&$('semList'))renderSemana();}catch(e){}
+  /* si la lista de la semana no se está viendo, se rehace aparte para no alargar la pausa */
+  const sem=()=>{try{if(typeof renderSemana==='function'&&$('semList'))renderSemana();}catch(e){}};if($('semList')&&!$('semList').offsetParent)setTimeout(sem,60);else sem();
   try{const a=$('anlPanel');if(a&&a.classList.contains('open')){anlSync();anlCorre();}else anlMarcaViejo();}catch(e){}
   try{semrEstado();}catch(e){}
 }

@@ -7,13 +7,20 @@
    - `MAS`: mástiles [x, z, altura, potencia]. No hay un plano público con su ubicación: se suponen donde irían (frente a las
      PSN, fuera de las vías y de los aviones). Luz blanca de 5.000 K, como la que instaló el aeropuerto en 2021. */
 if(PAGINA==='sim')window.__ciudad=(function(){
-  const W=window.__mundo,E=window.__ent,{G,MA,MR,dentro,giro,corre,ruido,dseg}=W,TACT=matchMedia('(pointer:coarse)').matches,hip=Math.hypot,lim=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const W=window.__mundo,E=window.__ent,{G,MA,MR,dentro,giro,corre,ruido,dseg}=W,TACT=matchMedia('(pointer:coarse)').matches,hip=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),lim=(x,a,b)=>Math.max(a,Math.min(b,x));
   /* cinta con esquinas a inglete; la normal lleva el sentido de la vía (la usa el sombreador) */
   function cinta(m,L,w,k,y){const n=L.length;if(n<2)return;const D=[];for(let i=0;i<n-1;i++){const x=L[i+1][0]-L[i][0],z=L[i+1][1]-L[i][1],l=hip(x,z)||1;D.push([x/l,z/l]);}
     const lado=i=>{const a=D[Math.max(0,i-1)],b=D[Math.min(n-2,i)],x=-(a[1]+b[1]),z=a[0]+b[0],l=hip(x,z)||1,c=Math.max(.45,(x*-a[1]+z*a[0])/l);return[x/l/c*w/2,z/l/c*w/2];};
     for(let i=0;i<n-1;i++){const p=L[i],q=L[i+1],s=lado(i),t=lado(i+1),N=[D[i][0],0,D[i][1]],h=y?y(p):0,g=y?y(q):0,a=m.v([p[0]+s[0],h,p[1]+s[1]],N,[1,k[1],k[2],k[3]]);m.v([q[0]+t[0],g,q[1]+t[1]],N,[1,k[1],k[2],k[3]]);m.v([q[0]-t[0],g,q[1]-t[1]],N,[0,k[1],k[2],k[3]]);m.v([p[0]-s[0],h,p[1]-s[1]],N,[0,k[1],k[2],k[3]]);m.I.push(a,a+1,a+2,a,a+2,a+3);}}
   const cod=v=>(Math.min(7,v.k)+(v.una?8:0))/255,cerca=TACT?1500:1e9,enR=v=>v.k<=3||v.p.some(p=>p[0]>-3300-0&&p[0]<cerca&&Math.abs(p[1])<cerca);
   const VI=E.vias.filter(v=>!v.tunel&&enR(v));
+  /* v164: vuelta de la Terminal 1 y su llegada. Cuando está cargado el interior, la dibuja él con sus carros y buses, que se arriman a los
+     andenes (`calle.js` de src/terminal/3d/, con este mismo recorrido). Las coordenadas son las de `planta.js`, por eso se convierten */
+  const PLA=p=>{const x=p[0]+.50995,z=p[1]+.37745;return[(x*.795339+z*.608978)/1.003418,(z*.795339-x*.608978)/1.003418];},
+    LLE=[[993,-10],[871,-10],[824,-14],[796,-21],[766,-32],[739,-45],[710,-50],[677,-50],[640,-45],[534,-40],[487,-35],[366,-31],[318,-32]],RAM=[[620,-15],[602,-24],[573,-30],[487,-35],[431,-44],[374,-42],[318,-40]],
+    enA=([u,v])=>u>-12&&u<332&&v>-50&&v<-20||u>-12&&u<22&&v>-30&&v<120||u>0&&u<215&&v>100&&v<121||[LLE,RAM].some(L=>L.some((q,i)=>i&&dseg(u,v,L[i-1],q)<7));
+  for(const v of E.vias)if(v.k!==6&&v.k!==7&&v.p.every(p=>enA(PLA(p)))){v.anillo=1;if(v.alta)v.p=v.p.map(p=>[p[0],p[1],p[2]*8.7/6.2]);} /* la vía alta llega al nivel de la puerta de Salidas */
+  let DENT=false;/* true: el anillo es del interior */
   function piso(){const m=G();
     for(const p of E.verde)W.tapa(m,p,0,[1,1,1,MA.verde]);
     for(const p of E.lotes)W.tapa(m,p,0,[1,1,1,MA.lote]);
@@ -39,11 +46,12 @@ if(PAGINA==='sim')window.__ciudad=(function(){
   function alto(){const m=G();
     for(const b of E.edi)if(!b.zona&&!(TACT&&hip(b.p[0][0],b.p[0][1])>2600)){if(b.k==='r'){W.muro(m,b.p,4.4,5,[.86,.86,.86,MA.mate]);W.tapa(m,b.p,5,[...b.c,MA.techo]);W.tapa(m,b.p,4.4,[.7,.7,.7,MA.mate],-1);}else W.volumen(m,b.p,b.h,b.c);}
     /* viaductos y puentes: tablero, barandas y columnas */
-    for(const v of E.vias)if(v.alta){const w=v.w+1.2,y=p=>Math.max(.02,p[2]);cinta(m,v.p,v.w,[1,v.w/25.5,cod(v),MA.via],y);
+    for(const v of [...E.vias].sort((a,b)=>(a.anillo||0)-(b.anillo||0)))if(v.alta){if(v.anillo&&m.ani===undefined)m.ani=m.I.length;const w=v.w+1.2,y=p=>Math.max(.02,p[2]);cinta(m,v.p,v.w,[1,v.w/25.5,cod(v),MA.via],y);
       for(const g of [1,-1])for(let i=1;i<v.p.length;i++){const a=v.p[i-1],b=v.p[i],l=hip(b[0]-a[0],b[1]-a[1]);if(l<.1||a[2]+b[2]<.3)continue;const n=[-(b[1]-a[1])/l*g,(b[0]-a[0])/l*g],q=(p,o,h)=>[p[0]+n[0]*o,Math.max(0,p[2]+h),p[1]+n[1]*o],K=[.70,.70,.69,MA.muro];
         m.cara(q(a,w/2,-.95),q(b,w/2,-.95),q(b,w/2,.85),q(a,w/2,.85),K,[n[0],0,n[1]]);m.cara(q(a,w/2-.25,0),q(b,w/2-.25,0),q(b,w/2-.25,.85),q(a,w/2-.25,.85),K,[-n[0],0,-n[1]]);m.cara(q(a,w/2-.25,.85),q(b,w/2-.25,.85),q(b,w/2,.85),q(a,w/2,.85),K,[0,1,0]);
         if(g>0)m.cara(q(a,w/2,-.95),q(b,w/2,-.95),q(b,-w/2,-.95),q(a,-w/2,-.95),[.5,.5,.5,MA.mate],[0,-1,0]);}
       let s=0;for(let i=1;i<v.p.length;i++){const a=v.p[i-1],b=v.p[i],l=hip(b[0]-a[0],b[1]-a[1]);for(;s<l;s+=22){const f=s/l,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f,h=a[2]+(b[2]-a[2])*f;if(h>3.6&&!E.vias.some(o=>!o.alta&&o.p.some((p,j)=>j&&Math.abs(p[0]-x)<200&&dseg(x,z,o.p[j-1],p)<o.w/2+.7)))m.barra([x,0,z],[x,h-.9,z],.55,.55,[.66,.66,.65,MA.muro],10);}s-=l;}}
+    m.ani1=m.I.length;if(m.ani===undefined)m.ani=m.ani1;
     for(const p of E.muros)if(!p.some(q=>hip(q[0]-E.GRE.p[4][0],q[1]-E.GRE.p[4][1])<9))for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=hip(b[0]-a[0],b[1]-a[1]);if(l<.3||W.CALLES.some(t=>t.l.some((q,j)=>j&&dseg((a[0]+b[0])/2,(a[1]+b[1])/2,t.l[j-1],q)<t.w/2+6)))continue;m.cara([a[0],0,a[1]],[b[0],0,b[1]],[b[0],2.1,b[1]],[a[0],2.1,a[1]],[.62,.62,.60,MA.muro],[-(b[1]-a[1]),0,b[0]-a[0]]);}
     /* mástiles: columna de acero que se adelgaza, corona y proyectores hacia las PSN */
     const AC=[.62,.64,.66,MA.mate],NE=[.12,.125,.13,MA.mate];
@@ -62,9 +70,11 @@ if(PAGINA==='sim')window.__ciudad=(function(){
   /* ---------- mástiles ---------- */
   /* lo que no puede tapar un mástil: calles, carriles y vías, con cuánto hay que apartarse */
   const OBS=(()=>{const o=[],pon=(L,r)=>{for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i];if(a[0]<MR[0]-200&&b[0]<MR[0]-200||Math.abs(a[0])>4000)continue;o.push([a,b,r,Math.min(a[0],b[0])-r,Math.max(a[0],b[0])+r,Math.min(a[1],b[1])-r,Math.max(a[1],b[1])+r]);}};for(const t of W.CALLES)pon(t.l,t.l.every(p=>p[0]>700&&p[0]<1120&&p[1]>280&&p[1]<620)?22:31); /* entre las F solo entran aviones de categoría C */for(const c of W.CARRIL)pon(c,24);for(const v of E.serv)pon(v.p,4.6);for(const v of E.vias)if(v.p.some(p=>p[0]>MR[0]&&p[0]<2300&&p[1]>-2000&&p[1]<1700))pon(v.p,v.w/2+1);return o;})();
-  const LIB=(x,z)=>{ /* metros libres alrededor de un punto en plataforma */
-    let m=1e9;for(const s of W.SITIOS){const c=Math.cos(s.h),d=Math.sin(s.h),u=(x-s.x)*c+(z-s.z)*d,v=(z-s.z)*c-(x-s.x)*d,a=Math.max(Math.abs(u)-s.q.L/2,0),b=Math.max(Math.abs(v)-s.q.B/2,0);m=Math.min(m,hip(a,b)-3);if(u<0&&u>-120&&Math.abs(v)<s.q.B/2+4)return-1;}
-for(const [a,b,r,x0,x1,z0,z1] of OBS)if(x>x0-m&&x<x1+m&&z>z0-m&&z<z1+m){m=Math.min(m,dseg(x,z,a,b)-r);if(m<-1)return m;}return m;};
+  /* cuadrícula de 60 m con lo que queda a menos de 60 m de cada cuadro */
+  const COB=new Map();for(const o of OBS)for(let i=Math.floor((o[3]-60)/60);i<=Math.floor((o[4]+60)/60);i++)for(let j=Math.floor((o[5]-60)/60);j<=Math.floor((o[6]+60)/60);j++){const k=i*4096+j;(COB.get(k)||COB.set(k,[]).get(k)).push(o);}
+  const LIB=(x,z)=>{ /* metros libres alrededor de un punto en plataforma, hasta 60 */
+    let m=60;for(const s of W.SITIOS){const c=Math.cos(s.h),d=Math.sin(s.h),u=(x-s.x)*c+(z-s.z)*d,v=(z-s.z)*c-(x-s.x)*d,a=Math.max(Math.abs(u)-s.q.L/2,0),b=Math.max(Math.abs(v)-s.q.B/2,0);m=Math.min(m,hip(a,b)-3);if(u<0&&u>-120&&Math.abs(v)<s.q.B/2+4)return-1;}
+for(const [a,b,r,x0,x1,z0,z1] of COB.get(Math.floor(x/60)*4096+Math.floor(z/60))||[])if(x>x0-m&&x<x1+m&&z>z0-m&&z<z1+m){m=Math.min(m,dseg(x,z,a,b)-r);if(m<-1)return m;}return m;};
   const MAS=(()=>{const C=[],S=W.SITIOS,cub=S.map(()=>0),pon=(x,z)=>{if(W.dentro(E.HAN.p,x,z)||W.dentro(E.GRE.p,x,z))return;if(!W.enEdi(x,z,.9)&&!E.brazos.some(b=>W.cre(b[0],1.6,x,z))&&LIB(x,z)>.4)C.push([x,z]);};
     /* candidatos: al pie de los edificios y a los lados de las vías de servicio */
     for(const b of W.EDI)if(b.k==='term'||b.k==='carga')b.p.forEach((a,i)=>{const s=giro(b.p),q=b.p[(i+1)%b.p.length],l=hip(q[0]-a[0],q[1]-a[1]);for(let d=6;d<l;d+=8)for(const o of [2.4,4,7,12,16])pon(a[0]+(q[0]-a[0])*d/l+(q[1]-a[1])/l*s*o,a[1]+(q[1]-a[1])*d/l-(q[0]-a[0])/l*s*o);});
@@ -89,7 +99,7 @@ for(const [a,b,r,x0,x1,z0,z1] of OBS)if(x>x0-m&&x<x1+m&&z>z0-m&&z<z1+m){m=Math.m
     for(const v of cl)for(const q of new Set(v.p.map(k)))cu.set(q,(cu.get(q)||0)+1);
     for(const v of cl){let i=0;for(let j=1;j<v.p.length;j++){if(j<v.p.length-1&&cu.get(k(v.p[j]))<2)continue;const P=v.p.slice(i,j+1);i=j;const c=[0];for(let q=1;q<P.length;q++)c.push(c[q-1]+hip(P[q][0]-P[q-1][0],P[q][1]-P[q-1][1]));if(c[c.length-1]<.5)continue;
         const n=Math.max(1,Math.round((v.w-.7)/3.3)),por=v.una?n:Math.max(1,Math.floor(n/2)),lw=(v.w-.7)/n,vm=[22,16.5,13,11,8,11,6][v.k];
-        for(const d of v.una?[1]:[1,-1]){const L=d>0?P:P.slice().reverse(),cc=d>0?c:c.map(x=>c[c.length-1]-x).reverse(),a={L,c:cc,l:c[c.length-1],a:k(L[0]),b:k(L[L.length-1]),v:vm,por,off:g=>v.una?(g-(n-1)/2)*lw:n===1?1.5:(g+.5)*lw,k:v.k,car:Array.from({length:por},()=>[])};A.push(a);(N.get(a.a)||N.set(a.a,[]).get(a.a)).push(a);}}}
+        for(const d of v.una?[1]:[1,-1]){const L=d>0?P:P.slice().reverse(),cc=d>0?c:c.map(x=>c[c.length-1]-x).reverse(),a={ani:v.anillo,L,c:cc,l:c[c.length-1],a:k(L[0]),b:k(L[L.length-1]),v:vm,por,off:g=>v.una?(g-(n-1)/2)*lw:n===1?1.5:(g+.5)*lw,k:v.k,car:Array.from({length:por},()=>[])};A.push(a);(N.get(a.a)||N.set(a.a,[]).get(a.a)).push(a);}}}
     for(const a of A)a.sig=(N.get(a.b)||[]).filter(b=>{if(b.b===a.a&&b.l===a.l)return false;const p=a.L[a.L.length-2],q=a.L[a.L.length-1],r=b.L[1],x=(q[0]-p[0])*(r[0]-q[0])+(q[1]-p[1])*(r[1]-q[1]);return x>-.5*hip(q[0]-p[0],q[1]-p[1])*hip(r[0]-q[0],r[1]-q[1]);});
     return{A,N};})();
   const CARROS=[];let semilla=7;const az=()=>{semilla=(semilla*16807)%2147483647;return semilla/2147483647;};
@@ -99,17 +109,18 @@ for(const [a,b,r,x0,x1,z0,z1] of OBS)if(x>x0-m&&x<x1+m&&z>z0-m&&z<z1+m){m=Math.m
     for(const a of T.A)for(const g of a.car)g.sort((x,y)=>y.s-x.s);}
   const CRU=new Map();let RELO=0;
   function paso(dt){RELO+=dt;for(const c of CARROS){const a=c.a,fila=a.car[c.g],i=fila.indexOf(c);let lib=1e9;if(i>0)lib=fila[i-1].s-c.s-(fila[i-1].bus?12.5:6.5);
-      if(!c.sg){const s=a.sig;c.sg=s.length?s.map(b=>[b,(b.k<=a.k?3:1)*(b.v+2)*(az()+.05)]).sort((x,y)=>y[1]-x[1])[0][0]:null;}
+      if(!c.sg){let s=a.sig;if(DENT&&!a.ani){const q=s.filter(b=>!b.ani);if(q.length)s=q;}c.sg=s.length?s.map(b=>[b,(b.k<=a.k?3:1)*(b.v+2)*(az()+.05)]).sort((x,y)=>y[1]-x[1])[0][0]:null;}
       const fal=a.l-c.s;if(c.sg){const g2=Math.min(c.g,c.sg.por-1),f2=c.sg.car[g2],u=f2[f2.length-1];if(u)lib=Math.min(lib,fal+u.s-(u.bus?12.5:6.5));
         if((T.N.get(a.b)||[]).length>2&&fal<14){const q=CRU.get(a.b);if(q&&q.c!==c&&RELO-q.t<5&&q.a!==a)lib=Math.min(lib,fal-3);else CRU.set(a.b,{c,a,t:q&&q.c===c?q.t:RELO});}}
       else lib=Math.min(lib,fal);
       const cur=c.sg&&fal<22?Math.min(a.v,c.sg.v,9):a.v,ob=Math.min(cur*c.f,Math.sqrt(Math.max(0,2*2.2*(lib-1.5))));c.v+=lim(ob-c.v,-5*dt,1.8*dt);c.v=Math.max(0,c.v);c.s+=c.v*dt;
       if(c.s>=a.l){fila.splice(i,1);const b=c.sg||(T.N.get(a.b)||[])[0];if(!b){c.s=0;fila.push(c);continue;}const q=CRU.get(a.b);if(q&&q.c===c)CRU.delete(a.b);const o0=a.off(c.g);c.s=Math.min(c.s-a.l,b.l);c.g=Math.min(c.g,b.por-1);c.oa=(c.oa||0)+o0-b.off(c.g);c.a=b;c.sg=null;const f=b.car[c.g];let j=f.length;while(j>0&&f[j-1].s<c.s)j--;f.splice(j,0,c);}
       c.oa*=Math.exp(-dt*Math.min(1.2,c.v*.14));}}
+  function anillo(si){if(si===DENT)return;DENT=si;for(const c of CARROS)if(c.sg&&c.sg.ani)c.sg=null;}
   function transito(dt){dt=Math.min(dt,1.2);while(dt>0){paso(Math.min(.3,dt));dt-=.3;}
-    const o=[];for(const c of CARROS){const a=c.a,C=a.c;let i=1;while(i<C.length-1&&C[i]<c.s)i++;const p=a.L[i-1],q=a.L[i],l=C[i]-C[i-1]||1,f=lim((c.s-C[i-1])/l,0,1),u=[(q[0]-p[0])/l,(q[1]-p[1])/l],e=a.off(c.g)+c.oa;c.x=p[0]+(q[0]-p[0])*f-u[1]*e;c.z=p[1]+(q[1]-p[1])*f+u[0]*e;c.y=p[2]+(q[2]-p[2])*f;const h=Math.atan2(u[1],u[0]);c.h=c.h===0?h:c.h+Math.atan2(Math.sin(h-c.h),Math.cos(h-c.h))*Math.min(1,dt0(c));
+    const o=[];for(const c of CARROS){const a=c.a,C=a.c;if(DENT&&a.ani)continue;let i=1;while(i<C.length-1&&C[i]<c.s)i++;const p=a.L[i-1],q=a.L[i],l=C[i]-C[i-1]||1,f=lim((c.s-C[i-1])/l,0,1),u=[(q[0]-p[0])/l,(q[1]-p[1])/l],e=a.off(c.g)+c.oa;c.x=p[0]+(q[0]-p[0])*f-u[1]*e;c.z=p[1]+(q[1]-p[1])*f+u[0]*e;c.y=p[2]+(q[2]-p[2])*f;const h=Math.atan2(u[1],u[0]);c.h=c.h===0?h:c.h+Math.atan2(Math.sin(h-c.h),Math.cos(h-c.h))*Math.min(1,dt0(c));
       o.push(c.x,c.y,c.z,c.h,...(c.bus?[.75,.10,.08]:c.col),c.bus?1.38:c.cam?1.25:1,c.bus?2.05:c.cam?1.9:1,c.bus?2.7:c.cam?1.75:1,0);}
     return o;}
   const dt0=c=>.25+c.v*.02;
-  return{piso,alto,casas,parqueados,relieve,MAS,POS,lucesMapa,transito,CARROS,LIB,LOTES,T};
+  return{piso,alto,casas,parqueados,relieve,MAS,POS,lucesMapa,transito,anillo,CARROS,LIB,LOTES,T};
 })();

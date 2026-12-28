@@ -174,6 +174,9 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | (v161) distribución | Sitios tomados del directorio y mapa públicos de El Dorado (dic 2026), contrastados con fotos y la foto aérea; no se copia su geometría. En `terminal.js`: `zona(y,F)` puede ir girada (esquina de los filtros), `mo` = muro oblicuo con choque, `fila` guarda los carriles en `TR.filas['grupo:tipo']` (los usan `vuelos.js` y `viaje.js`), `fachada` admite puertas altas. En `ruta.js`, `ejes()` agrega nodos en los carriles en diagonal y `libre` revisa el piso a los lados |
 | (v162) luz, mostradores y calle | En `src/terminal/3d/`: `luz.js` = forma del techo (`sube`, `ALTO`, `pandea`) y brillo del piso y las paredes por hora; `mostradores.js` = qué mostradores atienden a cada hora (`Mostradores.estado(I,t)`, `ventana(v)`, `v.mo` por vuelo); `calle.js` = tráfico de los dos pisos (`VIAS`, `Calle.en(t)`, `bus(t,'t1'\|'t2')`), siempre igual para la misma hora. A la salida internacional: lector → filtro → `EM`. |
 | (v163) `separa.js` | Separación nacional / internacional de quien camina (nunca se juntan, pedido del usuario): `UNE` = qué dos espacios une cada puerta del Swing gate, `dueno(F,k,t)` = de qué tipo es un espacio a esa hora, `permitidas()` = puertas que puede cruzar (las de su tipo y las del camino de su vuelo), `cordon` = donde no hay puerta. En `viaje.js`, `ajeno(q)` = control de la otra zona y `zona(n,p)` = de qué zona es un destino. Si agregas una puerta o un destino, súmalo ahí |
+| (v164) simulación única | La simulación dibuja también el interior: `53a-sim-interior.js` (`__interior3d`: carga, pisos `PISOS`, caminar, `#simPie`) abre `terminal/interior.js` (generado por `build.py`: el interior como texto) en un `iframe` transparente `#simDentro`, y three.js dibuja en **el mismo lienzo y la misma profundidad** que `53`, con `src/terminal/3d/anfitrion.js` y `main.js` (`anfitrion()`, `deAfuera` = luz de la simulación). El reloj y la cámara son los de la simulación. `54-vuelos-terminal.js` = `vuelosTerminal()`, los vuelos para el interior, para `sim` y `term`. `52a1-sim-post.js` (`__post`) = imagen en HDR con resplandor, sombra de contacto y color final; sin HDR se dibuja directo |
+| (v164) sin repetidos | Con el interior cargado, `53` no dibuja lo que ya trae él: terminales (`term`–`cab` en `52b`; el techo `tej`–`tej1` sí), vuelta de la Terminal 1 (`ani`–`ani1` en `52c`, `__ciudad.anillo(true)` quita sus carros). `VIAS` de `calle.js` sigue las vías reales `[u,v,k,alto]` (`k` = 1 todos los carriles, 0 uno) |
+| (v164) minimapa | `src/terminal/3d/mapa.js` va **idéntico** en `mapa-psn-el-dorado` (`swing-gate/src3d/mapa.js`); `mapa_datos.js` = lo propio de cada edificio. Dibuja `E.muros` y `E.pisosM`: un piso nuevo se anota con `enMapa` |
 | (v165) `54-cargar.js` | **«📂 Cargar archivos»** (`window.__cargar`, `#cgAbre` en el Menú, `#cargar` en la dirección): ventana única para vuelos, NOTAM, tablero y aviones parqueados. `entiende(f)` clasifica, `guarda()` reparte. Lee con `42d-leer-archivos.js` (`ARCH`: Excel sin bibliotecas, CSV, HTML; `tabla` = fila de títulos y qué es cada columna, `vuelos` = filas para `perNormVuelo`), que el Centro de turno copia entero. `42e-mezcla-archivos.js`: `CG` (clave `psn_v165_carga`), `cgMezcla(F)` suma lo cargado a `semrFilas` (el archivo manda; `arp:1` = PSN del archivo, no se corrige con `psnVa`), `semrDias` incluye esos días y `semrDiasRob` no. Columnas corregidas a mano en `psn_v165_cols`. **Si otra sección necesita cargar algo, súmalo aquí, no hagas otro botón** |
 | (v165) `36b-tablero.js`, `49b-pdf-texto.js` | `TBL` (lectura del tablero, antes en `38`; también lo copia el Centro de turno) y `PDFTXT` (lector de PDF, antes en `50`; lo usa el robot de NOTAM) |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
@@ -237,6 +240,15 @@ CSS: `src/styles.css` está en orden histórico; las secciones nuevas están mar
 terminan en el momento de la consulta (máximo ~18 h) y limita por frecuencia; el contenedor de
 trabajo suele no tener salida a esos servicios, así que los datos se traen con las herramientas web
 o se dejan como están.
+
+## Rendimiento de la simulación (v164)
+
+- En `53`: `cuadros()` guarda las copias quietas (carros, casas) por cuadros del terreno; `pintaQ()` dibuja solo los que se ven y, lejos, la
+  forma liviana (`auto(1)`). Algo nuevo que se repita mucho va por ahí, no con `pintaC`. `mideCuadro()` ajusta la nitidez (`NIT`); quieto, `FINO`.
+- En `main.js`, `lejanos()` apaga con `layers` (no con `visible`, que lo usa el resto) lo que mide menos de un par de puntos en pantalla.
+- `enEdi` y `LIB` buscan en cuadrículas, `toca()` salta por trozos de 32 s y `programa()` cede cada 5 ms si está corriendo.
+- `mejorDe()` y `_natCmp` en vez de ordenar con `localeCompare`; `costoPsn` se recuerda hasta que cambien las reglas (`RULES_VER`).
+- Archivo suelto para el usuario: `python3 -I tools/suelto.py <salida.html>`.
 
 ## Rendimiento (v80)
 

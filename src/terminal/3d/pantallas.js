@@ -17,9 +17,9 @@ export function pinta(TR,VU,t){const kM=Math.floor(t)+"|"+VU.ver;if(kM!==claveM)
   for(const b of TR.cintas){const v=VU.V.find(v=>v.llega&&!!v.t2===!!b.t2&&t>v.ini+2&&t<v.ini+32&&(b.t2||v.a.tipo==='int'?v.banda+1:v.banda+7)===b.n);b.v=v;const g=b.m.c.getContext('2d');g.fillStyle='#0b1626';g.fillRect(0,0,512,160);g.fillStyle='#f2b705';g.fillRect(0,0,120,160);g.fillStyle='#111827';g.textAlign='center';g.textBaseline='middle';g.font='800 100px system-ui,sans-serif';g.fillText(b.n,60,86);g.fillStyle='#fff';g.textAlign='left';g.font='700 46px system-ui,sans-serif';g.fillText(v?v.nom:'Sin vuelo',140,54);g.font='600 34px system-ui,sans-serif';g.fillStyle='#cbd5e1';g.fillText(v?(v.otro||'').slice(0,18):'',140,112);b.m.map.needsUpdate=true}}
 const o={};let mal=null,ban=null;
 const az=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
-export function escenario({TR,VU,G,E,t,cam,AN,colores,F}){const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,R=AN.on?78:cy>40?0:90,R2=R*R;for(const p of TR.puertas)p.quiere=0;
+export function escenario({TR,VU,G,E,t,cam,AN,colores,F}){const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,R=E.lejos&&!AN.on?90+cy*1.6:AN.on?78:cy>40?0:90,R2=R*R;for(const p of TR.puertas)p.quiere=0;
   const abre=(x,y,z)=>{for(const p of TR.puertas)if(Math.abs(p.y-y)<1&&Math.abs(p.x-x)<3.4&&Math.abs(p.z-z)<3.4)p.quiere=1};if(AN.on&&AN.yo)abre(AN.yo.x,AN.yo.y,AN.yo.z);
-  const cerca=(x,y,z)=>(x-cx)**2+(z-cz)**2<R2&&Math.abs(y+1.5-cy)<7;
+  const cerca=(x,y,z)=>(x-cx)**2+(z-cz)**2<R2&&(E.lejos||Math.abs(y+1.5-cy)<7);
   for(const p of TR.gente)if(cerca(p.x,p.y,p.z))G.ponE(p.id,{x:p.x,z:p.z,f:0,h:p.y-Y47,g:p.g,m:0,pose:24},{ar:p.ar,ab:p.ab});
   /* en los mostradores solo hay personal en los puestos abiertos a esta hora */
   for(const I of [...TR.ISLAS,...TR.ISLAS2])if(I.est&&I.de)I.de.forEach((d,i)=>{const e=I.est[i];if(e&&cerca(d.x,d.y,d.z))G.ponE(d.id,{x:d.x,z:d.z,f:0,h:d.y-Y47,g:d.g,m:0,pose:24},{ar:aero(e.cd)[1],ab:'#1f2937'})});

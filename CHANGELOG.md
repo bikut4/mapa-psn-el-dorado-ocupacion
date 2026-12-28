@@ -13,6 +13,21 @@
 - Los datos quedan solo en tu equipo y se quitan con un botón. Hay una plantilla de Excel para descargar.
 - El Centro de turno también abre Excel.
 
+## v164 — Una sola simulación: la operación y la terminal juntas
+- **La Simulación 3D ahora tiene las terminales por dentro.** Los aviones, los vehículos, los pasajeros, los mostradores, las salas y el Swing
+  gate usan los mismos vuelos, las mismas PSN y la misma hora.
+- **🏢 Interior** quita el techo y muestra el piso que elijas, con la plataforma funcionando al lado.
+- **🚶 Caminar** te deja entrar desde la calle y llegar hasta tu avión. Por los vidrios se ve la operación de ese momento.
+- **Minimapa al caminar**, también en Interior de la terminal y en el Swing gate: muestra dónde estás, hacia dónde miras y tu ruta. Tócalo, o
+  usa la tecla M, para ver el piso completo.
+- **Mejor imagen**: sombras y reflejos más suaves, fachadas de vidrio que reflejan de día y se ven encendidas de noche, y luces que brillan.
+- **La vuelta de la Terminal 1** sigue su trazado real, con el viaducto de salidas, la calle de llegadas y sus rampas.
+- La sección Interior de la terminal sigue disponible sola, para equipos sencillos.
+- **Todo más fluido**: la simulación hace unas cuatro veces menos trabajo por imagen, sin cambiar cómo se ve. Lo lejano se dibuja con formas
+  más livianas y lo que queda fuera de la vista no se dibuja. Si el equipo se queda corto, baja la nitidez mientras hay movimiento y la recupera
+  al detenerse. También arranca más rápido.
+- **Ocupación, Línea del tiempo y Operación en tiempo real** se quedan pegadas cerca de la mitad del tiempo que antes al abrir.
+
 ## v163 — Lo nacional y lo internacional ya no se juntan
 - **Corregido**: caminando como pasajero internacional se podía pasar migración y terminar en salas nacionales, y al contrario. Ahora cada
   pasajero solo pasa por los controles de su zona.

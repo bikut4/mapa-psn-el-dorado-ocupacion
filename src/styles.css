@@ -2591,6 +2591,19 @@ body.pag-term .hud-fab,body.pag-term .hud,body.pag-term #sheet,body.pag-term #sh
 @media (max-width:899px){.term-n{display:none}.term-bar{justify-content:flex-start}.term-bar #modoRow{margin-left:auto}}
 @media (max-width:560px){.term-t{display:none}.term-i span{display:none}.term-bar{gap:8px!important}.term-f button{padding:0 9px}}
 
+/* ===== v164: la terminal por dentro, en la simulación ===== */
+#simDentro{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;visibility:hidden;pointer-events:none;color-scheme:normal}
+#simDentro.on{visibility:visible;pointer-events:auto}
+#simPisos{position:absolute;left:12px;bottom:calc(var(--cam-h,42px) + 24px);display:flex;flex-direction:column;gap:4px;pointer-events:auto}
+#simPisos[hidden],#simPie[hidden]{display:none}
+#simPisos button,#simPie button{min-height:38px;padding:0 12px;border:1px solid var(--border-strong);border-radius:11px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:.82rem;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#simPisos button.on{background:var(--primary);color:var(--on-primary);border-color:transparent}
+#simPisos:not([hidden])~#simFicha,#sim3d:has(#simPisos:not([hidden])) #simFicha{left:auto;right:12px}
+#simPie{position:absolute;z-index:2;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)));transform:translateX(-50%);display:flex;align-items:center;gap:6px;pointer-events:auto}
+#simPie b{padding:8px 12px;border-radius:11px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);font-variant-numeric:tabular-nums}
+body.sim-pie>*:not(#sim3d):not(#attrib):not(.clave):not(#sinApp):not(#toast):not(.toast):not(.tema-fab){display:none!important}
+body.sim-pie #sim3d{z-index:60}body.sim-pie #sim3d>:not(#simGL):not(#simDentro):not(#simPie){display:none!important}
+@media (max-width:700px){#simPisos{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 108px);left:8px;flex-direction:row;overflow-x:auto;right:8px}#simPisos button{flex:none;font-size:.74rem;padding:0 9px}}
 /* ===== v165: «📂 Cargar archivos» ===== */
 dialog.cg{position:fixed;inset:0;margin:auto;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:0;border:1px solid var(--border-color);border-radius:18px;background:var(--bg-surface);color:var(--text-primary);font-size:.92rem;line-height:1.45;overflow:hidden}
 dialog.cg[open]{display:flex;flex-direction:column}

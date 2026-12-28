@@ -9,6 +9,8 @@ import {EQUIPO} from './revision.js';
 import {Red,Linea,largo,recorta} from './ruta.js';
 import {Turno} from './turno.js';
 import {creaViaje} from './viaje.js';
+import {creaMapa} from './mapa.js';
+import {datosMapa} from './mapa_datos.js';
 import {NIVEL,K,X,Z} from './planta.js';
 const ROL={nal:['🧳','Pasajero nacional'],int:['🌎','Pasajero internacional'],ins:['🦺','Inspector']};
 const VA=1.9,CORRE=4.6,Y8=Y47+DY,AMA='#ffd21f';
@@ -27,6 +29,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
    <div class="v3man" hidden><button type="button" class="v3b v3ac" data-a="accion" hidden></button><button type="button" class="v3b v3ha" data-a="habla" hidden>💬 Hablar</button><button type="button" class="v3b v3pu" data-a="puerta" hidden></button><button type="button" class="v3b" data-a="corre" aria-pressed="false">🏃 Correr</button><button type="button" class="v3b" data-a="auto" aria-pressed="false" title="Camina solo por la línea del piso">👣 Seguir la línea</button></div>
    <div class="v3char" hidden role="dialog" aria-label="Conversación"><b></b><p aria-live="polite"></p><div></div></div>`;
   const $=q=>caja.querySelector(q),que=$('.v3que'),barra=$('.v3yo'),avi=$('.v3avi'),tar=$('.v3tar'),joy=$('.v3joy'),man=$('.v3man'),bPu=$('.v3pu'),bHa=$('.v3ha'),cha=$('.v3char'),$t=q=>tar.querySelector(q),$m=q=>man.querySelector(q);while(caja.firstChild)c.antes.before(caja.firstChild);
+  const MP=creaMapa({marco,antes:que,barra},datosMapa(E));let don=['',''];
   const sVu=que.querySelector('.v3vu select'),sIn=que.querySelector('.v3in select'),bSal=tar.querySelector('button'),bYa=$t('.v3yc'),bAc=$m('.v3ac'),bAu=$m('[data-a=auto]'),sDe=barra.querySelector('.v3dest');let acc=null;
   const tactil=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0;
   const hh=t=>api.hhmm(Math.ceil(t-1e-6)),nomP=id=>PID[id]?'este control':id==='PA'||id==='PB'?(api.puntaSala(c.t()).tipo==='nal'?'C7':'B7')+id[1]:nomPuerta(id),nomV=v=>v.nom==='sin número'?'vuelo sin número':v.nom;
@@ -61,7 +64,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
     p=p||[x,y,z];M.suelo(p[0],p[2],p[1]);yo={x:p[0],y:p[1],z:p[2],n:M.n,cy:p[1],g,mira:g,inc:-.1,s:0,m:false,d:3.1,huella:[]};mias={};puerta=null;corre=false;auto=false;bano=false;linea=null;firma='';sDe._k='';dem.clear();finCharla();tU=c.t();
     if(rol==='ins')tur=new Turno(F,c.t());
     marco.classList.add('pie');barra.hidden=man.hidden=false;joy.hidden=!tactil;mPal.x=mPal.y=0;boton();dice('');hud(true);c.ensucia();marco.focus({preventScroll:true})}
-  function sale(){que.hidden=true;if(!on)return false;on=false;marco.classList.remove('pie');barra.hidden=man.hidden=joy.hidden=avi.hidden=tar.hidden=true;finCharla();for(const id in mias)if(EMER8[id]||SERV[id])E.puertas[id].quiere=0;mias={};if(tur){tur=null;F.k=''}via=null;VJ.quita();auto=false;linea=null;li.pinta(null);li.rotulos([]);dem.clear();tec.clear();yo=null;c.sale();return true}
+  function sale(){que.hidden=true;if(!on)return false;on=false;marco.classList.remove('pie');barra.hidden=man.hidden=joy.hidden=avi.hidden=tar.hidden=true;finCharla();for(const id in mias)if(EMER8[id]||SERV[id])E.puertas[id].quiere=0;mias={};if(tur){tur=null;F.k=''}via=null;MP.quita();VJ.quita();auto=false;linea=null;li.pinta(null);li.rotulos([]);dem.clear();tec.clear();yo=null;c.sale();return true}
   const boton=()=>{barra.querySelector('[data-a=ojos]').textContent=ojos?'🧍 Desde atrás':'👁 Mis ojos';for(const [q,s] of [[man.querySelector('[data-a=corre]'),corre],[barra.querySelector('[data-a=bano]'),bano],[man.querySelector('[data-a=auto]'),auto]]){q.classList.toggle('on',s);q.setAttribute('aria-pressed',s)}};
 
   /* ---- puertas ---- */
@@ -91,13 +94,13 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   cv.addEventListener('pointermove',e=>{if(!on||!mir||e.pointerId!==mir.id)return;const k=e.pointerType==='mouse'?.0042:.0062;yo.mira-=(e.clientX-mir.x)*k;yo.inc=Math.max(-1,Math.min(.75,yo.inc-(e.clientY-mir.y)*k*.7));mir.x=e.clientX;mir.y=e.clientY;c.ensucia()});
   for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(mir&&e.pointerId===mir.id)mir=null});
   const tec=new Set(),VALE={KeyW:1,KeyA:1,KeyS:1,KeyD:1,ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,ShiftLeft:1,ShiftRight:1};
-  addEventListener('keydown',e=>{if(!on||!que.hidden||/^(TEXTAREA)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(!e.repeat){if(e.code==='KeyE'){if(acc&&!acc.off)accion('accion');else mueveP();e.preventDefault()}if(e.code==='KeyH'){habla();e.preventDefault()}}if(!VALE[e.code])return;tec.add(e.code);e.preventDefault();e.stopPropagation()},true);
+  addEventListener('keydown',e=>{if(!on||!que.hidden||/^(TEXTAREA)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(!e.repeat){if(e.code==='KeyE'){if(acc&&!acc.off)accion('accion');else mueveP();e.preventDefault()}if(e.code==='KeyH'){habla();e.preventDefault()}if(e.code==='KeyM'){MP.b.onclick();e.preventDefault()}}if(!VALE[e.code])return;tec.add(e.code);e.preventDefault();e.stopPropagation()},true);
   addEventListener('keyup',e=>tec.delete(e.code));addEventListener('blur',()=>tec.clear());
 
   /* punto de la línea que queda d metros adelante: seguirlo mantiene a la persona sobre ella, aunque la línea doble en una puerta */
   function adel(d){for(let i=1;i<linea.length;i++){const a=linea[i-1],b=linea[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l>=d){const k=d/l;return [a[0]+(b[0]-a[0])*k,0,a[2]+(b[2]-a[2])*k]}d-=l}return linea[linea.length-1]}
   /* ---- un cuadro ---- */
-  function paso(dt){if(!on)return;const T=k=>tec.has(k)?1:0;let ad=T('KeyW')+T('ArrowUp')-T('KeyS')-T('ArrowDown')-mPal.y,la=T('KeyD')-T('KeyA')+mPal.x;
+  function paso(dt){if(!on||!yo)return;const T=k=>tec.has(k)?1:0;let ad=T('KeyW')+T('ArrowUp')-T('KeyS')-T('ArrowDown')-mPal.y,la=T('KeyD')-T('KeyA')+mPal.x;
     const giro=T('ArrowRight')-T('ArrowLeft');if(giro){yo.mira-=giro*2*dt;c.ensucia()}
     let l=Math.hypot(ad,la);yo.m=false;let tope=9;const deAuto=auto&&l<.12&&cha.hidden&&linea&&linea.length>1;
     if(deAuto){const D=adel(yo.q>4?.15:.75),X=D[0]-yo.x,Zz=D[2]-yo.z,g=Math.atan2(X,Zz),d=Math.atan2(Math.sin(g-yo.mira),Math.cos(g-yo.mira));if(largo(linea)>.7){yo.mira+=d*(1-Math.exp(-dt*3.2));const g2=g-yo.mira;ad=Math.cos(g2);la=-Math.sin(g2);l=1;tope=Math.max(.02,Math.hypot(X,Zz))}}else if(auto&&l>.5){auto=false;boton()}
@@ -113,13 +116,14 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
     if(rol==='ins'&&(!tur||tur.eq!==F.eq))tur=new Turno(F,t);
     if(tur){const r=tur.revisa(t,yo);if(r){if(r.hecha)hecha(r.hecha);if(r.punto)firma='';c.puertas()}}
     VJ.cuadro(dt,yo,t);if(cha._b&&!cha.hidden&&Math.hypot(cha._p[0]-yo.x,cha._p[1]-yo.z)>4){cha.hidden=true;cha._b=null}
-    camara(dt);if(performance.now()-avT>4200&&!avi.hidden)dice('');hud();if(linea)recorta(linea,yo);li.pinta(linea,color())}
+    camara(dt);if(performance.now()-avT>4200&&!avi.hidden)dice('');hud();if(linea)recorta(linea,yo);li.pinta(linea,color());
+    MP.pinta({x:yo.x,y:yo.y,z:yo.z,mira:yo.mira,linea,meta:linea&&linea.length?linea[linea.length-1]:null,color:color(),lugar:don[0],piso:don[1]})}
   /* desde atrás, la cámara se acerca si hay una pared; con «Mis ojos» va a la altura de los ojos */
   function camara(dt){const s=Math.sin(yo.mira),k=Math.cos(yo.mira),ci=Math.cos(yo.inc),si=Math.sin(yo.inc),y=yo.cy+1.6;let d=0;
     if(!ojos){const tope=3.3;for(d=.3;d<tope;d+=.15){const x=yo.x-s*d*ci,z=yo.z-k*d*ci,yy=Math.max(yo.cy+.35,y+.25-si*d);if(M.choca(x,z,yy-.9,.13)||yy>yo.cy+3.1)break}d=Math.max(0,d-.2);d=d>yo.d?Math.min(d,yo.d+dt*4):d}yo.d=d;
     if(Math.abs((yo.du??-1)-d)>.004){yo.du=d;c.ensucia()}
     cam.position.set(yo.x-s*d*ci+(d?0:s*.12),d?Math.max(yo.cy+.35,y+Math.min(.25,d*.2)-si*d):y,yo.z-k*d*ci+(d?0:k*.12));cam.lookAt(cam.position.x+s*ci,cam.position.y+si,cam.position.z+k*ci)}
-  function dibuja(){lado=null;if(!on)return;const o={x:yo.x,z:yo.z,f:0,h:yo.y-Y47,g:yo.g,m:yo.m,s:yo.s,pose:24};
+  function dibuja(){lado=null;if(!on||!yo)return;const o={x:yo.x,z:yo.z,f:0,h:yo.y-Y47,g:yo.g,m:yo.m,s:yo.s,pose:24};
     if(!ojos&&yo.d>.65){if(rol==='ins')G.ponE('ins',o,EQUIPO[0][1]);else{G.ponE(rol==='nal'?'m1':'f1',o,{ar:rol==='nal'?'#f2b632':'#d9486e',ab:'#26364f',col:AMA});const p=G.L[G.L.length-1];p.mal=true;p.mv=yo.m;p.cm='#20466e';if(yo.m){p.a+=12;p.b+=12}}}
     /* el inspector nunca va solo: seguridad lo sigue un paso atrás y a un lado, para no tapar la vista */
     if(rol==='ins'){let q=null;for(const h of yo.huella)if(yo.s-h.s>=1)q=h;if(q){const i=yo.huella.indexOf(q),r=yo.huella[i+1]||q,f=r.s>q.s?Math.min(1,(yo.s-1-q.s)/(r.s-q.s)):0,h=q.y+(r.y-q.y)*f;let x=q.x+(r.x-q.x)*f,z=q.z+(r.z-q.z)*f;const a=Math.atan2(yo.x-x,yo.z-z);
@@ -127,7 +131,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
 
   /* ---- los demás pasajeros: hora propia si se demoraron, y se apartan si uno se les acerca ---- */
   const cl=(v,k)=>v.i*1000+k,hora=(v,k,t)=>{const d=on&&dem.size&&dem.get(cl(v,k));return d?t-d.d:t};
-  function trata(v,k,o){if(!on)return;const y=Y47+o.h+o.f*DY,dx=o.x-yo.x,dz=o.z-yo.z,d=Math.hypot(dx,dz);if(d>2.6||Math.abs(y-yo.y)>.9)return;const D=dem.get(cl(v,k));
+  function trata(v,k,o){if(!on||!yo)return;const y=Y47+o.h+o.f*DY,dx=o.x-yo.x,dz=o.z-yo.z,d=Math.hypot(dx,dz);if(d>2.6||Math.abs(y-yo.y)>.9)return;const D=dem.get(cl(v,k));
     if(D&&D.q){o.m=0;if(!o.sent){o.g=Math.atan2(-dx,-dz);if(!o.pose)o.pose=24}}
     else if(!o.sent&&d<.85&&d>.01){const e=(.85-d)/d,X=o.x+dx*e,Z=o.z+dz*e;if(!M.muro(X,Z,y,.2)){o.x=X;o.z=Z}}
     if(!lado||d<lado.d)lado={d,v,k,o:{...o},y}}
@@ -182,7 +186,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
 
   /* ---- textos ---- */
   function hud(ya){const n=performance.now();if(!ya&&n-hudT<180)return;hudT=n;traza();const L=M.lugar(yo),fuera=yo.x<-2||yo.x>151||Math.abs(yo.z)>45||yo.y<3,niv=fuera?NIVEL(yo.y):yo.y>Y47+3.8?'nivel 8.70':yo.y>Y47+.3?'entre niveles':'nivel 4.70',id=M.cerca(yo),t=c.t();
-    const tx=`${ROL[rol][0]} ${L.n} · ${niv}`,s=barra.firstChild;if(s.textContent!==tx)s.textContent=tx;
+    don=[L.n,niv];const tx=`${ROL[rol][0]} ${L.n} · ${niv}`,s=barra.firstChild;if(s.textContent!==tx)s.textContent=tx;
     /* tareas o recorrido */
     let h='',sal=null,Q=[];const falta=linea?Math.max(0,Math.round(largo(linea)*(fuera?1/K:1))):0;const jh=!tur||VJ.dest?VJ.hud(t,falta,cerr):null;let ya1=false;
     bAu.classList.toggle('sin',!linea&&!auto);
@@ -199,5 +203,5 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
     puerta=id;const ab=id&&esta(id);bPu.hidden=!id;if(id){const q=rol==='ins'?`${ab?'Cerrar':'Abrir'} ${nomP(id)}`:`${mayus(nomP(id))}: ${ab?'abierta':'cerrada'}`;if(bPu.textContent!==q)bPu.textContent=q;bPu.disabled=rol!=='ins';bPu.classList.toggle('mal',rol!=='ins'&&!ab);bPu.classList.toggle('toca',!!tur&&tur.pend()[0]?.id===id&&t>=tur.pend()[0].lo-.5)}
     const hab=lado&&lado.d<2.5&&!charla;bHa.hidden=!hab;if(hab){const w=rol==='ins'&&duda(lado.v,lado.k)&&yo.ult!==cl(lado.v,lado.k)?'💬 Quiere preguntarte':'💬 Hablar';if(bHa.textContent!==w)bHa.textContent=w}
     if(rol!=='ins'){const u=c.uso(L);if(u&&u!==rol){if(yo.av!==L.n){yo.av=L.n;dice(`A esta hora aquí van pasajeros ${u==='nal'?'nacionales':'internacionales'}. Un pasajero ${rol==='nal'?'nacional':'internacional'} no debería estar en este lugar.`,1,2500)}}else yo.av=null}}
-  return {tactil,get on(){return on},get rol(){return rol},get mias(){return mias},pide:pideRol,sale,paso,dibuja,hora,trata,abre,
+  return {tactil,get on(){return on&&!!yo},get rol(){return rol},get mias(){return mias},pide:pideRol,sale,paso,dibuja,hora,trata,abre,
     /* para las pruebas */ M,R,TODAS,INICIOS,SALA,esta,vuelos,get tur(){return tur},get yo(){return yo},get linea(){return linea},get cerr(){return cerr},VJ,get acc(){return acc},set auto(x){auto=x},get auto(){return auto},set corre(x){corre=x},get lado(){return lado},get charla(){return charla},pon(r,i,o,v=null){rol=sel=r;ini=i;ojos=!!o;entra(v)},accion,mPal,cha}}

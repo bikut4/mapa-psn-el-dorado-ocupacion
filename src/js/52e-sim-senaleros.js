@@ -8,7 +8,7 @@
    La gente sale de una puerta del edificio más cercano o de una caseta y vuelve a ella (`base`); los trayectos son supuestos.
    Todo sale de la hora (`plan` arma los pasos una vez por movimiento): se puede ir hacia atrás y da lo mismo. */
 if(PAGINA==='sim')window.__gente=(function(){
-  const TY=__tray,V=__platVarias,W=window.__mundo,E=window.__ent,S=window.__serv,hip=Math.hypot,OX=7000/SC,OZ=4300/SC,F=TY.IF,VA=1.45;
+  const TY=__tray,V=__platVarias,W=window.__mundo,E=window.__ent,S=window.__serv,hip=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),OX=7000/SC,OZ=4300/SC,F=TY.IF,VA=1.45;
   const lim=(x,a,b)=>Math.max(a,Math.min(b,x)),gira=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
   let BAS=[],LKO=null,PL=new Map(),BS=new Map();
   const CAS=[]; /* casetas de personal: x, z, rumbo */
