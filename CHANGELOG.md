@@ -1,5 +1,8 @@
 # Historial
 
+## Swing gate: la ronda de tiendas se repite con cada esterilización
+- La copia del Swing gate en tiempo real se puso al día con este cambio.
+
 ## v160 — El aeropuerto por dentro
 - **Sección nueva, «Interior de la terminal».** La Terminal 1 y la Terminal 2 por dentro, en 3D, para caminar libremente: andenes y puertas
   de la calle, check-in, filtros de seguridad, emigración, Duty Free, salas y muelles, plazoleta de comidas, inmigración, reclamo de equipaje,
