@@ -55,7 +55,7 @@ if(EN_PLAT)(function(){
   async function traeReal(dia){
     const j=await semrTrae();const D=j?semrDias():[];
     if(!D.length)throw new Error(SEMR.err||'no hay vuelos guardados');
-    REAL.dias=D.concat(rdFuturo());REAL.dia=REAL.dias.some(x=>x.d===dia)?dia:(D.length>1?D[D.length-2]:D[0]).d; /* el último día completo */
+    REAL.dias=D.concat(rdFuturo());dia=dia||cgDia();REAL.dia=REAL.dias.some(x=>x.d===dia)?dia:(D.length>1?D[D.length-2]:D[0]).d; /* el último día completo */
     REAL.t0=perMedianoche(REAL.dia);
     const p=periodoDatos(REAL.t0,1,{vuelos:semrRot()});REAL.stays=p?p.stays:[];
   }

@@ -114,7 +114,7 @@ function periodoDatos(t0,nDiasPed,opts){
     /* v78: si el archivo trae la posición real, manda esa (si está libre); si no, se simula */
     let r=null,pr=it.s.psn;
     /* v159: en los datos del robot la PSN se deduce de la posición del avión: si ese avión no puede ir ahí, es la vecina que sí lo admite */
-    if(pr&&P[pr]&&vuelos&&vuelos===SEMR.rot&&!psnVa(pr,it.cat,it.mod,it.s.z==='carga')){
+    if(pr&&P[pr]&&vuelos&&vuelos===SEMR.rot&&!it.s.arp&&!psnVa(pr,it.cat,it.mod,it.s.z==='carga')){
       const a=GEO.pos[pr];let b=null;if(a)for(const id of IDS){const q=GEO.pos[id];if(!q||taken.has(id)||P[id].gate==='Manto'||P[id].gate==='Recinto'||!psnVa(id,it.cat,it.mod,it.s.z==='carga'))continue;const d=Math.hypot(q.x-a.x,q.y-a.y)/SC;if(d<70&&(!b||d<b.d))b={d,id};}
       pr=b?b.id:null;}
     if(pr&&P[pr]){
@@ -685,11 +685,11 @@ function perRot(a,d,cruce){
   if(soloIn&&a.sigue)tOut=Math.max(tOut,a.sigue+1800);   /* v153: sigue parqueado en la última foto */
   const v=(d&&d.v)||(a&&(a.v||a.vin))||'';
   const pIn=a?(a.psn||''):(d.pi||d.psn||''),pOut=d?(d.psn||''):'';
-  return{v:perVueloStd(v),vin:a?(a.vin||a.v||''):(d.vin||''),mat:s.mat||(a&&a.mat)||'',
+  return{v:perVueloStd(v),vin:a?(a.vin||a.v||''):(d.vin||''),mat:(s.mat||(a&&a.mat)||'').replace(/^~.*/,''),
     h:perHMde(tOut),in:tIn?perHMde(tIn):null,tOut,tIn,fecha:perISO(tOut),
     ld:(a&&a.ld)||(d&&d.ld)||null,tk:(d&&d.tk)||null,
     p:(d&&d.p)||(a&&a.p)||'',psn:pOut||pIn,psn1:(pIn&&pOut&&pIn!==pOut)?pIn:'',z:(d&&d.z!=='nal'?d.z:(a&&a.z))||(d&&d.z)||'nal',
-    m:mod,real:1,cruce,soloIn,esp:(a&&a.esp)||(d&&d.esp?(a?'sal':'hab'):'')};
+    m:mod,real:1,cruce,soloIn,arp:(pOut?d.arp:a?a.arp:d.arp)?1:0,esp:(a&&a.esp)||(d&&d.esp?(a?'sal':'hab'):'')};
 }
 /* hora de entrada y de salida de una rotación; sin llegada, la regla 40/90 min antes de salir */
 function perTiempos(s){

@@ -7,7 +7,7 @@
      hace con su permiso, una vez al día a la 01:00 (ver .github/workflows/notam.yml).  Si el sitio lo bloquea, no se evade.
    - Si algo falla, notam.json conserva la última lista buena y anota «fallo» {ts, por}; el programa termina en error
      para que GitHub avise por correo.
-   Lee con el mismo código de la página: 49-notam-datos.js y el lector de PDF de 50-notam.js. */
+   Lee con el mismo código de la página: 49-notam-datos.js y el lector de PDF de 49b-pdf-texto.js. */
 import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import {fileURLToPath} from 'node:url';
 const R=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),lee=f=>fs.readFileSync(path.join(R,f),'utf8');
 const PAG='https://www.aerocivil.gov.co/publicaciones/3708/listas-de-verificacion-y-listas-de-notam-validos/';
@@ -15,9 +15,7 @@ const [sal,local]=process.argv.slice(2);if(!sal){console.error('Falta la carpeta
 
 const ctx=vm.createContext({console,Response,Blob,DecompressionStream,Uint8Array,localStorage:{getItem:()=>null,setItem(){},removeItem(){}}});
 vm.runInContext(lee('src/js/49-notam-datos.js').replace('/*@notam@*/',()=>lee('data/notam.json')),ctx);
-const p=lee('src/js/50-notam.js'),i=p.indexOf('/* ---------- PDF a texto'),j=p.indexOf('/* ---------- cargar ----------');
-if(i<0||j<i)throw Error('no encontré el lector de PDF en 50-notam.js');
-vm.runInContext(p.slice(i,j)+';this.pdfTexto=pdfTexto;',ctx);
+vm.runInContext(lee('src/js/49b-pdf-texto.js')+';this.pdfTexto=PDFTXT.pdfTexto;',ctx);
 
 const ahora=new Date(),iso=d=>d.toISOString().slice(0,16)+'Z',F=path.join(sal,'notam.json');
 const base=JSON.parse(lee('data/notam.json'));let antes=base;

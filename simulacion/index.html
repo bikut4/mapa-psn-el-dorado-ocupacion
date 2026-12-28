@@ -2608,6 +2608,44 @@ body.pag-term .hud-fab,body.pag-term .hud,body.pag-term #sheet,body.pag-term #sh
 .term-dl::backdrop{background:#0008}.term-dl h3{margin:0 0 8px}.term-dl button{height:42px;padding:0 20px;border:0;border-radius:10px;background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700;cursor:pointer}
 @media (max-width:899px){.term-n{display:none}.term-bar{justify-content:flex-start}.term-bar #modoRow{margin-left:auto}}
 @media (max-width:560px){.term-t{display:none}.term-i span{display:none}.term-bar{gap:8px!important}.term-f button{padding:0 9px}}
+
+/* ===== v165: «📂 Cargar archivos» ===== */
+dialog.cg{position:fixed;inset:0;margin:auto;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:0;border:1px solid var(--border-color);border-radius:18px;background:var(--bg-surface);color:var(--text-primary);font-size:.92rem;line-height:1.45;overflow:hidden}
+dialog.cg[open]{display:flex;flex-direction:column}
+dialog.cg::backdrop{background:rgba(2,6,23,.55)}
+.cg-cab{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px 18px;flex:none}
+.cg-cab h2{margin:0;font-size:1.1rem}
+.cg-cu{overflow:auto;padding:4px 18px 18px;overscroll-behavior:contain}
+.cg button,.cg select,.cg textarea,.cg input[type=date]{font:inherit;color:inherit}
+.cg button{min-height:42px;padding:0 15px;border-radius:11px;border:1px solid var(--border-strong);background:var(--bg-surface-2);font-weight:700;cursor:pointer}
+.cg button.pri{background:var(--primary);border-color:transparent;color:var(--on-primary)}
+.cg #cgX,.cg .cg-q{min-width:40px;padding:0;border:0;background:transparent;font-size:1rem}
+.cg-z{display:block;position:relative;text-align:center;border:2px dashed var(--border-strong);border-radius:14px;padding:22px 16px;background:var(--bg-surface-2);cursor:pointer}
+.cg-z b{display:block;font-size:1rem;color:var(--primary)}.cg-z span{display:block;margin-top:4px;color:var(--text-secondary);font-size:.85rem}
+.cg-z input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.cg-z.en,.cg-z:hover,.cg-z:focus-within{border-color:var(--primary);background:var(--primary-soft)}
+.cg-pg{margin:10px 0}.cg summary{cursor:pointer;padding:6px 0;font-weight:700;color:var(--text-secondary)}
+.cg textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--border-strong);border-radius:11px;background:var(--bg-app);margin-bottom:8px;font-size:16px}
+.cg ul{list-style:none;margin:0;padding:0}
+.cg-it{position:relative;border:1px solid var(--border-color);border-radius:14px;padding:12px 14px;margin-top:10px}
+.cg-it.mal{border-color:var(--gold)}
+.cg-it h3,#cgYa h3{margin:0;font-size:.98rem}.cg-it p{margin:8px 0}.cg small{color:var(--text-secondary);font-size:.82rem}
+.cg-n{display:block;padding-right:34px;overflow-wrap:anywhere}.cg-q{position:absolute;right:6px;top:6px}
+.cg-ej{border-left:3px solid var(--primary);padding-left:10px!important;color:var(--text-secondary);font-size:.86rem}
+.cg-av{background:var(--gold-soft);border-radius:10px;padding:8px 10px;font-size:.86rem;overflow-wrap:anywhere}
+.cg-c,.cg-f{display:flex;align-items:center;gap:8px;min-height:36px;font-size:.88rem}.cg-f{flex-wrap:wrap;font-weight:700}
+.cg input[type=checkbox],.cg input[type=radio]{width:18px;height:18px;flex:none;accent-color:var(--primary)}
+.cg input[type=date]{min-height:40px;padding:0 10px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-app)}
+.cg-col>div{display:grid;gap:8px;margin-top:8px}
+.cg-col label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center}
+.cg-col label span{font-weight:700;overflow-wrap:anywhere;font-size:.86rem}.cg-col label small{display:block;font-weight:400}
+.cg select{min-height:40px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-app);padding:0 8px;min-width:0;font-size:.86rem}
+#cgPie{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;padding:8px 0;position:sticky;bottom:-18px;background:var(--bg-surface);z-index:1}#cgPie:empty{display:none}
+#cgPie fieldset{flex:1 1 100%;border:1px solid var(--border-color);border-radius:12px;padding:6px 12px 8px}#cgPie fieldset label{display:flex;align-items:center;gap:8px;min-height:36px}#cgPie legend{font-weight:700;padding:0 4px}
+#cgOk{margin-top:10px;border-radius:14px;padding:4px 14px 12px;background:var(--primary-soft)}#cgOk p{margin:8px 0}
+.cg-ir{display:flex;flex-wrap:wrap;gap:8px}
+#cgYa{margin-top:16px}#cgYa li{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid var(--border-color);padding:8px 0}#cgYa li span{min-width:0;overflow-wrap:anywhere}#cgYa li small{display:block}
+.cg-no{margin:14px 0 0;font-size:.82rem;color:var(--text-secondary)}.cg-no a{color:var(--primary);font-weight:700}
 </style>
 </head>
 <body>
@@ -3062,8 +3100,8 @@ body.pag-term .hud-fab,body.pag-term .hud,body.pag-term #sheet,body.pag-term #sh
     <!-- v79: módulo para cargar archivos con tiempos y PSN asignadas -->
     <details class="an-box ocu-sec" id="cargaBox">
       <summary>📂 Cargar tiempos y PSN asignadas</summary>
-      <small class="lp-note">Sube los archivos del AODB, del FIDS o tuyos (CSV, Excel guardado como CSV, o JSON). Puedes subir varios a la vez: llegadas, salidas y traslados en archivos distintos se cruzan por <b>matrícula</b> o por <b>vuelo de llegada</b>. Lo que más sirve: <b>fecha, vuelo, matrícula, tipo, PSN</b> y los tiempos <b>aterrizaje, calzos dentro, calzos fuera y despegue</b>. Con eso salen el tiempo de ingreso a la PSN, los tránsitos y los traslados internos.</small>
-      <div class="lp-actions ocu-act per-arch"><button id="cargaNuevo">📄 Cargar archivos</button><button id="cargaAdd">＋ Sumar archivos</button><button id="cargaTpl">⬇ Plantilla</button><button id="cargaBorra">🗑 Quitar todo</button></div>
+      <small class="lp-note">Sube los archivos del AODB, del FIDS o tuyos (Excel, CSV o JSON). Se usan en todas las secciones. Puedes subir varios a la vez: llegadas, salidas y traslados en archivos distintos se cruzan por <b>matrícula</b> o por <b>vuelo de llegada</b>. Lo que más sirve: <b>fecha, vuelo, matrícula, tipo, PSN</b> y los tiempos <b>aterrizaje, calzos dentro, calzos fuera y despegue</b>. Con eso salen el tiempo de ingreso a la PSN, los tránsitos y los traslados internos.</small>
+      <div class="lp-actions ocu-act per-arch"><button id="cargaNuevo">📂 Cargar archivos</button><button id="cargaAdd" hidden></button><button id="cargaTpl">⬇ Plantilla</button><button id="cargaBorra">🗑 Quitar todo</button></div>
       <div id="cargaRes" class="ocu-stamp"></div>
       <div id="cargaLista"></div>
       <div class="lp-actions ocu-act"><button id="cargaVer">📈 Analizar lo cargado</button></div>
@@ -4058,7 +4096,7 @@ function irPagina(m,hash){
   location.href='../'+(d?d+'/':'')+(f?'index.html':'')+(hash?'#'+hash:'');
 }
 const PRISTINE={lang:document.documentElement.getAttribute('lang')||'es',head:document.head.innerHTML,body:document.body.innerHTML};
-const CKEYS=['psn_v29_rules','psn_v31_twy','psn_v31_blds','psn_v30_pos','psn_layout_eldorado_v27_8','psn_v68_pref','psn_v76_per','psn_v76_per_v','psn_v76_per_f','psn_v88_mant','psn_v83_ga','psn_v99_hang','psn_v121_spots','psn_v125_ops','psn_v132_plreg','psn_v128_textos','psn_v133_notam','psn_v133_notam_ubi','psn_v133_notam_hist'];
+const CKEYS=['psn_v29_rules','psn_v31_twy','psn_v31_blds','psn_v30_pos','psn_layout_eldorado_v27_8','psn_v68_pref','psn_v76_per','psn_v76_per_v','psn_v76_per_f','psn_v88_mant','psn_v83_ga','psn_v99_hang','psn_v121_spots','psn_v125_ops','psn_v132_plreg','psn_v128_textos','psn_v133_notam','psn_v133_notam_ubi','psn_v133_notam_hist','psn_v165_carga','psn_v165_cols'];
 function __touch(){try{localStorage.setItem('psn_v30_ts',String(Date.now()));}catch(e){}}
 function __snapshot(){let s='';try{for(const k of CKEYS)s+=k+'='+(localStorage.getItem(k)||'')+'\u0001';}catch(e){}return s;}
 const EMB=/*EMB*/{"ts":1798399013381,"date":"2026-12-27T19:16:53.000Z","keys":{"psn_v29_rules":"{\"rules\":[{\"source\":\"20\",\"target\":\"22\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"22\",\"target\":\"20\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"29\",\"target\":\"30\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"29\",\"target\":\"28\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"29\",\"target\":\"32\",\"condition\":\"E\",\"effect\":\"max E\"},{\"source\":\"32\",\"target\":\"33\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"31\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"34\",\"condition\":\"F1,F2\",\"effect\":\"max C\"},{\"source\":\"35\",\"target\":\"37\",\"condition\":\"E\",\"effect\":\"max D\"},{\"source\":\"35\",\"target\":\"36\",\"condition\":\"E\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"36\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"39\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"39\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"37\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"36\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"41\",\"target\":\"42\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"41\",\"target\":\"40\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"43\",\"target\":\"42\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"43\",\"target\":\"45\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"45\",\"target\":\"47\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"45\",\"target\":\"43\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"47\",\"target\":\"48\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"50\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"48\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"47\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"32\",\"target\":\"30\",\"condition\":\"F1,F2\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"29\",\"condition\":\"F1,F2\",\"effect\":\"X\"},{\"source\":\"47\",\"target\":\"45\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"35\",\"target\":\"33\",\"condition\":\"E\",\"effect\":\"X\"},{\"source\":\"34\",\"target\":\"33\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"52\",\"target\":\"53\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"52\",\"target\":\"51\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"55\",\"target\":\"56\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"55\",\"target\":\"54\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"58\",\"target\":\"59\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"58\",\"target\":\"57\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"78\",\"target\":\"79\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"78\",\"target\":\"77\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"81\",\"target\":\"82\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"81\",\"target\":\"80\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"47\",\"target\":\"49\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"E1\",\"target\":\"E1B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1\",\"target\":\"E1A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2\",\"target\":\"E2B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2\",\"target\":\"E2A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3\",\"target\":\"E3B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3\",\"target\":\"E3A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4\",\"target\":\"E4B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4\",\"target\":\"E4A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5\",\"target\":\"E5A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5\",\"target\":\"E5B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E6\",\"target\":\"E7\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E6\",\"target\":\"E8\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E8\",\"target\":\"E9\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E23\",\"target\":\"E24\",\"condition\":\"C5,C6\",\"effect\":\"no C5,C6\"},{\"source\":\"26\",\"target\":\"27\",\"condition\":\"Any\",\"effect\":\"max C\"},{\"source\":\"27\",\"target\":\"26\",\"condition\":\"E,D\",\"effect\":\"X\"},{\"source\":\"27\",\"target\":\"28\",\"condition\":\"E,D\",\"effect\":\"X\"},{\"source\":\"34\",\"target\":\"35\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"36\",\"target\":\"39\",\"condition\":\"C5,C6\",\"effect\":\"no 31B,31N\"},{\"source\":\"37\",\"target\":\"39\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"36\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"35\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"F3\",\"target\":\"F2\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"F4\",\"target\":\"F3\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"F9\",\"target\":\"F8\",\"condition\":\"C5 remoto\",\"effect\":\"No C5\"},{\"source\":\"F8\",\"target\":\"F7\",\"condition\":\"C5 remoto\",\"effect\":\"No C5\"},{\"source\":\"F7\",\"target\":\"F6\",\"condition\":\"C5 remoto\",\"effect\":\"No C5\"},{\"source\":\"F2\",\"target\":\"F1\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"E15A\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"MAX C\"},{\"source\":\"27\",\"target\":\"30\",\"condition\":\"D,E\",\"effect\":\"X\"},{\"source\":\"30\",\"target\":\"29\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"28\",\"target\":\"29\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"33\",\"target\":\"32\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"31\",\"target\":\"32\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"39\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"36\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"42\",\"target\":\"41\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"40\",\"target\":\"41\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"50\",\"target\":\"49\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"48\",\"target\":\"49\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"53\",\"target\":\"52\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"51\",\"target\":\"52\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"56\",\"target\":\"55\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"54\",\"target\":\"55\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"59\",\"target\":\"58\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"57\",\"target\":\"58\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"79\",\"target\":\"78\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"77\",\"target\":\"78\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"82\",\"target\":\"81\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"80\",\"target\":\"81\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1B\",\"target\":\"E1\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1A\",\"target\":\"E1\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2B\",\"target\":\"E2\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2A\",\"target\":\"E2\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3B\",\"target\":\"E3\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3A\",\"target\":\"E3\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4B\",\"target\":\"E4\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4A\",\"target\":\"E4\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5A\",\"target\":\"E5\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5B\",\"target\":\"E5\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E7\",\"target\":\"E6\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E8\",\"target\":\"E6\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E9\",\"target\":\"E8\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"35\",\"target\":\"34\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E16\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E16\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"G2\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:Salida únicamente hacia la derecha pasando por G6 o hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G5\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G7\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G5\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 cierra paso directo hacia la derecha por G6; sale hacia abajo pasando por G4\"},{\"source\":\"G9\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 cierra paso directo hacia la derecha por G6; sale hacia abajo pasando por G4\"},{\"source\":\"G7\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 cierra paso hacia abajo por G4; sale hacia la derecha pasando por G6\"},{\"source\":\"G7\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 cierra paso hacia abajo por G4; sale hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G5\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G7\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G6\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G4\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G5\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G5\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G7\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 condiciona salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G7\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 condiciona salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G9\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G9\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"}],\"pos\":{\"11\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"11\"},\"12\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"12\"},\"13\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"13\"},\"15\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"15\"},\"17\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"17\"},\"19\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"19\"},\"20\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"20\"},\"22\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"22\"},\"24\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"24\"},\"26\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"27\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"27\"},\"28\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"28\"},\"29\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"29\"},\"30\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"31\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"31\"},\"32\":{\"max\":\"F\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"N/A\",\"gate\":\"32\"},\"33\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"34\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"34\"},\"35\":{\"max\":\"E\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"35\"},\"36\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"36\"},\"37\":{\"max\":\"F\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"F1\",\"F2\"],\"physical\":\"N/A\",\"gate\":\"37\"},\"38\":{\"max\":\"E\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"38\"},\"39\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"39\"},\"40\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"40\"},\"41\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"41\"},\"42\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"43\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"43\"},\"45\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"45\"},\"47\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"47\"},\"48\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"48\"},\"49\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"49\"},\"50\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"51\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"51\"},\"52\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"52\"},\"53\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"53\"},\"54\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"54\"},\"55\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"55\"},\"56\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"56\"},\"57\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"58\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"59\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"60\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"61\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"62\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"63\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"64\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"65\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"no 7M8,7M9,321,32B,32Q,722,72W,73H\",\"gate\":\"Remote\"},\"66\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"67\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"68\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"71\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"71\"},\"72\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"72\"},\"73\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"73\"},\"74\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"74\"},\"75\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"75\"},\"76\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"76\"},\"77\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 40 m/no B737\",\"gate\":\"Remote\"},\"78\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Remote\"},\"79\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"79\"},\"80\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"80\"},\"81\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"81\"},\"82\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max Span: 28 m, Max Length: 30 m\",\"gate\":\"Remote\"},\"83\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"83\"},\"84\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"84\"},\"85\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"85\"},\"86\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"86\"},\"87\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"87\"},\"88\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"88\"},\"89\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"89\"},\"101\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"102\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"103\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"104\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"105\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"106\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"107\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"F1\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F2\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F3\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F4\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F5\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\"],\"physical\":\"Max Span: 29 m, Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F6\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F7\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F8\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F9\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/ no B737\",\"gate\":\"Remote\"},\"F10\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max Span: 28 m, Max Length: 30 m\",\"gate\":\"Remote\"},\"E1A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E1\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E1B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E2A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E2\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E2B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E3A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E3\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E3B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E4A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E4\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E4B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E5A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E5\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E5B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E6\":{\"max\":\"F\",\"min\":\"E\",\"groups\":[\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"Min Span: 61 m\",\"gate\":\"Cargo\"},\"E7\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"Cargo\"},\"E8\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E9\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E10\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E11\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E12\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E13\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E14\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E15\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E15A\":{\"max\":\"F\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\",\"F1\"],\"physical\":\"Max Span: 70 m\",\"gate\":\"Cargo\"},\"E15B\":{\"max\":\"F\",\"min\":\"F\",\"groups\":[\"F2\"],\"physical\":\"Min Span: 70 m\",\"gate\":\"Cargo\"},\"E15C\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max span: 28 m, Max lenght: 30 m\",\"gate\":\"Cargo\"},\"E15D\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max span: 28 m, Max lenght: 30m\",\"gate\":\"Cargo\"},\"E16\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E17\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E18\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E19\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E20\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E21\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E22\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E23\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E24\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E25\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E26\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E27\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E28\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\"],\"physical\":\"Max Span: 29 m, Max lenght: 40 m \",\"gate\":\"Cargo\"},\"G1\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Recinto\"},\"G2\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span:61 m\",\"gate\":\"Manto\"},\"G3\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G4\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G5\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G6\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G7\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G8\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G9\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"}}}","psn_v29_prefs":"{\"geo\":true,\"bg\":\"sat\",\"op\":100,\"dx\":0,\"dy\":0,\"lay\":{\"rw\":true,\"twy\":true,\"ap\":true,\"spot\":false,\"pos\":true,\"lbl\":true,\"lines\":true,\"pills\":true}}","psn_v30_pos":"{\"geo\":{\"11\":{\"x\":6824,\"y\":4065,\"rot\":37},\"12\":{\"x\":6770,\"y\":4002,\"rot\":37},\"13\":{\"x\":6702,\"y\":3958,\"rot\":37},\"15\":{\"x\":6619,\"y\":3896,\"rot\":37},\"17\":{\"x\":6519,\"y\":3810,\"rot\":37},\"19\":{\"x\":6403,\"y\":3740,\"rot\":59},\"20\":{\"x\":6381,\"y\":3616,\"rot\":127},\"22\":{\"x\":6442,\"y\":3513,\"rot\":127},\"24\":{\"x\":6615,\"y\":3534,\"rot\":208},\"26\":{\"x\":6693,\"y\":3590,\"rot\":217},\"27\":{\"x\":6775,\"y\":3650,\"rot\":197},\"28\":{\"x\":6848,\"y\":3731,\"rot\":197},\"29\":{\"x\":6886,\"y\":3722,\"rot\":217},\"30\":{\"x\":6938,\"y\":3701,\"rot\":217},\"31\":{\"x\":6976,\"y\":3811,\"rot\":209},\"32\":{\"x\":7015,\"y\":3792,\"rot\":217},\"33\":{\"x\":7076,\"y\":3797,\"rot\":217},\"34\":{\"x\":7115,\"y\":3880,\"rot\":217},\"35\":{\"x\":7119,\"y\":3892,\"rot\":223},\"36\":{\"x\":7193,\"y\":3994,\"rot\":197},\"37\":{\"x\":7243,\"y\":3955,\"rot\":217},\"38\":{\"x\":7242,\"y\":3974,\"rot\":223},\"39\":{\"x\":7276,\"y\":3980,\"rot\":215},\"40\":{\"x\":7332,\"y\":4078,\"rot\":206},\"41\":{\"x\":7352,\"y\":4077,\"rot\":217},\"42\":{\"x\":7427,\"y\":4063,\"rot\":217},\"43\":{\"x\":7471,\"y\":4140,\"rot\":217},\"45\":{\"x\":7556,\"y\":4226,\"rot\":217},\"47\":{\"x\":7660,\"y\":4288,\"rot\":217},\"48\":{\"x\":7710,\"y\":4367,\"rot\":210},\"49\":{\"x\":7751,\"y\":4367,\"rot\":217},\"50\":{\"x\":7816,\"y\":4355,\"rot\":217},\"51\":{\"x\":7851,\"y\":4482,\"rot\":217},\"52\":{\"x\":7888,\"y\":4483,\"rot\":217},\"53\":{\"x\":7949,\"y\":4485,\"rot\":224},\"54\":{\"x\":7976,\"y\":4585,\"rot\":217},\"55\":{\"x\":8023,\"y\":4568,\"rot\":242},\"56\":{\"x\":8076,\"y\":4584,\"rot\":224},\"57\":{\"x\":8105,\"y\":4683,\"rot\":217},\"58\":{\"x\":8147,\"y\":4668,\"rot\":242},\"59\":{\"x\":8200,\"y\":4686,\"rot\":224},\"60\":{\"x\":8249,\"y\":4759,\"rot\":217},\"61\":{\"x\":8321,\"y\":4812,\"rot\":217},\"65\":{\"x\":8524,\"y\":5109,\"rot\":127},\"66\":{\"x\":8586,\"y\":5035,\"rot\":127},\"67\":{\"x\":8642,\"y\":4968,\"rot\":127},\"68\":{\"x\":8697,\"y\":4901,\"rot\":127},\"71\":{\"x\":6570,\"y\":4281,\"rot\":227},\"72\":{\"x\":6509,\"y\":4227,\"rot\":227},\"73\":{\"x\":6451,\"y\":4171,\"rot\":227},\"74\":{\"x\":6376,\"y\":4129,\"rot\":228},\"75\":{\"x\":6281,\"y\":4066,\"rot\":212},\"76\":{\"x\":6180,\"y\":3994,\"rot\":186},\"77\":{\"x\":6061,\"y\":3999,\"rot\":153},\"78\":{\"x\":6044,\"y\":4053,\"rot\":127},\"79\":{\"x\":6025,\"y\":4068,\"rot\":123},\"80\":{\"x\":5986,\"y\":4148,\"rot\":123},\"81\":{\"x\":5967,\"y\":4159,\"rot\":106},\"82\":{\"x\":5968,\"y\":4217,\"rot\":81},\"83\":{\"x\":6068,\"y\":4267,\"rot\":67},\"84\":{\"x\":6136,\"y\":4314,\"rot\":37},\"85\":{\"x\":6200,\"y\":4363,\"rot\":37},\"86\":{\"x\":6264,\"y\":4412,\"rot\":36},\"87\":{\"x\":6330,\"y\":4461,\"rot\":37},\"88\":{\"x\":6395,\"y\":4509,\"rot\":37},\"89\":{\"x\":6461,\"y\":4555,\"rot\":37},\"101\":{\"x\":6202,\"y\":4635,\"rot\":217},\"102\":{\"x\":6136,\"y\":4588,\"rot\":217},\"103\":{\"x\":6071,\"y\":4539,\"rot\":217},\"104\":{\"x\":6007,\"y\":4490,\"rot\":217},\"105\":{\"x\":5942,\"y\":4441,\"rot\":217},\"106\":{\"x\":5877,\"y\":4393,\"rot\":217},\"107\":{\"x\":5813,\"y\":4344,\"rot\":217},\"F10\":{\"x\":8818,\"y\":4951,\"rot\":307},\"F9\":{\"x\":8779,\"y\":4997,\"rot\":307},\"F8\":{\"x\":8729,\"y\":5062,\"rot\":307},\"F7\":{\"x\":8680,\"y\":5127,\"rot\":307},\"F6\":{\"x\":8631,\"y\":5193,\"rot\":307},\"F5\":{\"x\":8799,\"y\":5328,\"rot\":127},\"F4\":{\"x\":8836,\"y\":5263,\"rot\":127},\"F3\":{\"x\":8885,\"y\":5199,\"rot\":127},\"F2\":{\"x\":8934,\"y\":5134,\"rot\":127},\"F1\":{\"x\":8982,\"y\":5069,\"rot\":127},\"G1\":{\"x\":1851,\"y\":1109,\"rot\":218},\"G6\":{\"x\":1809,\"y\":831,\"rot\":123},\"G2\":{\"x\":1685,\"y\":986,\"rot\":218},\"G5\":{\"x\":1683,\"y\":740,\"rot\":123},\"G3\":{\"x\":1577,\"y\":909,\"rot\":218},\"G9\":{\"x\":1562,\"y\":663,\"rot\":123},\"G8\":{\"x\":1415,\"y\":597,\"rot\":163},\"G7\":{\"x\":1450,\"y\":747,\"rot\":218},\"G4\":{\"x\":1373,\"y\":847,\"rot\":218},\"E2B\":{\"x\":7052,\"y\":5365,\"rot\":37},\"E3\":{\"x\":7150,\"y\":5426,\"rot\":37},\"E4\":{\"x\":7283,\"y\":5527,\"rot\":37},\"E4A\":{\"x\":7249,\"y\":5513,\"rot\":37},\"E4B\":{\"x\":7314,\"y\":5562,\"rot\":37},\"E3B\":{\"x\":7185,\"y\":5464,\"rot\":37},\"E3A\":{\"x\":7120,\"y\":5416,\"rot\":37},\"E2A\":{\"x\":6991,\"y\":5311,\"rot\":37},\"E1B\":{\"x\":6894,\"y\":5246,\"rot\":37},\"E1A\":{\"x\":6833,\"y\":5192,\"rot\":37},\"E5A\":{\"x\":7378,\"y\":5611,\"rot\":37},\"E5B\":{\"x\":7443,\"y\":5660,\"rot\":37},\"E5\":{\"x\":7421,\"y\":5631,\"rot\":37},\"E7\":{\"x\":7589,\"y\":5636,\"rot\":16},\"E9\":{\"x\":7728,\"y\":5727,\"rot\":17},\"E8\":{\"x\":7728,\"y\":5697,\"rot\":37},\"E6\":{\"x\":7618,\"y\":5668,\"rot\":38},\"E10\":{\"x\":7847,\"y\":5779,\"rot\":36},\"E11\":{\"x\":7963,\"y\":5866,\"rot\":37},\"E12\":{\"x\":8079,\"y\":5954,\"rot\":37},\"E13\":{\"x\":8195,\"y\":6041,\"rot\":37},\"E14\":{\"x\":8310,\"y\":6127,\"rot\":37},\"E16\":{\"x\":8491,\"y\":6306,\"rot\":37},\"E17\":{\"x\":8585,\"y\":6379,\"rot\":37},\"E28\":{\"x\":8288,\"y\":6546,\"rot\":217},\"E27\":{\"x\":8349,\"y\":6588,\"rot\":217},\"E26\":{\"x\":8413,\"y\":6637,\"rot\":217},\"E25\":{\"x\":8516,\"y\":6687,\"rot\":217},\"E24\":{\"x\":8581,\"y\":6736,\"rot\":217},\"E22\":{\"x\":8752,\"y\":6706,\"rot\":127},\"E21\":{\"x\":8801,\"y\":6641,\"rot\":127},\"E20\":{\"x\":8850,\"y\":6576,\"rot\":128},\"E19\":{\"x\":8703,\"y\":6465,\"rot\":307},\"E18\":{\"x\":8653,\"y\":6533,\"rot\":307},\"E23\":{\"x\":8658,\"y\":6762,\"rot\":180},\"E1\":{\"x\":6867,\"y\":5206,\"rot\":37},\"E2\":{\"x\":7033,\"y\":5338,\"rot\":37},\"E15\":{\"x\":8395,\"y\":6234,\"rot\":37},\"E15A\":{\"x\":8444,\"y\":6249,\"rot\":7},\"E15B\":{\"x\":8460,\"y\":6255,\"rot\":12},\"E15C\":{\"x\":8368,\"y\":6230,\"rot\":37},\"E15D\":{\"x\":8446,\"y\":6239,\"rot\":37}},\"esq\":{}}"}}/*EMB_END*/;
@@ -9981,7 +10019,7 @@ function periodoDatos(t0,nDiasPed,opts){
     /* v78: si el archivo trae la posición real, manda esa (si está libre); si no, se simula */
     let r=null,pr=it.s.psn;
     /* v159: en los datos del robot la PSN se deduce de la posición del avión: si ese avión no puede ir ahí, es la vecina que sí lo admite */
-    if(pr&&P[pr]&&vuelos&&vuelos===SEMR.rot&&!psnVa(pr,it.cat,it.mod,it.s.z==='carga')){
+    if(pr&&P[pr]&&vuelos&&vuelos===SEMR.rot&&!it.s.arp&&!psnVa(pr,it.cat,it.mod,it.s.z==='carga')){
       const a=GEO.pos[pr];let b=null;if(a)for(const id of IDS){const q=GEO.pos[id];if(!q||taken.has(id)||P[id].gate==='Manto'||P[id].gate==='Recinto'||!psnVa(id,it.cat,it.mod,it.s.z==='carga'))continue;const d=Math.hypot(q.x-a.x,q.y-a.y)/SC;if(d<70&&(!b||d<b.d))b={d,id};}
       pr=b?b.id:null;}
     if(pr&&P[pr]){
@@ -10552,11 +10590,11 @@ function perRot(a,d,cruce){
   if(soloIn&&a.sigue)tOut=Math.max(tOut,a.sigue+1800);   /* v153: sigue parqueado en la última foto */
   const v=(d&&d.v)||(a&&(a.v||a.vin))||'';
   const pIn=a?(a.psn||''):(d.pi||d.psn||''),pOut=d?(d.psn||''):'';
-  return{v:perVueloStd(v),vin:a?(a.vin||a.v||''):(d.vin||''),mat:s.mat||(a&&a.mat)||'',
+  return{v:perVueloStd(v),vin:a?(a.vin||a.v||''):(d.vin||''),mat:(s.mat||(a&&a.mat)||'').replace(/^~.*/,''),
     h:perHMde(tOut),in:tIn?perHMde(tIn):null,tOut,tIn,fecha:perISO(tOut),
     ld:(a&&a.ld)||(d&&d.ld)||null,tk:(d&&d.tk)||null,
     p:(d&&d.p)||(a&&a.p)||'',psn:pOut||pIn,psn1:(pIn&&pOut&&pIn!==pOut)?pIn:'',z:(d&&d.z!=='nal'?d.z:(a&&a.z))||(d&&d.z)||'nal',
-    m:mod,real:1,cruce,soloIn,esp:(a&&a.esp)||(d&&d.esp?(a?'sal':'hab'):'')};
+    m:mod,real:1,cruce,soloIn,arp:(pOut?d.arp:a?a.arp:d.arp)?1:0,esp:(a&&a.esp)||(d&&d.esp?(a?'sal':'hab'):'')};
 }
 /* hora de entrada y de salida de una rotación; sin llegada, la regla 40/90 min antes de salir */
 function perTiempos(s){
@@ -11512,6 +11550,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       [null,'🛩️ Ocupación',`Aquí ves qué posiciones parecen ocupadas, con la señal pública de los aviones (ADS-B) y el tablero de vuelos. Es una estimación, no la asignación real.`],
       MENU,
       ['#openOcu','Abre la ocupación',`${B('🛩 Ocupación','suave')} trae la foto del momento, la asignación sugerida y el análisis de un periodo. Colores: ${B('café','cafe')} criterio propio, ${B('azul claro','sala')} asumida por la sala y ${B('verde azulado','adsb')} confirmada por ADS-B.`],
+      ['#modoTog','Carga tus archivos',`En el Menú, ${B('📂 Cargar archivos','suave')} lee Excel, CSV, PDF o texto con vuelos, PSN, salas o NOTAM. Te dice qué encontró antes de guardar, y después lo usan todas las secciones.`],
       ['#toggleOcc','Máxima ocupación',`${B('Máx. ocupación','suave')} carga configuraciones de capacidad máxima y cuenta cuántos aviones de cada tamaño caben.`],
       BUSCA,SECT,
       ['#quickRow','Herramientas',`${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],
@@ -12638,6 +12677,86 @@ function salhArchivo(txt){
   return out.length?salhGuarda(out,'archivo'):0;
 }
 window.__salh={guarda:salhGuarda,sala:salhSala,cuenta:salhCuenta,archivo:salhArchivo,vuelo:salhVuelo};
+/* ===================== v165: LECTURA DEL TABLERO DE SALIDAS =====================
+   Estaba dentro de 38-vuelos-psn.js.  Lo usan Tiempo real, «Cargar archivos» (54-cargar.js) y el Centro de turno. */
+var TBL=(function(){
+  /* indicativo OACI -> código IATA del tablero */
+  const IATA={AVA:'AV',TAI:'AV',LRC:'AV',TPU:'AV',ARE:'LA',LAN:'LA',LPE:'LA',TAM:'LA',LNE:'LA',LXP:'LA',
+    RPB:'P5',NSE:'9R',EFY:'VE',JAT:'JA',JAP:'JA',JES:'JA',JZC:'JA',CMP:'CM',AAL:'AA',UAL:'UA',DAL:'DL',JBU:'B6',
+    NKS:'NK',IBE:'IB',AEA:'UX',AFR:'AF',KLM:'KL',DLH:'LH',GLO:'G3',AMX:'AM',VOI:'Y4',VIV:'VB',VVC:'VB',ARG:'AR',
+    THY:'TK',ACA:'AC',BAW:'BA',SKU:'H2',AZU:'AD',CNF:'CF',SAR:'SR',ADA:'ZQ',KRE:'7P',CCA:'CA',QTR:'QR',ANE:'YW',
+    LCO:'L7',ABX:'GB',UPS:'5X',FDX:'FX',DHL:'D0',GTI:'5Y',CKS:'K4',AJT:'M6'};
+  /* «AVA9301» -> {al:'AV',n:'9301'}; «AV 9301» también */
+  function vuelo(cs){
+    cs=String(cs||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    let m=cs.match(/^([A-Z]{3})0*(\d{1,4})[A-Z]?$/);
+    if(m&&IATA[m[1]])return{al:IATA[m[1]],n:m[2]};
+    m=cs.match(/^([A-Z0-9]{2})0*(\d{1,4})[A-Z]?$/);
+    if(m&&/[A-Z]/.test(m[1]))return{al:m[1],n:m[2]};
+    return null;
+  }
+  const ESTADOS=/^(programado|a tiempo|en hora|abordando|embarcando|embarque|cancelado|demorado|retrasado|sali[oó]|despeg[oó]|confirmado|cerrado|[uú]ltimo llamado|puerta|sala|vuelo|vuelos|hora|destino|estado|terminal|aerol[ií]nea|operado por|nuevo horario|estimado|ver detalle|on time|boarding|delayed|cancelled|departed|closed|gate|flight|time|status|destination)$/i;
+  const RX_H=/\b([01]?\d|2[0-3])[:.h]([0-5]\d)\s*(a\.?\s?m\.?|p\.?\s?m\.?)?/i;
+  const RX_SALA=/^(?:[A-H]\d{1,2}[A-F]?|T?[GH]\d{1,2})$/;   /* v107: C4D, C4E, D15C… */
+  /* v107: lo que trae la tarjeta del tablero de eldorado.aero y no es destino */
+  const RX_NODEST=/^(latam|avianca|wingo|satena|clic|easyfly|jetsmart|copa|american|united|delta|spirit|jetblue|iberia|air europa|air france|klm|lufthansa|turkish|aeromexico|aerom[eé]xico|viva|arajet|gol|azul|aerol[ií]neas argentinas|sky|conviasa|laser|avior|plus ultra|terminal\s*\d*|t\d|\+|informaci[oó]n de tu vuelo.*)$/i;
+  function aMin(h,m,ap){h=+h;m=+m;if(ap){const p=/p/i.test(ap);if(p&&h<12)h+=12;if(!p&&h===12)h=0;}return h*60+m;}
+  /* acepta: CSV/TSV con encabezados, o el texto copiado del tablero (una fila por línea o una celda por línea) */
+  function leeTablero(txt){
+    txt=String(txt||'').replace(/\r/g,'');
+    const lin=txt.split('\n').map(x=>x.trim()).filter(Boolean);
+    if(!lin.length)return[];
+    const sep=lin[0].includes('\t')?'\t':lin[0].includes(';')?';':lin[0].includes(',')?',':null;
+    const cab=sep?lin[0].split(sep).map(x=>x.trim().toLowerCase()):[];
+    const col=k=>cab.findIndex(c=>k.some(x=>c.includes(x)));
+    const iH=col(['hora','time','prog','std']),iV=col(['vuelo','flight']),iD=col(['destino','destination','ciudad']),iS=col(['sala','puerta','gate']);
+    const filas=[];
+    if(sep&&iH>=0&&iV>=0){
+      for(const l of lin.slice(1)){const c=l.split(sep).map(x=>x.trim().replace(/^"|"$/g,''));
+        const h=(c[iH]||'').match(RX_H);if(!h)continue;
+        const vs=(c[iV]||'').toUpperCase().match(/\b[A-Z0-9]{2}\s?\d{1,4}\b/g)||[];
+        filas.push({min:aMin(h[1],h[2],h[3]),v:vs.map(x=>x.replace(/\s/g,'')),d:iD>=0?c[iD]:'',s:iS>=0?(c[iS]||'').toUpperCase().replace(/^SALA\s*|^PUERTA\s*/,''):''});}
+      return filas.filter(f=>f.v.length);
+    }
+    /* texto libre: se parte en celdas; cada hora nueva empieza una fila cuando la anterior ya tiene vuelo */
+    const cel=[];for(const l of lin)for(const c of l.split(/\t|\s{2,}|\|/))if(c.trim())cel.push(c.trim());
+    let f=null;
+    const cierra=()=>{if(f&&f.v.length)filas.push(f);f=null;};
+    for(let c of cel){
+      const h=c.match(RX_H);
+      if(h&&c.replace(RX_H,'').trim().length<3){if(f&&f.v.length&&f.min!=null)cierra();f=f||{v:[],d:'',s:'',e:''};if(f.min==null)f.min=aMin(h[1],h[2],h[3]);continue;}
+      if(RX_NODEST.test(c))continue;
+      if(ESTADOS.test(c)){if(f&&!f.e)f.e=c;continue;}
+      /* v107: en la tarjeta de eldorado.aero el destino va primero: un destino nuevo cierra la fila que ya tiene hora y vuelo */
+      const esDest=/^[a-záéíóúñü .()'-]{3,}$/i.test(c)&&/[a-záéíóúñü]/.test(c);
+      if(esDest&&f&&f.v.length&&f.min!=null&&f.d)cierra();
+      f=f||{v:[],d:'',s:'',e:'',min:null};
+      const C=c.toUpperCase().replace(/^(SALA|PUERTA|GATE)\s*/,'');
+      if(RX_SALA.test(C)&&!f.s){f.s=C;continue;}
+      const vs=C.match(/\b[A-Z0-9]{2}\s?\d{1,4}\b/g);
+      if(vs&&vs.every(x=>/[A-Z]/.test(x.slice(0,2)))&&C.replace(/\b[A-Z0-9]{2}\s?\d{1,4}\b|[,/·\s]/g,'').length<2){for(const x of vs)f.v.push(x.replace(/\s/g,''));continue;}
+      if(esDest&&!f.d)f.d=c;
+    }
+    cierra();
+    return filas.filter(x=>x.min!=null);
+  }
+  /* códigos compartidos: misma hora, destino y sala -> un solo vuelo con varios códigos */
+  function tvfAgrupa(filas){
+    const g=new Map();
+    const nd=d=>String(d||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
+    for(const f of filas){const k=f.min+'|'+nd(f.d)+'|'+(f.s||'');
+      const o=g.get(k);if(o){for(const v of f.v)if(!o.v.includes(v))o.v.push(v);o.comp=o.v.length>1;}else g.set(k,{min:f.min,d:f.d,s:f.s,e:f.e||'',v:f.v.slice(),comp:f.v.length>1});}
+    return [...g.values()];
+  }
+  /* minutos del día -> hora real, tomando el día en que se cargó el tablero (Bogotá) */
+  function epochDe(min,t0){
+    const d=new Date((t0-5*3600)*1000);d.setUTCHours(0,0,0,0);
+    let e=d.getTime()/1000+5*3600+min*60;
+    if(e<t0-10*3600)e+=86400;
+    return e;
+  }
+  return{IATA,vuelo,leeTablero,tvfAgrupa,epochDe};
+})();
 /* ===================== v99: OPERACIÓN EN TIEMPO REAL (página tiempo-real/) =====================
    Página propia que arranca ya en vivo: mapa de ocupación con lo último del robot (OpenSky y
    segunda red, o el archivo de OPAIN si se cargó), la hora de la última actualización siempre a la
@@ -12852,90 +12971,16 @@ if(PAGINA==='vivo')(function(){
    Códigos compartidos: filas del tablero con la misma hora, destino y sala son un solo vuelo
    (tvfAgrupa); el operador es el código que coincide con el indicativo del avión. */
 if(PAGINA==='vivo')(function(){
+  const {IATA,vuelo,leeTablero,tvfAgrupa,epochDe}=TBL; /* v165: están en 36b-tablero.js */
   const TVF_ANT={A:50,B:50,C:50,D:70,E:90,F:90};
   window.TVF_ANT=TVF_ANT;
-  /* indicativo OACI -> código IATA del tablero */
-  const IATA={AVA:'AV',TAI:'AV',LRC:'AV',TPU:'AV',ARE:'LA',LAN:'LA',LPE:'LA',TAM:'LA',LNE:'LA',LXP:'LA',
-    RPB:'P5',NSE:'9R',EFY:'VE',JAT:'JA',JAP:'JA',JES:'JA',JZC:'JA',CMP:'CM',AAL:'AA',UAL:'UA',DAL:'DL',JBU:'B6',
-    NKS:'NK',IBE:'IB',AEA:'UX',AFR:'AF',KLM:'KL',DLH:'LH',GLO:'G3',AMX:'AM',VOI:'Y4',VIV:'VB',VVC:'VB',ARG:'AR',
-    THY:'TK',ACA:'AC',BAW:'BA',SKU:'H2',AZU:'AD',CNF:'CF',SAR:'SR',ADA:'ZQ',KRE:'7P',CCA:'CA',QTR:'QR',ANE:'YW',
-    LCO:'L7',ABX:'GB',UPS:'5X',FDX:'FX',DHL:'D0',GTI:'5Y',CKS:'K4',AJT:'M6'};
   const hm=ts=>ts?new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ts*1000)):'—';
   const ahora=()=>(VIVO.os&&VIVO.os._hist&&VIVO.os.epoch)||Date.now()/1000;   /* v104: en una foto pasada, la hora de esa foto */
-  /* «AVA9301» -> {al:'AV',n:'9301'}; «AV 9301» también */
-  function vuelo(cs){
-    cs=String(cs||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-    let m=cs.match(/^([A-Z]{3})0*(\d{1,4})[A-Z]?$/);
-    if(m&&IATA[m[1]])return{al:IATA[m[1]],n:m[2]};
-    m=cs.match(/^([A-Z0-9]{2})0*(\d{1,4})[A-Z]?$/);
-    if(m&&/[A-Z]/.test(m[1]))return{al:m[1],n:m[2]};
-    return null;
-  }
   const alDe=cs=>{const v=vuelo(cs);if(v)return v.al;const k=String(cs||'').toUpperCase().slice(0,3);return IATA[k]||null;};
 
   /* ---------- tablero de salidas ---------- */
   const TK='psn_v103_tablero';
   let TAB=null;try{TAB=JSON.parse(localStorage.getItem(TK)||'null');}catch(e){}
-  const ESTADOS=/^(programado|a tiempo|en hora|abordando|embarcando|embarque|cancelado|demorado|retrasado|sali[oó]|despeg[oó]|confirmado|cerrado|[uú]ltimo llamado|puerta|sala|vuelo|vuelos|hora|destino|estado|terminal|aerol[ií]nea|operado por|nuevo horario|estimado|ver detalle|on time|boarding|delayed|cancelled|departed|closed|gate|flight|time|status|destination)$/i;
-  const RX_H=/\b([01]?\d|2[0-3])[:.h]([0-5]\d)\s*(a\.?\s?m\.?|p\.?\s?m\.?)?/i;
-  const RX_SALA=/^(?:[A-H]\d{1,2}[A-F]?|T?[GH]\d{1,2})$/;   /* v107: C4D, C4E, D15C… */
-  /* v107: lo que trae la tarjeta del tablero de eldorado.aero y no es destino */
-  const RX_NODEST=/^(latam|avianca|wingo|satena|clic|easyfly|jetsmart|copa|american|united|delta|spirit|jetblue|iberia|air europa|air france|klm|lufthansa|turkish|aeromexico|aerom[eé]xico|viva|arajet|gol|azul|aerol[ií]neas argentinas|sky|conviasa|laser|avior|plus ultra|terminal\s*\d*|t\d|\+|informaci[oó]n de tu vuelo.*)$/i;
-  function aMin(h,m,ap){h=+h;m=+m;if(ap){const p=/p/i.test(ap);if(p&&h<12)h+=12;if(!p&&h===12)h=0;}return h*60+m;}
-  /* acepta: CSV/TSV con encabezados, o el texto copiado del tablero (una fila por línea o una celda por línea) */
-  function leeTablero(txt){
-    txt=String(txt||'').replace(/\r/g,'');
-    const lin=txt.split('\n').map(x=>x.trim()).filter(Boolean);
-    if(!lin.length)return[];
-    const sep=lin[0].includes('\t')?'\t':lin[0].includes(';')?';':lin[0].includes(',')?',':null;
-    const cab=sep?lin[0].split(sep).map(x=>x.trim().toLowerCase()):[];
-    const col=k=>cab.findIndex(c=>k.some(x=>c.includes(x)));
-    const iH=col(['hora','time','prog','std']),iV=col(['vuelo','flight']),iD=col(['destino','destination','ciudad']),iS=col(['sala','puerta','gate']);
-    const filas=[];
-    if(sep&&iH>=0&&iV>=0){
-      for(const l of lin.slice(1)){const c=l.split(sep).map(x=>x.trim().replace(/^"|"$/g,''));
-        const h=(c[iH]||'').match(RX_H);if(!h)continue;
-        const vs=(c[iV]||'').toUpperCase().match(/\b[A-Z0-9]{2}\s?\d{1,4}\b/g)||[];
-        filas.push({min:aMin(h[1],h[2],h[3]),v:vs.map(x=>x.replace(/\s/g,'')),d:iD>=0?c[iD]:'',s:iS>=0?(c[iS]||'').toUpperCase().replace(/^SALA\s*|^PUERTA\s*/,''):''});}
-      return filas.filter(f=>f.v.length);
-    }
-    /* texto libre: se parte en celdas; cada hora nueva empieza una fila cuando la anterior ya tiene vuelo */
-    const cel=[];for(const l of lin)for(const c of l.split(/\t|\s{2,}|\|/))if(c.trim())cel.push(c.trim());
-    let f=null;
-    const cierra=()=>{if(f&&f.v.length)filas.push(f);f=null;};
-    for(let c of cel){
-      const h=c.match(RX_H);
-      if(h&&c.replace(RX_H,'').trim().length<3){if(f&&f.v.length&&f.min!=null)cierra();f=f||{v:[],d:'',s:'',e:''};if(f.min==null)f.min=aMin(h[1],h[2],h[3]);continue;}
-      if(RX_NODEST.test(c))continue;
-      if(ESTADOS.test(c)){if(f&&!f.e)f.e=c;continue;}
-      /* v107: en la tarjeta de eldorado.aero el destino va primero: un destino nuevo cierra la fila que ya tiene hora y vuelo */
-      const esDest=/^[a-záéíóúñü .()'-]{3,}$/i.test(c)&&/[a-záéíóúñü]/.test(c);
-      if(esDest&&f&&f.v.length&&f.min!=null&&f.d)cierra();
-      f=f||{v:[],d:'',s:'',e:'',min:null};
-      const C=c.toUpperCase().replace(/^(SALA|PUERTA|GATE)\s*/,'');
-      if(RX_SALA.test(C)&&!f.s){f.s=C;continue;}
-      const vs=C.match(/\b[A-Z0-9]{2}\s?\d{1,4}\b/g);
-      if(vs&&vs.every(x=>/[A-Z]/.test(x.slice(0,2)))&&C.replace(/\b[A-Z0-9]{2}\s?\d{1,4}\b|[,/·\s]/g,'').length<2){for(const x of vs)f.v.push(x.replace(/\s/g,''));continue;}
-      if(esDest&&!f.d)f.d=c;
-    }
-    cierra();
-    return filas.filter(x=>x.min!=null);
-  }
-  /* códigos compartidos: misma hora, destino y sala -> un solo vuelo con varios códigos */
-  function tvfAgrupa(filas){
-    const g=new Map();
-    const nd=d=>String(d||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
-    for(const f of filas){const k=f.min+'|'+nd(f.d)+'|'+(f.s||'');
-      const o=g.get(k);if(o){for(const v of f.v)if(!o.v.includes(v))o.v.push(v);o.comp=o.v.length>1;}else g.set(k,{min:f.min,d:f.d,s:f.s,e:f.e||'',v:f.v.slice(),comp:f.v.length>1});}
-    return [...g.values()];
-  }
-  /* minutos del día -> hora real, tomando el día en que se cargó el tablero (Bogotá) */
-  function epochDe(min,t0){
-    const d=new Date((t0-5*3600)*1000);d.setUTCHours(0,0,0,0);
-    let e=d.getTime()/1000+5*3600+min*60;
-    if(e<t0-10*3600)e+=86400;
-    return e;
-  }
   function salidas(){
     const L=[];
     const os=VIVO.os&&VIVO.os.salidas;            /* si algún día el robot trae el tablero */
@@ -13719,7 +13764,7 @@ function semrTrae(forzar){
       const f=rob&&(rob.fallas||[]).join(' ');
       SEMR.robErr=!rob?'el robot aún no ha dejado la operación de los últimos días':
         (!Object.keys(rob.dias||{}).length?(/403|401/.test(f||'')?'OpenSky no deja al robot traer vuelos pasados sin una cuenta (gratis) de OpenSky':'OpenSky no entregó vuelos pasados'+(f?' ('+f.slice(0,80)+')':'')):'');
-      const j=semrJunta(rob,semrFrLee(),ad);
+      const j=semrJunta(rob,semrFrLee(),ad)||(cgUsa()?{v:1,dias:{},fuente:'tus archivos'}:null); /* v165: sin robot, bastan los archivos cargados */
       SEMR.j=j;SEMR.ver++;SEMR.rot=null;SEMR.filas=null;SEMR.err=j?'':SEMR.robErr;
       if(!j){SEMR.prom=null;return null;}
       return j;})
@@ -13764,7 +13809,9 @@ async function semrBotonFr(){
   catch(e){toast('No se pudo: '+e.message,true);return 0;}
 }
 /* días que trae el archivo (fecha de Bogotá), con cuántos vuelos */
-function semrDias(){const J=SEMR.j;if(!J||!J.dias)return[];
+/* v165: semrDias suma los días de los archivos cargados; semrDiasRob son solo los del robot */
+function semrDias(){return cgDias(semrDiasRob());}
+function semrDiasRob(){const J=SEMR.j;if(!J||!J.dias)return[];
   return Object.keys(J.dias).sort().map(d=>({d,n:((J.dias[d].ll||[]).length+(J.dias[d].sa||[]).length)})).filter(x=>x.n>0);}
 const semrZona=(cs,ap)=>SEMR_CARGA.test(cs)?'carga':(ap&&ap.length===4&&!/^SK/.test(ap))?'int':'nal';
 function semrFilas(){
@@ -13787,7 +13834,7 @@ function semrFilas(){
   }
   SEMR.nSala=nSala;SEMR.nSal=nSal;
   /* v153: lo medido por el robot y lo que se espera de ahora en adelante */
-  SEMR.filas=rdCompleta(F);return SEMR.filas;
+  SEMR.filas=cgMezcla(rdCompleta(F));return SEMR.filas; /* v165: y lo que cargó el usuario, que manda */
 }
 function semrRot(){if(!SEMR.j)return null;if(!SEMR.rot){const r=perCruza(semrFilas());SEMR.rot=r.rot;SEMR.C=r.C;}return SEMR.rot;}
 
@@ -13804,17 +13851,17 @@ semanaDatos=function(){
 };
 /* pone el periodo en los últimos 7 días que tenga el robot y lo usa */
 function semrPeriodo(){
-  const D=semrDias();if(!D.length)return false;
+  const D=semrDiasRob();if(!D.length)return false;
   const fin=D[D.length-1].d,ini=perISO(perMedianoche(fin)-6*86400+3600);
   PER.ini=ini<D[0].d?D[0].d:ini;PER.fin=fin;return true;
 }
 async function semrUsa(auto){
   const j=await semrTrae();
-  if(!j||!semrDias().length){if(!auto)toast('No se pudo traer la operación real: '+(SEMR.err||'el archivo del robot está vacío')+'.',true);return false;}
+  if(!j||!semrDiasRob().length){if(!auto)toast('No se pudo traer la operación real: '+(SEMR.err||'el archivo del robot está vacío')+'.',true);return false;}
   PER.fuente='robot';PER.auto=!!auto;semrPeriodo();perGuarda();
   try{perSyncUI();}catch(e){}
   semrRefresca();
-  if(!auto){const r=semrRot()||[],D=semrDias();toast(`Operación real: ${D.length} días (${D[0].d} a ${D[D.length-1].d}), ${r.length} rotaciones de OpenSky.`);}
+  if(!auto){const r=semrRot()||[],D=semrDiasRob();toast(`Operación real: ${D.length} días (${D[0].d} a ${D[D.length-1].d}), ${r.length} rotaciones de OpenSky.`);}
   return true;
 }
 /* rehace lo que esté abierto con los datos nuevos */
@@ -13829,7 +13876,7 @@ function semrRefresca(){
 /* texto de estado bajo las fuentes del periodo */
 function semrEstado(){
   const el=$('perRobot');if(!el)return;
-  const D=semrDias();
+  const D=semrDiasRob();
   el.innerHTML=SEMR.j&&D.length?`🛰 Operación real del robot: <b>${D.length}</b> días, del ${D[0].d} al ${D[D.length-1].d}${SEMR.C?` · ${SEMR.rot.length} rotaciones (${SEMR.C.mat} llegada+salida del mismo avión)`:''}. Fuente: OpenSky; la hora de llegada es la última señal en el aire y la de salida la primera, así que la PSN se estima con los criterios de asignación (o la real, si el robot vio dónde parqueó).`
     :SEMR.err?`🛰 Operación real: ${esc(SEMR.err)}.`:'🛰 Buscando la operación real del robot…';
   if(SEMR.j&&D.length)el.innerHTML=el.innerHTML.replace('Operación real del robot','Operación real ('+esc(SEMR.j.fuente||'robot')+')').replace('Fuente: OpenSky; la hora','La hora');
@@ -13982,6 +14029,7 @@ function rdRotDe(icao){const t=Date.now()/1000,m=String(icao||'').toUpperCase();
 
 /* de dónde salen los vuelos de un periodo armado, para decirlo en pantalla */
 function rdFuente(D){if(D.fuente!=='propios')return'banco de pruebas';if(!D.robot)return'datos propios';
+  if(cgUsa()&&Object.keys(CG.dias).some(d=>{const x=perMedianoche(d);return x<D.t0+D.n*D.paso&&x+86400>D.t0;}))return'tus archivos, completados con la operación real';
   const t=Date.now()/1000;return D.t0>t?'vuelos esperados':D.t0+D.n*D.paso>t&&RDAT.it?'operación real hasta ahora y vuelos esperados después':'operación real';}
 
 /* ---------- línea del tiempo: «Hoy y mañana» ---------- */
@@ -14061,7 +14109,7 @@ if(PAGINA==='vivo')(function(){
 })();
 /* días que faltan por volar y se pueden simular en Plataforma */
 function rdFuturo(){if(!RDAT.it)return[];const h=perISO(Date.now()/1000);
-  return Object.keys(RDAT.it.dias).filter(d=>d>h).sort().map(d=>({d,n:rdL(RDAT.it.dias[d].ll).length+rdL(RDAT.it.dias[d].sa).length,esp:1}));}
+  return Object.keys(RDAT.it.dias).filter(d=>d>h&&!(cgUsa()&&CG.dias[d])).sort().map(d=>({d,n:rdL(RDAT.it.dias[d].ll).length+rdL(RDAT.it.dias[d].sa).length,esp:1}));}
 /* ===================== v153: COMPARAR DÍAS (componente compartido) =====================
    Lo usan el Centro de turno (src/turno/auto.js, tools/turno.py lo toma de aquí) y el análisis técnico.
    comparaDias(H) devuelve lo que se pinta; H trae los datos y las piezas de cada página:
@@ -14137,6 +14185,283 @@ return{dias:hDias,medido:hMedido,acierto:hAcierto,csv:diCsv,lista:diasL,fecha:di
     for(const q of ['pointermove','pointerdown'])o.addEventListener(q,C.mueve);
     o.addEventListener('keydown',C.tecla);
   }}
+/* ===================== v165: LEER CUALQUIER ARCHIVO =====================
+   Lo usan el botón «Cargar archivos» (54-cargar.js) y el Centro de turno (tools/turno.py lo copia entero).
+   ARCH.abre(File)   -> {nombre, hojas:[{n, f:[[celda…]…]}]} | {nombre, json} | {nombre, txt}   (Excel, CSV, texto, JSON)
+   ARCH.tabla(filas,{nombre,hoja}) -> busca la fila de títulos y dice qué es cada columna:
+        {cab, datos, cam:[campo|''…], fecha (del nombre o de los títulos), mov ('A'|'D'|''), utc}
+   ARCH.vuelos(tabla,{fecha,utc})  -> {filas (formato de perNormVuelo), malas:[nº de fila], sinPsn:[PSN que no existen]}
+   No usa bibliotecas: el .xlsx es un zip y lo abre el propio navegador. */
+var ARCH=(function(){
+  const dos=n=>String(n).padStart(2,'0');
+  /* ---------- Excel ---------- */
+  async function unzip(buf){
+    const B=new Uint8Array(buf),V=new DataView(buf);let e=B.length-22;
+    while(e>=0&&V.getUint32(e,true)!==0x06054b50)e--;
+    if(e<0)throw Error('el archivo está incompleto o dañado');
+    const D={};let p=V.getUint32(e+16,true);
+    for(let k=V.getUint16(e+10,true);k>0;k--){
+      if(V.getUint32(p,true)!==0x02014b50)break;
+      const met=V.getUint16(p+10,true),tam=V.getUint32(p+20,true),nl=V.getUint16(p+28,true),off=V.getUint32(p+42,true);
+      D[new TextDecoder().decode(B.subarray(p+46,p+46+nl)).replace(/\\/g,'/')]=[met,tam,off];
+      p+=46+nl+V.getUint16(p+30,true)+V.getUint16(p+32,true);}
+    return{D,async lee(n){const x=D[n];if(!x)return null;const [met,tam,off]=x,a=off+30+V.getUint16(off+26,true)+V.getUint16(off+28,true),b=B.subarray(a,a+tam);
+      if(met===0)return new TextDecoder().decode(b);
+      if(met!==8||typeof DecompressionStream==='undefined')throw Error('este navegador no puede abrir Excel: guárdalo como CSV');
+      return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();}};
+  }
+  const xml=t=>new DOMParser().parseFromString(t,'text/xml'),hijos=(d,n)=>[...d.getElementsByTagNameNS('*',n)];
+  /* número de serie de Excel -> «2026-12-28 05:40», «2026-12-28» o «05:40» */
+  function serie(v,s1904){
+    if(s1904&&v>=1)v+=1462;
+    const m=Math.round(v*1440),d=Math.floor(m/1440),r=m-d*1440,h=dos(Math.floor(r/60))+':'+dos(r%60);
+    if(d<1)return h;const f=new Date(Date.UTC(1899,11,30)+d*864e5).toISOString().slice(0,10);
+    return r?f+' '+h:f;}
+  async function excel(buf){
+    const Z=await unzip(buf),wb=await Z.lee('xl/workbook.xml');
+    if(!wb)throw Error(Z.D['content.xml']?'es de LibreOffice (.ods): guárdalo como .xlsx':'no es un libro de Excel');
+    const W=xml(wb),s04=hijos(W,'workbookPr').some(x=>/^(1|true)$/.test(x.getAttribute('date1904')||''));
+    const REL={};for(const r of hijos(xml(await Z.lee('xl/_rels/workbook.xml.rels')||'<a/>'),'Relationship')){const t=r.getAttribute('Target')||'';REL[r.getAttribute('Id')]=t[0]==='/'?t.slice(1):'xl/'+t.replace(/^\.\//,'');}
+    const SS=[];{const t=await Z.lee('xl/sharedStrings.xml');if(t)for(const si of hijos(xml(t),'si'))SS.push(hijos(si,'t').filter(x=>x.parentNode.localName!=='rPh').map(x=>x.textContent).join(''));}
+    /* qué estilos son fecha u hora */
+    const FE=[];{const t=await Z.lee('xl/styles.xml');if(t){const S=xml(t),nf={};
+      for(const x of hijos(S,'numFmt'))nf[x.getAttribute('numFmtId')]=(x.getAttribute('formatCode')||'').replace(/"[^"]*"|\\.|\[(?!h|m|s)[^\]]*\]/gi,'');
+      const c=hijos(S,'cellXfs')[0];if(c)for(const x of hijos(c,'xf')){const i=+x.getAttribute('numFmtId');FE.push(nf[i]!==undefined?/[ymdhs]/i.test(nf[i])&&!/^general$/i.test(nf[i]):(i>=14&&i<=22)||(i>=27&&i<=36)||(i>=45&&i<=47)||(i>=50&&i<=58));}}}
+    const H=[];
+    for(const h of hijos(W,'sheet')){
+      if(/hidden/i.test(h.getAttribute('state')||''))continue;
+      const id=[...h.attributes].find(a=>a.localName==='id'&&a.name!=='sheetId'),t=id&&REL[id.value]&&await Z.lee(REL[id.value]);if(!t)continue;
+      const f=[];
+      for(const r of hijos(xml(t),'row')){const o=[];
+        for(const c of r.children){if(c.localName!=='c')continue;
+          const L=/^[A-Z]+/.exec(c.getAttribute('r')||'');let i=o.length;if(L){i=0;for(const k of L[0])i=i*26+k.charCodeAt(0)-64;i--;}
+          const T=c.getAttribute('t')||'n',v=[...c.children].find(x=>x.localName==='v');let x=v?v.textContent:'';
+          if(T==='s')x=SS[+x]||'';else if(T==='inlineStr')x=hijos(c,'t').map(q=>q.textContent).join('');else if(T==='e')x='';
+          else if(T==='d')x=x.replace('T',' ').slice(0,16);
+          else if(T==='n'&&x!==''&&isFinite(+x)){x=FE[+(c.getAttribute('s')||0)]&&+x>=0&&+x<2958466?serie(+x,s04):String(+(+x).toPrecision(15));}
+          while(o.length<i)o.push('');o[i]=String(x).trim();}
+        f.push(o);}
+      if(f.some(o=>o.some(x=>x)))H.push({n:h.getAttribute('name')||'',f});}
+    return H;}
+  /* ---------- texto ---------- */
+  function texto(buf){
+    const b=new Uint8Array(buf);
+    if(b[0]===255&&b[1]===254)return new TextDecoder('utf-16le').decode(b);
+    if(b[0]===254&&b[1]===255)return new TextDecoder('utf-16be').decode(b);
+    try{return new TextDecoder('utf-8',{fatal:true}).decode(b);}catch(e){return new TextDecoder('windows-1252').decode(b);}} /* CSV de Excel en español */
+  function csv(t){
+    const L=t.split(/\r?\n/).filter(x=>x.trim()).slice(0,30),n=s=>L.reduce((a,l)=>a+l.split(s).length-1,0);
+    const sep=[['\t',n('\t')],[';',n(';')],['|',n('|')],[',',n(',')*.6]].sort((a,b)=>b[1]-a[1])[0];if(!sep[1])return null;
+    const o=[];let f=[],c='',q=false;
+    for(let i=0;i<t.length;i++){const k=t[i];
+      if(q){if(k==='"'){if(t[i+1]==='"'){c+='"';i++;}else q=false;}else c+=k;}
+      else if(k==='"'&&!c.trim()){q=true;c='';}else if(k===sep[0]){f.push(c.trim());c='';}else if(k==='\n'){f.push(c.trim());o.push(f);f=[];c='';}else if(k!=='\r')c+=k;}
+    if(c||f.length){f.push(c.trim());o.push(f);}
+    return o.filter(x=>x.some(y=>y));}
+  function html(t){
+    const d=new DOMParser().parseFromString(t,'text/html');
+    return[...d.querySelectorAll('table')].map((x,i)=>({n:'tabla '+(i+1),f:[...x.rows].map(r=>[...r.cells].map(c=>c.textContent.replace(/\s+/g,' ').trim()))})).filter(h=>h.f.length>1);}
+  /* un texto suelto: JSON, tabla o texto corrido */
+  function deTexto(t,nombre){
+    t=String(t||'').replace(/^\uFEFF/,'');const s=t.trim();
+    if(/^[\[{]/.test(s))try{return{nombre,json:JSON.parse(s)};}catch(e){if(s[0]==='{')throw Error('el JSON está dañado');}
+    if(/^</.test(s)&&/<table/i.test(s)){const h=html(s);if(h.length)return{nombre,hojas:h,txt:t};}
+    const f=csv(s);return{nombre,hojas:f&&f.length>1?[{n:'',f}]:[],txt:t};}
+  async function abre(f){
+    if(f.size>40e6)throw Error('pesa más de 40 MB: divídelo en menos días');
+    const buf=await f.arrayBuffer(),b=new Uint8Array(buf),nombre=f.name||'archivo';
+    if(!b.length)throw Error('está vacío');
+    if(b[0]===0x50&&b[1]===0x4b)return{nombre,hojas:await excel(buf)};
+    if(b[0]===0xd0&&b[1]===0xcf)throw Error('es un Excel antiguo (.xls) o tiene contraseña: ábrelo y guárdalo como .xlsx');
+    if(b[0]===0x25&&b[1]===0x50&&b[2]===0x44)return{nombre,pdf:buf};
+    if(b[0]===0xff&&b[1]===0xd8||b[0]===0x89&&b[1]===0x50||/^(image|video|audio)\//.test(f.type||''))throw Error('es una imagen: de una foto no se pueden sacar los datos');
+    return deTexto(texto(buf),nombre);}
+
+  /* ---------- horas y fechas ---------- */
+  const MES={ene:1,jan:1,feb:2,mar:3,abr:4,apr:4,may:5,jun:6,jul:7,ago:8,aug:8,sep:9,set:9,oct:10,nov:11,dic:12,dec:12};
+  const iso=(y,m,d)=>{y=+y;if(y<100)y+=2000;m=+m;d=+d;if(y<2000||y>2100||m<1||m>12||d<1||d>31)return'';const t=new Date(Date.UTC(y,m-1,d));return t.getUTCDate()===d?t.toISOString().slice(0,10):'';};
+  /* mdy: el archivo escribe mes/día (se deduce mirando toda la columna) */
+  function fecha(v,mdy){
+    v=String(v||'').trim();let m;
+    if((m=/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(v)))return iso(m[1],m[2],m[3]);
+    if((m=/(?:^|\D)(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?!\d|:)/.exec(v)))return mdy?iso(m[3],m[1],m[2]):iso(m[3],m[2],m[1]);
+    if((m=/(?:^|\D)(20\d\d)(\d\d)(\d\d)(?!\d)/.exec(v))&&iso(m[1],m[2],m[3]))return iso(m[1],m[2],m[3]);
+    if((m=/(?:^|\D)(\d\d)(\d\d)(20\d\d)(?!\d)/.exec(v))&&iso(m[3],m[2],m[1]))return iso(m[3],m[2],m[1]);
+    if((m=/(\d{1,2})[\s\-_\/.]*(?:de\s+)?([a-záéíóú]{3,10})\.?[\s\-_\/.]*(?:del?\s+)?(\d{4}|\d{2}(?![\d:]))?/i.exec(v))){const k=MES[m[2].slice(0,3).toLowerCase()];
+      if(k){if(m[3])return iso(m[3],k,m[1]);
+        const h=Date.now(),y=new Date(h).getUTCFullYear();let b='';for(const q of [y-1,y,y+1]){const x=iso(q,k,m[1]);if(x&&(!b||Math.abs(Date.parse(x)-h)<Math.abs(Date.parse(b)-h)))b=x;}return b;}}
+    if(/^4\d{4}(\.\d+)?$|^5\d{4}(\.\d+)?$/.test(v))return serie(+v).slice(0,10); /* fecha de Excel sin formato */
+    return'';}
+  /* -> [«HH:MM», días que se suman] o null */
+  function hora(v){
+    v=String(v||'').trim();if(!v)return null;let mas=0,m;
+    const r=/\s*\(?\+\s?(\d)\s*(?:d[ií]as?|d)?\)?\s*$/i.exec(v);if(r&&!/T\d\d:\d\d/.test(v)){mas=+r[1];v=v.slice(0,r.index);}
+    if((m=/(?:^|[^\d:])(\d{1,2})\s?[:h]\s?(\d{2})(?::\d{2})?(?:\.\d+)?\s*(a|p)?(?:\.?\s?m\b)?/i.exec(' '+v))){let h=+m[1];if(m[3]){if(/p/i.test(m[3])&&h<12)h+=12;if(/a/i.test(m[3])&&h===12)h=0;}
+      if(h===24&&+m[2]===0){h=0;mas++;}return h<24&&+m[2]<60?[dos(h)+':'+m[2],mas]:null;}
+    if((m=/^(\d{1,2})(\d{2})\s*(?:L|HL|LT|Z|UTC)?$/i.exec(v))&&+m[1]<24&&+m[2]<60)return[dos(m[1])+':'+m[2],mas];
+    if(/^0?\.\d+$/.test(v))return[serie(+v),mas];
+    if(/^[45]\d{4}\.\d+$/.test(v))return[serie(+v).slice(11)||'00:00',mas];
+    return null;}
+
+  /* ---------- qué es cada columna ---------- */
+  const sinT=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const CAMPOS=[['','No usar'],['fecha','Fecha'],['mov','Llegada, salida o traslado'],['aero','Aerolínea'],['vuelo','Vuelo (o vuelo de salida)'],['vin','Vuelo de llegada'],['mat','Matrícula'],['tipo','Tipo de avión'],['zona','Nacional, internacional o carga'],
+    ['fIn','Fecha de llegada'],['llegada','Hora de llegada'],['ldt','Hora de aterrizaje'],['ibt','Entra a la PSN (calzos dentro)'],['fOut','Fecha de salida'],['salida','Hora de salida'],['obt','Sale de la PSN (calzos fuera)'],['tot','Hora de despegue'],['hora','Hora (llegada o salida)'],
+    ['psn','PSN'],['psnIn','PSN de llegada'],['psnOut','PSN de salida'],['psnDest','PSN destino del traslado'],['psnOrig','PSN origen del traslado'],['sala','Sala o puerta'],['orig','Ciudad de origen'],['dest','Ciudad de destino'],['lat','Latitud'],['lon','Longitud']];
+  /* por palabras, cuando el título no es uno de los de siempre (PER_COLS) */
+  function porTitulo(h){
+    const t=' '+sinT(h).replace(/[^a-z0-9]+/g,' ').trim()+' ',es=r=>r.test(t);
+    const ll=es(/ (llegad\w*|lleg|arr\w*|arribo|entrada|ent|in|inbound|sta|eta|ata|sibt|eibt|aibt|aldt|eldt)( |$)/),sa=es(/ (salid\w*|sal|dep\w*|out|outbound|std|etd|atd|sobt|eobt|aobt|atot|etot|ctot|tobt|partida)( |$)/);
+    if(es(/ (latitud|latitude|lat) /))return'lat';if(es(/ (longitud|longitude|lon|lng) /))return'lon';
+    if(es(/ (matricula|registro|registration|reg|tail|placa|mat) /))return'mat';
+    if(es(/ (psn|stand|parking|posicion|posiciones|bay|puesto|parqueo|pos) /))return es(/ (destino|hacia|nueva|to) /)?'psnDest':es(/ (origen|desde|anterior|from) /)?'psnOrig':ll&&!sa?'psnIn':sa&&!ll?'psnOut':'psn';
+    if(es(/ (gate|sala|puerta|muelle) /))return ll&&!sa?'':'sala';
+    if(es(/ (aerolinea|airline|operador|operator|carrier|compania|cia|explotador) /))return'aero';
+    if(es(/ (aldt|eldt|aterrizaje|touchdown|landing) /))return'ldt';
+    if(es(/ (aibt|eibt|sibt|calzos dentro|in block|on block|calzos in|calzos on|blocks on) /))return'ibt';
+    if(es(/ (aobt|eobt|sobt|tobt|calzos fuera|off block|calzos out|calzos off|blocks off|pushback) /))return'obt';
+    if(es(/ (atot|etot|ctot|despegue|take off|takeoff|airborne) /))return'tot';
+    if(es(/ (fecha|date|dia|day) /)&&!es(/ (hora|time) /))return ll&&!sa?'fIn':sa&&!ll?'fOut':'fecha';
+    if(es(/ (vuelo|flight|flt|vlo|vuelos|callsign|indicativo) /)&&!es(/ (tipo|clase|type|estado|status) /))return ll&&!sa?'vin':'vuelo';
+    if(es(/ (origen|origin|procedencia|from|orig) /))return'orig';if(es(/ (destino|destination|dest|to) /))return'dest';
+    if(es(/ (movimiento|mov|sentido|operacion|arr dep|a d) /))return'mov';
+    if(es(/ (tipo|type|equipo|equipment|aeronave|aircraft|avion|modelo|a c|ac) /))return'tipo';
+    if(es(/ (zona|naturaleza|clase|servicio|sector) /))return'zona';
+    if(ll&&!sa)return'llegada';if(sa&&!ll)return'salida';
+    if(es(/ (hora|time|itinerario|programada|programado|estimada|estimado|real) /))return'hora';
+    return'';}
+  function campo(h){const k=perColKey(h);if(!k)return'';
+    if(k==='destino')return'dest';if(k==='origen')return'orig';if(k==='aerolinea')return'aero';
+    if(k==='operacion'||k==='tipomovimiento')return'mov';
+    for(const c in PER_COLS)if(PER_COLS[c].includes(k))return c;
+    return porTitulo(h);}
+  /* real antes que estimada, y estimada antes que programada */
+  const rango=h=>{const t=' '+sinT(h).replace(/[^a-z0-9]+/g,' ')+' ';return/ (real|actual|ata|atd|aibt|aobt|aldt|atot|efectiva) /.test(t)?0:/ (estimad\w*|eta|etd|eibt|eobt|eldt|etot|ctot|tobt) /.test(t)?1:2;};
+  const RMOV=/^(a|d|t|arr\w*|dep\w*|lleg\w*|sal\w*|in|out|tow\w*|remol\w*|trasl\w*|arribo\w*|desp\w*|aterr\w*|entrada\w*|inbound|outbound)$/;
+  const mayor=(L,fn)=>{const v=L.filter(x=>x!=null&&x!=='').slice(0,300);return v.length>0&&v.filter(fn).length>=v.length*.6;};
+  const esPsn=v=>!!P[String(v).toUpperCase().replace(/^PSN\s*/,'').replace(/\s/g,'')];
+  const firma=cab=>cab.map(perColKey).join('|');
+  function tabla(f,o){
+    o=o||{};let hi=-1,mejor=0;
+    for(let i=0;i<Math.min(25,f.length-1);i++){
+      const n=f[i].filter(x=>x&&!/^\d/.test(x)&&campo(x)).length,p=n+(n&&n===f[i].filter(Boolean).length?.5:0);if(p>mejor){mejor=p;hi=i;}}
+    if(mejor<2)return null;
+    /* títulos en dos filas: «LLEGADA | | SALIDA» encima de «Vuelo | Hora | Vuelo | Hora» */
+    let cab=f[hi].slice(),rep=cab.filter(Boolean).map(perColKey);rep=new Set(rep).size<rep.length;
+    if(rep&&hi>0){let g='';const arr=f[hi-1];cab=cab.map((h,i)=>{if(arr[i])g=arr[i];return h&&g?g+' '+h:h||arr[i]||'';});}
+    const datos=f.slice(hi+1).filter(r=>r.some(x=>x));const col=i=>datos.map(r=>r[i]);
+    const g=o.guardado&&o.guardado[firma(cab)];
+    const cam=cab.map((h,i)=>{if(g)return g[i]||'';
+      if(!h)return'';let c=campo(h);const V=col(i);
+      if((c==='dest'||c==='orig')&&mayor(V,esPsn)&&V.some(Boolean))c=c==='dest'?'psnDest':'psnOrig';
+      if(/^psn(In|Out)?$/.test(c)&&V.some(Boolean)&&!V.some(esPsn))c='';
+      if(c==='psnDest'&&!mayor(V,esPsn))c='dest';if(c==='psnOrig'&&!mayor(V,esPsn))c='orig';
+      if(['tipo','zona','hora','aero','mov','llegada','salida'].includes(c)&&mayor(V,x=>RMOV.test(sinT(x))))c='mov';else if(c==='mov')c=mayor(V,x=>/nac|int|carg|dom/.test(sinT(x)))?'zona':'';
+      if(['llegada','salida','hora'].includes(c)&&!V.some(x=>hora(x)))c=V.some(x=>fecha(x)||fecha(x,true))?(c==='hora'?'fecha':c==='llegada'?'fIn':'fOut'):mayor(V,x=>/^[A-Z0-9]{2,3}\s?\d{1,4}[A-Z]?$/i.test(x))?(c==='llegada'?'vin':'vuelo'):'';
+      if(c==='fecha'&&!V.some(x=>fecha(x)||fecha(x,true)))c='';
+      return c;});
+    if(!g){ /* solo una columna de cada cosa; las horas repetidas se quedan (se escoge la mejor en cada fila) */
+      const vis={};cam.forEach((c,i)=>{if(!c||['llegada','salida','ldt','ibt','obt','tot','hora'].includes(c))return;const n=col(i).filter(Boolean).length;if(vis[c]!==undefined){if(n>vis[c][1]){cam[vis[c][0]]='';vis[c]=[i,n];}else cam[i]='';}else vis[c]=[i,n];});}
+    /* pistas de los títulos, la hoja y el nombre del archivo */
+    const alto=f.slice(0,hi).flat().filter(Boolean).join(' '),pista=[alto,o.hoja||'',(o.nombre||'').replace(/\.\w+$/,'').replace(/_/g,' ')];
+    let fe='';for(const p of pista)if(p&&(fe=fecha(p)))break;
+    let mov='';if(!cam.includes('mov')){for(const p of pista){const t=sinT(p),a=/llegad|arriv|arrib/.test(t),d=/salid|depart/.test(t);if(a!==d){mov=a?'A':'D';break;}}
+      if(!mov&&cam.includes('dest')!==cam.includes('orig'))mov=cam.includes('dest')?'D':'A';}
+    const utc=/\b(utc|gmt|zulu)\b|\(z\)/i.test(cab.join(' ')+' '+alto);
+    return{cab,datos,cam,fecha:fe,mov,utc,fila0:hi+2};}
+  const tieneF=T=>['fecha','fIn','fOut'].some(c=>T.cam.includes(c))||T.cam.some((c,i)=>['llegada','salida','hora','ibt','obt','ldt','tot'].includes(c)&&T.datos.slice(0,40).some(r=>fecha(r[i])||fecha(r[i],true)));
+  /* ¿vuelos con hora, aviones parqueados (una foto) o nada? */
+  function clase(T){const h=c=>T.cam.includes(c),t=['llegada','salida','hora','ibt','obt','ldt','tot'].some(h);
+    if(h('lat')&&h('lon'))return'aviones';
+    if((h('vuelo')||h('vin')||h('mat'))&&t)return'vuelos';
+    if((h('vuelo')||h('vin')||h('mat'))&&(h('psn')||h('psnIn')))return'aviones';return'';}
+  const AEN={};
+  function aero(v){v=String(v||'').trim().toUpperCase();if(/^[A-Z0-9]{2}$/.test(v)||/^[A-Z]{3}$/.test(v))return v;
+    if(AEN[v]===undefined){const s=sinT(v),A=typeof AL!=='undefined'?AL:{};AEN[v]=s.length>3&&Object.keys(A).find(k=>{const n=sinT(A[k].name||'');return n&&(n===s||n.startsWith(s)||s.startsWith(n));})||'';}return AEN[v];}
+  function vuelos(T,o){
+    o=o||{};const out=[],malas=[],sinPsn=new Set(),ix=c=>T.cam.map((x,i)=>x===c?i:-1).filter(i=>i>=0).sort((a,b)=>rango(T.cab[a])-rango(T.cab[b])),I={};
+    for(const [c] of CAMPOS)if(c)I[c]=ix(c);
+    const fc=[...I.fecha,...I.fIn,...I.fOut,...I.llegada,...I.salida,...I.hora,...I.ibt,...I.obt,...I.ldt,...I.tot];
+    let m2=0,d2=0;for(const r of T.datos)for(const i of fc){const m=/(?:^|\D)(\d{1,2})[-\/.](\d{1,2})[-\/.]\d{2,4}/.exec(r[i]||'');if(m){if(+m[2]>12)m2++;if(+m[1]>12)d2++;}}
+    const mdy=m2>d2;let ultF='';
+    T.datos.forEach((r,n)=>{
+      const G=c=>{for(const i of I[c])if(r[i])return r[i];return'';};
+      const f0=fecha(G('fecha'),mdy)||(I.fecha.length&&!G('fecha')?ultF:'')||o.fecha||T.fecha||'';if(G('fecha'))ultF=f0;
+      const F={fIn:fecha(G('fIn'),mdy)||f0,fOut:fecha(G('fOut'),mdy)||f0};
+      /* cada hora queda con su fecha completa */
+      const pon=(c,f)=>{for(const i of I[c]){const h=hora(r[i]);if(!h)continue;let d=fecha(r[i],mdy)||f;if(!d)return'';if(h[1])d=new Date(Date.parse(d)+h[1]*864e5).toISOString().slice(0,10);return d+' '+h[0];}return'';};
+      const x={fecha:f0||F.fIn||F.fOut,movimiento:G('mov')||{A:'llegada',D:'salida'}[T.mov]||'',matricula:G('mat').replace(/^N\/?A$|^-+$/i,''),tipo:G('tipo'),zona:G('zona'),sala:G('sala').replace(/^(sala|puerta|gate)\s*/i,''),
+        llegada:pon('llegada',F.fIn),aterrizaje:pon('ldt',F.fIn),calzosdentro:pon('ibt',F.fIn),salida:pon('salida',F.fOut),calzosfuera:pon('obt',F.fOut),despegue:pon('tot',F.fOut),hora:pon('hora',f0)};
+      const al=aero(G('aero')),V=v=>{v=String(v||'').toUpperCase().split(/[\/,;]/)[0].replace(/[\s.\-]+/g,' ').trim();return/^\d{1,4}[A-Z]?$/.test(v)&&al?al+' '+v:v;};
+      x.vuelo=V(G('vuelo'));x.vuelollegada=V(G('vin'));
+      /* «AV 9301/9302»: llega con uno y sale con el otro */
+      const dv=/^([A-Z0-9]{2,3}?)\s?(\d{1,4})\s?[\/\-]\s?(?:[A-Z0-9]{2,3}\s?)?(\d{1,4})$/.exec(G('vuelo').toUpperCase().trim());
+      if(dv&&!x.vuelollegada&&(x.llegada||x.calzosdentro)&&(x.salida||x.calzosfuera)){x.vuelollegada=dv[1]+' '+dv[2];x.vuelo=dv[1]+' '+dv[3];}
+      for(const c of ['psn','psnIn','psnOut','psnDest','psnOrig']){const v=G(c).toUpperCase().replace(/^PSN\s*/,'').replace(/\s/g,'').replace(/^([A-Z]?)0+(?=\d)/,'$1');if(!v||/^-+$|^N\/?A$/.test(v))continue;
+        if(P[v])x[{psn:'psn',psnIn:'psnllegada',psnOut:'psnsalida',psnDest:'psndestino',psnOrig:'psnorigen'}[c]]=v;else sinPsn.add(v);}
+      /* fechas separadas no hacen falta corregirlas; si solo hay una y la llegada es «mayor», es de la noche anterior (perNormVuelo) */
+      let y=null;try{y=perNormVuelo(x);}catch(e){}
+      if(!y){if(r.filter(Boolean).length>1)malas.push(T.fila0+n);return;}
+      if(y.tt==null&&y.ti&&y.to&&y.to-y.ti>30*86400){malas.push(T.fila0+n);return;}
+      if(o.utc!==undefined?o.utc:T.utc){for(const k of ['ti','to','ld','tk','tt'])if(y[k])y[k]-=18000;y.f=perISO(y.tt||y.to||y.ti);}
+      const cd=G('dest')||'',co=G('orig')||'';if(cd&&y.k!=='A')y.ds=cd.slice(0,40);if(co&&y.k!=='D')y.og=co.slice(0,40);
+      out.push(y);});
+    return{filas:out,malas,sinPsn:[...sinPsn]};}
+  /* objetos de un JSON -> misma tabla */
+  function deJson(j){let L=Array.isArray(j)?j:null;if(!L&&j&&typeof j==='object')for(const k of ['vuelos','salidas','flights','movimientos','plan','filas','data','aeronaves','aircraft','ac'])if(Array.isArray(j[k])){L=j[k];break;}
+    if(!L||!L.length||typeof L[0]!=='object')return null;const cab=[...new Set(L.slice(0,200).flatMap(o=>Object.keys(o||{})))];
+    return[cab].concat(L.map(o=>cab.map(k=>o&&o[k]!=null&&typeof o[k]!=='object'?String(o[k]).trim():'')));}
+  return{abre,deTexto,deJson,tabla,clase,vuelos,tieneF,firma,CAMPOS,fecha,hora,campo};
+})();
+/* ===================== v165: LO QUE CARGA EL USUARIO, EN TODAS LAS SECCIONES =====================
+   Los vuelos cargados con «📂 Cargar archivos» (54-cargar.js) quedan en PERVUE (22-periodo.js) y `cgMezcla(F)` los
+   suma a la operación real (semrFilas, 42-semana-real.js): de ahí los toman la línea del tiempo, Tiempo real, Plataforma,
+   la simulación 3D y la terminal.  El archivo manda; el robot solo completa lo que no trae (PSN, tipo y qué avión es):
+   - el mismo vuelo en los dos lados queda una sola vez, con los datos del archivo;
+   - si el archivo trae el día completo (60 % o más de lo que tiene el robot en esas horas), lo que solo tenía el robot sale.
+   CG (clave psn_v165_carga): {on, ts, dia: día que se muestra primero, dias:{AAAA-MM-DD:{A,D,T}}}. */
+const CGK='psn_v165_carga';
+var CG={on:0,ts:0,dia:'',dias:{}};
+try{const x=JSON.parse(localStorage.getItem(CGK)||'null');if(x&&x.dias)CG=x;}catch(e){}
+const cgUsa=()=>!!(CG.on&&PERVUE&&PERVUE.length);
+const cgDia=()=>cgUsa()?CG.dia:'';
+const cgKV=v=>{const x=TBL.vuelo(v);return x?x.al+x.n:salhVuelo(v);};
+const cgHora=f=>f.k==='A'?(f.ld||f.ti):f.k==='D'?(f.tk||f.to):f.tt;
+/* una rotación en una sola fila son una llegada y una salida del mismo avión */
+function cgParte(L){
+  const o=[];let n=0;
+  for(const r0 of L){const r=perFilaVieja(r0);if(!r)continue;
+    const b={f:r.f,z:r.z,ar:1};if(r.m)b.m=r.m;
+    if(r.k==='T'){o.push(Object.assign({},r,{ar:1}));continue;}
+    const mat=r.mat||(r.k==='R'?'~'+(++n):''),A=r.k!=='D'&&r.ti,D=r.k!=='A'&&r.to; /* ~n: enlace interno cuando no hay matrícula */
+    if(A){const x=Object.assign({},b,{k:'A',f:perISO(r.ti),vin:r.vin||r.v||'',ti:r.ti,mat});if(r.ld)x.ld=r.ld;const p=r.pi||r.psn;if(p){x.psn=p;x.arp=1;}if(r.k==='A'&&r.p)x.p=r.p;o.push(x);}
+    if(D){const x=Object.assign({},b,{k:'D',f:perISO(r.to),v:r.v||r.vin||'',to:r.to,mat});if(r.k==='D'&&r.vin)x.vin=r.vin;if(r.tk)x.tk=r.tk;if(r.psn){x.psn=r.psn;x.arp=1;}if(r.p)x.p=r.p;o.push(x);}}
+  return o;}
+function cgMezcla(F){
+  if(!cgUsa())return F;
+  const N=cgParte(PERVUE),I=new Map(),fuera=new Set(),hex=new Map(),H=3600;
+  for(const f of F)if(f.k==='A'||f.k==='D'){const k=f.k+cgKV(f.k==='A'?f.vin:f.v);(I.get(k)||I.set(k,[]).get(k)).push(f);}
+  for(const x of N){if(x.k==='T')continue;
+    let q=null,d=4*H;for(const f of I.get(x.k+cgKV(x.k==='A'?x.vin:x.v))||[]){if(fuera.has(f))continue;const y=Math.abs(cgHora(f)-cgHora(x));if(y<d){d=y;q=f;}}
+    if(!q)continue;fuera.add(q);x.rb=q;
+    if(q.mat&&x.mat)hex.set(x.mat,q.mat);}
+  /* el robot conoce cada avión por su código de radio: con él quedan unidas las filas del archivo y las suyas */
+  for(const x of N){if(x.mat&&hex.has(x.mat))x.mat=hex.get(x.mat);
+    const q=x.rb;delete x.rb;if(!q)continue;
+    if(!x.mat)x.mat=q.mat;if(!x.psn&&q.psn)x.psn=q.psn;if(!x.m&&q.m)x.m=q.m;if(!x.p&&q.p)x.p=q.p;if(q.sigue)x.sigue=q.sigue;
+    if(!q.esp&&!x.ld&&q.ld&&q.ld<=x.ti)x.ld=q.ld;if(!q.esp&&!x.tk&&q.tk&&q.tk>=x.to)x.tk=q.tk;}
+  /* días que el archivo trae completos */
+  const g={},de=(f)=>f.k+perISO(cgHora(f));
+  for(const x of N)if(x.k!=='T'){const t=cgHora(x),k=de(x),y=g[k]=g[k]||{n:0,a:t,b:t,r:[]};y.n++;y.a=Math.min(y.a,t);y.b=Math.max(y.b,t);}
+  for(const f of F){const y=(f.k==='A'||f.k==='D')&&g[de(f)],t=y&&cgHora(f);if(y&&t>=y.a-1800&&t<=y.b+1800)y.r.push(f);}
+  for(const k in g)if(g[k].n>=.6*g[k].r.length)g[k].r.forEach(f=>fuera.add(f));
+  return F.filter(f=>!fuera.has(f)).concat(N);
+}
+/* días de los archivos con su cantidad de movimientos, junto a los del robot */
+function cgDias(L){
+  if(!cgUsa())return L;const o=new Map(L.map(x=>[x.d,x]));
+  for(const d in CG.dias){const n=(CG.dias[d].A||0)+(CG.dias[d].D||0),x=o.get(d);if(n)o.set(d,{d,n:Math.max(n,x?x.n:0),ar:1});}
+  return[...o.values()].sort((a,b)=>a.d<b.d?-1:1);}
 /* ===================== v112: OPERACIÓN EN TIEMPO REAL EN CELULAR: TABLERO DE PSN =====================
    En pantalla pequeña el esquema queda diminuto. Aquí se arma una vista que se lee de un vistazo:
    cada sector (Muelle norte, Espigón norte, Espigón sur, Remotas, Puente aéreo, Carga…) con su
@@ -15242,7 +15567,7 @@ if(EN_PLAT)(function(){
   async function traeReal(dia){
     const j=await semrTrae();const D=j?semrDias():[];
     if(!D.length)throw new Error(SEMR.err||'no hay vuelos guardados');
-    REAL.dias=D.concat(rdFuturo());REAL.dia=REAL.dias.some(x=>x.d===dia)?dia:(D.length>1?D[D.length-2]:D[0]).d; /* el último día completo */
+    REAL.dias=D.concat(rdFuturo());dia=dia||cgDia();REAL.dia=REAL.dias.some(x=>x.d===dia)?dia:(D.length>1?D[D.length-2]:D[0]).d; /* el último día completo */
     REAL.t0=perMedianoche(REAL.dia);
     const p=periodoDatos(REAL.t0,1,{vuelos:semrRot()});REAL.stays=p?p.stays:[];
   }
@@ -16356,6 +16681,86 @@ var NOTAM=(function(){
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
   return{trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
 })();
+/* ===================== v165: LECTOR DE PDF =====================
+   Estaba dentro de 50-notam.js.  Lo usan la página de NOTAM, el botón «Cargar archivos» (54-cargar.js) y el
+   robot diario (tools/notam_robot.mjs). */
+var PDFTXT=(function(){
+  /* ---------- PDF a texto, sin bibliotecas: abre los bloques comprimidos y usa la tabla de letras de cada fuente ---------- */
+  async function infla(b){const r=new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate')));return new Uint8Array(await r.arrayBuffer());}
+  const lat=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return s;};
+  function a85(b){const o=[];let g=[];const mete=(g,n)=>{let v=0;for(const x of g)v=v*85+x;for(let k=0;k<n;k++)o.push(Math.floor(v/256**(3-k))&255);};
+    for(const c of b){if(c===126)break;if(c<=32)continue;if(c===122&&!g.length){o.push(0,0,0,0);continue;}g.push(c-33);if(g.length===5){mete(g,4);g=[];}}
+    if(g.length>1){const n=g.length-1;while(g.length<5)g.push(84);mete(g,n);}return new Uint8Array(o);}
+  async function pdfTexto(buf){
+    const B=new Uint8Array(buf),s=lat(B),O={},F={};if(!s.slice(0,1024).includes('%PDF'))throw Error('no es un PDF');
+    if(/\/Encrypt\s+\d+ \d+ R/.test(s))throw Error('el PDF está protegido');
+    const re=/(?:^|[\s>])(\d+)\s+\d+\s+obj\b/g;let m;const ap=[];
+    while((m=re.exec(s))){
+      const i=re.lastIndex,fin=s.indexOf('endobj',i),st=s.indexOf('stream',i);
+      if(st>0&&(fin<0||st<fin)&&/>>\s*$/.test(s.slice(i,st))){
+        const dic=s.slice(i,st);let a=st+6;if(s[a]==='\r')a++;if(s[a]==='\n')a++;
+        const ln=/\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dic);let z=ln?a+ +ln[1]:-1;if(z<0||!/^\s*endstream/.test(s.slice(z,z+14)))z=s.indexOf('endstream',a);
+        O[m[1]]=dic;ap.push([m[1],dic,a,z]);re.lastIndex=z>0?z:i;
+      }else{O[m[1]]=s.slice(i,fin<0?s.length:fin);if(fin>0)re.lastIndex=fin;}
+    }
+    const abre1=async(dic,a,z)=>{let d=B.subarray(a,z);if(/\/ASCII85Decode|\/A85\b/.test(dic))d=a85(d);if(/\/FlateDecode|\/Fl\b/.test(dic)){try{d=await infla(d);}catch(e){let f=d.length;while(f&&(d[f-1]===10||d[f-1]===13))f--;try{d=await infla(d.subarray(0,f));}catch(e2){return'';}}}else if(/\/(LZW|RunLength|ASCIIHex|DCT|Crypt)/.test(dic))return'';return lat(d);};
+    for(const [id,dic,a,z] of ap){if(/\/Subtype\s*\/Image|\/FontFile|\/Length1\b/.test(dic))continue;
+      if(/\/Type\s*\/ObjStm/.test(dic)){const t=await abre1(dic,a,z),n=+(/\/N\s+(\d+)/.exec(dic)||[])[1],f=+(/\/First\s+(\d+)/.exec(dic)||[])[1],c=t.slice(0,f).trim().split(/\s+/).map(Number);
+        for(let k=0;k<n;k++)O[c[2*k]]=t.slice(f+c[2*k+1],k+1<n?f+c[2*k+3]:t.length);}
+      else F[id]=()=>abre1(dic,a,z);}
+    const ref=(d,k)=>{const x=new RegExp('/'+k+'\\s+(\\d+)\\s+\\d+\\s+R').exec(d||'');return x?x[1]:null;};
+    /* contenido de «/k << … >>» o de lo que apunta */
+    const sub=(d,k)=>{const r=ref(d,k);if(r)return O[r]||'';const i=(d||'').search(new RegExp('/'+k+'\\s*<<'));if(i<0)return'';let j=d.indexOf('<<',i),n=0,p=j;for(;p<d.length;p++){if(d[p]==='<'&&d[p+1]==='<'){n++;p++;}else if(d[p]==='>'&&d[p+1]==='>'){n--;p++;if(!n)break;}}return d.slice(j,p+1);};
+    const hx=h=>{let o='';for(let i=0;i+3<h.length;i+=4)o+=String.fromCharCode(parseInt(h.slice(i,i+4),16));return o;};
+    const CM={};
+    async function fuente(id){if(CM[id])return CM[id];const d=O[id]||'',o={dos:/\/Type0/.test(d),m:null,w:null,dw:null};
+      /* anchos de letra: sin ellos no se sabe si un salto en el renglón es un espacio */
+      const arr=(q,k)=>{const r=ref(q,k),t=r?O[r]||'':q.slice(Math.max(0,q.search(new RegExp('/'+k+'\\s*\\['))));let i=t.indexOf('['),n=0,p=i;if(i<0)return'';for(;p<t.length;p++){if(t[p]==='[')n++;else if(t[p]===']'&&!--n)break;}return t.slice(i+1,p);};
+      if(o.dos){const h=/\/DescendantFonts\s*(?:\[\s*)?(\d+)\s+\d+\s+R/.exec(d);let q=h?O[h[1]]||'':'';if(/^\s*\[/.test(q)){const z=/(\d+)\s+\d+\s+R/.exec(q);q=z?O[z[1]]||'':'';}
+        o.w={};o.dw=+((/\/DW\s+([\d.]+)/.exec(q)||[])[1]||1000);
+        for(const x of (/\/W\s*(\[|\d+\s+\d+\s+R)/.test(q)?arr(q,'W'):'').matchAll(/(\d+)\s*(?:\[([^\]]*)\]|(\d+)\s+([\d.]+))/g)){if(x[2]!==undefined)x[2].trim().split(/\s+/).forEach((v,k)=>{o.w[+x[1]+k]=+v;});else for(let k=+x[1];k<=Math.min(+x[3],+x[1]+65535);k++)o.w[k]=+x[4];}
+      }else{const f=+((/\/FirstChar\s+(\d+)/.exec(d)||[])[1]||0),l=/\/Widths/.test(d)?arr(d,'Widths').trim().split(/\s+/):[];if(l.length>1){o.w={};l.forEach((v,k)=>{o.w[f+k]=+v;});o.dw=500;}}const tu=ref(d,'ToUnicode');
+      if(tu&&F[tu]){const t=await F[tu]();o.m={};
+        const cs=/begincodespacerange\s*<([0-9a-f]+)>/i.exec(t);if(cs)o.dos=cs[1].length>2;
+        for(const b of t.match(/beginbfchar[\s\S]*?endbfchar/g)||[])for(const x of b.matchAll(/<([0-9a-f]+)>\s*<([0-9a-f\s]+)>/gi))o.m[parseInt(x[1],16)]=hx(x[2].replace(/\s/g,''));
+        for(const b of t.match(/beginbfrange[\s\S]*?endbfrange/g)||[])for(const x of b.matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*(?:<([0-9a-f]+)>|\[([^\]]*)\])/gi)){const a=parseInt(x[1],16),z=Math.min(parseInt(x[2],16),a+65535);
+          if(x[3]){const u=hx(x[3]),c=u.charCodeAt(u.length-1);for(let k=a;k<=z;k++)o.m[k]=u.slice(0,-1)+String.fromCharCode(c+k-a);}else (x[4].match(/<[^>]*>/g)||[]).forEach((q,k)=>{o.m[a+k]=hx(q.slice(1,-1));});}}
+      return CM[id]=o;}
+    const pag=[],vis=new Set(),baja=(id,her)=>{if(vis.has(id))return;vis.add(id);const d=O[id]||'';const rs=/\/Resources/.test(d)?sub(d,'Resources'):her;
+      if(/\/Kids\s*\[/.test(d))for(const x of /\/Kids\s*\[([^\]]*)\]/.exec(d)[1].matchAll(/(\d+)\s+\d+\s+R/g))baja(x[1],rs);else if(/\/Type\s*\/Page\b/.test(d))pag.push([d,rs]);};
+    for(const k in O)if(/\/Type\s*\/Catalog/.test(O[k])){const p=ref(O[k],'Pages');if(p)baja(p,'');}
+    if(!pag.length)for(const k in O)if(/\/Type\s*\/Page\b(?!s)/.test(O[k]))pag.push([O[k],sub(O[k],'Resources')]);
+    const ES={n:'\n',r:'\r',t:'\t',b:'\b',f:'\f'};let out='';
+    for(const [d,rs] of pag){
+      const fs={};for(const x of sub(rs,'Font').matchAll(/\/([^\s\/<>\[\]()]+)\s+(\d+)\s+\d+\s+R/g))fs[x[1]]=x[2];
+      const cn=/\/Contents\s*\[([^\]]*)\]/.exec(d),ids=cn?[...cn[1].matchAll(/(\d+)\s+\d+\s+R/g)].map(x=>x[1]):[ref(d,'Contents')];
+      let c='';for(const i of ids)if(F[i])c+=await F[i]()+'\n';
+      const tk=/\((?:\\[\s\S]|[^\\()]|\((?:\\[\s\S]|[^\\()])*\))*\)|<[0-9a-fA-F\s]*>|\/[^\s\/<>\[\]()]+|\[|\]|[-+]?\d*\.?\d+|[A-Za-z'"*]+/g;
+      let pila=[],fu={dos:false,m:null,w:null},x=0,y=0,yl=0,pen=0,esc1=1,tam=1,q,arr=null;
+      const dec=t=>{let b=[];if(t[0]==='<'){const h=t.slice(1,-1).replace(/\s/g,'');for(let i=0;i<h.length;i+=2)b.push(parseInt(h.slice(i,i+2).padEnd(2,'0'),16));}
+        else{const u=t.slice(1,-1);for(let i=0;i<u.length;i++){if(u[i]!=='\\'){b.push(u.charCodeAt(i)&255);continue;}const o=/^[0-7]{1,3}/.exec(u.slice(i+1,i+4));if(o){b.push(parseInt(o[0],8)&255);i+=o[0].length;}else{i++;if(u[i]==='\n')continue;if(u[i]==='\r'){if(u[i+1]==='\n')i++;continue;}b.push((ES[u[i]]||u[i]||'').charCodeAt(0));}}}
+        const av=k=>{pen+=(fu.w?fu.w[k]!==undefined?fu.w[k]:fu.dw:500)/1000*tam*esc1;};
+        let r='';if(fu.dos)for(let i=0;i+1<b.length;i+=2){const k=b[i]*256+b[i+1];av(k);r+=fu.m?(fu.m[k]||''):String.fromCharCode(k);}else for(const k of b){av(k);r+=fu.m&&fu.m[k]!==undefined?fu.m[k]:String.fromCharCode(k);}return r;};
+      const sal=()=>{const s1=tam*esc1,sig=Math.abs(y-yl)>s1*.3;if(out&&!/\s$/.test(out)){if(sig)out+='\n';else if(!fu.w||x-pen>s1*.16||x-pen<-s1*2)out+=' ';}yl=y;pen=x;};
+      while((q=tk.exec(c))){const t=q[0],a=t[0];
+        if(t==='['){arr=[];continue;}if(t===']'){pila.push(arr||[]);arr=null;continue;}
+        if(a==='('||a==='<'||a==='/'||/[-+\d.]/.test(a)){(arr||pila).push(t);continue;}
+        const N=k=>+pila[pila.length-k]||0;
+        if(t==='Tf'){const k=fs[String(pila[pila.length-2]||'').slice(1)];if(k)fu=await fuente(k);tam=Math.abs(N(1))||1;}
+        else if(t==='Td'||t==='TD'){x+=N(2)*esc1;y+=N(1)*esc1;sal();}
+        else if(t==='Tm'){esc1=Math.hypot(N(6),N(5))||1;x=N(2);y=N(1);sal();}
+        else if(t==='T*'){y-=tam*esc1*1.2;sal();}
+        else if(t==='BT'){x=0;y=0;esc1=1;}
+        else if(t==='Tj')out+=dec(String(pila.pop()||'()'));
+        else if(t==="'"||t==='"'){y-=tam*esc1*1.2;sal();out+=dec(String(pila.pop()||'()'));}
+        else if(t==='TJ')for(const e of pila.pop()||[])out+=e[0]==='('||e[0]==='<'?dec(e):(pen-=+e/1000*tam*esc1,+e<-180?' ':'');
+        pila=[];}
+      out+='\n';
+    }
+    return out;
+  }
+  return{lat,pdfTexto};
+})();
 /* ===================== v133: NOTAM DEL AEROPUERTO (página notam/) =====================
    Mapa real con lo que cierran o limitan los NOTAM (calles, spots, PSN, pistas, ayudas y puntos con
    coordenadas), el análisis del día elegido y la lista para escoger cuáles se ven.  Los datos y la
@@ -16727,80 +17132,7 @@ if(PAGINA==='notam')(function(){
     if(ST.abierto){const b=document.querySelector(`#ntLista [data-abre="${num}"]`);if(b)b.closest('.nt-c').scrollIntoView({block:'nearest'});}
   }
 
-  /* ---------- PDF a texto, sin bibliotecas: abre los bloques comprimidos y usa la tabla de letras de cada fuente ---------- */
-  async function infla(b){const r=new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate')));return new Uint8Array(await r.arrayBuffer());}
-  const lat=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return s;};
-  function a85(b){const o=[];let g=[];const mete=(g,n)=>{let v=0;for(const x of g)v=v*85+x;for(let k=0;k<n;k++)o.push(Math.floor(v/256**(3-k))&255);};
-    for(const c of b){if(c===126)break;if(c<=32)continue;if(c===122&&!g.length){o.push(0,0,0,0);continue;}g.push(c-33);if(g.length===5){mete(g,4);g=[];}}
-    if(g.length>1){const n=g.length-1;while(g.length<5)g.push(84);mete(g,n);}return new Uint8Array(o);}
-  async function pdfTexto(buf){
-    const B=new Uint8Array(buf),s=lat(B),O={},F={};if(!s.slice(0,1024).includes('%PDF'))throw Error('no es un PDF');
-    if(/\/Encrypt\s+\d+ \d+ R/.test(s))throw Error('el PDF está protegido');
-    const re=/(?:^|[\s>])(\d+)\s+\d+\s+obj\b/g;let m;const ap=[];
-    while((m=re.exec(s))){
-      const i=re.lastIndex,fin=s.indexOf('endobj',i),st=s.indexOf('stream',i);
-      if(st>0&&(fin<0||st<fin)&&/>>\s*$/.test(s.slice(i,st))){
-        const dic=s.slice(i,st);let a=st+6;if(s[a]==='\r')a++;if(s[a]==='\n')a++;
-        const ln=/\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dic);let z=ln?a+ +ln[1]:-1;if(z<0||!/^\s*endstream/.test(s.slice(z,z+14)))z=s.indexOf('endstream',a);
-        O[m[1]]=dic;ap.push([m[1],dic,a,z]);re.lastIndex=z>0?z:i;
-      }else{O[m[1]]=s.slice(i,fin<0?s.length:fin);if(fin>0)re.lastIndex=fin;}
-    }
-    const abre1=async(dic,a,z)=>{let d=B.subarray(a,z);if(/\/ASCII85Decode|\/A85\b/.test(dic))d=a85(d);if(/\/FlateDecode|\/Fl\b/.test(dic)){try{d=await infla(d);}catch(e){let f=d.length;while(f&&(d[f-1]===10||d[f-1]===13))f--;try{d=await infla(d.subarray(0,f));}catch(e2){return'';}}}else if(/\/(LZW|RunLength|ASCIIHex|DCT|Crypt)/.test(dic))return'';return lat(d);};
-    for(const [id,dic,a,z] of ap){if(/\/Subtype\s*\/Image|\/FontFile|\/Length1\b/.test(dic))continue;
-      if(/\/Type\s*\/ObjStm/.test(dic)){const t=await abre1(dic,a,z),n=+(/\/N\s+(\d+)/.exec(dic)||[])[1],f=+(/\/First\s+(\d+)/.exec(dic)||[])[1],c=t.slice(0,f).trim().split(/\s+/).map(Number);
-        for(let k=0;k<n;k++)O[c[2*k]]=t.slice(f+c[2*k+1],k+1<n?f+c[2*k+3]:t.length);}
-      else F[id]=()=>abre1(dic,a,z);}
-    const ref=(d,k)=>{const x=new RegExp('/'+k+'\\s+(\\d+)\\s+\\d+\\s+R').exec(d||'');return x?x[1]:null;};
-    /* contenido de «/k << … >>» o de lo que apunta */
-    const sub=(d,k)=>{const r=ref(d,k);if(r)return O[r]||'';const i=(d||'').search(new RegExp('/'+k+'\\s*<<'));if(i<0)return'';let j=d.indexOf('<<',i),n=0,p=j;for(;p<d.length;p++){if(d[p]==='<'&&d[p+1]==='<'){n++;p++;}else if(d[p]==='>'&&d[p+1]==='>'){n--;p++;if(!n)break;}}return d.slice(j,p+1);};
-    const hx=h=>{let o='';for(let i=0;i+3<h.length;i+=4)o+=String.fromCharCode(parseInt(h.slice(i,i+4),16));return o;};
-    const CM={};
-    async function fuente(id){if(CM[id])return CM[id];const d=O[id]||'',o={dos:/\/Type0/.test(d),m:null,w:null,dw:null};
-      /* anchos de letra: sin ellos no se sabe si un salto en el renglón es un espacio */
-      const arr=(q,k)=>{const r=ref(q,k),t=r?O[r]||'':q.slice(Math.max(0,q.search(new RegExp('/'+k+'\\s*\\['))));let i=t.indexOf('['),n=0,p=i;if(i<0)return'';for(;p<t.length;p++){if(t[p]==='[')n++;else if(t[p]===']'&&!--n)break;}return t.slice(i+1,p);};
-      if(o.dos){const h=/\/DescendantFonts\s*(?:\[\s*)?(\d+)\s+\d+\s+R/.exec(d);let q=h?O[h[1]]||'':'';if(/^\s*\[/.test(q)){const z=/(\d+)\s+\d+\s+R/.exec(q);q=z?O[z[1]]||'':'';}
-        o.w={};o.dw=+((/\/DW\s+([\d.]+)/.exec(q)||[])[1]||1000);
-        for(const x of (/\/W\s*(\[|\d+\s+\d+\s+R)/.test(q)?arr(q,'W'):'').matchAll(/(\d+)\s*(?:\[([^\]]*)\]|(\d+)\s+([\d.]+))/g)){if(x[2]!==undefined)x[2].trim().split(/\s+/).forEach((v,k)=>{o.w[+x[1]+k]=+v;});else for(let k=+x[1];k<=Math.min(+x[3],+x[1]+65535);k++)o.w[k]=+x[4];}
-      }else{const f=+((/\/FirstChar\s+(\d+)/.exec(d)||[])[1]||0),l=/\/Widths/.test(d)?arr(d,'Widths').trim().split(/\s+/):[];if(l.length>1){o.w={};l.forEach((v,k)=>{o.w[f+k]=+v;});o.dw=500;}}const tu=ref(d,'ToUnicode');
-      if(tu&&F[tu]){const t=await F[tu]();o.m={};
-        const cs=/begincodespacerange\s*<([0-9a-f]+)>/i.exec(t);if(cs)o.dos=cs[1].length>2;
-        for(const b of t.match(/beginbfchar[\s\S]*?endbfchar/g)||[])for(const x of b.matchAll(/<([0-9a-f]+)>\s*<([0-9a-f\s]+)>/gi))o.m[parseInt(x[1],16)]=hx(x[2].replace(/\s/g,''));
-        for(const b of t.match(/beginbfrange[\s\S]*?endbfrange/g)||[])for(const x of b.matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*(?:<([0-9a-f]+)>|\[([^\]]*)\])/gi)){const a=parseInt(x[1],16),z=Math.min(parseInt(x[2],16),a+65535);
-          if(x[3]){const u=hx(x[3]),c=u.charCodeAt(u.length-1);for(let k=a;k<=z;k++)o.m[k]=u.slice(0,-1)+String.fromCharCode(c+k-a);}else (x[4].match(/<[^>]*>/g)||[]).forEach((q,k)=>{o.m[a+k]=hx(q.slice(1,-1));});}}
-      return CM[id]=o;}
-    const pag=[],vis=new Set(),baja=(id,her)=>{if(vis.has(id))return;vis.add(id);const d=O[id]||'';const rs=/\/Resources/.test(d)?sub(d,'Resources'):her;
-      if(/\/Kids\s*\[/.test(d))for(const x of /\/Kids\s*\[([^\]]*)\]/.exec(d)[1].matchAll(/(\d+)\s+\d+\s+R/g))baja(x[1],rs);else if(/\/Type\s*\/Page\b/.test(d))pag.push([d,rs]);};
-    for(const k in O)if(/\/Type\s*\/Catalog/.test(O[k])){const p=ref(O[k],'Pages');if(p)baja(p,'');}
-    if(!pag.length)for(const k in O)if(/\/Type\s*\/Page\b(?!s)/.test(O[k]))pag.push([O[k],sub(O[k],'Resources')]);
-    const ES={n:'\n',r:'\r',t:'\t',b:'\b',f:'\f'};let out='';
-    for(const [d,rs] of pag){
-      const fs={};for(const x of sub(rs,'Font').matchAll(/\/([^\s\/<>\[\]()]+)\s+(\d+)\s+\d+\s+R/g))fs[x[1]]=x[2];
-      const cn=/\/Contents\s*\[([^\]]*)\]/.exec(d),ids=cn?[...cn[1].matchAll(/(\d+)\s+\d+\s+R/g)].map(x=>x[1]):[ref(d,'Contents')];
-      let c='';for(const i of ids)if(F[i])c+=await F[i]()+'\n';
-      const tk=/\((?:\\[\s\S]|[^\\()]|\((?:\\[\s\S]|[^\\()])*\))*\)|<[0-9a-fA-F\s]*>|\/[^\s\/<>\[\]()]+|\[|\]|[-+]?\d*\.?\d+|[A-Za-z'"*]+/g;
-      let pila=[],fu={dos:false,m:null,w:null},x=0,y=0,yl=0,pen=0,esc1=1,tam=1,q,arr=null;
-      const dec=t=>{let b=[];if(t[0]==='<'){const h=t.slice(1,-1).replace(/\s/g,'');for(let i=0;i<h.length;i+=2)b.push(parseInt(h.slice(i,i+2).padEnd(2,'0'),16));}
-        else{const u=t.slice(1,-1);for(let i=0;i<u.length;i++){if(u[i]!=='\\'){b.push(u.charCodeAt(i)&255);continue;}const o=/^[0-7]{1,3}/.exec(u.slice(i+1,i+4));if(o){b.push(parseInt(o[0],8)&255);i+=o[0].length;}else{i++;if(u[i]==='\n')continue;if(u[i]==='\r'){if(u[i+1]==='\n')i++;continue;}b.push((ES[u[i]]||u[i]||'').charCodeAt(0));}}}
-        const av=k=>{pen+=(fu.w?fu.w[k]!==undefined?fu.w[k]:fu.dw:500)/1000*tam*esc1;};
-        let r='';if(fu.dos)for(let i=0;i+1<b.length;i+=2){const k=b[i]*256+b[i+1];av(k);r+=fu.m?(fu.m[k]||''):String.fromCharCode(k);}else for(const k of b){av(k);r+=fu.m&&fu.m[k]!==undefined?fu.m[k]:String.fromCharCode(k);}return r;};
-      const sal=()=>{const s1=tam*esc1,sig=Math.abs(y-yl)>s1*.3;if(out&&!/\s$/.test(out)){if(sig)out+='\n';else if(!fu.w||x-pen>s1*.16||x-pen<-s1*2)out+=' ';}yl=y;pen=x;};
-      while((q=tk.exec(c))){const t=q[0],a=t[0];
-        if(t==='['){arr=[];continue;}if(t===']'){pila.push(arr||[]);arr=null;continue;}
-        if(a==='('||a==='<'||a==='/'||/[-+\d.]/.test(a)){(arr||pila).push(t);continue;}
-        const N=k=>+pila[pila.length-k]||0;
-        if(t==='Tf'){const k=fs[String(pila[pila.length-2]||'').slice(1)];if(k)fu=await fuente(k);tam=Math.abs(N(1))||1;}
-        else if(t==='Td'||t==='TD'){x+=N(2)*esc1;y+=N(1)*esc1;sal();}
-        else if(t==='Tm'){esc1=Math.hypot(N(6),N(5))||1;x=N(2);y=N(1);sal();}
-        else if(t==='T*'){y-=tam*esc1*1.2;sal();}
-        else if(t==='BT'){x=0;y=0;esc1=1;}
-        else if(t==='Tj')out+=dec(String(pila.pop()||'()'));
-        else if(t==="'"||t==='"'){y-=tam*esc1*1.2;sal();out+=dec(String(pila.pop()||'()'));}
-        else if(t==='TJ')for(const e of pila.pop()||[])out+=e[0]==='('||e[0]==='<'?dec(e):(pen-=+e/1000*tam*esc1,+e<-180?' ':'');
-        pila=[];}
-      out+='\n';
-    }
-    return out;
-  }
+  const {lat,pdfTexto}=PDFTXT; /* v165: el lector de PDF está en 49b-pdf-texto.js */
 
   /* ---------- cargar ---------- */
   const limpiaHtml=t=>/<\w+[^>]*>/.test(t)?new DOMParser().parseFromString(t.replace(/<(br|\/p|\/div|\/tr|\/li)[^>]*>/gi,'\n'),'text/html').body.textContent:t;
@@ -19010,6 +19342,235 @@ if(PAGINA==='sim')window.__simXp=(function(){
   usaEsc({ram:XPO.ram.map(r=>({n:r[0],lat:r[1],lon:r[2],rumbo:r[3],cat:r[4]})),calles:new Set(XPO.calles),pis:XPO.pis},`<a href="https://gateway.x-plane.com/airports/SKBO/show" target="_blank" rel="noopener">Escenario oficial ${XPO.pack} ↗</a>, hecho por ${esc(XPO.autor)}, del ${XPO.fecha.split('-').reverse().join('/')}`);
   pinta();
   return{puestos:()=>PUE,get esc(){return ESC;},guion,lugar,pedido,apt,compara,analiza,ponEsc,get estado(){return ES;},set vuelo(x){VUE=x;}};
+})();
+/* ===================== v165: «📂 CARGAR ARCHIVOS» =====================
+   Un solo botón (Menú de cada sección, menú de inicio y Ocupación) para cualquier archivo con información:
+   Excel, CSV, PDF, texto o JSON.  Lee (ARCH, 42d-leer-archivos.js), dice qué encontró y, al confirmar, lo guarda:
+   - vuelos (itinerario, PSN asignadas, traslados) -> PERVUE y CG (42e-mezcla-archivos.js); sus salas, a 36-salas-hist.js;
+   - NOTAM -> NOTAM.guarda;   - tablero de salidas -> psn_v103_tablero;   - aviones parqueados (ADS-B) -> VIVO.op.
+   Nada se guarda hasta tocar «Cargar».  Todo queda en este navegador.  Se abre con window.__cargar.abre() o con #cargar. */
+(function(){
+  const KCOL='psn_v165_cols',TK='psn_v103_tablero',hoy=()=>perISO(Date.now()/1000);
+  const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}};
+  const pl=(n,a,b)=>n.toLocaleString('es-CO')+' '+(n===1?a:b);
+  const fd=d=>{const x=perMedianoche(d);return x?fvDia(x):d;};
+  const rg=(a,b)=>a===b||!b?fd(a):fd(a)+' a '+fd(b);
+  const PIDE=location.hash==='#cargar';
+  let IT=[],dl=null,modoV='cambia',solo=null,ocupado=false;
+  const Q=s=>dl.querySelector(s);
+
+  /* ---------- entender lo que llegó ---------- */
+  function deHoja(nombre,h){
+    const T=ARCH.tabla(h.f,{nombre,hoja:h.n,guardado:lee(KCOL,{})});if(!T)return null;
+    const c=ARCH.clase(T);if(!c)return null;
+    const it={k:c,nombre,hoja:h.n,T,utc:T.utc,fecha:T.fecha||hoy(),pideF:c==='vuelos'&&!ARCH.tieneF(T)&&!T.fecha};
+    calcula(it);return it;}
+  function calcula(it){
+    if(it.k==='vuelos'){
+      const r=ARCH.vuelos(it.T,{fecha:it.fecha,utc:it.utc});Object.assign(it,r);
+      const c={A:0,D:0,T:0};let psn=0,sala=0;const raro=[],d=new Set();
+      for(const y of r.filas){if(y.k==='R'){c.A+=y.ti?1:0;c.D++;}else c[y.k]++;d.add(y.f);if(y.psn||y.pi)psn++;if(y.p)sala++;
+        const p=y.psn||y.pi,m=y.m&&catOf(y.m)?y.m:null;if(p&&y.k!=='T'&&(m||y.z==='carga')&&!psnVa(p,m?catOf(m):'E',m,y.z==='carga'))raro.push((y.v||y.vin||y.mat)+' en la '+p);}
+      it.c=c;it.psn=psn;it.sala=sala;it.raro=raro;it.d=[...d].sort();
+      if(!r.filas.length)it.mal='Reconocí los títulos, pero ninguna fila trae vuelo y hora. Revisa las columnas aquí abajo.';else delete it.mal;
+    }else if(it.k==='aviones'){
+      const T=it.T,v=(r,c)=>{const i=T.cam.indexOf(c);return i<0?'':r[i];};
+      it.L=T.datos.map(r=>vivoFila({psn:v(r,'psn')||v(r,'psnIn'),lat:v(r,'lat'),lon:v(r,'lon'),matricula:v(r,'mat'),vuelo:v(r,'vuelo')||v(r,'vin'),tipo:v(r,'tipo')})).filter(Boolean);
+      if(!it.L.length)it.mal='No encontré aviones con PSN o con coordenadas.';else delete it.mal;}
+  }
+  const RNOT=/\b[A-Z]\s?\d{4}\s?\/\s?\d\d\b/;
+  async function entiende(f){ /* f: File o {name, texto} */
+    const nombre=f.name||'archivo',o=[];
+    try{
+      const a=f.texto!==undefined?ARCH.deTexto(f.texto,nombre):await ARCH.abre(f);
+      if(a.pdf){const t=await PDFTXT.pdfTexto(a.pdf);
+        if(!t.trim())throw Error('el PDF es una imagen, sin texto que se pueda leer');
+        if(RNOT.test(t)&&NOTAM.lista(t).lista.length)return[{k:'notam',nombre,txt:t,pdf:1}];
+        const tb=TBL.leeTablero(t);if(tb.length>4)return[{k:'tablero',nombre,L:tb}];
+        throw Error('este PDF no trae NOTAM de El Dorado. Si son vuelos, pide el archivo en Excel o CSV');}
+      if(a.json){const j=a.json;
+        if(j.centroDeTurno)throw Error('es una copia del Centro de turno: cárgala allá, en Informe');
+        if(j.rules&&j.pos)throw Error('es una copia de las reglas: cárgala en el editor de Restricciones');
+        if(Array.isArray(j.lista)&&j.lista[0]&&j.lista[0].e)throw Error('ya es una lista de NOTAM de la aplicación: carga el PDF de la Aerocivil');
+        const t=ARCH.deJson(j);a.hojas=t?[{n:'',f:t}]:[];}
+      for(const h of a.hojas||[]){const t=h.f.map(r=>r.join(' ')).join('\n');
+        if(RNOT.test(t)){const r=NOTAM.lista(t);if(r.lista.length){o.push({k:'notam',nombre,hoja:h.n,txt:t});continue;}}
+        const it=deHoja(nombre,h);if(it)o.push(it);}
+      if(!o.length&&a.txt){
+        if(RNOT.test(a.txt)&&NOTAM.lista(a.txt).lista.length)o.push({k:'notam',nombre,txt:a.txt});
+        else{const tb=TBL.leeTablero(a.txt);if(tb.length)o.push({k:'tablero',nombre,L:tb});}}
+      if(!o.length)throw Error('no reconocí los datos. Para vuelos hace falta una fila de títulos con el vuelo, la fecha y una hora (mira la plantilla)');
+    }catch(e){return o.concat({k:'no',nombre,mal:e.message||'no se pudo leer'});}
+    return o;}
+  async function recibe(L){
+    L=[...L];if(!L.length||ocupado)return;ocupado=true;Q('#cgOk').hidden=true;Q('#cgOk').innerHTML='';
+    Q('#cgPie').innerHTML='<p class="cg-lee" role="status">Leyendo '+(L.length===1?'el archivo':L.length+' archivos')+'…</p>';
+    await new Promise(r=>setTimeout(r,30));
+    for(const f of L)IT.push(...await entiende(f));
+    ocupado=false;pinta();const c=Q('#cgLista').firstElementChild;if(c)c.scrollIntoView({block:'nearest'});}
+
+  /* ---------- pantalla ---------- */
+  const TIT={vuelos:'✈️ Vuelos',notam:'📢 NOTAM',tablero:'🛫 Tablero de salidas',aviones:'📡 Aviones parqueados',no:'⚠️ No se pudo leer'};
+  function ejemplo(y){const dd=y.k==='R'&&perISO(y.ti)!==perISO(y.to),hh=t=>perHMde(t)+(dd?' del '+perFecha(t):'');
+    const p=x=>x?' en la PSN '+x:'',s=y.p?', sala '+y.p:'';
+    if(y.k==='T')return y.mat+' pasa'+(y.po?' de la '+y.po:'')+' a la '+y.psn+' a las '+hh(y.tt);
+    if(y.k==='A')return(y.vin||y.mat)+' llega '+hh(y.ti)+p(y.psn);
+    if(y.k==='D')return(y.v||y.mat)+' sale '+hh(y.to)+p(y.psn)+s;
+    return(y.vin&&y.vin!==y.v?y.vin+' llega ':(y.v||y.vin)+' llega ')+hh(y.ti)+(y.pi&&y.pi!==y.psn?p(y.pi)+' y sale desde la '+y.psn+' a las ':' y sale ')+hh(y.to)+(y.v&&y.vin&&y.vin!==y.v?' como '+y.v:'')+(y.pi?'':p(y.psn))+s;}
+  const lst=(L,n)=>L.slice(0,n).map(esc).join(', ')+(L.length>n?' y '+(L.length-n)+' más':'');
+  function tarjeta(it,i){
+    let h='';
+    if(it.k==='vuelos'){
+      const c=it.c;
+      if(!it.mal)h+='<p><b>'+[c.A&&pl(c.A,'llegada','llegadas'),c.D&&pl(c.D,'salida','salidas'),c.T&&pl(c.T,'traslado','traslados')].filter(Boolean).join(', ')+'</b> · '+rg(it.d[0],it.d[it.d.length-1])+'<br><small>'+(it.psn?pl(it.psn,'fila trae','filas traen')+' PSN':'Sin PSN: se asignan con tus criterios')+(it.sala?' · '+it.sala+' con sala':'')+'</small></p>'+
+        '<ul class="cg-ej">'+it.filas.slice(0,3).map(y=>'<li>'+esc(ejemplo(y))+'</li>').join('')+'</ul>';
+      if(it.pideF)h+='<label class="cg-f">El archivo no dice la fecha. ¿De qué día son?<input type="date" data-fe="'+i+'" value="'+it.fecha+'"></label>';
+      h+='<label class="cg-c"><input type="checkbox" data-utc="'+i+'"'+(it.utc?' checked':'')+'> Las horas están en UTC (se pasan a hora de Bogotá)</label>';
+      if(it.malas.length)h+='<p class="cg-av">'+pl(it.malas.length,'fila no se tomó','filas no se tomaron')+' por falta de vuelo u hora: '+lst(it.malas,8)+'.</p>';
+      if(it.sinPsn.length)h+='<p class="cg-av">Estas PSN no existen en el mapa y se dejaron vacías: '+lst(it.sinPsn,10)+'.</p>';
+      if(it.raro.length)h+='<p class="cg-av">'+pl(it.raro.length,'vuelo trae','vuelos traen')+' una PSN que no va con tus reglas de asignación: '+lst(it.raro,5)+'. Se respeta la del archivo.</p>';
+    }else if(it.k==='aviones'){if(!it.mal)h+='<p><b>'+pl(it.L.length,'avión','aviones')+'</b><br><small>Se cruzan con los datos en vivo, como los de OPAIN.</small></p>';}
+    else if(it.k==='tablero')h+='<p><b>'+pl(TBL.tvfAgrupa(it.L).length,'salida','salidas')+'</b> de hoy<br><small>'+it.L.filter(x=>x.s).length+' con sala.</small></p>';
+    if(it.mal)h+='<p class="cg-av">'+esc(it.mal[0].toUpperCase()+it.mal.slice(1))+(/[.:)]$/.test(it.mal)?'':'.')+'</p>';
+    if(it.T){const T=it.T,us=T.cam.filter(Boolean).length;
+      h+='<details class="cg-col" data-det="'+i+'"'+(it.ab||it.mal?' open':'')+'><summary>Columnas: '+us+' usadas'+(T.cab.filter((x,j)=>x&&!T.cam[j]).length?', '+T.cab.filter((x,j)=>x&&!T.cam[j]).length+' sin usar':'')+'</summary><small>Si alguna quedó mal, cámbiala. La próxima vez que cargues un archivo con estos títulos se recuerda.</small><div>'+
+        T.cab.map((x,j)=>x?'<label><span title="'+esc((T.datos.find(r=>r[j])||[])[j]||'')+'">'+esc(x)+'<small>'+esc(((T.datos.find(r=>r[j])||[])[j]||'vacía').slice(0,24))+'</small></span><select data-col="'+i+'|'+j+'">'+ARCH.CAMPOS.map(([k,t])=>'<option value="'+k+'"'+(k===T.cam[j]?' selected':'')+'>'+t+'</option>').join('')+'</select></label>':'').join('')+'</div></details>';}
+    return'<li class="cg-it'+(it.mal?' mal':'')+'"><button type="button" class="cg-q" data-quita="'+i+'" aria-label="No cargar '+esc(it.nombre)+'">✕</button><h3>'+TIT[it.k]+'</h3><small class="cg-n">'+esc(it.nombre)+(it.hoja?' · hoja «'+esc(it.hoja)+'»':'')+'</small>'+h+'</li>';}
+  /* los PDF de NOTAM vienen en varias partes: se muestran y se cargan juntos */
+  function tarjetaNotam(L){const r=NOTAM.lista(L.map(x=>x.txt).join('\n\n'));L.r=r;
+    if(solo===null)solo=L.some(x=>x.pdf);
+    return'<li class="cg-it"><button type="button" class="cg-q" data-quitan aria-label="No cargar los NOTAM">✕</button><h3>'+TIT.notam+'</h3><small class="cg-n">'+esc([...new Set(L.map(x=>x.nombre))].join(', '))+'</small><p><b>'+pl(r.lista.length,'NOTAM','NOTAM')+' de El Dorado</b>'+(r.fuera.length?'<br><small>'+r.fuera.length+' de otros aeropuertos no se toman.</small>':'')+'</p>'+
+      (r.malos.length?'<p class="cg-av">No pude leer '+r.malos.length+': '+lst(r.malos,8)+'. Revísalos en la lista oficial.</p>':'')+
+      '<label class="cg-c"><input type="checkbox" id="cgSolo"'+(solo?' checked':'')+'> Es la lista completa: reemplaza la que está</label></li>';}
+  const buenos=()=>IT.filter(x=>!x.mal&&x.k!=='no');
+  const diasDe=L=>{const o={};for(const it of L)for(const y of it.filas){const p=(k,t)=>{const d=perISO(t);o[d]=o[d]||{A:0,D:0,T:0};o[d][k]++;};if(y.k!=='D'&&y.ti)p('A',y.ti);if((y.k==='D'||y.k==='R')&&y.to)p('D',y.to);if(y.k==='T')p('T',y.tt);}return o;};
+  function pinta(){
+    const nt=IT.filter(x=>x.k==='notam');let h='',ya=false;
+    IT.forEach((it,i)=>{if(it.k!=='notam')h+=tarjeta(it,i);else if(!ya){ya=true;h+=tarjetaNotam(nt);}});
+    Q('#cgLista').innerHTML=h;
+    const B=buenos(),v=B.filter(x=>x.k==='vuelos'),D=diasDe(v),cho=cgUsa()?Object.keys(D).filter(d=>CG.dias[d]):[];
+    Q('#cgPie').innerHTML=(cho.length?'<fieldset><legend>Ya tenías vuelos cargados de '+(cho.length===1?fd(cho[0]):cho.length+' de estos días')+'</legend><label><input type="radio" name="cgM" value="cambia"'+(modoV==='cambia'?' checked':'')+'> Reemplazarlos</label><label><input type="radio" name="cgM" value="suma"'+(modoV==='suma'?' checked':'')+'> Sumar estos a los que hay</label></fieldset>':'')+
+      (B.length?'<button type="button" class="pri" id="cgVa">Cargar '+(IT.length>B.length||B.length>1?'lo que se entendió':'estos datos')+'</button><button type="button" id="cgNo">Descartar</button>':IT.length?'<button type="button" id="cgNo">Quitar de la lista</button>':'');
+    guardado();}
+  /* lo que ya está cargado en este equipo, con cómo quitarlo */
+  function guardado(){
+    const L=[],ds=Object.keys(CG.dias).sort(),tb=lee(TK,null),nm=NOTAM.estado().mio,ar=(PERFILES||[]).filter(f=>f.cg).map(f=>f.n);
+    if(cgUsa())L.push(['vuelos','✈️ '+pl(PERVUE.length,'fila de vuelos','filas de vuelos')+', '+rg(ds[0],ds[ds.length-1]),[...new Set(ar)].join(', ').slice(0,160)]);
+    else if(PERVUE&&PERVUE.length)L.push(['vuelos','✈️ '+pl(PERVUE.length,'fila de vuelos','filas de vuelos'),'Solo se usan en el análisis de un periodo, en Ocupación. Vuelve a cargarlas aquí para verlas en todas las secciones.']);
+    if(nm)L.push(['notam','📢 '+pl(nm.lista.length,'NOTAM cargado por ti','NOTAM cargados por ti'),nm.fuente]);
+    if(tb&&tb.filas)L.push(['tablero','🛫 '+pl(TBL.tvfAgrupa(tb.filas).length,'salida','salidas')+' del tablero','Del '+fvLarga(tb.t)]);
+    if(VIVO.op&&VIVO.op.length)L.push(['aviones','📡 '+pl(VIVO.op.length,'avión parqueado','aviones parqueados'),VIVO.opNom]);
+    Q('#cgYa').innerHTML=L.length?'<h3>Cargado en este equipo</h3><ul>'+L.map(([k,t,s])=>'<li><span><b>'+esc(t)+'</b>'+(s?'<small>'+esc(s)+'</small>':'')+'</span><button type="button" data-borra="'+k+'">Quitar</button></li>').join('')+'</ul>':'';}
+
+  /* ---------- guardar ---------- */
+  function ponVuelos(L){
+    const nuevas=L.flatMap(x=>x.filas),D=diasDe(L),antes=PERVUE,antF=PERFILES;
+    let base=cgUsa()?(PERVUE||[]).map(perFilaVieja).filter(Boolean):[]; /* lo de versiones anteriores (banco, internet) no se mezcla */
+    if(modoV==='cambia')base=base.filter(r=>!((r.k!=='D'&&r.ti&&(D[perISO(r.ti)]||{}).A)||((r.k==='D'||r.k==='R')&&r.to&&(D[perISO(r.to)]||{}).D)||(r.k==='T'&&(D[perISO(r.tt)]||{}).T)));
+    const vis=new Set(base.map(perClave));let rep=0;for(const r of nuevas){const k=perClave(r)+(r.k==='T'?r.tt+r.psn:'');if(vis.has(k)){rep++;continue;}vis.add(k);base.push(r);}
+    const met=L.map(x=>({n:x.nombre+(x.hoja?' ('+x.hoja+')':''),cg:1,leidas:x.T.datos.length,filas:x.filas.length,ini:x.d[0],fin:x.d[x.d.length-1],
+      cols:Object.fromEntries(x.T.cam.map((c,i)=>[c,x.T.cab[i]]).filter(y=>y[0])),sin:x.T.cab.filter((h,i)=>h&&!x.T.cam[i]).slice(0,20),tipos:x.filas.reduce((o,y)=>(o[y.k]=(o[y.k]||0)+1,o),{}),t:Date.now()}));
+    /* o cabe todo o no cambia nada: el navegador guarda unos 5 MB por sitio */
+    const v0=localStorage.getItem(PERK+'_v');
+    try{localStorage.setItem(PERK+'_v',JSON.stringify(base));}catch(e){try{if(v0!==null)localStorage.setItem(PERK+'_v',v0);}catch(x){}
+      throw Error('No cupieron '+pl(base.length,'fila','filas')+' en la memoria de este navegador. No cambié nada: carga menos días a la vez o quita lo que ya no uses.');}
+    const nom=new Set(met.map(m=>m.n));PERFILES=(cgUsa()&&antF||[]).filter(f=>f.cg&&!nom.has(f.n)).concat(met);
+    PERVUE=base;PERROT=null;PERCRUCE=null;perGuardaFil();
+    CG={on:1,ts:Math.floor(Date.now()/1000),dia:'',dias:diasDe([{filas:base}])};
+    const ds=Object.keys(D).sort(),h=hoy();CG.dia=D[h]?h:ds.slice().sort((a,b)=>(D[b].A+D[b].D)-(D[a].A+D[a].D)||(a<b?-1:1))[0]; /* hoy si viene; si no, el día con más vuelos */
+    guardaCG();
+    /* el análisis del periodo toma los días de estos archivos */
+    PER.ini=ds[0];PER.fin=ds[ds.length-1];if((perMedianoche(PER.fin)-perMedianoche(PER.ini))/86400>=PER_MAX_DIAS)PER.ini=perISO(perMedianoche(PER.fin)-(PER_MAX_DIAS-1)*86400);
+    PER.fuente='archivo';PER.auto=false;perGuarda();
+    /* las simulaciones y la terminal pasan a los vuelos reales, que ya llevan estos */
+    for(const k of ['psn_v154_sim','psn_v125_sim'])try{localStorage.setItem(k,JSON.stringify(Object.assign(lee(k,{}),{src:'real'})));}catch(e){}
+    if(D[h])try{localStorage.setItem('psn_v160_term','hoy');}catch(e){}
+    /* salas: para los días pasados y, si son de hoy, como tablero */
+    const S=nuevas.filter(y=>y.to&&y.p&&y.v);
+    if(S.length)salhGuarda(S.map(y=>({t:y.tk||y.to,v:y.v,s:y.p,d:y.ds||''})),'archivo');
+    const t=Date.now()/1000,P2=S.filter(y=>y.to>t-3600&&y.to<t+14*3600);
+    if(P2.length&&TBL.vuelo(P2[0].v))ponTablero(P2.map(y=>({min:operMin(perHMde(y.to)),v:[y.v.replace(/\s/g,'')],d:y.ds||'',s:y.p})),1);
+    return{n:nuevas.length-rep,rep,ds};}
+  const guardaCG=()=>{try{localStorage.setItem(CGK,JSON.stringify(CG));}catch(e){}try{__touch();}catch(e){}};
+  const ponTablero=(f,arch)=>localStorage.setItem(TK,JSON.stringify({t:Math.round(Date.now()/1000),filas:f,...(arch?{arch:1}:{})}));
+  function rehace(){
+    SEMR.rot=null;SEMR.filas=null;RD_HOY=null;SEMR.ver++;if(!SEMR.j)SEMR.prom=null;
+    try{perSyncUI();}catch(e){}
+    const v=()=>{try{semrRefresca();}catch(e){}};if(SEMR.j)v();else semrTrae(true).then(v);}
+  function guarda(){
+    const B=buenos(),h=[],ir=[],mal=[];
+    const v=B.filter(x=>x.k==='vuelos'),n=B.filter(x=>x.k==='notam'),t=B.filter(x=>x.k==='tablero'),a=B.filter(x=>x.k==='aviones');let hecho=new Set();
+    /* se recuerdan las columnas corregidas a mano */
+    const K=lee(KCOL,{});let ck=0;for(const x of B)if(x.T&&x.mano){K[ARCH.firma(x.T.cab)]=x.T.cam;ck=1;}
+    if(ck)try{localStorage.setItem(KCOL,JSON.stringify(Object.fromEntries(Object.entries(K).slice(-30))));}catch(e){}
+    if(v.length)try{const r=ponVuelos(v);h.push('<b>'+pl(r.n,'fila de vuelos','filas de vuelos')+'</b> del '+rg(r.ds[0],r.ds[r.ds.length-1])+(r.rep?' ('+r.rep+' ya estaban)':'')+'.');v.forEach(x=>hecho.add(x));
+      ir.push(['sim','','🎮 Simulación 3D'],r.ds.includes(hoy())?['linea','hoy','⏱️ Línea del tiempo']:['linea','per=0','⏱️ Línea del tiempo'],['ocu','periodo','🛩️ Análisis de ocupación'],['plat','','🛞 Plataforma']);if(r.ds.some(d=>Math.abs(perMedianoche(d)-perMedianoche(hoy()))<=86400))ir.push(['turno','','🧭 Centro de turno']);}catch(e){mal.push(e.message);}
+    if(n.length)try{const r=NOTAM.lista(n.map(x=>x.txt).join('\n\n')),sg=solo?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
+      NOTAM.guarda(r.lista.concat(sg),solo?'solo':'suma',[...new Set(n.map(x=>x.nombre))].join(', '),r.baja);
+      h.push('<b>'+pl(r.lista.length,'NOTAM','NOTAM')+'</b> de El Dorado.'+(sg.length?' Conservé '+lst(sg.map(x=>x.n),6)+', de una serie que no viene en estos archivos y que sigue vigente.':''));ir.push(['notam','','📢 NOTAM']);n.forEach(x=>hecho.add(x));}catch(e){mal.push('Los NOTAM no se pudieron guardar en este navegador.');}
+    if(t.length)try{const f=t.flatMap(x=>x.L),t0=Date.now()/1000;ponTablero(f);salhGuarda(TBL.tvfAgrupa(f).map(x=>({t:TBL.epochDe(x.min,t0),v:x.v,s:x.s,d:x.d})),'tablero');h.push('<b>'+pl(TBL.tvfAgrupa(f).length,'salida','salidas')+'</b> del tablero.');ir.push(['vivo','','🔴 Tiempo real']);t.forEach(x=>hecho.add(x));}catch(e){mal.push('El tablero no se pudo guardar en este navegador.');}
+    if(a.length){VIVO.op=a.flatMap(x=>x.L);VIVO.opNom=a.map(x=>x.nombre).join(', ');vivoGuarda();h.push('<b>'+pl(VIVO.op.length,'avión parqueado','aviones parqueados')+'</b>.');ir.push(['vivo','','🔴 Tiempo real']);a.forEach(x=>hecho.add(x));}
+    IT=IT.filter(x=>!hecho.has(x));modoV='cambia';solo=null;
+    const vis=new Set(),R=Q('#cgOk');R.hidden=false;
+    R.innerHTML=(h.length?'<p>✔ Cargado: '+h.join(' ')+'</p>':'')+mal.map(m=>'<p class="cg-av">'+esc(m)+'</p>').join('')+(ir.length?'<p>Míralo en:</p><div class="cg-ir">'+ir.filter(x=>!vis.has(x[0])&&vis.add(x[0])).map(([m,q,s])=>'<button type="button" data-ir="'+m+'|'+q+'">'+s+'</button>').join('')+'</div>':'');
+    pinta();if(h.length)rehace();
+    if(t.length||a.length)RECARGA=PAGINA==='vivo';if(PAGINA==='notam'&&n.length||v.length&&(EN_PLAT||PAGINA==='vivo'))RECARGA=true;
+    R.scrollIntoView({block:'nearest'});}
+  let RECARGA=false; /* la sección abierta leyó sus datos al entrar: al cerrar la ventana se vuelve a abrir con los nuevos */
+  function borra(k){
+    if(k==='vuelos'){PERVUE=null;PERROT=null;PERCRUCE=null;PERFILES=null;perGuardaFil();perGuardaVue();CG={on:0,ts:0,dia:'',dias:{}};guardaCG();PER.fuente='banco';PER.auto=false;perGuarda();const t=lee(TK,null);if(t&&t.arch)localStorage.removeItem(TK);rehace();if(EN_PLAT||PAGINA==='vivo')RECARGA=true;}
+    else if(k==='notam'){NOTAM.quita();if(PAGINA==='notam')RECARGA=true;}
+    else if(k==='tablero'){localStorage.removeItem(TK);if(PAGINA==='vivo')RECARGA=true;}
+    else{VIVO.op=null;VIVO.opNom='';vivoGuarda();if(PAGINA==='vivo')RECARGA=true;}
+    Q('#cgOk').hidden=true;pinta();toast('Listo, se quitó.');}
+  function va(m,q){if(m===PAGINA||m==='turno'&&PAGINA==='turno'){history.replaceState(null,'',location.pathname+(q?'#'+q:''));location.reload();return;}irPagina(m,q);}
+
+  function arma(){
+    dl=document.createElement('dialog');dl.className='cg';dl.setAttribute('aria-labelledby','cgT');
+    dl.innerHTML='<div class="cg-cab"><h2 id="cgT">📂 Cargar archivos</h2><button type="button" id="cgX" aria-label="Cerrar">✕</button></div><div class="cg-cu">'+
+      '<label class="cg-z" id="cgZ"><b>Elige los archivos o arrástralos aquí</b><span>Vuelos, PSN asignadas, salas, traslados, NOTAM o tablero de salidas. En Excel, CSV, PDF o texto; puedes elegir varios.</span><input type="file" id="cgF" multiple accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt,.json,.pdf,.html,.htm,application/pdf,text/*"></label>'+
+      '<details class="cg-pg"><summary>Pegar en vez de cargar</summary><textarea id="cgTx" rows="4" aria-label="Datos pegados" placeholder="Pega celdas de Excel con sus títulos, el tablero de salidas o el texto de los NOTAM"></textarea><button type="button" id="cgLee">Leer lo pegado</button></details>'+
+      '<div id="cgOk" role="status" hidden></div><ul id="cgLista"></ul><div id="cgPie"></div><div id="cgYa"></div>'+
+      '<p class="cg-no">Los datos quedan solo en este equipo: no se suben a internet. <a href="../ocupacion/plantilla-vuelos.xlsx" download>Descargar una plantilla de Excel</a></p></div>';
+    document.body.append(dl);
+    const Z=Q('#cgZ');
+    Q('#cgF').onchange=e=>{const f=[...e.target.files];e.target.value='';recibe(f);};
+    for(const ev of ['dragenter','dragover'])dl.addEventListener(ev,e=>{e.preventDefault();Z.classList.add('en');});
+    dl.addEventListener('dragleave',e=>{if(!dl.contains(e.relatedTarget))Z.classList.remove('en');});
+    dl.addEventListener('drop',e=>{e.preventDefault();Z.classList.remove('en');recibe(e.dataTransfer.files);});
+    Q('#cgLee').onclick=()=>{const t=Q('#cgTx').value;if(!t.trim())return toast('Pega primero los datos.',true);Q('#cgTx').value='';recibe([{name:'texto pegado',texto:t}]);};
+    Q('#cgX').onclick=()=>dl.close();
+    dl.addEventListener('close',()=>{if(RECARGA){history.replaceState(null,'',location.pathname);location.reload();}});
+    dl.addEventListener('keydown',e=>e.stopPropagation());
+    dl.addEventListener('toggle',e=>{const i=e.target.dataset&&e.target.dataset.det;if(i!==undefined&&IT[i])IT[i].ab=e.target.open;},true);
+    dl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+      if(d.quita!==undefined){IT.splice(+d.quita,1);pinta();}else if('quitan' in d){IT=IT.filter(x=>x.k!=='notam');pinta();}
+      else if(b.id==='cgVa')guarda();else if(b.id==='cgNo'){IT=[];pinta();}else if(d.borra)borra(d.borra);else if(d.ir){const [m,q]=d.ir.split('|');RECARGA=false;va(m,q);}});
+    dl.addEventListener('change',e=>{const x=e.target,d=x.dataset;
+      if(d.fe!==undefined){if(x.value){IT[d.fe].fecha=x.value;calcula(IT[d.fe]);pinta();}}
+      else if(d.utc!==undefined){IT[d.utc].utc=x.checked;calcula(IT[d.utc]);pinta();}
+      else if(x.name==='cgM')modoV=x.value;else if(x.id==='cgSolo')solo=x.checked;
+      else if(d.col){const [i,j]=d.col.split('|'),it=IT[i];it.T.cam[j]=x.value;it.mano=1;it.ab=true;
+        /* una sola columna por dato, menos las horas */
+        if(x.value&&!/^(llegada|salida|ldt|ibt|obt|tot|hora)$/.test(x.value))it.T.cam.forEach((c,q)=>{if(q!=j&&c===x.value)it.T.cam[q]='';});
+        it.k=ARCH.clase(it.T)||'vuelos';it.pideF=it.k==='vuelos'&&!ARCH.tieneF(it.T)&&!it.T.fecha;delete it.mal;calcula(it);pinta();}});
+  }
+  function abre(L){if(!dl)arma();pinta();if(!dl.open)dl.showModal();if(L&&L.length)recibe(L);}
+  window.__cargar={abre,recibe,entiende,guarda,get IT(){return IT;}};
+  if(window.SOLO_INFORME)return;
+
+  /* ---------- dónde está el botón ---------- */
+  const l=$('modoLista'),ini=l&&l.querySelector('[data-m="inicio"]');
+  if(ini){const b=document.createElement('button');b.type='button';b.id='cgAbre';b.title='Cargar vuelos, PSN, salas, NOTAM o el tablero desde un archivo';b.setAttribute('role','menuitem');
+    b.innerHTML='📂<span class="mlbl"> Cargar archivos</span>';b.onclick=()=>{$('modoRow').classList.remove('abierto');$('modoTog').setAttribute('aria-expanded','false');abre();};
+    l.insertBefore(b,l.firstChild);}
+  setTimeout(()=>{ /* los botones viejos de Ocupación abren esta misma ventana */
+    for(const id of ['cargaNuevo','cargaAdd'])if($(id))$(id).onclick=()=>abre();
+    const b0=$('cargaBorra');if(b0)b0.onclick=()=>{if(!dl)arma();borra('vuelos');};
+    const pb=$('perBorra');if(pb&&b0)pb.onclick=b0.onclick;
+    const pa=document.querySelector('#perFuente [data-f="archivo"]');if(pa)pa.addEventListener('click',e=>{if(PERVUE&&PERVUE.length)return;e.stopImmediatePropagation();abre();},true);
+    if(PIDE){try{window.__guia&&__guia.cierra();}catch(e){}history.replaceState(null,'',location.pathname);abre();}
+  },0);
 })();
 /* ===================== v160: INTERIOR DE LA TERMINAL (página terminal/) =====================
    Un marco con terminal/interior.html (el modelo de src/terminal/3d/, armado con tools/terminal3d.sh dentro de la app de Swing gate) y

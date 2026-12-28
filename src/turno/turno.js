@@ -204,7 +204,7 @@ function mete(L){
     const e=S.plan.find(m=>(mismoV(m.vs,x.vs)&&Math.abs(m.t1-x.t1)<4*H)||(mismoV(m.v,x.v)&&Math.abs(m.t0-x.t0)<4*H)||(mismaM(m.mat,x.mat)&&cruzan(m,x)));
     if(!e){S.plan.push(Object.assign({id:nid()},x));n++;continue;}
     for(const k in x)if(x[k]&&!e[k]&&k!=='sup')e[k]=x[k];
-    if(x.src!=='vivo'){if(!x.sup0&&x.t0<x.t1)e.t0=x.t0;if(!x.sup){e.t1=x.t1;delete e.sup;}if(x.psn&&x.src==='archivo')e.psn=x.psn;}
+    if(x.src!=='vivo'){if(!x.sup0&&x.t0<x.t1)e.t0=x.t0;if(!x.sup){e.t1=x.t1;delete e.sup;}if(x.psn&&x.src==='archivo'){e.psn=x.psn;e.psnF=1;delete e.prop;}if(e.au&&x.src==='archivo')e.fijo=1;}
     if(e.t1<=e.t0)e.t1=e.t0+durMin(catM(e));u++;}
   return{n,u};}
 function deVivo(){const t=ahora();return LV.l.map(a=>{const t0=Math.floor(Math.min(a.desde||a.visto||t,LV.epoch)/300)*300,c=a.cat;let t1=r5(t0+durMin(c));if(t1<t+15*60)t1=Math.ceil((t+30*60)/300)*300;
@@ -221,20 +221,16 @@ function deTablero(filas,t0){
     const l=S.plan.concat(o);x.psn=cand.filter(id=>cabe(id,x)).sort((a,b)=>evalua(Object.assign({},x,{psn:a}),l).filter(q=>q.s==='mal').length-evalua(Object.assign({},x,{psn:b}),l).filter(q=>q.s==='mal').length)[0]||'';
     o.push(x);}
   return{o,nada};}
-/* archivo CSV / JSON o celdas pegadas de Excel, con los nombres de columna de Ocupación */
-function deArchivo(txt){
-  txt=String(txt||'').replace(/^\uFEFF/,'').trim();let F=[],mal=0;
-  if(/^[\[{]/.test(txt)){const j=JSON.parse(txt);F=Array.isArray(j)?j:(j.plan||j.filas||j.vuelos||j.data||[]);}
-  else{const l0=txt.split('\n')[0],n=s=>l0.split(s).length-1,sp=n('\t')?'\t':n(';')>n(',')?';':',';
-    const L=txt.split(/\r?\n/).filter(x=>x.trim()).map(l=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const k=l[i];if(k==='"'){if(q&&l[i+1]==='"'){c+='"';i++;}else q=!q;}else if(k===sp&&!q){o.push(c.trim());c='';}else c+=k;}o.push(c.trim());return o;});
-    const cab=L.shift()||[];F=L.map(f=>{const o={};cab.forEach((h,i)=>{if(h)o[h]=f[i];});return o;});}
-  const w=W(),R=[];
-  for(const f0 of F){let f=f0;const tieneF=Object.keys(f0).some(k=>PER_COLS.fecha.includes(perColKey(k))&&f0[k]);
-    if(!tieneF)f=Object.assign({fecha:S.cfg.dia},f0);
-    let r=null;try{r=perNormVuelo(f);}catch(e){}
-    if(!r||r.k==='T'){mal++;continue;}
-    if(!tieneF&&!/\d{4}-\d\d-\d\d|\/\d{4}/.test(Object.values(f0).join(' '))){const t=r.to||r.ti;if(t<w.a-2*H){if(r.to)r.to+=DIA;if(r.ti)r.ti+=DIA;}}
-    R.push(r);}
+/* v165: Excel, CSV, JSON o celdas pegadas: a = lo que devuelve ARCH (src/js/42d-leer-archivos.js) */
+function deArchivo(a){
+  let R=[],mal=0,filas=0;const w=W(),H0=a.hojas||(a.json?[{n:'',f:ARCH.deJson(a.json)||[]}]:[]);
+  for(const h of H0){const T=ARCH.tabla(h.f,{nombre:a.nombre==='texto'?'':a.nombre,hoja:h.n});if(!T||ARCH.clase(T)!=='vuelos')continue;
+    const conF=ARCH.tieneF(T)||T.fecha,r=ARCH.vuelos(T,{fecha:conF?'':S.cfg.dia});filas+=T.datos.length;mal+=r.malas.length;
+    /* sin fecha, son del turno: lo de la madrugada en un turno de noche es del día siguiente */
+    if(!conF)for(const x of r.filas)if((x.to||x.ti)<w.a-2*H){if(x.to)x.to+=DIA;if(x.ti)x.ti+=DIA;}
+    R=R.concat(r.filas);}
+  return Object.assign(deFilas(R),{mal:mal+R.filter(r=>r.k==='T').length,filas});}
+function deFilas(R){
   /* llegadas y salidas en filas distintas: se juntan por matrícula o, si no hay, por PSN */
   const A=R.filter(r=>r.k==='A').sort((a,b)=>a.ti-b.ti),o=[];
   const pon=(a,d)=>{const m=(d&&d.m)||(a&&a.m)||'',z=(d||a).z,x={v:fv(a&&a.vin||''),vs:fv(d&&d.v||''),mat:(d&&d.mat)||(a&&a.mat)||'',m:modelGroups[m]?m:'',psn:(a&&(a.pi||a.psn))||(d&&d.psn)||'',op:z==='t2'?'nal':z,src:'archivo'};
@@ -246,7 +242,14 @@ function deArchivo(txt){
     A.forEach((a,j)=>{if(a.ti<d.to&&d.to-a.ti<DIA&&(d.mat&&a.mat?a.mat===d.mat:d.psn&&a.psn===d.psn&&d.to-a.ti<8*H))i=j;});
     pon(i>=0?A.splice(i,1)[0]:null,d);}
   for(const a of A)pon(a,null);
-  return{o,mal,filas:F.length};}
+  return{o};}
+/* v165: los vuelos que se cargaron con «📂 Cargar archivos» en las otras secciones entran solos, una vez por carga */
+function deCarga(){
+  let c=null,L=null;try{c=JSON.parse(localStorage.getItem('psn_v165_carga')||'null');if(!c||!c.on||!c.ts||c.ts===S.cfg.cg)return;L=JSON.parse(localStorage.getItem('psn_v76_per_v')||'null');}catch(e){return;}
+  if(hayEj()||!Array.isArray(L))return;
+  const t=ahora(),x=deFilas(L.filter(r=>r&&r.k&&r.k!=='T'&&(r.to||r.ti)>t-8*H&&(r.ti||r.to)<t+40*H)).o.filter(m=>m.t1>t-H);
+  S.cfg.cg=c.ts;guarda('cfg');if(!x.length)return;
+  antes();const r=mete(x);guarda('plan');pinta();avisa('Entraron '+(r.n+r.u)+' movimientos de los archivos que cargaste.','Deshacer',deshace);}
 function deEjemplo(){
   const w=W(),o=[];
   for(const [h,v,i,s,z,m] of EJEMPLO){const x=+h.slice(0,2)*60+ +h.slice(3),b=mantTs(S.cfg.dia);let t1=b+x*60;if(t1<w.a)t1+=DIA;if(t1>w.b+H)continue;
@@ -468,20 +471,20 @@ function dTraer(){
   const tb=leeTab(),w=W();
   abre('Traer vuelos al plan','<div class="ops2">'+dAuto()+'<section><h3>🔴 Lo que se ve en vivo</h3><p class="fuente">'+(vivoSirve()?LV.l.length+' aviones parqueados, foto de las '+hm(LV.epoch)+'. La salida queda supuesta hasta que la confirmes.':LV.epoch?'La última foto es de las '+hmd(LV.epoch)+': está muy vieja para usarla.':'Todavía no hay foto en vivo.')+'</p>'+btn('trVivo','Traer los parqueados','pri',vivoSirve()&&LV.l.length?'':' disabled')+'</section>'+
    '<section><h3>🛫 Tablero de salidas</h3><p class="fuente">Copia la lista de salidas de la página del aeropuerto y pégala aquí. La PSN sale de la sala.</p>'+(tb?'<div class="fila">'+btn('trTab','Usar el que pegaste en Tiempo real ('+tb.filas.length+' salidas, '+hmd(tb.t)+')','pri')+'</div>':'')+'<textarea id="trT" rows="3" placeholder="Pega aquí el tablero" aria-label="Tablero de salidas"></textarea>'+btn('trTabP','Leer el tablero')+'</section>'+
-   '<section><h3>📄 Archivo o Excel</h3><p class="fuente">Copia las celdas de Excel con sus títulos y pégalas, o carga un CSV. Entiende columnas como vuelo llegada, vuelo, llegada, salida, PSN, sala, tipo y matrícula. Si no traen fecha, se toma el turno del '+dia(w.a)+'.</p><textarea id="trX" rows="3" placeholder="Pega aquí las celdas" aria-label="Celdas de Excel"></textarea><div class="fila">'+btn('trXls','Leer lo pegado')+btn('trArch','Cargar un CSV')+btn('trPlant','⬇ Plantilla')+'</div></section>'+
+   '<section><h3>📄 Archivo o Excel</h3><p class="fuente">Copia las celdas de Excel con sus títulos y pégalas, o carga el archivo de Excel o CSV. Entiende columnas como vuelo llegada, vuelo, llegada, salida, PSN, sala, tipo y matrícula. Si no traen fecha, se toma el turno del '+dia(w.a)+'.</p><textarea id="trX" rows="3" placeholder="Pega aquí las celdas" aria-label="Celdas de Excel"></textarea><div class="fila">'+btn('trXls','Leer lo pegado')+btn('trArch','Cargar un archivo')+btn('trPlant','⬇ Plantilla')+'</div></section>'+
    '<section><h3>🧪 Ejemplo</h3><p class="fuente">Un turno inventado a partir de vuelos públicos, para conocer la aplicación. Reemplaza lo que haya en el plan.</p>'+btn('ejemplo','Cargar el ejemplo')+'</section></div>',{
     trVivo:()=>{antes();traido(mete(deVivo()));},trTab:()=>tablero(tb.filas,tb.t),trTabP:()=>{const f=leeTablero($('trT').value);if(!f.length)return avisa('No encontré salidas en ese texto. Copia hora, vuelo, destino y sala.');tablero(f,ahora());},
-    trXls:()=>archivo($('trX').value),trArch:()=>elige('.csv,.txt,.tsv,.json',archivo),trPlant:()=>baja('plantilla-plan.csv',PLANT)});}
+    trXls:()=>{try{archivo(ARCH.deTexto($('trX').value,'texto'));}catch(e){avisa('No pude leer lo que pegaste.');}},trArch:()=>elige('.xlsx,.xlsm,.csv,.txt,.tsv,.json',archivo,1),trPlant:()=>baja('plantilla-plan.csv',PLANT)});}
 function tablero(f,t){antes();const y=JSON.stringify(S.plan),x=deTablero(f,t),en=S.plan.filter((m,i)=>JSON.stringify(JSON.parse(y)[i])!==JSON.stringify(m)).length,r=mete(x.o);r.u+=en;traido(r,x.nada?', '+x.nada+' ya habían salido':'');}
-function archivo(t){let x;try{x=deArchivo(t);}catch(e){return avisa('No pude leer ese archivo. Guárdalo como CSV o pega las celdas con sus títulos.');}
+function archivo(a){let x;try{x=deArchivo(a);}catch(e){return avisa('No pude leer ese archivo. Guárdalo como CSV o pega las celdas con sus títulos.');}
   if(!x.o.length)return avisa(x.filas?'Leí '+x.filas+' filas, pero ninguna trae vuelo y hora. Revisa los títulos de las columnas.':'No encontré filas.');
   antes();const r=mete(x.o),s=S.plan.filter(m=>m.psn==='').length;
   const l=x.o.map(m=>m.t0),w=W();if(!x.o.some(m=>m.t0<w.b&&m.t1>w.a)){const t=Math.min(...l);S.cfg.auto=0;const k=turnoDe(t);ponTurno(k,k==='n'&&minDe(t)<360?perISO(t-DIA):perISO(t));guarda('cfg');}
   traido(r,(x.mal?', '+x.mal+' filas no se entendieron':'')+(s?', '+s+' sin PSN':''));}
 const PLANT='\uFEFFVuelo llegada;Llegada;Vuelo;Salida;PSN;Tipo;Matrícula;Zona\r\nAV 9301;08:10;AV 9302;09:00;74;A320;HK-1234;nacional\r\nAV 25;07:30;AV 26;10:15;45;B788;;internacional\r\n';
 function baja(n,t,tp){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:(tp||'text/csv')+';charset=utf-8'}));a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
-let archFn=null;function elige(ac,fn){archFn=fn;const a=$('arch');a.accept=ac;a.value='';a.click();}
-$('arch').onchange=function(){const f=this.files[0];if(f)f.text().then(archFn,()=>avisa('No se pudo abrir el archivo.'));};
+let archFn=null,archT=0;function elige(ac,fn,tabla){archFn=fn;archT=tabla;const a=$('arch');a.accept=ac;a.value='';a.click();}
+$('arch').onchange=function(){const f=this.files[0];if(f)(archT?ARCH.abre(f):f.text()).then(archFn,e=>avisa('No se pudo abrir el archivo'+(archT&&e.message?': '+e.message:'')+'.'));};
 /* una celda que empieza por = + - @ se ejecutaría como fórmula en Excel */
 const celda=x=>{x=String(x==null?'':x);if(/^[=+\-@\t]/.test(x))x="'"+x;return/[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;};
 const csv=L=>'\uFEFF'+L.map(f=>f.map(celda).join(';')).join('\r\n')+'\r\n';
@@ -493,8 +496,8 @@ async function copia(t){try{await navigator.clipboard.writeText(t);return true;}
 function dNov(n){abre('Editar novedad','<form id="fNe" class="forma">'+campo('Tipo','<select name="k">'+NK.map(k=>'<option'+(k===n.k?' selected':'')+'>'+k+'</option>').join('')+'</select>')+campo('PSN o lugar',inp('psn',n.psn))+campo('Hora',inp('t',mantLocal(n.t),'type="datetime-local"'))+campo('Qué pasó','<textarea name="txt" rows="4">'+esc(n.txt)+'</textarea>','ancho')+'<label class="chk"><input type="checkbox" name="p"'+(n.p?' checked':'')+'> Urgente</label></form><div class="fila pie">'+btn('neG','Guardar','pri')+btn('neB','Borrar')+'</div>',{
   neG:()=>{const d=datosDe($('fNe'));if(!d.txt)return avisa('Escribe qué pasó.');Object.assign(n,{k:d.k,psn:d.psn,txt:d.txt,p:d.p?1:0,t:mantTs(d.t)||n.t});guarda('nov');cierra();pinta();},
   neB:()=>{const i=S.nov.indexOf(n);S.nov.splice(i,1);guarda('nov');cierra();pinta();avisa('Novedad borrada.','Deshacer',()=>{S.nov.splice(i,0,n);guarda('nov');pinta();});}});}
-const SITIOS=[['tiempo-real/','🔴 Operación en tiempo real'],['restricciones/','⚠️ Restricciones'],['ocupacion/','🛩️ Ocupación'],['linea-del-tiempo/','⏱️ Línea del tiempo'],['plataforma/','🛞 Plataforma y spots'],['simulacion/','🎮 Simulación 3D y X-Plane'],['notam/','📢 NOTAM del aeropuerto'],['https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/','🚪 Swing gate'],['https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/','📐 Estudio de restricciones'],['','🏠 Menú de inicio']];
-const dMenu=()=>abre('Menú','<nav class="menu">'+SITIOS.map(([u,t])=>'<a href="'+(/^http/.test(u)?u:'../'+u+(location.protocol==='file:'?'index.html':''))+'">'+t+'</a>').join('')+'</nav>');
+const SITIOS=[['ocupacion/#cargar','📂 Cargar archivos'],['tiempo-real/','🔴 Operación en tiempo real'],['restricciones/','⚠️ Restricciones'],['ocupacion/','🛩️ Ocupación'],['linea-del-tiempo/','⏱️ Línea del tiempo'],['plataforma/','🛞 Plataforma y spots'],['simulacion/','🎮 Simulación 3D y X-Plane'],['notam/','📢 NOTAM del aeropuerto'],['https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/','🚪 Swing gate'],['https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/','📐 Estudio de restricciones'],['','🏠 Menú de inicio']];
+const dMenu=()=>abre('Menú','<nav class="menu">'+SITIOS.map(([u,t])=>'<a href="'+(/^http/.test(u)?u:'../'+(location.protocol==='file:'?u.replace(/(#.*)?$/,'index.html$1'):u))+'">'+t+'</a>').join('')+'</nav>');
 
 /* ---------- qué hace cada botón ---------- */
 const de=v=>S.plan.find(m=>m.id===v);
@@ -592,7 +595,7 @@ function tema(d){document.documentElement.classList.toggle('dark',d);document.do
 $('tema').onclick=()=>{const d=!document.documentElement.classList.contains('dark');try{localStorage.setItem(ESTILO.TKEY,d?'1':'0');}catch(e){}tema(d);};
 tema(ESTILO.oscuroGuardado());
 {const h=location.hash.slice(1);if(HOJAS[h])tab=h;if(S.cron.some(x=>!x.t1))DV='cron';}
-pinta();reloj();TXT.inicia('../');
+pinta();reloj();TXT.inicia('../');deCarga();
 try{if(!localStorage.getItem(GK))guia();}catch(e){}
 setInterval(reloj,1000);
 /* cada minuto cambia lo que es «ahora»; no se repinta mientras se escribe o hay una ventana abierta */

@@ -88,6 +88,7 @@ function rdRotDe(icao){const t=Date.now()/1000,m=String(icao||'').toUpperCase();
 
 /* de dónde salen los vuelos de un periodo armado, para decirlo en pantalla */
 function rdFuente(D){if(D.fuente!=='propios')return'banco de pruebas';if(!D.robot)return'datos propios';
+  if(cgUsa()&&Object.keys(CG.dias).some(d=>{const x=perMedianoche(d);return x<D.t0+D.n*D.paso&&x+86400>D.t0;}))return'tus archivos, completados con la operación real';
   const t=Date.now()/1000;return D.t0>t?'vuelos esperados':D.t0+D.n*D.paso>t&&RDAT.it?'operación real hasta ahora y vuelos esperados después':'operación real';}
 
 /* ---------- línea del tiempo: «Hoy y mañana» ---------- */
@@ -167,4 +168,4 @@ if(PAGINA==='vivo')(function(){
 })();
 /* días que faltan por volar y se pueden simular en Plataforma */
 function rdFuturo(){if(!RDAT.it)return[];const h=perISO(Date.now()/1000);
-  return Object.keys(RDAT.it.dias).filter(d=>d>h).sort().map(d=>({d,n:rdL(RDAT.it.dias[d].ll).length+rdL(RDAT.it.dias[d].sa).length,esp:1}));}
+  return Object.keys(RDAT.it.dias).filter(d=>d>h&&!(cgUsa()&&CG.dias[d])).sort().map(d=>({d,n:rdL(RDAT.it.dias[d].ll).length+rdL(RDAT.it.dias[d].sa).length,esp:1}));}
