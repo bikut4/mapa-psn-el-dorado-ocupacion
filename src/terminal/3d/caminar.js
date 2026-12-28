@@ -40,10 +40,10 @@ export class Caminar{
   cerrada(id){return this.E.TR.PID[id]?!this.E.pasaT(id):this.E.puertas[id].ab<.55}
   /* ¿algo ocupa ese lugar a la altura del cuerpo? Devuelve la puerta si es una puerta cerrada */
   choca(x,z,y,r=R){if(this.muro(x,z,y,r))return 1;const q=this.fijo(x,z,y,r,true);return q&&q!==1&&(!this.cerrada(q)||this.libre&&this.libre(q))?0:q}
-  muro(x,z,y,r){const L=this.C.get(Math.floor(x/2)*1000+Math.floor(z/2));if(L)for(const m of L)if(x>m[0]-r&&x<m[1]+r&&z>m[2]-r&&z<m[3]+r&&y+.32<m[5]&&y+1.6>m[4])return true;return false}
+  muro(x,z,y,r){const L=this.C.get(Math.floor(x/2)*1000+Math.floor(z/2));if(L)for(const m of L)if(x>m[0]-r&&x<m[1]+r&&z>m[2]-r&&z<m[3]+r&&y+.32<m[5]&&y+1.6>m[4]){const q=m[6];if(q){/* pared en diagonal */const dx=x-q.x,dz=z-q.z;if(Math.abs(dx*q.c+dz*q.s)>q.hl+r||Math.abs(dz*q.c-dx*q.s)>q.hg+r)continue}return true}return false}
   /* 1 = pared o tabique; el nombre de la puerta si el punto queda en su paso; 0 = libre */
   fijo(x,z,y,r=R,ya){if(!ya&&this.muro(x,z,y,r))return 1;
-    const PS=this.E.TR&&this.E.TR.pasosEn(x,z);if(PS)for(const d of PS){if(Math.abs(y-d.y)>1.2)continue;const u=d.e==='x'?z-d.z:x-d.x,v=d.e==='x'?x-d.x:z-d.z;if(Math.abs(v)<.12+r&&Math.abs(u)<d.a/2+r)return d.id}
+    const PS=this.E.TR&&this.E.TR.pasosEn(x,z);if(PS)for(const d of PS){if(Math.abs(y-d.y)>1.2)continue;const dx=x-d.x,dz=z-d.z;if(Math.abs(dx*d.nx+dz*d.nz)<.12+r&&Math.abs(dx*d.nz-dz*d.nx)<d.a/2+r)return d.id}
     if(x<-2||x>152||Math.abs(z)>16)return 0;
     for(const id of LP){const d=TODAS[id],Y=ALTA(id)?Y8:Y47;if(Math.abs(y-Y)>1.2)continue;const u=d.e==='x'?z-d.z:x-d.x,v=d.e==='x'?x-d.x:z-d.z;if(Math.abs(v)>.09+r||Math.abs(u)>d.a/2+r)continue;const w=Math.min(1.05,d.a/2-.15);if(d.a/2-w>.2&&Math.abs(u)>w-r)return 1;return id}
     return 0}

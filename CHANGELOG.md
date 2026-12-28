@@ -1,5 +1,17 @@
 # Historial
 
+## v161 — La terminal, corregida con información de 2026
+- **Se rehízo la distribución del interior** con el directorio y el mapa públicos de El Dorado (diciembre de 2026), las guías «El Dorado a tu
+  ritmo», notas de prensa, fotos y videos de 2025 y 2026, y la foto aérea de Bogotá 2025.
+- **Puertas de la calle**: nueve en el piso 2, once en el piso 1 y cuatro en la Terminal 2, cada una frente a lo que atiende.
+- **Filtros y migración**: control de pasabordo, rayos X y migración de salida en su sitio, con Biomig. Inmigración queda en el entrepiso, y la
+  aduana tiene canal verde y canal rojo.
+- **Mostradores**: islas de Avianca y LATAM, autoservicio y el mostrador largo internacional. Terminal 2 con SATENA, Clic y los suyos.
+- **Tiendas y restaurantes** con su nombre real y en su zona: hall, muelles, Duty Free y las plazoletas del piso 3.
+- **Equipaje**: bandas 1 a 6 internacionales y 7 a 13 nacionales, más la de la Terminal 2, que ahora tiene su filtro G, el filtro H arriba,
+  las pasarelas y sus salas.
+- **Sigue siendo aproximado**: no hay un plano oficial público con medidas. En «ⓘ Fuentes» dice qué tiene dato y qué es supuesto.
+
 ## v160 — El aeropuerto por dentro
 - **Sección nueva, «Interior de la terminal».** La Terminal 1 y la Terminal 2 por dentro, en 3D, para caminar libremente: andenes y puertas
   de la calle, check-in, filtros de seguridad, emigración, Duty Free, salas y muelles, plazoleta de comidas, inmigración, reclamo de equipaje,

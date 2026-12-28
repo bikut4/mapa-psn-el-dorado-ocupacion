@@ -15,7 +15,7 @@ import {Plataforma} from './plataforma.js';
 import {tipoDe} from './avion.js';
 import {creaAndar} from './andar.js';
 import {SERV} from './interior.js';
-import {LARGO,Y47,DY,PTA,ESCL,LIBRES,EMER8,PPU,PSALA,PUENTE,SALA} from './geo.js';
+import {en,LARGO,Y47,DY,PTA,ESCL,LIBRES,EMER8,PPU,PSALA,PUENTE,SALA} from './geo.js';
 
 const VISTAS=[['real','Edificio'],['todo','Dos niveles'],['470','4.70'],['870','8.70']];
 const CAMS=[['term','Toda la terminal'],['t2','Terminal 2'],['gen','Swing gate'],['planta','Desde arriba'],['punta','Punta: puentes 19, 20 y 22'],['migra','Pasillo a migración'],['nal','Pasillo nacional'],['salaP','Dentro de la sala C7/B7'],['s22','Dentro de la sala C8/B6'],['s24','Dentro de la sala C9/B5'],['s27','Dentro de la sala B3'],['s17','Dentro de la sala C6/B8'],['s15','Dentro de la sala C5'],['esc','Esclusas A16, A17, A22 y A23'],['plat','Plataforma: 19 y 20'],['plat2','Plataforma: 22, 24 y 27'],['plat3','Plataforma: 17 y 15']];
@@ -241,6 +241,6 @@ if(modo==='est'&&anda){const n=F.eq.salta(t);if(n===null)ponAnda(false);else if(
     /* proceso n del día: lo muestra desde que el equipo va llegando */
     proceso(k){F.arma();const j=F.R.findIndex(r=>r.id===k);if(j<0)return;t=F.R[j].desde;api.ponT(t,true);seguirRev(j)},
     orden(){F.arma();return F.eq},ver(v){visible=v;if(!v&&anda)ponAnda(false);sucio=true;if(v)setTimeout(mide,30)},play(){ponAnda(!anda)},anda:()=>anda,
-    /* para las pruebas */ prueba:{TR,VU,AN,EQ,PL,set trans(x){trans=x;sucio=true},set ojo(x){ojo=x;if(sigue)sigue.p=null;sucio=true},SALA,api,PUESTO,F,E,G,cam,ctl,render,camara,ponVista,seguir,seguirEq,seguirRev,paso,ponT(x){t=x;sucio=true;pasoU=-1},get t(){return t},o}}
+    /* para las pruebas */ prueba:{en,Y47,TR,VU,AN,EQ,PL,set trans(x){trans=x;sucio=true},set ojo(x){ojo=x;if(sigue)sigue.p=null;sucio=true},SALA,api,PUESTO,F,E,G,cam,ctl,render,camara,ponVista,seguir,seguirEq,seguirRev,paso,ponT(x){t=x;sucio=true;pasoU=-1},get t(){return t},o}}
 }
 window.SG3D={crea};

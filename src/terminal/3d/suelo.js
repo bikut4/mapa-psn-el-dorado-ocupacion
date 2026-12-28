@@ -27,7 +27,7 @@ export function creaSuelo(Lote,lienzo,M,G0){
   /* vía de servicio pegada al edificio, por debajo de las rampas */
   for(const s of [-1,1]){const z=s*17.4;raya(X.via,[3,z],[LARGO+75,z],4.6,.006);for(const d of [-2.3,2.3])raya(X.bl,[3,z+d],[LARGO+75,z+d],.14);trazos(X.bl,[3,z],[LARGO+75,z],.12,2,3)}
   /* calles de rodaje detrás de las posiciones */
-  for(const z of [-128,132]){raya(X.ne,[A0,z],[A1,z],.6,.008);raya(X.am,[A0,z],[A1,z],.24,.014)}
+  for(const [z,b] of [[-128,A1],[132,250]]){raya(X.ne,[A0,z],[b,z],.6,.008);raya(X.am,[A0,z],[b,z],.24,.014)} /* la del sur se corta antes del edificio */
   L.a(G0);for(const m of G0.children)m.receiveShadow=true;
   /* ---- planta de servicio: muros, portones, puertas y tubería ---- */
   {const B=new Lote(),mu=new T.MeshStandardMaterial({roughness:.85,map:rep(lienzo(256,128,(g,w,h)=>{g.fillStyle='#a5a8a9';g.fillRect(0,0,w,h);for(let i=0;i<1800;i++){const v=140+az()*50|0;g.fillStyle=`rgba(${v},${v},${v},.25)`;g.fillRect(az()*w,az()*h,2,2)}g.fillStyle='rgba(70,74,77,.5)';for(let x=0;x<w;x+=64)g.fillRect(x,0,1.6,h);g.fillRect(0,h*.5,w,1.6)}))}),
