@@ -135,7 +135,7 @@ SEC={'02':'Mapa y PSN','03':'Mapa y PSN','04':'Restricciones','05':'Mapa y PSN',
  '18':'Ocupación','19':'Tarjeta de cada PSN','20':'Línea del tiempo','22':'Análisis de un periodo','23':'Análisis de un periodo','25':'Títulos y menú','00':'Títulos y menú','26':'Línea del tiempo',
  '27':'Línea del tiempo','28':'Operación en tiempo real','29':'Guía: botones','30':'Mantenimientos','31':'Análisis técnico','32':'Restricciones','35':'Leyenda de colores','36':'Operación en tiempo real',
  '37':'Operación en tiempo real','38':'Operación en tiempo real','39':'Operación en tiempo real','40':'Operación en tiempo real','41':'Operación en tiempo real','42':'Operación en tiempo real',
- '43':'Operación en tiempo real','44':'Línea del tiempo','45':'Plataforma y spots','46':'Fecha a la vista','47':'Títulos y menú','48':'Plataforma y spots','49':'NOTAM','50':'NOTAM','51':'NOTAM','52':'Clave de edición','53':'Simulación 3D y X-Plane','55':'Interior de la terminal','90':'Aviación general'}
+ '43':'Operación en tiempo real','44':'Línea del tiempo','45':'Plataforma y spots','46':'Fecha a la vista','47':'Títulos y menú','48':'Plataforma y spots','49':'NOTAM','50':'NOTAM','51':'NOTAM','52':'Clave de edición','53':'Simulación 3D y X-Plane','54':'Cargar archivos','55':'Interior de la terminal','90':'Aviación general'}
 PASOS=('  const B=(t','  }[PAGINA];')   # los pasos de la guía van aparte
 def sin_pasos(s):
     a,b=s.index(PASOS[0]),s.index(PASOS[1]);return s[:a]+s[b+len(PASOS[1]):]
@@ -165,7 +165,7 @@ def catalogo(R):
         b=os.path.basename(f);s=leer('src/js/'+b)
         if b[:2] in ('01','21'):continue
         if b.startswith('29-guia'):s=sin_pasos(s)
-        try:de_js(s,en(SEC.get('53' if b[:3] in ('52a','52b','52c','52d','52e','52f') else b[:2],'Otros')))
+        try:de_js(s,en(SEC.get('53' if b[:3] in ('52a','52b','52c','52d','52e','52f') else '54' if b[:3]=='42d' else b[:2],'Otros')))
         except (IndexError,ValueError) as e:print('textos.py: no pude leer',b,'(',e,') — sus textos no salen en la lista')
     saca_html(re.sub(r'/\*@@\w+@@\*/','',leer('src/turno/turno.html')),en('Centro de turno'));de_js(leer('src/turno/turno.js')+leer('src/turno/auto.js'),en('Centro de turno'))
     s=leer('src/vendor/swing-gate.html');a,b=s.index(SWP[0]),s.index(SWP[1])

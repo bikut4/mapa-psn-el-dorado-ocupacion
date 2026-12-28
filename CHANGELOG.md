@@ -1,5 +1,18 @@
 # Historial
 
+## v165 — Un solo botón para cargar archivos
+- **📂 Cargar archivos**, en el menú de inicio y en el Menú de cada sección. Lee Excel (.xlsx), CSV, PDF, texto y JSON, varios a la vez, y
+  también puedes pegar celdas de Excel.
+- **Reconoce solo lo que trae cada archivo**: vuelos (llegadas, salidas, PSN, salas y traslados), NOTAM, tablero de salidas o aviones
+  parqueados. Antes de guardar te muestra cuántos encontró, de qué días, tres ejemplos y lo que no pudo usar.
+- **Si una columna quedó mal, la cambias ahí mismo** y la próxima vez se acuerda. Si el archivo no dice la fecha, te la pregunta. Si las
+  horas vienen en UTC, las pasa a hora de Bogotá.
+- **Todas las secciones usan esos vuelos**: Ocupación, Línea del tiempo, Tiempo real, Plataforma, Simulación 3D, Interior de la terminal (si son
+  de hoy) y Centro de turno. Lo del archivo manda, y los datos del robot completan lo que falte.
+- **Te avisa** si una PSN no existe en el mapa o no va con tus reglas de asignación (por ejemplo, un ATR en contacto). Respeta lo del archivo.
+- Los datos quedan solo en tu equipo y se quitan con un botón. Hay una plantilla de Excel para descargar.
+- El Centro de turno también abre Excel.
+
 ## v163 — Lo nacional y lo internacional ya no se juntan
 - **Corregido**: caminando como pasajero internacional se podía pasar migración y terminar en salas nacionales, y al contrario. Ahora cada
   pasajero solo pasa por los controles de su zona.

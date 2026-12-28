@@ -37,7 +37,7 @@ function semrTrae(forzar){
       const f=rob&&(rob.fallas||[]).join(' ');
       SEMR.robErr=!rob?'el robot aún no ha dejado la operación de los últimos días':
         (!Object.keys(rob.dias||{}).length?(/403|401/.test(f||'')?'OpenSky no deja al robot traer vuelos pasados sin una cuenta (gratis) de OpenSky':'OpenSky no entregó vuelos pasados'+(f?' ('+f.slice(0,80)+')':'')):'');
-      const j=semrJunta(rob,semrFrLee(),ad);
+      const j=semrJunta(rob,semrFrLee(),ad)||(cgUsa()?{v:1,dias:{},fuente:'tus archivos'}:null); /* v165: sin robot, bastan los archivos cargados */
       SEMR.j=j;SEMR.ver++;SEMR.rot=null;SEMR.filas=null;SEMR.err=j?'':SEMR.robErr;
       if(!j){SEMR.prom=null;return null;}
       return j;})
@@ -82,7 +82,9 @@ async function semrBotonFr(){
   catch(e){toast('No se pudo: '+e.message,true);return 0;}
 }
 /* días que trae el archivo (fecha de Bogotá), con cuántos vuelos */
-function semrDias(){const J=SEMR.j;if(!J||!J.dias)return[];
+/* v165: semrDias suma los días de los archivos cargados; semrDiasRob son solo los del robot */
+function semrDias(){return cgDias(semrDiasRob());}
+function semrDiasRob(){const J=SEMR.j;if(!J||!J.dias)return[];
   return Object.keys(J.dias).sort().map(d=>({d,n:((J.dias[d].ll||[]).length+(J.dias[d].sa||[]).length)})).filter(x=>x.n>0);}
 const semrZona=(cs,ap)=>SEMR_CARGA.test(cs)?'carga':(ap&&ap.length===4&&!/^SK/.test(ap))?'int':'nal';
 function semrFilas(){
@@ -105,7 +107,7 @@ function semrFilas(){
   }
   SEMR.nSala=nSala;SEMR.nSal=nSal;
   /* v153: lo medido por el robot y lo que se espera de ahora en adelante */
-  SEMR.filas=rdCompleta(F);return SEMR.filas;
+  SEMR.filas=cgMezcla(rdCompleta(F));return SEMR.filas; /* v165: y lo que cargó el usuario, que manda */
 }
 function semrRot(){if(!SEMR.j)return null;if(!SEMR.rot){const r=perCruza(semrFilas());SEMR.rot=r.rot;SEMR.C=r.C;}return SEMR.rot;}
 
@@ -122,17 +124,17 @@ semanaDatos=function(){
 };
 /* pone el periodo en los últimos 7 días que tenga el robot y lo usa */
 function semrPeriodo(){
-  const D=semrDias();if(!D.length)return false;
+  const D=semrDiasRob();if(!D.length)return false;
   const fin=D[D.length-1].d,ini=perISO(perMedianoche(fin)-6*86400+3600);
   PER.ini=ini<D[0].d?D[0].d:ini;PER.fin=fin;return true;
 }
 async function semrUsa(auto){
   const j=await semrTrae();
-  if(!j||!semrDias().length){if(!auto)toast('No se pudo traer la operación real: '+(SEMR.err||'el archivo del robot está vacío')+'.',true);return false;}
+  if(!j||!semrDiasRob().length){if(!auto)toast('No se pudo traer la operación real: '+(SEMR.err||'el archivo del robot está vacío')+'.',true);return false;}
   PER.fuente='robot';PER.auto=!!auto;semrPeriodo();perGuarda();
   try{perSyncUI();}catch(e){}
   semrRefresca();
-  if(!auto){const r=semrRot()||[],D=semrDias();toast(`Operación real: ${D.length} días (${D[0].d} a ${D[D.length-1].d}), ${r.length} rotaciones de OpenSky.`);}
+  if(!auto){const r=semrRot()||[],D=semrDiasRob();toast(`Operación real: ${D.length} días (${D[0].d} a ${D[D.length-1].d}), ${r.length} rotaciones de OpenSky.`);}
   return true;
 }
 /* rehace lo que esté abierto con los datos nuevos */
@@ -147,7 +149,7 @@ function semrRefresca(){
 /* texto de estado bajo las fuentes del periodo */
 function semrEstado(){
   const el=$('perRobot');if(!el)return;
-  const D=semrDias();
+  const D=semrDiasRob();
   el.innerHTML=SEMR.j&&D.length?`🛰 Operación real del robot: <b>${D.length}</b> días, del ${D[0].d} al ${D[D.length-1].d}${SEMR.C?` · ${SEMR.rot.length} rotaciones (${SEMR.C.mat} llegada+salida del mismo avión)`:''}. Fuente: OpenSky; la hora de llegada es la última señal en el aire y la de salida la primera, así que la PSN se estima con los criterios de asignación (o la real, si el robot vio dónde parqueó).`
     :SEMR.err?`🛰 Operación real: ${esc(SEMR.err)}.`:'🛰 Buscando la operación real del robot…';
   if(SEMR.j&&D.length)el.innerHTML=el.innerHTML.replace('Operación real del robot','Operación real ('+esc(SEMR.j.fuente||'robot')+')').replace('Fuente: OpenSky; la hora','La hora');
