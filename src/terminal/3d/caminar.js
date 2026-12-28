@@ -31,8 +31,8 @@ export class Caminar{
       if(!d)continue;const r='Rampa de la '+p,md=(Y47+Y8)/2,x0=b.x+d*2.2,x1=x0+d*RAMPA,x2=x1+d*2;
       for(const y of [Y47,Y8])S.push(rect(b.x-(d>0?1.8:2.2),b.x+(d>0?2.2:1.8),s*(MED-.1),s*18.4,y,y===Y47?n:r));S.push(rect(b.x-1,b.x+1,s*18.3,s*18.9,Y47,n));
       for(const [z,y] of [[17.6,Y8],[15.5,Y47]])S.push(franja([x0,y,s*z],[x1,md,s*z],.72,r,.2));S.push(rect(x1-d*.4,x1+d*1.7,s*14.8,s*18.3,md,r))}
-    /* al minimapa: los pisos del swing gate, con los que ya anotó terminal.js */
-    if(E.pisosM)for(const {map:q} of S)if(q){const x=q[1].map(p=>p[0]),z=q[1].map(p=>p[1]);E.pisosM.push({y:q[0],P:q[1],x0:Math.min(...x),x1:Math.max(...x),z0:Math.min(...z),z1:Math.max(...z),...(q[2]!==undefined&&Math.abs(q[2]-q[0])>.6?{r:1,a:Math.min(q[0],q[2]),b:Math.max(q[0],q[2])}:{})})}}
+    /* al minimapa: los pisos del swing gate */
+    const PI=E.pisosM=E.pisosM||[];for(const {map:q} of S)if(q){const x=q[1].map(p=>p[0]),z=q[1].map(p=>p[1]);PI.push({y:q[0],P:q[1],x0:Math.min(...x),x1:Math.max(...x),z0:Math.min(...z),z1:Math.max(...z),...(q[2]!==undefined&&Math.abs(q[2]-q[0])>.6?{r:1,a:Math.min(q[0],q[2]),b:Math.max(q[0],q[2])}:{})})}}
   /* suelo más alto al que se llega con un escalón (así se sube a la escalera en vez de meterse debajo); null si ahí no hay por dónde pisar */
   suelo(x,z,y,sinTunel){let m=null,n;if(x>-45&&x<151&&Math.abs(z)<60)for(const s of this.S){const h=s.en(x,z);if(h!==null&&Math.abs(h-y)<=PASO&&(m===null||h>m+.001)){m=h;n=s.n}}
     const EX=this.E.TR&&this.E.TR.pisos(x,z);if(EX)for(const s of EX){if(x<s.x0||x>s.x1||z<s.z0||z>s.z1)continue;const h=s.en(x,z);if(h!==null&&Math.abs(h-y)<=PASO&&(m===null||h>m+.001)){m=h;n=s.n}}

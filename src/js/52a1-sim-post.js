@@ -1,4 +1,4 @@
-/* ===================== v163: ACABADO DE LA IMAGEN DE LA SIMULACIÓN 3D =====================
+/* ===================== v164: ACABADO DE LA IMAGEN DE LA SIMULACIÓN 3D =====================
    Con `hdr`, todo se dibuja en una imagen con más rango de luz (16 bits por color, con suavizado de bordes) y al final se le aplica una
    sola vez: sombra de contacto (donde se juntan dos cosas), resplandor de lo que brilla, contraste y color, y suavizado de lo que falta.
    Así el edificio y la gente (three.js) y la plataforma (52b) quedan con la misma luz.

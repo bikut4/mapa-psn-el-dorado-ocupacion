@@ -1,31 +1,26 @@
 /* Minimapa de quien camina: los pisos, muros y puertas de verdad del modelo (los mismos con los que se choca), alrededor de la persona.
    Pequeño, gira con ella: arriba es para donde mira. Al tocarlo se abre el piso completo de esa terminal, quieto y con nombres.
-   Lleva la línea del piso, el destino, las salas, las puertas de la calle y los baños. */
-import {P1,E1,P2,P3,X,Z,U,NODOS,NODOS2,PUERTAS,PUERTAS1,PUERTAS2,SITIOS} from './planta.js';
-import {PTA,PSALA,ESCL,SALA,Y47,DY} from './geo.js';
-import {BANOS} from './interior.js';
-const PISOS=[P1,E1,P2,P3],Y8=Y47+DY,ESC=5,LADO=150; /* pixeles por metro y metros por lado de la imagen guardada */
+   Lleva la línea del piso, el destino, las salas, las puertas de la calle y los baños.
+   Copia idéntica en swing-gate/src3d (bikut4/mapa-psn-el-dorado) y src/terminal/3d (bikut4/mapa-psn-el-dorado-ocupacion): lo propio de
+   cada edificio llega en `D`:
+   niveles = alturas de los pisos; pisos = [{y, P, H, r, a, b, x0, x1, z0, z1}] (r = rampa entre a y b); muros = E.muros;
+   puertas = [[tabla, y]]; rot = [[texto, x, z, y, importancia, color, texto corto]] (0 salas, 2 puertas de la calle, 3 y 4 otros);
+   bano = [[x, z, y]]; cuadro(o) = [x0, x1, z0, z1] de lo que se ve al ampliar. */
+const ESC=5,LADO=150; /* pixeles por metro y metros por lado de la imagen guardada */
 const C={fondo:'#0d1624',piso:'#e9edf2',rampa:'#cfd8e3',muro:'#475569',puerta:'#f59e0b',tex:'#0f172a'};
-/* rótulos: [texto, x, z, piso, importancia, color] */
-const ROT=(()=>{const o=[],p=(t,u,v,y,k,c)=>o.push([t,X(u),Z(v),y,k,c]);
-  for(const n of NODOS)p(n.k,n.s?n.u:n.u+7,n.s?n.b-n.s*6:n.v,P2,0,'#1457b8');for(const n of NODOS2)p(n.k,n.u,n.v+6,n.y,0,'#1457b8');
-  for(const k in SALA){const b=SALA[k].bl[0];o.push([{P:'C7 · B7',22:'C8 · B6',24:'C9 · B5',27:'B3',17:'C6 · B8',15:'C5'}[k]||k,(b.x0+b.x1)/2,b.a,SALA[k].f?P2:E1,0,'#1457b8'])}
-  for(const [L,y] of [[PUERTAS,P2],[PUERTAS1,P1],[PUERTAS2,P1]])for(const d of L)p('Puerta '+d.n,d.u,d.v,y,2,'#b45309');
-  for(const s of SITIOS)if(s[0]!=='Comida')p(s[1],s[2],s[3],s[4],s[0]==='Salir'?4:3,'#334155');return o})();
 const CSS=`.v3map{position:absolute;right:12px;top:62px;z-index:3;width:176px;height:176px;padding:0;border:2px solid rgba(255,255,255,.9);border-radius:16px;overflow:hidden;background:${C.fondo};box-shadow:0 3px 14px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation}
 .v3map[hidden]{display:none}.v3map canvas{display:block;width:100%;height:100%;pointer-events:none}.v3map:focus-visible{outline:3px solid #ffd21f}
 .v3map.g{inset:8px!important;width:auto;height:auto;z-index:6}
 @media(max-width:700px){.v3map{width:124px;height:124px;right:8px}}@media(max-height:500px){.v3map{width:116px;height:116px;right:8px}}
 html body .pie .v3tar>div,html body .pie .v3avi{max-width:min(430px,calc(100% - 196px))}@media(max-width:700px),(max-height:500px){html body .pie .v3tar>div,html body .pie .v3avi{max-width:min(430px,calc(100% - 136px))}}`;
-export function creaMapa({E,marco,antes,barra}){{const s=document.createElement('style');s.textContent=CSS;document.head.append(s)}
-  const TR=E.TR,cv=document.createElement('canvas'),b=document.createElement('button');b.type='button';b.className='v3map';b.hidden=true;b.append(cv);b.setAttribute('aria-label','Mapa: dónde estás. Toca para ver el piso completo');b.title='Toca para ver el piso completo';antes.before(b);
+export function creaMapa({marco,antes,barra},D){{const s=document.createElement('style');s.textContent=CSS;document.head.append(s)}
+  const cv=document.createElement('canvas'),b=document.createElement('button');b.type='button';b.className='v3map';b.hidden=true;b.append(cv);b.setAttribute('aria-label','Mapa: dónde estás. Toca para ver el piso completo');b.title='Toca para ver el piso completo';antes.before(b);
   const g=cv.getContext('2d'),img=document.createElement('canvas'),k=img.getContext('2d');let gr=false,cl='',ult=0,W=0,H=0,fondo='',cen=[0,0],fi=null;
-  const bano=[...BANOS.map(q=>[q[0],q[1],q[2]?P2:E1]),...TR.banos.map(q=>[X(q[0]),Z(q[1]),q[2]])];
-  const nivel=y=>PISOS.reduce((m,p)=>Math.abs(p-y)<Math.abs(m-y)?p:m,P1);
+  const nivel=y=>D.niveles.reduce((m,p)=>Math.abs(p-y)<Math.abs(m-y)?p:m);
   /* pisos y muros de un nivel dentro de un cuadro [x0,x1,z0,z1] */
-  const ROJ=new Map();function capas(Y){let r=ROJ.get(Y);if(r)return r;r={p:[],m:[]};for(const s of E.pisosM)if(s.r?s.a<Y+2&&s.b>Y-2:Math.abs(s.y-Y)<1.3)r.p.push(s);r.p.sort((a,b)=>(a.r||0)-(b.r||0));
-    for(const m of E.muros)if(m[4]<Y+1.1&&m[5]>Y+1)r.m.push(m);
-    for(const T of [PTA,PSALA,ESCL])for(const id in T){const d=T[id],y=T===ESCL?Y8:Y47;if(Math.abs(y-Y)<.6)r.m.push([d.e==='x'?d.x-.15:d.x-d.a/2,d.e==='x'?d.x+.15:d.x+d.a/2,d.e==='x'?d.z-d.a/2:d.z-.15,d.e==='x'?d.z+d.a/2:d.z+.15,0,0,null,1])}
+  const ROJ=new Map();function capas(Y){let r=ROJ.get(Y);if(r)return r;r={p:[],m:[]};for(const s of D.pisos)if(s.r?s.a<Y+2&&s.b>Y-2:Math.abs(s.y-Y)<1.3)r.p.push(s);r.p.sort((a,b)=>(a.r||0)-(b.r||0));
+    for(const m of D.muros)if(m[4]<Y+1.1&&m[5]>Y+1)r.m.push(m);
+    for(const [T,y] of D.puertas)for(const id in T){const d=T[id];if(Math.abs(y-Y)<.6)r.m.push([d.e==='x'?d.x-.15:d.x-d.a/2,d.e==='x'?d.x+.15:d.x+d.a/2,d.e==='x'?d.z-d.a/2:d.z-.15,d.e==='x'?d.z+d.a/2:d.z+.15,0,0,null,1])}
     ROJ.set(Y,r);return r}
   function planta(c,Y,q,min){const {p,m}=capas(Y),fu=(a,b,d,e)=>b<q[0]||a>q[1]||e<q[2]||d>q[3];
     for(const s of p){if(fu(s.x0,s.x1,s.z0,s.z1))continue;c.beginPath();s.P.forEach((a,i)=>i?c.lineTo(a[0],a[1]):c.moveTo(a[0],a[1]));c.closePath();for(const h of s.H||[]){c.rect(h[0],h[2],h[1]-h[0],h[3]-h[2])}c.fillStyle=s.r?C.rampa:C.piso;c.fill('evenodd')}
@@ -44,19 +39,19 @@ export function creaMapa({E,marco,antes,barra}){{const s=document.createElement(
     const a=o.mira-Math.PI,c=Math.cos(a),s=Math.sin(a),P=(x,z)=>{const dx=(x-o.x)*m,dz=(z-o.z)*m;return [cx+dx*c-dz*s,cy+dx*s+dz*c]};
     g.fillStyle=C.fondo;g.fillRect(0,0,W,H);g.save();g.translate(cx,cy);g.rotate(a);g.scale(m,m);g.drawImage(img,cen[0]-LADO/2-o.x,cen[1]-LADO/2-o.z,LADO,LADO);g.restore();
     ruta(o.linea,Y,P,3.4,o.color);const pu=[];const cabe=(x,y,w,h)=>{if(x-w/2<2||x+w/2>W-2||y-h/2<2||y+h/2>H-16||Math.hypot(x-cx,y-cy)<16||pu.some(p=>Math.abs(p[0]-x)<(p[2]+w)/2&&Math.abs(p[1]-y)<(p[3]+h)/2))return false;pu.push([x,y,w,h]);return true};
-    for(const q of bano)if(Math.abs(q[2]-Y)<1.3){const [x,y]=P(q[0],q[1]);if(cabe(x,y,14,14)){g.font='11px system-ui,sans-serif';g.fillText('🚻',x,y)}}
-    for(const r of ROT){if(r[4]>2||Math.abs(r[3]-Y)>1.3)continue;const [x,y]=P(r[1],r[2]),t=r[4]===2?r[0].slice(7):r[0];if(x<0||y<0||x>W||y>H)continue;g.font='700 10px system-ui,sans-serif';if(cabe(x,y,g.measureText(t).width+7,14))letra(t,x,y,10,'#fff',r[5])}
+    for(const q of D.bano)if(Math.abs(q[2]-Y)<1.3){const [x,y]=P(q[0],q[1]);if(cabe(x,y,14,14)){g.font='11px system-ui,sans-serif';g.fillText('🚻',x,y)}}
+    for(const r of D.rot){if(r[4]>2||Math.abs(r[3]-Y)>1.3)continue;const [x,y]=P(r[1],r[2]),t=r[6]||r[0];if(x<0||y<0||x>W||y>H)continue;g.font='700 10px system-ui,sans-serif';if(cabe(x,y,g.measureText(t).width+7,14))letra(t,x,y,10,'#fff',r[5])}
     if(o.meta){let [x,y]=P(o.meta[0],o.meta[2]);const q=11,fu=x<q||y<q||x>W-q||y>H-q-14;if(fu){const dx=x-cx,dy=y-cy,f=Math.min(...[dx>0?(W-q-cx)/dx:(q-cx)/dx,dy>0?(H-q-14-cy)/dy:(q-cy)/dy].filter(isFinite));x=cx+dx*f;y=cy+dy*f}meta(x,y,5,o.color)}
     yoSoy(cx,cy,0,7);g.fillStyle='rgba(13,22,36,.82)';g.fillRect(0,H-15,W,15);letra(o.piso,W/2,H-7,10,'#fff')}
-  function grande(o,Y){const t2=U(o.x)>700,al=H>W,q=t2?[X(822),X(1074),Z(-330),Z(-45)]:[X(-410),X(526),Z(-156),Z(222)],w=q[1]-q[0],h=q[3]-q[2],ar=34,m=al?Math.min((W-16)/h,(H-ar-50)/w):Math.min((W-16)/w,(H-ar-50)/h),cx=(q[0]+q[1])/2,cz=(q[2]+q[3])/2,ox=W/2,oy=ar+(H-ar-42)/2;
+  function grande(o,Y){const q=D.cuadro(o),den=(x,z)=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3],al=H>W!==q[3]-q[2]>q[1]-q[0],w=q[1]-q[0],h=q[3]-q[2],ar=34,m=al?Math.min((W-16)/h,(H-ar-50)/w):Math.min((W-16)/w,(H-ar-50)/h),cx=(q[0]+q[1])/2,cz=(q[2]+q[3])/2,ox=W/2,oy=ar+(H-ar-42)/2;
     /* de pie, el piso va acostado a lo largo de la pantalla */
-    const P=al?(x,z)=>[ox-(z-cz)*m,oy+(x-cx)*m]:(x,z)=>[ox+(x-cx)*m,oy+(z-cz)*m],r=cv.width/W,K='G'+Y+t2+W+'x'+H;
+    const P=al?(x,z)=>[ox-(z-cz)*m,oy+(x-cx)*m]:(x,z)=>[ox+(x-cx)*m,oy+(z-cz)*m],r=cv.width/W,K='G'+Y+q[0]+W+'x'+H;
     if(fondo!==K){fondo=K;img.width=cv.width;img.height=cv.height;k.fillStyle=C.fondo;k.fillRect(0,0,img.width,img.height);al?k.setTransform(0,m*r,-m*r,0,(ox+cz*m)*r,(oy-cx*m)*r):k.setTransform(m*r,0,0,m*r,(ox-cx*m)*r,(oy-cz*m)*r);planta(k,Y,[q[0]-60,q[1]+60,q[2]-60,q[3]+60],.55/m)}
     g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(img,0,0);g.restore();ruta(o.linea,Y,P,3.6,o.color);
     const [mx,my]=P(o.x,o.z),pu=[[mx,my,26,26]],A=Math.min(13,Math.max(10.5,W/70));
     const cabe=(x,y,w,h)=>{if(x-w/2<3||x+w/2>W-3||pu.some(p=>Math.abs(p[0]-x)<(p[2]+w)/2+1&&Math.abs(p[1]-y)<(p[3]+h)/2+1))return false;pu.push([x,y,w,h]);return true};
-    for(const n of [0,2,3,4])for(const r of ROT){if(r[4]!==n||Math.abs(r[3]-Y)>1.3||U(r[1])>700!==t2)continue;const [x,y]=P(r[1],r[2]),h=n>2?A-1:A;g.font=`700 ${h}px system-ui,sans-serif`;const w=g.measureText(r[0]).width+h*.7;for(const d of n>2?[0,h*1.6,-h*1.6]:[0])if(cabe(x,y+d,w,h*1.5)){letra(r[0],x,y+d,h,n>2?C.tex:'#fff',n>2?'rgba(255,255,255,.86)':r[5]);break}}
-    if(m>1.2)for(const q of bano)if(Math.abs(q[2]-Y)<1.3&&U(q[0])>700===t2){const [x,y]=P(q[0],q[1]);if(cabe(x,y,16,16)){g.font='13px system-ui,sans-serif';g.fillText('🚻',x,y)}}
+    for(const n of [0,2,3,4])for(const r of D.rot){if(r[4]!==n||Math.abs(r[3]-Y)>1.3||!den(r[1],r[2]))continue;const [x,y]=P(r[1],r[2]),h=n>2?A-1:A;g.font=`700 ${h}px system-ui,sans-serif`;const w=g.measureText(r[0]).width+h*.7;for(const d of n>2?[0,h*1.6,-h*1.6]:[0])if(cabe(x,y+d,w,h*1.5)){letra(r[0],x,y+d,h,n>2?C.tex:'#fff',n>2?'rgba(255,255,255,.86)':r[5]);break}}
+    if(m>1.2)for(const q of D.bano)if(Math.abs(q[2]-Y)<1.3&&den(q[0],q[1])){const [x,y]=P(q[0],q[1]);if(cabe(x,y,16,16)){g.font='13px system-ui,sans-serif';g.fillText('🚻',x,y)}}
     if(o.meta)meta(...P(o.meta[0],o.meta[2]),6.5,o.color);yoSoy(mx,my,al?-o.mira-Math.PI/2:Math.PI-o.mira,8.5);
     g.fillStyle=C.fondo;g.fillRect(0,0,W,ar);letra(`Estás en: ${o.lugar} · ${o.piso}`,W/2,ar/2,Math.min(14,W/26),'#fff');letra('Toca para cerrar',W/2,H-20,13,'#cbd5e1')}
   b.onclick=()=>{gr=!gr;b.classList.toggle('g',gr);b.setAttribute('aria-expanded',gr);fondo='';fi=null;marco.focus({preventScroll:true})};

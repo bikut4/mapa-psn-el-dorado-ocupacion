@@ -165,7 +165,7 @@ def catalogo(R):
         b=os.path.basename(f);s=leer('src/js/'+b)
         if b[:2] in ('01','21'):continue
         if b.startswith('29-guia'):s=sin_pasos(s)
-        try:de_js(s,en(SEC.get('53' if b[:3] in ('52a','52b','52c','52d','52e','52f') else b[:2],'Otros')))
+        try:de_js(s,en(SEC.get('53' if b[:3] in ('54-','52a','52b','52c','52d','52e','52f') else b[:2],'Otros')))
         except (IndexError,ValueError) as e:print('textos.py: no pude leer',b,'(',e,') — sus textos no salen en la lista')
     saca_html(re.sub(r'/\*@@\w+@@\*/','',leer('src/turno/turno.html')),en('Centro de turno'));de_js(leer('src/turno/turno.js')+leer('src/turno/auto.js'),en('Centro de turno'))
     s=leer('src/vendor/swing-gate.html');a,b=s.index(SWP[0]),s.index(SWP[1])

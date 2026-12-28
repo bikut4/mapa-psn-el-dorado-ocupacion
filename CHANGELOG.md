@@ -1,5 +1,16 @@
 # Historial
 
+## v164 — Una sola simulación: la operación y la terminal juntas
+- **La Simulación 3D ahora tiene las terminales por dentro.** Los aviones, los vehículos, los pasajeros, los mostradores, las salas y el Swing
+  gate usan los mismos vuelos, las mismas PSN y la misma hora.
+- **🏢 Interior** quita el techo y muestra el piso que elijas, con la plataforma funcionando al lado.
+- **🚶 Caminar** te deja entrar desde la calle y llegar hasta tu avión. Por los vidrios se ve la operación de ese momento.
+- **Minimapa al caminar**, también en Interior de la terminal y en el Swing gate: muestra dónde estás, hacia dónde miras y tu ruta. Tócalo, o
+  usa la tecla M, para ver el piso completo.
+- **Mejor imagen**: sombras y reflejos más suaves, fachadas de vidrio que reflejan de día y se ven encendidas de noche, y luces que brillan.
+- **La vuelta de la Terminal 1** sigue su trazado real, con el viaducto de salidas, la calle de llegadas y sus rampas.
+- La sección Interior de la terminal sigue disponible sola, para equipos sencillos.
+
 ## v163 — Lo nacional y lo internacional ya no se juntan
 - **Corregido**: caminando como pasajero internacional se podía pasar migración y terminar en salas nacionales, y al contrario. Ahora cada
   pasajero solo pasa por los controles de su zona.

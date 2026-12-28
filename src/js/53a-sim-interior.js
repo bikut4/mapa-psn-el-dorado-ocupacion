@@ -1,4 +1,4 @@
-/* ===================== v163: LA TERMINAL POR DENTRO, EN LA MISMA SIMULACIÓN 3D =====================
+/* ===================== v164: LA TERMINAL POR DENTRO, EN LA MISMA SIMULACIÓN 3D =====================
    El edificio, los pasajeros, los filtros, las salas y la calle son los de src/terminal/3d/ (three.js), dibujados en el mismo lienzo que la
    plataforma, con su cámara, su hora y su luz. Sus reglas (puertas, inspector) son las de la app de Swing gate, que corre en un marco
    transparente encima (`terminal/interior.js`, lo hace tools/build.py) y solo se ve al caminar.
@@ -50,7 +50,7 @@ if(PAGINA==='sim')window.__interior3d=(function(){
   function mira(t2){const s=S();s.elige(null);s.cam('libre');Object.assign(s.C3,t2?{tx:840,tz:545,d:240,yaw:-2.4,p:.72}:{tx:0,tz:-10,d:360,yaw:-1.0,p:.72});s.pide();}
   function interior(){quiere='dentro';return carga().then(()=>{quiere=null;const ab=sel.hidden;sel.hidden=!ab;aviso();if(ab){if(!corte)piso('p2');const c=S().C3;if(c.m!=='libre'||c.d>700||Math.hypot(c.tx,c.tz)>900)mira();}else piso('todo');}).catch(()=>{quiere=null;});}
   function aviso(){const b=$('simInt'),c=$('simCamina');if(!b)return;b.textContent=est==='carga'&&quiere==='dentro'?'🏢 Abriendo…':'🏢 Interior';c.textContent=est==='carga'&&quiere==='pie'?'🚶 Abriendo…':'🚶 Caminar';b.classList.toggle('on',!sel.hidden);b.setAttribute('aria-pressed',!sel.hidden);}
-  function monta(g,c){gl=g;cv=c;const b=(id,t,f)=>{const x=document.createElement('button');x.id=id;x.textContent=t;x.onclick=()=>{f();aviso();};$('simCam').append(x);};b('simInt','🏢 Interior',interior);b('simCamina','🚶 Caminar',camina);$('sim3d').append(sel,caja);piso0();}
+  function monta(g,c){gl=g;cv=c;const b=(id,t,f)=>{const x=document.createElement('button');x.id=id;x.textContent=t;x.onclick=()=>{f();aviso();};$('simCam').querySelector('[data-cam=torre]').before(x);};b('simInt','🏢 Interior',interior);b('simCamina','🚶 Caminar',camina);$('sim3d').append(sel,caja);new ResizeObserver(()=>$('sim3d').style.setProperty('--cam-h',$('simCam').offsetHeight+'px')).observe($('simCam'));piso0();}
   const piso0=()=>sel.querySelector('button').classList.add('on');
   /* en computador se abre sola, cuando el día ya está armado y la página queda libre */
   if(!TACT){const h=setInterval(()=>{if(!V.listo||!window.__sim||!S().webgl||document.hidden)return;clearInterval(h);setTimeout(()=>{if(est==='no')carga().catch(()=>{});},1200);},400);}

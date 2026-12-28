@@ -14,7 +14,7 @@ if(PAGINA==='sim')window.__ciudad=(function(){
     for(let i=0;i<n-1;i++){const p=L[i],q=L[i+1],s=lado(i),t=lado(i+1),N=[D[i][0],0,D[i][1]],h=y?y(p):0,g=y?y(q):0,a=m.v([p[0]+s[0],h,p[1]+s[1]],N,[1,k[1],k[2],k[3]]);m.v([q[0]+t[0],g,q[1]+t[1]],N,[1,k[1],k[2],k[3]]);m.v([q[0]-t[0],g,q[1]-t[1]],N,[0,k[1],k[2],k[3]]);m.v([p[0]-s[0],h,p[1]-s[1]],N,[0,k[1],k[2],k[3]]);m.I.push(a,a+1,a+2,a,a+2,a+3);}}
   const cod=v=>(Math.min(7,v.k)+(v.una?8:0))/255,cerca=TACT?1500:1e9,enR=v=>v.k<=3||v.p.some(p=>p[0]>-3300-0&&p[0]<cerca&&Math.abs(p[1])<cerca);
   const VI=E.vias.filter(v=>!v.tunel&&enR(v));
-  /* v163: vuelta de la Terminal 1 y su llegada. Cuando está cargado el interior, la dibuja él con sus carros y buses, que se arriman a los
+  /* v164: vuelta de la Terminal 1 y su llegada. Cuando está cargado el interior, la dibuja él con sus carros y buses, que se arriman a los
      andenes (`calle.js` de src/terminal/3d/, con este mismo recorrido). Las coordenadas son las de `planta.js`, por eso se convierten */
   const PLA=p=>{const x=p[0]+.50995,z=p[1]+.37745;return[(x*.795339+z*.608978)/1.003418,(z*.795339-x*.608978)/1.003418];},
     LLE=[[993,-10],[871,-10],[824,-14],[796,-21],[766,-32],[739,-45],[710,-50],[677,-50],[640,-45],[534,-40],[487,-35],[366,-31],[318,-32]],RAM=[[620,-15],[602,-24],[573,-30],[487,-35],[431,-44],[374,-42],[318,-40]],

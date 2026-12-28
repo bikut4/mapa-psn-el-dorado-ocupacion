@@ -1,4 +1,4 @@
-/* ===================== v160, v163: LOS VUELOS QUE USA EL INTERIOR DE LA TERMINAL =====================
+/* ===================== v160, v164: LOS VUELOS QUE USA EL INTERIOR DE LA TERMINAL =====================
    De las estancias del día a los vuelos que mueve el modelo de src/terminal/3d/. Lo usan la página terminal/ (55) y la simulación (53a).
    L: [{s: estancia, ll: minuto en que llega a la PSN o null, sa: minuto en que sale o null}]; lugar: origen y destino por vuelo.
    - `vuelos`: todo lo que va a una sala: {p: PSN, s: sala, z: nal/int, cd: aerolínea, an: nombre, m: modelo, c: categoría,
@@ -12,7 +12,8 @@ function vuelosTerminal(L,lugar){
     let z=s.z==='int'?'int':'nal';if(sg&&!sg[z])z=sg.nal?'nal':'int';
     if(PSN_SALA[p]&&!PSN_SALA[p][z]){fuera++;continue;} /* la PSN no tiene sala para ese tipo de vuelo */
     if((ll==null||ll>=1440)&&sa==null)continue;
-    const v={p,s:sg?sg[z]:s.sala||'',z,cd:s.cd||'',an:(s.nom||'').replace(/ *\(.*/,''),m:s.modelo||'',c:s.cat||'C',ll:ll!=null&&ll<1440?ll:null,sa,vl:s.vin||'',vs:sa!=null?s.vuelo||'':'',o:lugar['l'+s.vin]||'',d:lugar['s'+s.vuelo]||''};
+    const v={p,s:sg?sg[z]:p[0]!=='F'&&/^[GH]/.test(s.sala||'')?'':s.sala||'', /* una sala de la Terminal 2 no va con una PSN de la Terminal 1 */
+     z,cd:s.cd||'',an:(s.nom||'').replace(/ *\(.*/,''),m:s.modelo||'',c:s.cat||'C',ll:ll!=null&&ll<1440?ll:null,sa,vl:s.vin||'',vs:sa!=null?s.vuelo||'':'',o:lugar['l'+s.vin]||'',d:lugar['s'+s.vuelo]||''};
     if(v.sa!=null&&v.ll!=null&&v.sa-v.ll<25)v.sa=v.ll+25;V.push(v);
     if(sg){const r='t'+V.length,n=v.an?'Vuelo de '+v.an:'Sin número';
       if(v.ll!=null)A.push({psn:p,acc:'des',tipo:z,ini:v.ll,dur:20,r,tk:p+'|d|'+v.ll,v:(v.vl||n)+(v.o?' · de '+v.o:'')});

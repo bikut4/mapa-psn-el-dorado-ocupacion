@@ -234,7 +234,7 @@ export function creaEscena(render){
   function hora(t,f=0){const h=((t/60)%24+24)%24,d=T.MathUtils.smoothstep(h,5.4,6.6)*(1-T.MathUtils.smoothstep(h,17.5,18.7)),c=4*d*(1-d),TR=api.TR;FON.copy(cN).lerp(cD,d).lerp(cT,c*.5);NIE.color.copy(FON);cie.material.uniforms.h.value.copy(FON);cie.material.uniforms.c.value.copy(zN).lerp(zD,d);
     const n=1-d;UL.uDia.value=d;sol.intensity=.12+1.9*d;sol.color.set('#fff4e2').lerp(cT,c*.6);hemi.color.copy(hN).lerp(hD,d);hemi.intensity=(.6-.34*f)*n+.9*d;S.environmentIntensity=(.42-.2*f)*n+.6*d;M.cielo.emissiveIntensity=1.25-.45*d;M.vidrio.color.copy(vN).lerp(vD,d);M.vidrio.opacity=.17+.17*n*(1-f);
     if(TR&&TR.noche)TR.noche(d,kN,kD);sol.position.set(75+Math.cos((h-6)/12*Math.PI)*110,40+80*d,62);CA.noche(1-d);SU.foco.color.set(d>.6?'#8d9296':'#fff6df')}
-  /* v163: dentro de la simulación manda el sol de ella (dirección, luz y ambiente); k = cuánto está afuera la cámara */
+  /* v164: dentro de la simulación manda el sol de ella (dirección, luz y ambiente); k = cuánto está afuera la cámara */
   const lum=c=>Math.max(c[0],c[1],c[2],1e-4),de=new T.Color();
   function deAfuera(dir,luz,amb,k){const a=lum(luz),b=lum(amb);sol.position.copy(sol.target.position).addScaledVector(dir,220);sol.intensity+=(a*Math.PI/LUZ*.85-sol.intensity)*k;sol.color.lerp(de.setRGB(luz[0]/a,luz[1]/a,luz[2]/a),k);hemi.intensity+=(b*Math.PI/LUZ*.8-hemi.intensity)*k;hemi.color.lerp(de.setRGB(amb[0]/b,amb[1]/b,amb[2]/b),k*.8);S.environmentIntensity+=(b*1.3-S.environmentIntensity)*k}
   /* interior del 8.70: k = cuánto se deja ver el 4.70 a través */

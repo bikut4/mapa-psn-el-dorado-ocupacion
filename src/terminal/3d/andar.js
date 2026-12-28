@@ -10,6 +10,7 @@ import {Red,Linea,largo,recorta} from './ruta.js';
 import {Turno} from './turno.js';
 import {creaViaje} from './viaje.js';
 import {creaMapa} from './mapa.js';
+import {datosMapa} from './mapa_datos.js';
 import {NIVEL,K,X,Z} from './planta.js';
 const ROL={nal:['🧳','Pasajero nacional'],int:['🌎','Pasajero internacional'],ins:['🦺','Inspector']};
 const VA=1.9,CORRE=4.6,Y8=Y47+DY,AMA='#ffd21f';
@@ -28,7 +29,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
    <div class="v3man" hidden><button type="button" class="v3b v3ac" data-a="accion" hidden></button><button type="button" class="v3b v3ha" data-a="habla" hidden>💬 Hablar</button><button type="button" class="v3b v3pu" data-a="puerta" hidden></button><button type="button" class="v3b" data-a="corre" aria-pressed="false">🏃 Correr</button><button type="button" class="v3b" data-a="auto" aria-pressed="false" title="Camina solo por la línea del piso">👣 Seguir la línea</button></div>
    <div class="v3char" hidden role="dialog" aria-label="Conversación"><b></b><p aria-live="polite"></p><div></div></div>`;
   const $=q=>caja.querySelector(q),que=$('.v3que'),barra=$('.v3yo'),avi=$('.v3avi'),tar=$('.v3tar'),joy=$('.v3joy'),man=$('.v3man'),bPu=$('.v3pu'),bHa=$('.v3ha'),cha=$('.v3char'),$t=q=>tar.querySelector(q),$m=q=>man.querySelector(q);while(caja.firstChild)c.antes.before(caja.firstChild);
-  const MP=creaMapa({E,marco,antes:que,barra});let don=['',''];
+  const MP=creaMapa({marco,antes:que,barra},datosMapa(E));let don=['',''];
   const sVu=que.querySelector('.v3vu select'),sIn=que.querySelector('.v3in select'),bSal=tar.querySelector('button'),bYa=$t('.v3yc'),bAc=$m('.v3ac'),bAu=$m('[data-a=auto]'),sDe=barra.querySelector('.v3dest');let acc=null;
   const tactil=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0;
   const hh=t=>api.hhmm(Math.ceil(t-1e-6)),nomP=id=>PID[id]?'este control':id==='PA'||id==='PB'?(api.puntaSala(c.t()).tipo==='nal'?'C7':'B7')+id[1]:nomPuerta(id),nomV=v=>v.nom==='sin número'?'vuelo sin número':v.nom;

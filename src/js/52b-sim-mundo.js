@@ -90,7 +90,7 @@ if(PAGINA==='sim')window.__mundo=(function(){
   const enEdi=(x,z,d)=>EDI.some(b=>cre(b.p,d,x,z))||x<-2480&&z<-1490&&ENT.MUR.some(([a,b])=>dseg(x,z,a,b)<d+.7);
   function edificios(){
     const m=G();window.__motores.hangar(m);window.__motores.recinto(m);const mu=(...a)=>muro(m,...a),ta=(...a)=>tapa(m,...a),BL=[.90,.91,.92,MA.lamina];
-    /* v163: las dos terminales van aparte (de `term` a `brz`, y sus puentes fijos hasta `cab`): cuando está cargado el interior, las dibuja él,
+    /* v164: las dos terminales van aparte (de `term` a `brz`, y sus puentes fijos hasta `cab`): cuando está cargado el interior, las dibuja él,
        menos la cubierta (`tej` a `tej1`), que tapa los cielos rasos y es la que se ve desde el aire */
     let enT=0;const TEJ=[];for(const b of [...EDI.filter(b=>b.k!=='term'),...EDI.filter(b=>b.k==='term')]){const P=b.p,h=b.h||9,ar=area(P);if(b.k==='term'&&!enT){enT=1;m.term=m.I.length;}
       if(b.k==='torre'){const c=j=>j*Math.PI/8,an=(r0,y0,r1,y1,k)=>m.reja((i,j)=>{const a=c(i),r=j?r1:r0;return[TORRE[0]+Math.cos(a)*r,j?y1:y0,TORRE[2]+Math.sin(a)*r];},16,1,k,p=>[p[0]-TORRE[0],0,p[2]-TORRE[2]],1);
@@ -99,9 +99,10 @@ if(PAGINA==='sim')window.__mundo=(function(){
       if(b.k==='term'){const t1=b.n==='T1',H=t1?13.9:10.6;
         /* planta de servicio con portones, salas con vidrio de piso a techo, alero blanco y cubierta metálica */
         mu(P,0,4.6,[.60,.61,.62,MA.muro]);mu(corre(P,.5),4.6,5.2,BL);ta(corre(P,.5),4.6,[.5,.5,.52,MA.mate],-1);mu(corre(P,.35),5.2,H-1.3,[.20,.32,.42,MA.vidrio]);
+        mu(corre(t1?ENT.t1alto:corre(P,-9),-3),H,t1?20.3:13,[.20,.32,.42,MA.vidrio]);
         TEJ.push(()=>{const A=corre(P,1.9);mu(A,H-1.3,H,BL);ta(A,H-1.3,[.82,.83,.84,MA.mate],-1);ta(A,H,[.70,.71,.72,MA.techo]);
         const Q=t1?ENT.t1alto:corre(P,-9),Y=t1?21.5:14.2; /* el salón principal, más alto */
-        mu(corre(Q,-3),H,Y-1.2,[.20,.32,.42,MA.vidrio]);const C=corre(Q,-.4);mu(C,Y-1.2,Y,BL);ta(C,Y-1.2,[.84,.85,.86,MA.mate],-1);ta(C,Y,[.72,.73,.74,MA.techo]);
+        const C=corre(Q,-.4);mu(C,Y-1.2,Y,BL);ta(C,Y-1.2,[.84,.85,.86,MA.mate],-1);ta(C,Y,[.72,.73,.74,MA.techo]);
         /* lucernarios a lo largo y equipos de aire, solo donde caben enteros */
         const x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),z0=Math.min(...P.map(p=>p[1])),z1=Math.max(...P.map(p=>p[1])),u=[Math.cos(37*rad),Math.sin(37*rad)],Di=corre(Q,-8);
         for(let x=x0;x<x1;x+=9)for(let z=z0;z<z1;z+=9){const gx=Math.round(((x-x0)*u[0]+(z-z0)*u[1])/27),gz=Math.round((-(x-x0)*u[1]+(z-z0)*u[0])/19);
@@ -304,7 +305,7 @@ float raya(float x,float c,float w){float f=fwidth(x),d=abs(fract(x/c+.5)-.5)*c;
 float filo(float d){float f=max(fwidth(d),1e-5);return 1.-smoothstep(.6,1.6,abs(d)/max(f,.0022));}
 vec3 cielo(vec3 d){float a=clamp(d.y,0.,1.);vec3 c=mix(hor,cen,pow(a,.45));float s=max(dot(d,sol),0.);return c+luz*(.10*pow(s,6.)+.30*pow(s,60.))*(1.-noche);}
 float som(vec3 w,vec3 n){vec4 q=ms*vec4(w+n*alc*.0016,1.);vec3 p=q.xyz*.5+.5;if(p.x<.004||p.y<.004||p.x>.996||p.y>.996||p.z>1.)return 1.;p.z-=.0006;float s=0.;for(int i=0;i<9;i++)s+=texture(SO,vec3(p.xy+vec2(i%3-1,i/3-1)*txs*1.1,p.z));vec2 e=abs(p.xy-.5)*2.;return mix(s/9.,1.,smoothstep(.85,.99,max(e.x,e.y)));}
-/* v163: con HDR el contraste y el color los pone 52a1 al final, una sola vez */
+/* v164: con HDR el contraste y el color los pone 52a1 al final, una sola vez */
 #ifdef HDR
 #define GAM(x) pow(x,vec3(2.2))
 vec3 tono(vec3 c){return max(c,vec3(0.));}

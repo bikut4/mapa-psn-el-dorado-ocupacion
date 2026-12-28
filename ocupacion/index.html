@@ -2609,10 +2609,10 @@ body.pag-term .hud-fab,body.pag-term .hud,body.pag-term #sheet,body.pag-term #sh
 @media (max-width:899px){.term-n{display:none}.term-bar{justify-content:flex-start}.term-bar #modoRow{margin-left:auto}}
 @media (max-width:560px){.term-t{display:none}.term-i span{display:none}.term-bar{gap:8px!important}.term-f button{padding:0 9px}}
 
-/* ===== v163: la terminal por dentro, en la simulación ===== */
+/* ===== v164: la terminal por dentro, en la simulación ===== */
 #simDentro{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;visibility:hidden;pointer-events:none;color-scheme:normal}
 #simDentro.on{visibility:visible;pointer-events:auto}
-#simPisos{position:absolute;left:12px;bottom:66px;display:flex;flex-direction:column;gap:4px;pointer-events:auto}
+#simPisos{position:absolute;left:12px;bottom:calc(var(--cam-h,42px) + 24px);display:flex;flex-direction:column;gap:4px;pointer-events:auto}
 #simPisos[hidden],#simPie[hidden]{display:none}
 #simPisos button,#simPie button{min-height:38px;padding:0 12px;border:1px solid var(--border-strong);border-radius:11px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:.82rem;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 #simPisos button.on{background:var(--primary);color:var(--on-primary);border-color:transparent}
@@ -11562,10 +11562,12 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['#plPanel','El resultado',`Muestra el spot recomendado, las calles en orden, ${B('⏱️ cuánto dura','suave')} con calles libres, normal y hora pico, y las restricciones que pesan. Si la asociación es dudosa te avisa, y en ${B('✏️ Corregir los spots','suave')} la cambias. En ${B('🚧 Calles cerradas','suave')} pruebas la ruta sin una calle.`],
       LEY,VOLVER],
     sim:[ /* v154 */
-      [null,'🎮 Simulación 3D y X-Plane',`El día completo del aeropuerto en tres dimensiones, con los vuelos, las rutas, los NOTAM y las restricciones de las otras secciones.`],
+      [null,'🎮 Simulación 3D y X-Plane',`Todo el aeropuerto en una sola simulación: la operación en plataforma y las terminales por dentro, con los mismos vuelos, las mismas PSN y la misma hora.`],
       MENU,
       ['#plSim','El reloj',`Toca ${B('▶ Reproducir','suave')} y los aviones se mueven. ${B('×1','suave')} es la velocidad real. Arrastra la barra para ir a otra hora: de noche se prenden las luces.`],
       ['#simCam','Las cámaras',`${B('🚁 Libre','suave')} para recorrer, ${B('🗼 Torre','suave')} para mirar desde la torre, ${B('✈️ Seguir','suave')} y ${B('👨‍✈️ Cabina','suave')} para ir con un avión, y ${B('🗺 Plano','suave')} para verlo en el mapa.`],
+      ['#simInt','La terminal por dentro',`Quita el techo y muestra el piso que elijas: salas y salidas, llegadas o equipaje y calle, con la gente de los vuelos de esa hora.`],
+      ['#simCamina','Camina por el aeropuerto',`Eliges quién eres, tu vuelo y por dónde entras, y sigues la línea hasta el avión. Por los vidrios ves la operación. El minimapa muestra dónde estás; tócalo para ver el piso completo.`],
       ['#simTX','Toca un avión',`Queda elegido, con su ficha y su ruta en azul. La cámara lo acompaña aunque llegue, se parquee y vuelva a salir.`],
       ['#plPanel','Los movimientos',`La lista de lo que se mueve, las calles ocupadas y quién espera. En ${B('⚙️ Qué se simula','suave')} eliges el día de ejemplo, vuelos reales o los tuyos.`],
       ['#simXp','Volarlo en X-Plane',`Si tienes X-Plane 12 en tu computador, aquí te pones en una PSN o en final, ves estos vuelos dentro del simulador y tu avión aparece en este mapa.`],
@@ -11577,6 +11579,7 @@ if(VIVO.on)setTimeout(vivoEnciende,1500);
       ['.term-box','Elige quién eres',`Toca ${B('🚶 Caminar','suave')} y elige pasajero nacional, pasajero internacional o inspector. Después eliges el vuelo y la puerta por la que entras.`],
       ['.term-box','Sigue la línea',`La línea del piso te lleva por cada paso: check-in, pasabordo, seguridad, migración, sala y avión. En cada control sale un botón para hacerlo. ${B('👣 Seguir la línea','suave')} camina solo.`],
       ['.term-box','Pide otra ruta',`Con ${B('🧭 Ir a…','suave')} vas a cualquier sala, puerta, mostrador, banco, comida o salida, y con ${B('🚻 Baño','suave')} al más cercano. Acércate a la gente para hablar.`],
+      ['.term-box','El minimapa',`Mientras caminas, arriba a la derecha está el mapa del piso con tu flecha y tu ruta. Tócalo, o usa la tecla M, para verlo completo.`],
       ['#termInfo','Qué es dato y qué es supuesto',`Aquí dice de dónde sale cada parte del modelo y qué es aproximado.`]],
     notam:[ /* v133 */
       [null,'📢 NOTAM del aeropuerto',`Aquí ves los avisos oficiales (NOTAM) que afectan a El Dorado: qué cierran o limitan, a qué hora y por cuánto tiempo.`],
@@ -17211,7 +17214,7 @@ if(PAGINA==='sim')window.__ent=(function(){
     casas(max){const u=by(O.casas),d=new DataView(u.buffer),n=Math.min(max,u.length/8),o=[];for(let i=0;i<n;i++)o.push({x:d.getInt16(i*8,true)*U,z:d.getInt16(i*8+2,true)*U,w:u[i*8+4]/4,l:u[i*8+5]/4,a:u[i*8+6]/256*Math.PI,h:(u[i*8+7]>>4)*2.75+.4,v:(u[i*8+7]>>1&7)/7,teja:u[i*8+7]&1});return o;},
     cuadros:O.cuadros,reli:O.reli,foto:n=>n==='relieve'?imagen('png',O.fotos.relieve):imagen('webp',O.fotos[n])};
 })();
-/* ===================== v163: ACABADO DE LA IMAGEN DE LA SIMULACIÓN 3D =====================
+/* ===================== v164: ACABADO DE LA IMAGEN DE LA SIMULACIÓN 3D =====================
    Con `hdr`, todo se dibuja en una imagen con más rango de luz (16 bits por color, con suavizado de bordes) y al final se le aplica una
    sola vez: sombra de contacto (donde se juntan dos cosas), resplandor de lo que brilla, contraste y color, y suavizado de lo que falta.
    Así el edificio y la gente (three.js) y la plataforma (52b) quedan con la misma luz.
@@ -17362,7 +17365,7 @@ if(PAGINA==='sim')window.__mundo=(function(){
   const enEdi=(x,z,d)=>EDI.some(b=>cre(b.p,d,x,z))||x<-2480&&z<-1490&&ENT.MUR.some(([a,b])=>dseg(x,z,a,b)<d+.7);
   function edificios(){
     const m=G();window.__motores.hangar(m);window.__motores.recinto(m);const mu=(...a)=>muro(m,...a),ta=(...a)=>tapa(m,...a),BL=[.90,.91,.92,MA.lamina];
-    /* v163: las dos terminales van aparte (de `term` a `brz`, y sus puentes fijos hasta `cab`): cuando está cargado el interior, las dibuja él,
+    /* v164: las dos terminales van aparte (de `term` a `brz`, y sus puentes fijos hasta `cab`): cuando está cargado el interior, las dibuja él,
        menos la cubierta (`tej` a `tej1`), que tapa los cielos rasos y es la que se ve desde el aire */
     let enT=0;const TEJ=[];for(const b of [...EDI.filter(b=>b.k!=='term'),...EDI.filter(b=>b.k==='term')]){const P=b.p,h=b.h||9,ar=area(P);if(b.k==='term'&&!enT){enT=1;m.term=m.I.length;}
       if(b.k==='torre'){const c=j=>j*Math.PI/8,an=(r0,y0,r1,y1,k)=>m.reja((i,j)=>{const a=c(i),r=j?r1:r0;return[TORRE[0]+Math.cos(a)*r,j?y1:y0,TORRE[2]+Math.sin(a)*r];},16,1,k,p=>[p[0]-TORRE[0],0,p[2]-TORRE[2]],1);
@@ -17371,9 +17374,10 @@ if(PAGINA==='sim')window.__mundo=(function(){
       if(b.k==='term'){const t1=b.n==='T1',H=t1?13.9:10.6;
         /* planta de servicio con portones, salas con vidrio de piso a techo, alero blanco y cubierta metálica */
         mu(P,0,4.6,[.60,.61,.62,MA.muro]);mu(corre(P,.5),4.6,5.2,BL);ta(corre(P,.5),4.6,[.5,.5,.52,MA.mate],-1);mu(corre(P,.35),5.2,H-1.3,[.20,.32,.42,MA.vidrio]);
+        mu(corre(t1?ENT.t1alto:corre(P,-9),-3),H,t1?20.3:13,[.20,.32,.42,MA.vidrio]);
         TEJ.push(()=>{const A=corre(P,1.9);mu(A,H-1.3,H,BL);ta(A,H-1.3,[.82,.83,.84,MA.mate],-1);ta(A,H,[.70,.71,.72,MA.techo]);
         const Q=t1?ENT.t1alto:corre(P,-9),Y=t1?21.5:14.2; /* el salón principal, más alto */
-        mu(corre(Q,-3),H,Y-1.2,[.20,.32,.42,MA.vidrio]);const C=corre(Q,-.4);mu(C,Y-1.2,Y,BL);ta(C,Y-1.2,[.84,.85,.86,MA.mate],-1);ta(C,Y,[.72,.73,.74,MA.techo]);
+        const C=corre(Q,-.4);mu(C,Y-1.2,Y,BL);ta(C,Y-1.2,[.84,.85,.86,MA.mate],-1);ta(C,Y,[.72,.73,.74,MA.techo]);
         /* lucernarios a lo largo y equipos de aire, solo donde caben enteros */
         const x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),z0=Math.min(...P.map(p=>p[1])),z1=Math.max(...P.map(p=>p[1])),u=[Math.cos(37*rad),Math.sin(37*rad)],Di=corre(Q,-8);
         for(let x=x0;x<x1;x+=9)for(let z=z0;z<z1;z+=9){const gx=Math.round(((x-x0)*u[0]+(z-z0)*u[1])/27),gz=Math.round((-(x-x0)*u[1]+(z-z0)*u[0])/19);
@@ -17576,7 +17580,7 @@ float raya(float x,float c,float w){float f=fwidth(x),d=abs(fract(x/c+.5)-.5)*c;
 float filo(float d){float f=max(fwidth(d),1e-5);return 1.-smoothstep(.6,1.6,abs(d)/max(f,.0022));}
 vec3 cielo(vec3 d){float a=clamp(d.y,0.,1.);vec3 c=mix(hor,cen,pow(a,.45));float s=max(dot(d,sol),0.);return c+luz*(.10*pow(s,6.)+.30*pow(s,60.))*(1.-noche);}
 float som(vec3 w,vec3 n){vec4 q=ms*vec4(w+n*alc*.0016,1.);vec3 p=q.xyz*.5+.5;if(p.x<.004||p.y<.004||p.x>.996||p.y>.996||p.z>1.)return 1.;p.z-=.0006;float s=0.;for(int i=0;i<9;i++)s+=texture(SO,vec3(p.xy+vec2(i%3-1,i/3-1)*txs*1.1,p.z));vec2 e=abs(p.xy-.5)*2.;return mix(s/9.,1.,smoothstep(.85,.99,max(e.x,e.y)));}
-/* v163: con HDR el contraste y el color los pone 52a1 al final, una sola vez */
+/* v164: con HDR el contraste y el color los pone 52a1 al final, una sola vez */
 #ifdef HDR
 #define GAM(x) pow(x,vec3(2.2))
 vec3 tono(vec3 c){return max(c,vec3(0.));}
@@ -17987,7 +17991,7 @@ if(PAGINA==='sim')window.__ciudad=(function(){
     for(let i=0;i<n-1;i++){const p=L[i],q=L[i+1],s=lado(i),t=lado(i+1),N=[D[i][0],0,D[i][1]],h=y?y(p):0,g=y?y(q):0,a=m.v([p[0]+s[0],h,p[1]+s[1]],N,[1,k[1],k[2],k[3]]);m.v([q[0]+t[0],g,q[1]+t[1]],N,[1,k[1],k[2],k[3]]);m.v([q[0]-t[0],g,q[1]-t[1]],N,[0,k[1],k[2],k[3]]);m.v([p[0]-s[0],h,p[1]-s[1]],N,[0,k[1],k[2],k[3]]);m.I.push(a,a+1,a+2,a,a+2,a+3);}}
   const cod=v=>(Math.min(7,v.k)+(v.una?8:0))/255,cerca=TACT?1500:1e9,enR=v=>v.k<=3||v.p.some(p=>p[0]>-3300-0&&p[0]<cerca&&Math.abs(p[1])<cerca);
   const VI=E.vias.filter(v=>!v.tunel&&enR(v));
-  /* v163: vuelta de la Terminal 1 y su llegada. Cuando está cargado el interior, la dibuja él con sus carros y buses, que se arriman a los
+  /* v164: vuelta de la Terminal 1 y su llegada. Cuando está cargado el interior, la dibuja él con sus carros y buses, que se arriman a los
      andenes (`calle.js` de src/terminal/3d/, con este mismo recorrido). Las coordenadas son las de `planta.js`, por eso se convierten */
   const PLA=p=>{const x=p[0]+.50995,z=p[1]+.37745;return[(x*.795339+z*.608978)/1.003418,(z*.795339-x*.608978)/1.003418];},
     LLE=[[993,-10],[871,-10],[824,-14],[796,-21],[766,-32],[739,-45],[710,-50],[677,-50],[640,-45],[534,-40],[487,-35],[366,-31],[318,-32]],RAM=[[620,-15],[602,-24],[573,-30],[487,-35],[431,-44],[374,-42],[318,-40]],
@@ -18598,7 +18602,7 @@ if(PAGINA==='sim')window.__sim=(function(){
   const PT_=window.__post,IN=()=>window.__interior3d,gl=cv.getContext('webgl2',{antialias:!PT_.hdr&&(!TACT||devicePixelRatio<2),alpha:false,stencil:true,powerPreference:'high-performance'});
   document.querySelector('#plPanel .tv-head b').textContent='🎮 Simulación 3D';
   $('plTodo').title='Ver todo el aeropuerto';
-  $('plNota').textContent='Simulación para analizar y entrenar, no una autorización de rodaje. El contorno de los edificios, las vías, las puertas de embarque y la ciudad son datos reales; sus alturas y fachadas, los mástiles de luz, los vehículos, el tránsito y los colores de cada aerolínea son aproximados. El hangar de la G2 y el recinto de motores de la G1 van en su contorno real; su altura, su interior y las pruebas de las 09:00 y las 21:00 son supuestos. Los señaleros siguen el estándar de plataforma de OPAIN. Los puestos se compararon con el escenario oficial de X-Plane. El piso es la ortoimagen de Bogotá 2025 de IDECA (5 cm, CC BY 4.0), con los aviones parqueados ese día borrados; los carros y equipos quietos de la foto son pintura. Los puentes de embarque y el parqueo de buses se ubicaron con esa foto; el lado de cada puente, las ventanas y la altura de los aviones son aproximados. Vías internas, ejes y martillos se leyeron en ella; los de 62 a 68 salen de la AIP y el de la F10 es supuesto. Vehículos: distancias del procedimiento GOP-PR-0019 de OPAIN. Datos: © colaboradores de OpenStreetMap, Overture Maps, Esri Community Maps, Google Open Buildings y Microsoft; contiene datos modificados de Copernicus Sentinel 2026; relieve de Mapzen y SRTM.';
+  $('plNota').textContent='Simulación para analizar y entrenar, no una autorización de rodaje. El contorno de los edificios, las vías, las puertas de embarque y la ciudad son datos reales; sus alturas y fachadas, los mástiles de luz, los vehículos, el tránsito y los colores de cada aerolínea son aproximados. El hangar de la G2 y el recinto de motores de la G1 van en su contorno real; su altura, su interior y las pruebas de las 09:00 y las 21:00 son supuestos. Los señaleros siguen el estándar de plataforma de OPAIN. El interior de las terminales es el de la sección Interior de la terminal: la distribución sale de información pública y la foto aérea, y son aproximados los locales, los equipos, las alturas, los pasajeros y las horas de los mostradores. Los puestos se compararon con el escenario oficial de X-Plane. El piso es la ortoimagen de Bogotá 2025 de IDECA (5 cm, CC BY 4.0), con los aviones parqueados ese día borrados; los carros y equipos quietos de la foto son pintura. Los puentes de embarque y el parqueo de buses se ubicaron con esa foto; el lado de cada puente, las ventanas y la altura de los aviones son aproximados. Vías internas, ejes y martillos se leyeron en ella; los de 62 a 68 salen de la AIP y el de la F10 es supuesto. Vehículos: distancias del procedimiento GOP-PR-0019 de OPAIN. Datos: © colaboradores de OpenStreetMap, Overture Maps, Esri Community Maps, Google Open Buildings y Microsoft; contiene datos modificados de Copernicus Sentinel 2026; relieve de Mapzen y SRTM.';
 
   /* ---------- lo que se sube a la tarjeta gráfica (las formas y materiales están en 52b-sim-mundo.js) ---------- */
   const W3=window.__mundo,CI=window.__ciudad,EN=window.__ent,{G,MA,TORRE,SH,AER,IND,AT}=W3,met=W3.met;
@@ -18662,7 +18666,7 @@ BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.au
   let SELI=null,HS=new Map(),LAV=[],TV=0,PV=ID,OJO=[0,0,0];
   const suave=(a,t)=>{let q=HS.get(a.id);if(!q||Math.abs(t-q.t)>6||a.park){q={h:a.h,t};HS.set(a.id,q);return a.h;}
     const g=.22*Math.abs(t-q.t);let d=a.h-q.h;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;q.h+=Math.max(-g,Math.min(g,d));q.t=t;return q.h;};
-  let PIE=null; /* v163: quien camina por la terminal pone la cámara (53a) */
+  let PIE=null; /* v164: quien camina por la terminal pone la cámara (53a) */
   function camara(){
     let e,f;if(C3.m==='pie'&&PIE)return PIE;const s=LAV.find(a=>a.id===SELI),dir=(y,p)=>[Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p)]; /* y = rumbo en radianes */
     if((C3.m==='seguir'||C3.m==='cabina')&&s){
@@ -18923,7 +18927,7 @@ BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.au
   else{cam3('plano');$('simCam').hidden=true;sec.innerHTML='<div class="pl-aviso">Este equipo no puede mostrar la vista 3D (le falta WebGL). La simulación queda en el mapa plano.</div>';}
   return{gl,cv,aviones,est3,parqueo,cerradas,ll,deLL,rumboV,ELEV,C3,cam:cam3,elige,pide,foto,idDe,get lista(){return LAV;},get equipo(){return ULT;},get sel(){return SELI;},set yo(a){YO=a;pide();},get yo(){return YO;},get webgl(){return LISTO;},get puntos(){return PUN;}};
 })();
-/* ===================== v163: LA TERMINAL POR DENTRO, EN LA MISMA SIMULACIÓN 3D =====================
+/* ===================== v164: LA TERMINAL POR DENTRO, EN LA MISMA SIMULACIÓN 3D =====================
    El edificio, los pasajeros, los filtros, las salas y la calle son los de src/terminal/3d/ (three.js), dibujados en el mismo lienzo que la
    plataforma, con su cámara, su hora y su luz. Sus reglas (puertas, inspector) son las de la app de Swing gate, que corre en un marco
    transparente encima (`terminal/interior.js`, lo hace tools/build.py) y solo se ve al caminar.
@@ -18975,7 +18979,7 @@ if(PAGINA==='sim')window.__interior3d=(function(){
   function mira(t2){const s=S();s.elige(null);s.cam('libre');Object.assign(s.C3,t2?{tx:840,tz:545,d:240,yaw:-2.4,p:.72}:{tx:0,tz:-10,d:360,yaw:-1.0,p:.72});s.pide();}
   function interior(){quiere='dentro';return carga().then(()=>{quiere=null;const ab=sel.hidden;sel.hidden=!ab;aviso();if(ab){if(!corte)piso('p2');const c=S().C3;if(c.m!=='libre'||c.d>700||Math.hypot(c.tx,c.tz)>900)mira();}else piso('todo');}).catch(()=>{quiere=null;});}
   function aviso(){const b=$('simInt'),c=$('simCamina');if(!b)return;b.textContent=est==='carga'&&quiere==='dentro'?'🏢 Abriendo…':'🏢 Interior';c.textContent=est==='carga'&&quiere==='pie'?'🚶 Abriendo…':'🚶 Caminar';b.classList.toggle('on',!sel.hidden);b.setAttribute('aria-pressed',!sel.hidden);}
-  function monta(g,c){gl=g;cv=c;const b=(id,t,f)=>{const x=document.createElement('button');x.id=id;x.textContent=t;x.onclick=()=>{f();aviso();};$('simCam').append(x);};b('simInt','🏢 Interior',interior);b('simCamina','🚶 Caminar',camina);$('sim3d').append(sel,caja);piso0();}
+  function monta(g,c){gl=g;cv=c;const b=(id,t,f)=>{const x=document.createElement('button');x.id=id;x.textContent=t;x.onclick=()=>{f();aviso();};$('simCam').querySelector('[data-cam=torre]').before(x);};b('simInt','🏢 Interior',interior);b('simCamina','🚶 Caminar',camina);$('sim3d').append(sel,caja);new ResizeObserver(()=>$('sim3d').style.setProperty('--cam-h',$('simCam').offsetHeight+'px')).observe($('simCam'));piso0();}
   const piso0=()=>sel.querySelector('button').classList.add('on');
   /* en computador se abre sola, cuando el día ya está armado y la página queda libre */
   if(!TACT){const h=setInterval(()=>{if(!V.listo||!window.__sim||!S().webgl||document.hidden)return;clearInterval(h);setTimeout(()=>{if(est==='no')carga().catch(()=>{});},1200);},400);}
@@ -19182,7 +19186,7 @@ if(PAGINA==='sim')window.__simXp=(function(){
   pinta();
   return{puestos:()=>PUE,get esc(){return ESC;},guion,lugar,pedido,apt,compara,analiza,ponEsc,get estado(){return ES;},set vuelo(x){VUE=x;}};
 })();
-/* ===================== v160, v163: LOS VUELOS QUE USA EL INTERIOR DE LA TERMINAL =====================
+/* ===================== v160, v164: LOS VUELOS QUE USA EL INTERIOR DE LA TERMINAL =====================
    De las estancias del día a los vuelos que mueve el modelo de src/terminal/3d/. Lo usan la página terminal/ (55) y la simulación (53a).
    L: [{s: estancia, ll: minuto en que llega a la PSN o null, sa: minuto en que sale o null}]; lugar: origen y destino por vuelo.
    - `vuelos`: todo lo que va a una sala: {p: PSN, s: sala, z: nal/int, cd: aerolínea, an: nombre, m: modelo, c: categoría,

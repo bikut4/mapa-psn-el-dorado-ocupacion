@@ -208,6 +208,16 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           let en=0;for(let t=0;t<86400;t+=1800){const Q=S.aviones(t).filter(a=>a.alt<1).map(a=>({x:a.x/SC,y:a.y/SC,c:__tray.cuerpo(__tray.dim(a.mod,a.cat),a.x/SC,a.y/SC,a.h)}));for(let i=0;i<Q.length;i++)for(let j=0;j<i;j++)if(Math.hypot(Q[i].x-Q[j].x,Q[i].y-Q[j].y)<90&&__tray.sepa(Q[i].c,Q[j].c)<-.3)en++;}
           r.push(en===0&&__serv.PUE.size>55&&__serv.RED.N.length>300&&__ciudad.MAS.length>40&&V.ops.length>900&&V.ops.filter(o=>o.pm&&o.tr).length===4&&__gente.plan(V.ops.find(o=>o.k==='L'&&o.tr.T.q.L>30)).length===3&&!V.ops.some(o=>o.k==='T'&&o.tr.T.z.some(z=>z>1)));S.cam('plano');r.push(!document.getElementById('plLienzo').hidden);return r.map(Number).join('');})()""")
         if s3!='111111111' or not pg.is_visible('#simCam' if pg.evaluate('__sim.webgl') else '#plPanel'):errs.append('simulación 3D: '+s3)
+        # v164: la terminal por dentro en la misma simulación: mismos vuelos y hora, pisos, caminar y minimapa
+        if pg.evaluate('__sim.webgl'):
+            pg.evaluate("__sim.cam('libre');window.__li=0;__interior3d.carga().then(()=>{__li=1},e=>{__li='no abrió: '+e})")
+            pg.wait_for_function('window.__li',timeout=120000);li=pg.evaluate('__li')
+            if li==1:
+                li=pg.evaluate("""(async()=>{const I=__interior3d,V=__platVarias,es=ms=>new Promise(z=>setTimeout(z,ms)),r=[];V.va(36000);I.piso('p2');await es(3000);
+                  const w=I.marco.contentWindow,d=w.document,Q=w.__v3.prueba,A=Q.AN;r.push(Q.VU.V.length>150&&I.corte>0);I.piso('todo');I.camina();await es(1500);
+                  A.pon('nal','T1:7:2',false,null);for(let i=0;i<60&&!document.body.classList.contains('sim-pie');i++)await es(200);await es(2500);const m=d.querySelector('.v3map');
+                  r.push(A.on&&document.body.classList.contains('sim-pie')&&!!m&&m.getBoundingClientRect().width>60);r.push(Math.abs(Q.t*60-V.T)<30);r.push(__sim.gl.getError()===0);A.sale();await es(800);r.push(!document.body.classList.contains('sim-pie'));return r.map(Number).join('')})()""")
+            if li!='11111':errs.append('terminal en la simulación: '+str(li))
         # v160: interior de la terminal: abre, liga los vuelos con su sala, traza la ruta de la calle al primer control y a las dos terminales, y se camina
         abre(pg,'terminal');fr=None
         for _ in range(100):

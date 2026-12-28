@@ -1,4 +1,4 @@
-/* v163: lo que hace falta para dibujar este modelo dentro de la simulación 3D (src/js/53a-sim-interior.js).
+/* v164: lo que hace falta para dibujar este modelo dentro de la simulación 3D (src/js/53a-sim-interior.js).
    MATRIZ pasa de las unidades de este modelo a los metros de la simulación (X = oriente, Z = sur). Sale de encajar el contorno de la
    Terminal 1 de planta.js con el de data/entorno.json: escala 1,0017, giro 37,44°, error medio de 0,8 m. */
 import * as T from 'three';

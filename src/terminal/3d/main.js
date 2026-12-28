@@ -37,7 +37,7 @@ function crea(caja,api){
     <div class="v3r"><button type="button" class="btn v3play" aria-label="Mover a los pasajeros">▶</button><b class="v3h">00:00</b><input type="range" class="v3ra" min="0" max="1440" step="1" aria-label="Hora"><select class="v3vel" aria-label="Velocidad">${VELS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div></div></div>
    <div class="v3inf"></div>`;
   const cv=$('canvas'),marco=$('.v3m'),movil=matchMedia('(pointer:coarse)').matches;
-  /* v163: con anfitrión, este modelo se dibuja dentro de la simulación 3D (src/js/53a-sim-interior.js): misma tarjeta gráfica, misma hora
+  /* v164: con anfitrión, este modelo se dibuja dentro de la simulación 3D (src/js/53a-sim-interior.js): misma tarjeta gráfica, misma hora
      y misma cámara. La página pone el cielo, el piso de la plataforma, los aviones y los vehículos; aquí quedan el edificio y la gente. */
   const HO=window.__anfitrion||null;if(HO)exposicion(HO.hdr);
   const render=new T.WebGLRenderer(HO?{canvas:HO.cv,context:HO.gl}:{canvas:cv,antialias:true,powerPreference:'high-performance'});
@@ -232,10 +232,11 @@ function crea(caja,api){
   function cuadro(ms){if(HO)return;requestAnimationFrame(cuadro);const dt=Math.min(.1,(ms-ult)/1000);ult=ms;if(!visible||!enPant||document.hidden||!caja.offsetParent)return;paso(dt);
     if(anda){if(dt>.05)lentos++;else lentos=Math.max(0,lentos-.5);if(lentos>40&&pr>.8){pr=Math.max(.8,pr*.8);render.setPixelRatio(pr);render.setSize(W,H,false);lentos=0;if(pr<1&&render.shadowMap.enabled){render.shadowMap.enabled=false;E.sol.castShadow=false}}}}
   /* la vista se acostumbra a la luz de cada lugar: afuera de noche, en el salón con claraboya o en un reclamo de equipaje de techo bajo */
-  let fu=0,ex=.92;function luz(dt){const p=cam.position,l=pie()?TR.nomLugar({x:p.x,y:p.y-1.6,z:p.z}):null,a=!pie()&&!dentroE&&p.y>16||l&&/^Andén|^Plataforma|^Puente|^Rampa/.test(l)?1:0,k=Math.min(1,dt*1.6);fu+=(a-fu)*k;const q=/Reclamo|Aduana|Pasillo|Inmigra/.test(l||'')?.86:/Salas|Muelle|Hall|Fila/.test(l||'')?.95:.92;ex+=(q-ex)*k;render.toneMappingExposure=ex;E.hora(t,fu);if(Math.abs(a-fu)>.02)sucio=true}
+  let fu=0,ex=.92;function luz(dt){const p=cam.position,l=pie()?TR.nomLugar({x:p.x,y:p.y-1.6,z:p.z}):null,a=!pie()&&!dentroE&&p.y>16||l&&/^Andén|^Plataforma|^Puente|^Rampa/.test(l)?E.lejos&&!AN.on?UL.uDia.value:1:0, /* con el edificio abierto, de noche se ve con sus propias luces */
+    k=Math.min(1,dt*1.6);fu+=(a-fu)*k;const q=/Reclamo|Aduana|Pasillo|Inmigra/.test(l||'')?.86:/Salas|Muelle|Hall|Fila/.test(l||'')?.95:.92;ex+=(q-ex)*k;render.toneMappingExposure=ex;E.hora(t,fu);if(Math.abs(a-fu)>.02)sucio=true}
   function trafico(){if(modo!=='est'&&vista==='real'&&!(dentroE&&!AN.on))CL.pinta(VU,t,cam,UL.uDia.value)}
   /* ---- dentro de la simulación: la página pide `prepara` y después `dibuja` en cada cuadro ---- */
-  function anfitrion(){ctl.enabled=false;const cr=new T.PerspectiveCamera(),VT=new T.WebGLRenderTarget(1,1),corte=new T.Plane(new T.Vector3(0,-1,0),1e4),A=MATRIZ,iA=A.clone().invert(),v3=new T.Vector3(),v4=new T.Vector3();
+  function anfitrion(){const vN=new T.Color('#b9d8e6');ctl.enabled=false;const cr=new T.PerspectiveCamera(),VT=new T.WebGLRenderTarget(1,1),corte=new T.Plane(new T.Vector3(0,-1,0),1e4),A=MATRIZ,iA=A.clone().invert(),v3=new T.Vector3(),v4=new T.Vector3();
     cr.matrixAutoUpdate=false;cr.matrixWorldAutoUpdate=false;render.autoClear=false;render.toneMapping=T.NoToneMapping;render.shadowMap.enabled=false;E.sol.castShadow=false;if(!HO.hdr)render.outputColorSpace=T.LinearSRGBColorSpace;render.clippingPlanes=[corte];
     /* lo que ya pone la simulación: cielo, plataforma, aviones, equipos y puentes que se acoplan */
     E.S.background=null;E.S.fog=null;E.cie.visible=false;E.G0.visible=false;TR.terreno.visible=false;TR.aviones=()=>{};ponVista('real',true);vuelo=null;
@@ -244,7 +245,9 @@ function crea(caja,api){
       prepara(dt,o){t=o.t;anda=o.anda;vel=o.vel;W=o.w;H=o.h;if(!AN.on){cam.position.set(...o.e).applyMatrix4(iA);v3.set(o.e[0]+o.f[0],o.e[1]+o.f[1],o.e[2]+o.f[2]).applyMatrix4(iA);cam.lookAt(v3)}cam.fov=Math.min(110,o.fov*180/Math.PI*1.15);cam.aspect=o.w/o.h;cam.near=.1;cam.far=3000;cam.updateProjectionMatrix();
         corte.constant=o.corte||1e4;E.lejos=o.corte&&o.corte<100?1:0;if(api.vuelosT&&api.vuelosT()!==VU.src){VU.src=api.vuelosT();VU.pon(VU.src);pasoU=-1}if(F.arma())pasoU=-1;VU.une(F);const m=TR.mueve(dt);if(AN.on)AN.paso(dt);const q=E.mueve(dt),an=AN.on;
         const p=Math.floor(t/5)*5;if(p!==pasoU||anda){if(p!==pasoU)api.ponT(t,false);if(p!==pasoU||performance.now()-(estado.u||0)>250){estado.u=performance.now();estado()}}else if(an)estado();
-        luz(dt);transparencia();E.letras.visible=false;E.CA.CP.visible=E.GP.visible=an;for(const g of TR.puentesG)g.visible=an;v3.set(...o.sol).transformDirection(iA);E.deAfuera(v3,o.luz,o.amb,an||dentroE?fu:1);
+        luz(dt);transparencia();E.letras.visible=false;
+        /* de día y desde afuera el vidrio refleja el cielo y deja ver poco; de noche se ve lo de adentro encendido */
+        {const v=E.M.vidrio,d=UL.uDia.value,ce=!an&&!E.lejos;v.color.set(ce?'#3d5f74':'#b9d8e6').lerp(vN,ce?1-d:0);v.opacity=ce?.42+.28*d:.17;v.emissive.set('#ffd9a0');v.emissiveIntensity=ce?.75*(1-d):0;v.metalness=ce?.1+.45*d:.1;v.envMapIntensity=ce?2.2:1}E.CA.CP.visible=E.GP.visible=an;for(const g of TR.puentesG)g.visible=an;v3.set(...o.sol).transformDirection(iA);E.deAfuera(v3,o.luz,o.amb,an||dentroE||E.lejos?fu:1);
         CL.pinta(VU,t,cam,UL.uDia.value);gente();pintaPantallas(TR,VU,t,api);return m||q||an},
       /* fbo: a dónde se dibuja (null = la pantalla); v y p: vista y proyección de la simulación */
       dibuja(fbo,w,h,v,p){render.resetState();cr.matrixWorldInverse.fromArray(v).multiply(A);cr.matrixWorld.copy(cr.matrixWorldInverse).invert();cr.projectionMatrix.fromArray(p);cr.projectionMatrixInverse.copy(cr.projectionMatrix).invert();

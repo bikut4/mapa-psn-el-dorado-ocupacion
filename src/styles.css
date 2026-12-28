@@ -2591,10 +2591,10 @@ body.pag-term .hud-fab,body.pag-term .hud,body.pag-term #sheet,body.pag-term #sh
 @media (max-width:899px){.term-n{display:none}.term-bar{justify-content:flex-start}.term-bar #modoRow{margin-left:auto}}
 @media (max-width:560px){.term-t{display:none}.term-i span{display:none}.term-bar{gap:8px!important}.term-f button{padding:0 9px}}
 
-/* ===== v163: la terminal por dentro, en la simulación ===== */
+/* ===== v164: la terminal por dentro, en la simulación ===== */
 #simDentro{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;visibility:hidden;pointer-events:none;color-scheme:normal}
 #simDentro.on{visibility:visible;pointer-events:auto}
-#simPisos{position:absolute;left:12px;bottom:66px;display:flex;flex-direction:column;gap:4px;pointer-events:auto}
+#simPisos{position:absolute;left:12px;bottom:calc(var(--cam-h,42px) + 24px);display:flex;flex-direction:column;gap:4px;pointer-events:auto}
 #simPisos[hidden],#simPie[hidden]{display:none}
 #simPisos button,#simPie button{min-height:38px;padding:0 12px;border:1px solid var(--border-strong);border-radius:11px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:.82rem;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 #simPisos button.on{background:var(--primary);color:var(--on-primary);border-color:transparent}

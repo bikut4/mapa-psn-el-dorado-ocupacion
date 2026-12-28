@@ -77,7 +77,7 @@ for a,b in ((ANC,ANC+"\nwindow.__sgSet=function(acc,t){st.acc=acc;st.ej=false;st
     assert tm.count(a)==1,a;tm=tm.replace(a,b)
 k=tm.rfind('</body>');tm=tm[:k]+leer('src/vendor/terminal-puente-tail.html')+tm[k:]
 salida['terminal/interior.html']=tm
-# v163: el mismo interior para la simulación, como texto en un archivo aparte: se abre dentro de simulacion/ (53a-sim-interior.js) y también sirve con doble clic
+# v164: el mismo interior para la simulación, como texto en un archivo aparte: se abre dentro de simulacion/ (53a-sim-interior.js) y también sirve con doble clic
 import json as _js
 ti=tm.replace('<head>','<head>\n<script>window.__anfitrion=parent.__anfHO</script>\n'+leer('src/vendor/terminal-puente-sim.html'),1)
 for a in ("trae('gente.js')","trae('terminal3d.js')"):assert ti.count(a)==1;ti=ti.replace(a,a.replace("('","('../terminal/"))
