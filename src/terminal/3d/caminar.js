@@ -30,20 +30,20 @@ export class Caminar{
       for(let i=1;i<P.length;i++)S.push(franja(P[i-1],P[i],.95,n,.3),disco(P[i][0],P[i][1],P[i][2],i===P.length-1?1.6:1,n));
       if(!d)continue;const r='Rampa de la '+p,md=(Y47+Y8)/2,x0=b.x+d*2.2,x1=x0+d*RAMPA,x2=x1+d*2;
       for(const y of [Y47,Y8])S.push(rect(b.x-(d>0?1.8:2.2),b.x+(d>0?2.2:1.8),s*(MED-.1),s*18.4,y,y===Y47?n:r));S.push(rect(b.x-1,b.x+1,s*18.3,s*18.9,Y47,n));
-      for(const [z,y] of [[17.6,Y8],[15.5,Y47]])S.push(franja([x0,y,s*z],[x1,md,s*z],.72,r,.2));S.push(rect(x1-d*.1,x1+d*1.7,s*14.8,s*18.3,md,r))}}
+      for(const [z,y] of [[17.6,Y8],[15.5,Y47]])S.push(franja([x0,y,s*z],[x1,md,s*z],.72,r,.2));S.push(rect(x1-d*.4,x1+d*1.7,s*14.8,s*18.3,md,r))}}
   /* suelo más alto al que se llega con un escalón (así se sube a la escalera en vez de meterse debajo); null si ahí no hay por dónde pisar */
   suelo(x,z,y,sinTunel){let m=null,n;if(x>-45&&x<151&&Math.abs(z)<60)for(const s of this.S){const h=s.en(x,z);if(h!==null&&Math.abs(h-y)<=PASO&&(m===null||h>m+.001)){m=h;n=s.n}}
     const EX=this.E.TR&&this.E.TR.pisos(x,z);if(EX)for(const s of EX){if(x<s.x0||x>s.x1||z<s.z0||z>s.z1)continue;const h=s.en(x,z);if(h!==null&&Math.abs(h-y)<=PASO&&(m===null||h>m+.001)){m=h;n=s.n}}
     /* túnel hasta la puerta del avión, cuando hay uno parqueado */
     if(!sinTunel)for(const p in this.E.tele){const q=this.E.tele[p];if(q.k<.9||!q.B)continue;const h=franja(q.E,q.B,.95,'',.1).en(x,z);if(h!==null&&Math.abs(h-y)<=PASO&&(m===null||h>m+.001)){m=h;n='Puerta del avión de la '+p}}
     if(m!==null)this.n=n;return m}
-  cerrada(id){return this.E.TR.PID[id]?!this.E.pasaT(id):this.E.puertas[id].ab<.55}
+  cerrada(id){return this.E.TR.PID[id]?!this.E.pasaT(id):this.E.puertas[id].ab<.55||!!(this.veda&&this.veda(id))}
   /* ¿algo ocupa ese lugar a la altura del cuerpo? Devuelve la puerta si es una puerta cerrada */
   choca(x,z,y,r=R){if(this.muro(x,z,y,r))return 1;const q=this.fijo(x,z,y,r,true);return q&&q!==1&&(!this.cerrada(q)||this.libre&&this.libre(q))?0:q}
-  muro(x,z,y,r){const L=this.C.get(Math.floor(x/2)*1000+Math.floor(z/2));if(L)for(const m of L)if(x>m[0]-r&&x<m[1]+r&&z>m[2]-r&&z<m[3]+r&&y+.32<m[5]&&y+1.6>m[4])return true;return false}
+  muro(x,z,y,r){const L=this.C.get(Math.floor(x/2)*1000+Math.floor(z/2));if(L)for(const m of L)if(x>m[0]-r&&x<m[1]+r&&z>m[2]-r&&z<m[3]+r&&y+.32<m[5]&&y+1.6>m[4]){const q=m[6];if(q){/* pared en diagonal */const dx=x-q.x,dz=z-q.z;if(Math.abs(dx*q.c+dz*q.s)>q.hl+r||Math.abs(dz*q.c-dx*q.s)>q.hg+r)continue}return true}return false}
   /* 1 = pared o tabique; el nombre de la puerta si el punto queda en su paso; 0 = libre */
   fijo(x,z,y,r=R,ya){if(!ya&&this.muro(x,z,y,r))return 1;
-    const PS=this.E.TR&&this.E.TR.pasosEn(x,z);if(PS)for(const d of PS){if(Math.abs(y-d.y)>1.2)continue;const u=d.e==='x'?z-d.z:x-d.x,v=d.e==='x'?x-d.x:z-d.z;if(Math.abs(v)<.12+r&&Math.abs(u)<d.a/2+r)return d.id}
+    const PS=this.E.TR&&this.E.TR.pasosEn(x,z);if(PS)for(const d of PS){if(Math.abs(y-d.y)>1.2)continue;const dx=x-d.x,dz=z-d.z;if(Math.abs(dx*d.nx+dz*d.nz)<.12+r&&Math.abs(dx*d.nz-dz*d.nx)<d.a/2+r)return d.id}
     if(x<-2||x>152||Math.abs(z)>16)return 0;
     for(const id of LP){const d=TODAS[id],Y=ALTA(id)?Y8:Y47;if(Math.abs(y-Y)>1.2)continue;const u=d.e==='x'?z-d.z:x-d.x,v=d.e==='x'?x-d.x:z-d.z;if(Math.abs(v)>.09+r||Math.abs(u)>d.a/2+r)continue;const w=Math.min(1.05,d.a/2-.15);if(d.a/2-w>.2&&Math.abs(u)>w-r)return 1;return id}
     return 0}

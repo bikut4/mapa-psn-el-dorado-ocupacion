@@ -1,5 +1,30 @@
 # Historial
 
+## v162 — La terminal, más real por dentro y por fuera
+- **Alturas y techos de cada zona**: el hall es alto hacia la calle y baja hacia adentro, los muelles suben hacia la fachada de vidrio, y los
+  mostradores internacionales, los filtros, el reclamo de equipaje y la aduana tienen su techo bajo.
+- **Luz según la hora y el sitio**: de día entra por los vidrios; de noche alumbran las lámparas del techo, los avisos, los andenes y los postes.
+- **Los mostradores cambian con la hora**: cada uno muestra en su pantalla la aerolínea y el vuelo que atiende, o «cerrado». Hay personal y
+  fila solo donde están atendiendo, y el recorrido te dice a cuáles mostradores ir.
+- **Tráfico en los dos pisos de la calle**: carros, taxis y buses que llegan, paran y se van sin chocarse, más o menos según la hora. El bus
+  gratis entre terminales pasa cada 15 minutos, de 5:00 a 23:00; a otras horas se ofrece taxi.
+- **Gente por dentro**: las filas se reparten, nadie se sienta donde ya hay alguien y las personas ya no se enciman.
+- **Controles revisados uno por uno**: las 24 puertas de la calle y los 219 pasos de control abren y cierran como deben. A la salida
+  internacional primero va seguridad y después migración, como dice la guía de El Dorado.
+- **Corregido**: caminando se podía pasar de la zona nacional a la internacional por dentro del Swing gate, sin migración. Ya no.
+
+## v161 — La terminal, corregida con información de 2026
+- **Se rehízo la distribución del interior** con el directorio y el mapa públicos de El Dorado (diciembre de 2026), las guías «El Dorado a tu
+  ritmo», notas de prensa, fotos y videos de 2025 y 2026, y la foto aérea de Bogotá 2025.
+- **Puertas de la calle**: nueve en el piso 2, once en el piso 1 y cuatro en la Terminal 2, cada una frente a lo que atiende.
+- **Filtros y migración**: control de pasabordo, rayos X y migración de salida en su sitio, con Biomig. Inmigración queda en el entrepiso, y la
+  aduana tiene canal verde y canal rojo.
+- **Mostradores**: islas de Avianca y LATAM, autoservicio y el mostrador largo internacional. Terminal 2 con SATENA, Clic y los suyos.
+- **Tiendas y restaurantes** con su nombre real y en su zona: hall, muelles, Duty Free y las plazoletas del piso 3.
+- **Equipaje**: bandas 1 a 6 internacionales y 7 a 13 nacionales, más la de la Terminal 2, que ahora tiene su filtro G, el filtro H arriba,
+  las pasarelas y sus salas.
+- **Sigue siendo aproximado**: no hay un plano oficial público con medidas. En «ⓘ Fuentes» dice qué tiene dato y qué es supuesto.
+
 ## Swing gate: la ronda de tiendas se repite con cada esterilización
 - La copia del Swing gate en tiempo real se puso al día con este cambio.
 

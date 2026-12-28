@@ -222,8 +222,11 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           r.push(A.on&&A.VJ.P.length===6&&A.VJ.paso().k==='check'&&!!A.linea&&A.linea.length>1);
           const x=A.yo.x,z=A.yo.z;A.auto=true;for(let i=0;i<40&&Math.hypot(A.yo.x-x,A.yo.z-z)<1;i++)await es(150);r.push(Math.hypot(A.yo.x-x,A.yo.z-z)>=1);A.auto=false;
           A.pon('nal','T1:7:2',false,null);A.VJ.ve('Puertas de la Terminal 2|3');await es(1500);r.push(!!A.linea&&/Bus a la Terminal 2/.test(A.VJ.otra(A.VJ.dest,A.yo).n));
-          A.pon('ins','P:-150:195:8.7',false,null);await es(900);r.push(!!A.linea);return r.map(Number).join('');})()""") if fr else 'no abrió'
-        if it!='11111':errs.append('interior de la terminal: '+it)
+          A.pon('ins','P:-150:195:8.7',false,null);await es(900);r.push(!!A.linea);
+          /* v161: están los quince controles y la gente no atraviesa paredes */
+          let n=0,mal=0;const o={};for(const v of S.filter((_,i)=>i%9===0)){const p=Q.VU.pax(v,3);for(let s=1;s<p.c.L;s+=1.5){Q.en(p.c,s,p.la,o);n++;if(!(o.x>-2&&o.x<151&&Math.abs(o.z)<17)&&A.M.muro(o.x,o.z,o.h+Q.Y47,.1))mal++;}}
+          r.push(Object.keys(Q.TR.filas).length===15&&n>2000&&mal<n*.002);return r.map(Number).join('');})()""") if fr else 'no abrió'
+        if it!='111111':errs.append('interior de la terminal: '+it)
         # v151: Centro de turno: el ejemplo, mismo cálculo de cierres que el mapa, conflictos, reubicar, novedades y nada se desborda
         pg.goto(U+'turno/index.html');pg.wait_for_timeout(400);tur=pg.is_visible('.guia');pg.click('[data-a=gS]')
         tur=tur and pg.evaluate("""(()=>{for(const s of IDS)for(const c of CATS){if(s==='G8'||c<P[s].min||c>P[s].max)continue;const m=computeAffectedFor(s,null,c);

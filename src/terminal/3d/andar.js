@@ -8,7 +8,7 @@ import {EQUIPO} from './revision.js';
 import {Red,Linea,largo,recorta} from './ruta.js';
 import {Turno} from './turno.js';
 import {creaViaje} from './viaje.js';
-import {NIVEL,K,X,Z} from './planta.js';
+import {NIVEL,K,X,Z,U,V} from './planta.js';
 const ROL={nal:['🧳','Pasajero nacional'],int:['🌎','Pasajero internacional'],ins:['🦺','Inspector']};
 const VA=1.9,CORRE=4.6,Y8=Y47+DY,AMA='#ffd21f';
 const uno=L=>L[Math.floor(Math.random()*L.length)];
@@ -64,7 +64,9 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
 
   /* ---- puertas ---- */
   /* abierta de verdad según el plan o lo que movió el inspector, sin contar que se abra un momento al pasar */
-  const esta=id=>tur&&tur.maneja(id)?tur.esta(id,c.t()):id in mias?mias[id]:EMER8[id]||SERV[id]?false:LIBRES[id]?true:PPU[id]?c.puente(id):c.plan(id);
+  /* lo que separa lo nacional de lo internacional: la A3 solo la abre el inspector, y cada pasajero usa las puertas de su lado */
+  const veda=id=>rol!=='ins'&&(id==='A3'||!viaV()&&(rol==='nal'?['B6','A4']:['B7','A22']).includes(id));M.veda=id=>on&&veda(id);
+  const esta=id=>tur&&tur.maneja(id)?tur.esta(id,c.t()):id in mias?mias[id]:EMER8[id]||SERV[id]||id==='A3'||veda(id)?false:LIBRES[id]?true:PPU[id]?c.puente(id):c.plan(id);
   function mueveP(){if(!puerta||rol!=='ins')return;const id=puerta,dn=(api.st().danos||{})[id];if(dn){dice(`${mayus(nomP(id))} está dañada: no se puede mover.`,1);return}const ab=!esta(id),v=ab?'Abriste':'Cerraste';
     if(!tur.maneja(id)){mias[id]=ab;c.puertas();dice(`${v} ${nomP(id)}.`)}
     else{const pasan=!ab&&c.pasan(id),r=tur.mueve(id,ab,c.t());c.puertas();
@@ -101,7 +103,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
       const s=Math.sin(yo.mira),k=Math.cos(yo.mira),v0=(corre||T('ShiftLeft')||T('ShiftRight')?CORRE:VA)*(deAuto?1.25:1)*dt,v=Math.min(tope,v0),dx=(s*ad-k*la)*v,dz=(k*ad+s*la)*v,h=M.anda(yo,dx,dz);if(deAuto)yo.q=h<v*.2?(yo.q||0)+1:0;
       const g=Math.atan2(dx,dz),d=Math.atan2(Math.sin(g-yo.g),Math.cos(g-yo.g));yo.g+=d*(1-Math.exp(-dt*11));yo.s+=h;yo.m=h>v*.12;
       if(yo.m){const H=yo.huella;if(!H.length||yo.s-H[H.length-1].s>.15)H.push({x:yo.x,y:yo.y,z:yo.z,s:yo.s});if(H.length>20)H.shift()}
-      if(yo.tope&&PID[yo.tope]){if(!deAuto||!acc)dice(VJ.porque(yo.tope),1)}else if(yo.tope&&!abre(yo.tope))dice(rol==='ins'?`${mayus(nomP(yo.tope))} está dañada y no abre.`:`${mayus(nomP(yo.tope))} está cerrada: por aquí no puedes pasar.`,1);if(charla&&Math.hypot(charla.o.x-yo.x,charla.o.z-yo.z)>3.6)finCharla();c.ensucia()}
+      if(yo.tope&&PID[yo.tope]){if(!deAuto||!acc)dice(VJ.porque(yo.tope),1)}else if(yo.tope&&!abre(yo.tope))dice(rol==='ins'?`${mayus(nomP(yo.tope))} está dañada y no abre.`:`${mayus(nomP(yo.tope))} ${M.veda(yo.tope)?`es para pasajeros ${rol==='nal'?'internacionales':'nacionales'}`:'está cerrada'}: por aquí no puedes pasar.`,1);if(charla&&Math.hypot(charla.o.x-yo.x,charla.o.z-yo.z)>3.6)finCharla();c.ensucia()}
     if(Math.abs(yo.cy-yo.y)>.002){yo.cy+=(yo.y-yo.cy)*(1-Math.exp(-dt*12));c.ensucia()}
     /* los que se quedaron hablando o esperando aprietan el paso hasta alcanzar a su grupo */
     const t=c.t(),dT=t-tU;tU=t;if(Math.abs(dT)>2)dem.clear();else if(dT>0)for(const [k,d] of dem){if(d.q)d.d+=dT;else if((d.d-=dT*.35)<=0)dem.delete(k)}
@@ -152,6 +154,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
 
   /* ---- la línea del piso ---- */
   const color=()=>bano?'#38a3ff':rol==='ins'?AMA:c.color(rol+(viaV()?.llega?'D':'E'));
+  const soloInt=P=>P.length&&P.every(p=>{const u=U(p[0]),v=V(p[2]);return p[1]>8&&p[1]<10&&v<-92&&(u>205||u>-232&&v<-120)});
   const viaV=()=>via&&F.V[via.i];
   /* el inspector pasa libremente por todas las puertas (decisión del usuario): se abren a su paso y vuelven a cerrar; solo lo detiene una dañada */
   const abre=id=>on&&!PID[id]&&rol==='ins'&&(api.st().danos||{})[id]!=='c'&&yo&&(()=>{const d=TODAS[id],e=d.e==='x',u=Math.max(0,Math.abs(e?yo.z-d.z:yo.x-d.x)-d.a/2+.4),v=Math.abs(e?yo.x-d.x:yo.z-d.z);return Math.abs(yo.y-(ALTA(id)?Y8:Y47))<1&&u<.5&&v<(yo.m?corre||tec.has('ShiftLeft')||tec.has('ShiftRight')?3.4:2.2:1.2)})();
@@ -167,8 +170,11 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   /* solo se busca otra vez si cambió el destino, si se movió una puerta o si uno se salió de la línea */
   function traza(){let a=adonde();if(bano){if(firma!=='b'||!linea||recorta(linea,yo)>1.6){const b=cercaBano();if(!b){bano=false;boton();dice('Con las puertas como están, no hay un baño al que se llegue desde aquí.',1)}else{linea=b.L;meta={P:[b.L[b.L.length-1]],n:'Baños',cl:'b'};firma='b';cerr=null}}if(bano&&linea&&largo(linea)<1.5){bano=false;firma='';boton();dice('Llegaste al baño.')}if(bano)return}
     meta=a;if(!a){linea=null;cerr=null;firma='';return}
-    let f=a.cl;for(const id in TODAS)f+=esta(id)?1:0;const lejos=yo.x<-2||yo.x>151||Math.abs(yo.z)>17;if(f===firma&&linea&&(recorta(linea,yo)<(lejos?3.5:1.6)||performance.now()-trT<1200))return;trT=performance.now();firma=f;cerr=null;const de=[yo.x,yo.y,yo.z];linea=R.busca(de,a.P,pasa,a.g);
-    if(!linea&&rol!=='ins'){linea=R.busca(de,a.P,id=>PID[id]?VJ.costo(id):EMER8[id]||SERV[id]?Infinity:esta(id)?0:40,a.g);if(linea)cerr=linea.pu.find(id=>!PID[id]&&!esta(id))||null}
+    let f=a.cl;for(const id in TODAS)f+=esta(id)?1:0;const lejos=yo.x<-2||yo.x>151||Math.abs(yo.z)>17;if(f===firma&&linea&&(recorta(linea,yo)<(lejos?3.5:1.6)||performance.now()-trT<1200))return;trT=performance.now();firma=f;cerr=null;const de=[yo.x,yo.y,yo.z];
+    /* un pasajero nacional no llega a los muelles A y B: se dice de una vez, sin buscar por todo el edificio */
+    if(rol==='nal'&&VJ.dest&&!viaV()&&(soloInt(a.P)||/^Sala [AB]\d/.test(VJ.dest.n))&&!soloInt([de])){linea=null;dice(`«${VJ.dest.n}» queda en la zona internacional: para ir allá elige un pasajero internacional.`,1,3500);VJ.ve('-');return}
+    linea=R.busca(de,a.P,pasa,a.g);
+    if(!linea&&rol!=='ins'){linea=R.busca(de,a.P,id=>PID[id]?VJ.costo(id):EMER8[id]||SERV[id]||veda(id)?Infinity:esta(id)?0:viaV()?40:Infinity,a.g);if(linea)cerr=linea.pu.find(id=>!PID[id]&&!esta(id))||null}
     if(!linea&&VJ.dest&&on){dice(`No hay camino a «${VJ.dest.n}» desde aquí con este recorrido${rol==='nal'?': puede ser zona internacional o la otra terminal':': puede ser zona nacional o la otra terminal'}.`,1,3000);VJ.ve('-')}
     if(linea&&a.mas)linea.push(a.mas)}
 

@@ -1,6 +1,8 @@
 /* Ventana 3D del swing gate. La página le pasa sus datos y reglas (window.__sg) y aquí solo se dibujan:
    mismos vuelos, misma hora, mismas puertas. */
 import * as T from 'three';
+import {creaCalle} from './calle.js';
+import {UL} from './luz.js';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {creaEscena,Lote,lienzo,letrero} from './escena.js';
 import {creaTerminal} from './terminal.js';
@@ -15,7 +17,7 @@ import {Plataforma} from './plataforma.js';
 import {tipoDe} from './avion.js';
 import {creaAndar} from './andar.js';
 import {SERV} from './interior.js';
-import {LARGO,Y47,DY,PTA,ESCL,LIBRES,EMER8,PPU,PSALA,PUENTE,SALA} from './geo.js';
+import {en,LARGO,Y47,DY,PTA,ESCL,LIBRES,EMER8,PPU,PSALA,PUENTE,SALA} from './geo.js';
 
 const VISTAS=[['real','Edificio'],['todo','Dos niveles'],['470','4.70'],['870','8.70']];
 const CAMS=[['term','Toda la terminal'],['t2','Terminal 2'],['gen','Swing gate'],['planta','Desde arriba'],['punta','Punta: puentes 19, 20 y 22'],['migra','Pasillo a migración'],['nal','Pasillo nacional'],['salaP','Dentro de la sala C7/B7'],['s22','Dentro de la sala C8/B6'],['s24','Dentro de la sala C9/B5'],['s27','Dentro de la sala B3'],['s17','Dentro de la sala C6/B8'],['s15','Dentro de la sala C5'],['esc','Esclusas A16, A17, A22 y A23'],['plat','Plataforma: 19 y 20'],['plat2','Plataforma: 22, 24 y 27'],['plat3','Plataforma: 17 y 15']];
@@ -35,7 +37,7 @@ function crea(caja,api){
   const cv=$('canvas'),marco=$('.v3m'),movil=matchMedia('(pointer:coarse)').matches;
   const render=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
   render.toneMapping=T.NeutralToneMapping;render.toneMappingExposure=.92;let pr=Math.min(devicePixelRatio||1,movil?1.6:2);render.setPixelRatio(pr);
-  const E=creaEscena(render);E.TR=creaTerminal(E,Lote,lienzo,letrero);const TR=E.TR,VU=new Vuelos(E),G=new Gente(E.S,2000,movil?26:70),F=new Flujos(api),cam=new T.PerspectiveCamera(52,1,.12,1700),ctl=new OrbitControls(cam,cv);
+  const E=creaEscena(render);E.TR=creaTerminal(E,Lote,lienzo,letrero);const TR=E.TR,CL=creaCalle(TR,lienzo),VU=new Vuelos(E),G=new Gente(E.S,2000,movil?26:70),F=new Flujos(api),cam=new T.PerspectiveCamera(52,1,.12,1700),ctl=new OrbitControls(cam,cv);
   ctl.screenSpacePanning=false;ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.maxPolarAngle=1.566;ctl.minDistance=1.5;ctl.maxDistance=900;ctl.zoomToCursor=!movil;ctl.touches={ONE:T.TOUCH.PAN,TWO:T.TOUCH.DOLLY_ROTATE};ctl.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.ROTATE};
   let t=api.st().t,vel=15,anda=false,vista='real',off=0,sucio=true,W=1,H=1,sigue=null,ojo=0,trans=70,colores={},visible=true,ult=0,pasoU=-1,camK='gen',vuelo=null,hud=0,modo='todo';
   const EQ=new Equipos(E.S,matMundo()),PL=new Plataforma(E,EQ,G);
@@ -129,7 +131,7 @@ function crea(caja,api){
     for(const id in PTA){const em=id==='A18'||id==='A21',ab=OP.abierta(id,t);luz(id,ver(id,PTA[id],0));E.ponRot(id,id+(dn[id]?' ✕':st.man[id]?' ✋':''),dn[id]?colores.bad:ab?colores.ok:'#ffffff',dn[id]||ab?'#fff':em?'#b91c1c':'#1f2937')}
     for(const id in ESCL){const ab=OP.abierta(id,t),mal=R.escMal.includes(id),us=act.find(v=>v.cruza.includes(id)),c=deVar(R.escPor[id])||(us?colores[us.c]:colores.ok);luz(id,ver(id,ESCL[id],1),c);E.ponRot(id,id+(dn[id]?' ✕':''),mal||dn[id]?colores.bad:ab?c:'#ffffff',ab||mal||dn[id]?'#fff':'#1f2937')}
     for(const id in PPU)luz(id,puente(id),colores.ok);for(const id in SERV)luz(id,false);for(const id in EMER8)E.puertas[id].quiere=AN.mias[id]||AN.abre(id)?1:0;
-    for(const id in LIBRES)luz(id,true); /* puertas de paso que la app no maneja */
+    for(const id in LIBRES)luz(id,id!=='A3'||act.some(v=>v.cruza.includes(id))); /* puertas de paso que la app no maneja */
     for(const r of rv)if(!r.nodos&&r.fase(t)<2){const id=api.PRSALA[r.k];luz(id,ver(id,ESCL[id],1),colores.warn);E.ponRot(id,id,colores.warn,'#fff')}
     /* sala C7/B7: puertas de embarque A (19) y B (20), con el nombre según la configuración, y costados de los portales */
     const pu=api.puntaSala(t),enRev=F.R.find(r=>r.k==='P'&&t>=r.t0&&t<r.listo),cE=colores[pu.tipo+'E'];
@@ -224,6 +226,9 @@ function crea(caja,api){
   let lentos=0;
   function cuadro(ms){requestAnimationFrame(cuadro);const dt=Math.min(.1,(ms-ult)/1000);ult=ms;if(!visible||!enPant||document.hidden||!caja.offsetParent)return;paso(dt);
     if(anda){if(dt>.05)lentos++;else lentos=Math.max(0,lentos-.5);if(lentos>40&&pr>.8){pr=Math.max(.8,pr*.8);render.setPixelRatio(pr);render.setSize(W,H,false);lentos=0;if(pr<1&&render.shadowMap.enabled){render.shadowMap.enabled=false;E.sol.castShadow=false}}}}
+  /* la vista se acostumbra a la luz de cada lugar: afuera de noche, en el salón con claraboya o en un reclamo de equipaje de techo bajo */
+  let fu=0,ex=.92;function luz(dt){const p=cam.position,l=pie()?TR.nomLugar({x:p.x,y:p.y-1.6,z:p.z}):null,a=!pie()&&!dentroE&&p.y>16||l&&/^Andén|^Plataforma|^Puente|^Rampa/.test(l)?1:0,k=Math.min(1,dt*1.6);fu+=(a-fu)*k;const q=/Reclamo|Aduana|Pasillo|Inmigra/.test(l||'')?.86:/Salas|Muelle|Hall|Fila/.test(l||'')?.95:.92;ex+=(q-ex)*k;render.toneMappingExposure=ex;E.hora(t,fu);if(Math.abs(a-fu)>.02)sucio=true}
+  function trafico(){if(modo!=='est'&&vista==='real'&&!(dentroE&&!AN.on))CL.pinta(VU,t,cam,UL.uDia.value)}
   function paso(dt){let nuevo=sucio;
     if(anda){t+=dt*vel/60;const r=api.rango();if(t>=r[1]){t=r[1];ponAnda(false)}
       /* en esterilización se salta de un proceso al siguiente */
@@ -234,13 +239,13 @@ if(modo==='est'&&anda){const n=F.eq.salta(t);if(n===null)ponAnda(false);else if(
     if(E.mueve(dt*(anda?Math.max(1,Math.min(6,vel/4)):1)))nuevo=true;
     if(!nuevo&&!sucio)return;sucio=false;
     const p=Math.floor(t/5)*5;if(p!==pasoU||anda){if(p!==pasoU)api.ponT(t,false);if(p!==pasoU||performance.now()-(estado.u||0)>250){estado.u=performance.now();estado()}}else estado();
-    E.hora(t);transparencia();gente();sombras();if(E.letras.visible){cam.updateMatrixWorld();acomoda()}E.S.fog.near=AN.on?170:1200;E.S.fog.far=AN.on?520:2600;pintaPantallas(TR,VU,t,api);render.render(E.S,cam);pintaHud()}
+    luz(dt);transparencia();trafico();gente();sombras();if(E.letras.visible){cam.updateMatrixWorld();acomoda()}E.S.fog.near=AN.on?170:1200;E.S.fog.far=AN.on?520:2600;pintaPantallas(TR,VU,t,api);render.render(E.S,cam);pintaHud()}
   mide();ponVista('real',true);camara('term',false);cam.position.copy(vuelo.p1);ctl.target.copy(vuelo.m1);vuelo=null;G.listo=()=>{sucio=true};requestAnimationFrame(cuadro);
 
   return {sync(){const s=api.st().t;if(Math.floor(s)!==Math.floor(t)&&!anda)t=s;else if(anda&&Math.abs(s-t)>1)t=s;sucio=true;pasoU=-1;pintaHud(true)},tema(){leeColores();sucio=true;pasoU=-1},modo(m){if(m===modo)return;F.arma();modo=m;dejar(true);$('.v3inf').hidden=m==='est';$('.v3ley').hidden=m==='est';if(m==='est'&&vel>5)ponVel(5);sucio=true;pasoU=-1;$('.v3f').innerHTML='';ponVista(m==='est'?'todo':'real',true);camara('gen',false);pintaHud(true);mide()},
     /* proceso n del día: lo muestra desde que el equipo va llegando */
     proceso(k){F.arma();const j=F.R.findIndex(r=>r.id===k);if(j<0)return;t=F.R[j].desde;api.ponT(t,true);seguirRev(j)},
     orden(){F.arma();return F.eq},ver(v){visible=v;if(!v&&anda)ponAnda(false);sucio=true;if(v)setTimeout(mide,30)},play(){ponAnda(!anda)},anda:()=>anda,
-    /* para las pruebas */ prueba:{TR,VU,AN,EQ,PL,set trans(x){trans=x;sucio=true},set ojo(x){ojo=x;if(sigue)sigue.p=null;sucio=true},SALA,api,PUESTO,F,E,G,cam,ctl,render,camara,ponVista,seguir,seguirEq,seguirRev,paso,ponT(x){t=x;sucio=true;pasoU=-1},get t(){return t},o}}
+    /* para las pruebas */ prueba:{CL,en,Y47,TR,VU,AN,EQ,PL,set trans(x){trans=x;sucio=true},set ojo(x){ojo=x;if(sigue)sigue.p=null;sucio=true},SALA,api,PUESTO,F,E,G,cam,ctl,render,camara,ponVista,seguir,seguirEq,seguirRev,paso,ponT(x){t=x;sucio=true;pasoU=-1},get t(){return t},o}}
 }
 window.SG3D={crea};
