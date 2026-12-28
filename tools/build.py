@@ -23,7 +23,7 @@ js=''.join(leer('src/js/'+os.path.basename(f)) for f in sorted(glob.glob(R+'src/
 assert js.count('/*@@ENTORNO@@*/null')==1 and js.count('/*@@FOTOPISO@@*/null')==1
 js=datos(js)
 # v82: una página por sección, cada una en su carpeta, y el menú inicial en la raíz
-PAGINAS=[('restr','restricciones','Restricciones'),('ocu','ocupacion','Ocupación'),('linea','linea-del-tiempo','Línea del tiempo'),('edit','edicion','Edición'),('vivo','tiempo-real','Operación en tiempo real'),('plat','plataforma','Plataforma y spots'),('sim','simulacion','Simulación 3D y X-Plane'),('notam','notam','NOTAM del aeropuerto')]
+PAGINAS=[('restr','restricciones','Restricciones'),('ocu','ocupacion','Ocupación'),('linea','linea-del-tiempo','Línea del tiempo'),('edit','edicion','Edición'),('vivo','tiempo-real','Operación en tiempo real'),('plat','plataforma','Plataforma y spots'),('sim','simulacion','Simulación 3D y X-Plane'),('term','terminal','Interior de la terminal'),('notam','notam','NOTAM del aeropuerto')]
 TIT='<title>El Dorado · Mapa real de posiciones (PSN)</title>'
 # v96: el manual de estilo (src/estilo.js) va dentro del menú y de cada página
 EST=leer('src/estilo.js')
@@ -68,6 +68,15 @@ ANC="const pop={psn:null,acc:'des',tipo:'nal'};";assert sg.count(ANC)==1
 sg=sg.replace(ANC,ANC+"\nwindow.__sgSet=function(acc,t){if(acc){st.acc=acc;st.ej=false;st.hoy=true;}if(t!=null)st.t=t;};/* v106: puente con tiempo real */",1)
 k=sg.rfind('</body>');sg=sg[:k]+leer('src/vendor/swing-puente-tail.html')+sg[k:]
 salida['tiempo-real/swing.html']=sg
+# v160: el interior de la terminal es esa misma app con el modelo de src/terminal/3d/ (terminal/terminal3d.js, tools/terminal3d.sh)
+tm=leer('src/vendor/swing-gate.html').replace('<head>','<head>\n'+leer('src/vendor/terminal-puente-head.html'),1)
+for a,b in ((ANC,ANC+"\nwindow.__sgSet=function(acc,t){st.acc=acc;st.ej=false;st.hoy=true;if(t!=null)st.t=t;};"),
+    ("rango(){if(!st.acc.length)return [0,1440];","vuelosT:()=>window.__vuelosT||[],rango(){return [0,1440];"),
+    ("const mira=()=>{","const mira=()=>{carga();if(V3){V3.modo('todo');V3.ver(true)}return;"),
+    ("const L=['','https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/'],","const L=[''],"),("trae('sg3d-gente.js')","trae('gente.js')"),("trae('sg3d.js')","trae('terminal3d.js')")):
+    assert tm.count(a)==1,a;tm=tm.replace(a,b)
+k=tm.rfind('</body>');tm=tm[:k]+leer('src/vendor/terminal-puente-tail.html')+tm[k:]
+salida['terminal/interior.html']=tm
 # v83: el trabajador de la app instalable lleva una versión que cambia si cambia cualquier página
 import hashlib
 ver=hashlib.sha1(''.join(salida[k] for k in sorted(salida)).encode('utf-8')).hexdigest()[:10]

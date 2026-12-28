@@ -70,6 +70,14 @@
       ['#plPanel','Los movimientos',`La lista de lo que se mueve, las calles ocupadas y quién espera. En ${B('⚙️ Qué se simula','suave')} eliges el día de ejemplo, vuelos reales o los tuyos.`],
       ['#simXp','Volarlo en X-Plane',`Si tienes X-Plane 12 en tu computador, aquí te pones en una PSN o en final, ves estos vuelos dentro del simulador y tu avión aparece en este mapa.`],
       VOLVER],
+    term:[ /* v160 */
+      [null,'🚶 Interior de la terminal',`Las dos terminales por dentro, en 3D. Caminas por donde quieras: puertas de la calle, check-in, filtros, migración, comidas, muelles y salas.`],
+      MENU,
+      ['.term-f','Los vuelos',`${B('Día de ejemplo','suave')} tiene un día completo. ${B('Hoy','suave')} usa los vuelos reales que ya conoce la aplicación.`],
+      ['.term-box','Elige quién eres',`Toca ${B('🚶 Caminar','suave')} y elige pasajero nacional, pasajero internacional o inspector. Después eliges el vuelo y la puerta por la que entras.`],
+      ['.term-box','Sigue la línea',`La línea del piso te lleva por cada paso: check-in, pasabordo, seguridad, migración, sala y avión. En cada control sale un botón para hacerlo. ${B('👣 Seguir la línea','suave')} camina solo.`],
+      ['.term-box','Pide otra ruta',`Con ${B('🧭 Ir a…','suave')} vas a cualquier sala, puerta, mostrador, banco, comida o salida, y con ${B('🚻 Baño','suave')} al más cercano. Acércate a la gente para hablar.`],
+      ['#termInfo','Qué es dato y qué es supuesto',`Aquí dice de dónde sale cada parte del modelo y qué es aproximado.`]],
     notam:[ /* v133 */
       [null,'📢 NOTAM del aeropuerto',`Aquí ves los avisos oficiales (NOTAM) que afectan a El Dorado: qué cierran o limitan, a qué hora y por cuánto tiempo.`],
       MENU,

@@ -30,7 +30,7 @@ with sync_playwright() as p:
         pg.goto(U+'index.html');pg.wait_for_timeout(300)
         menu=pg.evaluate("document.querySelectorAll('a.card:not(.ext)').length")
         pg.click('a.c-restr');pg.wait_for_timeout(1600)
-        menu=menu==11 and pg.evaluate("PAGINA")=='restr'
+        menu=menu==12 and pg.evaluate("PAGINA")=='restr'
         guia=pg.evaluate("!!(window.__guia&&__guia.abierta())")   # v89: la guía se abre sola la primera vez
         pg.evaluate("__guia.cierra();document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
         guia=guia and pg.is_visible('#openRules')
@@ -208,6 +208,22 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           let en=0;for(let t=0;t<86400;t+=1800){const Q=S.aviones(t).filter(a=>a.alt<1).map(a=>({x:a.x/SC,y:a.y/SC,c:__tray.cuerpo(__tray.dim(a.mod,a.cat),a.x/SC,a.y/SC,a.h)}));for(let i=0;i<Q.length;i++)for(let j=0;j<i;j++)if(Math.hypot(Q[i].x-Q[j].x,Q[i].y-Q[j].y)<90&&__tray.sepa(Q[i].c,Q[j].c)<-.3)en++;}
           r.push(en===0&&__serv.PUE.size>55&&__serv.RED.N.length>300&&__ciudad.MAS.length>40&&V.ops.length>900&&V.ops.filter(o=>o.pm&&o.tr).length===4&&__gente.plan(V.ops.find(o=>o.k==='L'&&o.tr.T.q.L>30)).length===3&&!V.ops.some(o=>o.k==='T'&&o.tr.T.z.some(z=>z>1)));S.cam('plano');r.push(!document.getElementById('plLienzo').hidden);return r.map(Number).join('');})()""")
         if s3!='111111111' or not pg.is_visible('#simCam' if pg.evaluate('__sim.webgl') else '#plPanel'):errs.append('simulación 3D: '+s3)
+        # v160: interior de la terminal: abre, liga los vuelos con su sala, traza la ruta de la calle al primer control y a las dos terminales, y se camina
+        abre(pg,'terminal');fr=None
+        for _ in range(100):
+            fr=next((f for f in pg.frames if 'interior.html' in f.url),None)
+            try:
+                if fr and fr.evaluate("!!(window.__v3&&__v3.prueba&&__v3.prueba.VU.V.length)"):break
+            except Exception:pass
+            pg.wait_for_timeout(300)
+        it=fr.evaluate("""(async()=>{const Q=__v3.prueba,A=Q.AN,r=[],es=ms=>new Promise(z=>setTimeout(z,ms));Q.ponT(600);
+          const S=Q.VU.V.filter(v=>!v.llega&&!v.sg);r.push(S.length>150&&S.every(v=>v.nodo)&&Q.VU.V.some(v=>v.t2)&&Q.VU.V.some(v=>v.sg));
+          const v=S.find(v=>!v.t2&&v.a.tipo==='int'&&v.fin>690);A.pon('int','T1:1:2',false,'T'+v.i);await es(900);
+          r.push(A.on&&A.VJ.P.length===6&&A.VJ.paso().k==='check'&&!!A.linea&&A.linea.length>1);
+          const x=A.yo.x,z=A.yo.z;A.auto=true;for(let i=0;i<40&&Math.hypot(A.yo.x-x,A.yo.z-z)<1;i++)await es(150);r.push(Math.hypot(A.yo.x-x,A.yo.z-z)>=1);A.auto=false;
+          A.pon('nal','T1:7:2',false,null);A.VJ.ve('Puertas de la Terminal 2|3');await es(1500);r.push(!!A.linea&&/Bus a la Terminal 2/.test(A.VJ.otra(A.VJ.dest,A.yo).n));
+          A.pon('ins','P:-150:195:8.7',false,null);await es(900);r.push(!!A.linea);return r.map(Number).join('');})()""") if fr else 'no abrió'
+        if it!='11111':errs.append('interior de la terminal: '+it)
         # v151: Centro de turno: el ejemplo, mismo cálculo de cierres que el mapa, conflictos, reubicar, novedades y nada se desborda
         pg.goto(U+'turno/index.html');pg.wait_for_timeout(400);tur=pg.is_visible('.guia');pg.click('[data-a=gS]')
         tur=tur and pg.evaluate("""(()=>{for(const s of IDS)for(const c of CATS){if(s==='G8'||c<P[s].min||c>P[s].max)continue;const m=computeAffectedFor(s,null,c);

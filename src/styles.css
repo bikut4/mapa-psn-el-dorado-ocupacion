@@ -2568,3 +2568,25 @@ body.pag-sim .pls-row button{min-width:0;padding:0 5px;font-size:.78rem}
 :root body.hud-off #sim3d>*:not(#simGL){display:none!important}
 body.hud-off .hud-fab{opacity:.32;box-shadow:none;transition:opacity .25s}
 body.hud-off .hud-fab:hover,body.hud-off .hud-fab:focus-visible{opacity:1}
+
+/* ===== v160: interior de la terminal (página terminal/) ===== */
+.term-bar,.term-box{display:none}
+body.pag-term .term-bar{display:flex;position:fixed;z-index:41;left:0;right:0;top:0;height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 calc(58px + env(safe-area-inset-left));
+  box-sizing:border-box;align-items:center;gap:12px;background:var(--bg-surface);border-bottom:1px solid var(--border-color);color:var(--text-primary);font-size:.9rem}
+body.pag-term .term-box{display:block;position:fixed;z-index:40;left:0;right:0;bottom:0;top:calc(52px + env(safe-area-inset-top));background:var(--bg-surface-2)}
+.term-box iframe{width:100%;height:100%;border:0;display:block}
+.term-t{white-space:nowrap}.term-n{flex:1;min-width:0;color:var(--text-secondary);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.term-f{display:flex;flex:none;border:1px solid var(--border-strong);border-radius:9px;overflow:hidden}
+.term-f button,.term-i{border:0;background:transparent;color:var(--text-primary);font:inherit;font-size:.82rem;height:36px;padding:0 11px;cursor:pointer;white-space:nowrap}
+.term-f button.on{background:var(--primary);color:var(--on-primary)}
+.term-i{border:1px solid var(--border-strong);border-radius:9px}
+.term-bar #modoRow.menu-abajo{position:relative;right:auto;bottom:auto;flex:none;z-index:1}
+.term-bar #modoRow.menu-abajo .mact{display:none}
+.term-bar #modoRow.menu-abajo>button.m-tog{height:36px;padding:0 13px!important;font-size:.84rem}
+.term-bar #modoRow.menu-abajo .modo-lista{top:calc(100% + 8px)!important;bottom:auto!important}
+body.pag-term .tema-fab{z-index:42;top:calc(7px + env(safe-area-inset-top))}
+body.pag-term .hud-fab,body.pag-term .hud,body.pag-term #sheet,body.pag-term #showDockBtn,body.pag-term .hint,body.pag-term #zonePills{display:none!important}
+.term-dl{max-width:min(560px,calc(100vw - 32px));border:1px solid var(--border-color);border-radius:14px;background:var(--bg-surface);color:var(--text-primary);padding:18px 20px;font-size:.92rem;line-height:1.5}
+.term-dl::backdrop{background:#0008}.term-dl h3{margin:0 0 8px}.term-dl button{height:42px;padding:0 20px;border:0;border-radius:10px;background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700;cursor:pointer}
+@media (max-width:899px){.term-n{display:none}.term-bar{justify-content:flex-start}.term-bar #modoRow{margin-left:auto}}
+@media (max-width:560px){.term-t{display:none}.term-i span{display:none}.term-bar{gap:8px!important}.term-f button{padding:0 9px}}

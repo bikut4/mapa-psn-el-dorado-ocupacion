@@ -381,6 +381,8 @@ const MODOS={
   plat:{ver:['openHelp','__leg','bgFab','openLayers','openCfg']},
   /* v154: simulación 3D y X-Plane (53-simulador.js) */
   sim:{ver:['openHelp','bgFab','openLayers','openCfg']},
+  /* v160: interior de la terminal (55-terminal.js): el mapa no se ve */
+  term:{ver:[]},
   /* v133: NOTAM (50-notam.js) */
   notam:{ver:['openHelp','__leg','bgFab','openLayers','openCfg']}
 };

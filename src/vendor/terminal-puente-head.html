@@ -1,0 +1,29 @@
+<script>
+/* v160: el interior de la terminal en 3D (terminal/interior.html). Es la app de Swing gate con el modelo de src/terminal/3d/: se usan
+   sus puertas, su inspector y sus reglas, y solo se ve la ventana 3D. No guarda nada de esa app. */
+(function(){var g=Storage.prototype.getItem,s=Storage.prototype.setItem,N=/^swing/;
+  Storage.prototype.getItem=function(k){if(k==='swingGuia')return '2';if(N.test(k))return null;return g.apply(this,arguments);};
+  Storage.prototype.setItem=function(k){if(N.test(k))return;return s.apply(this,arguments);};
+  window.__interior=1;
+  /* lo que manda la página puede llegar antes de que el modelo esté listo */
+  addEventListener('message',function(ev){var d=ev.data;if(!d||!d.term||ev.source!==parent)return;window.__termMsg=d;if(window.__termPon)window.__termPon(d)});
+})();
+</script>
+<style>
+html,html body{margin:0!important;padding:0!important;height:100%;overflow:hidden!important;background:#cfd8e3}
+html body>*:not(#v3){display:none!important}
+html body>#v3{display:block!important;position:absolute;inset:0;margin:0!important;border:0!important;border-radius:0!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;z-index:10}
+html body>#v3 .v3m{position:absolute!important;inset:0!important;height:100%!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important}
+html body>#v3 .v3inf,html body>#v3 .v3full{display:none!important}
+.v3pa{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:5px}
+.v3pa i{font-style:normal;font-size:11px;line-height:1;padding:4px 7px;border-radius:99px;background:rgba(255,255,255,.12);color:#cbd5e1;white-space:nowrap}
+.v3pa i.ok{background:rgba(34,197,94,.28);color:#bbf7d0}
+.v3pa i.ok::before{content:'✓ '}
+.v3pa i.on{background:#facc15;color:#1f2937;font-weight:700}
+/* la barra de caminar en pocas filas: el destino usa el espacio que sobra */
+.v3yo .v3dest{flex:1 1 150px!important;min-width:0!important;max-width:300px!important;width:auto!important}
+@media (max-width:560px){.v3yo>span{flex:1 1 calc(100% - 100px)!important;max-width:calc(100% - 92px)}.v3yo [data-a=sale]{order:1}.v3yo [data-a=ojos],.v3yo [data-a=bano],.v3yo .v3dest,.v3yo [data-a=cambia]{order:2}.v3yo .v3dest{max-width:none!important;flex-basis:100%!important;order:3}}
+html body .v3yo .v3tar,html body .v3yo .v3avi{order:9}
+.v3man [data-a=auto].sin{display:none}
+@media (max-height:480px){.v3que .v3dos{position:sticky;bottom:-10px;background:var(--card);padding:6px 0 10px;margin-bottom:-10px}.v3yo .v3b,.v3yo>span{padding-top:7px!important;padding-bottom:7px!important;min-height:0!important}}
+</style>

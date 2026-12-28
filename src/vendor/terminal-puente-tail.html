@@ -1,0 +1,11 @@
+<script>
+(function(){
+  document.body.append(document.getElementById('v3'));
+  /* la página del Swing gate no se ve: no hace falta repintarla en cada paso */
+  window.pintar=function(){};
+  window.__termPon=function(d){window.__vuelosT=d.vuelos||[];window.__sgSet(d.acc.map(function(a){return Object.assign({f:'term'},a)}),d.t);
+    if(window.V3p)window.V3p();parent.postMessage({termOk:d.vuelos.length},'*');};
+  if(window.__termMsg)window.__termPon(window.__termMsg);
+  parent.postMessage({termListo:1},'*');
+})();
+</script>

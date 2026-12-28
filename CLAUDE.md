@@ -10,9 +10,9 @@ Consultor de restricciones entre posiciones de estacionamiento (PSN) del aeropue
 funcionan sin internet (salvo la capa satélite y el botón de datos recientes).
 
 **v82: una página por sección.** `index.html` (raíz) es el **menú inicial** (`src/menu.html`, a mano) y
-hay ocho páginas armadas (más `turno/`, v151, que es una aplicación aparte), cada una con la aplicación completa pero con su sección fija:
+hay nueve páginas armadas (más `turno/`, v151, que es una aplicación aparte), cada una con la aplicación completa pero con su sección fija:
 `restricciones/index.html`, `ocupacion/index.html`, `linea-del-tiempo/index.html`, (v85)
-`edicion/index.html`, (v99) `tiempo-real/index.html` (v121) `plataforma/index.html`, (v133) `notam/index.html` y (v154) `simulacion/index.html`. La variable `PAGINA` (`'restr'`, `'ocu'`, `'linea'`, `'edit'`, en `00-pagina.js`)
+`edicion/index.html`, (v99) `tiempo-real/index.html` (v121) `plataforma/index.html`, (v133) `notam/index.html`, (v154) `simulacion/index.html` y (v160) `terminal/index.html`. La variable `PAGINA` (`'restr'`, `'ocu'`, `'linea'`, `'edit'`, en `00-pagina.js`)
 la pone el armado. **Solo Edición** muestra «Zoom y vista» y el editor de calles y edificios (`#edBox`);
 el CSS los esconde fuera de `body.pag-edit`. **v89: Edición es solo para la visual**: `25-paginas.js`
 mueve `#toolsMenu` arriba (clase `ed-barra`, dentro de `.hud`), le suma Capas, Ajustes y Guía, y
@@ -170,6 +170,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | (v159) `repasa` | En `52d`, al final de `programa()`: quita la salida que roza otro vehículo o queda a menos de 3 m de un avión en movimiento. La G6 se deja libre porque por ahí sale la prueba de motores |
 | (v159) vista limpia | `body.hud-off` (`#hudFab`): el CSS dice lo que **queda** (mapa, 3D, clave, créditos y el botón); un panel nuevo se esconde solo |
 | (v154) `53b-simulador-xplane.js` | Sección `#simXp`: habla con `src/xplane/puente_xplane.py` (se publica en `simulacion/`, corre en el computador del usuario, `127.0.0.1:8087`, **solo atiende el origen de la página publicada**: no lo abras a más orígenes). El puente usa la interfaz web de X-Plane (8086: `/api/v3/flight`, datarefs) y XPPlanes (UDP 239.255.1.1:49900, mensajes < 8 KB). `guion()` manda una hora de tráfico y el puente la reproduce solo, porque con X-Plane en pantalla completa el navegador se duerme. `analiza()` = tu avión contra ruta, NOTAM y límites; `apt()`/`compara()` = escenario contra el mapa, por número de PSN (el oficial viene en `data/xplane_skbo.json`); `PUE` = las que coinciden, donde se parquea en el punto de X-Plane. Sin probar con X-Plane real |
+| (v160) `src/terminal/3d/` | **Interior de la terminal** (`PAGINA='term'`, carpeta `terminal/`, `MODOS.term`): copia del 3D del Swing gate con las dos terminales. `planta.js` = datos (contornos, puertas, nodos de embarque, locales, `SITIOS` de «Ir a…»), `terminal.js` = construcción, `vuelos.js` = vuelo ↔ sala, `viaje.js` = pasos del pasajero, controles y destinos, `pantallas.js` = tableros, `andar.js` = caminar. Metros reales (u,v) con `X(u)`, `Z(v)`; pisos P1 0, E1 4,7, P2 8,7, P3 13,7. Se arma con `bash tools/terminal3d.sh` (three + esbuild) a `terminal/terminal3d.js` **antes** de `build.py`; `terminal/gente.js` son las personas. `terminal/interior.html` lo saca `build.py` de `src/vendor/swing-gate.html` con `src/vendor/terminal-puente-*.html`. `55-terminal.js` = barra de arriba y envío de vuelos. Prueba: `__v3.prueba` dentro del marco. Si mueves un muro o un piso, revisa que la línea siga llegando a todas las salas |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas

@@ -1,5 +1,21 @@
 # Historial
 
+## v160 — El aeropuerto por dentro
+- **Sección nueva, «Interior de la terminal».** La Terminal 1 y la Terminal 2 por dentro, en 3D, para caminar libremente: andenes y puertas
+  de la calle, check-in, filtros de seguridad, emigración, Duty Free, salas y muelles, plazoleta de comidas, inmigración, reclamo de equipaje,
+  aduana, taxis y buses.
+- **Sigue tu vuelo.** Se elige un vuelo y la puerta por la que se entra; la línea del piso lleva a cada control (check-in, pasabordo, rayos X,
+  migración), a la sala asignada y hasta el avión. Las llegadas se hacen al revés: del avión a la maleta y a la calle.
+- **Todo lo del Swing gate sigue ahí**: pasajero nacional, pasajero internacional o inspector, puertas que abren y cierran con el programa,
+  revisiones, hablar con los pasajeros, baños, correr, ver con tus ojos o desde atrás, hora y velocidad.
+- **«Ir a…»** traza la ruta a cualquier sala, puerta, mostrador, control, baño o servicio. Entre terminales, la línea lleva al bus gratis.
+  «Seguir la línea» camina solo.
+- **Vuelos** del día de ejemplo o de hoy, con la misma asignación de PSN y salas del mapa.
+- **Lo que es supuesto.** No hay un plano público del interior: los contornos, puertas de la calle, salas y puentes salen de OpenStreetMap,
+  Overture Maps y la foto aérea de IDECA; los mostradores, controles y locales, de información pública para pasajeros. Son supuestos la forma y la
+  cantidad de equipos de cada filtro, el sitio exacto de los locales, las bandas de equipaje, las alturas, los números de las puertas de la
+  Terminal 2 y la cantidad de pasajeros. Está dicho en «Fuentes».
+
 ## Swing gate: el bloque central por dentro
 - La copia del Swing gate en tiempo real se puso al día: baños, tiendas y cuartos por dentro, y las revisiones de esterilización también los recorren.
 
