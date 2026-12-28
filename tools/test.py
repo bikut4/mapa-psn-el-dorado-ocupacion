@@ -247,7 +247,7 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
         tur=tur and pg.evaluate("""(()=>{for(const s of IDS)for(const c of CATS){if(s==='G8'||c<P[s].min||c>P[s].max)continue;const m=computeAffectedFor(s,null,c);
             for(const t of IDS){const e=m.get(t),r=t!==s&&regla({psn:s,cat:c},{psn:t,cat:P[t].max});if(t!==s&&!!(e&&e.kind==='blocked')!==!!(r&&r.c==='queda cerrada'))return false;}}
           S.cfg.autoV=0;S.plan=[];S.cfg.auto=0;ponTurno('n','2026-12-22');const T='Vuelo llegada;Llegada;Vuelo;Salida;PSN;Tipo\\nAV 1;23:10;AV 2;00:40;74;A320\\nLA 1;00:10;LA 2;01:00;74;A320';
-          const a=mete(deArchivo(T).o),b=mete(deArchivo(T).o);guarda('plan');const c=conflictos().filter(x=>x.s==='mal').length===1;
+          const a=mete(deArchivo(ARCH.deTexto(T,'texto')).o),b=mete(deArchivo(ARCH.deTexto(T,'texto')).o);guarda('plan');const c=conflictos().filter(x=>x.s==='mal').length===1;
           const r=reubica(['74'],W().a,W().b),d=r.length===2&&r.every(x=>x.q.length&&x.q[0].id!=='74');return a.n===2&&b.n===0&&S.plan.length===2&&c&&d;})()""")
         pg.evaluate("AC.ejemplo()")
         for h in ('ahora','ubicar','plan','nov','cron'):pg.click('[data-tab='+h+']');tur=tur and pg.evaluate("document.documentElement.scrollWidth<=innerWidth&&!!$('pag').textContent")
@@ -269,6 +269,19 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           RDAT.it={rot:{AVA9400:'AVA9401'},dias:{x:{ll:[['ARE4100',t+1000,1,9,'SKMD','A320']],sa:[['AVA9401',t+3600,1,9,'SKRG','A320']]}}};
           const R=semrRot(),a=R.find(r=>r.mat==='A1'),b=R.find(r=>r.mat==='A2'),c=R.filter(r=>/4100/.test(r.vin));
           linFuente('hoy',true);return R.length===3&&a.psn==='45'&&a.tIn===t-6600&&!a.esp&&b.esp==='sal'&&b.v==='AV 9401'&&c.length===1&&c[0].esp==='aire'&&LIN.src==='hoy'&&LIN.n===96&&LIN.stays.length>=2;})()""")
+        # v165: cargar archivos: Excel (la plantilla), CSV sin fecha, NOTAM y un archivo que no sirve; lo cargado llega a la operación real y se puede quitar
+        abre(pg,'linea-del-tiempo');pg.evaluate("__cargar.abre()")
+        def carga(a):
+            pg.set_input_files('#cgF',a);pg.wait_for_function("!document.querySelector('.cg-lee')&&__cargar.IT.length");return pg.evaluate("__cargar.IT.map(x=>[x.k,x.c?[x.c.A,x.c.D,x.c.T].join():'',!!x.pideF].join('|')).join(' ')")
+        tx=lambda n,t:{'name':n,'mimeType':'text/plain','buffer':t.encode('cp1252')}
+        car=carga(tx('foto.csv','nombre,edad\nana,3\n'))=='no||false';pg.click('#cgNo')
+        car=car and carga(tx('salidas.csv','Vuelo;Aerolínea;Destino;Hora;Sala\r\n8520;Avianca;Medellín;5:40 p. m.;C5\r\n'))=='vuelos|0,1,0|true' and pg.evaluate("(y=>y.v==='AV 8520'&&perHMde(y.to)==='17:40'&&y.p==='C5')(__cargar.IT[0].filas[0])");pg.click('#cgNo')
+        car=car and carga(tx('n.txt','(C9001/26 NOTAMN\nQ) SKED/QMRLC/IV/NBO/A/000/999/\nA) SKBO B) 2612280500 C) 2612301000\nE) TWY K CERRADA POR MANTENIMIENTO)\n'))=='notam||false';pg.click('#cgNo')
+        car=car and carga(R+'ocupacion/plantilla-vuelos.xlsx')=='vuelos|3,3,1|false'
+        pg.click('#cgVa');pg.wait_for_timeout(700)
+        car=car and pg.evaluate("(()=>{const r=(semrRot()||[]),a=r.find(x=>x.vin==='LA 4060'),b=r.find(x=>x.vin==='AV 9311');return cgUsa()&&a&&a.psn==='62'&&a.psn1==='38'&&b&&b.v==='AV 9312'&&b.psn==='76'&&semrDias().some(d=>d.d==='2026-12-28'&&d.n>=6)&&document.querySelector('dialog.cg').scrollWidth<=innerWidth})()")
+        pg.click('[data-borra=vuelos]');car=car and pg.evaluate("!cgUsa()&&!localStorage.getItem('psn_v76_per_v')")
+        if not car:errs.append('cargar archivos')
         # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
         pg.goto(U+'textos/index.html');pg.wait_for_timeout(300)
         txt=pg.evaluate("document.querySelectorAll('.it').length")>=60
