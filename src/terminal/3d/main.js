@@ -3,6 +3,7 @@
 import * as T from 'three';
 import {creaCalle} from './calle.js';
 import {UL} from './luz.js';
+import {MATRIZ,aMundo,exposicion} from './anfitrion.js';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {creaEscena,Lote,lienzo,letrero} from './escena.js';
 import {creaTerminal} from './terminal.js';
@@ -35,8 +36,11 @@ function crea(caja,api){
     <div class="v3r"><button type="button" class="btn v3play" aria-label="Mover a los pasajeros">▶</button><b class="v3h">00:00</b><input type="range" class="v3ra" min="0" max="1440" step="1" aria-label="Hora"><select class="v3vel" aria-label="Velocidad">${VELS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div></div></div>
    <div class="v3inf"></div>`;
   const cv=$('canvas'),marco=$('.v3m'),movil=matchMedia('(pointer:coarse)').matches;
-  const render=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-  render.toneMapping=T.NeutralToneMapping;render.toneMappingExposure=.92;let pr=Math.min(devicePixelRatio||1,movil?1.6:2);render.setPixelRatio(pr);
+  /* v163: con anfitrión, este modelo se dibuja dentro de la simulación 3D (src/js/53a-sim-interior.js): misma tarjeta gráfica, misma hora
+     y misma cámara. La página pone el cielo, el piso de la plataforma, los aviones y los vehículos; aquí quedan el edificio y la gente. */
+  const HO=window.__anfitrion||null;if(HO)exposicion(HO.hdr);
+  const render=new T.WebGLRenderer(HO?{canvas:HO.cv,context:HO.gl}:{canvas:cv,antialias:true,powerPreference:'high-performance'});
+  render.toneMapping=T.NeutralToneMapping;render.toneMappingExposure=.92;let pr=Math.min(devicePixelRatio||1,movil?1.6:2);if(!HO)render.setPixelRatio(pr);
   const E=creaEscena(render);E.TR=creaTerminal(E,Lote,lienzo,letrero);const TR=E.TR,CL=creaCalle(TR,lienzo),VU=new Vuelos(E),G=new Gente(E.S,2000,movil?26:70),F=new Flujos(api),cam=new T.PerspectiveCamera(52,1,.12,1700),ctl=new OrbitControls(cam,cv);
   ctl.screenSpacePanning=false;ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.maxPolarAngle=1.566;ctl.minDistance=1.5;ctl.maxDistance=900;ctl.zoomToCursor=!movil;ctl.touches={ONE:T.TOUCH.PAN,TWO:T.TOUCH.DOLLY_ROTATE};ctl.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.ROTATE};
   let t=api.st().t,vel=15,anda=false,vista='real',off=0,sucio=true,W=1,H=1,sigue=null,ojo=0,trans=70,colores={},visible=true,ult=0,pasoU=-1,camK='gen',vuelo=null,hud=0,modo='todo';
@@ -91,9 +95,9 @@ function crea(caja,api){
   /* puertas de los puentes: se abren con el vuelo (las abre la aerolínea, confirmado por el usuario) */
   const puente=id=>{const {p,f}=PPU[id];return F.V.some(v=>v&&v.a.psn===p&&!v.remoto&&(v.llega?!f&&t>=v.a.ini+.5&&t<v.fin+2&&(()=>{const x=v.tr[Math.max(0,Math.min(v.tr.length-1,Math.floor((t-v.tr[0].t)/5)))];return x.ok&&!(x.hab>t)})():(f||!PUENTE[p].r)&&!v.sinCam&&t>=v.iniAb-.2&&t<v.fin+.3))};
   const AN=creaAndar({marco,cv,E,G,F,VU,cam,api,antes:$('.v3p'),t:()=>t,ensucia(){sucio=true},puertas(){pasoU=-1},fuera(){dejar()},
-    entra(ya){if(ya)return;dejar(true);llena=AN.tactil&&!full();if(llena)$('.v3full').click();vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';velA=vel;ponVel(1);if(!anda)ponAnda(true);sucio=true;pasoU=-1},
-    sale(){ctl.enabled=true;if(llena&&full())$('.v3full').click();llena=false;if(velA)ponVel(velA);velA=null;sucio=true;pasoU=-1},
-    plan:id=>F.eq.abierta(id,t),puente,color:k=>colores[k],salta(x){t=x;api.ponT(t,false);sucio=true;pasoU=-1;const ra=$('.v3ra');ra.value=t},
+    entra(ya){if(ya)return;dejar(true);llena=!HO&&AN.tactil&&!full();if(llena)$('.v3full').click();vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';velA=vel;ponVel(1);if(!anda)ponAnda(true);sucio=true;pasoU=-1;if(HO)HO.entra()},
+    sale(){if(HO)HO.sale();ctl.enabled=!HO;if(llena&&full())$('.v3full').click();llena=false;if(velA)ponVel(velA);velA=null;sucio=true;pasoU=-1},
+    plan:id=>F.eq.abierta(id,t),puente,color:k=>colores[k],salta(x){if(HO)HO.salta(x);t=x;api.ponT(t,false);sucio=true;pasoU=-1;const ra=$('.v3ra');ra.value=t},
     /* ¿hay pasajeros cruzando esa puerta? */
     pasan(id){const d=PTA[id]||ESCL[id]||PSALA[id],f=ESCL[id]?1:0;return !!d&&F.enEscena(t).some(v=>{for(let k=0;k<v.N;k++)if(F.pos(v,k,t,o)&&o.m&&Math.abs(o.f-f)<.1&&Math.hypot(o.x-d.x,o.z-d.z)<3)return true;return false})},
     /* qué pasajeros usan ese lugar a esta hora: 'nal', 'int' o nada */
@@ -115,8 +119,8 @@ function crea(caja,api){
     pin.visible=ojo===2;const q=sigue.p?1-Math.exp(-dt*(ojo===2?5:14)*rap):1;cam.position.lerp(pv,q);ctl.target.lerp(mv,q);sigue.p=1;cam.lookAt(ctl.target);sucio=true}
 
   /* ---- hora ---- */
-  function ponVel(v){vel=v;$('.v3vel').value=v;guarda()}
-  function ponAnda(a){const L=api.st().acc;const r=api.rango();if(a&&t>=r[1])t=r[0];anda=a;$('.v3play').textContent=a?'⏸':'▶';$('.v3play').setAttribute('aria-label',a?'Pausar':'Mover a los pasajeros');api.boton(a);if(!a)api.ponT(t,true);sucio=true}
+  function ponVel(v){if(HO){HO.vel(v);return}vel=v;$('.v3vel').value=v;guarda()}
+  function ponAnda(a){if(HO){HO.anda(a);return}const L=api.st().acc;const r=api.rango();if(a&&t>=r[1])t=r[0];anda=a;$('.v3play').textContent=a?'⏸':'▶';$('.v3play').setAttribute('aria-label',a?'Pausar':'Mover a los pasajeros');api.boton(a);if(!a)api.ponT(t,true);sucio=true}
   $('.v3play').onclick=()=>ponAnda(!anda);$('.v3vel').onchange=e=>ponVel(+e.target.value);
   $('.v3ra').oninput=e=>{t=+e.target.value;api.ponT(t,false);sucio=true;pintaHud()};$('.v3ra').onchange=()=>api.ponT(t,true);
   ponVel(vel);
@@ -145,7 +149,7 @@ function crea(caja,api){
     pasoU=paso}
 
   /* ---- aviones, equipos y personal de plataforma ---- */
-  function plataforma(){EQ.empieza();for(const p in PUENTE){const v=modo==='est'?null:api.avion(p,t),x=v&&F.V.find(q=>q.i===v.i);const g=E.ponAvion(p,x?{ancho:x.ancho,al:x.al,tipo:tipoDe(x.a.v,x.ancho)}:null,v?v.entra:0);PL.pinta(p,x?v:null,g,t);
+  function plataforma(){if(HO){for(const p in PUENTE){const v=AN.on&&api.avion(p,t),x=v&&F.V.find(q=>q.i===v.i);E.ponTele(p,x?Math.max(0,(v.entra-.98)/.02):0,x&&x.ancho)}return}EQ.empieza();for(const p in PUENTE){const v=modo==='est'?null:api.avion(p,t),x=v&&F.V.find(q=>q.i===v.i);const g=E.ponAvion(p,x?{ancho:x.ancho,al:x.al,tipo:tipoDe(x.a.v,x.ancho)}:null,v?v.entra:0);PL.pinta(p,x?v:null,g,t);
       const b=modo!=='est'&&F.enEscena(t).some(q=>!q.llega&&t<q.fin&&q.a.bus&&q.a.psn===p);if(b){const q=PUENTE[p],e=q.fijo[q.fijo.length-1];EQ.pon('bus',e[0]+q.esc[0]*2.35,e[1]+q.esc[1]*2.35,q.esc[1],-q.esc[0])}}EQ.termina()}
   /* ---- gente ---- */
   let natural=true,dentroE=false;
@@ -210,7 +214,7 @@ function crea(caja,api){
   const full=()=>document.fullscreenElement===marco||marco.classList.contains('v3todo');
   $('.v3full').onclick=()=>{if(full()){if(document.fullscreenElement)document.exitFullscreen();marco.classList.remove('v3todo')}else if(marco.requestFullscreen)marco.requestFullscreen().catch(()=>marco.classList.add('v3todo'));else marco.classList.add('v3todo');setTimeout(mide,60)};
   document.addEventListener('fullscreenchange',()=>setTimeout(mide,60));
-  function mide(){const w=marco.clientWidth,h=marco.clientHeight;if(!w||!h||w===W&&h===H)return;const antes=alto();W=w;H=h;render.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();sucio=true;if(antes!==alto()&&['gen','planta'].includes(camK))camara(camK,false)}
+  function mide(){if(HO)return;const w=marco.clientWidth,h=marco.clientHeight;if(!w||!h||w===W&&h===H)return;const antes=alto();W=w;H=h;render.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();sucio=true;if(antes!==alto()&&['gen','planta'].includes(camK))camara(camK,false)}
   new ResizeObserver(mide).observe(marco);let enPant=true;new IntersectionObserver(x=>{enPant=x[0].isIntersecting;sucio=true}).observe(marco);
 
   /* ---- rótulos: si dos se montan en la pantalla, el segundo se corre; si no hay lugar cerca, se esconde ---- */
@@ -224,11 +228,29 @@ function crea(caja,api){
 
   /* ---- cuadro a cuadro: solo se dibuja si algo cambió ---- */
   let lentos=0;
-  function cuadro(ms){requestAnimationFrame(cuadro);const dt=Math.min(.1,(ms-ult)/1000);ult=ms;if(!visible||!enPant||document.hidden||!caja.offsetParent)return;paso(dt);
+  function cuadro(ms){if(HO)return;requestAnimationFrame(cuadro);const dt=Math.min(.1,(ms-ult)/1000);ult=ms;if(!visible||!enPant||document.hidden||!caja.offsetParent)return;paso(dt);
     if(anda){if(dt>.05)lentos++;else lentos=Math.max(0,lentos-.5);if(lentos>40&&pr>.8){pr=Math.max(.8,pr*.8);render.setPixelRatio(pr);render.setSize(W,H,false);lentos=0;if(pr<1&&render.shadowMap.enabled){render.shadowMap.enabled=false;E.sol.castShadow=false}}}}
   /* la vista se acostumbra a la luz de cada lugar: afuera de noche, en el salón con claraboya o en un reclamo de equipaje de techo bajo */
   let fu=0,ex=.92;function luz(dt){const p=cam.position,l=pie()?TR.nomLugar({x:p.x,y:p.y-1.6,z:p.z}):null,a=!pie()&&!dentroE&&p.y>16||l&&/^Andén|^Plataforma|^Puente|^Rampa/.test(l)?1:0,k=Math.min(1,dt*1.6);fu+=(a-fu)*k;const q=/Reclamo|Aduana|Pasillo|Inmigra/.test(l||'')?.86:/Salas|Muelle|Hall|Fila/.test(l||'')?.95:.92;ex+=(q-ex)*k;render.toneMappingExposure=ex;E.hora(t,fu);if(Math.abs(a-fu)>.02)sucio=true}
   function trafico(){if(modo!=='est'&&vista==='real'&&!(dentroE&&!AN.on))CL.pinta(VU,t,cam,UL.uDia.value)}
+  /* ---- dentro de la simulación: la página pide `prepara` y después `dibuja` en cada cuadro ---- */
+  function anfitrion(){ctl.enabled=false;const cr=new T.PerspectiveCamera(),VT=new T.WebGLRenderTarget(1,1),corte=new T.Plane(new T.Vector3(0,-1,0),1e4),A=MATRIZ,iA=A.clone().invert(),v3=new T.Vector3(),v4=new T.Vector3();
+    cr.matrixAutoUpdate=false;cr.matrixWorldAutoUpdate=false;render.autoClear=false;render.toneMapping=T.NoToneMapping;render.shadowMap.enabled=false;E.sol.castShadow=false;if(!HO.hdr)render.outputColorSpace=T.LinearSRGBColorSpace;render.clippingPlanes=[corte];
+    /* lo que ya pone la simulación: cielo, plataforma, aviones, equipos y puentes que se acoplan */
+    E.S.background=null;E.S.fog=null;E.cie.visible=false;E.G0.visible=false;TR.terreno.visible=false;TR.aviones=()=>{};ponVista('real',true);vuelo=null;
+    return {A,cam,AN,TR,VU,F,E,G,CL,render,aMundo,
+      /* o: t en minutos; e, f = ojo y hacia dónde mira, en metros de la simulación; corte = altura hasta donde se ve; sol, luz, amb = los de la simulación */
+      prepara(dt,o){t=o.t;anda=o.anda;vel=o.vel;W=o.w;H=o.h;if(!AN.on){cam.position.set(...o.e).applyMatrix4(iA);v3.set(o.e[0]+o.f[0],o.e[1]+o.f[1],o.e[2]+o.f[2]).applyMatrix4(iA);cam.lookAt(v3)}cam.fov=Math.min(110,o.fov*180/Math.PI*1.15);cam.aspect=o.w/o.h;cam.near=.1;cam.far=3000;cam.updateProjectionMatrix();
+        corte.constant=o.corte||1e4;E.lejos=o.corte&&o.corte<100?1:0;if(api.vuelosT&&api.vuelosT()!==VU.src){VU.src=api.vuelosT();VU.pon(VU.src);pasoU=-1}if(F.arma())pasoU=-1;VU.une(F);const m=TR.mueve(dt);if(AN.on)AN.paso(dt);const q=E.mueve(dt),an=AN.on;
+        const p=Math.floor(t/5)*5;if(p!==pasoU||anda){if(p!==pasoU)api.ponT(t,false);if(p!==pasoU||performance.now()-(estado.u||0)>250){estado.u=performance.now();estado()}}else if(an)estado();
+        luz(dt);transparencia();E.letras.visible=false;E.CA.CP.visible=E.GP.visible=an;for(const g of TR.puentesG)g.visible=an;v3.set(...o.sol).transformDirection(iA);E.deAfuera(v3,o.luz,o.amb,an||dentroE?fu:1);
+        CL.pinta(VU,t,cam,UL.uDia.value);gente();pintaPantallas(TR,VU,t,api);return m||q||an},
+      /* fbo: a dónde se dibuja (null = la pantalla); v y p: vista y proyección de la simulación */
+      dibuja(fbo,w,h,v,p){render.resetState();cr.matrixWorldInverse.fromArray(v).multiply(A);cr.matrixWorld.copy(cr.matrixWorldInverse).invert();cr.projectionMatrix.fromArray(p);cr.projectionMatrixInverse.copy(cr.projectionMatrix).invert();
+        if(fbo){if(VT.width!==w||VT.height!==h){VT.width=w;VT.height=h;VT.viewport.set(0,0,w,h);VT.scissor.set(0,0,w,h)}render.setRenderTargetFramebuffer(VT,fbo);render.setRenderTarget(VT)}else{render.setRenderTarget(null);render.setViewport(0,0,w,h)}
+        render.render(E.S,cr);render.setRenderTarget(null);render.resetState()},
+      /* mientras se camina, la cámara la pone la persona */
+      get puesto(){return AN.on?{e:v4.copy(cam.position).applyMatrix4(A).toArray(),f:v3.set(0,0,-1).applyQuaternion(cam.quaternion).transformDirection(A).toArray()}:null}}}
   function paso(dt){let nuevo=sucio;
     if(anda){t+=dt*vel/60;const r=api.rango();if(t>=r[1]){t=r[1];ponAnda(false)}
       /* en esterilización se salta de un proceso al siguiente */
@@ -242,7 +264,7 @@ if(modo==='est'&&anda){const n=F.eq.salta(t);if(n===null)ponAnda(false);else if(
     luz(dt);transparencia();trafico();gente();sombras();if(E.letras.visible){cam.updateMatrixWorld();acomoda()}E.S.fog.near=AN.on?170:1200;E.S.fog.far=AN.on?520:2600;pintaPantallas(TR,VU,t,api);render.render(E.S,cam);pintaHud()}
   mide();ponVista('real',true);camara('term',false);cam.position.copy(vuelo.p1);ctl.target.copy(vuelo.m1);vuelo=null;G.listo=()=>{sucio=true};requestAnimationFrame(cuadro);
 
-  return {sync(){const s=api.st().t;if(Math.floor(s)!==Math.floor(t)&&!anda)t=s;else if(anda&&Math.abs(s-t)>1)t=s;sucio=true;pasoU=-1;pintaHud(true)},tema(){leeColores();sucio=true;pasoU=-1},modo(m){if(m===modo)return;F.arma();modo=m;dejar(true);$('.v3inf').hidden=m==='est';$('.v3ley').hidden=m==='est';if(m==='est'&&vel>5)ponVel(5);sucio=true;pasoU=-1;$('.v3f').innerHTML='';ponVista(m==='est'?'todo':'real',true);camara('gen',false);pintaHud(true);mide()},
+  return {anf:HO&&anfitrion(),sync(){const s=api.st().t;if(Math.floor(s)!==Math.floor(t)&&!anda)t=s;else if(anda&&Math.abs(s-t)>1)t=s;sucio=true;pasoU=-1;pintaHud(true)},tema(){leeColores();sucio=true;pasoU=-1},modo(m){if(m===modo)return;F.arma();modo=m;dejar(true);$('.v3inf').hidden=m==='est';$('.v3ley').hidden=m==='est';if(m==='est'&&vel>5)ponVel(5);sucio=true;pasoU=-1;$('.v3f').innerHTML='';ponVista(m==='est'?'todo':'real',true);camara('gen',false);pintaHud(true);mide()},
     /* proceso n del día: lo muestra desde que el equipo va llegando */
     proceso(k){F.arma();const j=F.R.findIndex(r=>r.id===k);if(j<0)return;t=F.R[j].desde;api.ponT(t,true);seguirRev(j)},
     orden(){F.arma();return F.eq},ver(v){visible=v;if(!v&&anda)ponAnda(false);sucio=true;if(v)setTimeout(mide,30)},play(){ponAnda(!anda)},anda:()=>anda,

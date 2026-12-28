@@ -5,6 +5,7 @@ import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.j
 import {hazAvion} from './avion.js';
 import {creaCascara} from './cascara.js';
 import {creaSuelo} from './suelo.js';
+import {LUZ} from './anfitrion.js';
 import {interior47,interior87,SERV} from './interior.js';
 import {UL} from './luz.js';
 import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,EMER8,PORTAL,PSALA,PPU,TRAMO,SALA,PASO_BANCA} from './geo.js';
@@ -225,16 +226,18 @@ export function creaEscena(render){
   const correas=n=>{for(let i=n;i<2;i++)cor[i].visible=false};
 
   /* ---- luz según la hora: en Bogotá amanece y anochece cerca de las 6 ---- */
-  const cD=new T.Color('#bcd7ea'),cN=new T.Color('#0c1522'),cT=new T.Color('#e9a877');S.background=new T.Color();
+  const cD=new T.Color('#bcd7ea'),cN=new T.Color('#0c1522'),cT=new T.Color('#e9a877'),FON=S.background=new T.Color(),NIE=S.fog=new T.Fog('#fff',190,420);
   /* cielo: claro en el horizonte y más azul arriba */
   const cie=new T.Mesh(new T.SphereGeometry(600,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{h:{value:new T.Color()},c:{value:new T.Color()}},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:'varying vec3 d;uniform vec3 h,c;void main(){float y=clamp(normalize(d).y,0.,1.);gl_FragColor=vec4(mix(h,c,pow(y,.6)),1.);\n#include <colorspace_fragment>\n}'}));cie.frustumCulled=false;cie.renderOrder=-10;S.add(cie);const zD=new T.Color('#3f86c6'),zN=new T.Color('#04070e');
- S.fog=new T.Fog('#fff',190,420);
   /* f = cuánto está afuera la cámara: de noche la calle queda oscura y el interior conserva su luz cálida */
   const hD=new T.Color('#dfeefb'),hN=new T.Color('#ffe7c6'),vD=new T.Color('#b9d8e6'),vN=new T.Color('#1a2636'),kD=new T.Color('#f3f8fc'),kN=new T.Color('#26313f');
-  function hora(t,f=0){const h=((t/60)%24+24)%24,d=T.MathUtils.smoothstep(h,5.4,6.6)*(1-T.MathUtils.smoothstep(h,17.5,18.7)),c=4*d*(1-d),TR=api.TR;S.background.copy(cN).lerp(cD,d).lerp(cT,c*.5);S.fog.color.copy(S.background);cie.material.uniforms.h.value.copy(S.background);cie.material.uniforms.c.value.copy(zN).lerp(zD,d);
+  function hora(t,f=0){const h=((t/60)%24+24)%24,d=T.MathUtils.smoothstep(h,5.4,6.6)*(1-T.MathUtils.smoothstep(h,17.5,18.7)),c=4*d*(1-d),TR=api.TR;FON.copy(cN).lerp(cD,d).lerp(cT,c*.5);NIE.color.copy(FON);cie.material.uniforms.h.value.copy(FON);cie.material.uniforms.c.value.copy(zN).lerp(zD,d);
     const n=1-d;UL.uDia.value=d;sol.intensity=.12+1.9*d;sol.color.set('#fff4e2').lerp(cT,c*.6);hemi.color.copy(hN).lerp(hD,d);hemi.intensity=(.6-.34*f)*n+.9*d;S.environmentIntensity=(.42-.2*f)*n+.6*d;M.cielo.emissiveIntensity=1.25-.45*d;M.vidrio.color.copy(vN).lerp(vD,d);M.vidrio.opacity=.17+.17*n*(1-f);
     if(TR&&TR.noche)TR.noche(d,kN,kD);sol.position.set(75+Math.cos((h-6)/12*Math.PI)*110,40+80*d,62);CA.noche(1-d);SU.foco.color.set(d>.6?'#8d9296':'#fff6df')}
+  /* v163: dentro de la simulación manda el sol de ella (dirección, luz y ambiente); k = cuánto está afuera la cámara */
+  const lum=c=>Math.max(c[0],c[1],c[2],1e-4),de=new T.Color();
+  function deAfuera(dir,luz,amb,k){const a=lum(luz),b=lum(amb);sol.position.copy(sol.target.position).addScaledVector(dir,220);sol.intensity+=(a*Math.PI/LUZ*.85-sol.intensity)*k;sol.color.lerp(de.setRGB(luz[0]/a,luz[1]/a,luz[2]/a),k);hemi.intensity+=(b*Math.PI/LUZ*.8-hemi.intensity)*k;hemi.color.lerp(de.setRGB(amb[0]/b,amb[1]/b,amb[2]/b),k*.8);S.environmentIntensity+=(b*1.3-S.environmentIntensity)*k}
   /* interior del 8.70: k = cuánto se deja ver el 4.70 a través */
   let kp=-1;function ponPisos(k){if(k===kp)return;kp=k;const op={piso:.1,losa:.04,muro:.22,tapa:.1,local:.2,alfombra:.3,tapete:.35};for(const n in op){const m=M8[n],t=k>.01;if(m.transparent!==t){m.transparent=t;m.needsUpdate=true}m.opacity=1-k*(1-op[n]);m.depthWrite=!t}}
-  const api={S,G0,G47,G87,GR,GP,letras,zonas,puertas,mueve,ponSala,ponRot,rot,ponAvion,ponCorrea,correas,rampas,CA,ponPisos,sol,muros,tele,hora,M,M8piso:M8.piso,H4,H8};return api
+  const api={S,G0,G47,G87,GR,GP,letras,zonas,puertas,mueve,ponSala,ponRot,rot,ponAvion,ponCorrea,correas,rampas,CA,ponPisos,cie,deAfuera,ponTele,sol,muros,tele,hora,M,M8piso:M8.piso,H4,H8};return api
 }
