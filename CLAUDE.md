@@ -239,6 +239,15 @@ terminan en el momento de la consulta (máximo ~18 h) y limita por frecuencia; e
 trabajo suele no tener salida a esos servicios, así que los datos se traen con las herramientas web
 o se dejan como están.
 
+## Rendimiento de la simulación (v164)
+
+- En `53`: `cuadros()` guarda las copias quietas (carros, casas) por cuadros del terreno; `pintaQ()` dibuja solo los que se ven y, lejos, la
+  forma liviana (`auto(1)`). Algo nuevo que se repita mucho va por ahí, no con `pintaC`. `mideCuadro()` ajusta la nitidez (`NIT`); quieto, `FINO`.
+- En `main.js`, `lejanos()` apaga con `layers` (no con `visible`, que lo usa el resto) lo que mide menos de un par de puntos en pantalla.
+- `enEdi` y `LIB` buscan en cuadrículas, `toca()` salta por trozos de 32 s y `programa()` cede cada 5 ms si está corriendo.
+- `mejorDe()` y `_natCmp` en vez de ordenar con `localeCompare`; `costoPsn` se recuerda hasta que cambien las reglas (`RULES_VER`).
+- Archivo suelto para el usuario: `python3 -I tools/suelto.py <salida.html>`.
+
 ## Rendimiento (v80)
 
 - **Durante un gesto el SVG no se redibuja.** `moviendo(true)` activa `_gesto` (clase `gesto` en

@@ -84,7 +84,11 @@ function zonasDe(a){
   return z;
 }
 const PESO_CAT={B:1,C:1,D:3,E:5,F:8};
+var _costoM=new Map(),_costoV='';
 function costoPsn(id,cat){
+  const v=typeof RULES_VER==='undefined'?-1:RULES_VER;if(v!==_costoV){_costoM.clear();_costoV=v;}
+  const k=id+'|'+cat;let n=v===-1?undefined:_costoM.get(k);if(n===undefined){n=costoPsnDe(id,cat);_costoM.set(k,n);}return n;}
+function costoPsnDe(id,cat){
   let n=0;
   for(const r of RULES){
     if(r.source!==id)continue;

@@ -56,7 +56,7 @@ if(PAGINA==='sim')window.__mundo=(function(){
   const SITIOS=LISTA.map(id=>{const s=__tray.sitioDe(id,null,GEO.pos[id]&&P[id]?P[id].max:'C');return{id,x:s.x-CX/SC,z:s.y-CY/SC,h:s.h,q:s.q};});
   /* los edificios reales (52a). Se quitan los que hoy están debajo de una PSN, de un carril o de una calle: los tumbaron */
   const CARRIL=['62','65','68'].flatMap(id=>{const c=__tray.carril(id);return c?[c.map(p=>[p[0]-CX/SC,p[1]-CY/SC])]:[];});
-  const dseg=(x,z,a,b)=>{const p=b[0]-a[0],q=b[1]-a[1],t=lim(((x-a[0])*p+(z-a[1])*q)/(p*p+q*q||1),0,1);return Math.hypot(x-a[0]-p*t,z-a[1]-q*t);};
+  const dseg=(x,z,a,b)=>{const p=b[0]-a[0],q=b[1]-a[1],t=lim(((x-a[0])*p+(z-a[1])*q)/(p*p+q*q||1),0,1);const X=x-a[0]-p*t,Z=z-a[1]-q*t;return Math.sqrt(X*X+Z*Z);};
   const estorba=P=>{const n=P.length,c=[P.reduce((a,p)=>a+p[0],0)/n,P.reduce((a,p)=>a+p[1],0)/n],T=[c,...P,...P.map((p,i)=>[(p[0]+P[(i+1)%n][0])/2,(p[1]+P[(i+1)%n][1])/2])];
     return SITIOS.some(s=>Math.hypot(s.x-c[0],s.z-c[1])<150&&([-.5,-.3,-.1,.1,.3,.5].some(f=>dentro(P,s.x+Math.cos(s.h)*s.q.L*f,s.z+Math.sin(s.h)*s.q.L*f))||T.some(p=>{const u=(p[0]-s.x)*Math.cos(s.h)+(p[1]-s.z)*Math.sin(s.h),v=(p[1]-s.z)*Math.cos(s.h)-(p[0]-s.x)*Math.sin(s.h);return Math.abs(u)<s.q.L/2+3&&Math.abs(v)<s.q.B/2+2;})))||
       CARRIL.some(l=>l.some((p,i)=>i&&T.some(q=>dseg(q[0],q[1],l[i-1],p)<28)))||CALLES.some(t=>t.l.some((p,i)=>i&&T.some(q=>dseg(q[0],q[1],t.l[i-1],p)<t.w/2+4)));};
@@ -87,7 +87,9 @@ if(PAGINA==='sim')window.__mundo=(function(){
   /* ¿el punto cae en el polígono crecido d metros? (guarda el polígono crecido y su caja) */
   const CRE=new Map();function cre(P,d,x,z){let m=CRE.get(P);if(!m)CRE.set(P,m=new Map());let c=m.get(d);if(!c){const Q=d?corre(P,d):P,X=Q.map(p=>p[0]),Z=Q.map(p=>p[1]);m.set(d,c=[Q,Math.min(...X),Math.max(...X),Math.min(...Z),Math.max(...Z)]);}return x>=c[1]&&x<=c[2]&&z>=c[3]&&z<=c[4]&&dentro(c[0],x,z);}
   /* los muros del hangar y del recinto de motores también cuentan: por dentro se puede andar */
-  const enEdi=(x,z,d)=>EDI.some(b=>cre(b.p,d,x,z))||x<-2480&&z<-1490&&ENT.MUR.some(([a,b])=>dseg(x,z,a,b)<d+.7);
+  /* los edificios van en una cuadrícula de 80 m, para mirar solo los cercanos */
+  let CEDI=null;const cuadEdi=()=>{CEDI=new Map();for(const b of EDI){let a=1e9,c=-1e9,e=1e9,g=-1e9;for(const p of b.p){a=Math.min(a,p[0]);c=Math.max(c,p[0]);e=Math.min(e,p[1]);g=Math.max(g,p[1]);}for(let i=Math.floor((a-60)/80);i<=Math.floor((c+60)/80);i++)for(let j=Math.floor((e-60)/80);j<=Math.floor((g+60)/80);j++){const k=i*4096+j;(CEDI.get(k)||CEDI.set(k,[]).get(k)).push(b);}}};
+  const enEdi=(x,z,d)=>{if(!CEDI)cuadEdi();return(d>50?EDI:CEDI.get(Math.floor(x/80)*4096+Math.floor(z/80))||[]).some(b=>cre(b.p,d,x,z))||enMur(x,z,d);},enMur=(x,z,d)=>x<-2480&&z<-1490&&ENT.MUR.some(([a,b])=>dseg(x,z,a,b)<d+.7);
   function edificios(){
     const m=G();window.__motores.hangar(m);window.__motores.recinto(m);const mu=(...a)=>muro(m,...a),ta=(...a)=>tapa(m,...a),BL=[.90,.91,.92,MA.lamina];
     /* v164: las dos terminales van aparte (de `term` a `brz`, y sus puentes fijos hasta `cab`): cuando está cargado el interior, las dibuja él,
@@ -225,7 +227,8 @@ if(PAGINA==='sim')window.__mundo=(function(){
       const E=[[q.L*.02,g,4.5],[q.L*.02,-g,4.5],[q.nariz,0,3],[q.L*.10,q.B*.17,6],[q.L*.10,-q.B*.17,6],[-q.L*.44,0,5],[q.L*.2,q.B*.12+3,5]];for(const [a,b,r] of E)pon([p(a-r,b),p(a+r,b)],r*2,3,[0,1]);}
     for(const v of ENT.serv)pon(v.p,6.2,4);
     return m;}
-  function auto(){const m=G(),V=[.03,.04,.05,MA.mate];m.caja(-.88,.88,.3,.85,-2.15,2.15,[1,1,1,18]);m.caja(-.78,.78,.85,1.42,-1.0,1.5,V,[1,1,1,18]);for(const s of [.8,-.8])for(const e of [-1.3,1.3])m.rueda(s,.32,e,.32,.2,6);return m;}
+  /* q=1: el carro de lejos, sin ruedas ni caras de abajo; a esa distancia se ve igual y cuesta la décima parte */
+  function auto(q){const m=G(),V=[.03,.04,.05,MA.mate];m.caja(-.88,.88,q?.12:.3,.85,-2.15,2.15,[1,1,1,18]);if(q)m.I.length-=6;m.caja(-.78,.78,.85,1.42,-1.0,1.5,V,[1,1,1,18]);if(q){m.I.length-=6;return m;}for(const s of [.8,-.8])for(const e of [-1.3,1.3])m.rueda(s,.32,e,.32,.2,6);return m;}
   function pista(x,z){let m=1e9;for(const [a,b] of [['14L','32R'],['14R','32L']]){const [A,B]=met([GEO.rw[a],GEO.rw[b]]),p=B[0]-A[0],q=B[1]-A[1],t=lim(((x-A[0])*p+(z-A[1])*q)/(p*p+q*q),-.25,1.25);m=Math.min(m,Math.hypot(x-A[0]-p*t,z-A[1]-q*t));}return m;}
   /* casa de 1 m: la pared sale de su sitio (ladrillo, pañete, blanco) y el techo lleva el color de la imagen satelital */
   function casa(){const m=G();m.caja(-.5,.5,0,1,-.5,.5,[1,1,1,MA.casa],[1,1,1,MA.techo]);m.I.length-=6;return m;}

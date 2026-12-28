@@ -9,7 +9,7 @@
      aviones con su tamaño real (fuselaje, alas y cola), contra los que se mueven y contra los parqueados.
    Todo va en metros (unidades del mapa / SC), con el ángulo del mapa (0 = oriente, crece hacia el sur). */
 if(PAGINA==='sim')window.__tray=(function(){
-  const M=__plat.motor,RG=window.__plReg,rad=Math.PI/180,hip=Math.hypot,PI2=2*Math.PI;
+  const M=__plat.motor,RG=window.__plReg,rad=Math.PI/180,hip=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),PI2=2*Math.PI;
   const XPO=/*@xplane_skbo@*/;
   const met=p=>[p[0]/SC,p[1]/SC],gira=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),lim=(x,a,b)=>Math.max(a,Math.min(b,x));
   const FA=['final','pista','rueda','remolque','entra','empuje','hala','spot','cola','alinea','sube','turno'],IF=Object.fromEntries(FA.map((f,i)=>[f,i]));
@@ -234,8 +234,10 @@ if(PAGINA==='sim')window.__tray=(function(){
   const CU=v=>v.T.cu||(v.T.cu=new Array(v.T.n+1));
   const cuer=(v,i)=>{const c=CU(v);return c[i]||(c[i]=cuerpo(v.T.q,v.T.x[i],v.T.y[i],v.T.h[i]));};
   /* cuándo este recorrido le pasa por encima a un avión parqueado en `s` */
+  /* por dónde pasa cada tramo de 32 segundos: se salta de una vez lo que queda lejos */
+  const trozos=T=>{if(T.tro)return T.tro;const o=new Float64Array(((T.n>>5)+1)*4);for(let q=0;q*32<=T.n;q++){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=q*32;i<=T.n&&i<q*32+32;i++){if(T.z[i]>25)continue;a=Math.min(a,T.x[i]);b=Math.min(b,T.y[i]);c=Math.max(c,T.x[i]);d=Math.max(d,T.y[i]);}o.set([a,b,c,d],q*4);}return T.tro=o;};
   function toca(T,s){const k=s.id+s.q.k;let r=T.est.get(k);if(r!==undefined)return r;r=null;const D=T.q.r+s.q.r+1;
-    if(s.x>T.caja[0]-D&&s.x<T.caja[2]+D&&s.y>T.caja[1]-D&&s.y<T.caja[3]+D){const v={T};for(let i=0;i<=T.n;i++){if(T.z[i]>25)continue;const a=T.x[i]-s.x,b=T.y[i]-s.y;if(a*a+b*b>D*D)continue;if(sepa(cuer(v,i),s.c)<QUI){if(!r)r=[i,i];r[1]=i;}}}
+    if(s.x>T.caja[0]-D&&s.x<T.caja[2]+D&&s.y>T.caja[1]-D&&s.y<T.caja[3]+D){const v={T},Q=trozos(T);for(let i=0;i<=T.n;i++){if(!(i&31)){const q=(i>>5)*4;if(s.x<Q[q]-D||s.x>Q[q+2]+D||s.y<Q[q+1]-D||s.y>Q[q+3]+D){i+=31;continue;}}if(T.z[i]>25)continue;const a=T.x[i]-s.x,b=T.y[i]-s.y;if(a*a+b*b>D*D)continue;if(sepa(cuer(v,i),s.c)<QUI){if(!r)r=[i,i];r[1]=i;}}}
     T.est.set(k,r);return r;}
   /* de segundo del recorrido a hora del día */
   const hora=(v,i,fi)=>v.t0+i+(v.w&&(i>v.T.esp||(fi&&i===v.T.esp))?v.w:0);

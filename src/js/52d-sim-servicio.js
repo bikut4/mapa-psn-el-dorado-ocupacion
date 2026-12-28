@@ -7,7 +7,7 @@
    - En el cruce con un avión que rueda, el vehículo espera (`rueda`).
    Los tiempos, la cantidad de vehículos y sus puestos de espera son supuestos: no hay dato público. */
 if(PAGINA==='sim')window.__serv=(function(){
-  const W=window.__mundo,E=window.__ent,C=window.__ciudad,TY=__tray,V=__platVarias,{dentro,corre,dseg,SITIOS}=W,hip=Math.hypot,rad=Math.PI/180,OX=7000/SC,OZ=4300/SC;
+  const W=window.__mundo,E=window.__ent,C=window.__ciudad,TY=__tray,V=__platVarias,{dentro,corre,dseg,SITIOS}=W,hip=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),rad=Math.PI/180,OX=7000/SC,OZ=4300/SC;
   const lim=(x,a,b)=>Math.max(a,Math.min(b,x)),gira=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),SI=Object.fromEntries(SITIOS.map(s=>[s.id,s]));
   const cuerpos=SITIOS.map(s=>TY.cuerpo(s.q,s.x,s.z,s.h)),enBr=(x,z,d=0)=>E.brazos.findIndex(b=>W.cre(b[0],d,x,z));
 
@@ -206,16 +206,16 @@ if(PAGINA==='sim')window.__serv=(function(){
         else{const p=pu(t.i);l={x:p[0],z:p[1],h:p[2],e:en.e,P:[...en.P,[t.s.x-OX,t.s.y-OZ],[p[0],p[1]]],rec:0};}
     return[l,l2];}
   const DEP=async()=>new Promise(r=>setTimeout(r,0));
-  async function programa(){const tk=++TOK;LISTA=false;LKO=V.ops;indice();vedaArma();pqArma();FLO=[];for(const p of PUES){p.o=null;p.x0=null;p.no=null;}limpiaX();YA.clear();SEG=new Map();TS=[...new Set(V.ops.map(o=>o.tr.T))];const TA=[];EST={tareas:0,sin:0,tarde:0,espera:0};let ul=performance.now();const cede=async()=>{if(performance.now()-ul>14){await DEP();ul=performance.now();}return tk===TOK&&V.ops===LKO;};
+  async function programa(){const tk=++TOK;LISTA=false;LKO=V.ops;indice();vedaArma();pqArma();FLO=[];for(const p of PUES){p.o=null;p.x0=null;p.no=null;}limpiaX();YA.clear();SEG=new Map();TS=[...new Set(V.ops.map(o=>o.tr.T))];const TA=[];EST={tareas:0,sin:0,tarde:0,espera:0};let ul=performance.now();const cede=async()=>{if(performance.now()-ul>(V.juega?5:14)){await DEP();ul=performance.now();}return tk===TOK&&V.ops===LKO;};
     for(const z of V.parq){const e=z.e,q=TY.dim(e.modelo,e.cat),s=TY.SITIO(z.psn,q);for(const t of tareas(z,q,e.modelo,e.cat))TA.push({...t,z,q,s});}
     /* tractores: el que empuja llega antes y vuelve cuando suelta el avión; el que recibe a un avión remolcado lo espera en la calle */
     for(const o of V.ops){const v=o.tr,T=v.T,q=T.q,F=TY.IF;if(o.k!=='L'&&q.L>18){let f=0;for(let i=0;i<=T.n;i++)if([F.empuje,F.hala,F.remolque].includes(T.f[i]))f=i;const psn=o.k==='T'&&o.de0?o.psn:o.psn;TA.push({k:'tractor',emp:o,psn,q,s:TY.SITIO(psn,q),a:v.t0-300,b:TY.hora(v,f,1)+25,i:f,v});}
       else if(o.k==='L'&&q.L>18){const f=T.f.indexOf(F.remolque);if(f>=0)TA.push({k:'tractor',rec:o,psn:o.psn,q,s:TY.SITIO(o.psn,q),a:v.t0+f+110,b:TY.fin(v)+40,i:f,v});}}
     for(const o of V.ops){const v=o.tr,T=v.T,q=T.q,F=TY.IF;if(q.L<=18)continue;for(let i=0;i<=T.n;i++)if([F.empuje,F.hala,F.remolque].includes(T.f[i])){const g=Math.floor(TY.hora(v,i)/2);if(g===anota.g)continue;anota.g=g;const c=Math.cos(T.h[i]),d=Math.sin(T.h[i]),x=T.x[i]-OX,z=T.y[i]-OZ;anota(g,[x+c*(q.nariz+1),z+d*(q.nariz+1),x+c*(q.nariz+10),z+d*(q.nariz+10),1.4],-9);}}
     if(window.__ven){const [a,b]=__ven;for(let i=TA.length-1;i>=0;i--)if(TA[i].a<a||TA[i].a>b)TA.splice(i,1);}/* primero lo que se va a ver: de una hora antes de la hora en pantalla en adelante */
-    const T0=(V.T||0)-3600,or=t=>(t.a>=T0?t.a:t.a+1e5)-(t.k==='tractor'?2400:t.k==='bus'?2000:0);TA.sort((a,b)=>or(a)-or(b));EST.tareas=TA.length;FIJ=[];CAM.clear();const vis=new Set();for(const t of TA)if(t.z){const k=t.k+t.z.psn+t.z.e.modelo+t.z.e.cat;if(vis.has(k))continue;vis.add(k);const l=lugar(t.z.psn,t.q,t.k,t.fw,t.de,t.h,t.s);if(l){FIJ.push(capsu(l,t.k));camino_(l.P,t.k==='bus'?5.2:t.k==='mula'||t.k==='dolly'?4.3:3.8);}}
-    for(const t of TA)if(t.k==='tractor'){const L=remol(t);if(L){camino_(L[0].P,3.8);camino_(L[1].P,3.8);}}
-    for(const s of SITIOS){const q=s.q;if(q.L>18)for(const e of [0,5,-5]){const l=lugar(s.id,q,'tractor',q.nariz+8.3,e,0,{x:s.x+OX,y:s.z+OZ,h:s.h});if(l){camino_(l.P,3.8);break;}}}
+    const T0=(V.T||0)-3600,or=t=>(t.a>=T0?t.a:t.a+1e5)-(t.k==='tractor'?2400:t.k==='bus'?2000:0);TA.sort((a,b)=>or(a)-or(b));EST.tareas=TA.length;FIJ=[];CAM.clear();const vis=new Set();for(const t of TA)if(t.z){const k=t.k+t.z.psn+t.z.e.modelo+t.z.e.cat;if(vis.has(k))continue;vis.add(k);if(!(await cede()))return;const l=lugar(t.z.psn,t.q,t.k,t.fw,t.de,t.h,t.s);if(l){FIJ.push(capsu(l,t.k));camino_(l.P,t.k==='bus'?5.2:t.k==='mula'||t.k==='dolly'?4.3:3.8);}}
+    for(const t of TA)if(t.k==='tractor'){if(!(await cede()))return;const L=remol(t);if(L){camino_(L[0].P,3.8);camino_(L[1].P,3.8);}}
+    for(const s of SITIOS){const q=s.q;if(q.L>18)for(const e of [0,5,-5]){if(!(await cede()))return;const l=lugar(s.id,q,'tractor',q.nariz+8.3,e,0,{x:s.x+OX,y:s.z+OZ,h:s.h});if(l){camino_(l.P,3.8);break;}}}
     for(const t of TA){if(!(await cede()))return;const psn=t.psn||t.z.psn,q=t.q,n=q.nariz;let l,l2;
       if(t.k!=='tractor'){l=l2=lugar(psn,q,t.k,t.fw,t.de,t.h,t.s);}
       else{const L=remol(t);if(!L){falla('sitio tractor '+psn);continue;}[l,l2]=L;}

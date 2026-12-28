@@ -72,6 +72,17 @@ if(PAGINA==='sim')window.__sim=(function(){
     if(copias){c=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,c);for(const [k,n,o] of [[3,4,0],[4,3,16],[5,4,28]]){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,n,gl.FLOAT,false,NI*4,o);gl.vertexAttribDivisor(k,1);}}
     gl.bindVertexArray(null);return{a,v,i,c,n:d.n,t:d.i.BYTES_PER_ELEMENT===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,k:0,x(){gl.deleteVertexArray(a);gl.deleteBuffer(v);gl.deleteBuffer(i);if(c)gl.deleteBuffer(c);}};}
   const copias=(m,d,fijo)=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.c);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),fijo?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);m.k=d.length/NI;};
+  /* copias quietas por cuadros del terreno: solo se dibujan los cuadros que se ven, y los lejanos con la forma liviana `m2`.
+     `v` = {pl: planos de lo que se ve, e: ojo o nada, cer: hasta dónde va la forma completa, max: desde dónde ya no se distingue} */
+  function cuadros(m,d,l,m2){const n=d.length/NI,M=new Map();for(let i=0;i<n;i++){const k=Math.floor(d[i*NI]/l)*4096+Math.floor(d[i*NI+2]/l);let a=M.get(k);if(!a)M.set(k,a=[]);a.push(i);}
+    const o=new Float32Array(d.length),C=[];let j=0;for(const k of [...M.keys()].sort((a,b)=>a-b)){const a=M.get(k);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,h=2;const i0=j;for(const i of a){const b=i*NI,x=d[b],z=d[b+2],t=Math.max(d[b+7],d[b+9])/2+2;x0=Math.min(x0,x-t);x1=Math.max(x1,x+t);z0=Math.min(z0,z-t);z1=Math.max(z1,z+t);h=Math.max(h,d[b+8]*1.5);for(let q=0;q<NI;q++)o[j*NI+q]=d[b+q];j++;}
+      C.push({i:i0,k:a.length,x:(x0+x1)/2,y:h/2,z:(z0+z1)/2,r:Math.hypot(x1-x0,h,z1-z0)/2});}
+    copias(m,o,1);m.C=C;m.m2=m2;return m;}
+  const planos=m=>{const f=i=>[m[i],m[4+i],m[8+i],m[12+i]],w=f(3),L=[];for(const i of [0,1])for(const s of [1,-1]){const q=f(i).map((x,j)=>w[j]+s*x),l=Math.hypot(q[0],q[1],q[2])||1;L.push(q.map(x=>x/l));}return L;};
+  const dentro=(L,x,y,z,r)=>{for(const p of L)if(p[0]*x+p[1]*y+p[2]*z+p[3]<-r)return false;return true;};
+  const apunta=(b,c,i)=>{gl.bindVertexArray(b.a);gl.bindBuffer(gl.ARRAY_BUFFER,c);for(const [k,n,o] of [[3,4,0],[4,3,16],[5,4,28]])gl.vertexAttribPointer(k,n,gl.FLOAT,false,NI*4,i*NI*4+o);};
+  function pintaQ(m,v){let a=null;const suelta=()=>{if(a){apunta(a.b,m.c,a.i);gl.drawElementsInstanced(gl.TRIANGLES,a.b.n,a.b.t,0,a.k);a=null;}};
+    for(const c of m.C){const D=v.e?Math.hypot(c.x-v.e[0],c.y-v.e[1],c.z-v.e[2])-c.r:0;if(v.e&&D>v.max||!dentro(v.pl,c.x,c.y,c.z,c.r)){suelta();continue;}const b=m.m2&&(!v.e||D>v.cer)?m.m2:m;if(a&&a.b===b)a.k+=c.k;else{suelta();a={b,i:c.i,k:c.k};}}suelta();}
   const TACHO=TACT?1024:2048;
   function textura(src,o){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,o.i,o.f,gl.UNSIGNED_BYTE,src);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,o.m?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);if(o.m){gl.generateMipmap(gl.TEXTURE_2D);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,TACT?4:8);}return t;}
@@ -98,7 +109,7 @@ if(PAGINA==='sim')window.__sim=(function(){
     TEX.at=textura(W3.rotulos(),{i:gl.RGB8,f:gl.RGB,m:1});BUF.mart=sube(W3.martillos());BUF.postes=sube(W3.postes());
     BUF.let=gl.createVertexArray();gl.bindVertexArray(BUF.let);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(W3.LET),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);BUF.letN=W3.LET.length/5;
     BUF.pun=gl.createBuffer();BUF.punA=gl.createVertexArray();gl.bindVertexArray(BUF.punA);gl.bindBuffer(gl.ARRAY_BUFFER,BUF.pun);for(const [k,n,o] of [[0,3,0],[1,3,12],[2,1,24]]){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,n,gl.FLOAT,false,28,o);}gl.bindVertexArray(null);
-BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.auto(),1);copias(BUF.carros,CI.parqueados(),1);BUF.trans=sube(W3.auto(),1);
+BUF.casas=sube(W3.casa(),1);BUF.autoL=sube(W3.auto(1),1);cuadros(BUF.casas,CI.casas(),450);BUF.carros=sube(W3.auto(),1);cuadros(BUF.carros,CI.parqueados(),60,BUF.autoL);BUF.trans=sube(W3.auto(),1);BUF.transL=sube(W3.auto(1),1);
     EQB={};for(const k in W3.EQ)EQB[k]=sube(W3.EQ[k],1);
     /* mapa de sombras */
     const s=TEX.so=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,s);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,TACHO,TACHO);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
@@ -117,7 +128,9 @@ BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.au
   const C3={m:'libre',tx:mx(7450),tz:mz(4300),d:1500,yaw:.55,p:.5,oy:0,op:.24,od:0,ly:0,lp:0};
   const YT=(()=>{const b=W3.EDI.find(b=>b.n==='T1');if(!b)return 3.6;const n=b.p.length;return Math.atan2(b.p.reduce((a,p)=>a+p[0],0)/n-TORRE[0],-(b.p.reduce((a,p)=>a+p[1],0)/n-TORRE[2]));})(); /* la torre arranca mirando al terminal */
   /* si el equipo no alcanza a dibujar fluido, baja la nitidez por pasos */
-  let NIT=1,CUA=0,LEN=0;const mideCuadro=()=>{const a=performance.now(),d=a-CUA;CUA=a;if(!V.juega||d>600)return;LEN=LEN*.92+d*.08;if(LEN>48&&PT_.nivel>1){PT_.nivel=1;LEN=30;}else if(LEN>48&&NIT>.5){NIT*=.85;LEN=30;}};
+  let NIT=1,CUA=0,LEN=0;/* mide el ritmo mientras algo se mueve (la hora o la cámara); si vuelve a sobrar, recupera la nitidez, y quieto siempre va completa */
+  let TOPN=1,BIEN=0,FINO=0,finT=0;const mideCuadro=()=>{const a=performance.now(),d=a-CUA;CUA=a;if(FINO||d>600)return;LEN=LEN*.92+d*.08;
+    if(LEN>40&&PT_.nivel>1){PT_.nivel=1;LEN=26;BIEN=a;}else if(LEN>40&&NIT>.5){TOPN=NIT*.86;NIT*=.85;LEN=26;BIEN=a;}else if(LEN>24)BIEN=a;else if(a-BIEN>4000&&NIT<TOPN){NIT=Math.min(TOPN,NIT/.85);BIEN=a;}else if(a-BIEN>30000&&TOPN<1){TOPN=1;BIEN=a;}};
   let SELI=null,HS=new Map(),LAV=[],TV=0,PV=ID,OJO=[0,0,0];
   const suave=(a,t)=>{let q=HS.get(a.id);if(!q||Math.abs(t-q.t)>6||a.park){q={h:a.h,t};HS.set(a.id,q);return a.h;}
     const g=.22*Math.abs(t-q.t);let d=a.h-q.h;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;q.h+=Math.max(-g,Math.min(g,d));q.t=t;return q.h;};
@@ -173,7 +186,7 @@ BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.au
   let TRA=0,CUA0=0;
   function dibuja(t){
     TV=t;if(!gl||!LISTO||C3.m==='plano')return;
-    mideCuadro();const w=innerWidth,h=innerHeight,r=(V.juega?NIT:1)*(TACT?Math.min(devicePixelRatio||1,Math.sqrt(1.3e6/(w*h))):Math.min(devicePixelRatio||1,Math.sqrt(3.4e6/(w*h)),2)),W=Math.round(w*r),H=Math.round(h*r),r2=Math.min(devicePixelRatio||1,2);
+    mideCuadro();const w=innerWidth,h=innerHeight,r=(FINO?1:NIT)*(TACT?Math.min(devicePixelRatio||1,Math.sqrt(1.3e6/(w*h))):Math.min(devicePixelRatio||1,Math.sqrt(3.4e6/(w*h)),2)),W=Math.round(w*r),H=Math.round(h*r),r2=Math.min(devicePixelRatio||1,2);
     if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
     const W2=Math.round(w*r2),H2=Math.round(h*r2);if(tx.width!==W2||tx.height!==H2){tx.width=W2;tx.height=H2;}
     LAV=aviones(t);for(const a of LAV)a.hs=suave(a,t);
@@ -192,13 +205,14 @@ BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.au
     const cab=C3.m==='cabina'?SELI:null,s=LAV.find(a=>a.id===SELI);
     for(const a of LAV){const X=mx(a.x)-e[0],Y=(a.alt||0)-e[1],Z=mz(a.y)-e[2];a.D=Math.hypot(X,Y,Z);a.ve=X*f[0]+Y*f[1]+Z*f[2]>-80;}
     {const c=C3.m==='libre'?[C3.tx,C3.tz]:s?[mx(s.x),mz(s.y)]:[e[0],e[2]];faros(t,noche,...c);}equipos(t,noche);
-    if(BUF.trans){const g=V.juega?lim(t-TRA,0,4*(performance.now()-CUA0)/1000):0;CUA0=performance.now();TRA=t;if(g>0||!BUF.trans.k)copias(BUF.trans,CI.transito(g));}
+    if(BUF.trans){const g=V.juega?lim(t-TRA,0,4*(performance.now()-CUA0)/1000):0;CUA0=performance.now();TRA=t;if(g>0||!BUF.TR)BUF.TR=CI.transito(g);const a=[],b=[],R=BUF.TR,D=220*220;for(let i=0;i<R.length;i+=NI){const X=R[i]-e[0],Y=R[i+1]-e[1],Z=R[i+2]-e[2],l=X*X+Y*Y+Z*Z;if(l>7.8e6)continue;const o=l<D?a:b;for(let j=0;j<NI;j++)o.push(R[i+j]);}copias(BUF.trans,a);copias(BUF.transL,b);}
     /* sombras: un cuadrado alrededor de lo que se mira */
     let ce,al;if((C3.m==='seguir'||C3.m==='cabina')&&s){ce=[mx(s.x),0,mz(s.y)];al=lim((C3.m==='cabina'?120:(C3.od||90))*1.7,90,1500);}else if(C3.m==='torre'){const k=Math.min(900,s?s.D:700);ce=[e[0]+f[0]*k,0,e[2]+f[2]*k];al=TACT?380:560;}else if(C3.m==='pie'){ce=[e[0]+f[0]*60,0,e[2]+f[2]*60];al=150;}else{ce=[C3.tx,0,C3.tz];al=lim(C3.d*1.15,70,2600);}
     const zl=sol,xl=norma(cruz([0,1,0],zl)),yl=cruz(zl,xl),pas=2*al/TACHO,cx=Math.round(pto(ce,xl)/pas)*pas,cy=Math.round(pto(ce,yl)/pas)*pas,cz=pto(ce,zl),F=1800;
     const ms=new Float32Array([xl[0]/al,yl[0]/al,-zl[0]/F,0,xl[1]/al,yl[1]/al,-zl[1]/F,0,xl[2]/al,yl[2]/al,-zl[2]/F,0,-cx/al,-cy/al,cz/F,1]);
     const nc=C3.m==='torre'?BUF.edif.cab:BUF.edif.n;
-    const mundo=(P0,so)=>{quieta();gl.uniform1f(P0.cab,0);if(CIU!==2&&!so)gl.uniform1f(P0.solo,1);if(con&&!so){pinta1(BUF.edif,BUF.edif.term);if(!IN().corte)pinta1(BUF.edif,BUF.edif.tej1,BUF.edif.tej);pinta1(BUF.edif,nc,C3.m==='pie'?BUF.edif.cab:BUF.edif.brz);}else pinta1(BUF.edif,nc);if(!so||al<900)pinta1(BUF.postes);if(con){pinta1(BUF.alto,BUF.alto.ani);pinta1(BUF.alto,undefined,BUF.alto.ani1);}else pinta1(BUF.alto);if(!so||al<1300){pintaC(BUF.carros);pintaC(BUF.trans);}if(!so)gl.uniform1f(P0.solo,0);if(CIU===2){if(!so&&BUF.cerros)pinta1(BUF.cerros);if(!so||al>380)pintaC(BUF.casas);}
+    const VS={pl:planos(ms)},kz=lim(38*rad/fov,1,8),VV={pl:planos(PV),e,cer:150*kz,max:2600*kz},VC={pl:VV.pl,e,cer:0,max:1e9};
+    const mundo=(P0,so)=>{quieta();gl.uniform1f(P0.cab,0);if(CIU!==2&&!so)gl.uniform1f(P0.solo,1);if(con&&!so){pinta1(BUF.edif,BUF.edif.term);if(!IN().corte)pinta1(BUF.edif,BUF.edif.tej1,BUF.edif.tej);pinta1(BUF.edif,nc,C3.m==='pie'?BUF.edif.cab:BUF.edif.brz);}else pinta1(BUF.edif,nc);if(!so||al<900)pinta1(BUF.postes);if(con){pinta1(BUF.alto,BUF.alto.ani);pinta1(BUF.alto,undefined,BUF.alto.ani1);}else pinta1(BUF.alto);if(!so||al<700){pintaQ(BUF.carros,so?VS:VV);pintaC(BUF.trans);pintaC(BUF.transL);}if(!so)gl.uniform1f(P0.solo,0);if(CIU===2){if(!so&&BUF.cerros)pinta1(BUF.cerros);if(!so||al>380)pintaQ(BUF.casas,so?VS:VC);}
       for(const k in EQB)if(k!=='haz'&&!(C3.m==='pie'&&!so&&PUEN.has(k)))pintaC(EQB[k]);quieta();
       for(const a of LAV){if(a.id===cab&&!so||!so&&!a.ve)continue;const X=mx(a.x),Z=mz(a.y);if(so&&Math.hypot(X-ce[0],Z-ce[2])>al*1.6+60)continue;const M=modelo(a.mod,a.cat),m=(so?al>500:a.D>(TACT?260:520)*lim(38/(fov/rad),1,8))?M.lejos:M;
         if(!so){const k=W3.aerolinea(a.v),A=AER[k],ca=/^E/.test(a.psn||'')&&a.park||/F$|CARGO|cargo|UPS|ups|DHL|FedEx|ATLAS|Kalitta|AEROSUCRE/.test((a.mod||'')+A[0]),cl=A[1][0]+A[1][1]+A[1][2]>1.9,cu=a.yo?[.55,.85,.95]:A[4]||[.66,.67,.69];gl.vertexAttrib3f(4,...(a.yo?[.01,.45,.65]:A[1]));
@@ -343,7 +357,8 @@ BUF.casas=sube(W3.casa(),1);copias(BUF.casas,CI.casas(),1);BUF.carros=sube(W3.au
     document.body.classList.toggle('sim-3d',!pl);caja.classList.toggle('plano',pl);
     caja.querySelectorAll('[data-cam]').forEach(b=>b.classList.toggle('on',b.dataset.cam===m));
     V.dibuja3d(pl?null:dibuja);if(pl)$('simFicha').hidden=true;FT='';$('plLienzo').style.visibility=pl?'':'hidden';pide();}
-  let ped=0;function pide(){if(!ped)ped=requestAnimationFrame(()=>{ped=0;if(!V.juega)dibuja(V.T);});}
+  let ped=0;function pide(){if(!ped)ped=requestAnimationFrame(()=>{ped=0;if(V.juega)return;const k=V.T+JSON.stringify(C3),q=k===QUI3&&C3.m!=='pie';QUI3=k;/* sin moverse la cámara ni la hora, va nítido de una vez */
+    clearTimeout(finT);FINO=q?1:0;try{dibuja(V.T);}finally{FINO=0;}if(!q&&NIT<1&&C3.m!=='pie')finT=setTimeout(pide,220);});}let QUI3='';
 
   /* ---------- gestos ---------- */
   const DE=new Map();let mov=0,pz=null;

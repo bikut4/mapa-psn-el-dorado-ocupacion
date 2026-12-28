@@ -11,6 +11,9 @@ function operMedianoche(){
   /* medianoche de Bogotá en epoch (UTC-5) */
   return Date.UTC(Y,M-1,D,5,0,0)/1000;
 }
+/* v164: la mejor de una lista (la misma que quedaría de primera al ordenarla), sin ordenar las demás */
+var _natCmp=new Intl.Collator(undefined,{numeric:true}).compare;
+function mejorDe(L,f){let m=L[0];for(let i=1;i<L.length;i++)if(f(L[i],m)<0)m=L[i];return m;}
 function operPsn(s,cat,taken,blk,largo,minDia){
   const g=(s.p||'').toUpperCase();
   const cand=T2_PSN[g]?[T2_PSN[g]].concat(Object.values(T2_PSN)):(SALA_PSN[g]||[]).slice();
@@ -36,17 +39,17 @@ function operPsn(s,cat,taken,blk,largo,minDia){
       P[id].gate!=='Manto'&&P[id].gate!=='Recinto'&&(carga||!/^E/.test(id))&&psnVa(id,cat,mod,carga));
     if(!c2.length)continue;
     const inf={cd:cod,cat,modelo:mod,zona:zonaP,min:minDia};
-    c2.sort((x,y)=>prefUsuario(y,inf)-prefUsuario(x,inf)||prefF(cod,x)-prefF(cod,y)||(carga?0:(isContactPos(x)?0:1)-(isContactPos(y)?0:1))||costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
-    return{psn:c2[0],origen:'criterio',motivo:(FZONES[z]&&FZONES[z].t)||z};
+    const me=mejorDe(c2,(x,y)=>prefUsuario(y,inf)-prefUsuario(x,inf)||prefF(cod,x)-prefF(cod,y)||(carga?0:(isContactPos(x)?0:1)-(isContactPos(y)?0:1))||costoPsn(x,cat)-costoPsn(y,cat)||_natCmp(x,y));
+    return{psn:me,origen:'criterio',motivo:(FZONES[z]&&FZONES[z].t)||z};
   }
   /* v76: una aeronave que se queda varias horas no ocupa una posición de contacto toda la noche:
      se parquea donde quepa, incluidas la plataforma de carga y la zona de mantenimiento. */
   if(largo){
     const c3=IDS.filter(id=>!taken.has(id)&&!(blk.get(id)>0)&&psnVa(id,cat,mod,carga));
     if(c3.length){
-      c3.sort((x,y)=>(isContactPos(x)?1:0)-(isContactPos(y)?1:0)||(carga?0:(/^E/.test(x)?1:0)-(/^E/.test(y)?1:0))||costoPsn(x,cat)-costoPsn(y,cat)
-        ||x.localeCompare(y,undefined,{numeric:true}));
-      return{psn:c3[0],origen:'criterio',motivo:'parqueo prolongado'};
+      const me=mejorDe(c3,(x,y)=>(isContactPos(x)?1:0)-(isContactPos(y)?1:0)||(carga?0:(/^E/.test(x)?1:0)-(/^E/.test(y)?1:0))||costoPsn(x,cat)-costoPsn(y,cat)
+        ||_natCmp(x,y));
+      return{psn:me,origen:'criterio',motivo:'parqueo prolongado'};
     }
   }
   return{psn:null};

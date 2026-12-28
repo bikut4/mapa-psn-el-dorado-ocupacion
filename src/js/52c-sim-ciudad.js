@@ -7,7 +7,7 @@
    - `MAS`: mástiles [x, z, altura, potencia]. No hay un plano público con su ubicación: se suponen donde irían (frente a las
      PSN, fuera de las vías y de los aviones). Luz blanca de 5.000 K, como la que instaló el aeropuerto en 2021. */
 if(PAGINA==='sim')window.__ciudad=(function(){
-  const W=window.__mundo,E=window.__ent,{G,MA,MR,dentro,giro,corre,ruido,dseg}=W,TACT=matchMedia('(pointer:coarse)').matches,hip=Math.hypot,lim=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const W=window.__mundo,E=window.__ent,{G,MA,MR,dentro,giro,corre,ruido,dseg}=W,TACT=matchMedia('(pointer:coarse)').matches,hip=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),lim=(x,a,b)=>Math.max(a,Math.min(b,x));
   /* cinta con esquinas a inglete; la normal lleva el sentido de la vía (la usa el sombreador) */
   function cinta(m,L,w,k,y){const n=L.length;if(n<2)return;const D=[];for(let i=0;i<n-1;i++){const x=L[i+1][0]-L[i][0],z=L[i+1][1]-L[i][1],l=hip(x,z)||1;D.push([x/l,z/l]);}
     const lado=i=>{const a=D[Math.max(0,i-1)],b=D[Math.min(n-2,i)],x=-(a[1]+b[1]),z=a[0]+b[0],l=hip(x,z)||1,c=Math.max(.45,(x*-a[1]+z*a[0])/l);return[x/l/c*w/2,z/l/c*w/2];};
@@ -70,9 +70,11 @@ if(PAGINA==='sim')window.__ciudad=(function(){
   /* ---------- mástiles ---------- */
   /* lo que no puede tapar un mástil: calles, carriles y vías, con cuánto hay que apartarse */
   const OBS=(()=>{const o=[],pon=(L,r)=>{for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i];if(a[0]<MR[0]-200&&b[0]<MR[0]-200||Math.abs(a[0])>4000)continue;o.push([a,b,r,Math.min(a[0],b[0])-r,Math.max(a[0],b[0])+r,Math.min(a[1],b[1])-r,Math.max(a[1],b[1])+r]);}};for(const t of W.CALLES)pon(t.l,t.l.every(p=>p[0]>700&&p[0]<1120&&p[1]>280&&p[1]<620)?22:31); /* entre las F solo entran aviones de categoría C */for(const c of W.CARRIL)pon(c,24);for(const v of E.serv)pon(v.p,4.6);for(const v of E.vias)if(v.p.some(p=>p[0]>MR[0]&&p[0]<2300&&p[1]>-2000&&p[1]<1700))pon(v.p,v.w/2+1);return o;})();
-  const LIB=(x,z)=>{ /* metros libres alrededor de un punto en plataforma */
-    let m=1e9;for(const s of W.SITIOS){const c=Math.cos(s.h),d=Math.sin(s.h),u=(x-s.x)*c+(z-s.z)*d,v=(z-s.z)*c-(x-s.x)*d,a=Math.max(Math.abs(u)-s.q.L/2,0),b=Math.max(Math.abs(v)-s.q.B/2,0);m=Math.min(m,hip(a,b)-3);if(u<0&&u>-120&&Math.abs(v)<s.q.B/2+4)return-1;}
-for(const [a,b,r,x0,x1,z0,z1] of OBS)if(x>x0-m&&x<x1+m&&z>z0-m&&z<z1+m){m=Math.min(m,dseg(x,z,a,b)-r);if(m<-1)return m;}return m;};
+  /* cuadrícula de 60 m con lo que queda a menos de 60 m de cada cuadro */
+  const COB=new Map();for(const o of OBS)for(let i=Math.floor((o[3]-60)/60);i<=Math.floor((o[4]+60)/60);i++)for(let j=Math.floor((o[5]-60)/60);j<=Math.floor((o[6]+60)/60);j++){const k=i*4096+j;(COB.get(k)||COB.set(k,[]).get(k)).push(o);}
+  const LIB=(x,z)=>{ /* metros libres alrededor de un punto en plataforma, hasta 60 */
+    let m=60;for(const s of W.SITIOS){const c=Math.cos(s.h),d=Math.sin(s.h),u=(x-s.x)*c+(z-s.z)*d,v=(z-s.z)*c-(x-s.x)*d,a=Math.max(Math.abs(u)-s.q.L/2,0),b=Math.max(Math.abs(v)-s.q.B/2,0);m=Math.min(m,hip(a,b)-3);if(u<0&&u>-120&&Math.abs(v)<s.q.B/2+4)return-1;}
+for(const [a,b,r,x0,x1,z0,z1] of COB.get(Math.floor(x/60)*4096+Math.floor(z/60))||[])if(x>x0-m&&x<x1+m&&z>z0-m&&z<z1+m){m=Math.min(m,dseg(x,z,a,b)-r);if(m<-1)return m;}return m;};
   const MAS=(()=>{const C=[],S=W.SITIOS,cub=S.map(()=>0),pon=(x,z)=>{if(W.dentro(E.HAN.p,x,z)||W.dentro(E.GRE.p,x,z))return;if(!W.enEdi(x,z,.9)&&!E.brazos.some(b=>W.cre(b[0],1.6,x,z))&&LIB(x,z)>.4)C.push([x,z]);};
     /* candidatos: al pie de los edificios y a los lados de las vías de servicio */
     for(const b of W.EDI)if(b.k==='term'||b.k==='carga')b.p.forEach((a,i)=>{const s=giro(b.p),q=b.p[(i+1)%b.p.length],l=hip(q[0]-a[0],q[1]-a[1]);for(let d=6;d<l;d+=8)for(const o of [2.4,4,7,12,16])pon(a[0]+(q[0]-a[0])*d/l+(q[1]-a[1])/l*s*o,a[1]+(q[1]-a[1])*d/l-(q[0]-a[0])/l*s*o);});

@@ -14,11 +14,11 @@ const VIVO_QUIETO=3,VIVO_EN=45,VIVO_CERCA=90;   /* nudos; metros al centro de la
    primero la F para JA/VE/9R, luego la de contacto y luego la más cercana */
 const VIVO_ENTRE=20;
 function vivoPsn(lat,lon,cs,mod){
-  const w=ll2w(lat,lon),L=[];
+  const w=ll2w(lat,lon),L=[];let m0=null;
   for(const id in GEO.pos){const p=GEO.pos[id];if(!p||!P[id])continue;
-    L.push([id,Math.hypot(p.x-w.x,p.y-w.y)/SC]);}
-  if(!L.length)return{psn:null,dist:1e9};
-  L.sort((a,b)=>a[1]-b[1]);
+    const d=Math.hypot(p.x-w.x,p.y-w.y)/SC;if(!m0||d<m0[1])m0=[id,d];if(d<=VIVO_CERCA)L.push([id,d]);}
+  if(!m0)return{psn:null,dist:1e9};
+  if(!L.length)L.push(m0);else if(L.length>1)L.sort((a,b)=>a[1]-b[1]);
   const d0=L[0][1];
   let cod=null;try{cod=cs?codeOf({cs:String(cs).trim().toUpperCase()}):null;}catch(e){}
   let cerca=L.filter(x=>x[1]<=d0+VIVO_ENTRE&&x[1]<=VIVO_CERCA);

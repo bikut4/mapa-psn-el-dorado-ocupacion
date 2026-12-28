@@ -10,6 +10,10 @@
 - **Mejor imagen**: sombras y reflejos más suaves, fachadas de vidrio que reflejan de día y se ven encendidas de noche, y luces que brillan.
 - **La vuelta de la Terminal 1** sigue su trazado real, con el viaducto de salidas, la calle de llegadas y sus rampas.
 - La sección Interior de la terminal sigue disponible sola, para equipos sencillos.
+- **Todo más fluido**: la simulación hace unas cuatro veces menos trabajo por imagen, sin cambiar cómo se ve. Lo lejano se dibuja con formas
+  más livianas y lo que queda fuera de la vista no se dibuja. Si el equipo se queda corto, baja la nitidez mientras hay movimiento y la recupera
+  al detenerse. También arranca más rápido.
+- **Ocupación, Línea del tiempo y Operación en tiempo real** se quedan pegadas cerca de la mitad del tiempo que antes al abrir.
 
 ## v163 — Lo nacional y lo internacional ya no se juntan
 - **Corregido**: caminando como pasajero internacional se podía pasar migración y terminar en salas nacionales, y al contrario. Ahora cada

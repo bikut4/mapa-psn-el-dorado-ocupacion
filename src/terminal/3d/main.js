@@ -236,7 +236,10 @@ function crea(caja,api){
     k=Math.min(1,dt*1.6);fu+=(a-fu)*k;const q=/Reclamo|Aduana|Pasillo|Inmigra/.test(l||'')?.86:/Salas|Muelle|Hall|Fila/.test(l||'')?.95:.92;ex+=(q-ex)*k;render.toneMappingExposure=ex;E.hora(t,fu);if(Math.abs(a-fu)>.02)sucio=true}
   function trafico(){if(modo!=='est'&&vista==='real'&&!(dentroE&&!AN.on))CL.pinta(VU,t,cam,UL.uDia.value)}
   /* ---- dentro de la simulación: la página pide `prepara` y después `dibuja` en cada cuadro ---- */
-  function anfitrion(){const vN=new T.Color('#b9d8e6');ctl.enabled=false;const cr=new T.PerspectiveCamera(),VT=new T.WebGLRenderTarget(1,1),corte=new T.Plane(new T.Vector3(0,-1,0),1e4),A=MATRIZ,iA=A.clone().invert(),v3=new T.Vector3(),v4=new T.Vector3();
+  function anfitrion(){
+    /* lo que a esa distancia mide menos de un par de puntos en la pantalla no se dibuja (letreros, manijas, equipos pequeños) */
+    let LV=null;const lejanos=()=>{if(!LV){LV=[];E.S.updateMatrixWorld();const c=new T.Vector3();E.S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry||!o.geometry.attributes.position)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const e=o.matrixWorld.getMaxScaleOnAxis(),r=g.boundingSphere.radius*e;if(!(r<30))return;c.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);const p=g.parameters,tx=g.type==='PlaneGeometry'&&p.height;LV.push([o,c.x,c.y,c.z,tx?Math.min(p.height,p.width)*e/2:r,tx?1:0,o.layers.mask])})}
+      const p=cam.position,f=H/2/Math.tan(cam.fov*Math.PI/360),ce=!AN.on&&!E.lejos?5:1.3;for(const q of LV){const d=Math.hypot(q[1]-p.x,q[2]-p.y,q[3]-p.z);q[0].layers.mask=q[4]*f<d*(q[5]?1.8:ce)?0:q[6]}};const vN=new T.Color('#b9d8e6');ctl.enabled=false;const cr=new T.PerspectiveCamera(),VT=new T.WebGLRenderTarget(1,1),corte=new T.Plane(new T.Vector3(0,-1,0),1e4),A=MATRIZ,iA=A.clone().invert(),v3=new T.Vector3(),v4=new T.Vector3();
     cr.matrixAutoUpdate=false;cr.matrixWorldAutoUpdate=false;render.autoClear=false;render.toneMapping=T.NoToneMapping;render.shadowMap.enabled=false;E.sol.castShadow=false;if(!HO.hdr)render.outputColorSpace=T.LinearSRGBColorSpace;render.clippingPlanes=[corte];
     /* lo que ya pone la simulación: cielo, plataforma, aviones, equipos y puentes que se acoplan */
     E.S.background=null;E.S.fog=null;E.cie.visible=false;E.G0.visible=false;TR.terreno.visible=false;TR.aviones=()=>{};ponVista('real',true);vuelo=null;
@@ -245,7 +248,7 @@ function crea(caja,api){
       prepara(dt,o){t=o.t;anda=o.anda;vel=o.vel;W=o.w;H=o.h;if(!AN.on){cam.position.set(...o.e).applyMatrix4(iA);v3.set(o.e[0]+o.f[0],o.e[1]+o.f[1],o.e[2]+o.f[2]).applyMatrix4(iA);cam.lookAt(v3)}cam.fov=Math.min(110,o.fov*180/Math.PI*1.15);cam.aspect=o.w/o.h;cam.near=.1;cam.far=3000;cam.updateProjectionMatrix();
         corte.constant=o.corte||1e4;E.lejos=o.corte&&o.corte<100?1:0;if(api.vuelosT&&api.vuelosT()!==VU.src){VU.src=api.vuelosT();VU.pon(VU.src);pasoU=-1}if(F.arma())pasoU=-1;VU.une(F);const m=TR.mueve(dt);if(AN.on)AN.paso(dt);const q=E.mueve(dt),an=AN.on;
         const p=Math.floor(t/5)*5;if(p!==pasoU||anda){if(p!==pasoU)api.ponT(t,false);if(p!==pasoU||performance.now()-(estado.u||0)>250){estado.u=performance.now();estado()}}else if(an)estado();
-        luz(dt);transparencia();E.letras.visible=false;
+        luz(dt);transparencia();lejanos();E.letras.visible=false;
         /* de día y desde afuera el vidrio refleja el cielo y deja ver poco; de noche se ve lo de adentro encendido */
         {const v=E.M.vidrio,d=UL.uDia.value,ce=!an&&!E.lejos;v.color.set(ce?'#3d5f74':'#b9d8e6').lerp(vN,ce?1-d:0);v.opacity=ce?.42+.28*d:.17;v.emissive.set('#ffd9a0');v.emissiveIntensity=ce?.75*(1-d):0;v.metalness=ce?.1+.45*d:.1;v.envMapIntensity=ce?2.2:1}E.CA.CP.visible=E.GP.visible=an;for(const g of TR.puentesG)g.visible=an;v3.set(...o.sol).transformDirection(iA);E.deAfuera(v3,o.luz,o.amb,an||dentroE||E.lejos?fu:1);
         CL.pinta(VU,t,cam,UL.uDia.value);gente();pintaPantallas(TR,VU,t,api);return m||q||an},
