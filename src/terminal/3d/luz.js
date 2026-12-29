@@ -13,7 +13,7 @@ const memo=new Map();
 export function sube(u,v){const k=Math.round(u*5)*20000+Math.round(v*5);let r=memo.get(k);if(r)return r;
   if(u>700)r=[1.3*(1-Math.min(1,Math.abs(v+86.5)/24))-.3,0];
   else if(dentro(TECHO,u,v)||dSeg(TECHO,u,v,1)<.6||dSeg(CALLE,u,v)<17&&v<75&&v>-68.5&&u<197&&u>-24)r=[12.4-3.8*sua(dSeg(CALLE,u,v)/62)-ALTO,0];
-  else{let f=2.7*Math.max(0,1-dSeg(T1,u,v,1)/14)*sua(dSeg(TECHO,u,v,1)/10);if(v<0&&u<-140)f*=sua((u+231.8)/14);if(u>-84&&v>0)f*=sua((v-158)/8);r=[0,f]}
+  else{const dv=u>195&&v<0?Math.max(0,v+147.2+(u-195)*.0087):dSeg(T1,u,v,1);/* en el muelle A sube solo hacia los aviones: el otro costado queda detrás del muro */let f=2.7*Math.max(0,1-dv/14)*sua(dSeg(TECHO,u,v,1)/10);if(v<0&&u<-140)f*=sua((u+231.8)/14);if(u>-84&&v>0)f*=sua((v-158)/8);r=[0,f]}
   memo.set(k,r);return r}
 const alza=(y,u,v)=>{const [s,m]=sube(u,v);return u>700?(y>6.4?s:0):s?(y>6.4?s*Math.min(1,(y-6.4)/4):0):y>4.25?m:0};
 export const alzaP=alza;
@@ -22,7 +22,7 @@ export function pandea(g,aUV){const P=g.attributes.position.array,N=g.attributes
   for(let i=1;i<P.length;i+=3)if(P[i]>4.25){toca=true;break}if(!toca)return g;
   const dy=(q)=>{const [u,v]=aUV(q[0],q[2]);return alza(q[1],u,v)};
   const med=(a,b)=>a.map((x,i)=>(x+b[i])/2);
-  const pon=(a,b,d,r)=>{const L=[[a,b],[b,d],[d,a]];let e=-1,m=0;if(r<11)for(let i=0;i<3;i++){const [q,w]=L[i],l=Math.hypot(q[0]-w[0],q[2]-w[2]);if(l<1.6)continue;const M=med(q,w),x=Math.abs(dy(M)-(dy(q)+dy(w))/2)+(l>26?l:0);if(x>.05&&x>m){m=x;e=i}}
+  const pon=(a,b,d,r)=>{const L=[[a,b],[b,d],[d,a]];let e=-1,m=0;if(r<18)for(let i=0;i<3;i++){const [q,w]=L[i],l=Math.hypot(q[0]-w[0],q[2]-w[2]);if(l<1.6)continue;const M=med(q,w),x=Math.abs(dy(M)-(dy(q)+dy(w))/2)+(l>26?l:0);if(x>.05&&x>m){m=x;e=i}}
     if(e>=0){const [q,w]=L[e],o=[d,a,b][e],M=med(q,w);pon(q,M,o,r+1);pon(M,w,o,r+1);return}
     for(const q of [a,b,d]){p.push(q[0],q[1]+dy(q),q[2]);n.push(q[3],q[4],q[5]);c.push(q[6],q[7])}};
   const el=i=>[P[i*3],P[i*3+1],P[i*3+2],N[i*3],N[i*3+1],N[i*3+2],C[i*2],C[i*2+1]];

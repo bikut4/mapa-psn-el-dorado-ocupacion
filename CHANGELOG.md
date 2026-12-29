@@ -8,7 +8,7 @@
   28 Biomig, como los inauguró la ampliación de mayo de 2026.
 - **Locales**: cada marca con sus colores, vitrinas, estantes llenos y cartas encendidas. Los costados y los fondos ya no son paredes blancas.
 - **Avisos luminosos, mesas con sillas y El Dorado Lounge** con su pared de musgo y su celosía. Los avisos son inventados.
-- **Piso** con reflejos más suaves, sin manchas.
+- **Piso** con reflejos más suaves, sin manchas, y techo del muelle A sin picos ni rendijas.
 - Todo se ve también en la Simulación 3D.
 
 ## v165 — Un solo botón para cargar archivos
