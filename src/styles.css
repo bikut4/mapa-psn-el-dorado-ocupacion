@@ -2641,3 +2641,7 @@ dialog.cg::backdrop{background:rgba(2,6,23,.55)}
 .cg-ir{display:flex;flex-wrap:wrap;gap:8px}
 #cgYa{margin-top:16px}#cgYa li{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid var(--border-color);padding:8px 0}#cgYa li span{min-width:0;overflow-wrap:anywhere}#cgYa li small{display:block}
 .cg-no{margin:14px 0 0;font-size:.82rem;color:var(--text-secondary)}.cg-no a{color:var(--primary);font-weight:700}
+
+/* ===== v167: hangares en la simulación ===== */
+.sim-hg{display:flex;align-items:center;gap:8px;flex:1 0 100%;margin:6px 0;font-weight:700;color:var(--text-primary)}
+.sim-hg select{flex:1;min-width:0;min-height:40px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-weight:500}

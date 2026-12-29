@@ -1,5 +1,16 @@
 # Historial
 
+## v167 — Los hangares del aeropuerto en la Simulación 3D
+- **78 hangares y bodegas**, cada uno en su sitio y con la forma y el color de techo que se ven en la foto aérea: aviación general de la zona
+  norte, entradas 1 y 2, aerolíneas, CATAM y Policía. Antes había unos pocos, dibujados como cajas iguales.
+- **Puertas, techos a dos aguas, en arco y de sierra, y letreros reales** de los que lo tienen pintado (CIAC, Helistar, AerCaribe, Líneas
+  Aéreas Suramericanas y Wingo). Los que están abiertos se ven por dentro, con luces de noche.
+- **🛩️ Hangares**: una lista para ir directo a cualquiera. La ficha dice quién lo usa, cuánto mide y de dónde se sabe el nombre.
+- **36 aviones frente a los hangares**, en el lugar y el tamaño de los que había el día de la foto. Son solo de ambiente, no de la operación.
+- Se quitaron 16 edificios del mapa abierto que en la foto son plataforma vacía, equipos o pasto.
+- **Es supuesto**: la altura, la fachada, el interior y qué puertas están abiertas. Los nombres sin letrero salen de directorios públicos y falta
+  confirmarlos. Donde no se encontró el dato dice «Hangar sin identificar».
+
 ## v166 — El interior de la terminal, más parecido a las fotos de 2026
 - **Reclamo de equipaje**: bandas inclinadas de láminas de caucho con borde de acero, la línea roja y blanca del piso, el tablero azul con el
   número grande, columnas con avisos, materas, el mesón de maleteros y sus carros dorados. Las maletas van recostadas sobre la banda.
