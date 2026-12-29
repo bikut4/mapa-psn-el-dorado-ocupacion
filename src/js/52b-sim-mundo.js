@@ -62,7 +62,7 @@ if(PAGINA==='sim')window.__mundo=(function(){
       CARRIL.some(l=>l.some((p,i)=>i&&T.some(q=>dseg(q[0],q[1],l[i-1],p)<28)))||CALLES.some(t=>t.l.some((p,i)=>i&&T.some(q=>dseg(q[0],q[1],t.l[i-1],p)<t.w/2+4)));};
   const KK={h:'hang',c:'carga',t:'torre',g:'oth',d:'tanque',r:'techo'};
   const T1P={k:'term',n:'T1',p:ENT.t1},T2P={k:'term',n:'Terminal 2',p:ENT.t2};
-  const EDI=[T1P,T2P,...ENT.edi.filter(b=>b.zona&&(b.k==='t'||b.k==='c'||!estorba(b.p))).map(b=>({k:KK[b.k],p:b.p,n:b.n,h:b.h,c:b.c}))];
+  const EDI=[T1P,T2P,...ENT.edi.filter(b=>b.zona&&(b.k==='t'||b.k==='c'||!estorba(b.p))).map(b=>({k:KK[b.k],p:b.p,n:b.n,h:b.h,c:b.c})),...ENT.hangares.map(b=>({k:'hangar',p:b.p,n:b.n,h:b.h,c:b.k}))];
   const TORRE=(()=>{const b=EDI.find(b=>b.k==='torre')||EDI[0],n=b.p.length;return[b.p.reduce((a,p)=>a+p[0],0)/n,76,b.p.reduce((a,p)=>a+p[1],0)/n];})();
   const giro=P=>{let s=0;P.forEach((a,i)=>{const c=P[(i+1)%P.length];s+=a[0]*c[1]-c[0]*a[1];});return s>0?1:-1;};
   /* corre un polígono hacia afuera (d>0) o hacia adentro */
@@ -95,6 +95,7 @@ if(PAGINA==='sim')window.__mundo=(function(){
     /* v164: las dos terminales van aparte (de `term` a `brz`, y sus puentes fijos hasta `cab`): cuando está cargado el interior, las dibuja él,
        menos la cubierta (`tej` a `tej1`), que tapa los cielos rasos y es la que se ve desde el aire */
     let enT=0;const TEJ=[];for(const b of [...EDI.filter(b=>b.k!=='term'),...EDI.filter(b=>b.k==='term')]){const P=b.p,h=b.h||9,ar=area(P);if(b.k==='term'&&!enT){enT=1;m.term=m.I.length;}
+      if(b.k==='hangar')continue; /* v167: los dibuja 52b2 */
       if(b.k==='torre'){const c=j=>j*Math.PI/8,an=(r0,y0,r1,y1,k)=>m.reja((i,j)=>{const a=c(i),r=j?r1:r0;return[TORRE[0]+Math.cos(a)*r,j?y1:y0,TORRE[2]+Math.sin(a)*r];},16,1,k,p=>[p[0]-TORRE[0],0,p[2]-TORRE[2]],1);
         m.fuste=[c,an];an(6.5,0,5,20,[.86,.87,.88,MA.muro]);an(5,20,4.6,60,[.88,.89,.90,MA.muro]);an(4.6,60,8.5,67,[.80,.82,.84,MA.lamina]);
         mu(P,0,9,[.2,.3,.4,MA.vidrio]);ta(P,9,[.62,.63,.64,MA.techo]);continue;}
@@ -186,6 +187,7 @@ if(PAGINA==='sim')window.__mundo=(function(){
     for(const t of TAXI){const r=t.ref||'';if(!r||r.length>4)continue;const L=met(t.pts);for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<45)continue;const u=[(b[0]-a[0])/l,(b[1]-a[1])/l],w=Math.max(23,Math.min(60,t.w||23))/2+13;
         for(const g of [1,-1]){const x=a[0]+u[0]*l*.35-u[1]*w*g,z=a[1]+u[1]*l*.35+u[0]*w*g;if(van.some(v=>Math.hypot(v[0]-x,v[1]-z)<(v[2]===r?260:60))||seg.some(S=>dis(x,z,S)<9)||SITIOS.some(s=>Math.hypot(s.x-x,s.z-z)<55)||EDI.some(e=>dentro(corre(e.p,5),x,z)))continue;
           van.push([x,z,r]);AT.pos.push([x,z,Math.atan2(u[1],u[0]),1.5*celda(r,'N').a]);const q=celda(r,'N'),h=1.5,W=h*q.a,f=[-u[1],u[0]];for(const s of [1,-1]){const o=.2*s,p=(e,y)=>[x+f[0]*e*s+u[0]*o,.5+y,z+f[1]*e*s+u[1]*o];pon([p(W/2,0),p(-W/2,0),p(-W/2,h),p(W/2,h)],q);}break;}}}
+    AT.hg0=LET.length/5;AT.hg=window.__hangares.letras(celda,pon,LET);
     return c;}
   function postes(){const m=G();for(const [x,z,h,w] of AT.pos){const u=[Math.cos(h),Math.sin(h)],q=(a,b,y)=>[x+u[0]*a-u[1]*b,y,z+u[1]*a+u[0]*b],W=w/2+.08,k=[.03,.03,.03,MA.mate];const E=[[-.17,-W],[.17,-W],[.17,W],[-.17,W]];
       E.forEach((e,i)=>{const f=E[(i+1)%4];m.cara(q(...e,.4),q(...f,.4),q(...f,2.1),q(...e,2.1),k,[(e[0]+f[0])*u[0]-(e[1]+f[1])*u[1],0,(e[0]+f[0])*u[1]+(e[1]+f[1])*u[0]]);});m.cara(...E.map(e=>q(...e,2.1)),k,[0,1,0]);for(const s of [.7,-.7])m.barra(q(0,W*s,0),q(0,W*s,.45),.05,.05,[.8,.5,.1,MA.mate],5);}return m;}
@@ -334,7 +336,7 @@ uniform mat4 pv;uniform float cab;out vec3 w,nn,lp;out vec4 k;out vec3 ti;flat o
 void main(){vec3 q=p*e.xyz;q.y-=q.z*e.w;vec3 m=n/max(e.xyz,vec3(.001));float cp=cos(cab),sp=sin(cab);q=vec3(q.x,q.y*cp-q.z*sp,q.y*sp+q.z*cp);m=vec3(m.x,m.y*cp-m.z*sp,m.y*sp+m.z*cp);
  float a=cos(i.w),b=sin(i.w);w=vec3(-b*q.x-a*q.z,q.y,a*q.x-b*q.z)+i.xyz;nn=normalize(vec3(-b*m.x-a*m.z,m.y,a*m.x-b*m.z));lp=p;ma=int(c.a*255.+.5);k=c;ti=t;az=fract(i.x*.0137+i.z*.0311);gl_Position=pv*vec4(w,1.);}`;
   const FS=CAB+COM+`in vec3 w,nn,lp;in vec4 k;in vec3 ti;flat in int ma;flat in float az;out vec4 o;
-uniform vec4 fus,liv;uniform vec3 tcu,tmo;uniform vec2 let_;uniform float inte;uniform vec3 lz;
+uniform vec4 fus,liv;uniform vec3 tcu,tmo;uniform vec2 let_;uniform float inte,den;uniform vec3 lz;
 void main(){
  if(solo>.5){vec2 U=(w.xz-MR.xy)/MR.zw;if(U.x<0.||U.y<0.||U.x>1.||U.y>1.||texture(M1,U).a<.5)discard;}
  if(ma==26){vec2 T=normalize(nn.xz);float x=k.r*2.-1.,s=dot(w.xz,T),v=0.,cl=floor(k.b*255.+.5),nu=fb(vec2(s*.06,k.r*5.)),fi=ru(vec2(s*.35,k.r*46.));
@@ -410,7 +412,7 @@ void main(){
  float nl=max(dot(n,sol),0.),s=nl>0.?som(w,n):0.;vec3 H=normalize(V+sol);float gl=mix(260.,6.,sqrt(ru0));float es=pow(max(dot(n,H),0.),gl)*(gl+8.)/26.;
  float ao=.62+.38*n.y*.5+.19;ao*=mix(.62,1.,smoothstep(-.2,2.6,w.y+max(n.y,0.)*3.));vec3 re=reflect(-V,n);float fr=br+(1.-br)*pow(1.-max(dot(n,V),0.),5.)*(1.-ru0*.85);
  vec3 am=amb*mix(vec3(.62,.60,.52),vec3(1.),n.y*.5+.5);vec3 fo=lampa(foco(w.xz))*(.30+.70*max(n.y,.0)+.38*abs(n.x)+.30*abs(n.z))*exp(-max(w.y-6.,0.)*.05);
- vec3 L=am*ao+luz*nl*s+fo*.85+faros(w,n);vec3 col=c*L*(1.-me*.6);
+ vec3 L=am*ao+luz*nl*s+fo*.85+faros(w,n)+den*vec3(1.,.88,.68)*(.72+.28*n.y);vec3 col=c*L*(1.-me*.6);
  vec3 rc=re.y>0.?cielo(re):mix(hor*.8,vec3(.16,.17,.16)*(amb+luz*.5),smoothstep(0.,-.25,re.y));col+=rc*mix(vec3(1.),c*1.4,me)*fr*(1.-ru0*.5)+luz*es*s*mix(vec3(br),c*br,me)*1.2;col+=em;
  o=vec4(tono(bruma(col,w)),1.);}`;
   /* piso */
@@ -468,7 +470,7 @@ void main(){vec2 p=w.xz,U=(p-MR.xy)/MR.zw;float f=length(fwidth(p));vec4 t=textu
   const FZ=CAB+`in vec3 w;void main(){}`;
   /* textos del piso y letreros */
   const VL=CAB+`layout(location=0)in vec3 p;layout(location=1)in vec2 u;uniform mat4 pv;out vec3 w;out vec2 q;void main(){w=p;q=u;gl_Position=pv*vec4(p,1.);}`;
-  const FL=CAB+COM+`in vec3 w;in vec2 q;out vec4 o;uniform float piso;void main(){vec3 t=texture(AT,q).rgb;if(piso>.5){float a=t.r*.85;if(a<.03)discard;vec3 c=vec3(.80,.55,.03)*(.75+.3*fb(w.xz*.9))*(amb+luz*sol.y*som(w,vec3(0,1,0))+lampa(foco(w.xz))+faros(w,vec3(0,1,0)));o=vec4(tono(bruma(c,w)),a);}
+  const FL=CAB+COM+`in vec3 w;in vec2 q;out vec4 o;uniform float piso;uniform vec3 tin;void main(){vec3 t=texture(AT,q).rgb;if(piso<-.5){if(t.r<.45)discard;o=vec4(tono(bruma(tin*(amb+luz*.55),w)),1.);return;}if(piso>.5){float a=t.r*.85;if(a<.03)discard;vec3 c=vec3(.80,.55,.03)*(.75+.3*fb(w.xz*.9))*(amb+luz*sol.y*som(w,vec3(0,1,0))+lampa(foco(w.xz))+faros(w,vec3(0,1,0)));o=vec4(tono(bruma(c,w)),a);}
  else{vec3 c=mix(vec3(.01),vec3(.95,.66,.02),t.r);o=vec4(tono(bruma(c*(amb+luz*.45)+c*noche*.9,w)),1.);}}`;
   const VX=CAB+`layout(location=0)in vec3 p;layout(location=1)in vec3 c;layout(location=2)in float s;uniform mat4 pv;uniform float esc;out vec3 k;void main(){gl_Position=pv*vec4(p,1.);k=c;gl_PointSize=clamp(s*esc/gl_Position.w,1.8,40.);}`;
   const FX=CAB+`in vec3 k;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=pow(1.-d,2.4)*.55+smoothstep(.34,.12,d);

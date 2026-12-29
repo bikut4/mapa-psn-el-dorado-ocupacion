@@ -1,5 +1,16 @@
 # Historial
 
+## v167 — Los hangares del aeropuerto en la Simulación 3D
+- **78 hangares y bodegas**, cada uno en su sitio y con la forma y el color de techo que se ven en la foto aérea: aviación general de la zona
+  norte, entradas 1 y 2, aerolíneas, CATAM y Policía. Antes había unos pocos, dibujados como cajas iguales.
+- **Puertas, techos a dos aguas, en arco y de sierra, y letreros reales** de los que lo tienen pintado (CIAC, Helistar, AerCaribe, Líneas
+  Aéreas Suramericanas y Wingo). Los que están abiertos se ven por dentro, con luces de noche.
+- **🛩️ Hangares**: una lista para ir directo a cualquiera. La ficha dice quién lo usa, cuánto mide y de dónde se sabe el nombre.
+- **36 aviones frente a los hangares**, en el lugar y el tamaño de los que había el día de la foto. Son solo de ambiente, no de la operación.
+- Se quitaron 15 edificios del mapa abierto que en la foto son plataforma vacía, equipos o pasto.
+- **Es supuesto**: la altura, la fachada, el interior y qué puertas están abiertas. Los nombres sin letrero salen de directorios públicos y falta
+  confirmarlos. Donde no se encontró el dato dice «Hangar sin identificar».
+
 ## v165 — Un solo botón para cargar archivos
 - **📂 Cargar archivos**, en el menú de inicio y en el Menú de cada sección. Lee Excel (.xlsx), CSV, PDF, texto y JSON, varios a la vez, y
   también puedes pegar celdas de Excel.

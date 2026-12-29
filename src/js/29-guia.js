@@ -70,6 +70,7 @@
       ['#simInt','La terminal por dentro',`Quita el techo y muestra el piso que elijas: salas y salidas, llegadas o equipaje y calle, con la gente de los vuelos de esa hora.`],
       ['#simCamina','Camina por el aeropuerto',`Eliges quién eres, tu vuelo y por dónde entras, y sigues la línea hasta el avión. Por los vidrios ves la operación. El minimapa muestra dónde estás; tócalo para ver el piso completo.`],
       ['#simTX','Toca un avión',`Queda elegido, con su ficha y su ruta en azul. La cámara lo acompaña aunque llegue, se parquee y vuelva a salir.`],
+      ['#simHang','Los hangares',`Elige uno y la cámara va hasta su puerta. La ficha dice quién lo usa y de dónde se sabe.`],
       ['#plPanel','Los movimientos',`La lista de lo que se mueve, las calles ocupadas y quién espera. En ${B('⚙️ Qué se simula','suave')} eliges el día de ejemplo, vuelos reales o los tuyos.`],
       ['#simXp','Volarlo en X-Plane',`Si tienes X-Plane 12 en tu computador, aquí te pones en una PSN o en final, ves estos vuelos dentro del simulador y tu avión aparece en este mapa.`],
       VOLVER],
