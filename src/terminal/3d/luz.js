@@ -13,7 +13,7 @@ const memo=new Map();
 export function sube(u,v){const k=Math.round(u*5)*20000+Math.round(v*5);let r=memo.get(k);if(r)return r;
   if(u>700)r=[1.3*(1-Math.min(1,Math.abs(v+86.5)/24))-.3,0];
   else if(dentro(TECHO,u,v)||dSeg(TECHO,u,v,1)<.6||dSeg(CALLE,u,v)<17&&v<75&&v>-68.5&&u<197&&u>-24)r=[12.4-3.8*sua(dSeg(CALLE,u,v)/62)-ALTO,0];
-  else{let f=2.7*Math.max(0,1-dSeg(T1,u,v,1)/14)*sua(dSeg(TECHO,u,v,1)/10);if(v<0&&u<-140)f*=sua((u+231.8)/14);if(u>-84&&v>0)f*=sua((v-158)/8);r=[0,f]}
+  else{const dv=u>195&&v<0?Math.max(0,v+147.2+(u-195)*.0087):dSeg(T1,u,v,1);/* en el muelle A sube solo hacia los aviones: el otro costado queda detrás del muro */let f=2.7*Math.max(0,1-dv/14)*sua(dSeg(TECHO,u,v,1)/10);if(v<0&&u<-140)f*=sua((u+231.8)/14);if(u>-84&&v>0)f*=sua((v-158)/8);r=[0,f]}
   memo.set(k,r);return r}
 const alza=(y,u,v)=>{const [s,m]=sube(u,v);return u>700?(y>6.4?s:0):s?(y>6.4?s*Math.min(1,(y-6.4)/4):0):y>4.25?m:0};
 export const alzaP=alza;
@@ -22,7 +22,7 @@ export function pandea(g,aUV){const P=g.attributes.position.array,N=g.attributes
   for(let i=1;i<P.length;i+=3)if(P[i]>4.25){toca=true;break}if(!toca)return g;
   const dy=(q)=>{const [u,v]=aUV(q[0],q[2]);return alza(q[1],u,v)};
   const med=(a,b)=>a.map((x,i)=>(x+b[i])/2);
-  const pon=(a,b,d,r)=>{const L=[[a,b],[b,d],[d,a]];let e=-1,m=0;if(r<11)for(let i=0;i<3;i++){const [q,w]=L[i],l=Math.hypot(q[0]-w[0],q[2]-w[2]);if(l<1.6)continue;const M=med(q,w),x=Math.abs(dy(M)-(dy(q)+dy(w))/2)+(l>26?l:0);if(x>.05&&x>m){m=x;e=i}}
+  const pon=(a,b,d,r)=>{const L=[[a,b],[b,d],[d,a]];let e=-1,m=0;if(r<18)for(let i=0;i<3;i++){const [q,w]=L[i],l=Math.hypot(q[0]-w[0],q[2]-w[2]);if(l<1.6)continue;const M=med(q,w),x=Math.abs(dy(M)-(dy(q)+dy(w))/2)+(l>26?l:0);if(x>.05&&x>m){m=x;e=i}}
     if(e>=0){const [q,w]=L[e],o=[d,a,b][e],M=med(q,w);pon(q,M,o,r+1);pon(M,w,o,r+1);return}
     for(const q of [a,b,d]){p.push(q[0],q[1]+dy(q),q[2]);n.push(q[3],q[4],q[5]);c.push(q[6],q[7])}};
   const el=i=>[P[i*3],P[i*3+1],P[i*3+2],N[i*3],N[i*3+1],N[i*3+2],C[i*2],C[i*2+1]];
@@ -38,13 +38,13 @@ float luces(vec2 p,float e,float s){p/=e;s/=e;vec2 a=fract(p-vec2(.125,.875)+.5)
 vec2 aUV(){return vMun.xz*${(1/K).toFixed(4)}-vec2(396.6,123.3);}
 `;
 const inyecta=(m,color,luz)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,UL);s.vertexShader='varying vec3 vMun;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMun=(modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader=COMUN+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+color).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+luz).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+(/luces/.test(luz)?'reflectedLight.directSpecular*=0.;':''))};m.customProgramCacheKey=()=>color.length+'|'+luz.length;m.needsUpdate=true;return m};
+  s.fragmentShader=COMUN+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+color).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+luz).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+(/luces/.test(luz)?'reflectedLight.directSpecular*=0.;reflectedLight.indirectSpecular*=.3;':''))};m.customProgramCacheKey=()=>color.length+'|'+luz.length;m.needsUpdate=true;return m};
 /* piso pulido: refleja las lámparas del techo de cada zona */
 export const pisoBrillante=m=>inyecta(m,`vec2 w=aUV();vec3 so=w.x>700.?texture2D(uSom2,vec2((w.x-${R2[0]}.)/${R2[1]-R2[0]}.,(w.y+${-R2[2]}.)/${R2[3]-R2[2]}.)).rgb:texture2D(uSom,vec2((w.x+${-R1[0]}.)/${R1[1]-R1[0]}.,(w.y+${-R1[2]}.)/${R1[3]-R1[2]}.)).rgb;
   float y0=vMun.y,sm=abs(y0-8.7)<.3?so.r:abs(y0)<.3?so.g:w.x>700.&&abs(y0-4.6)<.3?so.r:0.;float vt=abs(y0-8.7)<.3||abs(y0)<.3?so.b:0.;diffuseColor.rgb*=1.-.62*sm;`,
  `{float h=4.4,e=4.8;if(w.x>700.){if(y0<1.){h=8.6;e=7.2;}}else if(y0<1.){if(w.x<-41.||(w.x>21.&&w.y<-79.8))h=5.2;else{h=8.;e=7.2;}}else if(y0<6.){h=3.1;}else if(y0<9.5&&w.x>-108.&&w.x<196.&&w.y<71.&&w.y>-111.){h=9.2;e=7.2;}
-  float ar=smoothstep(12.,34.,cameraPosition.y-vMun.y);vec3 q=normalize(cameraPosition-vMun);if(q.y>.012){float D=h/q.y,s=.17+.022*D;float F=.045+.55*pow(1.-q.y,4.);totalEmissiveRadiance+=vec3(1.,.9,.74)*luces(vMun.xz-q.xz/q.y*h,e,s)*min(1.,.06/(s*s))*F*exp(-D/60.)*(12.-5.*uDia)*(1.-ar);} /* ar: visto desde arriba, sin techo, la luz se ve pareja */
-  totalEmissiveRadiance+=diffuseColor.rgb*(vec3(1.,.87,.68)*mix(luces(vMun.xz,e,1.15),2.6,ar)*(.11-.07*uDia)*(1.-sm)+vec3(.72,.86,1.)*vt*.42*uDia);}`);
+  float ar=smoothstep(12.,34.,cameraPosition.y-vMun.y);vec3 q=normalize(cameraPosition-vMun);if(q.y>.012){float D=h/q.y,s=.3+.034*D;float F=.03+.42*pow(1.-q.y,4.);totalEmissiveRadiance+=vec3(1.,.94,.84)*luces(vMun.xz-q.xz/q.y*h,e,s)*min(1.,.06/(s*s))*F*exp(-D/60.)*(6.5-1.*uDia)*(1.-ar);} /* ar: visto desde arriba, sin techo, la luz se ve pareja */
+  totalEmissiveRadiance+=diffuseColor.rgb*(vec3(1.,.92,.8)*mix(luces(vMun.xz,e,2.5)*.21,2.6,ar)*(.13-.08*uDia)*(1.-sm)+vec3(.72,.86,1.)*vt*.42*uDia);}`);
 /* pared: se oscurece un poco en el encuentro con el piso */
 export const paredViva=m=>inyecta(m,`float y1=vMun.y>8.6?vMun.y-8.7:vMun.y;if(y1>=0.&&y1<.7)diffuseColor.rgb*=.74+.26*smoothstep(0.,.7,y1);vec3 nw=abs(normalize(cross(dFdx(vMun),dFdy(vMun))));if(nw.y<.5){float hx=(nw.x>nw.z?vMun.z:vMun.x)/2.2,hy=vMun.y/1.1;vec2 g=vec2(hx,hy),j=abs(fract(g-.5)-.5)/max(fwidth(g),vec2(1e-4));float l=1.-min(min(j.x,j.y),1.);diffuseColor.rgb*=1.-.22*l*(1.-smoothstep(.1,.5,max(fwidth(g).x,fwidth(g).y)));}`,`float y2=vMun.y>8.6?vMun.y-8.7:vMun.y;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.88,.7)*smoothstep(1.4,3.4,y2)*(.13-.07*uDia);`);
 /* calle y andén: de noche, charcos de luz bajo los postes */
