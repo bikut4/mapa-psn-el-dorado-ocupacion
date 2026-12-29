@@ -1,5 +1,16 @@
 # Historial
 
+## v166 — El interior de la terminal, más parecido a las fotos de 2026
+- **Reclamo de equipaje**: bandas inclinadas de láminas de caucho con borde de acero, la línea roja y blanca del piso, el tablero azul con el
+  número grande, columnas con avisos, materas, el mesón de maleteros y sus carros dorados. Las maletas van recostadas sobre la banda.
+- **Portal «Puertas de embarque»** a la entrada de las salas A y B, con los recuadros Biomig, Colombianos y Extranjeros.
+- **Migración**: cada módulo tiene su recuadro encendido y los Biomig se ven como los reales. A la llegada quedan 33 módulos con funcionario y
+  28 Biomig, como los inauguró la ampliación de mayo de 2026.
+- **Locales**: cada marca con sus colores, vitrinas, estantes llenos y cartas encendidas. Los costados y los fondos ya no son paredes blancas.
+- **Avisos luminosos, mesas con sillas y El Dorado Lounge** con su pared de musgo y su celosía. Los avisos son inventados.
+- **Piso** con reflejos más suaves, sin manchas, y techo del muelle A sin picos ni rendijas.
+- Todo se ve también en la Simulación 3D.
+
 ## v165 — Un solo botón para cargar archivos
 - **📂 Cargar archivos**, en el menú de inicio y en el Menú de cada sección. Lee Excel (.xlsx), CSV, PDF, texto y JSON, varios a la vez, y
   también puedes pegar celdas de Excel.
