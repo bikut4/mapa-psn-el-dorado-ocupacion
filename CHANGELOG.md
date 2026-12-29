@@ -7,7 +7,7 @@
   Aéreas Suramericanas y Wingo). Los que están abiertos se ven por dentro, con luces de noche.
 - **🛩️ Hangares**: una lista para ir directo a cualquiera. La ficha dice quién lo usa, cuánto mide y de dónde se sabe el nombre.
 - **36 aviones frente a los hangares**, en el lugar y el tamaño de los que había el día de la foto. Son solo de ambiente, no de la operación.
-- Se quitaron 15 edificios del mapa abierto que en la foto son plataforma vacía, equipos o pasto.
+- Se quitaron 16 edificios del mapa abierto que en la foto son plataforma vacía, equipos o pasto.
 - **Es supuesto**: la altura, la fachada, el interior y qué puertas están abiertas. Los nombres sin letrero salen de directorios públicos y falta
   confirmarlos. Donde no se encontró el dato dice «Hangar sin identificar».
 
