@@ -21,6 +21,16 @@ def datos(txt):
 js=''.join(leer('src/js/'+os.path.basename(f)) for f in sorted(glob.glob(R+'src/js/*.js')))
 # v156: el entorno real pesa 1,9 MB y solo lo usa la simulación: en las demás páginas queda vacío
 assert js.count('/*@@ENTORNO@@*/null')==1 and js.count('/*@@FOTOPISO@@*/null')==1
+# v171: el piso limpio de la simulación, también como fondo del mapa: qué cuadros hay y una versión que cambia con la foto
+import base64,hashlib
+FP=json.loads(leer('data/foto_piso.json'));assert js.count("/*@@PISOIND@@*/{a:[],b:[],v:''}")==1
+def firma():
+    h=hashlib.sha1(leer('data/foto_piso.json').encode())
+    for f in sorted(glob.glob(R+'simulacion/piso/[ab]*.webp')):h.update((os.path.basename(f)+str(os.path.getsize(f))).encode())
+    return h.hexdigest()[:8]
+js=js.replace("/*@@PISOIND@@*/{a:[],b:[],v:''}",json.dumps({'a':FP['a'],'b':FP['b'],'v':firma()},separators=(',',':')))
+N0=base64.b64decode(FP['n0']);N0F=R+'simulacion/piso/n0.webp'
+if '--check' not in sys.argv and (not os.path.exists(N0F) or open(N0F,'rb').read()!=N0):open(N0F,'wb').write(N0)
 js=datos(js)
 # v82: una página por sección, cada una en su carpeta, y el menú inicial en la raíz
 PAGINAS=[('restr','restricciones','Restricciones'),('ocu','ocupacion','Ocupación'),('linea','linea-del-tiempo','Línea del tiempo'),('edit','edicion','Edición'),('vivo','tiempo-real','Operación en tiempo real'),('plat','plataforma','Plataforma y spots'),('sim','simulacion','Simulación 3D y X-Plane'),('term','terminal','Interior de la terminal'),('notam','notam','NOTAM del aeropuerto')]

@@ -153,6 +153,7 @@ if(PAGINA==='vivo')(function(){
     const c=VIVO.cruce,m=new Map(),TB=tabOc();
     if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
     const BQ=bloqueos(m,TB);
+    if(window.__avv)try{setTimeout(()=>__avv.dibuja(m,TB,OPCOL,BQ));}catch(e){} /* v171: aviones con su modelo y su aerolínea (52b3), con los iconos ya en su tamaño */
     for(const id in nodes){
       const n=nodes[id],g=n.g,a=m.get(id),b=TB.get(id);
       /* v107: con avión por ADS-B y sala en el tablero, el tablero dice si es nacional o internacional */

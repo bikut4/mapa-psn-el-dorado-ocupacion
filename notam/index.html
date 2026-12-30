@@ -2721,6 +2721,27 @@ body:has(:is(.layers-panel,.ocu-panel,.psn-panel).open) .hint{opacity:0!importan
 @media (max-width:480px){:root body .tv-lin .lin-row{flex-wrap:nowrap}:root body .tv-lin .lin-row :is(#tvLinT,b){flex:1 1 0;min-width:0;font-size:.72rem}}
 .pln-viejo{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--gold-soft);color:var(--text-primary);font-size:.82rem;line-height:1.35}
 .pln-viejo[hidden],#plNot.no .pln-viejo{display:none}.pln-viejo a{color:var(--primary);font-weight:700;white-space:nowrap}
+
+/* ===== v171: aviones con su modelo y su aerolínea en Tiempo real (52b3), sobre el piso limpio (10c) ===== */
+#g-avv,#g-avr{pointer-events:none}
+.piso-limpio img{filter:brightness(1.42) contrast(.97) saturate(1.06)}
+body.conav .pos.tv-img .ic{visibility:hidden}
+.avr rect{fill:var(--c);stroke:#fff;stroke-width:1.2;stroke-opacity:.9}
+.avr text{font:800 11.5px system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.avr.tab rect{stroke-dasharray:4 3}
+/* en el mapa real el número, la categoría y el vuelo del avión van en su rótulo; las PSN vacías solo muestran su número */
+:root body.geo-mode.conav .pos.tv-on text,:root body.geo-mode.conav .pos.tv-tab text,:root body.geo-mode.conav .pos.tv-blk text,:root body.geo-mode.conav .pos.tv-lim text,
+:root body.geo-mode.conav #g-ocu,:root body.geo-mode.conav .pos .sublb,:root body.geo-mode.conav .pos .estlb{display:none!important}
+:root body.geo-mode.conav .pos.tv-vacia .ic,:root body.geo-mode.conav .pos.tv-blk .ic,:root body.geo-mode.conav .pos.tv-lim .ic{visibility:hidden}
+:root body.geo-mode.conav .pos.tv-vacia{opacity:.75}
+:root body.geo-mode.conav .pos text.lb{font-size:calc(17px*var(--avk,1));stroke-width:calc(4px*var(--avk,1))}
+:root body.geo-mode.conav.conav-lejos .pos.tv-vacia text.lb{display:none}
+.avv circle{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;fill-opacity:.9}
+.avr.blk rect{fill:#fff;stroke:var(--c);fill-opacity:.93}
+.avr.blk text{fill:var(--c)}
+/* los nombres de sector, más pequeños para no tapar los aviones */
+:root body.pag-vivo.geo-mode.conav .zpill{display:none!important} /* tapaban los aviones */
+/* con el dedo los nombres miden 36 px y taparían los aviones: para saltar de sector está «Todo el aeropuerto» */
 </style>
 </head>
 <body>
@@ -3384,7 +3405,7 @@ body:has(:is(.layers-panel,.ocu-panel,.psn-panel).open) .hint{opacity:0!importan
     <button class="lp-cfg" id="lpCfg" type="button">⚙️ Ajustes de pantalla <small>vista, fluidez, apariencia, transparencias y botones</small></button>
     <div id="lpGeo">
       <div class="lp-t">Fondo del mapa</div>
-      <div class="seg bg-seg" id="bgSeg"><button data-bg="a25c">📷 Aérea 2025 clara</button><button data-bg="a25">Aérea 2025 natural</button><button data-bg="a25m">Aérea 2025 marcas</button><button data-bg="sat">Satélite</button><button data-bg="osm">Calles</button><button data-bg="none">Sin fondo</button></div>
+      <div class="seg bg-seg" id="bgSeg"><button data-bg="pl">📷 Piso limpio</button><button data-bg="a25c">📷 Aérea 2025 clara</button><button data-bg="a25">Aérea 2025 natural</button><button data-bg="a25m">Aérea 2025 marcas</button><button data-bg="sat">Satélite</button><button data-bg="osm">Calles</button><button data-bg="none">Sin fondo</button></div>
       <small class="lp-note" id="bgNota"></small>
       <label class="lp-chk"><input type="checkbox" data-lay="limpia"> Foto despejada (con la aérea, esconde pistas, calles y edificios dibujados)</label>
       <label class="lp-chk"><input type="checkbox" data-lay="obra"> Plataforma 62–68 terminada (dibujo con el plano oficial; en la foto aérea estaba en obra)</label>
@@ -3729,14 +3750,14 @@ var FOTO=(function(){
   function lista(t,corta){
     var L=[],z,u=function(t){return function(c){return url(t,c[0],c[1],c[2]);};};
     if(t==='sat'){for(z=15;z<=(corta?17:18);z++)L=L.concat(orden(cuadros(z)));return L.map(u('sat'));}
-    if(!(t in TONO))return []; /* OpenStreetMap no permite bajar zonas enteras: solo lo que se ve */
+    if(!(t in TONO))return []; /* OpenStreetMap no permite bajar zonas enteras: solo lo que se ve; el piso limpio (v171) pesa poco y se pide al acercarse */
     for(z=14;z<=(corta?18:19);z++)L=L.concat(orden(cuadros(z)));
     L=L.map(u(t));
     var h=cuadros(HUECO_Z,function(x,y){return enHueco(HUECO_Z,x,y);}).map(u('sat'));
     return h.concat(L,corta?[]:orden(cuadros(20,cerca(20))).map(u(t)));
   }
   function prefs(){try{return JSON.parse(localStorage.getItem(PKEY)||'{}')||{};}catch(e){return {};}}
-  function tipo(){var p=prefs();return p.v149&&(p.tipo in TONO||p.tipo==='sat'||p.tipo==='osm')?p.tipo:'a25c';}
+  function tipo(){var p=prefs();return p.v149&&(p.tipo in TONO||p.tipo==='sat'||p.tipo==='osm'||p.tipo==='pl')?p.tipo:'a25c';}
   var F={HUECO:HUECO,HUECO_Z:HUECO_Z,ZONA:ZONA,TONO:TONO,regla:REG,url:url,dentro:dentro,enHueco:enHueco,lista:lista,
     total:0,listos:0,estado:'',ocupado:null}; /* ocupado(): la página avisa que se está moviendo el mapa o cargando lo que se ve */
   var turno=0;
@@ -6825,6 +6846,9 @@ try{const s=JSON.parse(localStorage.getItem(PKEY)||'{}');Object.assign(PR,s);if(
    v150: direcciones, zona del aeropuerto y descarga por adelantado viven en src/foto.js. */
 const AEREA_CRED='Ortoimagen Bogotá 2025 © SDP / IDECA – UAECD, CC BY 4.0';
 const FONDOS={
+  /* v171: la foto de la Simulación 3D, sin los aviones que había ese día (10c-piso-limpio.js) */
+  pl:{nom:'piso limpio',ic:'📷',z:21,aerea:true,cred:AEREA_CRED+' (sin los aviones de ese día) · esquina NO: dibujo',
+    nota:'La foto de 2025 sin los aviones que había ese día, la misma de la Simulación 3D. Pesa mucho menos que las otras.'},
   a25c:{nom:'aérea 2025 clara',ic:'📷',z:21,aerea:true,cred:AEREA_CRED+' (aclarada) · esquina NO: Esri',
     nota:'La más limpia: 5 cm por píxel, casi sin sombras y aclarada. Tomada en 2025.'},
   a25:{nom:'aérea 2025 natural',ic:'📷',z:21,aerea:true,cred:AEREA_CRED+' · esquina NO: Esri',
@@ -6836,8 +6860,12 @@ const FONDOS={
 const esAerea=()=>!!(FONDOS[PR.bg]&&FONDOS[PR.bg].aerea);
 /* la primera vez con v149 el botón pasa a la aérea clara; después manda lo que elija el usuario */
 if(!PR.v149||!FONDOS[PR.tipo])PR.tipo='a25c';
-PR.v149=1;PR.bg='none';
-const savePR=()=>{try{localStorage.setItem(PKEY,JSON.stringify({geo:!!window.__geoOn,tipo:PR.tipo,op:PR.op,dx:PR.dx,dy:PR.dy,ax:PR.ax,ay:PR.ay,v149:1,lay:LAY}));}catch(e){}};
+/* v171: Tiempo real arranca en el mapa real con el piso limpio ya puesto (270 KB; el detalle se pide al acercarse).
+   Lo que se cambie ahí (esquema, otro fondo o sin fondo) se recuerda en psn_v171_vivo. */
+const VREAL={geo:true,bg:'pl'};if(PAGINA==='vivo')try{Object.assign(VREAL,JSON.parse(localStorage.getItem('psn_v171_vivo')||'{}'));}catch(e){}
+const vrealGuarda=()=>{if(PAGINA==='vivo'&&VREAL.ya)try{localStorage.setItem('psn_v171_vivo',JSON.stringify({geo:!!window.__geoOn,bg:PR.bg}));}catch(e){}};
+PR.v149=1;PR.bg=PAGINA==='vivo'&&(VREAL.bg==='none'||FONDOS[VREAL.bg])?VREAL.bg:'none';if(PR.bg!=='none')PR.tipo=PR.bg;
+const savePR=()=>{try{localStorage.setItem(PKEY,JSON.stringify({geo:!!window.__geoOn,tipo:PR.tipo,op:PR.op,dx:PR.dx,dy:PR.dy,ax:PR.ax,ay:PR.ay,v149:1,lay:LAY}));}catch(e){}vrealGuarda();};
 const DEFV=GEO.netv||1;
 let TAXI=JSON.parse(JSON.stringify(GEO.taxi)),BLDG=JSON.parse(JSON.stringify(GEO.blds||[]));
 window.__netUpd=0;
@@ -6988,7 +7016,7 @@ const lonOfTx=(x,z)=>x/Math.pow(2,z)*360-180;
 const latOfTy=(y,z)=>{const n=Math.PI-2*Math.PI*y/Math.pow(2,z);return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)));};
 const txOf=(lon,z)=>(lon+180)/360*Math.pow(2,z);
 const tyOf=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);};
-function resetTiles(){tileG.replaceChildren();tileCur=null;tileCurZ=null;tileMap=new Map();tileFail=new Set();tileBase=null;tileMarco=null;}
+function resetTiles(){tileG.replaceChildren();tileCur=null;tileCurZ=null;tileMap=new Map();tileFail=new Set();tileBase=null;tileMarco=null;PISO.suelta();}
 function tileImg(z,tx,ty,ox,oy,bg=PR.bg){
   const A=ll2w(latOfTy(ty,z),lonOfTx(tx,z)),B=ll2w(latOfTy(ty+1,z),lonOfTx(tx+1,z));
   const im=document.createElement('img');
@@ -7037,6 +7065,7 @@ function marcoArma(){
 /* v150: la descarga por adelantado (FOTO.baja) cede el paso mientras se mueve el mapa o falta algo de lo que se ve */
 FOTO.ocupado=()=>{
   if(window.__gesto&&window.__gesto())return true;
+  if(window.__geoOn&&PR.bg==='pl')return PISO.cargando();
   if(!window.__geoOn||PR.bg==='none'||!tileCur)return false;
   for(const im of tileMap.values())if(!im.complete)return true;
   return false;
@@ -7046,6 +7075,7 @@ addEventListener('foto',fotoNota);
 function updateTiles(){clearTimeout(tileTimer);tileTimer=setTimeout(doTiles,100);}
 function doTiles(){
   if(!window.__geoOn||PR.bg==='none'){if(tileG.firstChild)resetTiles();return;}
+  if(PR.bg==='pl'){PISO.pinta();obraPon();tileG.style.opacity=PR.op/100;window.__tileCam(vw(),vh());return;} /* v171 */
   const cw=vw(),ch=vh(),k=cam.k,ae=esAerea(),ox=(ae?PR.ax:PR.dx)*SC,oy=-(ae?PR.ay:PR.dy)*SC;
   const nw=w2ll(cam.cx-cw/2/k-ox,cam.cy-ch/2/k-oy),se=w2ll(cam.cx+cw/2/k-ox,cam.cy+ch/2/k-oy);
   const ppm=CIRC*Math.cos(GEO.lat0*Math.PI/180)*SC*k;
@@ -7372,6 +7402,51 @@ function obraPon(){
   s.innerHTML='<g transform="matrix('+OBRA.MZ.join(' ')+')">'+OBRA.dibujo(PR.bg)+'</g>';
   G.append(s);
 }
+/* ===================== v171: PISO LIMPIO (fondo «pl» del mapa real) =====================
+   La misma foto aérea de la Simulación 3D (52f): ortoimagen Bogotá 2025 de IDECA con los aviones de ese día ya borrados
+   (tools/pintura/).  No se limpia nada aquí ni se copia otra foto: usa simulacion/piso/.
+   - `n0`  todo el aeropuerto a 2 m por punto (simulacion/piso/n0.webp, 270 KB; build.py lo saca de data/foto_piso.json)
+   - `a`   cuadros de 256 m a 25 cm; `b` cuadros de 64 m a 8 cm, solo plataformas.  Se piden según el acercamiento.
+   La esquina noroccidental, que no entró en el vuelo, va dibujada con las calles y pistas del mapa.
+   `v` en la dirección cambia cuando cambia la foto: así la copia guardada en el equipo (src/pwa/sw.js) no queda vieja. */
+const PISO=(function(){
+  const D={"a":[[1,4],[2,4],[3,4],[3,5],[4,3],[4,4],[4,5],[4,6],[5,3],[5,4],[5,5],[5,6],[5,7],[6,3],[6,4],[6,5],[6,6],[6,7],[7,1],[7,2],[7,3],[7,4],[7,5],[7,6],[7,7],[7,8],[8,1],[8,2],[8,3],[8,4],[8,5],[8,6],[8,7],[8,8],[8,9],[9,1],[9,2],[9,3],[9,4],[9,5],[9,6],[9,7],[9,8],[9,9],[9,10],[10,1],[10,2],[10,3],[10,4],[10,5],[10,6],[10,7],[10,8],[10,9],[10,10],[11,2],[11,3],[11,4],[11,5],[11,6],[11,7],[11,8],[11,9],[11,10],[11,11],[12,3],[12,4],[12,5],[12,6],[12,7],[12,8],[12,9],[12,10],[12,11],[12,12],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[14,4],[14,5],[14,6],[14,7],[14,8],[14,9],[14,10],[14,11],[14,12],[14,13],[15,5],[15,6],[15,7],[15,8],[15,9],[15,10],[15,11],[15,12],[15,13],[15,14],[16,6],[16,7],[16,8],[16,9],[16,10],[16,11],[16,12],[16,13],[16,14],[17,7],[17,8],[17,9],[17,10],[17,11],[17,12],[17,13],[18,7],[18,8],[18,9],[18,10],[18,11],[18,12],[19,8],[19,9],[19,10],[19,11],[19,12],[20,9],[20,10],[20,11],[20,12],[20,13],[21,10],[21,11],[21,12],[21,13],[22,11]],"b":[[42,28],[42,29],[43,28],[43,29],[42,30],[42,31],[43,30],[43,31],[42,32],[42,33],[43,32],[43,33],[42,34],[42,35],[43,34],[43,35],[42,36],[42,37],[43,36],[43,37],[42,38],[42,39],[43,38],[43,39],[42,40],[42,41],[43,40],[43,41],[44,28],[44,29],[45,28],[45,29],[44,30],[44,31],[45,30],[45,31],[44,32],[44,33],[45,32],[45,33],[44,34],[44,35],[45,34],[45,35],[44,36],[44,37],[45,36],[45,37],[44,38],[44,39],[45,38],[45,39],[44,40],[44,41],[45,40],[45,41],[46,24],[46,25],[47,24],[47,25],[46,26],[46,27],[47,26],[47,27],[46,28],[46,29],[47,28],[47,29],[46,30],[46,31],[47,30],[47,31],[46,32],[46,33],[47,32],[47,33],[46,34],[46,35],[47,34],[47,35],[46,36],[46,37],[47,36],[47,37],[46,38],[46,39],[47,38],[47,39],[46,40],[46,41],[47,40],[47,41],[48,24],[48,25],[49,24],[49,25],[48,26],[48,27],[49,26],[49,27],[48,28],[48,29],[49,28],[49,29],[48,30],[48,31],[49,30],[49,31],[48,32],[48,33],[49,32],[49,33],[48,34],[48,35],[49,34],[49,35],[48,36],[48,37],[49,36],[49,37],[48,38],[48,39],[49,38],[49,39],[48,40],[48,41],[49,40],[49,41],[50,24],[50,25],[51,24],[51,25],[50,26],[50,27],[51,26],[51,27],[50,28],[50,29],[51,28],[51,29],[50,30],[50,31],[51,30],[51,31],[50,32],[50,33],[51,32],[51,33],[50,34],[50,35],[51,34],[51,35],[50,36],[50,37],[51,36],[51,37],[50,38],[50,39],[51,38],[51,39],[50,40],[50,41],[51,40],[51,41],[50,42],[50,43],[51,42],[51,43],[52,24],[52,25],[53,24],[53,25],[52,26],[52,27],[53,26],[53,27],[52,28],[52,29],[53,28],[53,29],[52,30],[52,31],[53,30],[53,31],[52,32],[52,33],[53,32],[53,33],[52,34],[52,35],[53,34],[53,35],[52,36],[52,37],[53,36],[53,37],[52,38],[52,39],[53,38],[53,39],[52,40],[52,41],[53,40],[53,41],[52,42],[52,43],[53,42],[53,43],[52,44],[52,45],[53,44],[53,45],[52,46],[52,47],[53,46],[53,47],[54,24],[54,25],[55,24],[55,25],[54,26],[54,27],[55,26],[55,27],[54,28],[54,29],[55,28],[55,29],[54,30],[54,31],[55,30],[55,31],[54,32],[54,33],[55,32],[55,33],[54,34],[54,35],[55,34],[55,35],[54,36],[54,37],[55,36],[55,37],[54,38],[54,39],[55,38],[55,39],[54,40],[54,41],[55,40],[55,41],[54,42],[54,43],[55,42],[55,43],[54,44],[54,45],[55,44],[55,45],[54,46],[54,47],[55,46],[55,47],[56,24],[56,25],[57,24],[57,25],[56,26],[56,27],[57,26],[57,27],[56,28],[56,29],[57,28],[57,29],[56,30],[56,31],[57,30],[57,31],[56,32],[56,33],[57,32],[57,33],[56,34],[56,35],[57,34],[57,35],[56,36],[56,37],[57,36],[57,37],[56,38],[56,39],[57,38],[57,39],[56,40],[56,41],[57,40],[57,41],[56,42],[56,43],[57,42],[57,43],[56,44],[56,45],[57,44],[57,45],[56,46],[56,47],[57,46],[57,47],[58,28],[58,29],[59,28],[59,29],[58,30],[58,31],[59,30],[59,31],[58,32],[58,33],[59,32],[59,33],[58,34],[58,35],[59,34],[59,35],[58,36],[58,37],[59,36],[59,37],[58,38],[58,39],[59,38],[59,39],[58,40],[58,41],[59,40],[59,41],[58,42],[58,43],[59,42],[59,43],[58,44],[58,45],[59,44],[59,45],[58,46],[58,47],[59,46],[59,47],[58,48],[58,49],[59,48],[59,49],[60,28],[60,29],[61,28],[61,29],[60,30],[60,31],[61,30],[61,31],[60,32],[60,33],[61,32],[61,33],[60,34],[60,35],[61,34],[61,35],[60,36],[60,37],[61,36],[61,37],[60,38],[60,39],[61,38],[61,39],[60,40],[60,41],[61,40],[61,41],[60,42],[60,43],[61,42],[61,43],[60,44],[60,45],[61,44],[61,45],[60,46],[60,47],[61,46],[61,47],[60,48],[60,49],[61,48],[61,49],[62,28],[62,29],[63,28],[63,29],[62,30],[62,31],[63,30],[63,31],[62,32],[62,33],[63,32],[63,33],[62,34],[62,35],[63,34],[63,35],[62,36],[62,37],[63,36],[63,37],[62,38],[62,39],[63,38],[63,39],[62,40],[62,41],[63,40],[63,41],[62,42],[62,43],[63,42],[63,43],[62,44],[62,45],[63,44],[63,45],[62,46],[62,47],[63,46],[63,47],[62,48],[62,49],[63,48],[63,49],[62,50],[62,51],[63,50],[63,51],[62,52],[62,53],[63,52],[63,53],[62,54],[62,55],[63,54],[63,55],[62,56],[62,57],[63,56],[63,57],[64,30],[64,31],[65,30],[65,31],[64,32],[64,33],[65,32],[65,33],[64,34],[64,35],[65,34],[65,35],[64,36],[64,37],[65,36],[65,37],[64,38],[64,39],[65,39],[64,40],[64,41],[65,40],[65,41],[64,42],[64,43],[65,42],[65,43],[64,44],[64,45],[65,44],[65,45],[64,46],[64,47],[65,46],[65,47],[64,48],[64,49],[65,48],[65,49],[64,50],[64,51],[65,50],[65,51],[64,52],[64,53],[65,52],[65,53],[64,54],[64,55],[65,54],[65,55],[64,56],[64,57],[65,56],[65,57],[66,34],[66,35],[67,34],[67,35],[66,36],[67,36],[67,37],[67,38],[67,39],[66,40],[66,41],[67,40],[67,41],[66,42],[66,43],[67,42],[67,43],[66,44],[66,45],[67,44],[67,45],[66,46],[66,47],[67,46],[67,47],[66,48],[66,49],[67,48],[67,49],[66,50],[66,51],[67,50],[67,51],[66,52],[66,53],[67,52],[67,53],[66,54],[66,55],[67,54],[67,55],[66,56],[66,57],[67,56],[67,57],[68,34],[68,35],[69,34],[69,35],[68,36],[68,37],[69,36],[69,37],[68,38],[68,39],[69,38],[69,39],[68,40],[68,41],[69,40],[69,41],[68,42],[68,43],[69,42],[69,43],[68,44],[68,45],[69,44],[69,45],[68,46],[68,47],[69,46],[69,47],[68,48],[68,49],[69,48],[69,49],[68,50],[68,51],[69,50],[69,51],[68,52],[68,53],[69,52],[69,53],[68,54],[68,55],[69,54],[69,55],[68,56],[68,57],[69,56],[69,57],[70,34],[70,35],[71,34],[71,35],[70,36],[70,37],[71,36],[71,37],[70,38],[70,39],[71,38],[71,39],[70,40],[70,41],[71,40],[71,41],[70,42],[70,43],[71,42],[71,43],[70,46],[70,47],[71,46],[71,47],[70,48],[70,49],[71,48],[71,49],[70,50],[70,51],[71,50],[71,51],[70,52],[70,53],[71,52],[71,53],[70,54],[70,55],[71,54],[71,55],[70,56],[70,57],[71,56],[71,57]],"v":"df4ab7e9"},LEJOS=location.protocol==='file:'; /* archivo suelto: los cuadros salen de la página publicada */
+  const BASE=LEJOS?'https://bikut4.github.io/mapa-psn-el-dorado-ocupacion/simulacion/piso/':'../simulacion/piso/';
+  const hay={a:new Set(D.a.map(p=>p.join('_'))),b:new Set(D.b.map(p=>p.join('_')))},LADO={a:512,b:128}; /* en unidades del mapa (SC por metro) */
+  let caja=null,capas={},falla=new Map();
+  function img(n,x,y,w,h,z){const i=document.createElement('img');i.alt='';i.decoding='async';
+    const m=n==='n0'?0:.12;i.style.cssText='position:absolute;z-index:'+z+';left:'+(x-m)+'px;top:'+(y-m)+'px;width:'+(w+2*m)+'px;height:'+(h+2*m)+'px';
+    i.src=BASE+n+'.webp?v='+D.v;return i;}
+  /* lo que la foto no trae: pasto, calles y pistas dibujadas, en los colores de la foto */
+  function dibujo(){
+    const P=p=>'M'+p.map(q=>q[0]+' '+q[1]).join('L'),s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    s.setAttribute('viewBox','0 0 '+W+' '+H);s.style.cssText='position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px';
+    const calles=TAXI.map(t=>[P(t.pts),Math.max(23,Math.min(60,t.w||23))*SC]),pis=[['14L','32R'],['14R','32L']].map(([a,b])=>P([GEO.rw[a],GEO.rw[b]]));
+    const G=['G1','G2','G3','G4','G5','G6','G7','G8','G9'].filter(i=>GEO.pos[i]).map(i=>'<circle cx="'+GEO.pos[i].x+'" cy="'+GEO.pos[i].y+'" r="'+42*SC+'" fill="#74746f"/>').join('');
+    s.innerHTML='<rect width="'+W+'" height="'+H+'" fill="#515a2e"/><g fill="none" stroke-linejoin="round" stroke-linecap="round">'+
+      calles.map(c=>'<path d="'+c[0]+'" stroke="#5f6060" stroke-width="'+(c[1]+14*SC)+'"/>').join('')+pis.map(p=>'<path d="'+p+'" stroke="#55565a" stroke-width="'+60*SC+'" stroke-linecap="butt"/>').join('')+'</g>'+G+
+      '<path d="'+P([[1310,615],[1530,615],[1530,890],[1310,890]].map(p=>OBRA.punto(...p)))+'Z" fill="#8b8a86"/>'+ /* debajo del dibujo de las 62 a 68 (10b) */
+      '<g fill="none">'+calles.map(c=>'<path d="'+c[0]+'" stroke="#c39a2c" stroke-width="1"/>').join('')+pis.map(p=>'<path d="'+p+'" stroke="#d8d8d4" stroke-width="2" stroke-dasharray="60 40"/>').join('')+'</g>';
+    return s;}
+  function arma(){
+    caja=document.createElement('div');caja.className='piso-limpio';caja.style.cssText='position:absolute;left:0;top:0';capas={};
+    caja.append(dibujo(),img('n0',512,0,11264,7680,1));tileG.append(caja);marcoArma();}
+  function capa(k,van){ /* pone los que faltan y quita los que quedaron lejos */
+    const M=capas[k]||(capas[k]=new Map()),L=LADO[k],ah=Date.now();
+    if(van){const cw=vw()/cam.k,ch=vh()/cam.k,m=L*.35,x0=Math.floor((cam.cx-cw/2-m)/L),x1=Math.floor((cam.cx+cw/2+m)/L),y0=Math.floor((cam.cy-ch/2-m)/L),y1=Math.floor((cam.cy+ch/2+m)/L);
+      for(const [n,i] of M){const [x,y]=n.split('_').map(Number);if(x<x0-1||x>x1+1||y<y0-1||y>y1+1){i.remove();M.delete(n);}}
+      const F=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const n=x+'_'+y;if(hay[k].has(n)&&!M.has(n)&&!(falla.get(k+n)>ah))F.push([n,x,y,Math.hypot((x+.5)*L-cam.cx,(y+.5)*L-cam.cy)]);}
+      F.sort((a,b)=>a[3]-b[3]); /* primero lo del centro */
+      for(const [n,x,y] of F){const i=img(k+n,x*L,y*L,L,L,k==='a'?2:3);i.onerror=()=>{i.remove();M.delete(n);falla.set(k+n,Date.now()+15000);};caja.append(i);M.set(n,i);}
+    }else if(M.size){for(const i of M.values())i.remove();M.clear();}}
+  function pinta(){
+    if(!caja||!caja.isConnected)arma();
+    const q=cam.k*Math.min(2,window.devicePixelRatio||1); /* puntos de pantalla por unidad del mapa */
+    capa('a',q>.42);capa('b',q>2.1);}
+  /* todavía falta algo de lo que se ve */
+  const cargando=()=>!!caja&&[...caja.querySelectorAll('img')].some(i=>!i.complete);
+  return{pinta,cargando,suelta(){caja=null;capas={};},BASE,D};
+})();
 /* ===================== v29: EDITOR DE RESTRICCIONES ===================== */
 const RKEY='psn_v29_rules';
 const ORIG=JSON.parse(JSON.stringify({rules:RULES,pos:P}));
@@ -9968,7 +10043,7 @@ window.__v28Sync();
    así en teléfonos lentos la aplicación responde de una vez en vez de quedarse en blanco */
 render();applyCam();
 requestAnimationFrame(()=>{
-  try{setGeo(EN_PLAT||PAGINA==='notam'||(PAGINA?false:PR.geo),{instant:true}); /* v82: todas las páginas arrancan en el esquema; v121: Plataforma solo existe en el mapa real */render();applyCam();}
+  try{setGeo(EN_PLAT||PAGINA==='notam'||(PAGINA==='vivo'?VREAL.geo:PAGINA?false:PR.geo),{instant:true}); /* v82: todas las páginas arrancan en el esquema; v121: Plataforma solo existe en el mapa real; v171: Tiempo real, como se dejó */VREAL.ya=1;render();applyCam();if(window.__avv)__avv.encuadra();}
   catch(e){try{setGeo(false,{instant:true});render();}catch(e2){}}
 });
 /* ===================== v76: PERIODO A LA MEDIDA Y ANÁLISIS DE OCUPACIÓN =====================
@@ -11657,7 +11732,7 @@ if(VIVO.on)setTimeout(()=>vivoEnciende(PAGINA==='ocu'),PAGINA==='ocu'?600:1500);
       MENU,
       ['#tvAct','Última actualización',`Siempre a la vista: a qué hora es la foto y hace cuánto llegó. El robot toma una foto cada 5 minutos y la página la revisa cada minuto. Si se pone en ${B('rojo','mal')}, la foto es vieja.`],
       ['#tvPanel','Ocupación y Swing gate',`${B('🛩️ Ocupación','suave')} cuenta las posiciones con avión y las lista. ${B('🚪 Swing gate','suave')} muestra las PSN 17, 19, 20, 22 y 24 y si su sala está trabajando como nacional o internacional. Toca una fila para ver sus vuelos. ${B('🛬 Lo que viene','suave')} trae las llegadas y salidas que se esperan. En ${B('🛫 Salidas','suave')} pegas la tabla de salidas de eldorado.aero para que cada PSN muestre su itinerario. Con el tablero pegado, la PSN de cada sala asignada se marca ocupada (borde punteado 📋) desde 50, 70 o 90 min antes de la salida, según la categoría, y 🔁 muestra con qué vuelo llegó el avión que va a salir (su desembarque).`],
-      ['#nodes','El mapa',`Las posiciones con avión llevan un aro. Con borde punteado, el avión apagó la señal y es el último visto ahí. Toca una PSN y se abre una ventana con su llegada (aterrizaje y origen), su salida (itinerario y destino) y lo que se operó ahí; el mapa no se mueve.`],
+      ['#nodes','El mapa',`Cada avión se ve con su modelo y los colores de su aerolínea, y al lado su PSN y su vuelo. Si se ve transparente, no hay señal: se espera por el tablero de salidas. Un punto es un avión que va rodando. Con ${B('▦ Ver esquema','suave')} pasas al dibujo de posiciones. Toca una PSN y se abre una ventana con su llegada (aterrizaje y origen), su salida (itinerario y destino) y lo que se operó ahí; el mapa no se mueve.`],
       LEY,VOLVER],
     plat:[ /* v121 */
       [null,'🛞 Plataforma y spots',`Aquí ves a qué spot sale cada PSN, hacia dónde queda mirando el avión y por qué calles de rodaje se mueve.`],
@@ -12636,7 +12711,7 @@ function leyItems(){
     const C=window.TV_OPCOL||{};
     it.length=0;
     it.push(leyItem(C.nal,'f','Nacional'),leyItem(C.int,'f','Internacional'),leyItem(C['?'],'f','Por confirmar'),
-      leyItem('#94a3b8','r','PSN vacía (tenue)'),...((window.__tvBloq&&__tvBloq().size)?[leyItem('#dc2626','r','Cerrada por restricción (✕ PSN que la cierra)')]:[]),leyItem('#64748b','t','Categoría del avión','C'));
+      leyItem('#94a3b8','r','PSN vacía (tenue)'),...((window.__tvBloq&&__tvBloq().size)?[leyItem('#dc2626','r','Cerrada por restricción (✕ PSN que la cierra)')]:[]),...(window.__geoOn?[]:[leyItem('#64748b','t','Categoría del avión','C')])); /* v171: en el mapa real el avión va en su tamaño y el rótulo lleva la aerolínea */
   }else if(vivo||ocu){
     it.push(...OCV);
     if(window.__geoOn)it.push(leyItem('#0f172a','f','Avión rodando'));
@@ -12998,6 +13073,7 @@ if(PAGINA==='vivo')(function(){
     const c=VIVO.cruce,m=new Map(),TB=tabOc();
     if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
     const BQ=bloqueos(m,TB);
+    if(window.__avv)try{setTimeout(()=>__avv.dibuja(m,TB,OPCOL,BQ));}catch(e){} /* v171: aviones con su modelo y su aerolínea (52b3), con los iconos ya en su tamaño */
     for(const id in nodes){
       const n=nodes[id],g=n.g,a=m.get(id),b=TB.get(id);
       /* v107: con avión por ADS-B y sala en el tablero, el tablero dice si es nacional o internacional */
@@ -13664,7 +13740,7 @@ if(PAGINA==='vivo')(function(){
 
   function pinta(){
     const ver=on&&esquema();
-    mod.hidden=!ver;tog.classList.toggle('on',on);document.body.classList.toggle('tv-sgmod-on',ver);
+    mod.hidden=!ver;tog.classList.toggle('on',ver);document.body.classList.toggle('tv-sgmod-on',ver);
     tog.title=esquema()?'Módulo del Swing gate abajo':'El módulo del Swing gate solo se ve en el esquema';
     mod.dataset.tab=tab;
     mod.querySelectorAll('.sgm-tabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
@@ -13715,7 +13791,7 @@ if(PAGINA==='vivo')(function(){
   }
   window.__tvAltos=altos;
   window.__sgMod={sgOps,pinta};
-  tog.onclick=()=>{if(!esquema()){toast('El módulo del Swing gate solo se ve en el esquema (Ajustes → vista).');if(!on)pon(true);return;}pon(!on);};
+  tog.onclick=()=>{if(!esquema()){setGeo(false,{instant:true});fitAll();if(!on)pon(true);toast('El Swing gate se ve en el esquema. Con «🛰 Ver mapa real» vuelves a la foto.');return;}pon(!on);}; /* v171: pasa solo al esquema */
   $('sgmRes').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&&window.__tvPop)window.__tvPop.abre(b.dataset.p);});
   const _vp=vivoPinta;vivoPinta=function(){_vp();for(const e of (VIVO.os&&VIVO.os.bitacora)||[])delete e._psn;try{pinta();}catch(e){}};
   const _sg=setGeo;setGeo=function(){const r=_sg.apply(this,arguments);try{pinta();}catch(e){}return r;};
@@ -16250,26 +16326,11 @@ if(EN_PLAT)window.__platTiempos=(function(){
   if(ST.modo!=='multi')__plat.pinta(false);
   return{pinta,mov,base,get memo(){return MEMO;}};
 })();
-/* ===================== v155: POR DÓNDE Y CUÁNDO SE MUEVE CADA AVIÓN (Simulación 3D) =====================
-   48-plataforma-varias.js decide pista, spot y calles; aquí esa ruta se vuelve un movimiento real, segundo a segundo:
-   - `SITIO(id,d)`: dónde queda parqueado (centro y rumbo). Manda el puesto del escenario oficial de X-Plane, que coincide
-     con las líneas pintadas; si falta o está al revés, el del mapa. La nariz queda por lo menos a 5 m del edificio.
-   - El tren principal y el de nariz van los dos sobre el eje (`arrastra`): el rumbo sale solo, sin saltos.
-     El empuje es una entrada a la PSN vista al revés, hasta dejar el avión alineado en la calle; si el spot queda más
-     adelante, el tractor lo hala hasta allá.
-   - `programa()`: nadie empieza a moverse hasta que todo su recorrido esté libre. `sepa()` mide la distancia entre dos
-     aviones con su tamaño real (fuselaje, alas y cola), contra los que se mueven y contra los parqueados.
-   Todo va en metros (unidades del mapa / SC), con el ángulo del mapa (0 = oriente, crece hacia el sur). */
-if(PAGINA==='sim')window.__tray=(function(){
-  const M=__plat.motor,RG=window.__plReg,rad=Math.PI/180,hip=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),PI2=2*Math.PI;
-  const XPO=JSON.parse('{"pack":104453,"autor":"atag5","fecha":"2024-11-07","pis":["14L/32R","14R/32L"],"calles":["A","A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","B","B1","B2","B3","B5","B6","B7","B8","B9","B10","B11","B12","B13","C","D","E","F","G","H","H1","H2","H3","J","J1","J2","J3","K","K1","K2","K3","K4","K5","K6","K7","K8","L","M","N","P"],"ram":[["11",4.6992364,-74.1423519,36.5,"C"],["12",4.6994935,-74.1426163,37.1,"C"],["13",4.6996959,-74.1429273,36.8,"C"],["15",4.6999977,-74.1432792,37.0,"D"],["17",4.7004104,-74.1437119,37.2,"E"],["19",4.7006483,-74.1441924,59.3,"E"],["20",4.7010081,-74.144346,127.3,"D"],["22",4.7014423,-74.1440276,127.3,"E"],["24",4.7013148,-74.1435005,208.5,"C"],["25",4.7013315,-74.1434706,253.3,"D"],["26",4.7010688,-74.143174,216.3,"C"],["27",4.7007434,-74.1427568,197.4,"E"],["28",4.7004477,-74.1424081,197.1,"C"],["29",4.7004537,-74.1423247,216.8,"E"],["30",4.7005589,-74.1420804,216.9,"C"],["31",4.700102,-74.1418577,209.3,"C"],["32",4.7000216,-74.1418286,216.8,"E"],["34",4.6997544,-74.1412767,216.9,"C"],["33",4.7001105,-74.1414692,216.9,"C"],["35",4.6996993,-74.1412979,223.7,"E"],["36",4.699255,-74.1408588,197.0,"C"],["38",4.6992637,-74.1407915,222.6,"E"],["39",4.699345,-74.1405116,215.0,"C"],["40",4.6988878,-74.1402424,205.6,"C"],["41",4.6988287,-74.140231,216.8,"E"],["42",4.6989004,-74.1398859,216.6,"C"],["43",4.6985315,-74.1396999,216.9,"D"],["44",4.6982928,-74.1393461,205.3,"C"],["45",4.6982095,-74.1392692,216.4,"E"],["46",4.6982813,-74.1390092,220.0,"C"],["47",4.6979309,-74.1388012,216.9,"D"],["48",4.6975836,-74.1385511,210.3,"C"],["49",4.6974952,-74.138456,217.1,"F"],["50",4.6975943,-74.1381235,216.6,"C"],["51",4.6970875,-74.1379167,216.8,"C"],["52",4.6969982,-74.1378168,216.7,"F"],["53",4.6970677,-74.1375057,223.9,"C"],["54",4.6966283,-74.1373502,216.8,"C"],["55",4.696644,-74.1373596,241.7,"E"],["59",4.696185,-74.1363548,224.2,"C"],["56",4.6961877,-74.1367745,216.8,"C"],["56",4.6966205,-74.1369338,224.1,"C"],["58",4.6962223,-74.1367567,241.8,"E"],["60",4.6958459,-74.1361217,216.9,"C"],["61",4.6956033,-74.1357961,216.6,"C"],["71",4.6980055,-74.1437063,227.1,"C"],["72",4.6982464,-74.1439908,227.1,"C"],["73",4.6984665,-74.1442924,227.1,"C"],["82",4.6984076,-74.1462097,81.1,"B"],["80",4.6986157,-74.1461246,123.0,"C"],["79",4.6989714,-74.1459426,123.3,"C"],["77",4.6992126,-74.1458383,154.2,"C"],["74",4.6986862,-74.1446013,227.1,"C"],["75",4.6988886,-74.1450426,212.2,"D"],["76",4.699179,-74.1454059,185.9,"D"],["78",4.6989702,-74.1457879,127.5,"E"],["81",4.6985822,-74.146113,106.5,"E"],["83",4.6982354,-74.1457131,66.9,"C"],["84",4.6980855,-74.1454753,36.8,"C"],["85",4.6978649,-74.1451827,37.8,"C"],["86",4.6976296,-74.1448967,37.9,"C"],["89",4.6969957,-74.1440053,37.2,"C"],["88",4.6972064,-74.1443065,37.0,"C"],["87",4.6974208,-74.1445983,37.5,"C"],["101",4.6963712,-74.1453846,217.2,"C"],["102",4.6965899,-74.145675,216.9,"C"],["103",4.6968105,-74.1459658,216.8,"C"],["104",4.6970272,-74.1462602,217.5,"C"],["105",4.6972506,-74.1465472,216.8,"C"],["106",4.6974716,-74.1468397,216.9,"C"],["107",4.6976913,-74.1471296,217.0,"C"],["E3A",4.6931252,-74.1410219,36.9,"C"],["E2A",4.6935745,-74.141622,36.9,"C"],["E5A",4.692244,-74.1398526,36.9,"C"],["E4A",4.6926832,-74.140437,36.9,"C"],["E5B",4.6920248,-74.1395634,36.9,"C"],["E4B",4.692464,-74.1401449,36.9,"C"],["E3B",4.6929036,-74.1407297,36.9,"C"],["E2B",4.6933511,-74.1413292,36.9,"C"],["E1B",4.6938905,-74.1420424,37.0,"C"],["E1A",4.6941131,-74.1423333,37.0,"C"],["E1",4.6941097,-74.142137,37.0,"E"],["E3",4.6931095,-74.1408591,36.7,"D"],["E2",4.6935121,-74.1413886,36.7,"D"],["E5",4.692188,-74.139633,36.8,"D"],["E4",4.6926419,-74.1402712,36.8,"D"],["E7",4.6922128,-74.1389502,16.2,"E"],["E9",4.6917491,-74.1383357,17.3,"D"],["E8",4.6919209,-74.1382229,37.1,"E"],["E10",4.6915237,-74.1377019,37.0,"E"],["E11",4.6911267,-74.137182,36.9,"E"],["E12",4.6907401,-74.1366608,37.0,"E"],["E13",4.6903478,-74.1361374,37.0,"E"],["E14",4.6899533,-74.1356179,37.0,"E"],["E15",4.6894929,-74.1352222,37.0,"D"],["E15A",4.6895429,-74.1351294,7.1,"F"],["E15B",4.689509,-74.1350317,12.0,"E"],["E16",4.6891697,-74.1347969,36.8,"D"],["E17",4.6888462,-74.1343713,36.8,"D"],["E18",4.6880357,-74.1343733,307.0,"C"],["E19",4.6883274,-74.1341533,307.0,"C"],["E20",4.6876192,-74.1332205,127.3,"C"],["E22",4.6870328,-74.1336575,127.2,"C"],["E21",4.6873262,-74.1334389,127.2,"C"],["E23",4.6867125,-74.1342141,180.0,"C"],["E24",4.686866,-74.1346626,216.1,"C"],["E25",4.6870917,-74.1349555,216.8,"C"],["F1",4.6944444,-74.1326073,126.6,"C"],["F2",4.6941501,-74.1328274,126.4,"C"],["F3",4.693856,-74.1330517,127.0,"C"],["F4",4.6935632,-74.1332708,126.9,"C"],["F5",4.6932991,-74.1334782,127.2,"C"],["F6",4.6940931,-74.1344805,308.1,"C"],["F7",4.6943826,-74.13425,306.9,"C"],["F8",4.6946756,-74.1340202,310.0,"C"],["F9",4.6949717,-74.1337948,307.3,"C"],["F10",4.6950215,-74.1341328,217.5,"B"],["62",4.6957804,-74.1346331,127.4,"C"],["G1",4.7126054,-74.1646708,40.2,"E"],["G3",4.7131003,-74.166262,216.2,"E"],["E26",4.6873113,-74.1354215,217.0,"C"],["E27",4.6875291,-74.1357095,217.0,"C"],["E28",4.6877596,-74.1359518,217.0,"C"],["Military",4.7056335,-74.1485126,126.4,"E"]]}');
-  const met=p=>[p[0]/SC,p[1]/SC],gira=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),lim=(x,a,b)=>Math.max(a,Math.min(b,x));
-  const FA=['final','pista','rueda','remolque','entra','empuje','hala','spot','cola','alinea','sube','turno'],IF=Object.fromEntries(FA.map((f,i)=>[f,i]));
-  /* separación entre aviones (v158). QUI: contra uno parqueado, lo mínimo que se acepta; las líneas pintadas dejan casi siempre 4,5 m.
-     mov(): entre dos que se mueven, la separación de puesto del RAC 14 / Anexo 14 (4,5 m hasta categoría C, 7,5 m de D en adelante).
-     FILA: el que rueda detrás de otro guarda 50 m, o 75 m si el de adelante es de fuselaje ancho (supuesto, por el chorro) */
-  const QUI=1.2,DT=1,mov=(p,q)=>Math.max(p.B,q.B)<37?4.5:7.5,FILA=q=>q.B>45?75:50;
-
+/* ===================== v171: MARTILLOS Y MEDIDAS DE CADA AVIÓN =====================
+   Salió de 48c: dónde está pintado el eje y la barra de cada PSN y dónde para la rueda de nariz de cada modelo.
+   Lo usan la Simulación 3D (48c) y Tiempo real (52b3), para que los aviones queden en el mismo sitio en las dos. */
+if(PAGINA==='sim'||PAGINA==='vivo')window.__mart=(function(){
+  const rad=Math.PI/180,hip=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c);
   /* ---------- martillos (v158) ---------- */
   /* pintura real de cada PSN, leída en la foto aérea de 2025 (data/martillos.json, tools/pintura/):
      [x, y (metros), rumbo de entrada, número (m adelante), cuadro de entrada, martillos [[m adelante, aviones], …]].
@@ -16293,6 +16354,30 @@ if(PAGINA==='sim')window.__tray=(function(){
     q={L,B,w,nariz:L/2-Math.min(5.2,L*.135),bat:L/2-Math.min(5.2,L*.135)+L*.01,k:Math.round(L*10)+'_'+Math.round(B*10),r:hip(L/2,B/2)+1,
       s:[[L/2-w,0,-L/2+w,0,w],[L*al,0,L*al-B/2*sw-L*.03,B/2-.8,.8],[L*al,0,L*al-B/2*sw-L*.03,-B/2+.8,.8],[-L*.42,0,-L*.45,B*.17,.6],[-L*.42,0,-L*.45,-B*.17,.6]]};
     q.tip=MODT[mod]||null;q.av=avDe(mod,cat);DIM.set(d,q);return q;}
+  return{MART,martillo,dim};
+})();
+/* ===================== v155: POR DÓNDE Y CUÁNDO SE MUEVE CADA AVIÓN (Simulación 3D) =====================
+   48-plataforma-varias.js decide pista, spot y calles; aquí esa ruta se vuelve un movimiento real, segundo a segundo:
+   - `SITIO(id,d)`: dónde queda parqueado (centro y rumbo). Manda el puesto del escenario oficial de X-Plane, que coincide
+     con las líneas pintadas; si falta o está al revés, el del mapa. La nariz queda por lo menos a 5 m del edificio.
+   - El tren principal y el de nariz van los dos sobre el eje (`arrastra`): el rumbo sale solo, sin saltos.
+     El empuje es una entrada a la PSN vista al revés, hasta dejar el avión alineado en la calle; si el spot queda más
+     adelante, el tractor lo hala hasta allá.
+   - `programa()`: nadie empieza a moverse hasta que todo su recorrido esté libre. `sepa()` mide la distancia entre dos
+     aviones con su tamaño real (fuselaje, alas y cola), contra los que se mueven y contra los parqueados.
+   Todo va en metros (unidades del mapa / SC), con el ángulo del mapa (0 = oriente, crece hacia el sur). */
+if(PAGINA==='sim')window.__tray=(function(){
+  const M=__plat.motor,RG=window.__plReg,rad=Math.PI/180,hip=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),PI2=2*Math.PI;
+  const XPO=JSON.parse('{"pack":104453,"autor":"atag5","fecha":"2024-11-07","pis":["14L/32R","14R/32L"],"calles":["A","A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","B","B1","B2","B3","B5","B6","B7","B8","B9","B10","B11","B12","B13","C","D","E","F","G","H","H1","H2","H3","J","J1","J2","J3","K","K1","K2","K3","K4","K5","K6","K7","K8","L","M","N","P"],"ram":[["11",4.6992364,-74.1423519,36.5,"C"],["12",4.6994935,-74.1426163,37.1,"C"],["13",4.6996959,-74.1429273,36.8,"C"],["15",4.6999977,-74.1432792,37.0,"D"],["17",4.7004104,-74.1437119,37.2,"E"],["19",4.7006483,-74.1441924,59.3,"E"],["20",4.7010081,-74.144346,127.3,"D"],["22",4.7014423,-74.1440276,127.3,"E"],["24",4.7013148,-74.1435005,208.5,"C"],["25",4.7013315,-74.1434706,253.3,"D"],["26",4.7010688,-74.143174,216.3,"C"],["27",4.7007434,-74.1427568,197.4,"E"],["28",4.7004477,-74.1424081,197.1,"C"],["29",4.7004537,-74.1423247,216.8,"E"],["30",4.7005589,-74.1420804,216.9,"C"],["31",4.700102,-74.1418577,209.3,"C"],["32",4.7000216,-74.1418286,216.8,"E"],["34",4.6997544,-74.1412767,216.9,"C"],["33",4.7001105,-74.1414692,216.9,"C"],["35",4.6996993,-74.1412979,223.7,"E"],["36",4.699255,-74.1408588,197.0,"C"],["38",4.6992637,-74.1407915,222.6,"E"],["39",4.699345,-74.1405116,215.0,"C"],["40",4.6988878,-74.1402424,205.6,"C"],["41",4.6988287,-74.140231,216.8,"E"],["42",4.6989004,-74.1398859,216.6,"C"],["43",4.6985315,-74.1396999,216.9,"D"],["44",4.6982928,-74.1393461,205.3,"C"],["45",4.6982095,-74.1392692,216.4,"E"],["46",4.6982813,-74.1390092,220.0,"C"],["47",4.6979309,-74.1388012,216.9,"D"],["48",4.6975836,-74.1385511,210.3,"C"],["49",4.6974952,-74.138456,217.1,"F"],["50",4.6975943,-74.1381235,216.6,"C"],["51",4.6970875,-74.1379167,216.8,"C"],["52",4.6969982,-74.1378168,216.7,"F"],["53",4.6970677,-74.1375057,223.9,"C"],["54",4.6966283,-74.1373502,216.8,"C"],["55",4.696644,-74.1373596,241.7,"E"],["59",4.696185,-74.1363548,224.2,"C"],["56",4.6961877,-74.1367745,216.8,"C"],["56",4.6966205,-74.1369338,224.1,"C"],["58",4.6962223,-74.1367567,241.8,"E"],["60",4.6958459,-74.1361217,216.9,"C"],["61",4.6956033,-74.1357961,216.6,"C"],["71",4.6980055,-74.1437063,227.1,"C"],["72",4.6982464,-74.1439908,227.1,"C"],["73",4.6984665,-74.1442924,227.1,"C"],["82",4.6984076,-74.1462097,81.1,"B"],["80",4.6986157,-74.1461246,123.0,"C"],["79",4.6989714,-74.1459426,123.3,"C"],["77",4.6992126,-74.1458383,154.2,"C"],["74",4.6986862,-74.1446013,227.1,"C"],["75",4.6988886,-74.1450426,212.2,"D"],["76",4.699179,-74.1454059,185.9,"D"],["78",4.6989702,-74.1457879,127.5,"E"],["81",4.6985822,-74.146113,106.5,"E"],["83",4.6982354,-74.1457131,66.9,"C"],["84",4.6980855,-74.1454753,36.8,"C"],["85",4.6978649,-74.1451827,37.8,"C"],["86",4.6976296,-74.1448967,37.9,"C"],["89",4.6969957,-74.1440053,37.2,"C"],["88",4.6972064,-74.1443065,37.0,"C"],["87",4.6974208,-74.1445983,37.5,"C"],["101",4.6963712,-74.1453846,217.2,"C"],["102",4.6965899,-74.145675,216.9,"C"],["103",4.6968105,-74.1459658,216.8,"C"],["104",4.6970272,-74.1462602,217.5,"C"],["105",4.6972506,-74.1465472,216.8,"C"],["106",4.6974716,-74.1468397,216.9,"C"],["107",4.6976913,-74.1471296,217.0,"C"],["E3A",4.6931252,-74.1410219,36.9,"C"],["E2A",4.6935745,-74.141622,36.9,"C"],["E5A",4.692244,-74.1398526,36.9,"C"],["E4A",4.6926832,-74.140437,36.9,"C"],["E5B",4.6920248,-74.1395634,36.9,"C"],["E4B",4.692464,-74.1401449,36.9,"C"],["E3B",4.6929036,-74.1407297,36.9,"C"],["E2B",4.6933511,-74.1413292,36.9,"C"],["E1B",4.6938905,-74.1420424,37.0,"C"],["E1A",4.6941131,-74.1423333,37.0,"C"],["E1",4.6941097,-74.142137,37.0,"E"],["E3",4.6931095,-74.1408591,36.7,"D"],["E2",4.6935121,-74.1413886,36.7,"D"],["E5",4.692188,-74.139633,36.8,"D"],["E4",4.6926419,-74.1402712,36.8,"D"],["E7",4.6922128,-74.1389502,16.2,"E"],["E9",4.6917491,-74.1383357,17.3,"D"],["E8",4.6919209,-74.1382229,37.1,"E"],["E10",4.6915237,-74.1377019,37.0,"E"],["E11",4.6911267,-74.137182,36.9,"E"],["E12",4.6907401,-74.1366608,37.0,"E"],["E13",4.6903478,-74.1361374,37.0,"E"],["E14",4.6899533,-74.1356179,37.0,"E"],["E15",4.6894929,-74.1352222,37.0,"D"],["E15A",4.6895429,-74.1351294,7.1,"F"],["E15B",4.689509,-74.1350317,12.0,"E"],["E16",4.6891697,-74.1347969,36.8,"D"],["E17",4.6888462,-74.1343713,36.8,"D"],["E18",4.6880357,-74.1343733,307.0,"C"],["E19",4.6883274,-74.1341533,307.0,"C"],["E20",4.6876192,-74.1332205,127.3,"C"],["E22",4.6870328,-74.1336575,127.2,"C"],["E21",4.6873262,-74.1334389,127.2,"C"],["E23",4.6867125,-74.1342141,180.0,"C"],["E24",4.686866,-74.1346626,216.1,"C"],["E25",4.6870917,-74.1349555,216.8,"C"],["F1",4.6944444,-74.1326073,126.6,"C"],["F2",4.6941501,-74.1328274,126.4,"C"],["F3",4.693856,-74.1330517,127.0,"C"],["F4",4.6935632,-74.1332708,126.9,"C"],["F5",4.6932991,-74.1334782,127.2,"C"],["F6",4.6940931,-74.1344805,308.1,"C"],["F7",4.6943826,-74.13425,306.9,"C"],["F8",4.6946756,-74.1340202,310.0,"C"],["F9",4.6949717,-74.1337948,307.3,"C"],["F10",4.6950215,-74.1341328,217.5,"B"],["62",4.6957804,-74.1346331,127.4,"C"],["G1",4.7126054,-74.1646708,40.2,"E"],["G3",4.7131003,-74.166262,216.2,"E"],["E26",4.6873113,-74.1354215,217.0,"C"],["E27",4.6875291,-74.1357095,217.0,"C"],["E28",4.6877596,-74.1359518,217.0,"C"],["Military",4.7056335,-74.1485126,126.4,"E"]]}');
+  const met=p=>[p[0]/SC,p[1]/SC],gira=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),lim=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const FA=['final','pista','rueda','remolque','entra','empuje','hala','spot','cola','alinea','sube','turno'],IF=Object.fromEntries(FA.map((f,i)=>[f,i]));
+  /* separación entre aviones (v158). QUI: contra uno parqueado, lo mínimo que se acepta; las líneas pintadas dejan casi siempre 4,5 m.
+     mov(): entre dos que se mueven, la separación de puesto del RAC 14 / Anexo 14 (4,5 m hasta categoría C, 7,5 m de D en adelante).
+     FILA: el que rueda detrás de otro guarda 50 m, o 75 m si el de adelante es de fuselaje ancho (supuesto, por el chorro) */
+  const QUI=1.2,DT=1,mov=(p,q)=>Math.max(p.B,q.B)<37?4.5:7.5,FILA=q=>q.B>45?75:50;
+
+  /* martillos pintados y medidas de cada avión: en 48b9 (v171), porque también los usa Tiempo real */
+  const {MART,martillo,dim}=window.__mart;
   const cuerpo=(q,x,y,h)=>{const c=Math.cos(h),s=Math.sin(h);return q.s.map(v=>[x+c*v[0]-s*v[1],y+s*v[0]+c*v[1],x+c*v[2]-s*v[3],y+s*v[2]+c*v[3],v[4]]);};
   const ps=(px,py,a,b,c,d)=>{const x=c-a,y=d-b,q=x*x+y*y;let t=q?((px-a)*x+(py-b)*y)/q:0;t=t<0?0:t>1?1:t;return hip(px-a-x*t,py-b-y*t);};
   function sepa(A,B){let m=1e9;for(const p of A)for(const q of B){
@@ -17756,7 +17841,8 @@ void main(){vec3 p=pos(q);float d=-p.z;if(d>1500.){o=vec4(1.,0.,0.,1.);return;}
      concreto y dónde edificio; el sombreador le pone losas, juntas, asfalto, caucho de las ruedas, pasto y ciudad.
    - Unidades en metros: X = oriente, Y = altura, Z = sur. Los aviones y equipos miran hacia -Z y pisan Y = 0.
    - `rotulos()` arma una sola imagen con los textos: nombres de aerolínea, números de PSN y letreros de calles. */
-if(PAGINA==='sim')window.__mundo=(function(){
+/* v171: Tiempo real usa de aquí solo los aviones, sus colores y el sombreador (52b3): ahí no hay edificios ni puestos */
+if(PAGINA==='sim'||PAGINA==='vivo')window.__mundo=(function(){
   const CX=7000,CY=4300,mx=x=>(x-CX)/SC,mz=y=>(y-CY)/SC,met=l=>l.map(p=>[mx(p[0]),mz(p[1])]),rad=Math.PI/180;
   const TACT=matchMedia('(pointer:coarse)').matches,lim=(x,a,b)=>Math.max(a,Math.min(b,x));
   const MA={mate:0,fus:1,ala:2,cola:3,motor:4,caucho:5,vidrio:6,muro:7,techo:8,luz:9,lamina:10,acero:11,cerro:12,casa:13,hoja:14,pinta:15,color:16,aspa:17,via:19,serv:20,lote:21,verde:22,relieve:23,acera:24,mancha:26,haz:27,alar:28,plano:29,corru:30,lampara:31};
@@ -17802,10 +17888,10 @@ if(PAGINA==='sim')window.__mundo=(function(){
   const dentro=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
 
   /* ---------- edificios ---------- */
-  const LISTA=__plat.motor.LISTA,ENT=window.__ent;
+  const VIV=PAGINA==='vivo',NADA=[[0,0],[1,0],[0,1]],LISTA=VIV?[]:__plat.motor.LISTA,ENT=VIV?{t1:NADA,t2:NADA,edi:[],hangares:[],brazos:[],serv:[],MUR:[]}:window.__ent;
   const SITIOS=LISTA.map(id=>{const s=__tray.sitioDe(id,null,GEO.pos[id]&&P[id]?P[id].max:'C');return{id,x:s.x-CX/SC,z:s.y-CY/SC,h:s.h,q:s.q};});
   /* los edificios reales (52a). Se quitan los que hoy están debajo de una PSN, de un carril o de una calle: los tumbaron */
-  const CARRIL=['62','65','68'].flatMap(id=>{const c=__tray.carril(id);return c?[c.map(p=>[p[0]-CX/SC,p[1]-CY/SC])]:[];});
+  const CARRIL=(VIV?[]:['62','65','68']).flatMap(id=>{const c=__tray.carril(id);return c?[c.map(p=>[p[0]-CX/SC,p[1]-CY/SC])]:[];});
   const dseg=(x,z,a,b)=>{const p=b[0]-a[0],q=b[1]-a[1],t=lim(((x-a[0])*p+(z-a[1])*q)/(p*p+q*q||1),0,1);const X=x-a[0]-p*t,Z=z-a[1]-q*t;return Math.sqrt(X*X+Z*Z);};
   const estorba=P=>{const n=P.length,c=[P.reduce((a,p)=>a+p[0],0)/n,P.reduce((a,p)=>a+p[1],0)/n],T=[c,...P,...P.map((p,i)=>[(p[0]+P[(i+1)%n][0])/2,(p[1]+P[(i+1)%n][1])/2])];
     return SITIOS.some(s=>Math.hypot(s.x-c[0],s.z-c[1])<150&&([-.5,-.3,-.1,.1,.3,.5].some(f=>dentro(P,s.x+Math.cos(s.h)*s.q.L*f,s.z+Math.sin(s.h)*s.q.L*f))||T.some(p=>{const u=(p[0]-s.x)*Math.cos(s.h)+(p[1]-s.z)*Math.sin(s.h),v=(p[1]-s.z)*Math.cos(s.h)-(p[0]-s.x)*Math.sin(s.h);return Math.abs(u)<s.q.L/2+3&&Math.abs(v)<s.q.B/2+2;})))||
@@ -17907,7 +17993,7 @@ if(PAGINA==='sim')window.__mundo=(function(){
   /* ---------- textos ---------- */
   /* color de cola, color de motor, nombre que va en el fuselaje; aproximado, solo para distinguir */
   const AER={AV:['avianca',[.80,.03,.06],[.70,.02,.045],'italic 800'],QT:['avianca cargo',[.80,.03,.06],0,'italic 800'],LA:['LATAM',[.09,.05,.42],0,'700'],L7:['LATAM CARGO',[.09,.05,.42],[.09,.05,.42],'700'],P5:['wingo',[.40,.08,.55],[.40,.08,.55],'800'],JA:['JetSMART',[.05,.15,.45],0,'800'],VE:['clic',[.95,.38,.05],0,'800'],'9R':['SATENA',[.03,.28,.58],0,'800'],CM:['CopaAirlines',[.02,.18,.45],0,'600'],AA:['American',[.10,.25,.55],0,'600'],UA:['UNITED',[.02,.15,.50],0,'700'],DL:['DELTA',[.02,.12,.32],[.02,.12,.32],'700'],IB:['IBERIA',[.80,.06,.05],0,'700'],UX:['AirEuropa',[.02,.30,.62],0,'700'],AF:['AIRFRANCE',[.92,.93,.95],0,'700'],KL:['KLM',[.92,.94,.96],0,'800',[.0,.45,.75]],LH:['Lufthansa',[.01,.05,.22],0,'700'],TK:['TURKISH AIRLINES',[.75,.03,.06],0,'600'],AM:['AEROMEXICO',[.02,.08,.30],0,'700'],TT:['tampa',[.75,.08,.12],0,'700'],'5X':['ups',[.17,.08,.03],0,'800'],FX:['FedEx',[.23,.06,.42],0,'800'],'4C':['LATAM CARGO',[.09,.05,.42],[.09,.05,.42],'700'],B6:['jetBlue',[.02,.16,.45],0,'700'],NK:['spirit',[.98,.80,.02],0,'800',[.98,.80,.02]],AC:['AIR CANADA',[.03,.03,.035],0,'700'],VB:['VIVA',[.10,.50,.25],0,'800'],AR:['Aerolíneas Argentinas',[.05,.35,.65],0,'600'],'5Y':['ATLAS AIR',[.03,.10,.38],0,'700'],K4:['Kalitta Air',[.70,.05,.08],0,'700'],D5:['DHL',[.98,.80,.02],0,'800',[.98,.80,.02]],AS:['AEROSUCRE',[.75,.08,.08],0,'700'],Y4:['volaris',[.40,.05,.45],0,'700'],G3:['GOL',[.98,.42,.02],0,'800'],AD:['Azul',[.02,.12,.42],0,'700'],'2K':['avianca',[.80,.03,.06],0,'italic 800'],H2:['SKY',[.35,.10,.55],0,'800'],BA:['BRITISH AIRWAYS',[.02,.09,.30],0,'600'],AZ:['ITA AIRWAYS',[.02,.20,.55],0,'700'],PU:['Plus Ultra',[.75,.05,.15],0,'700'],E9:['World2Fly',[.05,.45,.55],0,'700'],FF:['FUERZA AÉREA COLOMBIANA',[.45,.48,.50],0,'600',[.62,.65,.68]],PN:['POLICÍA NACIONAL',[.05,.35,.18],0,'600'],'':['',[.30,.36,.44],0,'600']};
-  const OACI={AVA:'AV',TPA:'QT',LAN:'LA',ARE:'LA',LPE:'LA',TAM:'LA',LNE:'LA',DSM:'LA',LCO:'4C',LAE:'4C',LTG:'4C',RPB:'P5',WGO:'P5',JAT:'JA',JEC:'JA',EFY:'VE',NSE:'9R',CMP:'CM',AAL:'AA',UAL:'UA',DAL:'DL',IBE:'IB',AEA:'UX',AFR:'AF',KLM:'KL',DLH:'LH',THY:'TK',AMX:'AM',UPS:'5X',FDX:'FX',JBU:'B6',NKS:'NK',ACA:'AC',VIV:'VB',VVC:'VB',ARG:'AR',GTI:'5Y',CKS:'K4',DHL:'D5',DAE:'D5',ABX:'D5',KRE:'AS',VOI:'Y4',GLO:'G3',AZU:'AD',GLG:'2K',SKU:'H2',SKX:'H2',BAW:'BA',ITY:'AZ',PUE:'PU',WFL:'E9',FAC:'FF',PNC:'PN'};
+  const OACI={AVA:'AV',AVR:'AV',LRC:'AV',TAI:'AV',GUG:'AV',TPA:'QT',LAN:'LA',ARE:'LA',LPE:'LA',TAM:'LA',LNE:'LA',DSM:'LA',LCO:'4C',LAE:'4C',LTG:'4C',RPB:'P5',WGO:'P5',JAT:'JA',JEC:'JA',EFY:'VE',NSE:'9R',CMP:'CM',AAL:'AA',UAL:'UA',DAL:'DL',IBE:'IB',AEA:'UX',AFR:'AF',KLM:'KL',DLH:'LH',THY:'TK',AMX:'AM',UPS:'5X',FDX:'FX',JBU:'B6',NKS:'NK',ACA:'AC',VIV:'VB',VVC:'VB',ARG:'AR',GTI:'5Y',CKS:'K4',DHL:'D5',DAE:'D5',ABX:'D5',KRE:'AS',VOI:'Y4',GLO:'G3',AZU:'AD',GLG:'2K',SKU:'H2',SKX:'H2',BAW:'BA',ITY:'AZ',PUE:'PU',WFL:'E9',FAC:'FF',PNC:'PN'};
   const IND={};Object.keys(AER).forEach((k,i)=>IND[k]=i);
   const aerolinea=v=>{const s=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),o=OACI[(/^([A-Z]{3})/.exec(s)||[])[1]];return o||(AER[s.slice(0,2)]?s.slice(0,2):'');};
   const AT={W:2048,H:2048,fila:46,an:{}},LET=[];
@@ -18245,7 +18331,7 @@ o=vec4(0.,0.,0.,1.-pow(1.-a*.82*noche,2.2));
 o=vec4(0.,0.,0.,a*.82*noche);
 #endif
 }`;
-  return{FAROS,cre,enEdi,COLU,area,NM,G,MA,EDI,TORRE,SITIOS,EQ,AER,IND,AT,LET,MR,mx,mz,met,ruido,dentro,corre,orejas,giro,aerolinea,edificios,mascara,rotulos,postes,marcas,martillos,manchas,casa,auto,muro,tapa,volumen,dseg,estorba,CARRIL,CALLES,SH:{VQ,FQ,VN,FN,VS,FS,VP,FP,VC,FC,FZ,VL,FL,VX,FX}};
+  return{FAROS,cre,enEdi,COLU,area,NM,G,MA,EDI,TORRE,SITIOS,EQ,AER,OACI,IND,AT,LET,MR,mx,mz,met,ruido,dentro,corre,orejas,giro,aerolinea,edificios,mascara,rotulos,postes,marcas,martillos,manchas,casa,auto,muro,tapa,volumen,dseg,estorba,CARRIL,CALLES,SH:{VQ,FQ,VN,FN,VS,FS,VP,FP,VC,FC,FZ,VL,FL,VX,FX}};
 })();
 /* ===================== v157: LA ZONA DE MOTORES DE LA SIMULACIÓN 3D =====================
    - `hangar(m)`: el hangar de la G2. Contorno real (`__ent.HAN`); por dentro, cerchas, pórticos, luminarias, andamios y bancos.
@@ -18332,7 +18418,7 @@ if(PAGINA==='sim')window.__motores=(function(){
    no se pudo medir ni leer (gruesos, carenados, alto del tren) es aproximado.
    El ala, la cola y el estabilizador llevan en el color del vértice en qué parte van (cuerda, distancia a la raíz):
    con eso el sombreador dibuja borde de ataque metálico, slats, flaps, alerones y timones. */
-if(PAGINA==='sim')(function(){
+if(PAGINA==='sim'||PAGINA==='vivo')(function(){
   const W=window.__mundo,{G,MA}=W,rad=Math.PI/180,lim=(x,a,b)=>Math.max(a,Math.min(b,x));
   /* r = medio ancho, a = alto/ancho, yc = altura del eje, n y c = largo de nariz y de cola,
      ala: z = borde de ataque en el eje (desde la nariz), c0 c1 c2 = cuerdas en raíz, quiebre y punta, k = quiebre, s = flecha,
@@ -18555,6 +18641,144 @@ if(PAGINA==='sim')window.__hangares=(function(){
   function lista(){const Z=new Map();for(const b of L){if(!Z.has(b.z))Z.set(b.z,[]);Z.get(b.z).push(b);}
     return[...Z].map(([z,l])=>{const n={},T={};for(const b of l)T[b.n]=(T[b.n]||0)+1;return`<optgroup label="${z}">`+l.slice().sort((a,b)=>(a.c==='sin')-(b.c==='sin')||a.n.localeCompare(b.n,'es')).map(b=>`<option value="${b.i}">${b.n}${T[b.n]>1?' '+(n[b.n]=(n[b.n]||0)+1):''}</option>`).join('')+'</optgroup>';}).join('');}
   return{L,AV,lista,afuera,adentro,letras,zonas:4,norte};
+})();
+/* ===================== v171: AVIONES CON SU MODELO Y SU AEROLÍNEA (Tiempo real) =====================
+   Los mismos aviones de la Simulación 3D, vistos desde arriba.  No hay imágenes que descargar: cada combinación de modelo y
+   aerolínea se dibuja una sola vez en la tarjeta gráfica (avion3d de 52b1 con el sombreador de 52b), se le pone la sombra y
+   el nombre, y queda como una imagen que el mapa mueve y acerca igual que cualquier otra.
+   - En el mapa real van en metros reales y con la rueda de nariz en el martillo pintado de su PSN (48b9), como en la simulación.
+   - En el esquema van en el lugar y con el tamaño del icono de siempre, sobre un disco del color de su operación.
+   - Nacional / internacional / por confirmar pasa al color del rótulo, que siempre mide lo mismo en pantalla.
+   - Si el equipo no tiene WebGL 2, quedan las siluetas de siempre.
+   Lo llama `marca()` de 37 con lo que hay en cada PSN. */
+if(PAGINA==='vivo')window.__avv=(function(){
+  const W3=window.__mundo,MT=window.__mart,rad=Math.PI/180,NSV='http://www.w3.org/2000/svg',TACT=matchMedia('(pointer:coarse)').matches;
+  /* aerolíneas que vuelan a Bogotá y no están en la lista de la simulación; colores aproximados, solo para distinguir */
+  const MAS={DWI:['ARAJET',[.36,.12,.52],0,'800'],FFT:['FRONTIER',[.02,.36,.20],0,'800'],MAA:['mas',[.80,.10,.12],0,'800'],ACL:['AERCARIBE',[.05,.20,.50],0,'700'],CJT:['CARGOJET',[.10,.12,.16],0,'700'],AJT:['AMERIJET',[.75,.06,.10],0,'700'],
+    UAE:['Emirates',[.78,.06,.08],0,'700'],QTR:['QATAR',[.36,.03,.17],0,'700'],JOS:['DHL',[.98,.80,.02],0,'800',[.98,.80,.02]],EDW:['Edelweiss',[.75,.08,.12],0,'700'],EJC:['EJÉRCITO',[.20,.27,.16],0,'600'],ARC:['ARMADA',[.05,.15,.35],0,'600']};
+  const NOM={AV:'Avianca',QT:'Avianca Cargo','2K':'Avianca',LA:'LATAM','4C':'LATAM Cargo',L7:'LATAM Cargo',P5:'Wingo',JA:'JetSMART',VE:'Clic','9R':'SATENA',CM:'Copa',AA:'American',UA:'United',DL:'Delta',IB:'Iberia',UX:'Air Europa',AF:'Air France',KL:'KLM',LH:'Lufthansa',TK:'Turkish',AM:'Aeroméxico','5X':'UPS',FX:'FedEx',B6:'JetBlue',NK:'Spirit',AC:'Air Canada',VB:'Viva',AR:'Aerolíneas Arg.','5Y':'Atlas Air',K4:'Kalitta',D5:'DHL',AS:'Aerosucre',Y4:'Volaris',G3:'GOL',AD:'Azul',H2:'SKY',BA:'British',AZ:'ITA',PU:'Plus Ultra',E9:'World2Fly',FF:'Fuerza Aérea',PN:'Policía',
+    DWI:'Arajet',FFT:'Frontier',MAA:'mas',ACL:'Aercaribe',CJT:'Cargojet',AJT:'Amerijet',UAE:'Emirates',QTR:'Qatar',JOS:'DHL',EDW:'Edelweiss',EJC:'Ejército',ARC:'Armada'};
+  const deCs=v=>{const s=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!s||/^(HK|HP|CC|XA|N)\d/.test(s))return'';const t=s.slice(0,3);if(/^[A-Z]{3}\d/.test(s))return MAS[t]?t:W3.OACI[t]||'';return/^[A-Z0-9]{2}\d/.test(s)?W3.aerolinea(s):'';};
+  /* sin vuelo conocido: por la matrícula, y si no por lo último que voló ese avión */
+  const deMat=m=>{m=String(m||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return/^N\d+AV$|^HK\d{4}AV$/.test(m)?'AV':/^CC(AW|DI)[A-Z]$/.test(m)?'JA':/^CCB[A-Z]{2}$/.test(m)?'LA':/^HP\d{4}/.test(m)?'CM':/^FAC/.test(m)?'FF':/^PNC/.test(m)?'PN':/^EJC/.test(m)?'EJC':/^ARC/.test(m)?'ARC':'';};
+  const bita=()=>(VIVO.os&&VIVO.os.bitacora)||[];
+  function aero(a){let k=deCs(a.cs)||deMat(a.matricula)||deMat(a.cs);
+    if(!k&&a.icao)for(const e of bita())if(e.icao===a.icao&&(k=deCs(e.cs_out)||deCs(e.cs_in)||deCs(e.cs)))break;return k;}
+  /* modelo: el que se conoce; si falta, el que más usa esa aerolínea estos días y quepa en la PSN (queda anotado como supuesto) */
+  let FLO=null,FLOB=null;
+  function flota(k){const B=bita();if(FLOB!==B){FLOB=B;FLO=new Map();for(const e of B){const q=deCs(e.cs_in||e.cs_out||e.cs),m=q&&perModelo(e.tipo);if(!m||!catOf(m))continue;let c=FLO.get(q);if(!c)FLO.set(q,c=new Map());c.set(m,(c.get(m)||0)+1);}}
+    return FLO.get(k);}
+  const TIP={A:'CN2',B:'AT7',C:'320',D:'763',E:'788',F:'74H'};
+  function modelo(a,k,id){if(a.modelo&&(ACFT[a.modelo]||ENVERG[a.modelo]))return[a.modelo,0];
+    const F=!a.cat&&k&&flota(k);if(F){const L=[...F].sort((x,y)=>y[1]-x[1]).filter(([m])=>!id||!P[id]||'ABCDEF'.indexOf(catOf(m))<='ABCDEF'.indexOf(P[id].max));if(L.length)return[L[0][0],1];}
+    const mx=id&&P[id]?P[id].max:'C',c=a.cat||(mx<'C'?mx:'C');return[TIP[c]||'320',1];}
+
+  /* ---------- dibujo de cada avión ---------- */
+  let gl=null,PR3=null,U={},lienzo=null,mal=false,cola=[],anda=false;const HECHO=new Map();
+  function motor(){ /* contexto propio, pequeño; el sombreador se compila aparte para no trabar la página */
+    lienzo=document.createElement('canvas');gl=lienzo.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'});if(!gl)return false;
+    const limpio=s=>s.replace(/\/\*[\s\S]*?\*\//g,''),sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,limpio(s));gl.compileShader(o);return o;};
+    PR3=gl.createProgram();gl.attachShader(PR3,sh(gl.VERTEX_SHADER,W3.SH.VS));gl.attachShader(PR3,sh(gl.FRAGMENT_SHADER,W3.SH.FS));gl.linkProgram(PR3);
+    lienzo.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;PR3=null;U={};});return true;}
+  async function listo(){const x=gl.getExtension('KHR_parallel_shader_compile');if(x)for(let i=0;i<400&&gl&&!gl.getProgramParameter(PR3,x.COMPLETION_STATUS_KHR);i++)await new Promise(r=>setTimeout(r,25));
+    if(!gl)return false;if(!gl.getProgramParameter(PR3,gl.LINK_STATUS)){console.warn('aviones:',gl.getProgramInfoLog(PR3));return false;}
+    gl.useProgram(PR3);const u=n=>U[n]||(U[n]=gl.getUniformLocation(PR3,n)),f1=(n,v)=>gl.uniform1f(u(n),v),f3=(n,v)=>gl.uniform3fv(u(n),v),f4=(n,v)=>gl.uniform4fv(u(n),v);
+    /* mediodía con cielo claro, luz casi vertical para que no se note hacia dónde gira cada avión */
+    f3('ojo',[0,70,0]);{const s=[.22,.95,-.20],l=Math.hypot(...s);f3('sol',s.map(x=>x/l));}f3('luz',[1.62,1.52,1.36]);f3('amb',[.36,.41,.49]);f3('hor',[.46,.58,.70]);f3('cen',[.085,.215,.52]);
+    f1('nie',1e7);f1('noche',0);f1('seg',0);f1('txs',.001);f1('alc',0);f1('solo',0);f1('cab',0);f1('inte',0);f1('den',0);f3('lz',[0,0,0]);f4('MR',[0,0,1,1]);gl.uniform1i(u('nfa'),0);gl.uniform2f(u('let_'),0,0);
+    gl.uniformMatrix4fv(u('ms'),false,new Float32Array([0,0,0,0,0,0,0,0,0,0,0,0,9,9,9,1])); /* sin mapa de sombras: todo queda al sol */
+    ['M1','AT','LU','F1','F2'].forEach((n,i)=>{const l=u(n);if(l)gl.uniform1i(l,i);const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);});
+    {const l=u('SO');if(l)gl.uniform1i(l,5);const t=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,1,1);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);}
+    return true;}
+  const css=c=>'rgb('+c.map(v=>Math.round(255*Math.pow(Math.min(1,Math.max(0,v)),.72))).join(',')+')';
+  const MARG=1.10; /* espacio alrededor, para la sombra */
+  function pinta(k,mod,ca){
+    const v=avDe(mod,null),d=v.d,M=W3.avion3d(d,v.k,1),D=M.g.datos(),lado=Math.max(d.l,d.b)*MARG,A=(W3.AER[k]||MAS[k]||W3.AER['']),cl=A[1][0]+A[1][1]+A[1][2]>1.9;
+    const px=Math.min(TACT?620:900,Math.round(lado*(TACT?11:15))),n=Math.min(px*2,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)),u=q=>U[q]||(U[q]=gl.getUniformLocation(PR3,q));
+    if(lienzo.width!==n){lienzo.width=lienzo.height=n;}
+    gl.viewport(0,0,n,n);gl.clearColor(0,0,0,0);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const va=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,D.v,gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,20,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,20,16);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,D.i,gl.STATIC_DRAW);
+    gl.vertexAttrib4f(3,0,0,0,-Math.PI/2);gl.vertexAttrib3f(4,...A[1].map(v=>Math.pow(v,1.4)));gl.vertexAttrib4f(5,1,1,1,0);
+    const h=lado/2;gl.uniformMatrix4fv(u('pv'),false,new Float32Array([1/h,0,0,0, 0,0,-1/60,0, 0,-1/h,0,0, 0,0,.5,1]));
+    gl.uniform4f(u('fus'),M.L,M.r,M.yc,0);gl.uniform4f(u('liv'),cl||A[4]?2:1,M.p2||0,ca?2:k?1:0,k==='D5'||k==='JOS'||k==='NK'?0:1);
+    gl.uniform3fv(u('tcu'),A[4]||[.70,.71,.73]);gl.uniform3fv(u('tmo'),A[2]||[.60,.61,.63]);
+    gl.drawElements(gl.TRIANGLES,D.n,D.i instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,0);
+    gl.bindVertexArray(null);gl.deleteVertexArray(va);gl.deleteBuffer(vb);gl.deleteBuffer(ib);
+    /* a la medida final, con la sombra sobre el piso y el nombre a lo largo del techo */
+    const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d'),e=px/lado;x.imageSmoothingQuality='high';
+    x.save();x.shadowColor='rgba(8,12,20,.62)';x.shadowBlur=1.5*e;x.shadowOffsetX=.5*e;x.shadowOffsetY=.7*e;x.drawImage(lienzo,0,0,px,px);x.restore();
+    if(k&&A[0]){const al=Math.min(M.r*1.02,3),z0=-M.L/2+M.r*3.1,la=M.L*(d.high?.16:.21);x.save();x.translate(px/2,px/2+(z0+la/2)*e);x.rotate(-Math.PI/2);x.font=A[3]+' '+(al*e).toFixed(1)+'px system-ui,"Segoe UI",Roboto,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
+      x.fillStyle=A[4]?(cl||A[4][0]>.9?(k==='NK'?'#111':'#b0121b'):'#f5f7fa'):cl?'#0b1f5c':css(A[1]);x.fillText(A[0],0,0,la*e);x.restore();}
+    return new Promise(r=>c.toBlob(b=>r(b?{u:URL.createObjectURL(b),lado}:null),'image/png'));}
+  async function corre(){if(anda)return;anda=true;
+    try{if(!gl&&!mal){if(!motor()||!await listo())mal=true;}
+      while(cola.length&&!mal&&gl){const q=cola.shift();if(!HECHO.get(q[0]).u){const r=await pinta(q[1],q[2],q[3]);if(r)Object.assign(HECHO.get(q[0]),r);}
+        if(!cola.length||cola.length%6===0)vuelve();await new Promise(r=>setTimeout(r,8));}
+    }catch(e){mal=true;console.warn('aviones:',e);}
+    anda=false;if(mal)cola=[];else if(cola.length&&!gl)setTimeout(corre,500);vuelve();
+    /* con todo listo se devuelve la memoria de la tarjeta gráfica; si llega un modelo nuevo se vuelve a abrir */
+    clearTimeout(corre.t);corre.t=setTimeout(()=>{if(!anda&&!cola.length&&gl){const x=gl.getExtension('WEBGL_lose_context');gl=null;PR3=null;U={};lienzo=null;if(x)x.loseContext();}},20000);}
+  function imagen(k,mod,ca){const av=avDe(mod,null).k,n=(k||'-')+'|'+av+(ca?'|c':'');let r=HECHO.get(n);if(!r){HECHO.set(n,r={});cola.push([n,k,mod,ca]);corre();}return r.u?r:null;}
+
+  /* ---------- en el mapa ---------- */
+  const capa=document.createElementNS(NSV,'g'),rot=document.createElementNS(NSV,'g');capa.id='g-avv';rot.id='g-avr';nodesG.before(capa);nodesG.after(rot);
+  const AV=new Map();let ult=null,turno=0;
+  const vuelve=()=>{cancelAnimationFrame(turno);turno=requestAnimationFrame(()=>{if(ult)dibuja(...ult);});};
+  const el=(t,a,p)=>{const e=document.createElementNS(NSV,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e;};
+  /* dónde queda el avión: centro y giro, en unidades del mapa */
+  function sitio(id,mod){const n=nodes[id],p=L[id];if(!window.__geoOn)return{x:p.x,y:p.y,g:p.rot||0};
+    const q=MT.dim(mod,null),N=OBRA.NUE[id],M=MT.MART[id];
+    if(N){const a=OBRA.punto(N[1],N[0]),z=OBRA.punto(1429,N[0]),l=Math.hypot(a[0]-z[0],a[1]-z[1]),u=[(a[0]-z[0])/l,(a[1]-z[1])/l];return{x:a[0]-u[0]*q.nariz*SC,y:a[1]-u[1]*q.nariz*SC,g:Math.atan2(u[1],u[0])/rad+90};}
+    if(M){const h=M[2]*rad,f=MT.martillo(id,q)-q.nariz;return{x:(M[0]+Math.cos(h)*f)*SC,y:(M[1]+Math.sin(h)*f)*SC,g:M[2]+90};}
+    return{x:p.x,y:p.y,g:p.rot||0};}
+  const vuelo=s=>{const m=/^([A-Z]{3}|[A-Z0-9]{2})(\d.*)$/.exec(String(s||'').replace(/\s/g,''));return m?m[1]+' '+m[2]:String(s||'').trim();};
+  function pon(id,o){ /* o: {mod,k,sup,x,y,g,col,txt,det,tenue} */
+    let e=AV.get(id);if(!e){const g=el('g',{class:'avv'},capa),r=el('g',{class:'avr'},rot);e={g,r,ha:el('circle',{r:1},g),im:el('image',{},g),rc:el('rect',{rx:5},r),t:el('text',{},r),t2:null};AV.set(id,e);}
+    const ca=/^E\d/.test(id)&&!/^(AV|LA|JA|P5|VE|9R)$/.test(o.k)||/F$|77F|M1F/.test(o.mod)||/^(QT|4C|L7|5X|FX|K4|5Y|D5|AS|CJT|AJT|JOS|MAA|ACL)$/.test(o.k),I=o.mod?imagen(o.k,o.mod,ca):null,d=o.mod?avDe(o.mod,null).d:{l:8,b:8};
+    const lado=I?window.__geoOn?I.lado*SC:Math.max(nodes[id]&&nodes[id].dim?nodes[id].dim.env:42,12)/d.b*I.lado:0,s=[I&&I.u,o.x,o.y,o.g,lado,o.col,o.txt,o.det,o.tenue,o.cl].join('|');
+    e.o=o;e.lado=lado;e.largo=o.mod?(I&&window.__geoOn?d.l*SC:nodes[id]?nodes[id].s:40)/2:0;
+    if(e.s!==s){e.s=s;e.g.style.display=I||!o.mod?'':'none';e.im.style.display=I?'':'none';e.ha.style.fill=o.col;if(!I)e.g.setAttribute('transform','translate('+o.x.toFixed(1)+' '+o.y.toFixed(1)+')');e.g.style.opacity=o.tenue?.55:1;
+      if(I){if(e.u!==I.u){e.u=I.u;e.im.setAttribute('href',I.u);}for(const [a,v] of [['x',-lado/2],['y',-lado/2],['width',lado],['height',lado]])e.im.setAttribute(a,v.toFixed(2));e.g.setAttribute('transform','translate('+o.x.toFixed(1)+' '+o.y.toFixed(1)+') rotate('+o.g.toFixed(1)+')');}
+      e.niv=-1;}
+    e.hay=!!I;return e;}
+  /* rótulos: miden lo mismo en pantalla con cualquier acercamiento; de cerca suman aerolínea y vuelo */
+  function rotula(){const on=window.__geoOn,k=cam.k,niv=k<.19?0:k<.62?1:2,s=1/k;for(const e of AV.values())if(e.o){const v=!on?e.hay:e.o.cl!=='blk'&&(niv<2&&e.o.mod||!e.o.mod);e.ha.style.display=v?'':'none';if(v)e.ha.setAttribute('r',!on?(e.lado/2*.94).toFixed(1):((e.o.mod?niv?10:7.5:4.5)*s).toFixed(1));}
+    rot.style.display=on&&LAY.lbl!==false?'':'none';if(!on)return;
+    nodesG.style.setProperty('--avk',Math.min(3.2,Math.max(.12,.62/k)).toFixed(3));document.body.classList.toggle('conav-lejos',k<.45);
+    for(const e of AV.values()){const o=e.o;if(!o)continue;
+      if(e.niv!==niv){e.niv=niv;const t=niv>1&&o.det?o.txt+' · '+o.det:o.txt;e.t.textContent=t;e.r.style.setProperty('--c',o.col);e.r.setAttribute('class','avr'+(o.tenue?' tab':'')+(o.cl?' '+o.cl:''));e.an=t.length*6.5+11;
+        e.rc.setAttribute('width',e.an);e.rc.setAttribute('height',17);e.rc.setAttribute('x',-e.an/2);e.rc.setAttribute('y',-8.5);e.t.setAttribute('y',4);}
+      const ver=niv&&(o.cl!=='lejos'||niv>1);e.r.style.display=ver?'':'none';if(!ver)continue;
+      /* detrás de la cola, hacia la plataforma; el de una PSN cerrada va adelante, para no tapar a la vecina */
+      const a=o.g*rad,vx=-Math.sin(a),vy=Math.cos(a),sg=o.cl==='blk'?-1:1,q=sg*(o.cl==='blk'?24*SC:e.largo)+sg*(Math.abs(vx)*e.an/2+Math.abs(vy)*8.5+(o.mod?3:7))*s;
+      e.r.setAttribute('transform','translate('+(o.x+vx*q).toFixed(1)+' '+(o.y+vy*q).toFixed(1)+') scale('+s.toFixed(4)+')');}}
+  /* m = aviones por PSN, TB = PSN ocupadas solo por el tablero, col = colores por tipo de operación */
+  function dibuja(m,TB,col,BQ){ult=[m,TB,col,BQ];const van=new Set(),on=!!window.__geoOn;
+    document.body.classList.toggle('conav',!mal);if(mal){capa.replaceChildren();rot.replaceChildren();AV.clear();return;}
+    const uno=(id,a,tenue,op,det)=>{const n=nodes[id];if(!n||!L[id]||n.g.style.display==='none')return;const k=aero(a),[mod,sup]=modelo(a,k,id),q=sitio(id,mod),v=vuelo(a.cs||a.matricula);
+      const nom=NOM[k]||'',e=pon(id,{mod,k,sup,...q,col,tenue,txt:id,det:det||[nom,v&&nom?v.replace(/^[A-Z]{3} |^[A-Z0-9]{2} (?=\d)/,''):v].filter(Boolean).join(' ')||'sin identificar',...{col:op}});van.add(id);n.g.classList.toggle('tv-img',e.hay);};
+    for(const [id,a] of m)uno(id,a,false,a.opcol||col['?']);
+    for(const [id,b] of TB)if(!m.has(id))uno(id,{cs:b.s.v[0],cat:b.cat},true,col[b.tipo]||col['?'],[NOM[deCs(b.s.v[0])],b.s.v[0].replace(/^[A-Z0-9]{2}/,''),'· tablero'].filter(Boolean).join(' '));
+    if(on)for(const [id,q] of BQ)if(nodes[id]&&L[id]&&nodes[id].g.style.display!=='none'){pon(id,{mod:null,x:L[id].x,y:L[id].y,g:L[id].rot||0,col:q.k==='blk'?'#dc2626':'#ea580c',txt:id+(q.k==='blk'?' ✕':' ⚠'),det:q.por[0],cl:'blk'});van.add(id);}
+    /* rodando o en otra parte: el avión solo si la fuente dice hacia dónde apunta (`rumbo`); si no, un punto */
+    if(on)for(const a of ((VIVO.cruce&&VIVO.cruce.aeronaves)||[])){if(a.estado!=='rodando'&&a.estado!=='fuera'||a.lat==null||gaDecide(a,a.cat)==='fuera')continue;const w=ll2w(a.lat,a.lon),k=aero(a),[mod,sup]=a.rumbo==null?[null,0]:modelo(a,k,null),ru=a.estado==='rodando',id='~'+(a.icao||a.cs);
+      pon(id,{mod,k,sup,x:w.x,y:w.y,g:+a.rumbo||0,col:ru?'#0f172a':'#475569',txt:[NOM[k],vuelo(a.cs||a.matricula).replace(NOM[k]?/^[A-Z]{3} /:/^$/,'')].filter(Boolean).join(' ')||'sin identificar',det:ru?'rodando':'',cl:ru?'':'lejos'});van.add(id);}
+    for(const [id,e] of AV)if(!van.has(id)){e.g.remove();e.r.remove();AV.delete(id);if(nodes[id])nodes[id].g.classList.remove('tv-img');}
+    rotula();}
+  /* al terminar de mover o acercar el mapa se acomodan los rótulos */
+  const _gc=window.__geoCam;let kv=0;window.__geoCam=function(){_gc();if(window.__gesto&&window.__gesto())return;if(Math.abs(cam.k-kv)>1e-4){kv=cam.k;rotula();}};
+  /* primera vista: las dos terminales y las remotas, en el espacio que dejan los paneles */
+  function encuadra(){if(!window.__geoOn)return;let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(const id of IDS){if(!L[id]||/^[GE]/.test(id))continue;x1=Math.min(x1,L[id].x);x2=Math.max(x2,L[id].x);y1=Math.min(y1,L[id].y);y2=Math.max(y2,L[id].y);}
+    const cw=vw(),ch=vh(),R=e=>{const q=$(e);if(!q||q.hidden)return null;const r=q.getBoundingClientRect();return r.width&&r.height?r:null;},p=R('tvPanel'),l=R('tvLin');let de=cw-12,ab=ch-70,iz=12,ar=70;
+    if(p){if(p.left>cw*.35&&p.height>ch*.5)de=p.left-12;else if(p.top>ch*.35)ab=Math.min(ab,p.top-10);}if(l&&l.top>ch*.4)ab=Math.min(ab,l.top-10);if(ab-ar<120)ar=10;
+    const m=130,k=clampK(Math.min((de-iz)/(x2-x1+2*m),(ab-ar)/(y2-y1+2*m)));cam.k=k;cam.cx=(x1+x2)/2+(cw/2-(iz+de)/2)/k;cam.cy=(y1+y2)/2+(ch/2-(ar+ab)/2)/k;applyCam();}
+  /* botón para pasar del mapa real al esquema */
+  {const b=document.createElement('button');b.className='tv-ref';b.id='tvReal';const t=()=>{const g=!!window.__geoOn;b.textContent=g?'▦ Ver esquema':'🛰 Ver mapa real';b.title=g?'Cambiar al esquema de posiciones, donde también está el módulo del Swing gate':'Cambiar al mapa real, con la foto del aeropuerto y los aviones en su tamaño';};
+    b.onclick=e=>{e.stopPropagation();const g=!window.__geoOn;setGeo(g,{instant:true});if(g)encuadra();else fitAll();t();};
+    document.querySelector('#tvPanel .tv-tools').append(b);const _sg=setGeo;setGeo=function(...a){_sg(...a);t();ult&&vuelve();};t();}
+  return{dibuja,encuadra,imagen,aero,modelo,AV,HECHO,get mal(){return mal;}};
 })();
 /* ===================== v156: CIUDAD, VÍAS Y MÁSTILES DE LA SIMULACIÓN 3D =====================
    Con los datos reales de 52a: la avenida El Dorado y las demás vías con sus carriles, el viaducto de Salidas, los barrios
