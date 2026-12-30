@@ -1,5 +1,17 @@
 # Historial
 
+## v175 — Guía para pasajeros
+- **Sección nueva «🧳 Guía para pasajeros»**: eliges tu vuelo (o una sala) y la puerta donde estás, y ves la ruta en un mapa, paso a paso, con la hora
+  para empezar a ir a la sala y la hora límite. Está en el menú de inicio y en el Menú de las demás secciones.
+- **Varias rutas para escoger**: la más rápida, sin escaleras, con parada a comer y con parada en el baño. Si el vuelo sale de la otra terminal, incluye
+  el bus gratis.
+- **Tres formas de decir dónde estás**: una puerta, un punto marcado en el mapa o el GPS del teléfono. El GPS se usa solo en ese teléfono: no se guarda ni
+  se envía. Bajo techo falla por varios metros y no sabe el piso, por eso se confirma a mano.
+- **La sala no se adivina**: los datos muestran que un mismo vuelo casi nunca repite sala. Si todavía no la sabes, te lleva a la zona de salas de tu
+  aerolínea y cuenta el tiempo hasta la más lejana.
+- **Supuesto**: los minutos de las filas (se cambian en la pantalla), el tiempo del bus y las horas de los vuelos que calcula el robot. Hay que confirmar
+  la sala y la hora en las pantallas del aeropuerto.
+
 ## v173 — Las PSN 62 a 68, terminadas en todas las vistas
 - **La plataforma 62–68 ya se ve terminada** en el mapa con foto (todas las versiones y Satélite), en Tiempo real y en la Simulación 3D, con el piso
   real: son las losas de la foto de 2025, sin la maquinaria ni las barreras de la obra. Los ejes, límites, barras y números son los del plano de la AIP.

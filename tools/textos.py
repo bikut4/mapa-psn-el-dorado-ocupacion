@@ -168,6 +168,7 @@ def catalogo(R):
         try:de_js(s,en(SEC.get('53' if b.startswith('54-vuelos') or b[:3] in ('53c','52a','52b','52c','52d','52e','52f') and b[:4]!='52b3' else '37' if b[:4]=='52b3' else '54' if b[:3]=='42d' else b[:2],'Otros')))
         except (IndexError,ValueError) as e:print('textos.py: no pude leer',b,'(',e,') — sus textos no salen en la lista')
     saca_html(re.sub(r'/\*@@\w+@@\*/','',leer('src/turno/turno.html')),en('Centro de turno'));de_js(leer('src/turno/turno.js')+leer('src/turno/auto.js'),en('Centro de turno'))
+    saca_html(re.sub(r'/\*@@\w+@@\*/','',leer('src/guia/guia.html')),en('Guía para pasajeros'));de_js(leer('src/guia/plano.js')+leer('src/guia/guia.js'),en('Guía para pasajeros'))
     s=leer('src/vendor/swing-gate.html');a,b=s.index(SWP[0]),s.index(SWP[1])
     saca_html((s[:a]+'{let k=0,nivAntes'+s[b+len(SWP[1]):]).replace(leer('src/textos.js'),''),en('Swing gate'))
     for t in json.loads(leer('src/vendor/estudio-textos.json')):en('Estudio de restricciones')(t)

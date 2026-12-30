@@ -2838,6 +2838,7 @@ body.conav .pos.tv-img .ic{visibility:hidden}
       <button data-m="plat" title="Plataforma y spots" role="menuitem">🛞<span class="mlbl"> Plataforma y spots</span></button>
       <button data-m="sim" title="Simulación 3D y X-Plane" role="menuitem">🎮<span class="mlbl"> Simulación 3D y X-Plane</span></button>
       <button data-m="term" title="Interior de la terminal" role="menuitem">🚶<span class="mlbl"> Interior de la terminal</span></button>
+      <button data-m="guia" title="Guía para pasajeros" role="menuitem">🧳<span class="mlbl"> Guía para pasajeros</span></button>
       <button data-m="notam" title="NOTAM del aeropuerto" role="menuitem">📢<span class="mlbl"> NOTAM del aeropuerto</span></button>
       <button data-m="edit" title="Edición del mapa" role="menuitem">✏️<span class="mlbl"> Edición del mapa</span></button>
       <button data-m="swing" class="m-ext" title="Swing gate" role="menuitem">🚪<span class="mlbl"> Swing gate</span></button>
@@ -4174,7 +4175,7 @@ window.FOTO=FOTO;
 (function(){var a=document.getElementById('sinApp');if(a)a.remove();})(); /* v122: la aplicación sí corre */
 var PAGINA='restr';
 var EN_PLAT=PAGINA==='plat'||PAGINA==='sim'; /* v154: la simulación 3D usa el mismo motor de Plataforma (45, 45c, 48, 48b) */
-var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma',sim:'simulacion',term:'terminal',notam:'notam',turno:'turno'}; /* v151: turno/ es una aplicación aparte (src/turno/), no una sección con mapa */
+var PAG_DIR={inicio:'',restr:'restricciones',ocu:'ocupacion',linea:'linea-del-tiempo',edit:'edicion',vivo:'tiempo-real',plat:'plataforma',sim:'simulacion',term:'terminal',notam:'notam',turno:'turno',guia:'guia'}; /* v151: turno/ es una aplicación aparte (src/turno/), no una sección con mapa */
 var PAG_NOM={restr:'Restricciones',ocu:'Ocupación',linea:'Línea del tiempo',edit:'Edición del mapa',vivo:'Operación en tiempo real',plat:'Plataforma y spots',sim:'Simulación 3D y X-Plane',term:'Interior de la terminal',notam:'NOTAM del aeropuerto'};
 /* v96: la apariencia (psn_v62_ap), los tamaños de la línea (psn_v55_tam) y claro/oscuro ya no son de cada
    página: se eligen en el menú de inicio (o con el botón 🌙) y valen para todas. */
@@ -7302,7 +7303,7 @@ function setModo(m,manual){
     :m==='linea'?'Pestaña de la línea del tiempo: recorre el día y mira avanzar la ocupación en el mapa.'
     :'Pestaña de restricciones: elige posiciones en el mapa y mira qué bloquean.');
 }
-document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>(b.dataset.m==='inicio'||b.dataset.m==='turno'||PAG_EXT[b.dataset.m])?irPagina(b.dataset.m):setModo(b.dataset.m,true));
+document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>(b.dataset.m==='inicio'||b.dataset.m==='turno'||b.dataset.m==='guia'||PAG_EXT[b.dataset.m])?irPagina(b.dataset.m):setModo(b.dataset.m,true));
 applyHud();renderHudList();
 applyHud();renderHudList();
 $('hudFab').onclick=()=>{
