@@ -44,7 +44,10 @@ function busca(q){q=plano(q).trim();const L=VUE||[];if(!q)return L;const j=q.rep
 const accesoDe=v=>v.z==='int'?'AB':NACZ[v.cd]||'D';
 
 /* ---------- salas ---------- */
-const SALAS=[];for(const [g,L] of PL.sitios)if(/^Salas de|^Puertas de/.test(g))for(const [n,x,z,y] of L){const nn=n.replace(/^(Sala|Puerta) /,'').replace(/ \(.*/,'');for(const k of nn.split(' / '))SALAS.push({k,x,z,y,ctl:/^[AB]/.test(k)?'AB':k[0]});}
+const SALAS=[];/* «A1», «C7 / C9», «Salas A9-A y A9-B, piso 1», «Salas D6-A a D6-F, piso 1» */
+function nomSala(n){const t=n.replace(/^(Salas?|Puertas?) /,'').replace(/ \(.*|, piso.*/,''),m=/^(\w+-)([A-Z]) a \1([A-Z])$/.exec(t);if(!m)return t.split(/ \/ | y /);const L=[];for(let c=m[2].charCodeAt(0);c<=m[3].charCodeAt(0);c++)L.push(m[1]+String.fromCharCode(c));return L;}
+for(const [g,L] of PL.sitios)if(/^Salas de|^Puertas de/.test(g))for(const [n,x,z,y] of L){for(const k of nomSala(n))SALAS.push({k,x,z,y,ctl:/^[AB]/.test(k)?'AB':k[0]});}
+SALAS.sort((a,b)=>a.k.localeCompare(b.k,'es',{numeric:true}));
 SALAS.sort((a,b)=>a.k[0]<b.k[0]?-1:a.k[0]>b.k[0]?1:parseInt(a.k.slice(1))-parseInt(b.k.slice(1))||(a.k<b.k?-1:1));
 const salaDe=k=>SALAS.find(s=>s.k===k),opSalas=(sel,solo)=>[['AB','Internacionales, A y B'],['C','Nacionales, C'],['D','Nacionales, D'],['G','Terminal 2, G'],['H','Terminal 2, H']].filter(([c])=>!solo||solo(c)).map(([c,t])=>`<optgroup label="${t}">${SALAS.filter(s=>s.ctl===c).map(s=>`<option value="${s.k}"${s.k===sel?' selected':''}>Sala ${s.k}</option>`).join('')}</optgroup>`).join('');
 

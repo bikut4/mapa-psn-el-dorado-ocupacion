@@ -23,7 +23,7 @@ const RED=(function(){
     PL.raro.forEach((r,k)=>{const n=n0+k;I[n]=Math.round(r.x*2);J[n]=Math.round(r.z*2);Y[n]=r.y;if(r.d){let d=NOM.indexOf(r.d);if(d<0)d=NOM.push(r.d)-1;DO[n]=d;}});
     PL.raro.forEach((r,k)=>{const n=n0+k;for(const m of r.v){const c=Math.max(3,Math.hypot(X(n)-X(m),Z(n)-Z(m)));une(n,m,c);if(m<n0)une(m,n,c);}});
     const A={};for(const [id,x,z,y] of PL.asc)(A[id]=A[id]||[]).push(cerca(x,z,y,60));
-    for(const id in A)if(A[id].length===2&&A[id].every(n=>n>=0)){une(A[id][0],A[id][1],700,1);une(A[id][1],A[id][0],700,1);}
+    for(const id in A){const L=A[id].filter(n=>n>=0);for(let i=0;i<L.length;i++)for(let j=0;j<L.length;j++)if(i!==j&&Y[L[i]]!==Y[L[j]])une(L[i],L[j],700,1);}
     g=new Float32Array(N);pr=new Int32Array(N);ve=new Uint16Array(N);}
   const X=n=>n<PL.n?I[n]*5:PL.raro[n-PL.n].x*10,Z=n=>n<PL.n?J[n]*5:PL.raro[n-PL.n].z*10;
   function cerca(x,z,y,r=250){const a=Math.round(x/5),b=Math.round(z/5),R=Math.ceil(r/5);let m=-1,md=1e9;
