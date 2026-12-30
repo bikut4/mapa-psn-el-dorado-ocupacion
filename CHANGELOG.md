@@ -1,5 +1,18 @@
 # Historial
 
+## v179 — Oficinas, salas VIP y pisos 2, 3 y 4 de la terminal
+- **Oficinas de aerolíneas de los pisos 2, 3 y 4**, detrás de los mostradores internacionales, con su entrada, pasillos, baños, dos ascensores y dos
+  escaleras. Cada oficina tiene su nombre y se puede entrar.
+- **«Ir a…» tiene dos grupos nuevos**: «Atención y autoridades» (objetos perdidos, equipaje perdido, Aerocivil, turismo, notaría, Policía, sillas de
+  ruedas) y «Oficinas de aerolíneas».
+- **Objetos perdidos quedó en el piso 1**, junto a la puerta 1. Antes aparecía en el piso 2, en el hall.
+- **Las salas VIP del piso 3 se recorren por dentro**: Avianca internacional, Avianca nacional y LATAM, con su recibo, ascensores y escaleras.
+- **Escaleras fijas y ascensores** del hall, del muelle D y de Crepes & Waffles, donde los muestra el mapa público de El Dorado.
+- **La línea del piso ya sube y baja en ascensor** cuando el destino lo necesita.
+- **Simulación 3D:** se pueden abrir también los pisos 3 y 4.
+- **Salidas de emergencia:** no se marcó ninguna, porque ninguna fuente pública dice cuáles son. Las escaleras dicen solo «Escalera».
+- **Supuesto:** alturas, muebles y puertas de los pisos nuevos, y el andén hasta Objetos perdidos.
+
 ## v178 — La ruta de la guía, caminada en 3D
 
 - **Botón «🚶 Recorrer esta ruta en 3D» en la guía para pasajeros:** una persona camina sola por dentro de la terminal la misma ruta del mapa, desde la

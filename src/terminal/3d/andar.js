@@ -6,7 +6,7 @@ import {Y47,DY,EMER8,LIBRES,PPU,PUENTE,SALA} from './geo.js';
 import {SERV,BANOS} from './interior.js';
 import {permitidas,cordon,dueno,salaEn} from './separa.js';
 import {EQUIPO} from './revision.js';
-import {Red,Linea,largo,recorta} from './ruta.js';
+import {Red,Linea,largo,recorta,porAscensor} from './ruta.js';
 import {Turno} from './turno.js';
 import {creaViaje} from './viaje.js';
 import {creaMapa} from './mapa.js';
@@ -122,6 +122,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   function paso(dt){if(!on||!yo)return;if(gu){pasoG(dt);return}const T=k=>tec.has(k)?1:0;let ad=T('KeyW')+T('ArrowUp')-T('KeyS')-T('ArrowDown')-mPal.y,la=T('KeyD')-T('KeyA')+mPal.x;
     const giro=T('ArrowRight')-T('ArrowLeft');if(giro){yo.mira-=giro*2*dt;c.ensucia()}
     let l=Math.hypot(ad,la);yo.m=false;let tope=9;const deAuto=auto&&l<.12&&cha.hidden&&linea&&linea.length>1;
+    if(auto&&cha.hidden){const s=porAscensor(linea,yo);if(s){const b=s[1]>yo.y;VJ.lleva(...s);dice(`${b?'Subiste':'Bajaste'} en ascensor al ${NIVEL(s[1])}.`);traza();return}}
     if(deAuto){const D=adel(yo.q>4?.15:.75),X=D[0]-yo.x,Zz=D[2]-yo.z,g=Math.atan2(X,Zz),d=Math.atan2(Math.sin(g-yo.mira),Math.cos(g-yo.mira));if(largo(linea)>.7){yo.mira+=d*(1-Math.exp(-dt*3.2));const g2=g-yo.mira;ad=Math.cos(g2);la=-Math.sin(g2);l=1;tope=Math.max(.02,Math.hypot(X,Zz))}}else if(auto&&l>.5){auto=false;boton()}
     for(const q of E.TR.cintasP)if(yo.x>q[0]&&yo.x<q[1]&&yo.z>q[2]&&yo.z<q[3]&&Math.abs(yo.y-q[4])<.5){M.anda(yo,q[5]*.75*dt,0);c.ensucia()}
     if(l>.12){if(l>1){ad/=l;la/=l;l=1}yo.mira-=mPal.x*Math.abs(mPal.x)*1.25*dt; /* con un solo dedo también se voltea */

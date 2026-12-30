@@ -56,6 +56,18 @@ def matriz():
     # metros X (oriente) = a·E·x − b·E·z + ox;  Z (sur) = b·E·x + a·E·z + oz;  origen en (7000, 4300) del mapa
     return {'a':a*E,'b':b*E,'ox':ox,'oz':oz,'lon0':G['lon0']+(7000/G['S']+G['EMIN'])/G['KX'],'lat0':G['lat0']+(G['NMAX']-4300/G['S'])/G['KY'],'KX':G['KX'],'KY':G['KY']}
 def arma(o):
+    # el piso 4 (oficinas de aerolíneas) no va en la guía: ahí no hay salas ni servicios para quien va a viajar
+    A4=30;fuera={i for i,n in enumerate(o['nodos']) if n[2]>A4}
+    if fuera:
+        q,k={},0
+        for i in range(len(o['nodos'])+len(o['raro'])):
+            if i not in fuera:q[i]=k;k+=1
+        o['nodos']=[n for i,n in enumerate(o['nodos']) if i not in fuera]
+        for r in o['raro']:r['v']=[q[v] for v in r['v'] if v in q]
+        o['puertas']={d:[q[v] for v in L if v in q] for d,L in o['puertas'].items()}
+        o['no']=[q[v] for a,b in zip(o['no'][::2],o['no'][1::2]) if a in q and b in q for v in (a,b)]
+    o['asc']=[a for a in o['asc'] if a[3]<=A4];o['tiendas']=[t for t in o['tiendas'] if t[4]<=A4];o['banos']=[b for b in o['banos'] if b[2]<=A4]
+    o['sitios']=[[g,[s for s in L if s[3]<=A4]] for g,L in o['sitios']]
     N=o['nodos'];orden=sorted(range(len(N)),key=lambda k:(N[k][2],N[k][1],N[k][0]));nuevo=[0]*len(N)
     for q,k in enumerate(orden):nuevo[k]=q
     n0=len(N);mv=lambda k:nuevo[k] if k<n0 else k
@@ -67,7 +79,7 @@ def arma(o):
         else:ult=[y,j,i,1];T.append(ult)
     red=base64.b64encode(zlib.compress(b''.join(struct.pack('<hhhh',*t) for t in T),9)).decode()
     # muros por piso: lo que corta a la altura del pecho
-    niv=[(0,-1,2.5),(1,3,6.9),(2,7,11.5),(3,12,18)];Y=[0,4.7,8.7,13.7];mu={k:[] for k,_,_ in niv}
+    niv=[(0,-1,2.5),(1,3,6.9),(2,7,11.5),(3,12,15.5)];Y=[0,4.7,8.7,13.7];mu={k:[] for k,_,_ in niv}
     for r,a,b,f in o['muros']:
         for k,_,_ in niv:
             if a<Y[k]+1.1 and b>Y[k]+1:
