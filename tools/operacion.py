@@ -115,16 +115,17 @@ class Tierra:
             self.ev.append(dict(k=k, icao=a['icao'], cs=a.get('cs', ''), t0=int(t0), t1=int(t1), m=round(a.get('dm', 0)), **x))
 
     def parquea(self, a, t, psn):
-        """El avión quedó quieto en una PSN desde t."""
+        """El avión quedó quieto en una PSN desde t.  q = dónde paró: la aplicación elige con el tipo de avión (psnMed)."""
+        q = [round(a['la'], 5), round(a['lo'], 5)]
         if a.get('ater'):
-            self.anota('in', a, a['ater'], t, psn=psn)
+            self.anota('in', a, a['ater'], t, psn=psn, q=q)
         elif a.get('de') and a['de'] != psn and a.get('sal'):
-            self.anota('rem', a, a['sal'], t, de=a['de'], psn=psn)
+            self.anota('rem', a, a['sal'], t, de=a['de'], psn=psn, q=q)
         for x in self.ater:
             if x['icao'] == a['icao'] and x['t'] == a.get('ater'):
-                x['psn'] = psn
+                x['psn'], x['q'] = psn, q
         a['psn'], a['pla'], a['plo'] = psn, a['la'], a['lo']
-        for k in ('ater', 'sal', 'de', 'dm'):
+        for k in ('ater', 'sal', 'de', 'dm', 'dq'):
             a.pop(k, None)
 
     def ve(self, t, ic, cs, la, lo, suelo, kt):
@@ -138,11 +139,11 @@ class Tierra:
         if not suelo:
             if not nuevo and not a['aire'] and hueco <= 240:            # despegó
                 m = (a['t'] + t) // 2
-                self.desp.append({'icao': ic, 'cs': cs or a.get('cs', ''), 't': m, 'psn': a.get('de') or a.get('psn') or ''})
+                self.desp.append({'icao': ic, 'cs': cs or a.get('cs', ''), 't': m, 'psn': a.get('de') or a.get('psn') or '', **({'q': a['dq']} if a.get('dq') else {})})
                 if a.get('de') and a.get('sal'):
                     a['cs'] = cs or a.get('cs', '')
-                    self.anota('out', a, a['sal'], m, psn=a['de'])
-            for k in ('psn', 'pla', 'plo', 'ater', 'sal', 'de', 'dm', 'q', 'ql', 'qo'):
+                    self.anota('out', a, a['sal'], m, psn=a['de'], **({'q': a['dq']} if a.get('dq') else {}))
+            for k in ('psn', 'pla', 'plo', 'ater', 'sal', 'de', 'dm', 'dq', 'q', 'ql', 'qo'):
                 a.pop(k, None)
         else:
             if not nuevo and a['aire'] and hueco <= 300:                # aterrizó
@@ -151,11 +152,12 @@ class Tierra:
             elif not nuevo and not a['aire'] and (a.get('ater') or a.get('de')):
                 a['dm'] = a.get('dm', 0) + metros(la, lo, a['la'], a['lo'])
                 if hueco > 600:                                         # se dejó de ver: ya no sirve para medir
-                    for k in ('ater', 'sal', 'de', 'dm'):
+                    for k in ('ater', 'sal', 'de', 'dm', 'dq'):
                         a.pop(k, None)
             if a.get('psn') and metros(la, lo, a['pla'], a['plo']) > 40:    # salió de su PSN
                 if hueco <= 240:
                     a['de'], a['sal'], a['dm'] = a['psn'], a['t'], metros(la, lo, a['pla'], a['plo'])
+                    a['dq'] = [round(a['pla'], 5), round(a['plo'], 5)]
                 for k in ('psn', 'pla', 'plo', 'q'):
                     a.pop(k, None)
             if kt < QUIETO_KT:
@@ -214,7 +216,7 @@ def mide(hdr, ahora):
     for x in E['ater']:
         a = T.st.get(x['icao']) or {}
         if not x['psn'] and a.get('psn') and not a['aire']:
-            x['psn'] = a['psn']
+            x['psn'], x['q'] = a['psn'], [round(a['pla'], 5), round(a['plo'], 5)]
     guarda('medidas/estado.json', E)
     lim = mas(fecha(ahora), -GUARDA_DIAS)
     for f in os.listdir(os.path.join(OUT, 'medidas')):
@@ -306,7 +308,7 @@ def espera(dias, para, k):
         m = [x[0] for x in v.values()]
         md = statistics.median(m)
         o.append([cs, int(base + md * 60), round(p, 2), round(max(5, statistics.median(abs(x - md) for x in m) * 1.5)),
-                  comun(x[1][3] for x in v.values()), comun(x[1][4] for x in v.values())])
+                  comun(x[1][3] for x in v.values() if x[1][3] != 'SKBO'), comun(x[1][4] for x in v.values())])
     return sorted(o, key=lambda x: x[1])
 
 

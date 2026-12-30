@@ -2645,3 +2645,61 @@ dialog.cg::backdrop{background:rgba(2,6,23,.55)}
 /* ===== v167: hangares en la simulación ===== */
 .sim-hg{display:flex;align-items:center;gap:8px;flex:1 0 100%;margin:6px 0;font-weight:700;color:var(--text-primary)}
 .sim-hg select{flex:1;min-width:0;min-height:40px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-weight:500}
+
+/* ===== v169: teléfono y tableta: botones que se tapaban, tamaño para el dedo y horizontal más despejado ===== */
+/* teléfono vertical: el botón ◉ tapaba la guía ⓘ */
+@media (orientation:portrait) and (max-width:760px){body.hud-fab-on .search-row{margin-right:46px}}
+@media (pointer:coarse){
+  .tema-fab{width:38px;height:38px}
+  .zpill{min-height:36px}
+  .ley-bar .ly-tog{min-width:36px;min-height:30px;justify-content:center}
+  :is(.tv-tools,.tv-lin .lin-row) button{min-height:38px;min-width:38px}
+  .tv-tabs button{min-height:40px}
+  #plTodo,#ntTodo{min-height:38px;padding-inline:12px}
+  #plsAtr,#plsAde,button.solo-sim{min-width:36px}
+}
+/* horizontal con panel al lado (Tiempo real, Plataforma, NOTAM): los botones van en una sola fila de íconos */
+@media (orientation:landscape) and (min-width:560px){
+  :root body:is(.pag-vivo,.pag-plat,.pag-notam) .hud{--ladop:min(380px,34vw);left:auto;right:calc(var(--ladop) + 20px);bottom:auto;width:auto;max-width:none;
+    flex-direction:row;align-items:flex-start;gap:6px;padding:max(10px,env(safe-area-inset-top)) 0 0;overflow:visible}
+  body:is(.pag-vivo,.pag-plat,.pag-notam) .hud .quick-row{flex-wrap:nowrap;padding:0}
+  body:is(.pag-vivo,.pag-plat,.pag-notam) #quickRow .plbl,body:is(.pag-vivo,.pag-plat,.pag-notam) #quickRow .qsep{display:none!important}
+  body:is(.pag-vivo,.pag-plat,.pag-notam) #quickRow .icon-btn.pill{width:42px;height:42px;padding:0;justify-content:center;border-radius:14px}
+  body:is(.pag-vivo,.pag-plat,.pag-notam) .hud .icon-btn{width:42px;height:42px}
+  body:is(.pag-vivo,.pag-plat,.pag-notam):not(.hud-off) .ley-bar{right:calc(min(380px,34vw) + 215px)}
+}
+@media (orientation:landscape) and (min-width:560px) and (max-width:899px){
+  :root body:is(.pag-vivo,.pag-plat,.pag-notam) .hud{--ladop:min(330px,46vw)}
+  body:is(.pag-vivo,.pag-plat,.pag-notam):not(.hud-off) .ley-bar{right:calc(min(330px,46vw) + 215px)}
+}
+/* teléfono acostado: Capas, Ajustes y Filtros van como ícono para que el Menú no los tape */
+@media (orientation:landscape) and (max-height:520px){
+  #quickRow :is(#openLayers,#openCfg,#toggleFilters) .plbl{display:none}
+  .hint{left:calc((100vw - min(42vw,340px))/2)}
+}
+/* Línea del tiempo en tableta: la fecha no se monta en el panel y los nombres de las fuentes se leen completos */
+:root body.lt-on .fecha-vis{left:calc((100vw - var(--lt-side))/2);max-width:calc(100vw - var(--lt-side) - 20px)}
+@media (max-width:1199px){
+  body.lt-on .lt-side .lin-src{flex-wrap:wrap}
+  body.lt-on .lt-side .lin-src button{flex:1 1 30%;min-height:38px;overflow:visible}
+  body.lt-on .lt-side .lin-kpi i{letter-spacing:0;padding-inline:6px;overflow-wrap:anywhere;font-size:calc(.6rem * var(--lin-fs,1))}
+}
+@media (orientation:landscape) and (min-width:560px){
+  :root body.pag-vivo .hud .sec-sel{flex:none;width:auto;max-width:190px;height:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.pag-vivo:not(.hud-off) .ley-bar{right:calc(min(380px,34vw) + 320px)}
+}
+@media (orientation:landscape) and (max-height:520px){
+  :root body.pag-vivo .hud .sec-sel{width:42px;padding:0 0 0 11px;text-overflow:clip}
+  body.pag-vivo:not(.hud-off) .ley-bar{right:calc(min(330px,46vw) + 170px)}
+  :root body.pag-ocu .fecha-vis{left:calc((100vw - min(42vw,340px))/2)}
+}
+/* teléfono: la fila de la línea de Tiempo real cabe en un renglón */
+@media (max-width:480px){.tv-lin .lin-row{flex-wrap:nowrap}:root body .tv-lin .lin-row button{min-width:34px;padding-inline:5px;flex:none}.tv-lin .lin-row b{min-width:0;flex:1}}
+/* con un panel abierto, la fecha y el aviso «Toca un avión» no se montan encima */
+body:has(:is(.layers-panel,.ocu-panel,.psn-panel).open) .hint{opacity:0!important;pointer-events:none}
+@media (max-width:1199px){:root body.pag-ocu:has(#ocuPanel.open) .fecha-vis{display:none}}
+/* teléfono: el final de cada panel se puede leer por encima del botón Menú */
+@media (max-width:760px){:is(.layers-panel,.ocu-panel,.psn-panel) .lp-body{padding-bottom:76px}}
+@media (max-width:480px){:root body .tv-lin .lin-row{flex-wrap:nowrap}:root body .tv-lin .lin-row :is(#tvLinT,b){flex:1 1 0;min-width:0;font-size:.72rem}}
+.pln-viejo{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--gold-soft);color:var(--text-primary);font-size:.82rem;line-height:1.35}
+.pln-viejo[hidden],#plNot.no .pln-viejo{display:none}.pln-viejo a{color:var(--primary);font-weight:700;white-space:nowrap}

@@ -230,7 +230,7 @@ var NOTAM=(function(){
     const pide=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
       try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store',signal:c.signal});return r.ok?await r.json():null;}catch(e){return null;}finally{clearTimeout(t);}};
     const x=(await Promise.all([/^https?:$/.test(location.protocol)?'../data/notam.json':RAMA+'main/data/notam.json',RAMA+'notam/notam.json'].map(pide))).filter(Boolean);
-    return x.map(renueva).some(Boolean)?'nueva':x.length?'igual':'sin';}
+    const l0=JSON.stringify(EMBN.lista),c=x.map(renueva).some(Boolean);return c?(JSON.stringify(EMBN.lista)===l0?'estado':'nueva'):x.length?'igual':'sin';}
   /* v144: NOTAM que siguen vigentes pero cuya serie no viene en los archivos leídos (p. ej. la D): no se pueden dar por
      cancelados, así que se conservan.  r = lo que devolvió lista() */
   function sigue(antes,r,t){const S=new Set([...r.lista.map(x=>x.n),...r.fuera,...r.malos].map(n=>n[0])),ya=new Set([...r.lista.map(x=>x.n),...r.baja]);
@@ -239,5 +239,7 @@ var NOTAM=(function(){
   function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}
   const pide=(tp,t0,t1)=>{const o=[];for(const n of todos()){if(n.ef!=='cerrada'&&n.ef!=='limitada')continue;
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
-  return{trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
+  /* v169: días que tiene la lista que se está usando (la del usuario o la incluida); null si no se sabe */
+  function edad(){const s=estado(),t=s.mio?s.mio.ts:Date.parse(s.emb.act||s.emb.consulta)/1000;return isFinite(t)?(Date.now()/1000-t)/86400:null;}
+  return{edad,trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
 })();

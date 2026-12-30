@@ -46,14 +46,15 @@ function rdCompleta(F){
   for(const [L,k] of [[T.ater,'A'],[T.desp,'D']])for(const y of rdL(L)){const cs=rdCs(y.cs);if(!y.icao||!y.t)continue;
     const f=halla(k,M(y.icao),y.t,30)||(/^[A-Z]{3}\d/.test(cs)?nueva(k,cs,y.icao,y.t):null);if(!f)continue;
     if(k==='A'){f.ld=y.t;f.ti=y.t+rin;}else{f.tk=y.t;f.to=y.t-rout;}
-    if(P[y.psn])f.psn=y.psn;}
+    if(P[y.psn])f.psn=psnMed(y.psn,y.q,cs,f.m);}
   /* 2. recorridos medidos: a qué hora paró en la PSN, a qué hora salió de ella y los remolques */
   let nMed=0;
   for(const d in RDAT.med)for(const e of RDAT.med[d].ev){const mat=M(e.icao);
-    if(e.k==='rem'){if(P[e.psn])F.push({k:'T',f:d,mat,tt:e.t0,psn:e.psn,po:P[e.de]?e.de:''});continue;}
+    if(e.k==='rem'){if(P[e.psn]){const c=(por.A[mat]||[]).concat(por.D[mat]||[])[0]||{},m=c.m,cs=c.vin||c.v||e.cs,a=psnMed(e.psn,e.q,cs,m),de=P[e.de]?psnMed(e.de,null,cs,m):'';
+      if(a!==de)F.push({k:'T',f:d,mat,tt:e.t0,psn:a,po:de});}continue;}
     const f=e.k==='in'?halla('A',mat,e.t0,30):e.k==='out'?halla('D',mat,e.t1,30):null;if(!f)continue;nMed++;
     if(e.k==='in'){f.ld=e.t0;f.ti=e.t1;}else{f.tk=e.t1;f.to=e.t0;}
-    if(P[e.psn])f.psn=e.psn;}
+    if(P[e.psn])f.psn=psnMed(e.psn,e.q,f.k==='A'?f.vin:f.v,f.m);}
   RDAT.nMed=nMed;
   /* 3. los que siguen parqueados en la última foto: no se van antes de esa hora */
   const ultA={},ultD={};for(const f of F){if(f.k==='A'&&!(ultA[f.mat]&&ultA[f.mat].ld>f.ld))ultA[f.mat]=f;if(f.k==='D'&&!(ultD[f.mat]>f.tk))ultD[f.mat]=f.tk;}
@@ -107,7 +108,7 @@ function linBuildFotos(){
   const paso=900,t0=Math.floor(L[0].e/paso)*paso,n=Math.floor((L[L.length-1].e-t0)/paso)+1,abre=new Map(),st=[];
   const ix=e=>Math.floor((e-t0)/paso),HUECO=100*60;
   for(const f of L){const v=new Map();
-    for(const r of f.a){if((r[4]||0)>=VIVO_QUIETO||r[2]==null||vivoNoAvion({cs:r[1]}))continue;const u=vivoPsn(r[2],r[3],r[1]);if(u.dist>VIVO_CERCA)continue;
+    for(const r of f.a){if((r[4]||0)>=VIVO_QUIETO||r[2]==null||vivoNoAvion({cs:r[1]}))continue;const u=vivoPsn(r[2],r[3],r[1],perModelo(r[5]));if(u.dist>VIVO_CERCA)continue;
       const y=v.get(u.psn);if(!y||y.r[6]&&!r[6]||y.r[6]===r[6]&&u.dist<y.d)v.set(u.psn,{r,d:u.dist});}
     for(const [psn,{r}] of v){const s=abre.get(psn);
       if(s&&s.icao===r[0]&&f.e-s.ult<=HUECO){s.ult=f.e;if(r[1]&&r[1]!==s.cs)s.cs=r[1];if(r[5])s.tipo=r[5];if(r[8]!=null)s.intl=r[8];continue;}

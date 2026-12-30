@@ -46,12 +46,12 @@ const durMin=c=>(S.cfg.real!==0&&enPsn(c)||perEstCorta(c))*60;
 
 /* ---------- armar lo que se sabe ---------- */
 const auCat=(tipo,cs,op)=>{const k=tipo?perModelo(tipo):'',m=modelGroups[k]?k:'';return{m,cat:catOf(m)||catOf(k)||catDe({vuelo:'',cs,op})};};
-const auOp=(cs,ap)=>opCs({cs,intl:ap?!/^SK/.test(ap):undefined});
+const auOp=(cs,ap)=>opCs({cs,intl:ap&&ap!=='SKBO'?!/^SK/.test(ap):undefined});
 function auArma(t,b){
   const A=[],T=AU.t||{},fresco=T.epoch&&t-T.epoch<2*H,dd=AU.it?Object.values(AU.it.dias):[],rot=AU.it&&AU.it.rot||{};
   const por=(cs,icao,x,h)=>A.find(a=>(icao&&a.icao===icao||cs&&a.cs===cs)&&Math.abs(a.x-x)<h*H);
   /* llegadas, de lo más seguro a lo menos seguro */
-  for(const y of lista(T.ater))if(ck(y.cs)||y.icao)A.push({cs:ck(y.cs),icao:y.icao,x:y.t,est:'tierra',psn:P[y.psn]?y.psn:'',o:'',tipo:''});
+  for(const y of lista(T.ater))if(ck(y.cs)||y.icao)A.push({cs:ck(y.cs),icao:y.icao,x:y.t,est:'tierra',psn:P[y.psn]?y.psn:'',q:y.q,o:'',tipo:''});
   for(const v of LV.epoch&&t-LV.epoch<H?LV.l:[]){let a=A.filter(y=>y.icao===v.icao&&y.x<LV.epoch).sort((p,q)=>q.x-p.x)[0];
     if(!a){a={cs:'',icao:v.icao,x:(v.desde||LV.epoch)-roda('in'),o:'',tipo:''};A.push(a);}
     a.vivo=v;a.est='psn';a.psn=v.psn;a.t0=Math.min(v.desde||LV.epoch,LV.epoch);if(a.t0<a.x)a.t0=a.x+roda('in');}
@@ -62,7 +62,7 @@ function auArma(t,b){
     if(a){a.o=a.o||o;a.tipo=a.tipo||tipo;a.p=p;a.hx=x;continue;}
     if(x>t-35*60&&x<b)A.push({cs:k,icao:'',x,est:'hab',p,mm,o,tipo});}
   /* salidas */
-  const D=[];for(const y of lista(T.desp))D.push({cs:ck(y.cs),icao:y.icao,x:y.t,es:'real',psn:P[y.psn]?y.psn:'',o:'',tipo:''});
+  const D=[];for(const y of lista(T.desp))D.push({cs:ck(y.cs),icao:y.icao,x:y.t,es:'real',psn:P[y.psn]?y.psn:'',q:y.q,o:'',tipo:''});
   for(const d of dd)for(const [cs,x,p,mm,o,tipo] of lista(d.sa)){const k=ck(cs),a=D.find(y=>y.cs===k&&Math.abs(y.x-x)<6*H);if(a){a.o=a.o||o;a.tipo=a.tipo||tipo;a.hx=x;continue;}
     if(x>t-20*60&&x<b+2*H)D.push({cs:k,icao:'',x,es:'hab',p,mm,o,tipo});}
   D.sort((p,q)=>p.x-q.x);A.sort((p,q)=>p.x-q.x);
@@ -86,12 +86,12 @@ function auArma(t,b){
     if(real&&t1<=t0)t1=t0+300;
     if(!v&&!d&&a.est==='tierra'&&t>t0+durMin(g.cat)+90*60)continue; /* ni se ve ni se sabe de su salida: ya se habrá ido */
     const gen=!/^[A-Z]{3}\d/.test(cs)&&!vuelo(cs);
-    o.push({v:gen?'':fv(cs),vs:d?fv(d.cs):'',kl:gen?'':cs,ks:d?d.cs:'',icao:a.icao||(d&&d.icao)||'',mat:(v&&v.matricula)||a.mat||(gen?cs:''),m:g.m,cat:g.cat,op,psn:a.psn||(real&&d.psn)||'',t0,t1,sup:real?0:1,est:a.est,es:d?d.es:'',p:a.p||0,
-      r0:a.est==='psn'||a.est==='tierra'?t0:0,r1:real?t1:0,rp:a.psn||'',nota:[a.o&&'de '+a.o,d&&d.o&&'a '+d.o].filter(Boolean).join(', ')});}
+    o.push({v:gen?'':fv(cs),vs:d?fv(d.cs):'',kl:gen?'':cs,ks:d?d.cs:'',icao:a.icao||(d&&d.icao)||'',mat:(v&&v.matricula)||a.mat||(gen?cs:''),m:g.m,cat:g.cat,op,psn:(v&&a.psn)||psnMed(a.psn,a.q,cs,g.m)||(real&&psnMed(d.psn,d.q,cs,g.m))||'',t0,t1,sup:real?0:1,est:a.est,es:d?d.es:'',p:a.p||0,
+      r0:a.est==='psn'||a.est==='tierra'?t0:0,r1:real?t1:0,rp:(v&&a.psn)||psnMed(a.psn,a.q,cs,g.m)||'',nota:[a.o&&'de '+a.o,d&&d.o&&'a '+d.o].filter(Boolean).join(', ')});}
   /* salidas sin llegada conocida: el avión ya estaba aquí (durmió en Bogotá o llegó sin señal) */
   for(const d of D){if(d.a||d.es==='real'&&d.x<t-H)continue;const op=auOp(d.cs,d.o),g=auCat(d.tipo,d.cs,op),t1=r5(d.x-roda('out')),real=d.es==='real';
     if(!/^[A-Z]{3}\d/.test(d.cs)||op==='ga'||t1<t-H)continue;
-    o.push({v:'',vs:fv(d.cs),kl:'',ks:d.cs,icao:d.icao||'',mat:'',m:g.m,cat:g.cat,op,psn:real&&d.psn||'',t0:t1-ANT[g.cat]*60,t1,sup:real?0:1,est:'',es:d.es,p:d.p||0,r0:0,r1:real?t1:0,rp:'',nota:d.o?'a '+d.o:''});}
+    o.push({v:'',vs:fv(d.cs),kl:'',ks:d.cs,icao:d.icao||'',mat:'',m:g.m,cat:g.cat,op,psn:real&&psnMed(d.psn,d.q,d.cs,g.m)||'',t0:t1-ANT[g.cat]*60,t1,sup:real?0:1,est:'',es:d.es,p:d.p||0,r0:0,r1:real?t1:0,rp:'',nota:d.o?'a '+d.o:''});}
   return o.filter(x=>x.t1>t-H&&x.t0<b);}
 
 /* ---------- pasarlo al plan sin tocar lo que hizo el usuario ---------- */

@@ -39,7 +39,7 @@ window.fechaVista=function(x){FV_PROPIO=x==null?null:x;try{fvPinta();}catch(e){}
         const D=PERD,rg=fvRango(D.t0,D.t0+(D.nDias-1)*86400);
         return PERI>=0?['🕘 Momento',fvLarga(D.t0+PERI*D.paso)+' · periodo '+rg]:['📅 Periodo',rg];
       }
-      if(OCU&&OCU.adsb_epoch)return['📷 Foto del',fvLarga(OCU.adsb_epoch)];
+      if(OCU&&OCU.adsb_epoch)return[OCU.vivo?'🔴 En vivo':'📷 Foto del',fvLarga(OCU.adsb_epoch)];
     }
     return null;
   }

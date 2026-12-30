@@ -6,13 +6,26 @@
 const VIVO_URL='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado-ocupacion/envivo/envivo.json';
 const VIVOK='psn_v83_vivo';
 const VIVO={on:false,os:null,op:null,opNom:'',opUrl:'',t:null,base:null,cruce:null,err:''};
-try{Object.assign(VIVO,JSON.parse(localStorage.getItem(VIVOK)||'{}'),{t:null,base:null,cruce:null,err:''});}catch(e){}
+/* v169: Ocupación arranca en vivo mientras el usuario no lo apague */
+try{VIVO.on=PAGINA==='ocu';Object.assign(VIVO,JSON.parse(localStorage.getItem(VIVOK)||'{}'),{t:null,base:null,cruce:null,err:''});}catch(e){}
 const vivoGuarda=()=>{try{localStorage.setItem(VIVOK,JSON.stringify({on:VIVO.on,op:VIVO.op,opNom:VIVO.opNom,opUrl:VIVO.opUrl}));}catch(e){}};
 const VIVO_QUIETO=3,VIVO_EN=45,VIVO_CERCA=90;   /* nudos; metros al centro de la PSN */
 
 /* v114: si el avión queda entre varias PSN (a menos de VIVO_ENTRE m de la más cercana), se elige
    primero la F para JA/VE/9R, luego la de contacto y luego la más cercana */
 const VIVO_ENTRE=20;
+/* v159: qué PSN admiten ese avión (un ATR no está en un puente, la carga está en las E); null = no se sabe */
+function vivoCod(cs){try{return cs?codeOf({cs:String(cs).trim().toUpperCase()}):null;}catch(e){return null;}}
+function vivoVa(cs,mod){const c=vivoCod(cs),cg=!!(c&&AL[c]&&AL[c].type==='cargo'),m=mod&&modelGroups[mod]?mod:null;
+  return m?id=>psnVa(id,catOf(m),m,cg):cg?id=>/^E/.test(id):null;}
+/* v169: PSN que midió el robot (la más cercana, sin mirar el avión) -> la que de verdad admite ese avión.
+   Con la coordenada donde paró se busca otra vez; sin ella, la vecina más cercana que lo admita, a 60 m o menos. */
+function psnMed(id,pos,cs,mod){
+  if(!P[id])return'';
+  if(Array.isArray(pos)&&pos[0]!=null){const u=vivoPsn(pos[0],pos[1],cs,mod);if(u.psn&&u.dist<=VIVO_CERCA)return u.psn;}
+  const va=vivoVa(cs,mod),o=GEO.pos[id];if(!va||va(id)||!o)return id;
+  let b=id,d=60*SC;for(const k in GEO.pos){const p=GEO.pos[k];if(!p||!P[k]||k===id)continue;const x=Math.hypot(p.x-o.x,p.y-o.y);if(x<=d&&va(k)){d=x;b=k;}}
+  return b;}
 function vivoPsn(lat,lon,cs,mod){
   const w=ll2w(lat,lon),L=[];let m0=null;
   for(const id in GEO.pos){const p=GEO.pos[id];if(!p||!P[id])continue;
@@ -20,11 +33,10 @@ function vivoPsn(lat,lon,cs,mod){
   if(!m0)return{psn:null,dist:1e9};
   if(!L.length)L.push(m0);else if(L.length>1)L.sort((a,b)=>a[1]-b[1]);
   const d0=L[0][1];
-  let cod=null;try{cod=cs?codeOf({cs:String(cs).trim().toUpperCase()}):null;}catch(e){}
+  const cod=vivoCod(cs);
   let cerca=L.filter(x=>x[1]<=d0+VIVO_ENTRE&&x[1]<=VIVO_CERCA);
-  /* v159: entre las cercanas, solo las que admiten ese avión (un ATR no está en un puente, la carga está en las E) */
-  if(cerca.length){const cg=cod&&AL[cod]&&AL[cod].type==='cargo',m=mod&&modelGroups[mod]?mod:null,va=x=>m?psnVa(x[0],catOf(m),m,cg):!cg||/^E/.test(x[0]);
-    if(m||cg){const b=cerca.filter(va);cerca=b.length?b:L.filter(x=>x[1]<=VIVO_CERCA&&va(x)).slice(0,1).concat(cerca).slice(0,1);}}
+  const va=vivoVa(cs,mod);
+  if(cerca.length&&va){const b=cerca.filter(x=>va(x[0]));cerca=b.length?b:L.filter(x=>x[1]<=VIVO_CERCA&&va(x[0])).slice(0,1).concat(cerca).slice(0,1);}
   if(cerca.length>1)cerca.sort((a,b)=>prefF(cod,a[0])-prefF(cod,b[0])||(isContactPos(a[0])?0:1)-(isContactPos(b[0])?0:1)||a[1]-b[1]);
   const b=cerca.length?cerca[0]:L[0];
   return {psn:b[0],dist:Math.round(b[1])};
@@ -110,6 +122,8 @@ function vivoCruza(){
   return {aeronaves:res.concat(mov),cnt,nOs:os.length,nOp:op.length};
 }
 function vivoAplica(){
+  /* v169: sin internet en Ocupación se queda la foto incluida, en vez de un mapa vacío */
+  if(PAGINA==='ocu'&&!VIVO.os&&!VIVO.op&&!(VIVO.fr&&VIVO.fr.aeronaves)){vivoPinta();return;}
   if(!VIVO.base)VIVO.base=OCU;
   const c=vivoCruza();VIVO.cruce=c;
   const e=VIVO.os&&VIVO.os.epoch;
@@ -118,7 +132,7 @@ function vivoAplica(){
     adsb_epoch:e||VIVO.base.adsb_epoch,
     adsb_hora_local:(VIVO.os&&VIVO.os.hora_local)||(VIVO.op?'archivo de OPAIN':VIVO.base.adsb_hora_local),
     fuentes:[{nombre:(VIVO.os&&VIVO.os.fuente)||'OpenSky Network (ADS-B)'}].concat(VIVO.op?[{nombre:'ADS-B de OPAIN'+(VIVO.opNom?' ('+VIVO.opNom+')':'')}]:VIVO.os&&VIVO.os.red2?[{nombre:VIVO.os.red2.fuente}]:[]).concat((VIVO.base.fuentes||[]).slice(1)),
-    vivo:true});
+    vivo:true},ocuAlDia());
   renderOcu();render();vivoPinta();
 }
 function vivoApaga(){
@@ -135,8 +149,8 @@ async function vivoTrae(aviso){
   vivoAplica();
   if(aviso)toast(VIVO.err?'No se pudo traer todo: '+VIVO.err:'En vivo: '+(OCU.adsb_hora_local||''),!!VIVO.err);
 }
-function vivoEnciende(){
-  VIVO.on=true;vivoGuarda();vivoTrae(true);
+function vivoEnciende(callado){
+  VIVO.on=true;vivoGuarda();vivoTrae(callado!==true);
   clearInterval(VIVO.t);VIVO.t=setInterval(()=>{if(!document.hidden)vivoTrae(false);},60000);
 }
 const VIVO_TXT={ambas:'Coinciden',distinto:'Avión distinto',solo_os:'Solo OpenSky',solo_op:'Solo OPAIN'};
@@ -154,7 +168,7 @@ function vivoPinta(){
     'OpenSky: '+(VIVO.os?esc(VIVO.os.hora_local)+(edad!=null?' (hace '+edad+' min)':''):'sin datos')+
     ' · '+(VIVO.op?'OPAIN: '+VIVO.op.length+' aviones'+(VIVO.opNom?' ('+esc(VIVO.opNom)+')':''):VIVO.os&&VIVO.os.red2?esc(vivoN2())+': '+esc(VIVO.os.red2.hora_local)+', '+(VIVO.os.red2.aeronaves||[]).length+' aviones':'segunda red: sin datos')+
     (VIVO.err?'<br><span class="vivo-err">'+esc(VIVO.err)+'</span>':'')+
-    (edad!=null&&edad>20?'<br><span class="vivo-err">La foto de OpenSky tiene más de 20 min: el robot pudo quedarse sin consultas del día.</span>':'');
+    (edad!=null&&edad>20?'<br><span class="vivo-err">La foto de OpenSky tiene más de 20 min: el robot está entre una tanda y otra.</span>':'');
   $('vivoLeg2').textContent='solo '+vivoN2();
   if(!c||!VIVO.on){S.innerHTML='';Lst.replaceChildren();return;}
   S.innerHTML=Object.keys(VIVO_TXT).map(k=>`<i class="vc-${k}"><b>${c.cnt[k]}</b>${vivoTxt(k)}</i>`).join('');
@@ -183,4 +197,4 @@ $('vivoOpFile').onchange=async ev=>{
 $('vivoOpQuita').onclick=()=>{VIVO.op=null;VIVO.opNom='';vivoGuarda();VIVO.on?vivoAplica():vivoPinta();};
 $('vivoUrl').onchange=()=>{VIVO.opUrl=$('vivoUrl').value.trim();vivoGuarda();if(VIVO.on)vivoTrae(true);};
 vivoPinta();
-if(VIVO.on)setTimeout(vivoEnciende,1500);
+if(VIVO.on)setTimeout(()=>vivoEnciende(PAGINA==='ocu'),PAGINA==='ocu'?600:1500);

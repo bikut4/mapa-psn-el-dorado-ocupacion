@@ -40,7 +40,7 @@ if(PAGINA==='vivo')(function(){
   function ocupadas(fo){
     if(TVT.ocu.has(fo.e))return TVT.ocu.get(fo.e);
     const s=new Set();
-    for(const r of fo.a){if((r[4]||0)>=VIVO_QUIETO)continue;const u=vivoPsn(r[2],r[3],r[1]);if(u.dist<=VIVO_CERCA)s.add(u.psn);}
+    for(const r of fo.a){if((r[4]||0)>=VIVO_QUIETO)continue;const u=vivoPsn(r[2],r[3],r[1],perModelo(r[5]));if(u.dist<=VIVO_CERCA)s.add(u.psn);}
     TVT.ocu.set(fo.e,s.size);return s.size;
   }
 
@@ -194,7 +194,7 @@ if(PAGINA==='vivo')(function(){
     let k=-1;for(let i=F.length-1;i>=0;i--)if(F[i].e<=T+60){k=i;break;}
     if(k<0)return null;
     const mk=icao+'|'+p+'|'+F[k].e+'|'+F.length;if(ESTM.has(mk))return ESTM.get(mk);
-    const en=fo=>{const r=fo.a.find(x=>x[0]===icao);if(!r||r[2]==null)return false;const u=vivoPsn(r[2],r[3],r[1]);return u.psn===p&&u.dist<=VIVO_CERCA;};
+    const en=fo=>{const r=fo.a.find(x=>x[0]===icao);if(!r||r[2]==null)return false;const u=vivoPsn(r[2],r[3],r[1],perModelo(r[5]));return u.psn===p&&u.dist<=VIVO_CERCA;};
     let res=null;
     if(en(F[k])){
       let i=k;while(i>0&&F[i].e-F[i-1].e<5400&&en(F[i-1]))i--;

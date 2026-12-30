@@ -27,6 +27,7 @@ if(PAGINA==='linea')(function(){
     if(s.z==='int')return'int';if(s.z==='nal'||s.z==='t2')return'nal';
     /* línea medida (ADS-B): por el indicativo, como en Operación en tiempo real (probable) */
     const cs=String(s.cs||s.vuelo||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(/^JEC587/.test(cs)||/^AVA0?\d{1,3}$/.test(cs))return'int';
     if(/^HK/.test(cs)||['NSE','EFY','JEC','SRC','KRE','ARP','ADA','SAR','LCO'].includes(cs.slice(0,3)))return'nal';
     if(['AVA','AVR','ARE','RPB','LAE','TPA','AVH'].includes(cs.slice(0,3)))return'?';
     if(/^[A-Z]{3}\d/.test(cs))return'int';
