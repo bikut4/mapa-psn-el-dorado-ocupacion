@@ -41,7 +41,7 @@ export function creaSuelo(Lote,lienzo,M,G0){
     for(const s of [-1,1])for(const y of [3.98,4.1]){const g=new T.CylinderGeometry(.05,.05,LARGO-4,6);g.rotateZ(Math.PI/2);g.translate(LARGO/2,y,s*12.8);B.pon(tub,g)}
     /* columnas que sostienen el piso de las salas */
     for(let x=4;x<LARGO;x+=9.2)for(const s of [-1,1])B.cil(M.col,x-1.9,s*13.9,.3,0,Y47-.5,12);
-    B.a(G0)}
+    const GM=new T.Group();G0.parent.add(GM);B.a(GM)} /* aparte de G0: en la simulación la plataforma se esconde, pero el muro no */
   /* ---- mástiles de luz ---- */
   const foco=new T.MeshBasicMaterial({color:'#fff6df',toneMapped:false}),J=new Lote(),acero=new T.MeshStandardMaterial({color:'#9aa1a5',metalness:.5,roughness:.5});
   for(const [x,z] of [[18,-32],[72,-33],[62,31],[-14,-14.5],[160,-34],[160,34]]){const g=new T.CylinderGeometry(.16,.34,24,10);g.translate(x,12,z);J.pon(acero,g);J.caja(acero,x-1.7,x+1.7,23.6,23.9,z-.25,z+.25);for(let i=-1;i<=1;i++)for(const s of [-1,1])J.caja(foco,x+i*1.1-.35,x+i*1.1+.35,23.9,24.4,z+s*.3-.08,z+s*.3+.08);J.cil(X.am,x,z,.62,0,.9,12)}

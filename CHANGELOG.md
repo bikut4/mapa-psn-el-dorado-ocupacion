@@ -17,6 +17,21 @@
 - **Línea del tiempo en tableta**: se leen completos los nombres de las fuentes y la fecha no tapa el título.
 - **Botones más grandes para el dedo** en Tiempo real, Plataforma, NOTAM y la leyenda.
 
+## v168 — La terminal completa por fuera: nivel de plataforma, cubierta y patio
+
+- Se cerraron los huecos del edificio. Un programa lanzó rayos por toda la fachada, los techos y los pisos para encontrar por dónde se
+  veía el cielo o faltaba piso; entre ellos estaba el costado norte del hall de salidas, que no tenía vidrio.
+- **Nivel de plataforma** debajo de los cuatro muelles y del hall: muro de servicio, puertas, portones, columnas, corredor y cuartos,
+  el patio de equipajes detrás de las bandas y la sala de buses del muelle nacional.
+- **Entrepiso** cerrado con su vidrio y su corredor, y escaleras exteriores a la plataforma en el muelle nacional.
+- **Cubierta** de los muelles, del hall y de la Terminal 2, con los paneles solares y lucernarios que se ven en la foto aérea de 2025.
+- **Patio** entre el hall nacional y el muelle D, que antes estaba tapado con piso, y el cuarto de enfriadores junto al muelle A.
+- La fachada sigue fotos reales: columnas redondas, puertas blancas dobles, machones grises, franja verde agua y láminas junto a los puentes.
+- El muelle del Swing gate arranca cerrado, como el resto del edificio; la barra «Sólido / Transparente» lo sigue abriendo.
+- En la Simulación 3D ya no se cruza la cubierta vieja con el vidrio de los muelles.
+- Supuesto: cuántas puertas y portones hay, cómo se reparten los cuartos y el patio de equipajes, y el sitio exacto de la sala de buses y de
+  las escaleras. No hay un plano público de ese nivel.
+
 ## v167 — Los hangares del aeropuerto en la Simulación 3D
 - **78 hangares y bodegas**, cada uno en su sitio y con la forma y el color de techo que se ven en la foto aérea: aviación general de la zona
   norte, entradas 1 y 2, aerolíneas, CATAM y Policía. Antes había unos pocos, dibujados como cajas iguales.

@@ -188,7 +188,7 @@ AV=[
 ]
 Q={i:W(f,q) for i,f,q in H};assert set(Q)==set(D),set(Q)^set(D)
 # VACIO = edificios del mapa abierto que en la foto son plataforma vacía, pasto, equipos o un avión
-E=json.load(open(R+'data/entorno.json'));U=E['U'];VACIO={42,43,73,261,262,263,301,446,503,504,505,506,507,577,587,630};T=unary_union([Polygon(q).buffer(0) for q in Q.values()]);quita=[]
+E=json.load(open(R+'data/entorno.json'));U=E['U'];VACIO={382,383,42,43,73,261,262,263,301,446,503,504,505,506,507,577,587,630};T=unary_union([Polygon(q).buffer(0) for q in Q.values()]);quita=[]
 for i,e in enumerate(E['edi']):
     p=Polygon([(e[6][j]*U,e[6][j+1]*U) for j in range(0,len(e[6]),2)]).buffer(0)
     if i in VACIO or p.intersects(T) and p.intersection(T).area>.35*p.area:quita.append(i)
