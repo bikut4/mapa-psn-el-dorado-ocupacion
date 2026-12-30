@@ -10,7 +10,7 @@ Consultor de restricciones entre posiciones de estacionamiento (PSN) del aeropue
 funcionan sin internet (salvo la capa satélite y el botón de datos recientes).
 
 **v82: una página por sección.** `index.html` (raíz) es el **menú inicial** (`src/menu.html`, a mano) y
-hay nueve páginas armadas (más `turno/`, v151, que es una aplicación aparte), cada una con la aplicación completa pero con su sección fija:
+hay nueve páginas armadas (más `turno/`, v151, y `guia/`, v175, que son aplicaciones aparte), cada una con la aplicación completa pero con su sección fija:
 `restricciones/index.html`, `ocupacion/index.html`, `linea-del-tiempo/index.html`, (v85)
 `edicion/index.html`, (v99) `tiempo-real/index.html` (v121) `plataforma/index.html`, (v133) `notam/index.html`, (v154) `simulacion/index.html` y (v160) `terminal/index.html`. La variable `PAGINA` (`'restr'`, `'ocu'`, `'linea'`, `'edit'`, en `00-pagina.js`)
 la pone el armado. **Solo Edición** muestra «Zoom y vista» y el editor de calles y edificios (`#edBox`);
@@ -190,6 +190,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | (v172) `42g-fuentes.js` | `FUE`: fuentes abiertas que baja `tools/fuentes.py` (robot, después de `operacion.py`) a la rama `envivo`: `clima.json` (METAR de aviationweather.gov, dominio público, sin CORS: solo el robot) y `rutas_vrs.json` (Virtual Radar Server, CC0; indicativo sin ceros a la izquierda). `clima(ts)`, `nubes`, `lluvia`, `frase`, `ruta(cs,0\|1)`, `aeroNom(oaci)`, `pista(mat,ts,k)` y `sentido(ts)` (pistas vistas: `rw` en `turno.json` y `medidas/`; luego el viento). `airplanes.live` es de pago desde agosto de 2026 |
 | (v172) «🔴 Ahora» | En `48`: `ahora()`, `refresca()` (12 min, 20 en táctil), `sueltaVivo()`; `VA` = en vivo, y el reloj es `seg()`. `arma(true)` rehace el día sin quitar lo que se ve; por eso los aviones reales se llaman `m`+matrícula en `enlaza` de `53`. **Todo lo que mueva la hora debe pasar por `va()` o llamar `sueltaVivo()`**. `pistasOp(o)` elige la pista (`C.pis`). `__a` en una estancia = desde cuándo está; `sup` en una salida = supuesta para liberar la PSN. Entrada: `simulacion/#ahora` |
 | (v172) `53c-sim-clima.js` | `__clima3d.en(t)` = clima ya medido para `53` (uniformes `nub` y `nieb` en `52b`, `nie` = bruma); el interior recibe `nie` y `hor` en `prepara` y pone su propia niebla. La lluvia va en el lienzo de rótulos |
+| (v175) `src/guia/` | **Guía para pasajeros** (`guia/`), aplicación aparte y liviana, sin el mapa ni el 3D. `red.js` (`RED.busca` = ruta por la red de caminos, `UBI` = lon/lat ↔ plano), `plano.js` (`PLANO` = mapa en un canvas), `guia.js` (vuelo, partida, opciones `OPC`, `horas()`, pasos). El plano y la red salen del interior 3D: **si cambia `src/terminal/3d/`, corre `bash tools/terminal3d.sh && python3 -I tools/build.py && python3 -I tools/guia_plano.py && python3 -I tools/build.py`** (deja `data/guia_plano.json`; pide Playwright). La sala nunca se deduce del vuelo (solo se repite 1 de cada 10 veces); la zona sí (`NACZ`). La ubicación del pasajero **no se guarda ni se envía**: `psn_v175_guia` lleva solo la puerta y las preferencias. `window.__guiaP` para probar |
 | `24-menus.js` | Pila de menús: el último que se abre queda al frente y los de abajo se esconden sin cerrarse (`MENU_PILA`, `menusPinta`) |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas
