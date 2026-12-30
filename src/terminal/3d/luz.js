@@ -22,8 +22,12 @@ export function pandea(g,aUV){const P=g.attributes.position.array,N=g.attributes
   for(let i=1;i<P.length;i+=3)if(P[i]>4.25){toca=true;break}if(!toca)return g;
   const dy=(q)=>{const [u,v]=aUV(q[0],q[2]);return alza(q[1],u,v)};
   const med=(a,b)=>a.map((x,i)=>(x+b[i])/2);
-  const pon=(a,b,d,r)=>{const L=[[a,b],[b,d],[d,a]];let e=-1,m=0;if(r<18)for(let i=0;i<3;i++){const [q,w]=L[i],l=Math.hypot(q[0]-w[0],q[2]-w[2]);if(l<1.6)continue;const M=med(q,w),x=Math.abs(dy(M)-(dy(q)+dy(w))/2)+(l>26?l:0);if(x>.05&&x>m){m=x;e=i}}
-    if(e>=0){const [q,w]=L[e],o=[d,a,b][e],M=med(q,w);pon(q,M,o,r+1);pon(M,w,o,r+1);return}
+  /* cada borde decide solo si se parte: así los dos triángulos que lo comparten quedan iguales y no se abren rendijas */
+  const parte=(q,w)=>{const l=Math.hypot(q[0]-w[0],q[2]-w[2]);if(l<1.6)return null;const M=med(q,w);return Math.abs(dy(M)-(dy(q)+dy(w))/2)+(l>26?l:0)>.05?M:null};
+  const pon=(a,b,d,r)=>{const A=r<18?parte(a,b):null,B=r<18?parte(b,d):null,D=r<18?parte(d,a):null,k=(A?1:0)+(B?1:0)+(D?1:0);r++;
+    if(k===3){pon(a,A,D,r);pon(A,b,B,r);pon(D,B,d,r);pon(A,B,D,r);return}
+    if(k===2){if(!D){pon(A,b,B,r);pon(a,A,B,r);pon(a,B,d,r)}else if(!A){pon(B,d,D,r);pon(b,B,D,r);pon(b,D,a,r)}else{pon(D,a,A,r);pon(d,D,A,r);pon(d,A,b,r)}return}
+    if(k===1){if(A){pon(a,A,d,r);pon(A,b,d,r)}else if(B){pon(b,B,a,r);pon(B,d,a,r)}else{pon(d,D,b,r);pon(D,a,b,r)}return}
     for(const q of [a,b,d]){p.push(q[0],q[1]+dy(q),q[2]);n.push(q[3],q[4],q[5]);c.push(q[6],q[7])}};
   const el=i=>[P[i*3],P[i*3+1],P[i*3+2],N[i*3],N[i*3+1],N[i*3+2],C[i*2],C[i*2+1]];
   for(let t=0;t<nt;t++){const a=el(t*3),b=el(t*3+1),d=el(t*3+2);if(a[1]>4.25||b[1]>4.25||d[1]>4.25)pon(a,b,d,0);else for(const q of [a,b,d]){p.push(q[0],q[1],q[2]);n.push(q[3],q[4],q[5]);c.push(q[6],q[7])}}

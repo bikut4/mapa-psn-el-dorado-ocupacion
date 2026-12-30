@@ -8,6 +8,7 @@ import {X,Z,U,V,K,P1,E1,P2,P3,PM,GV,T1,T1B,T2,TECHO,VACIO,PUERTAS,PUERTAS1,PUERT
 import {hazAvion} from './avion.js';
 import {creaDetalles,marca} from './detalles.js';
 import {VIAS} from './calle.js';
+import {creaNivel1,aCalle} from './nivel1.js';
 import {ALTO,alzaP,pandea,pisoBrillante,paredViva,calleViva,mapaSombra} from './luz.js';
 const ang=(a,b)=>Math.atan2(X(b[0])-X(a[0]),Z(b[1])-Z(a[1]));
 const enPoli=(P,x,z)=>{let d=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(a[1]>z!==b[1]>z&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])d=!d}return d};
@@ -186,7 +187,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
       for(const [hu0,hv0,w,,alto2] of hu){if(alto2)continue;const s=(hu0-a[0])*du+(hv0-a[1])*dv,d=Math.abs((hu0-a[0])*dv-(hv0-a[1])*du);if(d>1.2||s<-w||s>l+w)continue;for(let k=Q.length-1;k>=0;k--){const [p,q]=Q[k];if(s-w/2<q&&s+w/2>p){Q.splice(k,1);if(s-w/2>p)Q.push([p,s-w/2]);if(s+w/2<q)Q.push([s+w/2,q])}}}
       const recta=Math.abs(du)<.02||Math.abs(dv)<.02;
       const pan=(m,s0,s1,y0,y1,g=.06)=>{const L=(s1-s0)*K,B=new T.BoxGeometry(L,y1-y0,g);B.rotateY(Math.atan2(-dv,du));const s=(s0+s1)/2;B.translate(X(a[0]+du*s),(y0+y1)/2,Z(a[1]+dv*s));z.L.pon(m,B)};
-      pan(N.fach,0,l,h,h+.7,.5);const QA=[[0,l]];for(const [hu0,hv0,w,top] of hu)if(top){const s=(hu0-a[0])*du+(hv0-a[1])*dv,d=Math.abs((hu0-a[0])*dv-(hv0-a[1])*du);if(d>1.2||s<0||s>l)continue;const q=QA.pop();QA.push([q[0],s-w/2],[s+w/2,q[1]]);if(top<h)pan(M.vidrio,s-w/2,s+w/2,top,h)}for(const [p,q] of QA)pan(M.vidrio,p,q,2.9,h);
+      pan(N.fach,0,l,h,h+(P===T1B?.79:.7),.5);const QA=[[0,l]];for(const [hu0,hv0,w,top] of hu)if(top){const s=(hu0-a[0])*du+(hv0-a[1])*dv,d=Math.abs((hu0-a[0])*dv-(hv0-a[1])*du);if(d>1.2||s<0||s>l)continue;const q=QA.pop();QA.push([q[0],s-w/2],[s+w/2,q[1]]);if(top<h)pan(M.vidrio,s-w/2,s+w/2,top,h)}for(const [p,q] of QA)pan(M.vidrio,p,q,2.9,h);
       for(const [p,q] of Q){if(q-p<.05)continue;pan(M.vidrio,p,q,.12,2.9);pan(M.aluminio,p,q,0,.14,.14);
         if(recta){const u0=a[0]+du*p,u1=a[0]+du*q,v0=a[1]+dv*p,v1=a[1]+dv*q;muros.push([X(Math.min(u0,u1))-.08,X(Math.max(u0,u1))+.08,Z(Math.min(v0,v1))-.08,Z(Math.max(v0,v1))+.08,z.y,z.y+3])}
         else for(let s=p;s<q;s+=.45){const u=a[0]+du*s,v=a[1]+dv*s;muros.push([X(u)-.22,X(u)+.22,Z(v)-.22,Z(v)+.22,z.y,z.y+3])}}
@@ -200,17 +201,18 @@ export function creaTerminal(E,Lote,lienzo,letrero){
 
   /* =====================  PISO 2, SALIDAS  ===================== */
   const MU=4.4;/* alto libre de los muelles; el del salón, ALTO, está en luz.js con la forma del techo */
-  poli('t2p',P2,T1,HUECOS2);
+  const HUP=[...HUECOS2,VACIO]; /* el patio no tiene piso a esta altura */
+  poli('t2p',P2,T1,HUP);
   const zI=zona(P2),zI2=zona(P2),zN=zona(P2),zN2=zona(P2),zS=zona(P2),zS2=zona(P2),zA1=zona(P2),zA2=zona(P2),zB=zona(P2),zD1=zona(P2),zD2=zona(P2),zF=zona(P2),zM=zona(P2,MAB),zK=zona(P2,MC);
-  placa(zF,T1,M.piso,0,HUECOS2);placa(zF,T1,M.losa,-.5,HUECOS2,3.6,true);
+  placa(zF,T1,M.piso,0,HUP);placa(zF,T1,M.losa,-.5,HUP,3.6,true);
   const enProc=(a,b)=>{const u=(a[0]+b[0])/2,v=(a[1]+b[1])/2;return u>-150&&u<196&&v<71.5&&v>-147.5&&!(u<-113&&v<-140)};
-  fachada(zF,T1,(a,b)=>enProc(a,b)?ALTO:MU,[...PUERTAS.map(d=>[d.u,d.v,4]),...NODOS.map(n=>n.s?[n.u,n.b,2.8]:[n.b,n.v,2.8])],(a,b)=>a[0]===-231.8&&b[0]===-231.8||a[0]===-38.4&&a[1]===71);
+  fachada(zF,T1,(a,b)=>enProc(a,b)?ALTO:MU,[...PUERTAS.map(d=>[d.u,d.v,4]),...NODOS.map(n=>n.s?[n.u,n.b,2.8]:[n.b,n.v,2.8])],(a,b)=>a[0]===-231.8&&b[0]===-231.8);
   for(const d of PUERTAS)puertaCalle(zF,d,T1);
   /* patio entre el hall nacional y el muelle D, con la pasarela de vidrio que se ve en la foto aérea */
   {const [a,b,c,d]=VACIO,g=(u0,u1,v0,v1)=>{zD1.c(M.vidrio,u0,u1,.12,MU,v0,v1);zD1.s(M.aluminio,u0,u1,0,.14,v0,v1)};g(a-.06,a+.06,c,d);g(b-.06,b+.06,c,d);g(-38.5,-38.4,71,d);g(a,b,d-.06,d+.06);zN.c(M.vidrio,a,b,.12,ALTO,c-.06,c+.06);for(let v=76;v<d;v+=5)for(const u of [b,-38.45])zD1.s(M.aluminio,u-.1,u+.1,0,MU,v-.1,v+.1);for(let u=a+4;u<b;u+=5)zN.s(M.aluminio,u-.1,u+.1,0,ALTO,c-.1,c+.1)}
   /* cielo: salón alto, muelles bajos, claraboya que sigue la curva del techo y luces en puntos */
   const LAMI=(z,u0,u1,v0,v1,h)=>{z.p(M.cielo,u0,u1,v0,v1,h,4.8,true)};
-  placa(zI,TECHO,N.techoh,ALTO-.05,[],7.2,true);placa(zI,TECHO,N.fach,ALTO+.7,[],8);for(let i=1;i<TECHO.length;i++)if(TECHO[i][1]>-52&&TECHO[i][0]>-13)mo(zI,TECHO[i-1],TECHO[i],ALTO+.72,N.fach,.2,ALTO-.06);
+  placa(zI,TECHO,N.techoh,ALTO-.05,[],7.2,true);for(let i=1;i<TECHO.length;i++)if(TECHO[i][1]>-52&&TECHO[i][0]>-13)mo(zI,TECHO[i-1],TECHO[i],ALTO+.72,N.fach,.2,ALTO-.06);
   LAMI(zA1,195,518.4,-150,-75.8,MU);LAMI(zB,-231.8,-113,-146.3,-92,MU-.02);LAMI(zD1,-147.6,-79.5,120.5,214.8,MU);LAMI(zD1,-79.5,-34,124.4,214.8,MU);LAMI(zD1,-79.5,-39.9,113.5,124.4,MU);LAMI(zD1,-35.3,-34,113.5,124.4,MU);LAMI(zD1,-107,-79.5,71.6,121,MU);LAMI(zD1,-45.2,-38.4,71.6,113.6,MU-.01);LAMI(zD2,-402,-147.6,173.4,214.8,MU);
   for(const [z,u0,u1,v0,v1] of [[zA1,195,350,-148,-126],[zA2,350,518,-148,-108],[zB,-231,-116,-145,-120]])for(let u=u0+8;u<u1;u+=10){z.p(M.veta,u-.6,u+.6,v0,v1,MU-.04,1.2,true);for(let v=v0+2;v<v1-2;v+=3.4)z.p(M.lampara,u+.16,u+.42,v,v+1.5,MU-.06,1,true)}
   for(let u=-392;u<-150;u+=10){zD2.p(M.veta,u-.6,u+.6,175,214,MU-.04,1.2,true);for(let v=178;v<212;v+=3.4)zD2.p(M.lampara,u+.16,u+.42,v,v+1.5,MU-.06,1,true)}
@@ -333,7 +335,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
 
   /* =====================  PISO 1, LLEGADAS  ===================== */
   const z1=zona(P1),z1i=zona(P1),z1j=zona(P1),z1n=zona(P1),z1f=zona(P1),H1=8;poli('t1p',P1,T1B);placa(z1f,T1B,M.piso,.02);placa(z1f,T1B,N.cielo1,P2-.55,HUECOS2,4.8,true);
-  fachada(z1f,T1B,()=>P2-.8,[...PUERTAS1.map(d=>[d.u,d.v,4]),[-92.5,71.6,9,7.9,1]]);for(const d of PUERTAS1)puertaCalle(z1f,d,T1B,0,1);
+  fachada(z1f,T1B,()=>P2-.8,[...PUERTAS1.map(d=>[d.u,d.v,4]),[-92.5,71.6,9,7.9,1]],(a,b)=>!aCalle(a,b));for(const d of PUERTAS1)puertaCalle(z1f,d,T1B,0,1);
   /* techos del piso 1: alto en el hall público (con bandejas grises entre bordes blancos) y bajo sobre las bandas de equipaje, como en las fotos */
   const alto1=(z,u0,u1,v0,v1,vi)=>{z.p(N.techoh,u0,u1,v0,v1,P2-.6,7.2,true);for(const [e,q] of vi){const enU=e==='u',a=enU?u0:v0,b=enU?u1:v1;enU?z.p(M.veta,a,b,q-.55,q+.55,P2-.63,1.2,true):z.p(M.veta,q-.55,q+.55,a,b,P2-.63,1.2,true);for(let p=a+1;p<b-1.4;p+=3.6)enU?z.p(M.lampara,p,p+1.5,q-.2,q+.2,P2-.65,1,true):z.p(M.lampara,q-.2,q+.2,p,p+1.5,P2-.65,1,true)}};
   alto1(z1,80,134,-78,-69.2,[['v',106],['v',124]]);alto1(z1,155,193,-78,-69.2,[['v',174]]);alto1(z1,23,59,-78,-69.2,[['v',34],['v',52]]);alto1(z1,-28,18,-95,-75,[['v',-14],['v',4]]);alto1(z1n,-39,-24,-56,22,[['u',-46],['u',-30],['u',-14],['u',2],['u',18]]);alto1(z1n,-39,-24,43,69,[['u',50],['u',66]]);
@@ -482,6 +484,10 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   for(const n of [...NODOS,...NODOS2])ponPuerta(n.k,n.k,'',NODOS2.includes(n)?COL.T2:ncol(n.k));
 
   for(const m of [M.piso,E.M8piso])pisoBrillante(m);for(const m of [M.muro,N.panel,N.pizarra])paredViva(m);for(const m of [N.asf,N.anden])calleViva(m);
+  const NV=creaNivel1({M,N,D,zona,placa,mo,lienzo,muros,TT,MU,bancas,letr:(z,u,v,d,y)=>senal(z,u,v,d,[{t:'🚌 Sala de buses'}],y,4.2)});
+  /* cubierta de la Terminal 2 y de sus pasarelas */
+  placa(z2,[[828.4,-61.6],[1067.2,-62.4],[1067.4,-112.4],[828.4,-112.4]],NV.cub,9.12,[],6);placa(z2,[[828.4,-61.6],[1067.2,-62.4],[1067.4,-112.4],[828.4,-112.4]],N.fach,9.02,[],6,true);z2.s(NV.blanco,835.6,1053.4,9.1,9.7,-89,-84);z2.s(NV.vid,836,1053,9.7,9.76,-88.6,-84.4);
+  z2b.p(NV.cub,885.6,893.9,-262.4,-126,4.62,6);z2b.p(NV.cub,884.6,898.4,-126.4,-111,8.22,6);z2b.p(NV.cub,1052.6,1060.9,-308.4,-111,4.62,6);
   for(const z of zonas)z.fin();mapaSombra(muros);
   /* ---------- aviones de las demás posiciones: solo los más cercanos ---------- */
   const flota=[],mano=new Map();

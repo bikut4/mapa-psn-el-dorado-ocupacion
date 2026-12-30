@@ -44,12 +44,12 @@ function crea(caja,api){
   render.toneMapping=T.NeutralToneMapping;render.toneMappingExposure=.92;let pr=Math.min(devicePixelRatio||1,movil?1.6:2);if(!HO)render.setPixelRatio(pr);
   const E=creaEscena(render);E.TR=creaTerminal(E,Lote,lienzo,letrero);const TR=E.TR,CL=creaCalle(TR,lienzo),VU=new Vuelos(E),G=new Gente(E.S,2000,movil?26:70),F=new Flujos(api),cam=new T.PerspectiveCamera(52,1,.12,1700),ctl=new OrbitControls(cam,cv);
   ctl.screenSpacePanning=false;ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.maxPolarAngle=1.566;ctl.minDistance=1.5;ctl.maxDistance=900;ctl.zoomToCursor=!movil;ctl.touches={ONE:T.TOUCH.PAN,TWO:T.TOUCH.DOLLY_ROTATE};ctl.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.ROTATE};
-  let t=api.st().t,vel=15,anda=false,vista='real',off=0,sucio=true,W=1,H=1,sigue=null,ojo=0,trans=70,colores={},visible=true,ult=0,pasoU=-1,camK='gen',vuelo=null,hud=0,modo='todo';
+  let t=api.st().t,vel=15,anda=false,vista='real',off=0,sucio=true,W=1,H=1,sigue=null,ojo=0,trans=0/* el muelle arranca cerrado, como el resto del edificio */,colores={},visible=true,ult=0,pasoU=-1,camK='gen',vuelo=null,hud=0,modo='todo';
   const EQ=new Equipos(E.S,matMundo()),PL=new Plataforma(E,EQ,G);
   /* sombras en la plataforma; en el teléfono, más livianas y con menos repeticiones */
   render.shadowMap.enabled=true;render.shadowMap.type=T.PCFShadowMap;render.shadowMap.autoUpdate=false;{const s=E.sol;s.castShadow=true;s.shadow.mapSize.set(movil?1024:2048,movil?1024:2048);const c=s.shadow.camera;c.left=-115;c.right=125;c.top=105;c.bottom=-105;c.near=5;c.far=420;s.shadow.bias=-.0006;s.shadow.normalBias=.06;s.target.position.set(65,0,0)}
-  try{const g=JSON.parse(localStorage.getItem('terminal3D')||'null');if(g){if(g.v===2&&VISTAS.some(v=>v[0]===g.vista))vista=g.vista;if(g.trans>=0&&g.trans<=100)trans=+g.trans;if(VELS.some(v=>v[0]===g.vel))vel=g.vel}}catch(_){}
-  const guarda=()=>{try{localStorage.setItem('terminal3D',JSON.stringify({v:2,vista,vel,trans}))}catch(_){}};
+  try{const g=JSON.parse(localStorage.getItem('terminal3D')||'null');if(g){if(g.v>=2&&VISTAS.some(v=>v[0]===g.vista))vista=g.vista;if(g.v>=3&&g.trans>=0&&g.trans<=100)trans=+g.trans;if(VELS.some(v=>v[0]===g.vel))vel=g.vel}}catch(_){}
+  const guarda=()=>{try{localStorage.setItem('terminal3D',JSON.stringify({v:3,vista,vel,trans}))}catch(_){}};
 
   /* los colores de los flujos salen de la página: así siguen la paleta elegida */
   const sonda=document.createElement('i');sonda.style.display='none';caja.append(sonda);const c2=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
@@ -155,7 +155,7 @@ function crea(caja,api){
   /* ---- gente ---- */
   let natural=true,dentroE=false;
   /* adentro del edificio todo es sólido; desde afuera manda la transparencia elegida */
-  function transparencia(){const p=cam.position,d=p.y<Y47+DY+4.3&&p.y>Y47-1&&p.x>-1&&p.x<LARGO+4&&Math.abs(p.z)<19.2;dentroE=d;E.CA.C.visible=vista==='real'&&!AN.on&&!(d&&!(sigue&&ojo===2));const oc=vista!=='real'||d&&!(sigue&&ojo===2)||pie();if(ctrl.hidden!==oc)ctrl.hidden=oc;const k=vista!=='real'?0:sigue&&ojo===2?Math.max(.85,trans/100):trans/100;E.CA.ponTrans(vista==='real'&&(d||pie())?1:k);E.ponPisos(vista==='real'&&!d&&!pie()?k:0);natural=vista==='real'&&(d||k<.3||pie());for(const k in E.rot)if(vista==='real'&&k[0]==='P'&&!PSALA[k])E.rot[k].material.opacity=1;E.letras.visible=vista!=='real'||!d&&!sigue&&!AN.on}
+  function transparencia(){const p=cam.position,d=p.y<Y47+DY+4.3&&p.y>Y47-1&&p.x>-1&&p.x<LARGO+4&&Math.abs(p.z)<19.2;dentroE=d;const lej=AN.on&&(p.y<Y47-.5||Math.abs(p.z)>22||p.x<-5||p.x>LARGO+60);/* a pie y lejos de este muelle se ve por fuera, cerrado */E.CA.C.visible=vista==='real'&&(AN.on?lej:!(d&&!(sigue&&ojo===2)));const oc=vista!=='real'||d&&!(sigue&&ojo===2)||pie();if(ctrl.hidden!==oc)ctrl.hidden=oc;const k=vista!=='real'?0:sigue&&ojo===2?Math.max(.85,trans/100):trans/100;E.CA.ponTrans(vista==='real'&&(d||pie()&&!lej)?1:lej?0:k);E.ponPisos(vista==='real'&&!d&&!pie()?k:0);natural=vista==='real'&&(d||k<.3||pie());for(const k in E.rot)if(vista==='real'&&k[0]==='P'&&!PSALA[k])E.rot[k].material.opacity=1;E.letras.visible=vista!=='real'||!d&&!sigue&&!AN.on}
   let somT=-1,somN=0;
   function sombras(){if(!render.shadowMap.enabled)return;somN++;if(Math.abs(t-somT)<1e-4&&!sucioS)return;if(dentroE&&somN%30)return;if(movil&&anda&&somN%3)return;somT=t;sucioS=false;render.shadowMap.needsUpdate=true}
   let sucioS=true;
