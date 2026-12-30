@@ -59,14 +59,14 @@ var FOTO=(function(){
   function lista(t,corta){
     var L=[],z,u=function(t){return function(c){return url(t,c[0],c[1],c[2]);};};
     if(t==='sat'){for(z=15;z<=(corta?17:18);z++)L=L.concat(orden(cuadros(z)));return L.map(u('sat'));}
-    if(!(t in TONO))return []; /* OpenStreetMap no permite bajar zonas enteras: solo lo que se ve */
+    if(!(t in TONO))return []; /* OpenStreetMap no permite bajar zonas enteras: solo lo que se ve; el piso limpio (v171) pesa poco y se pide al acercarse */
     for(z=14;z<=(corta?18:19);z++)L=L.concat(orden(cuadros(z)));
     L=L.map(u(t));
     var h=cuadros(HUECO_Z,function(x,y){return enHueco(HUECO_Z,x,y);}).map(u('sat'));
     return h.concat(L,corta?[]:orden(cuadros(20,cerca(20))).map(u(t)));
   }
   function prefs(){try{return JSON.parse(localStorage.getItem(PKEY)||'{}')||{};}catch(e){return {};}}
-  function tipo(){var p=prefs();return p.v149&&(p.tipo in TONO||p.tipo==='sat'||p.tipo==='osm')?p.tipo:'a25c';}
+  function tipo(){var p=prefs();return p.v149&&(p.tipo in TONO||p.tipo==='sat'||p.tipo==='osm'||p.tipo==='pl')?p.tipo:'a25c';}
   var F={HUECO:HUECO,HUECO_Z:HUECO_Z,ZONA:ZONA,TONO:TONO,regla:REG,url:url,dentro:dentro,enHueco:enHueco,lista:lista,
     total:0,listos:0,estado:'',ocupado:null}; /* ocupado(): la página avisa que se está moviendo el mapa o cargando lo que se ve */
   var turno=0;

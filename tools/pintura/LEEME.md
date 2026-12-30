@@ -9,4 +9,5 @@ Se corren desde esta carpeta, en orden, con numpy, opencv y pillow, y con red a 
 4. `red.py` son las vías internas, trazadas a mano (`red.json`, metros del mapa; a `data/vias_internas.json` van restando 3500 y 2150).
 5. `puentes.py` arma `data/puentes.json` (v159): rotondas, brazos y buses, leídos a mano sobre la foto; usa `alin.py`, `vb.py` y
    `du.json` (contornos de T1 y de los brazos). La foto (`n2.npy`) sale del paso 1.
+7. `resto_piso.py` (v171, después de `hangares_piso.py`) borra los aviones que quedaban en la zona militar, la policía y los hangares.
 6. `buses.py` borra los buses parqueados de la foto (v159) y vuelve a escribir solo esos cuadros de `simulacion/piso/`.

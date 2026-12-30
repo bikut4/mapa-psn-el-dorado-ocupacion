@@ -225,6 +225,13 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
                   A.pon('nal','T1:7:2',false,null);for(let i=0;i<60&&!document.body.classList.contains('sim-pie');i++)await es(200);await es(2500);const m=d.querySelector('.v3map');
                   r.push(A.on&&document.body.classList.contains('sim-pie')&&!!m&&m.getBoundingClientRect().width>60);r.push(Math.abs(Q.t*60-V.T)<30);r.push(__sim.gl.getError()===0);A.sale();await es(800);r.push(!document.body.classList.contains('sim-pie'));return r.map(Number).join('')})()""")
             if li!='11111':errs.append('terminal en la simulación: '+str(li))
+        # v171: tiempo real abre en el mapa real, con el piso limpio y cada avión con su modelo y aerolínea
+        abre(pg,'tiempo-real')
+        tr=pg.evaluate("""(async()=>{const r=[!!window.__geoOn&&PR.bg==='pl'&&!!document.querySelector('.piso-limpio')&&PISO.D.a.length>100],A=__avv,col={nal:'#0a0',int:'#d0a','?':'#f80'};
+          const im=i=>{const e=A.AV.get(i),g=e&&e.g.querySelector('image');return g&&g.getAttribute('href');};for(let n=0;n<30&&!A.mal&&!['45','30','31'].every(im);n++){A.dibuja(new Map([['45',{cs:'LAN123',tipo:'B789',cat:'E'}],['30',{cs:'AVA45',tipo:'A320',cat:'C'}],['31',{cs:'AVA46',cat:'C'}]]),new Map(),col,new Map());await new Promise(f=>setTimeout(f,400));}
+          r.push(A.mal||['45','30','31'].every(im)&&im('45')!==im('30'));
+          document.getElementById('tvReal').click();r.push(!window.__geoOn);document.getElementById('tvReal').click();r.push(!!window.__geoOn);return r.map(Number).join('')})()""")
+        if tr!='1111':errs.append('tiempo real '+tr)
         # v160: interior de la terminal: abre, liga los vuelos con su sala, traza la ruta de la calle al primer control y a las dos terminales, y se camina
         abre(pg,'terminal');fr=None
         for _ in range(100):

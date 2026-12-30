@@ -17,6 +17,9 @@ try{const s=JSON.parse(localStorage.getItem(PKEY)||'{}');Object.assign(PR,s);if(
    v150: direcciones, zona del aeropuerto y descarga por adelantado viven en src/foto.js. */
 const AEREA_CRED='Ortoimagen Bogotá 2025 © SDP / IDECA – UAECD, CC BY 4.0';
 const FONDOS={
+  /* v171: la foto de la Simulación 3D, sin los aviones que había ese día (10c-piso-limpio.js) */
+  pl:{nom:'piso limpio',ic:'📷',z:21,aerea:true,cred:AEREA_CRED+' (sin los aviones de ese día) · esquina NO: dibujo',
+    nota:'La foto de 2025 sin los aviones que había ese día, la misma de la Simulación 3D. Pesa mucho menos que las otras.'},
   a25c:{nom:'aérea 2025 clara',ic:'📷',z:21,aerea:true,cred:AEREA_CRED+' (aclarada) · esquina NO: Esri',
     nota:'La más limpia: 5 cm por píxel, casi sin sombras y aclarada. Tomada en 2025.'},
   a25:{nom:'aérea 2025 natural',ic:'📷',z:21,aerea:true,cred:AEREA_CRED+' · esquina NO: Esri',
@@ -28,8 +31,12 @@ const FONDOS={
 const esAerea=()=>!!(FONDOS[PR.bg]&&FONDOS[PR.bg].aerea);
 /* la primera vez con v149 el botón pasa a la aérea clara; después manda lo que elija el usuario */
 if(!PR.v149||!FONDOS[PR.tipo])PR.tipo='a25c';
-PR.v149=1;PR.bg='none';
-const savePR=()=>{try{localStorage.setItem(PKEY,JSON.stringify({geo:!!window.__geoOn,tipo:PR.tipo,op:PR.op,dx:PR.dx,dy:PR.dy,ax:PR.ax,ay:PR.ay,v149:1,lay:LAY}));}catch(e){}};
+/* v171: Tiempo real arranca en el mapa real con el piso limpio ya puesto (270 KB; el detalle se pide al acercarse).
+   Lo que se cambie ahí (esquema, otro fondo o sin fondo) se recuerda en psn_v171_vivo. */
+const VREAL={geo:true,bg:'pl'};if(PAGINA==='vivo')try{Object.assign(VREAL,JSON.parse(localStorage.getItem('psn_v171_vivo')||'{}'));}catch(e){}
+const vrealGuarda=()=>{if(PAGINA==='vivo'&&VREAL.ya)try{localStorage.setItem('psn_v171_vivo',JSON.stringify({geo:!!window.__geoOn,bg:PR.bg}));}catch(e){}};
+PR.v149=1;PR.bg=PAGINA==='vivo'&&(VREAL.bg==='none'||FONDOS[VREAL.bg])?VREAL.bg:'none';if(PR.bg!=='none')PR.tipo=PR.bg;
+const savePR=()=>{try{localStorage.setItem(PKEY,JSON.stringify({geo:!!window.__geoOn,tipo:PR.tipo,op:PR.op,dx:PR.dx,dy:PR.dy,ax:PR.ax,ay:PR.ay,v149:1,lay:LAY}));}catch(e){}vrealGuarda();};
 const DEFV=GEO.netv||1;
 let TAXI=JSON.parse(JSON.stringify(GEO.taxi)),BLDG=JSON.parse(JSON.stringify(GEO.blds||[]));
 window.__netUpd=0;
@@ -180,7 +187,7 @@ const lonOfTx=(x,z)=>x/Math.pow(2,z)*360-180;
 const latOfTy=(y,z)=>{const n=Math.PI-2*Math.PI*y/Math.pow(2,z);return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)));};
 const txOf=(lon,z)=>(lon+180)/360*Math.pow(2,z);
 const tyOf=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);};
-function resetTiles(){tileG.replaceChildren();tileCur=null;tileCurZ=null;tileMap=new Map();tileFail=new Set();tileBase=null;tileMarco=null;}
+function resetTiles(){tileG.replaceChildren();tileCur=null;tileCurZ=null;tileMap=new Map();tileFail=new Set();tileBase=null;tileMarco=null;PISO.suelta();}
 function tileImg(z,tx,ty,ox,oy,bg=PR.bg){
   const A=ll2w(latOfTy(ty,z),lonOfTx(tx,z)),B=ll2w(latOfTy(ty+1,z),lonOfTx(tx+1,z));
   const im=document.createElement('img');
@@ -229,6 +236,7 @@ function marcoArma(){
 /* v150: la descarga por adelantado (FOTO.baja) cede el paso mientras se mueve el mapa o falta algo de lo que se ve */
 FOTO.ocupado=()=>{
   if(window.__gesto&&window.__gesto())return true;
+  if(window.__geoOn&&PR.bg==='pl')return PISO.cargando();
   if(!window.__geoOn||PR.bg==='none'||!tileCur)return false;
   for(const im of tileMap.values())if(!im.complete)return true;
   return false;
@@ -238,6 +246,7 @@ addEventListener('foto',fotoNota);
 function updateTiles(){clearTimeout(tileTimer);tileTimer=setTimeout(doTiles,100);}
 function doTiles(){
   if(!window.__geoOn||PR.bg==='none'){if(tileG.firstChild)resetTiles();return;}
+  if(PR.bg==='pl'){PISO.pinta();obraPon();tileG.style.opacity=PR.op/100;window.__tileCam(vw(),vh());return;} /* v171 */
   const cw=vw(),ch=vh(),k=cam.k,ae=esAerea(),ox=(ae?PR.ax:PR.dx)*SC,oy=-(ae?PR.ay:PR.dy)*SC;
   const nw=w2ll(cam.cx-cw/2/k-ox,cam.cy-ch/2/k-oy),se=w2ll(cam.cx+cw/2/k-ox,cam.cy+ch/2/k-oy);
   const ppm=CIRC*Math.cos(GEO.lat0*Math.PI/180)*SC*k;
