@@ -1,5 +1,20 @@
 # Historial
 
+## v174 — El interior de la terminal, comparado con el mapa de El Dorado
+- **Se comparó piso por piso con el mapa interactivo publicado por el aeropuerto**: 707 sitios y los muros de cada nivel, puestos encima del modelo. Lo
+  que faltaba se dibujó con trazo propio, y lo que ese mapa dice se contrastó con el directorio y con guías de 2026.
+- **Salas de buses del piso 1**, a las que ya se puede bajar: A7, A9-A y A9-B, y D6-A a D6-F, con su escalera, ascensor, sillas, baños y puertas a la
+  plataforma. Las B4 y C4, debajo del muelle del Swing gate, se ven por fuera pero no se entra: no se sabe por dónde se baja.
+- **Las salas D15-B y D15-C pasan al entrepiso**, en la punta del muelle D. Los que llegan rodean esas salas por un pasillo propio, sin mezclarse.
+- **Comidas del piso 3 para los muelles A y B**: Kokoriko, Burger King, Presto y Katíos, con escalera y ascensor. Copa Club queda en el entrepiso, camino
+  a la sala A7.
+- **Escalera eléctrica entre las puertas 5 y 6**, siete grupos de baños más en los pasillos y muelles, y unos 25 locales que faltaban o estaban corridos,
+  en las dos terminales.
+- **Corregido**: un muro que tapaba la entrada de una droguería del muelle D.
+- «Ir a…» trae las salas de bus, y los ascensores de tres pisos preguntan a cuál.
+- **No se copió lo que contradice las fotos recientes**: un edificio donde la foto aérea muestra el patio abierto, y los nombres de locales del tramo del
+  Swing gate. Tampoco las oficinas de aerolíneas de los pisos 3 y 4, que no son para pasajeros.
+
 ## v173 — Las PSN 62 a 68, terminadas en todas las vistas
 - **La plataforma 62–68 ya se ve terminada** en el mapa con foto (todas las versiones y Satélite), en Tiempo real y en la Simulación 3D, con el piso
   real: son las losas de la foto de 2025, sin la maquinaria ni las barreras de la obra. Los ejes, límites, barras y números son los del plano de la AIP.
