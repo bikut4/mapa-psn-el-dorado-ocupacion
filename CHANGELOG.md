@@ -1,5 +1,17 @@
 # Historial
 
+## v175 — Guía para pasajeros
+- **Sección nueva «🧳 Guía para pasajeros»**: eliges tu vuelo (o una sala) y la puerta donde estás, y ves la ruta en un mapa, paso a paso, con la hora
+  para empezar a ir a la sala y la hora límite. Está en el menú de inicio y en el Menú de las demás secciones.
+- **Varias rutas para escoger**: la más rápida, sin escaleras, con parada a comer y con parada en el baño. Si el vuelo sale de la otra terminal, incluye
+  el bus gratis.
+- **Tres formas de decir dónde estás**: una puerta, un punto marcado en el mapa o el GPS del teléfono. El GPS se usa solo en ese teléfono: no se guarda ni
+  se envía. Bajo techo falla por varios metros y no sabe el piso, por eso se confirma a mano.
+- **La sala no se adivina**: los datos muestran que un mismo vuelo casi nunca repite sala. Si todavía no la sabes, te lleva a la zona de salas de tu
+  aerolínea y cuenta el tiempo hasta la más lejana.
+- **Supuesto**: los minutos de las filas (se cambian en la pantalla), el tiempo del bus y las horas de los vuelos que calcula el robot. Hay que confirmar
+  la sala y la hora en las pantallas del aeropuerto.
+
 ## v174 — El interior de la terminal, comparado con el mapa de El Dorado
 - **Se comparó piso por piso con el mapa interactivo publicado por el aeropuerto**: 707 sitios y los muros de cada nivel, puestos encima del modelo. Lo
   que faltaba se dibujó con trazo propio, y lo que ese mapa dice se contrastó con el directorio y con guías de 2026.
