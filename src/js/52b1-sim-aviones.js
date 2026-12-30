@@ -46,8 +46,8 @@ if(PAGINA==='sim')(function(){
     if(d.prop&&!d.nose)F.hel={x:(d.epos||[.33])[0]*B/2,z:za-B*.085,R:B*.072,n:4,cu:Math.max(.42,B*.021),l:B*.2,baja:!d.high};
     return F;}
 
-  function avion3d(d,k0,q){
-    const F=forma(d,k0),m=G(),L=d.l,B=d.b,r=F.r,ra=r*F.a,yc=F.yc,alto=d.high,chico=L<18,N=q?36:14,H=-L/2,BL=[.86,.87,.88,MA.fus],GR=[.60,.62,.65,MA.ala],MO=[.86,.87,.88,MA.motor],AC=[.55,.57,.60,MA.acero],OS=[.04,.045,.05,MA.mate],PZ=[.30,.31,.33,MA.mate],BB=[.80,.81,.82,MA.mate];
+  function avion3d(d,k0,q){const mi=q<0;if(mi)q=0; /* v170: -1 = muy de lejos, unos 700 triángulos */
+    const F=forma(d,k0),m=G(),L=d.l,B=d.b,r=F.r,ra=r*F.a,yc=F.yc,alto=d.high,chico=L<18,N=q?36:mi?8:14,H=-L/2,BL=[.86,.87,.88,MA.fus],GR=[.60,.62,.65,MA.ala],MO=[.86,.87,.88,MA.motor],AC=[.55,.57,.60,MA.acero],OS=[.04,.045,.05,MA.mate],PZ=[.30,.31,.33,MA.mate],BB=[.80,.81,.82,MA.mate];
     /* ---- fuselaje ---- */
     const nz=F.n,co=F.c,Z=[],fr=q?[0,.004,.016,.04,.075,.12,.175,.24,.32,.41,.52,.65,.8,1]:[0,.02,.09,.22,.45,1],tr=q?[.08,.17,.27,.38,.5,.62,.73,.83,.91,.965,1]:[.3,.6,.85,1];
     for(const f of fr)Z.push([H+f*nz,f,0]);for(const f of [.33,.66])Z.push([H+nz+(L-nz-co)*f,1,0]);Z.push([L/2-co,1,0]);for(const f of tr)Z.push([L/2-co+f*co,1,f]);
@@ -66,7 +66,7 @@ if(PAGINA==='sim')(function(){
     /* ---- ala ---- */
     const A=F.ala,b2=B/2,tn=Math.tan(A.s*rad),tn2=Math.tan((A.s2||0)*rad),z0=H+A.z,yw=A.y||yc-ra*.60,dih=alto?.01:.088,k1=A.k;
     const zl=f=>z0+f*b2*tn+(f>k1?(f-k1)*b2*tn2:0),cu=f=>f<k1?A.c0+(A.c1-A.c0)*f/k1:A.c1+(A.c2-A.c1)*(f-k1)/(1-k1),ya=f=>yw+f*b2*dih+(alto?0:f*f*b2*(A.p==='r'||A.p==='c'?.055:.030));
-    const NP=q?20:8;
+    const NP=q?20:mi?4:8;
     /* superficie con perfil de ala: E = [distancia, altura, borde de ataque, cuerda, grueso, parte de la envergadura] */
     const perfil=(E,mat,vert,s)=>m.reja((i,j)=>{const [x,y,z,c,g]=E[i],a=j/NP*2*Math.PI,t=.5*(1+Math.cos(a)),e=5*g*c*(.2969*Math.sqrt(t)-.126*t-.3516*t*t+.2843*t*t*t-.1036*t**4)*(Math.sin(a)>=0?1:-1)+(vert?0:c*.02*4*t*(1-t));return vert?[e,x,z+t*c]:[s*x-(y.n||0)*e*s,(y.y??y)+e*(1-(y.n||0)*.6),z+t*c];},E.length-1,NP,(i,j)=>[.5*(1+Math.cos(j/NP*2*Math.PI)),E[i][5]||0,0,typeof mat==='function'?mat(i):mat],(p,i,j)=>{const a=j/NP*2*Math.PI,f=Math.sin(a)>=0?1:-1,t=Math.cos(a);return vert?[f,0,t*.1]:[0,f,t*.1];},0,1);
     const FS=q?[0,.10,.20,k1,.48,.62,.76,.88,.95]:[0,k1,.95],al=FS.map(f=>[f*b2,ya(f),zl(f),cu(f),alto?.155:.14-.04*f,f]),fin=al.length,y1=ya(.95),zw=zl(.95),cw=cu(.95);
@@ -88,7 +88,7 @@ if(PAGINA==='sim')(function(){
     es.push([E[0],ye+E[0]*de,ze+E[0]*se+E[2]*.25,E[2]*.5,.05,1]);for(const s of [1,-1])perfil(es,te&&!alto?MA.cola:MA.plano,0,s);
     if(te&&q)m.reja((i,j)=>{const f=i/8,a=j/10*2*Math.PI,w=Math.pow(Math.sin(f*Math.PI),.6)*r*.20;return[Math.cos(a)*w,ye+Math.sin(a)*w*.9,ze-r*.55+f*(E[1]+r*1.1)];},8,10,[.05,.9,0,MA.cola],p=>[p[0],p[1]-ye,0],0,1);
     /* ---- motores ---- */
-    const vuelta=(x,y,z,Q,k,n=q?28:10,ap=0)=>m.reja((i,j)=>{const a=j/n*2*Math.PI,s=Math.sin(a);return[x+Math.cos(a)*Q[i][1],y+s*Q[i][1]*(ap&&s<0?1-ap:1),z+Q[i][0]];},Q.length-1,n,k,(p,i)=>{const a=Q[Math.max(0,i-1)],b=Q[Math.min(Q.length-1,i+1)],dz=b[0]-a[0],dr=b[1]-a[1],l=Math.hypot(p[0]-x,p[1]-y)||1,g=dz<0?-1:1;return[(p[0]-x)/l*Math.abs(dz)*g,(p[1]-y)/l*Math.abs(dz)*g,-dr*g];},0,1);
+    const vuelta=(x,y,z,Q,k,n=q?28:mi?5:10,ap=0)=>m.reja((i,j)=>{const a=j/n*2*Math.PI,s=Math.sin(a);return[x+Math.cos(a)*Q[i][1],y+s*Q[i][1]*(ap&&s<0?1-ap:1),z+Q[i][0]];},Q.length-1,n,k,(p,i)=>{const a=Q[Math.max(0,i-1)],b=Q[Math.min(Q.length-1,i+1)],dz=b[0]-a[0],dr=b[1]-a[1],l=Math.hypot(p[0]-x,p[1]-y)||1,g=dz<0?-1:1;return[(p[0]-x)/l*Math.abs(dz)*g,(p[1]-y)/l*Math.abs(dz)*g,-dr*g];},0,1);
     const mot=(x,y,z,R,l)=>{const ap=/^73[3GHW]|^7M/.test(k0)?.07:0;/* el 737 lleva la capota achatada por debajo */
       vuelta(x,y,z,[[l*.26,R*.82],[l*.05,R*.80],[l*.012,R*.835],[0,R*.875]],PZ,undefined,ap);vuelta(x,y,z,[[0,R*.875],[-l*.010,R*.905],[-l*.002,R*.94],[l*.030,R*.972]],[.84,.85,.87,MA.acero],undefined,ap);
       vuelta(x,y,z,[[l*.030,R*.972],[l*.10,R*.995],[l*.22,R],[l*.38,R*.985],[l*.52,R*.94],[l*.64,R*.86],[l*.70,R*.815]],MO,undefined,ap);vuelta(x,y,z,[[l*.70,R*.815],[l*.695,R*.78],[l*.58,R*.76]],AC);
@@ -114,12 +114,12 @@ if(PAGINA==='sim')(function(){
     const ala_=m.I.length;
     /* ---- tren de aterrizaje: no se dibuja en vuelo alto ---- */
     const [tn0,tm0,xm,ej]=F.tr,gr=ej>1,rw=chico?.28:alto?.42:gr?.64:.57,rn=chico?.22:alto?.22:gr?.50:.38,zn=H+tn0,zm=H+tm0,yb=aba(zn);
-    m.barra([0,yb+.3,zn+.12],[0,rn,zn],gr?.15:.10,gr?.11:.075,AC,10);for(const s of [1,-1])m.rueda(s*(gr?.36:.25),rn,zn,rn,gr?.33:.22,q?16:8);
+    m.barra([0,yb+.3,zn+.12],[0,rn,zn],gr?.15:.10,gr?.11:.075,AC,10);for(const s of [1,-1])m.rueda(s*(gr?.36:.25),rn,zn,rn,gr?.33:.22,q?16:mi?4:8);
     if(q){m.barra([0,yb+.1,zn+(gr?1.5:1.0)],[0,rn+.55,zn+.05],.05,.05,AC,6);m.barra([0,rn+.75,zn+.12],[0,rn+.38,zn+.32],.035,.035,AC,5);m.barra([0,rn+.38,zn+.32],[0,rn+.08,zn+.10],.035,.035,AC,5);
       /* compuertas del pozo y faros de rodaje en la pata */for(const s of [1,-1]){const w=r*(gr?.20:.23),h=gr?.85:alto?.35:.55;m.caja(s*w-.02,s*w+.02,yb-h,yb+.08,zn-.15,zn+(gr?1.9:1.25),[.82,.83,.84,MA.mate]);m.barra([s*.17,Math.max(rn*2+.18,yb-.42),zn-.13],[s*.17,Math.max(rn*2+.18,yb-.42),zn-.07],.085,.085,[.92,.93,.95,MA.acero],10);}}
     if(alto&&!chico&&F.hel){/* barquillas del ATR a los lados de la panza: ahí se guarda el tren */for(const s of [1,-1])m.reja((i,j)=>{const f=i/8,a=j/10*2*Math.PI,w=Math.pow(Math.sin(f*Math.PI),.55);return[s*(r*.86)+Math.cos(a)*.52*w,yc-ra*.62+Math.sin(a)*.44*w,zm-2.3+f*4.6];},8,10,BL,p=>[p[0]-s*r*.86,p[1]-yc+ra*.62,0],0,1);}
     for(const s of [1,-1]){const x=s*xm,yt=alto?yc-ra*.55:ya(Math.min(.9,xm/b2))-.12;m.barra([s*(alto?r*.95:xm*.97),yt,zm-.08],[x,rw,zm],gr?.22:.14,gr?.17:.11,AC,10);if(q){m.barra([s*(alto?r*.7:Math.max(r*.35,xm-1.5)),yt-.05,zm],[x,rw+(yt-rw)*.42,zm],.07,.07,AC,6);if(!alto)m.caja(x+s*.20-.02,x+s*.20+.02,rw+.35,yt+.05,zm-.45,zm+.45,[.80,.81,.82,MA.mate]);}
-      const EJ=ej===4?[-.75,.75]:ej===3?[-1.46,0,1.46]:ej===2?[-.74,.74]:[0];if(EJ.length>1)m.barra([x,rw,zm+EJ[0]],[x,rw,zm+EJ[EJ.length-1]],.14,.14,AC,8);for(const e of EJ)for(const g of [1,-1])m.rueda(x+g*rw*.80,rw,zm+e,rw,rw*.70,q?18:8);
+      const EJ=ej===4?[-.75,.75]:ej===3?[-1.46,0,1.46]:ej===2?[-.74,.74]:[0];if(EJ.length>1)m.barra([x,rw,zm+EJ[0]],[x,rw,zm+EJ[EJ.length-1]],.14,.14,AC,8);for(const e of EJ)for(const g of [1,-1])m.rueda(x+g*rw*.80,rw,zm+e,rw,rw*.70,q?18:mi?4:8);
       if(ej===4){const X=s*1.95,z=zm+3.1;m.barra([X,yc-ra*.8,z],[X,rw,z],.2,.16,AC,8);for(const e of [-.74,.74])for(const g of [1,-1])m.rueda(X+g*rw*.8,rw,z+e,rw,rw*.7,q?16:8);}}
     /* ---- puertas de pasajeros de la izquierda (ahí llegan los puentes) y sitio de cada luz ---- */
     const p1=chico?r*2.6:Math.min(r*2.5,6.6),zf=A.z+r*tn,p2=r>2.4&&!alto?zf-r*1.55:0,pun=al[al.length-1],yp=pun[1].y??pun[1],zp=pun[2]+pun[3]*.3,yo=al[fin-1][1];

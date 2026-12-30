@@ -245,6 +245,16 @@ terminan en el momento de la consulta (máximo ~18 h) y limita por frecuencia; e
 trabajo suele no tener salida a esos servicios, así que los datos se traen con las herramientas web
 o se dejan como están.
 
+## Rendimiento de la simulación (v170)
+
+- En `53`: `sube(g,0,{l})` parte un modelo en pedazos de terreno y `pinta1` solo dibuja los que se ven (`VIS`); en el piso va `{orden}`, que no
+  cambia el orden de dibujo. Un modelo grande nuevo debe ir partido.
+- Sombras: `mundo(PS,1)` = lo quieto, guardado en `BUF.fsq` y rehecho solo si cambia la clave `BUF.soK`; `mundo(PS,2)` = lo que se mueve. **Si agregas
+  algo quieto que pueda cambiar, súmalo a esa clave.** Aviones: `m`, `m.lejos`, `m.mini`.
+- `ESCA`/`ESC` = escalones de nitidez, acabado y detalle (`DET`), en `psn_v170_fluidez`; `__sim.fluidez` para verlo o fijarlo.
+- `52d`: `programa()` tarda unos 24 s de cálculo; todo ciclo largo debe llamar `await cede()`. En táctil arma tres horas y espera.
+- En táctil: grano de dos capas (`fb`), sombra de 4 muestras, bordes de 2 y color de 32 bits (`COL`).
+
 ## Rendimiento de la simulación (v164)
 
 - En `53`: `cuadros()` guarda las copias quietas (carros, casas) por cuadros del terreno; `pintaQ()` dibuja solo los que se ven y, lejos, la

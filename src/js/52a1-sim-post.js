@@ -34,20 +34,22 @@ void main(){vec3 p=pos(q);float d=-p.z;if(d>1500.){o=vec4(1.,0.,0.,1.);return;}
   const imagen=(w,h,i,f=gl.LINEAR)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,i,w,h);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,f],[gl.TEXTURE_MAG_FILTER,f],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;};
   const marco=(w,h,i,f)=>{const t=imagen(w,h,i,f),b=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,b,w,h};};
   function monta(g){gl=g;W=H=0;F={};if(!hdr)return;gl.getExtension('EXT_color_buffer_float');
-    const s=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES);ms=s&&s.length?Math.min(4,s[0]):0;
+    const s=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES);ms=s&&s.length?Math.min(TACT?2:4,s[0]):0;
     for(const k in SH)P[k]=prog(SH[k]);va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);}
   function suelta(){for(const x of Object.values(F).flat()){if(!x)continue;if(x.t)gl.deleteTexture(x.t);if(x.b)gl.deleteFramebuffer(x.b);if(x.z)gl.deleteTexture(x.z);if(x.r)for(const r of x.r)gl.deleteRenderbuffer(r);}F={};}
+  /* v170: en teléfono y tableta, 32 bits por punto en vez de 64 y dos muestras por borde (el último paso suaviza el resto) */
+  const COL=()=>TACT?gl.R11F_G11F_B10F:gl.RGBA16F;
   function empieza(w,h){if(!hdr)return null;
-    if(w!==W||h!==H){suelta();W=w;H=h;const b=gl.createFramebuffer(),r=[[gl.RGBA16F,gl.COLOR_ATTACHMENT0],[gl.DEPTH24_STENCIL8,gl.DEPTH_STENCIL_ATTACHMENT]].map(([f,a])=>{const x=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,x);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,ms,f,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,a,gl.RENDERBUFFER,x);return x;});gl.bindRenderbuffer(gl.RENDERBUFFER,null);F.m={b,r};
+    if(w!==W||h!==H){suelta();W=w;H=h;const b=gl.createFramebuffer(),r=[[COL(),gl.COLOR_ATTACHMENT0],[gl.DEPTH24_STENCIL8,gl.DEPTH_STENCIL_ATTACHMENT]].map(([f,a])=>{const x=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,x);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,ms,f,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,a,gl.RENDERBUFFER,x);return x;});gl.bindRenderbuffer(gl.RENDERBUFFER,null);F.m={b,r};
       if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)console.warn('Simulación 3D: la imagen de 16 bits no quedó completa.');
-      F.c=marco(w,h,gl.RGBA16F);F.c.z=imagen(w,h,gl.DEPTH24_STENCIL8,gl.NEAREST);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.TEXTURE_2D,F.c.z,0);
+      F.c=marco(w,h,COL());F.c.z=imagen(w,h,gl.DEPTH24_STENCIL8,gl.NEAREST);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.TEXTURE_2D,F.c.z,0);
       const w2=Math.max(1,w>>1),h2=Math.max(1,h>>1);if(!TACT){F.a=marco(w2,h2,gl.RG16F,gl.NEAREST);F.a2=marco(w2,h2,gl.RG16F);}
       F.B=[];for(let i=1;i<=6;i++){const x=w>>i,y=h>>i;if(x<4||y<4)break;F.B.push(marco(x,y,gl.R11F_G11F_B10F));}F.l=marco(w,h,gl.RGBA8);}
     return F.m.b;}
   /* o: n, f = planos de la cámara; tx, ty = tangentes; cx, cy = corrimiento del centro; noche; seg */
   function termina(o){if(!hdr)return;
     gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.STENCIL_TEST);gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);gl.colorMask(true,true,true,true);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F.m.b);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,F.c.b);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);if(NIV>1&&F.a)gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F.m.b);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,F.c.b);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);if(NIV>1&&F.a)gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.DEPTH_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_STENCIL_ATTACHMENT]);
     gl.bindVertexArray(va);const T=(i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);},va1=(f,p)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f?f.b:null);gl.viewport(0,0,f?f.w:W,f?f.h:H);gl.useProgram(p.p);},da=()=>gl.drawArrays(gl.TRIANGLES,0,3);
     const ao=NIV>1&&F.a;
     if(ao){let p=P.ao;va1(F.a,p);T(0,F.c.z);gl.uniform1i(p.u.Z,0);gl.uniform2f(p.u.nf,o.n,o.f);gl.uniform4f(p.u.pr,o.tx,o.ty,o.cx,o.cy);gl.uniform2f(p.u.px,1/F.a.w,1/F.a.h);gl.uniform1f(p.u.rad,o.rad||1.3);da();p=P.bor;va1(F.a2,p);T(0,F.a.t);gl.uniform1i(p.u.A,0);gl.uniform2f(p.u.px,1/F.a.w,1/F.a.h);da();}

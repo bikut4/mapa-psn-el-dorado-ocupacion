@@ -1,5 +1,14 @@
 # Historial
 
+## v170 — La Simulación 3D corre más fluida
+- **Dibuja mucho menos y se ve igual.** Ya no manda a dibujar lo que queda fuera de la vista, los aviones muy lejanos llevan una forma más simple y
+  las sombras de lo que está quieto se guardan en vez de rehacerse en cada cuadro. En un teléfono dibuja entre 3 y 8 veces menos.
+- **Sin saltos al empezar a reproducir.** El cálculo de los recorridos de los vehículos de plataforma frenaba la imagen los primeros minutos, a ratos
+  más de un segundo. Ahora se hace de a poquitos, entre un cuadro y otro.
+- **Se acomoda a cada equipo**: si va lento, baja la nitidez y el detalle de lejos; si sobra, los vuelve a subir. Lo recuerda para la próxima vez.
+- En teléfono y tableta los recorridos de vehículos se arman para las tres horas siguientes a la que estás viendo. Si saltas a otra hora, los
+  vehículos tardan unos segundos en aparecer.
+
 ## v169 — Revisión completa: datos al día y uso cómodo en teléfono y tableta
 - **Ocupación abre en vivo.** Antes mostraba una foto fija del 14 de diciembre. Ahora trae la última foto del robot, los aterrizajes recientes con su
   PSN y la ocupación por hora del último día completo. Si la apagas, se acuerda. Sin internet queda la foto incluida, con su fecha.
