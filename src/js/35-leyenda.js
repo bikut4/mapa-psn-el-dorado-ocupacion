@@ -37,7 +37,7 @@ function leyItems(){
     const C=window.TV_OPCOL||{};
     it.length=0;
     it.push(leyItem(C.nal,'f','Nacional'),leyItem(C.int,'f','Internacional'),leyItem(C['?'],'f','Por confirmar'),
-      leyItem('#94a3b8','r','PSN vacía (tenue)'),...((window.__tvBloq&&__tvBloq().size)?[leyItem('#dc2626','r','Cerrada por restricción (✕ PSN que la cierra)')]:[]),leyItem('#64748b','t','Categoría del avión','C'));
+      leyItem('#94a3b8','r','PSN vacía (tenue)'),...((window.__tvBloq&&__tvBloq().size)?[leyItem('#dc2626','r','Cerrada por restricción (✕ PSN que la cierra)')]:[]),...(window.__geoOn?[]:[leyItem('#64748b','t','Categoría del avión','C')])); /* v171: en el mapa real el avión va en su tamaño y el rótulo lleva la aerolínea */
   }else if(vivo||ocu){
     it.push(...OCV);
     if(window.__geoOn)it.push(leyItem('#0f172a','f','Avión rodando'));

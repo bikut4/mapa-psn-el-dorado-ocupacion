@@ -6,7 +6,7 @@
    no se pudo medir ni leer (gruesos, carenados, alto del tren) es aproximado.
    El ala, la cola y el estabilizador llevan en el color del vértice en qué parte van (cuerda, distancia a la raíz):
    con eso el sombreador dibuja borde de ataque metálico, slats, flaps, alerones y timones. */
-if(PAGINA==='sim')(function(){
+if(PAGINA==='sim'||PAGINA==='vivo')(function(){
   const W=window.__mundo,{G,MA}=W,rad=Math.PI/180,lim=(x,a,b)=>Math.max(a,Math.min(b,x));
   /* r = medio ancho, a = alto/ancho, yc = altura del eje, n y c = largo de nariz y de cola,
      ala: z = borde de ataque en el eje (desde la nariz), c0 c1 c2 = cuerdas en raíz, quiebre y punta, k = quiebre, s = flecha,

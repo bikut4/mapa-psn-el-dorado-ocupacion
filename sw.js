@@ -3,7 +3,7 @@
    - Páginas: primero la red (para tener siempre la última versión) y, sin internet, la copia guardada.
    - Teselas del satélite y del mapa: se guardan las que se van viendo (hasta TMAX) para usarlas sin internet.  v150: src/foto.js pide por adelantado la zona del aeropuerto.
    - Datos en vivo (OpenSky, ocupación publicada): siempre de la red, nunca de la copia. */
-const VER='33080963f7';
+const VER='a77b0684b2';
 const APP='psn-app-'+VER, TES='psn-teselas-v1', TMAX=7000;
 const BASE=['./','restricciones/','ocupacion/','linea-del-tiempo/','edicion/','tiempo-real/','tiempo-real/swing.html','plataforma/','simulacion/','terminal/','notam/','turno/','textos/','manifest.webmanifest',
   'icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'];
@@ -23,7 +23,7 @@ self.addEventListener('activate',e=>{
     if(vieja)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url.replace(/#.*$/,'')).catch(()=>{});
   })());
 });
-const esTesela=u=>/serviciosgis\.catastrobogota\.gov\.co|server\.arcgisonline\.com|tile\.openstreetmap\.org/.test(u.hostname);
+const esTesela=u=>/serviciosgis\.catastrobogota\.gov\.co|server\.arcgisonline\.com|tile\.openstreetmap\.org/.test(u.hostname)||/\/simulacion\/piso\/.*\.webp$/.test(u.pathname)&&u.searchParams.has('v'); /* v171: el piso limpio; `v` cambia con la foto */
 let puestos=0;
 async function recorta(){
   if(++puestos%100)return; /* contar miles de cuadros cuesta: se revisa cada 100 */

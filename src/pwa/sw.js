@@ -23,7 +23,7 @@ self.addEventListener('activate',e=>{
     if(vieja)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url.replace(/#.*$/,'')).catch(()=>{});
   })());
 });
-const esTesela=u=>/serviciosgis\.catastrobogota\.gov\.co|server\.arcgisonline\.com|tile\.openstreetmap\.org/.test(u.hostname);
+const esTesela=u=>/serviciosgis\.catastrobogota\.gov\.co|server\.arcgisonline\.com|tile\.openstreetmap\.org/.test(u.hostname)||/\/simulacion\/piso\/.*\.webp$/.test(u.pathname)&&u.searchParams.has('v'); /* v171: el piso limpio; `v` cambia con la foto */
 let puestos=0;
 async function recorta(){
   if(++puestos%100)return; /* contar miles de cuadros cuesta: se revisa cada 100 */
