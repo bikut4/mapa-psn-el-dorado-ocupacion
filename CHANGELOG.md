@@ -12,6 +12,18 @@
 - **Más vuelos con ciudad de origen y destino**, con una tabla abierta de rutas. También ayuda a separar nacional e internacional.
 - **Fuentes nuevas del robot**, todas gratuitas y permitidas: clima del servicio meteorológico de Estados Unidos y rutas de Virtual Radar Server. Se
   juntan las dos redes de respaldo y se quita airplanes.live, que ahora es de pago.
+- El robot guarda hacia dónde apunta cada avión, así Tiempo real puede dibujar los que van rodando en vez de un punto.
+
+## v171 — Tiempo real con aviones de verdad y el piso limpio
+- **Cada avión se ve con su modelo y los colores de su aerolínea**, parado en su posición y con el nombre de la aerolínea escrito en el fuselaje. Son
+  los mismos aviones de la Simulación 3D, vistos desde arriba. Al lado van la PSN y el vuelo; el color dice si es nacional o internacional.
+- **La página abre en el mapa real, con la foto aérea sin aviones impresos.** Es el mismo piso de la simulación. Los únicos aviones que se ven son los
+  que están ahora.
+- **Se borraron unos 50 aviones y helicópteros más de esa foto**, que quedaban en la zona militar, la policía y los hangares. También mejora la simulación.
+- El botón «▦ Ver esquema» vuelve al dibujo de posiciones, y la página recuerda cuál prefieres. «📷 Piso limpio» queda también en Capas para las demás
+  páginas.
+- Si la fuente no dice el modelo, se dibuja el más común de esa aerolínea. Los colores de las aerolíneas son aproximados. El avión que va rodando se
+  muestra como un punto, porque la fuente todavía no dice hacia dónde apunta.
 
 ## v170 — La Simulación 3D corre más fluida
 - **Dibuja mucho menos y se ve igual.** Ya no manda a dibujar lo que queda fuera de la vista, los aviones muy lejanos llevan una forma más simple y

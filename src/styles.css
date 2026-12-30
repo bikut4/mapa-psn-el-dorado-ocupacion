@@ -2712,3 +2712,24 @@ body:has(:is(.layers-panel,.ocu-panel,.psn-panel).open) .hint{opacity:0!importan
 .plm-vivo p{margin:4px 0}
 #simMet{display:block}
 @media (pointer:coarse){#plsAhora{min-height:40px}}
+
+/* ===== v171: aviones con su modelo y su aerolínea en Tiempo real (52b3), sobre el piso limpio (10c) ===== */
+#g-avv,#g-avr{pointer-events:none}
+.piso-limpio img{filter:brightness(1.42) contrast(.97) saturate(1.06)}
+body.conav .pos.tv-img .ic{visibility:hidden}
+.avr rect{fill:var(--c);stroke:#fff;stroke-width:1.2;stroke-opacity:.9}
+.avr text{font:800 11.5px system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.avr.tab rect{stroke-dasharray:4 3}
+/* en el mapa real el número, la categoría y el vuelo del avión van en su rótulo; las PSN vacías solo muestran su número */
+:root body.geo-mode.conav .pos.tv-on text,:root body.geo-mode.conav .pos.tv-tab text,:root body.geo-mode.conav .pos.tv-blk text,:root body.geo-mode.conav .pos.tv-lim text,
+:root body.geo-mode.conav #g-ocu,:root body.geo-mode.conav .pos .sublb,:root body.geo-mode.conav .pos .estlb{display:none!important}
+:root body.geo-mode.conav .pos.tv-vacia .ic,:root body.geo-mode.conav .pos.tv-blk .ic,:root body.geo-mode.conav .pos.tv-lim .ic{visibility:hidden}
+:root body.geo-mode.conav .pos.tv-vacia{opacity:.75}
+:root body.geo-mode.conav .pos text.lb{font-size:calc(17px*var(--avk,1));stroke-width:calc(4px*var(--avk,1))}
+:root body.geo-mode.conav.conav-lejos .pos.tv-vacia text.lb{display:none}
+.avv circle{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;fill-opacity:.9}
+.avr.blk rect{fill:#fff;stroke:var(--c);fill-opacity:.93}
+.avr.blk text{fill:var(--c)}
+/* los nombres de sector, más pequeños para no tapar los aviones */
+:root body.pag-vivo.geo-mode.conav .zpill{display:none!important} /* tapaban los aviones */
+/* con el dedo los nombres miden 36 px y taparían los aviones: para saltar de sector está «Todo el aeropuerto» */

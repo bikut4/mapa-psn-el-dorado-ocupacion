@@ -140,7 +140,7 @@ if(PAGINA==='vivo')(function(){
 
   function pinta(){
     const ver=on&&esquema();
-    mod.hidden=!ver;tog.classList.toggle('on',on);document.body.classList.toggle('tv-sgmod-on',ver);
+    mod.hidden=!ver;tog.classList.toggle('on',ver);document.body.classList.toggle('tv-sgmod-on',ver);
     tog.title=esquema()?'Módulo del Swing gate abajo':'El módulo del Swing gate solo se ve en el esquema';
     mod.dataset.tab=tab;
     mod.querySelectorAll('.sgm-tabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
@@ -191,7 +191,7 @@ if(PAGINA==='vivo')(function(){
   }
   window.__tvAltos=altos;
   window.__sgMod={sgOps,pinta};
-  tog.onclick=()=>{if(!esquema()){toast('El módulo del Swing gate solo se ve en el esquema (Ajustes → vista).');if(!on)pon(true);return;}pon(!on);};
+  tog.onclick=()=>{if(!esquema()){setGeo(false,{instant:true});fitAll();if(!on)pon(true);toast('El Swing gate se ve en el esquema. Con «🛰 Ver mapa real» vuelves a la foto.');return;}pon(!on);}; /* v171: pasa solo al esquema */
   $('sgmRes').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&&window.__tvPop)window.__tvPop.abre(b.dataset.p);});
   const _vp=vivoPinta;vivoPinta=function(){_vp();for(const e of (VIVO.os&&VIVO.os.bitacora)||[])delete e._psn;try{pinta();}catch(e){}};
   const _sg=setGeo;setGeo=function(){const r=_sg.apply(this,arguments);try{pinta();}catch(e){}return r;};
