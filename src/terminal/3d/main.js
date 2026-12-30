@@ -98,6 +98,7 @@ function crea(caja,api){
   const puente=id=>{const {p,f}=PPU[id];return F.V.some(v=>v&&v.a.psn===p&&!v.remoto&&(v.llega?!f&&t>=v.a.ini+.5&&t<v.fin+2&&(()=>{const x=v.tr[Math.max(0,Math.min(v.tr.length-1,Math.floor((t-v.tr[0].t)/5)))];return x.ok&&!(x.hab>t)})():(f||!PUENTE[p].r)&&!v.sinCam&&t>=v.iniAb-.2&&t<v.fin+.3))};
   const AN=creaAndar({marco,cv,E,G,F,VU,cam,api,antes:$('.v3p'),t:()=>t,ensucia(){sucio=true},puertas(){pasoU=-1},fuera(){dejar()},
     entra(ya){if(ya)return;dejar(true);llena=!HO&&AN.tactil&&!full();if(llena)$('.v3full').click();vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';velA=vel;ponVel(1);if(!anda)ponAnda(true);sucio=true;pasoU=-1;if(HO)HO.entra()},
+    guiado(){dejar(true);vuelo=null;ponVista('real',true);ctl.enabled=false;velA=null;ponVel(1);if(!anda)ponAnda(true);sucio=true;pasoU=-1},avisa(d){parent.postMessage({guia:d},'*')},
     sale(){if(HO)HO.sale();ctl.enabled=!HO;if(llena&&full())$('.v3full').click();llena=false;if(velA)ponVel(velA);velA=null;sucio=true;pasoU=-1},
     plan:id=>F.eq.abierta(id,t),puente,color:k=>colores[k],salta(x){if(HO)HO.salta(x);t=x;api.ponT(t,false);sucio=true;pasoU=-1;const ra=$('.v3ra');ra.value=t},
     /* ¿hay pasajeros cruzando esa puerta? */
@@ -275,7 +276,7 @@ if(modo==='est'&&anda){const n=F.eq.salta(t);if(n===null)ponAnda(false);else if(
     luz(dt);transparencia();trafico();gente();sombras();if(E.letras.visible){cam.updateMatrixWorld();acomoda()}E.S.fog.near=AN.on?170:1200;E.S.fog.far=AN.on?520:2600;pintaPantallas(TR,VU,t,api);render.render(E.S,cam);pintaHud()}
   mide();ponVista('real',true);camara('term',false);cam.position.copy(vuelo.p1);ctl.target.copy(vuelo.m1);vuelo=null;G.listo=()=>{sucio=true};requestAnimationFrame(cuadro);
 
-  return {anf:HO&&anfitrion(),sync(){const s=api.st().t;if(Math.floor(s)!==Math.floor(t)&&!anda)t=s;else if(anda&&Math.abs(s-t)>1)t=s;sucio=true;pasoU=-1;pintaHud(true)},tema(){leeColores();sucio=true;pasoU=-1},modo(m){if(m===modo)return;F.arma();modo=m;dejar(true);$('.v3inf').hidden=m==='est';$('.v3ley').hidden=m==='est';if(m==='est'&&vel>5)ponVel(5);sucio=true;pasoU=-1;$('.v3f').innerHTML='';ponVista(m==='est'?'todo':'real',true);camara('gen',false);pintaHud(true);mide()},
+  return {guia:o=>AN.guia(o),anf:HO&&anfitrion(),sync(){const s=api.st().t;if(Math.floor(s)!==Math.floor(t)&&!anda)t=s;else if(anda&&Math.abs(s-t)>1)t=s;sucio=true;pasoU=-1;pintaHud(true)},tema(){leeColores();sucio=true;pasoU=-1},modo(m){if(m===modo)return;F.arma();modo=m;dejar(true);$('.v3inf').hidden=m==='est';$('.v3ley').hidden=m==='est';if(m==='est'&&vel>5)ponVel(5);sucio=true;pasoU=-1;$('.v3f').innerHTML='';ponVista(m==='est'?'todo':'real',true);camara('gen',false);pintaHud(true);mide()},
     /* proceso n del día: lo muestra desde que el equipo va llegando */
     proceso(k){F.arma();const j=F.R.findIndex(r=>r.id===k);if(j<0)return;t=F.R[j].desde;api.ponT(t,true);seguirRev(j)},
     orden(){F.arma();return F.eq},ver(v){visible=v;if(!v&&anda)ponAnda(false);sucio=true;if(v)setTimeout(mide,30)},play(){ponAnda(!anda)},anda:()=>anda,

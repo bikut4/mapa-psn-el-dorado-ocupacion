@@ -10,6 +10,7 @@ import {Red,Linea,largo,recorta} from './ruta.js';
 import {Turno} from './turno.js';
 import {creaViaje} from './viaje.js';
 import {creaMapa} from './mapa.js';
+import {Guiado} from './guiado.js';
 import {datosMapa} from './mapa_datos.js';
 import {NIVEL,K,X,Z} from './planta.js';
 const ROL={nal:['🧳','Pasajero nacional'],int:['🌎','Pasajero internacional'],ins:['🦺','Inspector']};
@@ -38,8 +39,26 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   const VJ=creaViaje({t:c.t,rol:()=>rol,yo:()=>yo,dice:(...a)=>dice(...a),salta(x){c.salta(x);tU=c.t();dem.clear()},toca(){firma='';sDe._k='';if(on)hudT=0},bano(){bano=true;firma='';boton()},
     lleva(x,y,z){let p=[x,y,z];for(let r=0;r<4;r+=.4){let q=null;for(let a=0;a<6.28&&!q;a+=r?.5:7){const X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r,h=M.suelo(X,Z,y);if(h!==null&&!M.choca(X,Z,h))q=[X,h,Z]}if(q){p=q;break}}yo.x=p[0];yo.y=yo.cy=p[1];yo.z=p[2];yo.huella=[];firma='';linea=null;c.ensucia()},
     charla(tit,tx,B){finCharla();cha.hidden=false;cha.querySelector('b').textContent=tit;cha.querySelector('p').textContent='«'+tx+'»';cha._b=B;cha._p=[yo.x,yo.z];cha.querySelector('div').innerHTML=B.map((q,i)=>`<button type="button" class="v3b" data-g="${i}">${api.esc(q[0])}</button>`).join('');c.ensucia()}},E,VU,api);
-  E.pasaT=id=>on?VJ.pasa(id):true;
+  E.pasaT=id=>on&&!gu?VJ.pasa(id):true;
   sDe.onchange=()=>{const k=sDe.value;sDe._k='';VJ.ve(k);sDe.value='';if(VJ.dest)bano=false;boton();marco.focus({preventScroll:true})};
+  /* ---- recorrido guiado (guiado.js): la guía para pasajeros manda la ruta y la persona la camina sola ---- */
+  let gu=null,guT=0,vira=0;const velo=document.createElement('div');velo.style.cssText='position:absolute;inset:0;background:#0b1220;opacity:0;pointer-events:none;z-index:3';marco.append(velo);
+  const tapa=()=>{velo.style.transition='none';velo.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{velo.style.transition='opacity .7s';velo.style.opacity=0}))};
+  function ubicaG(ya){const p=gu.en(gu.s),q=gu.en(gu.s+2.4,true),h=M.suelo(p[0],p[2],p[1]);yo.x=p[0];yo.z=p[2];yo.y=h!==null&&Math.abs(h-p[1])<.7?h:p[1];const dx=q[0]-p[0],dz=q[2]-p[2];if(Math.hypot(dx,dz)>.3)yo.ga=Math.atan2(dx,dz);if(ya){yo.cy=yo.y;yo.g=yo.gm=yo.ga||0;yo.mira=yo.g;yo.d=4.7;yo.inc=-.36;vira=0}}
+  function guia(o){if(!o){if(gu){gu=null;marco.classList.remove('guiado');sale()}return}
+    if(!o.L){if(gu){if(gu.pon(o)){ubicaG(true);tapa()}ojos=gu.ojos;guT=0;c.ensucia()}return}
+    const antes=on;if(!antes)c.guiado();on=true;via=null;tur=null;VJ.quita();F.arma();finCharla();
+    /* la ruta trae la altura redondeada: se pone sobre el piso del modelo para que la línea no quede debajo */
+    o.L=o.L.map(p=>{const h=M.suelo(p[0],p[2],p[1]);return h!==null&&Math.abs(h-p[1])<.7?[p[0],h,p[2]]:p});gu=new Guiado(o,M);rol=sel=gu.rol;ojos=gu.ojos;linea=null;meta=null;bano=auto=false;mias={};dem.clear();
+    yo={x:0,y:0,z:0,cy:0,g:0,mira:0,inc:-.14,s:0,m:false,d:3.1,huella:[]};ubicaG(true);yo.n=M.n;tU=c.t();marco.classList.add('pie','guiado');barra.hidden=man.hidden=joy.hidden=que.hidden=tar.hidden=avi.hidden=true;tapa();guT=0;c.ensucia()}
+  function pasoG(dt){const s0=gu.s,salto=gu.paso(dt);ubicaG(salto);if(salto)tapa();yo.m=gu.mueve;yo.s+=gu.s-s0;
+    const gira=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*(1-Math.exp(-dt*k)),r=Math.max(1,gu.vel/2.4);
+    if(!salto){yo.g=gira(yo.g,yo.ga||0,9*r);yo.gm=gira(yo.gm,yo.ga||0,2.6*r)}
+    /* si arrastra el dedo mira alrededor; al soltar vuelve de a poco hacia adelante */
+    if(mir)vira=yo.mira-yo.gm;else{vira=Math.atan2(Math.sin(vira),Math.cos(vira));if(gu.mueve)vira*=Math.exp(-dt*1.3);yo.mira=yo.gm+vira;if(gu.mueve)yo.inc+=(-.36-yo.inc)*(1-Math.exp(-dt*1.3))}
+    yo.cy+=(yo.y-yo.cy)*(1-Math.exp(-dt*12*r));camara(dt);li.pinta(gu.resto(),c.color(rol+'E'));const q=gu.R.find(q=>q[0]>=gu.s-.5);li.rotulos(q&&Math.hypot(q[2]-yo.x,q[4]-yo.z)<90&&Math.abs(q[3]-yo.y)<4?[[q[1],q[2],q[3]+2.3,q[4],q[5]||'#1457b8']]:[]);c.ensucia();
+    const n=performance.now();if(n-guT>110){guT=n;c.avisa({n:gu.n,s:gu.s,T:gu.T,quieto:gu.quieto>0,fin:gu.fin,lugar:M.lugar(yo).n})}}
+
   /* ---- quién quieres ser ---- */
   /* vuelos de ese tipo que se pueden hacer desde ahora: el momento en que empieza el recorrido */
   function vuelos(rol=sel){const t=c.t(),L=[];for(const v of F.V){if(!v||v.remoto||v.a.tipo!==rol||v.sinCam||v.roto)continue;const h=v.llega?v.a.ini+1:v.pax[0].ta;if(h>1e5)continue;if(v.llega?v.fin-5<t:v.fin-7<t)continue;L.push({v,h:Math.max(t,h)})}
@@ -100,7 +119,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   /* punto de la línea que queda d metros adelante: seguirlo mantiene a la persona sobre ella, aunque la línea doble en una puerta */
   function adel(d){for(let i=1;i<linea.length;i++){const a=linea[i-1],b=linea[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l>=d){const k=d/l;return [a[0]+(b[0]-a[0])*k,0,a[2]+(b[2]-a[2])*k]}d-=l}return linea[linea.length-1]}
   /* ---- un cuadro ---- */
-  function paso(dt){if(!on||!yo)return;const T=k=>tec.has(k)?1:0;let ad=T('KeyW')+T('ArrowUp')-T('KeyS')-T('ArrowDown')-mPal.y,la=T('KeyD')-T('KeyA')+mPal.x;
+  function paso(dt){if(!on||!yo)return;if(gu){pasoG(dt);return}const T=k=>tec.has(k)?1:0;let ad=T('KeyW')+T('ArrowUp')-T('KeyS')-T('ArrowDown')-mPal.y,la=T('KeyD')-T('KeyA')+mPal.x;
     const giro=T('ArrowRight')-T('ArrowLeft');if(giro){yo.mira-=giro*2*dt;c.ensucia()}
     let l=Math.hypot(ad,la);yo.m=false;let tope=9;const deAuto=auto&&l<.12&&cha.hidden&&linea&&linea.length>1;
     if(deAuto){const D=adel(yo.q>4?.15:.75),X=D[0]-yo.x,Zz=D[2]-yo.z,g=Math.atan2(X,Zz),d=Math.atan2(Math.sin(g-yo.mira),Math.cos(g-yo.mira));if(largo(linea)>.7){yo.mira+=d*(1-Math.exp(-dt*3.2));const g2=g-yo.mira;ad=Math.cos(g2);la=-Math.sin(g2);l=1;tope=Math.max(.02,Math.hypot(X,Zz))}}else if(auto&&l>.5){auto=false;boton()}
@@ -163,7 +182,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   const color=()=>bano?'#38a3ff':rol==='ins'?AMA:c.color(rol+(viaV()?.llega?'D':'E'));
   const viaV=()=>via&&F.V[via.i];
   /* el inspector pasa libremente por todas las puertas (decisión del usuario): se abren a su paso y vuelven a cerrar; solo lo detiene una dañada */
-  const abre=id=>on&&!PID[id]&&rol==='ins'&&(api.st().danos||{})[id]!=='c'&&yo&&(()=>{const d=TODAS[id],e=d.e==='x',u=Math.max(0,Math.abs(e?yo.z-d.z:yo.x-d.x)-d.a/2+.4),v=Math.abs(e?yo.x-d.x:yo.z-d.z);return Math.abs(yo.y-(ALTA(id)?Y8:Y47))<1&&u<.5&&v<(yo.m?corre||tec.has('ShiftLeft')||tec.has('ShiftRight')?3.4:2.2:1.2)})();
+  const abre=id=>on&&!PID[id]&&(gu||rol==='ins')&&(api.st().danos||{})[id]!=='c'&&yo&&(()=>{const d=TODAS[id],e=d.e==='x',u=Math.max(0,Math.abs(e?yo.z-d.z:yo.x-d.x)-d.a/2+.4),v=Math.abs(e?yo.x-d.x:yo.z-d.z);return Math.abs(yo.y-(ALTA(id)?Y8:Y47))<1&&u<.5&&v<(yo.m?corre||tec.has('ShiftLeft')||tec.has('ShiftRight')?3.4:2.2:1.2)})();
   M.libre=abre;
   const pasa=id=>PID[id]?VJ.costo(id):rol==='ins'?(api.st().danos||{})[id]==='c'?Infinity:esta(id)?0:EMER8[id]||SERV[id]?60:3:esta(id)?0:Infinity;
   function adonde(){const t=c.t();if(VJ.v&&!via&&VJ.paso()?.k==='swing'){const w=deSwing();if(w)via={i:w.i}}
@@ -203,5 +222,5 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
     puerta=id;const ab=id&&esta(id);bPu.hidden=!id;if(id){const q=rol==='ins'?`${ab?'Cerrar':'Abrir'} ${nomP(id)}`:`${mayus(nomP(id))}: ${ab?'abierta':'cerrada'}`;if(bPu.textContent!==q)bPu.textContent=q;bPu.disabled=rol!=='ins';bPu.classList.toggle('mal',rol!=='ins'&&!ab);bPu.classList.toggle('toca',!!tur&&tur.pend()[0]?.id===id&&t>=tur.pend()[0].lo-.5)}
     const hab=lado&&lado.d<2.5&&!charla;bHa.hidden=!hab;if(hab){const w=rol==='ins'&&duda(lado.v,lado.k)&&yo.ult!==cl(lado.v,lado.k)?'💬 Quiere preguntarte':'💬 Hablar';if(bHa.textContent!==w)bHa.textContent=w}
     if(rol!=='ins'){const u=c.uso(L);if(u&&u!==rol){if(yo.av!==L.n){yo.av=L.n;dice(`A esta hora aquí van pasajeros ${u==='nal'?'nacionales':'internacionales'}. Un pasajero ${rol==='nal'?'nacional':'internacional'} no debería estar en este lugar.`,1,2500)}}else yo.av=null}}
-  return {tactil,get on(){return on&&!!yo},get rol(){return rol},get mias(){return mias},pide:pideRol,sale,paso,dibuja,hora,trata,abre,
+  return {guia,get gu(){return gu},tactil,get on(){return on&&!!yo},get rol(){return rol},get mias(){return mias},pide:pideRol,sale,paso,dibuja,hora,trata,abre,
     /* para las pruebas */ M,R,TODAS,INICIOS,SALA,esta,vuelos,get tur(){return tur},get yo(){return yo},get linea(){return linea},get cerr(){return cerr},VJ,get acc(){return acc},set auto(x){auto=x},get auto(){return auto},set corre(x){corre=x},get lado(){return lado},get charla(){return charla},pon(r,i,o,v=null){rol=sel=r;ini=i;ojos=!!o;entra(v)},accion,mPal,cha}}

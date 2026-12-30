@@ -5,6 +5,8 @@
   window.pintar=function(){};
   window.__termPon=function(d){window.__vuelosT=d.vuelos||[];window.__sgSet(d.acc.map(function(a){return Object.assign({f:'term'},a)}),d.t);
     if(window.V3p)window.V3p();parent.postMessage({termOk:d.vuelos.length},'*');};
+  /* v177: la guía para pasajeros manda la ruta; el modelo puede tardar en abrir */
+  var cola=[];window.__guiaPon=function(d){cola.push(d);(function va(){if(!cola.length)return;if(!window.__v3||!window.__v3.guia){setTimeout(va,120);return}while(cola.length)window.__v3.guia(cola.shift())})()};
   if(window.__termMsg)window.__termPon(window.__termMsg);
   parent.postMessage({termListo:1},'*');
 })();

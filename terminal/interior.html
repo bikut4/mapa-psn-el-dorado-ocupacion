@@ -42,7 +42,8 @@
   Storage.prototype.setItem=function(k){if(N.test(k))return;return s.apply(this,arguments);};
   window.__interior=1;
   /* lo que manda la página puede llegar antes de que el modelo esté listo */
-  addEventListener('message',function(ev){var d=ev.data;if(!d||!d.term||ev.source!==parent)return;window.__termMsg=d;if(window.__termPon)window.__termPon(d)});
+  addEventListener('message',function(ev){var d=ev.data;if(d&&'guia' in d&&ev.source===parent){if(window.__guiaPon)window.__guiaPon(d.guia);return}if(!d||!d.term||ev.source!==parent)return;window.__termMsg=d;if(window.__termPon)window.__termPon(d)});
+  addEventListener('keydown',function(ev){if(ev.key==='Escape'&&document.querySelector('.v3m.guiado'))parent.postMessage({guia:{cierra:1}},'*')},true);
 })();
 </script>
 <style>
@@ -50,6 +51,7 @@ html,html body{margin:0!important;padding:0!important;height:100%;overflow:hidde
 html body>*:not(#v3){display:none!important}
 html body>#v3{display:block!important;position:absolute;inset:0;margin:0!important;border:0!important;border-radius:0!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;z-index:10}
 html body>#v3 .v3m{position:absolute!important;inset:0!important;height:100%!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important}
+html body>#v3 .v3m.guiado>*:not(canvas):not([style*=opacity]){display:none!important}
 html body>#v3 .v3inf,html body>#v3 .v3full{display:none!important}
 .v3pa{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:5px}
 .v3pa i{font-style:normal;font-size:11px;line-height:1;padding:4px 7px;border-radius:99px;background:rgba(255,255,255,.12);color:#cbd5e1;white-space:nowrap}
@@ -2970,6 +2972,8 @@ document.getElementById('claveBot').addEventListener('click',function(){document
   window.pintar=function(){};
   window.__termPon=function(d){window.__vuelosT=d.vuelos||[];window.__sgSet(d.acc.map(function(a){return Object.assign({f:'term'},a)}),d.t);
     if(window.V3p)window.V3p();parent.postMessage({termOk:d.vuelos.length},'*');};
+  /* v177: la guía para pasajeros manda la ruta; el modelo puede tardar en abrir */
+  var cola=[];window.__guiaPon=function(d){cola.push(d);(function va(){if(!cola.length)return;if(!window.__v3||!window.__v3.guia){setTimeout(va,120);return}while(cola.length)window.__v3.guia(cola.shift())})()};
   if(window.__termMsg)window.__termPon(window.__termMsg);
   parent.postMessage({termListo:1},'*');
 })();
