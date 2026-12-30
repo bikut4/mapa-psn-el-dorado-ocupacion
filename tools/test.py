@@ -77,6 +77,11 @@ with sync_playwright() as p:
         capas=pg.is_visible('#layersPanel')
         pg.evaluate("document.getElementById('openLayers').click()")
         abre(pg,'edicion');guia=guiaEd and guia and not pg.query_selector('dialog.clave')
+        # v176: la lista de locales cambia un nombre, lo guarda y lo devuelve al original
+        loc=pg.evaluate('''()=>{const W=__locales;W.abre();const f=document.querySelector('#locL .loc-i input'),o=f.value,k=W.L[0][0],pon=v=>{f.value=v;f.dispatchEvent(new Event('change'));};
+          pon('Prueba <b>');const a=LOCN.de(k)==='Prueba b'&&JSON.parse(localStorage.getItem(LOCN.KEY))[k]==='Prueba b';pon('');const b=f.value===o&&!localStorage.getItem(LOCN.KEY);W.dlg.close();
+          return a&&b&&W.L.length>280&&new Set(W.L.map(x=>x[0])).size===W.L.length;}''')
+        if not loc:errs.append('lista de locales')
         # v89: Edición solo con la visual: los botones de Zoom y vista arriba, sin buscador ni reglas
         edz=pg.is_visible('#toolsMenu') and pg.evaluate("PAGINA")=='edit' and not pg.is_visible('#go') and not pg.is_visible('#zrules')
         menu=menu and sinZoom and edz

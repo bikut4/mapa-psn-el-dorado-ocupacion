@@ -15,7 +15,7 @@ if(PAGINA){
   CLAVE.protege('.mant-in [data-a]:not([data-a=ver]):not([data-a=no]),.mant-in [data-k],.mant-in [data-alc]','Los mantenimientos cierran o limitan posiciones.','.mant-in [data-a=nueva]');
   CLAVE.protege('#ntPanel [data-ubi],#ntPanel [data-ubq]','Ubicar un NOTAM a mano cambia qué queda cerrado o limitado.');
   /* herramientas de Edición: en las demás páginas están escondidas, y aquí cubren una sesión vencida */
-  CLAVE.protege('#zmove,#zedit,#resetL,#openShapes,#edBox button,#edBox input','Aquí se cambia la organización del mapa.');
+  CLAVE.protege('#zmove,#zedit,#resetL,#openShapes,#edBox button,#edBox input,#ed-locales,#locDlg button,#locDlg input,#locDlg select','Aquí se cambia la organización del mapa.');
   if(PAGINA==='edit'){
     CLAVE.pagina('Aquí se cambia la organización del mapa.','../'+(location.protocol==='file:'?'index.html':''));
     const tm=$('toolsMenu');if(tm){const b=document.createElement('button');b.type='button';b.id='edBloquea';b.dataset.label='Bloquear';b.textContent='🔒';b.title='Bloquear la edición';b.setAttribute('aria-label',b.title);b.onclick=()=>CLAVE.bloquea();tm.append(b);}

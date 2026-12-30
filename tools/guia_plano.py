@@ -27,7 +27,7 @@ JS=r"""()=>{const Q=__v3.prueba,A=Q.AN,R=A.R,M=A.M,E=Q.E,TR=Q.TR,VJ=A.VJ,o={},d=
   function X(u,v){const K=1/1.099;return [d((u+396.6)*K),d((v+123.3)*K)]}
   const ex=/ \/ /;
   o.sitios=VJ.G.map(([g,L])=>[g,L.map(([n,p])=>[n,d(p[0]),d(p[2]),Math.round(p[1]*2),VJ.zona(n,p)||''])]);
-  o.tiendas=TR.puntos.filter(q=>q.t==='tienda').map(q=>[q.n,q.tipo,...X(q.u,q.v),Math.round(q.y*2)]);
+  o.tiendas=TR.puntos.filter(q=>q.t==='tienda').map(q=>[q.n,q.tipo,...X(q.u,q.v),Math.round(q.y*2),q.cl]);
   o.check=[];for(const q of TR.puntos)if(q.t==='check')o.check.push([q.n||'',q.isla||'',q.auto?1:0,...X(q.u,q.v),Math.round(q.y*2)]);
   o.muros=E.muros.filter(m=>m[5]-m[4]>.7).map(m=>[m.slice(0,4).map(d),+m[4].toFixed(1),+m[5].toFixed(1),m[6]?[d(m[6].x),d(m[6].z),+m[6].c.toFixed(4),+m[6].s.toFixed(4),d(m[6].hl),Math.max(1,d(m[6].hg))]:0]);
   o.pisos=E.pisosM.map(s=>({y:s.y,r:s.r?[s.a,s.b]:0,P:s.P.map(p=>p.map(d)),H:(s.H||[]).map(h=>h.map(d))}));

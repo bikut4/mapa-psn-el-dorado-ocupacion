@@ -6,6 +6,7 @@
      filtros, migración, mostradores, bandas, baños y locales (directorio y mapa públicos de El Dorado, diciembre de 2026, contrastados con
      fotos y videos de 2025 y 2026). Las posiciones del mapa público se pasaron a u, v con un error de unos 5 m.
    - Supuesto: medidas de cada local, cuántas líneas de revisión hay, qué aerolínea va en cada tramo de los mostradores internacionales, alturas. */
+import {nombra,nombreDe} from './nombres.js';
 export const K=1/1.099,X=u=>(u+396.6)*K,Z=v=>(v+123.3)*K,U=x=>x/K-396.6,V=z=>z/K-123.3;
 export const P1=0,E1=4.7,P2=8.7,P3=13.7;
 export const NIVEL=y=>y<2.4?'piso 1':y<6.7?'entrepiso':y<11.2?'piso 2':'piso 3';
@@ -115,6 +116,8 @@ export const LOCALES_1=[ /* piso 1: hall de llegadas, franja internacional y lle
   [-41,-34.8,-85.4,-79.4,'u+','farma','Droguería Colsubsidio'],[-41,-34.8,-79,-73,'u+','cafe','Starbucks'],[-41,-34.8,-59.4,-55.4,'u+','banco','Localiza · Primecar'],[-41,-34.8,-55.1,-51.4,'u+','banco','Sixt · Europcar'],[-41,-34.8,-51.1,-47.4,'u+','banco','Budget · Alamo'],[-41,-34.8,-42.8,-37.4,'u+','banco','Equipaje perdido, Avianca'],[-41,-34.8,-31,-25.6,'u+','banco','Aviatur'],
   [-41,-34.8,-12,-7.2,'u+','cafe','El Cafetalito'],[-41,-34.8,-6.9,-2.4,'u+','cafe','Santa Elena'],[-41,-34.8,27.4,30.6,'u+','banco','Cambios Güendy'],[-41,-34.8,30.9,34.6,'u+','cafe','Pastelitos'],[-41,-34.8,34.9,40.6,'u+','cafe','Dunkin’'],[-41,-34.8,42.4,48,'u+','banco','Flash · Vaya, carros'],[-41,-34.8,48.4,54.4,'u+','banco','Guarda equipaje'],[-41,-34.8,54.8,59,'u+','banco','Globo Cambio']];
 export const L1_I=[[36,60,-120.6,-113.6,'v+','grande','Bogotá Duty Free'],[76,84,-120.6,-113.6,'v+','banco','Aerocambios'],[109.4,117,-120.6,-113.6,'v+','farma','Droguería Pura'],[121,128,-120.6,-113.6,'v+','grande','Claro'],[131.6,142,-120.6,-113.6,'v+','grande','Attenza Duty Free'],[172,190,-120.8,-112,'v+','grande','Attenza Duty Free'],[21.4,27.4,-94.6,-88.6,'u+','banco','Equipaje, Avianca'],[21.4,27.4,-88.3,-84.4,'u+','banco','Equipaje, Delta'],[21.4,27.4,-84.1,-80.3,'u+','banco','Equipaje, American']];
+/* llegadas nacionales, junto a la puerta 10, y sala de buses D6 */
+export const L1_N=[[-30.4,-26,18.8,24,'u-','cafe','Juan Valdez Café']],L1_BUS=[[-298.8,-294.6,203.4,209.4,'u+','cafe','24/7 Grab & Go']];
 /* Terminal 2, piso 1 y piso 2 */
 export const L2_1=[[829.8,836,-81.6,-75.6,'u+','cafe','Subway'],[829.8,836,-75.3,-70.4,'u+','cafe','Oma Café'],[829.8,836,-70.1,-65.4,'u+','cafe','Dunkin’'],[847,855,-69.4,-63.9,'v-','cafe','Juan Valdez Café'],[855.4,863,-69.4,-63.9,'v-','cafe','Dogger'],[866,875,-69.4,-63.9,'v-','grande','Lo que vos quieras'],[877.4,884,-69.4,-63.9,'v-','banco','Aerocambiar'],[929,939.4,-69.4,-64,'v-','banco','SATENA'],[942,952,-69.4,-64,'v-','banco','CLIC'],
   [842.4,848,-76.6,-72.4,'v+','cafe','Frutalia'],[960.2,964.8,-69.4,-64.9,'v-','cafe','Golosinas'],[965.1,970,-69.4,-64.9,'v-','cafe','Mr Bono'],[874.6,881.4,-102.8,-98.4,'v+','banco','Policía Nacional'],
@@ -138,3 +141,6 @@ export const SITIOS=[
   ['Salas VIP','El Dorado Lounge',291.2,-135.4,PS],['Salas VIP','Copa Club, entrepiso',283,-121,4.7],['Salas VIP','American Express, sala A1',-31.6,-138.4,PS],['Salas VIP','American Express, sala A6',240,-138.6,PS],['Salas VIP','LATAM, piso 3',-40.4,-133.4,PS],['Salas VIP','Avianca internacional, piso 3',-107,-137.4,PS],['Salas VIP','Avianca nacional',-139.6,188,PS],['Salas VIP','The Lounge',-102.8,181.6,PS],['Salas VIP','Harmony Lounge, Terminal 2',1041,-82.4,0],
   ['Salas de bus','Sala A7, piso 1',264,-141,0],['Salas de bus','Salas A9-A y A9-B, piso 1',334,-142,0],['Salas de bus','Salas D6-A a D6-F, piso 1',-281,190,0],
   ['Salir','Taxis, puerta 5',8,-62.6,0],['Salir','Taxis, puerta 9',-18.4,-4,0],['Salir','Bus a la Terminal 2, puerta 11',-17.6,55.6,0],['Salir','Buses y TransMilenio, puerta 1',173,-62,0]];
+/* v176: los nombres cambiados en Edición. Una lista de locales nueva va también aquí y en ZONA de tools/locales.py */
+nombra({L_INT,L_AB,L_DUTY,L_B,L_A1,L_A2,L_CD,L_C,L_NAL,L_D1,L_D2,LOCALES3,L3_C,L3_BC,L3_D,LOCALES_1,L1_I,L1_N,L1_BUS,L2_1,L2_2});
+for(const s of SITIOS){if(s[0]==='Salas VIP')s[1]=nombreDe('VIP|'+s[1]+'|1',s[1]);if(s[1]==='Crepes & Waffles, piso 3')s[1]=L3_C[0][6]+', piso 3'}

@@ -1,5 +1,12 @@
 # Historial
 
+## v176 — Cambiar los nombres de los locales
+- **Botón «🏪 Locales» en Edición**: lista los 282 locales y las 9 salas VIP de las dos terminales, por piso y zona, con buscador. Se escribe el nombre
+  nuevo encima y queda guardado. Cada uno dice junto a qué local queda, para distinguir los que se llaman igual, y se pueden cambiar todos a la vez.
+- **El nombre nuevo se ve** en los letreros del interior de la terminal y de la Simulación 3D, en «Ir a…» y en el mapa y las indicaciones de la guía
+  para pasajeros.
+- **Los cambios quedan en tu equipo** hasta que los publiques para todos desde la misma ventana. También se pueden pasar a otro equipo con un archivo.
+
 ## v175 — Guía para pasajeros
 - **Sección nueva «🧳 Guía para pasajeros»**: eliges tu vuelo (o una sala) y la puerta donde estás, y ves la ruta en un mapa, paso a paso, con la hora
   para empezar a ir a la sala y la hora límite. Está en el menú de inicio y en el Menú de las demás secciones.
