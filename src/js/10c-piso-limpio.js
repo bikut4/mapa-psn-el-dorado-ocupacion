@@ -21,7 +21,6 @@ const PISO=(function(){
     const G=['G1','G2','G3','G4','G5','G6','G7','G8','G9'].filter(i=>GEO.pos[i]).map(i=>'<circle cx="'+GEO.pos[i].x+'" cy="'+GEO.pos[i].y+'" r="'+42*SC+'" fill="#74746f"/>').join('');
     s.innerHTML='<rect width="'+W+'" height="'+H+'" fill="#515a2e"/><g fill="none" stroke-linejoin="round" stroke-linecap="round">'+
       calles.map(c=>'<path d="'+c[0]+'" stroke="#5f6060" stroke-width="'+(c[1]+14*SC)+'"/>').join('')+pis.map(p=>'<path d="'+p+'" stroke="#55565a" stroke-width="'+60*SC+'" stroke-linecap="butt"/>').join('')+'</g>'+G+
-      '<path d="'+P([[1310,615],[1530,615],[1530,890],[1310,890]].map(p=>OBRA.punto(...p)))+'Z" fill="#8b8a86"/>'+ /* debajo del dibujo de las 62 a 68 (10b) */
       '<g fill="none">'+calles.map(c=>'<path d="'+c[0]+'" stroke="#c39a2c" stroke-width="1"/>').join('')+pis.map(p=>'<path d="'+p+'" stroke="#d8d8d4" stroke-width="2" stroke-dasharray="60 40"/>').join('')+'</g>';
     return s;}
   function arma(){
