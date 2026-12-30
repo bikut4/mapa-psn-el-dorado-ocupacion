@@ -245,7 +245,7 @@ if(PAGINA==='sim')window.__tray=(function(){
       for(const h of PRU){const a={...E0[0],psn:'G1'},b={...E0[0]},d=E0[E0.length-1];N.push({k:'T',psn:'G2',dest:'G1',t:h,v:'AV prueba de motores',cat:'C',mod:'320',pm:1,desde:d,est:a},{k:'T',psn:'G1',dest:'G2',t:h+3300,v:'AV prueba de motores',cat:'C',mod:'320',pm:1,desde:a,est:b});E0.push(a,b);}
       O=[...O,...N].sort((a,b)=>a.t-b.t);ESTS=[...ESTS,...E0];}
     const EST=new Map(),PS={},HECHO=[],PIS={},SALE=new Map(),SIN=[];let IGN=0;
-    for(const e of ESTS){const q=dim(e.modelo,e.cat),s=SITIO(e.psn,q),z={e,s,psn:e.psn,a:0,b:Infinity,o:null};EST.set(e,z);(PS[e.psn]=PS[e.psn]||[]).push(z);}
+    for(const e of ESTS){const q=dim(e.modelo,e.cat),s=SITIO(e.psn,q),z={e,s,psn:e.psn,a:e.__a||0,b:Infinity,o:null};EST.set(e,z);(PS[e.psn]=PS[e.psn]||[]).push(z);}
     for(const o of O){const z=EST.get(o.k==='T'?o.desde:o.est);if(o.k!=='L'&&z){z.o=o;}const y=EST.get(o.est);if(y&&(o.k==='L'||o.k==='T')){y.a=Infinity;y.l=o;}}
     /* si en su PSN no cabe con los vecinos que ya hay, el avión que llega va a la PSN libre más cercana que lo admita */
     const MOVI=[];

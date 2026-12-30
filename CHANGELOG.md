@@ -7,6 +7,20 @@
   que aparecía encima de la 64, y los carros parqueados sobre ese acceso.
 - **Supuesto**: el eje punteado de la vía entre la 65 y Puente Aéreo, y la textura donde en 2025 todavía había tierra.
 
+## v172 — La operación de ahora, en la Simulación 3D
+- **Botón «🔴 Ahora»** en la Simulación 3D y en Plataforma: muestra el aeropuerto en este momento con los mismos datos de Tiempo real, sigue el reloj de
+  Bogotá y se actualiza solo. Desde Tiempo real se entra con «🎮 Ver en 3D». Dice de qué hora es la última señal y cuántos aviones están en la PSN
+  donde se vieron. Entre una señal y otra el movimiento es calculado.
+- **Los aviones quedan donde se vieron.** En la prueba del 30 de diciembre, de 37 aviones vistos parqueados, 29 quedaron en su PSN; antes eran 12 de 39.
+  Ya no se juntan varios en la misma posición, y entran los que llevan días parqueados.
+- **La pista que de verdad se usó**: sale de la señal de cada avión. Si no se vio, la del resto a esa hora o la que pide el viento. En «Qué se simula»
+  puedes volver a elegirla tú.
+- **Clima real en el 3D**: nubes, niebla y lluvia según el reporte del aeropuerto a esa hora. Se quita con «🌦 Clima real».
+- **Más vuelos con ciudad de origen y destino**, con una tabla abierta de rutas. También ayuda a separar nacional e internacional.
+- **Fuentes nuevas del robot**, todas gratuitas y permitidas: clima del servicio meteorológico de Estados Unidos y rutas de Virtual Radar Server. Se
+  juntan las dos redes de respaldo y se quita airplanes.live, que ahora es de pago.
+- El robot guarda hacia dónde apunta cada avión, así Tiempo real puede dibujar los que van rodando en vez de un punto.
+
 ## v171 — Tiempo real con aviones de verdad y el piso limpio
 - **Cada avión se ve con su modelo y los colores de su aerolínea**, parado en su posición y con el nombre de la aerolínea escrito en el fuselaje. Son
   los mismos aviones de la Simulación 3D, vistos desde arriba. Al lado van la PSN y el vuelo; el color dice si es nacional o internacional.

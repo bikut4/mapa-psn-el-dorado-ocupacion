@@ -103,7 +103,13 @@ function periodoDatos(t0,nDiasPed,opts){
     it.ga=g==='terminal';quedan.push(it);
   }
   items.length=0;items.push(...quedan);
-  items.sort((a,b)=>a.i0-b.i0||a.i1-b.i1);
+  /* v172: con vuelos reales, el que se vio en su PSN va primero, y a los demás no se les da una PSN que otro va a tener confirmada
+     en esas horas. Antes los que se estiman la tomaban antes y el avión visto ahí terminaba en otra */
+  const conf=it=>!vuelos||!P[it.s.psn]?0:it.s.arp?3:it.s.sigue?2:1,resv={},resI={};
+  items.sort((a,b)=>a.i0-b.i0||conf(b)-conf(a)||a.i1-b.i1);
+  if(vuelos)for(const it of items)if(conf(it)&&(it.s.arp||psnVa(it.s.psn,it.cat,it.mod,it.s.z==='carga')))(resv[it.s.psn]=resv[it.s.psn]||[]).push(it);
+  const libres=(taken,it)=>{let m=taken;for(const id in resv){if(taken.has(id))continue;const L=resv[id];let k=resI[id]||0;while(k<L.length&&L[k].i1<=it.i0)k++;resI[id]=k;
+    for(;k<L.length&&L[k].i0<it.i1;k++)if(L[k]!==it&&L[k].i1>it.i0){if(m===taken)m=new Map(taken);m.set(id,L[k]);break;}}return m;};
   const ev=[];items.forEach((it,k)=>{ev.push([it.i0,0,k]);ev.push([it.i1,1,k]);});
   ev.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
   const taken=new Map(),blk=new Map(),stays=[];
@@ -122,7 +128,8 @@ function periodoDatos(t0,nDiasPed,opts){
       else{choque++;}
     }
     /* v88: los mantenimientos y restricciones temporales cierran posiciones mientras duran */
-    if(!r)r=mantPsn(blk,t0+it.i0*paso,t0+it.i1*paso,it.cat,b=>operPsn(it.s,it.cat,taken,b,(it.i1-it.i0)*paso>=4*3600,Math.floor(((it.i0*paso)%86400)/60)),opts.sinMant);
+    if(!r){const TK=vuelos?libres(taken,it):taken;r=mantPsn(blk,t0+it.i0*paso,t0+it.i1*paso,it.cat,b=>operPsn(it.s,it.cat,TK,b,(it.i1-it.i0)*paso>=4*3600,Math.floor(((it.i0*paso)%86400)/60)),opts.sinMant);
+      if(!r.psn&&TK!==taken){const z=mantPsn(blk,t0+it.i0*paso,t0+it.i1*paso,it.cat,b=>operPsn(it.s,it.cat,taken,b,(it.i1-it.i0)*paso>=4*3600,Math.floor(((it.i0*paso)%86400)/60)),opts.sinMant);if(z.psn)r=z;}}
     if(!r.psn){if(it.i1>porDia){sinPsn++;sinCat[it.cat]=(sinCat[it.cat]||0)+1;perdidos.push({i0:it.i0-porDia,i1:it.i1-porDia,cat:it.cat,v:it.s.v||'',carga:it.s.z==='carga'});}continue;}
     it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
     stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],
@@ -689,7 +696,7 @@ function perRot(a,d,cruce){
     h:perHMde(tOut),in:tIn?perHMde(tIn):null,tOut,tIn,fecha:perISO(tOut),
     ld:(a&&a.ld)||(d&&d.ld)||null,tk:(d&&d.tk)||null,
     p:(d&&d.p)||(a&&a.p)||'',psn:pOut||pIn,psn1:(pIn&&pOut&&pIn!==pOut)?pIn:'',z:(d&&d.z!=='nal'?d.z:(a&&a.z))||(d&&d.z)||'nal',
-    m:mod,real:1,cruce,soloIn,arp:(pOut?d.arp:a?a.arp:d.arp)?1:0,esp:(a&&a.esp)||(d&&d.esp?(a?'sal':'hab'):'')};
+    m:mod,real:1,cruce,soloIn,sigue:(a&&a.sigue)||0,arp:(pOut?d.arp:a?a.arp:d.arp)?1:0,esp:(a&&a.esp)||(d&&d.esp?(a?'sal':'hab'):'')};
 }
 /* hora de entrada y de salida de una rotación; sin llegada, la regla 40/90 min antes de salir */
 function perTiempos(s){

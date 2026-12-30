@@ -22,5 +22,7 @@ function vuelosTerminal(L,lugar){
   return{vuelos:V,acc:A,fuera};}
 /* origen y destino por vuelo: los del día de ejemplo y, con `hoy`, los del itinerario del robot */
 function lugaresVuelo(hoy){const M={};for(const s of (OPER&&OPER.salidas)||[])M['s'+s.v]=s.d||'';
-  if(hoy&&typeof RDAT!=='undefined')try{for(const d of RDAT.it?Object.values(RDAT.it.dias):[])for(const k of ['ll','sa'])for(const r of rdL(d[k])){const c=r[4]&&(typeof aeroNom==='function'?aeroNom(r[4]):r[4]);if(c)M[(k==='ll'?'l':'s')+perVueloStd(r[0])]=c;}}catch(e){}
+  if(hoy&&typeof RDAT!=='undefined')try{for(const d of RDAT.it?Object.values(RDAT.it.dias):[])for(const k of ['ll','sa'])for(const r of rdL(d[k])){const c=r[4]&&(typeof aeroNom==='function'?aeroNom(r[4]):r[4]);if(c)M[(k==='ll'?'l':'s')+perVueloStd(r[0])]=c;}
+    /* v172: la tabla abierta de rutas trae más nombres que el robot, y no confunde aeropuertos vecinos */
+    for(const f of SEMR.filas||[])if(f.k==='A'||f.k==='D'){const l=f.k==='A',cs=l?f.vin:f.v,a=FUE.ruta(cs,l?0:1);if(a)M[(l?'l':'s')+perVueloStd(cs)]=aeroNom(a);}}catch(e){}
   return M;}

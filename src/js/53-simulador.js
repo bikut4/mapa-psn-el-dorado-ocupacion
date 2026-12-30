@@ -23,7 +23,7 @@ if(PAGINA==='sim')window.__sim=(function(){
   const TY=__tray,SUBE=0;
   /* un mismo avión conserva su identificación aunque lo remolquen a otra PSN */
   function enlaza(){const O=V.ops;if(LKO===O)return;LKO=O;IDE=new Map();SIG=new Map();let n=0;
-    for(const z of V.parq)IDE.set(z.e,'e'+n++);
+    const VZ={};for(const z of V.parq){const m=V.real&&z.e.mat;/* v172: el mismo nombre aunque se rehaga el día con datos nuevos */if(m){VZ[m]=(VZ[m]||0)+1;IDE.set(z.e,'m'+m+'_'+VZ[m]);}else IDE.set(z.e,'e'+n++);}
     for(const o of O){if(o.k==='T'&&o.desde&&IDE.has(o.desde))IDE.set(o.est,IDE.get(o.desde));if(o.k!=='L')SIG.set(o.k==='T'?o.desde:o.est,o);}}
   const idDe=o=>{enlaza();return o.est&&IDE.get(o.est)||'o'+o.i;};
   const PQ={};
@@ -58,7 +58,7 @@ if(PAGINA==='sim')window.__sim=(function(){
   const PT_=window.__post,IN=()=>window.__interior3d,gl=cv.getContext('webgl2',{antialias:!PT_.hdr&&(!TACT||devicePixelRatio<2),alpha:false,stencil:true,powerPreference:'high-performance'});
   document.querySelector('#plPanel .tv-head b').textContent='🎮 Simulación 3D';
   $('plTodo').title='Ver todo el aeropuerto';
-  $('plNota').textContent='Simulación para analizar y entrenar, no una autorización de rodaje. El contorno de los edificios, las vías, las puertas de embarque y la ciudad son datos reales; sus alturas y fachadas, los mástiles de luz, los vehículos, el tránsito y los colores de cada aerolínea son aproximados. El hangar de la G2 y el recinto de motores de la G1 van en su contorno real; su altura, su interior y las pruebas de las 09:00 y las 21:00 son supuestos. Los hangares llevan el contorno, el techo y el color que se ven en la foto aérea; quién los usa sale del letrero del techo o de directorios públicos, y su altura, su fachada, su interior y las puertas abiertas son supuestos. Los aviones frente a ellos son los que había el día de la foto. Los señaleros siguen el estándar de plataforma de OPAIN. El interior de las terminales es el de la sección Interior de la terminal: la distribución sale de información pública y la foto aérea, y son aproximados los locales, los equipos, las alturas, los pasajeros y las horas de los mostradores. Los puestos se compararon con el escenario oficial de X-Plane. El piso es la ortoimagen de Bogotá 2025 de IDECA (5 cm, CC BY 4.0), con los aviones parqueados ese día borrados; los carros y equipos quietos de la foto son pintura. Los puentes de embarque y el parqueo de buses se ubicaron con esa foto; el lado de cada puente, las ventanas y la altura de los aviones son aproximados. Vías internas, ejes y martillos se leyeron en ella; los de 62 a 68 salen de la AIP y el de la F10 es supuesto. Vehículos: distancias del procedimiento GOP-PR-0019 de OPAIN. Datos: © colaboradores de OpenStreetMap, Overture Maps, Esri Community Maps, Google Open Buildings y Microsoft; contiene datos modificados de Copernicus Sentinel 2026; relieve de Mapzen y SRTM.';
+  $('plNota').textContent='Simulación para analizar y entrenar, no una autorización de rodaje. El contorno de los edificios, las vías, las puertas de embarque y la ciudad son datos reales; sus alturas y fachadas, los mástiles de luz, los vehículos, el tránsito y los colores de cada aerolínea son aproximados. El hangar de la G2 y el recinto de motores de la G1 van en su contorno real; su altura, su interior y las pruebas de las 09:00 y las 21:00 son supuestos. Los hangares llevan el contorno, el techo y el color que se ven en la foto aérea; quién los usa sale del letrero del techo o de directorios públicos, y su altura, su fachada, su interior y las puertas abiertas son supuestos. Los aviones frente a ellos son los que había el día de la foto. Los señaleros siguen el estándar de plataforma de OPAIN. El interior de las terminales es el de la sección Interior de la terminal: la distribución sale de información pública y la foto aérea, y son aproximados los locales, los equipos, las alturas, los pasajeros y las horas de los mostradores. Los puestos se compararon con el escenario oficial de X-Plane. El piso es la ortoimagen de Bogotá 2025 de IDECA (5 cm, CC BY 4.0), con los aviones parqueados ese día borrados; los carros y equipos quietos de la foto son pintura. Los puentes de embarque y el parqueo de buses se ubicaron con esa foto; el lado de cada puente, las ventanas y la altura de los aviones son aproximados. Vías internas, ejes y martillos se leyeron en ella; los de 62 a 68 salen de la AIP y el de la F10 es supuesto. Vehículos: distancias del procedimiento GOP-PR-0019 de OPAIN. Datos: © colaboradores de OpenStreetMap, Overture Maps, Esri Community Maps, Google Open Buildings y Microsoft; contiene datos modificados de Copernicus Sentinel 2026; relieve de Mapzen y SRTM. Clima: METAR del Aviation Weather Center (NOAA). Rutas de los vuelos: Virtual Radar Server (CC0). Señal de los aviones: OpenSky Network, adsb.fi y adsb.lol (ODbL).';
 
   /* ---------- lo que se sube a la tarjeta gráfica (las formas y materiales están en 52b-sim-mundo.js) ---------- */
   const W3=window.__mundo,CI=window.__ciudad,EN=window.__ent,{G,MA,TORRE,SH,AER,IND,AT}=W3,met=W3.met;
@@ -220,11 +220,12 @@ BUF.casas=sube(W3.casa(),1);BUF.autoL=sube(W3.auto(1),1);cuadros(BUF.casas,CI.ca
     const CE=cerradas(LAV);calcomanias(t,CE);
     /* luz según el día y la hora: la posición real del sol en Bogotá (en junio pasa por el norte; en diciembre, por el sur) */
     const SO=astro(t),el=SO[1],dia=lim((el+.12)/.34,0,1),cre=Math.exp(-(el*el)/.030)*lim((el+.20)/.14,0,1),noche=1-lim((el+.05)/.15,0,1),di=lim(el/.10,0,1);
-    const cen=mez([.006,.010,.030],[.085,.215,.52],dia),hor=mez(mez([.024,.030,.055],[.46,.58,.70],dia),[.88,.38,.15],cre*.62);
+    let cen=mez([.006,.010,.030],[.085,.215,.52],dia),hor=mez(mez([.024,.030,.055],[.46,.58,.70],dia),[.88,.38,.15],cre*.62);
+    const CM=window.__clima3d?__clima3d.en(t):null,GR=CM?Math.max(CM.gris,CM.niebla):0;if(GR){const g=mez([.022,.026,.036],[.44,.48,.52],dia);cen=mez(cen,g.map(x=>x*.82),GR*.85);hor=mez(hor,g,GR*.85);}
     /* de día manda el sol; de noche queda el resplandor del cielo, que viene de arriba y no hace sombra */
-    const deDia=el>0,sol=deDia?norma([SO[0],Math.max(el,.045),SO[2]]):[.12,.985,.12],baja=1-lim(el/.42,0,1),luz=deDia?mez([1.66,1.52,1.30],[1.70,.74,.26],baja*baja).map(x=>x*di):[.020,.027,.050].map(x=>x*lim(-el/.12,0,1)),amb=mez([.040,.050,.085],mez([.27,.33,.42],[.31,.27,.31],cre*.7),dia);
+    const deDia=el>0,sol=deDia?norma([SO[0],Math.max(el,.045),SO[2]]):[.12,.985,.12],baja=1-lim(el/.42,0,1),luz=deDia?mez([1.66,1.52,1.30],[1.70,.74,.26],baja*baja).map(x=>x*di*(1-.8*GR)):[.020,.027,.050].map(x=>x*lim(-el/.12,0,1)),amb=mez([.040,.050,.085],mez([.27,.33,.42],[.31,.27,.31],cre*.7),dia);
     let {e,f}=camara();const fov=(C3.m==='torre'?(C3.zt||38):C3.m==='pie'?(w<h?74:58):C3.m==='cabina'?62:45)*rad,vw3=C3.m==='pie'?[0,0]:lateral(w,h),N3=IN(),con=N3&&N3.listo;
-    if(con){PIE=N3.prepara({t,e,f,fov,w,h,sol,luz,amb});if(C3.m==='pie'&&PIE){e=PIE.e;f=PIE.f;}}
+    if(con){PIE=N3.prepara({t,e,f,fov,w,h,sol,luz,amb,hor,nie:CM&&CM.nie?CM.nie*Math.max(1,e[1]/150):0});if(C3.m==='pie'&&PIE){e=PIE.e;f=PIE.f;}}
     const q=vista(e,f,w,h,fov);PV=q.pv;OJO=e;
     /* deja el centro de la escena donde no tapa el panel */
     const cor=new Float32Array(ID);cor[12]=vw3[0];cor[13]=vw3[1];PV=mul(cor,PV);
@@ -263,9 +264,9 @@ BUF.casas=sube(W3.casa(),1);BUF.autoL=sube(W3.auto(1),1);cuadros(BUF.casas,CI.ca
     const FB=PT_.empieza(W,H);gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.viewport(0,0,W,H);gl.clearColor(...hor,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const FT=conFoto?__foto.lista(e,f,fov*Math.max(1,w/h)):[];
     [TEX.m1,TEX.at,TEX.so,FT.length?FT[0].t:TEX.at].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);});
-    const [p1,p2]=[['14L','32R'],['14R','32L']].map(([a,b])=>met([GEO.rw[a],GEO.rw[b]]).flat()),nie=mez([6500],[11000],dia)[0];
+    const [p1,p2]=[['14L','32R'],['14R','32L']].map(([a,b])=>met([GEO.rw[a],GEO.rw[b]]).flat()),nie0=mez([6500],[11000],dia)[0],nie=CM&&CM.nie?Math.min(nie0,CM.nie*Math.max(1,e[1]/150)):nie0; /* v172: la niebla es una capa baja; desde arriba se atraviesa menos */
     const usa=p=>{gl.useProgram(p.p);const v3=(n,x)=>p[n]!==undefined&&gl.uniform3fv(p[n],x),v1=(n,x)=>p[n]!==undefined&&gl.uniform1f(p[n],x),v4=(n,x)=>p[n]!==undefined&&gl.uniform4fv(p[n],x),s1=(n,x)=>p[n]!==undefined&&gl.uniform1i(p[n],x);
-      if(p.pv)gl.uniformMatrix4fv(p.pv,false,PV);if(p.ms)gl.uniformMatrix4fv(p.ms,false,ms);v3('ojo',e);v3('sol',sol);v3('luz',luz);v3('amb',amb);v3('hor',hor);v3('cen',cen);v1('nie',nie);v1('noche',noche);v1('seg',t);v1('txs',1/TACHO);v1('solo',p===PT&&CIU!==2?1:0);v1('alc',al);v4('MR',W3.MR);v4('pi1',p1);v4('pi2',p2);if(p.nfa!==undefined){gl.uniform1i(p.nfa,FAN);if(FAN){gl.uniform4fv(p.faP,FAP);gl.uniform4fv(p.faD,FAD);}}s1('M1',0);s1('AT',1);s1('SO',2);s1('LU',4);s1('F1',5);s1('F2',6);v4('c1',EN.cuadros.cerca);v4('c2',EN.cuadros.lejos);};
+      if(p.pv)gl.uniformMatrix4fv(p.pv,false,PV);if(p.ms)gl.uniformMatrix4fv(p.ms,false,ms);v3('ojo',e);v3('sol',sol);v3('luz',luz);v3('amb',amb);v3('hor',hor);v3('cen',cen);v1('nie',nie);v1('nub',CM?CM.nub:-1);v1('nieb',CM?CM.niebla/Math.max(1,e[1]/150):0);v1('noche',noche);v1('seg',t);v1('txs',1/TACHO);v1('solo',p===PT&&CIU!==2?1:0);v1('alc',al);v4('MR',W3.MR);v4('pi1',p1);v4('pi2',p2);if(p.nfa!==undefined){gl.uniform1i(p.nfa,FAN);if(FAN){gl.uniform4fv(p.faP,FAP);gl.uniform4fv(p.faD,FAD);}}s1('M1',0);s1('AT',1);s1('SO',2);s1('LU',4);s1('F1',5);s1('F2',6);v4('c1',EN.cuadros.cerca);v4('c2',EN.cuadros.lejos);};
     [TEX.lu,TEX.cerca,TEX.lejos].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE4+i);gl.bindTexture(gl.TEXTURE_2D,x);});
     const ta=Math.tan(fov/2);gl.disable(gl.DEPTH_TEST);
     usa(PC);gl.uniform3fv(PC.fr,q.z.map((z,i)=>-z-q.x[i]*vw3[0]*ta*w/h-q.y[i]*vw3[1]*ta));gl.uniform3fv(PC.de,q.x.map(x=>x*ta*w/h));gl.uniform3fv(PC.ar,q.y.map(y=>y*ta));gl.bindVertexArray(BUF.pan);gl.drawArrays(gl.TRIANGLES,0,3);
@@ -288,7 +289,7 @@ BUF.casas=sube(W3.casa(),1);BUF.autoL=sube(W3.auto(1),1);cuadros(BUF.casas,CI.ca
     if(con){gl.bindVertexArray(null);const P=new Float32Array(q.p);P[8]=-vw3[0];P[9]=-vw3[1];N3.dibuja(FB,W,H,q.v,P);limpia();gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);}
     luces(t,noche,W,H,ta,cab);gl.bindVertexArray(null);
     PT_.termina({n:q.n,f:q.fa,tx:ta*w/h,ty:ta,cx:vw3[0],cy:vw3[1],noche,rad:C3.m==='pie'?.9:1.5});
-    rotulos(w,h,r2,CE,cab);ficha();
+    rotulos(w,h,r2,CE,cab);if(CM&&CM.llu&&C3.m!=='pie')__clima3d.lluvia(c2,w,h,r2,t,e[1],noche);ficha();
   }
   /* corrimiento de la imagen para centrarla en lo que el panel deja libre */
   function lateral(w,h){const p=$('plPanel');if(!p||p.hidden)return[0,0];const r=p.getBoundingClientRect();if(r.width>w*.6)return[0,Math.min(.5,(h-r.top)/h*.8)];return[-Math.min(.5,(w-r.left)/w),0];}
@@ -427,7 +428,7 @@ BUF.casas=sube(W3.casa(),1);BUF.autoL=sube(W3.auto(1),1);cuadros(BUF.casas,CI.ca
   /* ---------- opciones de la vista, dentro del panel ---------- */
   const sec=document.createElement('div');sec.className='sim-ops';
   sec.innerHTML=`<button class="pl-b" id="simCiu">🏙 Ciudad</button><button class="pl-b" id="simMot">🔧 Prueba de motores</button><button class="pl-b on" id="simFoto">🛰 Foto aérea</button><label class="sim-hg">🛩️ Hangares <select id="simHang"><option value="">Ir a un hangar…</option>${HGR.lista()}</select></label><small class="lp-note">Arrastra para moverte y con dos dedos (o el botón derecho y la rueda) gira y acércate. Toca un avión para seguirlo. En rojo: calles cerradas por NOTAM y PSN cerradas por un avión vecino.</small>`;
-  $('plmSel').before(sec);$('simFoto').onclick=()=>foto(!conFoto);
+  $('plmSel').before(sec);setTimeout(()=>{if($('simFoto'))__clima3d.monta(sec,pide);},0);$('simFoto').onclick=()=>foto(!conFoto);
   /* lleva la hora y la cámara a la prueba de motores más cercana, unos segundos antes de que prendan */
   $('simMot').onclick=()=>{const L=V.ops.filter(o=>o.pm&&o.dest==='G1'&&o.tr).sort((a,b)=>Math.abs(a.t-TV)-Math.abs(b.t-TV));if(!L.length){toast('Ese día no hay prueba de motores: la G1 o la G2 están ocupadas.',true);return;}
     cam3('libre');SELI=null;V.elige(null);const g=EN.GRE.en(34,0);Object.assign(C3,{tx:g[0],tz:g[1],d:125,yaw:EN.GRE.h+Math.PI/2-.35,p:.38});V.va(TY.fin(L[0].tr)+375);pide();};const pCiu=()=>{const b=$('simCiu'),c=CIU===2;b.classList.toggle('on',c);b.setAttribute('aria-pressed',c);b.textContent=c?'🏙 Quitar la ciudad':'🏙 Mostrar la ciudad';};$('simCiu').onclick=()=>{CIU=CIU===2?0:2;try{localStorage.setItem('psn_v157_ciudad',CIU);}catch(e){}pCiu();pide();};pCiu();

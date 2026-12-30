@@ -225,6 +225,20 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
                   A.pon('nal','T1:7:2',false,null);for(let i=0;i<60&&!document.body.classList.contains('sim-pie');i++)await es(200);await es(2500);const m=d.querySelector('.v3map');
                   r.push(A.on&&document.body.classList.contains('sim-pie')&&!!m&&m.getBoundingClientRect().width>60);r.push(Math.abs(Q.t*60-V.T)<30);r.push(__sim.gl.getError()===0);A.sale();await es(800);r.push(!document.body.classList.contains('sim-pie'));return r.map(Number).join('')})()""")
             if li!='11111':errs.append('terminal en la simulación: '+str(li))
+        # v172: la operación de ahora en 3D, con datos del robot inventados: reloj, pista vista, clima, rutas y salir al mover la hora
+        pg.evaluate("""()=>{const e=Math.floor(Date.now()/1000),d=perISO(e),f=(h,m)=>new Response(JSON.stringify(m),{status:200}),
+          F={'indice.json':{semana:1},'semana.json':{v:1,dias:{[d]:{ll:[['aaa001','AVA8001',e-1500,'SKMD','A320','N1',null]],sa:[['aaa002','LAN4002',e-900,'','A320','N2',null]]}}},
+            'turno.json':{epoch:e-300,ater:[{icao:'aaa001',cs:'AVA8001',t:e-1500,psn:'45',rw:'32R'}],desp:[{icao:'aaa002',cs:'LAN4002',t:e-900,psn:'60',rw:'32L'}]},'envivo.json':{epoch:e-300,aeronaves:[],memoria:[]},
+            'clima.json':{v:1,epoch:e,m:[{t:e-1800,raw:'',dir:300,kt:12,raf:0,vis:3000,wx:'-RA',nub:[['OVC',1200]],temp:13}]},'rutas_vrs.json':{v:1,r:{LAN4002:['SKRG','SKRG']},c:{SKRG:['Rionegro','CO']}}};
+          window.__f0=window.fetch;window.fetch=(u,o)=>{const n=String(u).split('?')[0].split('/').pop();return /\\/envivo\\//.test(u)&&F[n]?Promise.resolve(f(0,F[n])):window.__f0(u,o);};}""")
+        pg.evaluate("SEMR.prom=null;RDAT.hora=0;document.getElementById('plsAhora').click()")
+        try:
+            pg.wait_for_function("__platVarias.vivo&&__platVarias.juega&&!__platVarias.ocupado",timeout=40000)
+            av=pg.evaluate("""(async()=>{const V=__platVarias,r=[],L=V.ops.find(o=>o.k==='L'&&o.est.mat==='AAA001'),S=V.ops.find(o=>o.k==='S'&&o.est.mat==='AAA002');r.push(Math.abs(V.T-(Date.now()/1000-V.real))<3);
+              r.push((!L||L.rwy==='32R')&&(!S||S.rwy==='32L')&&!!(L||S)&&FUE.sentido(Date.now()/1000).d==='32');r.push(__clima3d.en(V.T).llu>0&&/3 km/.test(document.getElementById('simMet').textContent+FUE.frase(FUE.clima(Date.now()/1000))));
+              r.push(aeroNom(FUE.ruta('LAN4002',1))==='Rionegro');await V.refresca(true);r.push(V.vivo&&V.listo);V.va(3600);r.push(!V.vivo&&V.T===3600);V.para();return r.map(Number).join('')})()""")
+        except Exception as e:av='no abrió: '+str(e)[:120]
+        if av!='111111':errs.append('operación de ahora en 3D: '+av)
         # v171: tiempo real abre en el mapa real, con el piso limpio y cada avión con su modelo y aerolínea
         abre(pg,'tiempo-real')
         tr=pg.evaluate("""(async()=>{const r=[!!window.__geoOn&&PR.bg==='pl'&&!!document.querySelector('.piso-limpio')&&PISO.D.a.length>100],A=__avv,col={nal:'#0a0',int:'#d0a','?':'#f80'};

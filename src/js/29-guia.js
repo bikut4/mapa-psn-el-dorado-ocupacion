@@ -66,6 +66,7 @@
       [null,'🎮 Simulación 3D y X-Plane',`Todo el aeropuerto en una sola simulación: la operación en plataforma y las terminales por dentro, con los mismos vuelos, las mismas PSN y la misma hora.`],
       MENU,
       ['#plSim','El reloj',`Toca ${B('▶ Reproducir','suave')} y los aviones se mueven. ${B('×1','suave')} es la velocidad real. Arrastra la barra para ir a otra hora: de noche se prenden las luces.`],
+      ['#plsAhora','La operación de ahora',`${B('🔴 Ahora','suave')} pone la simulación en este momento, con los mismos datos de Tiempo real, y sigue el reloj. Entre una señal y otra el movimiento es calculado. Para salir, pausa o mueve la hora.`],
       ['#simCam','Las cámaras',`${B('🚁 Libre','suave')} para recorrer, ${B('🗼 Torre','suave')} para mirar desde la torre, ${B('✈️ Seguir','suave')} y ${B('👨‍✈️ Cabina','suave')} para ir con un avión, y ${B('🗺 Plano','suave')} para verlo en el mapa.`],
       ['#simInt','La terminal por dentro',`Quita el techo y muestra el piso que elijas: salas y salidas, llegadas o equipaje y calle, con la gente de los vuelos de esa hora.`],
       ['#simCamina','Camina por el aeropuerto',`Eliges quién eres, tu vuelo y por dónde entras, y sigues la línea hasta el avión. Por los vidrios ves la operación. El minimapa muestra dónde estás; tócalo para ver el piso completo.`],
