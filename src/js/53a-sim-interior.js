@@ -8,7 +8,7 @@
    53-simulador.js llama `prepara` y `dibuja` en cada cuadro. */
 if(PAGINA==='sim')window.__interior3d=(function(){
   const S=()=>window.__sim,V=__platVarias,TACT=matchMedia('(pointer:coarse)').matches;
-  const PISOS=[['todo','Edificio cerrado',0],['p2','Piso 2: salas y salidas',11.4],['e1','Entrepiso: llegadas',7.3],['p1','Piso 1: equipaje y calle',4]];
+  const PISOS=[['todo','Edificio cerrado',0],['p4','Piso 4: oficinas',19.9],['p3','Piso 3: comidas, VIP y oficinas',16.4],['p2','Piso 2: salas y salidas',11.4],['e1','Entrepiso: llegadas',7.3],['p1','Piso 1: equipaje y calle',4]];
   let gl=null,cv=null,marco=null,A=null,est='no',corte=0,LKO=null,ult=0,yo=null,xAntes=null,jAntes=false,quiere=null,mal='';
   const HO=window.__anfHO={get gl(){return gl;},get cv(){return cv;},hdr:window.__post&&__post.hdr,
     vel(v){if(caja.hidden)return;/* v172: solo manda en la velocidad quien está caminando */V.C.x=v;botones();},anda(a){a?V.anda():V.para();botones();},salta(m){V.va(m*60);},entra(){entra();},sale(){sale();}};

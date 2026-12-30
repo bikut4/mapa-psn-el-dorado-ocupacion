@@ -3,19 +3,20 @@
    un control o algo que hacer (pasos y puntos). */
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {X,Z,U,V,K,P1,E1,P2,P3,PM,GV,T1,T1B,T2,TECHO,VACIO,PUERTAS,PUERTAS1,PUERTAS2,NODOS,NODOS2,SAL2,SITIO,MAB,MC,enM,BANDAS_I,BANDAS_N,SALAS_BUS,HUECOS_P2,HUECOS_E1,L3_BC,
+import {X,Z,U,V,K,P1,E1,P2,P3,P4,PM,GV,T1,T1B,T2,TECHO,VACIO,PUERTAS,PUERTAS1,PUERTAS2,NODOS,NODOS2,SAL2,SITIO,MAB,MC,enM,BANDAS_I,BANDAS_N,SALAS_BUS,HUECOS_P2,HUECOS_E1,L3_BC,
   L_INT,L_AB,L_DUTY,L_B,L_A1,L_A2,L_CD,L_C,L_NAL,L_D1,L_D2,LOCALES3,L3_C,L3_D,LOCALES_1,L1_I,L1_N,L1_BUS,L2_1,L2_2,BANOS_T} from './planta.js';
 import {nombreVip} from './nombres.js';
 import {hazAvion} from './avion.js';
 import {creaDetalles,marca} from './detalles.js';
 import {VIAS} from './calle.js';
 import {creaNivel1,aCalle} from './nivel1.js';
+import {creaPisos,huecosEsc,VIP_AV,VIP_LA,VIP_NA} from './pisos.js';
 import {ALTO,alzaP,pandea,pisoBrillante,paredViva,calleViva,mapaSombra} from './luz.js';
 const ang=(a,b)=>Math.atan2(X(b[0])-X(a[0]),Z(b[1])-Z(a[1]));
 const enPoli=(P,x,z)=>{let d=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(a[1]>z!==b[1]>z&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])d=!d}return d};
 const AZ='#12233d',COL={AB:'#1457b8',C:'#e8710a',D:'#1b8a4b',T2:'#7a3fb0',T2G:'#7a3fb0',gris:'#374151'};
 /* huecos de las losas por donde suben las escaleras eléctricas */
-export const HUECOS2=[[-29.8,-24.2,24.4,40.8],[61.6,78,-73.4,-67.8],[136.6,153,-73.4,-67.8]],HUECO3D=[-39.8,-35.4,118.3,124];
+export const HUECOS2=[[-29.8,-24.2,24.4,40.8],[136.6,153,-73.4,-67.8]];
 /* mostradores: el nacional tiene islas de dos caras; el internacional, un solo frente largo contra la pared (s1). El lugar de Avianca, LATAM
    y las tres aerolíneas de la Terminal 2 es dato; el orden de las internacionales sale de dónde queda la oficina de cada una (supuesto) */
 export const ISLAS=[
@@ -177,7 +178,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
     for(const s of [-1,1])puntos.push({t:'maleta',k,ax:eje==='u'?[1,0]:[0,1],u:eje==='u'?cu:cu+s*3,v:eje==='u'?cv+s*3:cv,y:z.y,r:1.8,larga:eje,l:l/2})}
   const columna=(z,u,v,h,r=.5)=>{z.cil(M.col,u,v,r,1.1,h,18);z.cil(M.base,u,v,r+.04,0,1.1,18)};
   /* losa de un contorno, con huecos: piso o cielo raso */
-  function placa(z,P,m,y,H=[],esc=3.6,abajo){const sh=new T.Shape(P.map(p=>new T.Vector2(X(p[0]),-Z(p[1]))));for(const h of H){const q=[[h[0],h[2]],[h[1],h[2]],[h[1],h[3]],[h[0],h[3]]].map(p=>new T.Vector2(X(p[0]),-Z(p[1])));sh.holes.push(new T.Path(q))}
+  function placa(z,P,m,y,H=[],esc=3.6,abajo){const sh=new T.Shape(P.map(p=>new T.Vector2(X(p[0]),-Z(p[1]))));for(const h of H){const q=(Array.isArray(h[0])?h:[[h[0],h[2]],[h[1],h[2]],[h[1],h[3]],[h[0],h[3]]]).map(p=>new T.Vector2(X(p[0]),-Z(p[1])));sh.holes.push(new T.Path(q))}
     const g=new T.ShapeGeometry(sh);g.rotateX(-Math.PI/2);g.translate(0,y,0);const p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/esc,p.getZ(i)/esc);if(abajo){const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+2];ix[i+2]=t}const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setY(i,-1)}z.L.pon(m,g)}
   /* cielo colgado: bandejas grises con borde blanco, como en el reclamo de equipaje y los corredores. vi = franjas de madera con luz */
   function colgado(z,u0,u1,v0,v1,h,vi=[],b=1.6,canto=.5){z.p(M.cielo,u0+b,u1-b,v0+b,v1-b,h,4.8,true);for(const r of [[u0,u1,v0,v0+b],[u0,u1,v1-b,v1],[u0,u0+b,v0+b,v1-b],[u1-b,u1,v0+b,v1-b]])z.s(N.techo,r[0],r[1],h-.1,h-.02,r[2],r[3]);
@@ -202,7 +203,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
 
   /* =====================  PISO 2, SALIDAS  ===================== */
   const MU=4.4;/* alto libre de los muelles; el del salón, ALTO, está en luz.js con la forma del techo */
-  const HUP=[...HUECOS2,...HUECOS_P2,VACIO]; /* el patio no tiene piso a esta altura */
+  const HUP=[...HUECOS2,...HUECOS_P2,VACIO,...huecosEsc('A','B','N')]; /* el patio no tiene piso a esta altura */
   poli('t2p',P2,T1,HUP);
   const zI=zona(P2),zI2=zona(P2),zN=zona(P2),zN2=zona(P2),zS=zona(P2),zS2=zona(P2),zA1=zona(P2),zA2=zona(P2),zB=zona(P2),zD1=zona(P2),zD2=zona(P2),zF=zona(P2),zM=zona(P2,MAB),zK=zona(P2,MC);
   placa(zF,T1,M.piso,0,HUP);placa(zF,T1,M.losa,-.5,HUP,3.6,true);
@@ -210,7 +211,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   fachada(zF,T1,(a,b)=>enProc(a,b)?ALTO:MU,[...PUERTAS.map(d=>[d.u,d.v,4]),...NODOS.filter(n=>n.s).map(n=>[n.u,n.b,2.8])],(a,b)=>a[0]===-231.8&&b[0]===-231.8);
   for(const d of PUERTAS)puertaCalle(zF,d,T1);
   /* patio entre el hall nacional y el muelle D, con la pasarela de vidrio que se ve en la foto aérea */
-  {const [a,b,c,d]=VACIO,g=(u0,u1,v0,v1)=>{zD1.c(M.vidrio,u0,u1,.12,MU,v0,v1);zD1.s(M.aluminio,u0,u1,0,.14,v0,v1)};g(a-.06,a+.06,c,d);g(b-.06,b+.06,c,d);g(-38.5,-38.4,71,d);g(a,b,d-.06,d+.06);zN.c(M.vidrio,a,b,.12,ALTO,c-.06,c+.06);for(let v=76;v<d;v+=5)for(const u of [b,-38.45])zD1.s(M.aluminio,u-.1,u+.1,0,MU,v-.1,v+.1);for(let u=a+4;u<b;u+=5)zN.s(M.aluminio,u-.1,u+.1,0,ALTO,c-.1,c+.1)}
+  {const [a,b,c,d]=VACIO,g=(u0,u1,v0,v1)=>{zD1.c(M.vidrio,u0,u1,.12,MU,v0,v1);zD1.s(M.aluminio,u0,u1,0,.14,v0,v1)};g(a-.06,a+.06,c,d);g(b-.06,b+.06,c,d);g(-38.5,-38.4,71,d);g(a,-69,d-.06,d+.06);g(-63,b,d-.06,d+.06);zN.c(M.vidrio,a,b,.12,ALTO,c-.06,c+.06);for(let v=76;v<d;v+=5)for(const u of [b,-38.45])zD1.s(M.aluminio,u-.1,u+.1,0,MU,v-.1,v+.1);for(let u=a+4;u<b;u+=5)zN.s(M.aluminio,u-.1,u+.1,0,ALTO,c-.1,c+.1)}
   /* cielo: salón alto, muelles bajos, claraboya que sigue la curva del techo y luces en puntos */
   const LAMI=(z,u0,u1,v0,v1,h)=>{z.p(M.cielo,u0,u1,v0,v1,h,4.8,true)};
   placa(zI,TECHO,N.techoh,ALTO-.05,[],7.2,true);for(let i=1;i<TECHO.length;i++)if(TECHO[i][1]>-52&&TECHO[i][0]>-13)mo(zI,TECHO[i-1],TECHO[i],ALTO+.72,N.fach,.2,ALTO-.06);
@@ -226,7 +227,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   for(let v=-30;v<70;v+=16)if(v!==34)columna(zN,-34,v===-30?-34:v,ALTO,.6);for(const [u,v] of [[-50,-46],[-34,-54]])columna(zN,u,v,ALTO,.6);
   /* ---- hall internacional: un mostrador largo contra un muro de madera ---- */
   const MD=N.panel;
-  zI.mv(24,196.4,-111.4,[],4.2,MD);zI.s(MD,24,196.4,4.2,ALTO,-111.6,-111.2);zI.mv(23.4,27.4,-122.4,[],4.2);zI.mu(27.2,-116.6,-111.4,[],4.2);zI.mv(3.8,12,-122.4,[],4.2);zI.mu(3.8,-122.4,-107,[],4.2);zI.mv(-10,3.8,-106.9,[],4.2);zI.mu(27.3,-111.5,-107.6,[],1.1,N.gris);zI.s(M.muro,-10,24,4.2,ALTO,-107.1,-106.8);
+  zI.mv(24,196.4,-111.4,[[190.5,3.8]],4.2,MD);zI.s(MD,24,35,4.2,ALTO,-111.6,-111.2);zI.s(MD,184,196.4,4.2,ALTO,-111.6,-111.2);zI.s(MD,34.9,184.1,4.2,4.6,-111.6,-111.2);zI.mv(23.4,27.4,-122.4,[],4.2);zI.mu(27.2,-116.6,-111.4,[],4.2);zI.mv(3.8,12,-122.4,[],4.2);zI.mu(3.8,-122.4,-107,[],4.2);zI.mv(-10,3.8,-106.9,[],4.2);zI.mu(27.3,-111.5,-107.6,[],1.1,N.gris);zI.s(M.muro,-10,24,4.2,ALTO,-107.1,-106.8);
   lugar(P2,-10,195,-111,-67,'Hall de salidas internacionales');lugar(P2,-46,-10,-84,-40,'Hall central de salidas');lugar(P2,-75,-21,-44,71,'Hall de salidas nacionales');lugar(P2,-98,-74,-60,71,'Hall de salidas nacionales');lugar(P2,195,207,-107,-85,'Oratorio y servicios');
   for(const l of L_INT)local(l[0]>90?zI2:zI,l);
   for(const i of ISLAS)isla(i.s1?i.a>90?zI2:zI:zN,i);
@@ -249,9 +250,9 @@ export function creaTerminal(E,Lote,lienzo,letrero){
     puntos.push({t:'info',u:-22.5,v:-67.8,y:P2,r:2.6});puntos.push({t:'info',u:-22.5,v:-62,y:P2,r:2.4})}
   pant(zN,0,14.6,-76.2,5.6,'u-',4.2,4.2);zN.s(M.oscuro,14.9,15.2,3.2,3.7,-77.6,-74.8);pant(zI,0,85,-82.6,3.4,'v-',3.4,3.4);zI.c(M.oscuro,83.4,86.6,0,1.6,-82.5,-82.3);pant(zN,0,-36.8,-20,3.3,'u+',3,3);zN.c(M.oscuro,-37.1,-36.9,0,1.9,-21.4,-18.6);pant(zI2,0,133.6,-82.6,3.4,'v-',3.2,3.2);zI2.c(M.oscuro,132.1,135.1,0,1.7,-82.5,-82.3);
   /* escaleras y ascensores */
-  electrica(zN,[-27,40,P1],[-27,25,P2],'Escalera eléctrica');baranda(zN,HUECOS2[0],'v-');electrica(zI,[62.4,-70.6,P1],[77.2,-70.6,P2],'Escalera eléctrica');baranda(zI,HUECOS2[1],'u+');electrica(zI2,[137.4,-70.6,P1],[152.2,-70.6,P2],'Escalera eléctrica');baranda(zI2,HUECOS2[2],'u+');
-  electrica(zN,[-79.8,11,P2],[-79.8,19.6,P3],'Escalera eléctrica a la plazoleta');electrica(zN,[-59,-50.6,P2],[-67.6,-50.6,P3],'Escalera eléctrica a '+L3_C[0][6]);electrica(zD1,[-37.6,115.6,P2],[-37.6,124.2,P3],'Escalera eléctrica a las comidas del piso 3');
-  ascensor(zN,-25.6,51.6,'u-','N',[P1,P2]);ascensor(zI,86.4,-70.4,'v-','I',[P1,P2]);ascensor(zN,-26,-50,'u-','H',[P1,P2]);ascensor(zN,-80.9,30,'u+','P',[P2,P3]);ascensor(zN,-82,-49.6,'u+','W',[P2,P3]);ascensor(zD1,-47.4,117.4,'v+','D',[P2,P3]);
+  electrica(zN,[-27,40,P1],[-27,25,P2],'Escalera eléctrica');baranda(zN,HUECOS2[0],'v-');electrica(zI2,[137.4,-70.6,P1],[152.2,-70.6,P2],'Escalera eléctrica');baranda(zI2,HUECOS2[1],'u+');
+  electrica(zN,[-79.8,11,P2],[-79.8,19.6,P3],'Escalera eléctrica a la plazoleta');
+  ascensor(zN,-25.6,51.6,'u-','N',[P1,P2,P3]);ascensor(zN,-5,-76,'v-','I',[P1,P2]);ascensor(zN,-26,-50,'u-','H',[P1,P2]);ascensor(zN,-80.9,30,'u+','P',[P2,P3]);ascensor(zN,-82,-49.6,'u+','W',[P2,P3]);
   /* ---- entrada a las salas A y B: lectores, migración y filtro, en diagonal en el rincón de las dos alas ---- */
   const AZL=COL.AB;{const z=zS,P='bbbpccccceeeeee',a=-104.4,l=20.4/P.length;z.s(AZN,-8.7,-8.3,2.55,4.05,-104.9,-83.5);for(const v of [-104.7,-83.7])z.c(AZN,-8.8,-8.2,0,2.55,v-.25,v+.25);D.pega(z,D.titulo('Puertas de embarque','Boarding gates'),-8.28,-94.2,3.72,Math.PI/2,14,.6*1.2);P.split('').forEach((k,i)=>D.pega(z,D.recuadro(k),-8.28,a+20.4-(i+.5)*l,2.98,Math.PI/2,l-.06,.7));senal(zI,2.4,-94,'u+',[{c:[['A',AZL],['B',AZL]],t:'Salidas internacionales'}],4.6,6);
     for(const v of [-104.2,-84.2]){z.c(N.rojo,-7.6,-3.2,.86,.95,v-.02,v+.02);z.L.muros=null;for(const u of [-7.4,-5.4,-3.3]){z.cil(M.aluminio,u,v,.035,0,1,8);z.cil(M.aluminio,u,v,.16,0,.03,12)}z.L.muros=z.mm}}
@@ -266,18 +267,19 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   /* orden de la guía oficial «El Dorado a tu ritmo»: pasabordo, control de seguridad y después migración */
   zigzag(zM,-24,22,-12.4,-7,'v');fila(zM,{eje:'v',en:0,q0:-26.6,q1:26.6,s:1,g:'AB',t:'filtro',n:10});
   zigzag(zM,-24,24,8.6,14,'v');fila(zM,{eje:'v',en:18,q0:-26.6,q1:26.6,s:1,g:'EM',t:'mig',n:39,bio:19,mod:37});
-  zM.s(M.muro,-26.8,26.8,3.4,5.2,17.8,18.2);nom(zM,'Migración Colombia · Emigración',10,17.68,3.9,'v-',11,'#24344f',10);nom(zM,'Biomig',-16,17.68,3.9,'v-',4,AZL);
+  zM.s(M.muro,-26.8,26.8,3.4,4.6,17.8,18.2);nom(zM,'Migración Colombia · Emigración',10,17.68,3.9,'v-',11,'#24344f',10);nom(zM,'Biomig',-16,17.68,3.9,'v-',4,AZL);
   zM.mu(26.6,.4,18,[],3.6);zM.mu(-26.6,.4,18,[],3.6);
   senal(zM,2,-6.2,'v-',[{c:[['A',AZL],['B',AZL]],t:'Control de seguridad'}],3.4,7);
   /* muros de servicio alrededor: van en diagonal, como el edificio */
-  for(const L of [[enM(MAB,26.6,18),[-81.4,-84],[-82.4,-100],[-93,-108.6],[-94.3,-109.31]],[[-94.3,-109.31],[-104,-114.6],[-114,-123],[-124,-123],4.6],[[-124,-123],[-129,-123]],[enM(MAB,-26.6,18),[-52,-124],[-71,-124]],[enM(MAB,26.6,0),[-66.6,-61.4],[-74,-61.4],[-82.8,-61.4],[-91,-61.4],[-91,-77]],[enM(MC,50,0),[-136,-112.6],[-146,-117.8]]]){const h=L[L.length-1]===4.6?L.pop():10.3;/* más bajo donde encima van las comidas del piso 3 */for(let i=1;i<L.length;i++)mo(zS2,L[i-1],L[i],h,M.muro,.12)}
+  for(const L of [[enM(MAB,26.6,18),[-81.4,-84],[-82.4,-100],[-93,-108.6],[-94.3,-109.31],4.6],[[-94.3,-109.31],[-104,-114.6],[-114,-123],[-124,-123],4.6],[[-124,-123],[-129,-123]],[enM(MAB,-26.6,18),[-52,-124],[-71,-124],4.6],[enM(MAB,26.6,0),[-66.6,-61.4],[-74,-61.4],[-82.8,-61.4],[-91,-61.4],[-91,-77]],[enM(MC,50,0),[-136,-112.6],[-146,-117.8]]]){const h=typeof L[L.length-1]==='number'?L.pop():10.3;/* más bajo donde encima hay piso 3 */for(let i=1;i<L.length;i++)mo(zS2,L[i-1],L[i],h,M.muro,.12)}
   /* donde el techo alto del salón se encuentra con el cielo bajo de los muelles */
   for(const [a,b,y] of [[[-113,-146.2],[-133.4,-92.1],4.36],[[196.3,-147.2],[196.3,-67.3],4.36],[[-106,71.7],[-79.6,71.7],4.36],[[-45.2,71.7],[-38.4,71.7],4.36]])mo(zF,a,b,10.35,M.muro,.12,y);
   /* tienda libre de impuestos que se cruza para llegar a las salas */
   for(const l of L_DUTY)local(zS2,l);zS2.mu(-92.2,-126,-111,[],4.4);zS2.mu(-70.8,-126,-111,[],4.4);nom(zS2,L_DUTY[0][6].toUpperCase(),-81.5,-110.7,3.9,'v+',9,'#8e1526',10);
   senal(zS2,-70,-104.6,'u+',[{c:[['A',AZL],['B',AZL]],t:'Todas las salas ↑'}],3.4,5);senal(zS2,-81,-128.6,'v+',[{c:[['A',AZL]],t:'A1–A14 →'},{c:[['B',AZL]],t:'← B1–B8'}],3.2,5.4);
-  {const R=(a,b,c,d)=>LAMI(zS2,a,b,c,d,6.4),[a,b,c]=[-124.4,-93.8,-123.4];R(-134,24,-146.8,c);R(-134,a,c,-111.6);R(b,24,c,-111.6)}LAMI(zI2,24,196.4,-146.8,-111.6,6.4);
-  zS.mv(-71,204.6,-124.4,[],6.4);zS.mu(204.6,-124.4,-114.2,[],4.4);for(const l of L_AB)local(l[0]>90?zI2:zS2,l);
+  {const c=-111.6,pz=(z,P,H)=>placa(z,P,M.cielo,6.4,H,4.8,true),q=[[-134,-146.8],[24,-146.8],[24,c],[-93.8,c],[-93.8,-123.4],[-124.4,-123.4],[-124.4,c],[-134,c]];pz(zS2,q,[[[-115.6,-145.5],[-58.2,-145.7],[-58.2,-134.7],[-64,-131.8],[-74,-131],[-82,-131.4],[-87.4,-132.4],[-87.4,-122],[-85.3,-111.8],[-93.6,-111.8],[-93.6,-123.6],[-99.6,-123.8],[-99.6,-132.2],[-107,-131.4],[-115.6,-133.4]],[[-54.4,-124.4],[-26.2,-124.4],[-26.2,-116.3],[-38.2,-114.6],[-40.8,-111.8],[-55.8,-111.8]]]);
+    LAMI(zI2,24,35,-146.8,c,6.4);LAMI(zI2,184,196.4,-146.8,c,6.4);LAMI(zI2,35,184,-146.8,-131.2,6.4)}
+  zS.mv(-71,-44.6,-124.4,[],4.6);zS.mv(-44.6,-26.4,-124.4,[[-40,3]],4.6);zS.mv(-26.4,35,-124.4,[],6.4);zS.mv(35,184,-124.4,[],4.6);zS.mv(184,204.6,-124.4,[],6.4);zS.mu(204.6,-124.4,-114.2,[],4.4);for(const l of L_AB)local(l[0]>90?zI2:zS2,l);
   pant(zS2,0,-66,-124.7,2.5,'v-',2.8,2.8);pant(zI2,0,116.6,-124.7,2.5,'v-',2.8,2.8);
   /* ---- entrada al muelle C: al fondo del hall nacional, por la fachada de la plataforma ---- */
   senal(zN2,-99.4,-42.6,'v+',[{c:[['C',COL.C]],t:'Salidas nacionales'}],3.4,7);senal(zN2,-74.4,-41.4,'u+',[{c:[['C',COL.C]],t:'← Salas C'},{c:[['D',COL.D]],t:'→ Salas D'}],3.4,4.6);
@@ -311,7 +313,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   cinta(zS2,36,72,-133.8);cinta(zI2,114,154,-133.8);cinta(zA1,310,336,-134.2);cinta(zA2,444,476,-134.2);cinta(zB,-210,-156,-130.2);
   /* salas VIP: entrada con letrero y puerta */
   const vip=(z,u,v,dir,n,c='#6b4e16')=>{const o=dir[0]==='v',s=dir[1]==='+'?1:-1;o?z.c(N.mader,u-2.6,u+2.6,0,3.1,v-.2,v+.2):z.c(N.mader,u-.2,u+.2,0,3.1,v-2.6,v+2.6);o?z.s(M.oscuro,u-.9,u+.9,0,2.2,v+s*.21-.02,v+s*.21+.02):z.s(M.oscuro,u+s*.21-.02,u+s*.21+.02,0,2.2,v-.9,v+.9);nom(z,n,o?u:u+s*.26,o?v+s*.26:v,2.65,dir,4,c)};
-  vip(zS2,-31.6,-141.4,'v+',nombreVip('American Express, sala A1','American Express'),'#1f5fa8');vip(zA1,240,-141.6,'v+',nombreVip('American Express, sala A6','American Express'),'#1f5fa8');vip(zS2,-40.4,-130.8,'v-',nombreVip('LATAM, piso 3','LATAM Salón VIP · piso 3'),'#2a0f87');vip(zS2,-107,-139.6,'v+',nombreVip('Avianca internacional, piso 3','Avianca VIP · piso 3'),'#b3202c');vip(zA1,291.2,-132.8,'v-',nombreVip('El Dorado Lounge'));D.pega(zA1,D.musgo,293.05,-133.03,1.5,Math.PI,1.5,.56*1.1);for(const [u,w] of [[289.45,1.5],[293.05,1.5]])D.pega(zA1,D.celosia,u,-133.02,u>291?.65:1.1,Math.PI,w,u>291?.9:2);vip(zD1,-141.4,188,'u+',nombreVip('Avianca nacional','Avianca VIP'),'#b3202c');vip(zD1,-102.6,179.4,'v+',nombreVip('The Lounge'));zD1.mu(-141.6,184,189.4,[],4.4);
+  vip(zS2,-31.6,-141.4,'v+',nombreVip('American Express, sala A1','American Express'),'#1f5fa8');vip(zA1,240,-141.6,'v+',nombreVip('American Express, sala A6','American Express'),'#1f5fa8');nom(zS2,nombreVip('LATAM, piso 3','LATAM Salón VIP')+' · piso 3',-40.4,-130.9,3.4,'v-',5,'#2a0f87',7);vip(zS2,-107,-139.6,'v+',nombreVip('Avianca internacional, piso 3','Avianca VIP · piso 3'),'#b3202c');vip(zA1,291.2,-132.8,'v-',nombreVip('El Dorado Lounge'));D.pega(zA1,D.musgo,293.05,-133.03,1.5,Math.PI,1.5,.56*1.1);for(const [u,w] of [[289.45,1.5],[293.05,1.5]])D.pega(zA1,D.celosia,u,-133.02,u>291?.65:1.1,Math.PI,w,u>291?.9:2);vip(zD1,-102.6,179.4,'v+',nombreVip('The Lounge'));
   for(let u=214;u<515;u+=24)if(!NODOS.some(n=>n.k[0]==='A'&&Math.abs(n.u-u)<17))columna(u>350?zA2:zA1,u,-138.6,MU,.42);for(let u=-385;u<-150;u+=24)for(const v of [185.4,204.4])if(!NODOS.some(n=>n.k[0]==='D'&&n.s===(v<195?-1:1)&&Math.abs(n.u-u)<17))columna(zD2,u,v,MU,.42);for(const [u,v] of [[-50,194.4],[-104,195],[-79,161.4],[-37,161.4]])columna(zD1,u,v,MU,.45);
   for(const [u,v] of [[-128,208],[-120,208],[-112,208],[-104,208],[-56,200],[-48,200],[-40,200],[-56,208],[-48,208]])mesa(zD1,u,v);for(const u of [372,384,396,408,420,432,444,451])for(const v of [-117,-112])mesa(zA2,u,v);
   function mesa(z,u,v){z.cil(M.aluminio,u,v,.05,0,.72,8);z.c(N.mader,u-.5,u+.5,.72,.76,v-.5,v+.5);for(const [a,b] of [[-.95,0],[.95,0],[0,-.95],[0,.95]]){z.s(N.silla,u+a-.21,u+a+.21,.43,.47,v+b-.21,v+b+.21);z.s(N.silla,a?u+a+Math.sign(a)*.19-.02:u-.2,a?u+a+Math.sign(a)*.19+.02:u+.2,.47,.88,b?v+b+Math.sign(b)*.19-.02:v-.2,b?v+b+Math.sign(b)*.19+.02:v+.2);for(const p of [-.18,.18])for(const q of [-.18,.18])z.s(M.aluminio,u+a+p-.015,u+a+p+.015,0,.43,v+b+q-.015,v+b+q+.015)}}
@@ -332,22 +334,22 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   /* =====================  PISO 3, COMIDAS  ===================== */
   const zP=zona(P3),bd=(z,a,c,d,e)=>{z.c(M.vsala,a,c,.05,1.1,d,e);z.s(M.aluminio,a,c,1.08,1.15,d,e);z.s(N.fach,a,c,-.45,.05,d-.03,e+.03)},losa3=(z,n,R,H=[],te)=>{poli(n,P3,R,H);placa(z,R,M.piso,0,H);placa(z,R,N.techo,-.35,H,6,true)};
   /* sobre los mostradores de Avianca */
-  losa3(zP,'Plazoleta de comidas',[[-82,20],[-43.3,20],[-43.3,48.4],[-29,48.4],[-29,54.6],[-43.3,54.6],[-43.3,56],[-82,56]]);lugar(P3,-83,-24,19,57,'Plazoleta de comidas');for(const l of LOCALES3)local(zP,l);
-  bd(zP,-77.6,-43.3,20,20.1);bd(zP,-82,-81.9,20,33.6);bd(zP,-82,-43.3,55.9,56);bd(zP,-43.4,-43.3,20,48.4);bd(zP,-43.4,-43.3,54.6,56);bd(zP,-43.3,-29,48.4,48.5);bd(zP,-43.3,-29,54.5,54.6);bd(zP,-29.1,-29,48.4,54.6);
+  losa3(zP,'Plazoleta de comidas',[[-82,20],[-43.3,20],[-43.3,48.4],[-24.4,48.4],[-24.4,54.6],[-43.3,54.6],[-43.3,56],[-82,56]]);lugar(P3,-83,-24,19,57,'Plazoleta de comidas');for(const l of LOCALES3)local(zP,l);
+  bd(zP,-77.6,-43.3,20,20.1);bd(zP,-82,-81.9,20,33.6);bd(zP,-82,-43.3,55.9,56);bd(zP,-43.4,-43.3,20,48.4);bd(zP,-43.4,-43.3,54.6,56);bd(zP,-43.3,-29,48.4,48.5);bd(zP,-25,-24.4,48.4,48.5);bd(zP,-43.3,-24.4,54.5,54.6);bd(zP,-24.5,-24.4,48.4,54.6);ascensor(zP,-25.7,51.6,'u-','N',[P1,P2,P3]);
   for(let u=-71;u<-51;u+=4.4)for(let v=30;v<48;v+=4.2)mesa(zP,u,v);for(const u of [-40,-35])mesa(zP,u,51.4);ascensor(zP,-80.9,30,'u+','P',[P2,P3]);pant(zP,0,-43.6,28,2.6,'u-',2.2,2.2);
   /* Crepes & Waffles, sobre el hall central */
-  losa3(zP,L3_C[0][6],[[-84,-61.6],[-68.2,-61.6],[-68.2,-47],[-84,-47]]);lugar(P3,-84,-66,-62,-46,L3_C[0][6]);for(const l of L3_C)local(zP,l);bd(zP,-84,-68.2,-47.1,-47);bd(zP,-84,-83.9,-61.6,-47);bd(zP,-68.3,-68.2,-47.9,-47);bd(zP,-68.3,-68.2,-61.6,-53.2);bd(zP,-84,-68.2,-61.6,-61.5);for(const u of [-76,-72])mesa(zP,u,-51.4);ascensor(zP,-82,-49.6,'u+','W',[P2,P3]);
+  losa3(zP,L3_C[0][6],[[-84,-61.6],[-57.4,-61.6],[-57.4,-47],[-84,-47]],huecosEsc('C'));lugar(P3,-84,-57,-62,-46,L3_C[0][6]);for(const l of L3_C)local(zP,l);bd(zP,-84,-57.4,-47.1,-47);bd(zP,-84,-83.9,-61.6,-47);bd(zP,-57.5,-57.4,-61.6,-47);bd(zP,-84,-57.4,-61.6,-61.5);for(const [u,v] of [[-76,-51.4],[-72,-51.4],[-69.6,-58.4],[-65.4,-58.4],[-61,-58.4]])mesa(zP,u,v);ascensor(zP,-82,-49.6,'u+','W',[P2,P3]);
   /* comidas de los muelles internacionales, sobre el rincón de los muelles B y C */
   {const z=zona(P3),zk=zona(P3,MC),A=enM(MC,46,0),B=enM(MC,22,0),R=[[-123.8,-123.2],[-94.4,-123.2],[-94.4,-92],B,A,[-123.8,-118.4]],h=[-127,-117,-122.6,-118.6];losa3(z,'Comidas de los muelles A y B, piso 3',R,[h]);placa(z,R,N.techos,3.5,[],2.8,true);lugar(P3,-124,-94,-124,-91,'Comidas de los muelles A y B, piso 3');for(const l of L3_BC)local(zk,l,3);
     for(let i=0;i<R.length;i++){mo(z,R[i],R[(i+1)%R.length],3.5,M.muro,.12);mo(z,R[i],R[(i+1)%R.length],.02,M.muro,.12,-.42)}bd(z,-123.7,-117,-118.6,-118.5);bd(z,-123.7,-117,-122.7,-122.6);for(const [u,v] of [[-110,-121],[-102,-120.6],[-97.6,-120.6],[-103,-115.4],[-98,-115.4],[-103,-110],[-98,-110],[-98,-104.4],[-98,-98.4]])mesa(z,u,v);ascensor(z,-107,-119.6,'v+','BC',[P2,P3]);
     for(const [u,v] of [[-112,-120],[-104,-118],[-98,-113],[-98,-102],[-103,-107]])z.p(M.lampara,u-1.4,u+1.4,v-.15,v+.15,3.47,1,true)}
   /* comidas sobre la entrada del muelle D */
-  const zP2=zona(P3);losa3(zP2,'Comidas del muelle D, piso 3',[[-82,118],[-34.6,118],[-34.6,156],[-82,156]],[HUECO3D]);lugar(P3,-83,-34,117,157,'Comidas del muelle D, piso 3');placa(zP2,[[-83,112],[-34,112],[-34,157],[-83,157]],N.techo,4.4,[],6,true);for(const l of L3_D)local(zP2,l);
-  bd(zP2,HUECO3D[0],HUECO3D[1],HUECO3D[2]-.05,HUECO3D[2]+.05);bd(zP2,HUECO3D[1]-.05,HUECO3D[1]+.05,HUECO3D[2],HUECO3D[3]);bd(zP2,HUECO3D[0]-.05,HUECO3D[0]+.05,HUECO3D[2],HUECO3D[3]);for(const [a,b,c,d] of [[-82,-34.6,118,118.1],[-82,-34.6,155.9,156],[-82,-81.9,118,156],[-34.7,-34.6,118,156]]){zP2.c(M.vidrio,a,b,.1,4.4,c,d);zP2.s(N.fach,a,b,4.4,5.1,c-.2,d+.2)}
-  for(let u=-70;u<-46;u+=5)for(let v=128;v<147;v+=4.6)mesa(zP2,u,v);ascensor(zP2,-47.4,119.6,'v+','D3',[P2,P3]);puntos[puntos.length-1].id='D';
+  const zP2=zona(P3);losa3(zP2,'Comidas del muelle D, piso 3',[[-82,113.4],[-34.6,113.4],[-34.6,156],[-82,156]]);lugar(P3,-83,-34,113.5,157,'Comidas del muelle D, piso 3');placa(zP2,[[-83,112],[-34,112],[-34,157],[-83,157]],N.techo,4.4,[],6,true);for(const l of L3_D)local(zP2,l);
+  for(const [a,b,c,d] of [[-53,-34.6,113.4,113.5],[-82,-79.2,113.4,113.5],[-82,-34.6,155.9,156],[-82,-81.9,113.4,156],[-34.7,-34.6,113.4,156]]){zP2.c(M.vidrio,a,b,.1,4.4,c,d);zP2.s(N.fach,a,b,4.4,5.1,c-.2,d+.2)}
+  for(let u=-70;u<-46;u+=5)for(let v=128;v<147;v+=4.6)mesa(zP2,u,v);
 
   /* =====================  PISO 1, LLEGADAS  ===================== */
-  const z1=zona(P1),z1i=zona(P1),z1j=zona(P1),z1n=zona(P1),z1f=zona(P1),H1=8;poli('t1p',P1,T1B);placa(z1f,T1B,M.piso,.02);placa(z1f,T1B,N.cielo1,P2-.55,[...HUECOS2,HUECOS_P2[4]],4.8,true);
+  const z1=zona(P1),z1i=zona(P1),z1j=zona(P1),z1n=zona(P1),z1f=zona(P1),H1=8;poli('t1p',P1,T1B);placa(z1f,T1B,M.piso,.02);placa(z1f,T1B,N.cielo1,P2-.55,[...HUECOS2,HUECOS_P2[4],...huecosEsc('A','B','N')],4.8,true);
   fachada(z1f,T1B,()=>P2-.8,[...PUERTAS1.map(d=>[d.u,d.v,4]),[-92.5,71.6,9,7.9,1]],(a,b)=>!aCalle(a,b));for(const d of PUERTAS1)puertaCalle(z1f,d,T1B,0,1);
   /* techos del piso 1: alto en el hall público (con bandejas grises entre bordes blancos) y bajo sobre las bandas de equipaje, como en las fotos */
   const alto1=(z,u0,u1,v0,v1,vi)=>{z.p(N.techoh,u0,u1,v0,v1,P2-.6,7.2,true);for(const [e,q] of vi){const enU=e==='u',a=enU?u0:v0,b=enU?u1:v1;enU?z.p(M.veta,a,b,q-.55,q+.55,P2-.63,1.2,true):z.p(M.veta,q-.55,q+.55,a,b,P2-.63,1.2,true);for(let p=a+1;p<b-1.4;p+=3.6)enU?z.p(M.lampara,p,p+1.5,q-.2,q+.2,P2-.65,1,true):z.p(M.lampara,q-.2,q+.2,p,p+1.5,P2-.65,1,true)}};
@@ -382,7 +384,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   /* puesto de taxis dentro del hall */
   for(const [u,v] of [[1,-76.4],[-25.4,-10]]){(u>0?z1:z1n).c(N.amar,u-1.3,u+1.3,0,1.1,v-.4,v+.4);nom(u>0?z1:z1n,'Taxi Imperial',u,v-.45,2.2,'v-',2.6,'#f2b705');persona(P1,u,v+1,Math.PI,'m1','#f2b705')}
   local(z1n,L1_N[0]);
-  ascensor(z1n,-25.6,51.6,'u-','N',[P1,P2]);ascensor(z1,86.4,-70.4,'v-','I',[P1,P2]);ascensor(z1n,-26,-50,'u-','H',[P1,P2]);
+  ascensor(z1n,-25.6,51.6,'u-','N',[P1,P2,P3]);ascensor(z1,-5,-76,'v-','I',[P1,P2]);ascensor(z1n,-26,-50,'u-','H',[P1,P2]);
   for(const b of BANOS_T)if(b[0]===1&&b[1]>-200&&b[1]<200)bano(b[1]<0?z1n:b[3]<-100?z1i:z1,...b.slice(1));
 
   /* ---- salas de bus, debajo de los muelles: de ahí salen los pasajeros de las posiciones remotas ---- */
@@ -483,6 +485,8 @@ export function creaTerminal(E,Lote,lienzo,letrero){
 
   /* =====================  AFUERA  ===================== */
   const zx=zona(P1),zx2=zona(P2);const AN=[[-26,71],[-13.4,71],[-13.4,-20],[-12,-30],[-7,-40],[2,-47.4],[13,-51.6],[196,-51.6],[196,-68],[10,-68],[-2.4,-65.4],[-13,-58],[-20.4,-46.5],[-23,-33]];
+  /* v179: andén que lleva de la puerta 1 a Objetos perdidos (recorrido aproximado) */
+  {const Q=[[193,-66],[193,-62],[203.4,-62],[203.4,-84],[239.5,-84],[239.5,-107],[231,-107],[231,-88.4],[199,-88.4],[199,-66]];poli('Andén, puerta 1',P1,Q);placa(zx,Q,N.anden,.02);poli('Objetos perdidos',P1,[[232.9,-106.9],[239.5,-106.9],[239.5,-112.5],[232.9,-112.5]]);lugar(P1,199,240,-107,-62,'Andén hacia Objetos perdidos');}
   poli('Andén de llegadas',P1,AN);poli('Andén de salidas',P2,AN);placa(zx,AN,N.anden,.01);placa(zx2,AN,N.anden,-.015);placa(zx2,AN,N.fach,-.6,[],6,true);lugar(P2,-24,196,-68,-50,'Andén de salidas');lugar(P2,-24,-12,-50,72,'Andén de salidas');lugar(P1,-24,196,-68,-50,'Andén de llegadas');lugar(P1,-24,-12,-50,72,'Andén de llegadas');
   /* vías: siguen el andén de los dos pisos y se alejan hasta perderse de vista; la del piso 2 sube y baja por rampas */
   const via=(z,W,k,y0)=>{const R=W.R,p={},q={},n=R.length,cinta=(m,o0,o1,y,s0,s1,paso=4,esc=8)=>{const P=[],Nn=[],Q=[];for(let s=s0;s<s1-.01;s+=paso){const e=Math.min(s1,s+paso),L=[[s,o0],[s,o1],[e,o1],[s,o0],[e,o1],[e,o0]].map(([s,o])=>{W.en(s,o,p,1);return [X(p.u),(k?p.y-P2:0)+y,Z(p.v)]});if((L[1][0]-L[0][0])*(L[2][2]-L[0][2])-(L[1][2]-L[0][2])*(L[2][0]-L[0][0])>0)L.reverse();for(const v of L){P.push(...v);Nn.push(0,1,0);Q.push(v[0]/esc,v[2]/esc)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(Q,2));z.L.pon(m,g)};
@@ -517,7 +521,9 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   for(const n of [...NODOS,...NODOS2])ponPuerta(n.k,n.k,'',NODOS2.includes(n)?COL.T2:ncol(n.k));
 
   for(const m of [M.piso,E.M8piso])pisoBrillante(m);for(const m of [M.muro,N.panel,N.pizarra])paredViva(m);for(const m of [N.asf,N.anden])calleViva(m);
+  const PS3=creaPisos({M,N,D,zona,placa,poli,mo,lugar,ascensor,nom,senal,bano,perZ,punto,muros,pisos,enMapa,cuesta,baranda,marca,std2,bancas,mesa,COL});
   const NV=creaNivel1({M,N,D,zona,placa,mo,lienzo,muros,TT,MU,bancas,letr:(z,u,v,d,y)=>senal(z,u,v,d,[{t:'🚌 Sala de buses'}],y,4.2)});
+  PS3.cubierta(NV);
   /* cubierta de la Terminal 2 y de sus pasarelas */
   placa(z2,[[828.4,-61.6],[1067.2,-62.4],[1067.4,-112.4],[828.4,-112.4]],NV.cub,9.12,[],6);placa(z2,[[828.4,-61.6],[1067.2,-62.4],[1067.4,-112.4],[828.4,-112.4]],N.fach,9.02,[],6,true);z2.s(NV.blanco,835.6,1053.4,9.1,9.7,-89,-84);z2.s(NV.vid,836,1053,9.7,9.76,-88.6,-84.4);
   z2b.p(NV.cub,885.6,893.9,-262.4,-126,4.62,6);z2b.p(NV.cub,884.6,898.4,-126.4,-111,8.22,6);z2b.p(NV.cub,1052.6,1060.9,-308.4,-111,4.62,6);

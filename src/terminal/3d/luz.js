@@ -8,11 +8,13 @@ const dSeg=(L,u,v,cerr)=>{let m=1e9;for(let i=cerr?0:1;i<L.length;i++){const a=L
 const dentro=(P,u,v)=>{let d=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(a[1]>v!==b[1]>v&&u<(b[0]-a[0])*(v-a[1])/(b[1]-a[1])+a[0])d=!d}return d};
 const CALLE=[[-12,73],[-12,-22],[-10.6,-32],[-5.4,-41.4],[3,-48],[13,-51],[196.5,-51]];
 export const ALTO=10.4;
+/* v179: sobre las oficinas de los pisos 3 y 4 la cubierta va más alta (supuesto: tiene que caber el piso 4) */
+const ofi=(u,v)=>3.6*sua((u-8)/24)*sua((-90-v)/19)*(.35+.65*sua((v+147)/14));
 /* cuánto sube o baja el techo en cada punto, sobre la altura con la que se dibujó */
 const memo=new Map();
 export function sube(u,v){const k=Math.round(u*5)*20000+Math.round(v*5);let r=memo.get(k);if(r)return r;
   if(u>700)r=[1.3*(1-Math.min(1,Math.abs(v+86.5)/24))-.3,0];
-  else if(dentro(TECHO,u,v)||dSeg(TECHO,u,v,1)<.6||dSeg(CALLE,u,v)<17&&v<75&&v>-68.5&&u<197&&u>-24)r=[12.4-3.8*sua(dSeg(CALLE,u,v)/62)-ALTO,0];
+  else if(dentro(TECHO,u,v)||dSeg(TECHO,u,v,1)<.6||dSeg(CALLE,u,v)<17&&v<75&&v>-68.5&&u<197&&u>-24)r=[12.4-3.8*sua(dSeg(CALLE,u,v)/62)-ALTO+ofi(u,v),0];
   else{const dv=u>195&&v<0?Math.max(0,v+147.2+(u-195)*.0087):dSeg(T1,u,v,1);/* en el muelle A sube solo hacia los aviones: el otro costado queda detrás del muro */let f=2.7*Math.max(0,1-dv/14)*sua(dSeg(TECHO,u,v,1)/10);if(v<0&&u<-140)f*=sua((u+231.8)/14);if(u>-84&&v>0)f*=sua((v-158)/8);r=[0,f]}
   memo.set(k,r);return r}
 const alza=(y,u,v)=>{const [s,m]=sube(u,v);return u>700?(y>6.4?s:0):s?(y>6.4?s*Math.min(1,(y-6.4)/4):0):y>4.25?m:0};
