@@ -45,7 +45,7 @@ const PLANO=(function(){
   /* encuadra unos puntos; elige acostado o de pie según lo que quepa más grande */
   function encuadra(P,min=250){if(!mide()||!P.length)return;let a=1e9,b=-1e9,d=1e9,e=-1e9;for(const p of P){a=Math.min(a,p.x);b=Math.max(b,p.x);d=Math.min(d,p.z);e=Math.max(e,p.z);}
     /* lo que tapan los botones de piso, los de acercar, los rótulos y la tarjeta de abajo */
-    const iz=102,de=64,ar=50,ab=$('guiado').hidden?24:96,aw=Math.max(120,W-iz-de),ah=Math.max(110,H-ar-ab),ox=(iz-de)/2,oy=(ar-ab)/2,w=Math.max(min,b-a),h=Math.max(min,e-d);
+    const iz=132,de=64,ar=50,ab=$('guiado').hidden?24:96,aw=Math.max(120,W-iz-de),ah=Math.max(110,H-ar-ab),ox=(iz-de)/2,oy=(ar-ab)/2,w=Math.max(min,b-a),h=Math.max(min,e-d);
     v.a=W<700&&H>W*.9?1:0;v.m=Math.min(1.6,v.a?Math.min(aw/h,ah/w):Math.min(aw/w,ah/h));v.x=(a+b)/2-(v.a?oy:ox)/v.m;v.z=(d+e)/2+(v.a?ox:-oy)/v.m;pide();}
   function acerca(k,sx=W/2,sy=H/2){const p=deP(sx,sy);v.m=Math.max(.03,Math.min(4,v.m*k));const q=deP(sx,sy);v.x+=p[0]-q[0];v.z+=p[1]-q[1];pide();}
   const D=new Map();let mov=0;const loc=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top];};

@@ -3,7 +3,7 @@
    - Páginas: primero la red (para tener siempre la última versión) y, sin internet, la copia guardada.
    - Teselas del satélite y del mapa: se guardan las que se van viendo (hasta TMAX) para usarlas sin internet.  v150: src/foto.js pide por adelantado la zona del aeropuerto.
    - Datos en vivo (OpenSky, ocupación publicada): siempre de la red, nunca de la copia. */
-const VER='1074aaab24';
+const VER='a3bf335007';
 const APP='psn-app-'+VER, TES='psn-teselas-v1', TMAX=7000;
 const BASE=['./','restricciones/','ocupacion/','linea-del-tiempo/','edicion/','tiempo-real/','tiempo-real/swing.html','plataforma/','simulacion/','terminal/','notam/','turno/','guia/','textos/','manifest.webmanifest',
   'icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'];

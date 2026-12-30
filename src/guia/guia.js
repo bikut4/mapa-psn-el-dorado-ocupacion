@@ -89,8 +89,8 @@ function traza(ini,F,o){const op={ctl:F.ctl,tipo:F.int?'int':'nal',bio:S.bio,bc:
   const metas=F.s?[punto(F.s)]:SALAS.filter(s=>s.ctl===F.ctl).map(s=>punto(s));let lejos=0;
   if(o.para){ /* la parada: el sitio que menos alarga el camino, después del filtro si se puede */
     const M=RED.busca(a,o.para.map(p=>RED.cerca(p.x,p.z,p.y,60)),op,true);if(!M||!M.size)return null;const meta=metas[0],C=[...M].sort((x,y)=>x[1]-y[1]).slice(0,40).map(([n,d])=>({n,d,h:Math.hypot(RED.x(n)-RED.x(meta),RED.z(n)-RED.z(meta))})).filter(c=>c.d>0);
-    /* el recorrido de vuelta a la sala: se mide desde cada candidato con una sola búsqueda */
-    let m=null;for(const c of C.sort((x,y)=>x.d+x.h-y.d-y.h).slice(0,5)){const L=RED.busca(c.n,[meta],op);if(!L)continue;const d=c.d+mide(L);if(!m||d<m.d)m={d,n:c.n};}
+    /* lo que falta hasta la sala se mide al revés, con una sola búsqueda desde la sala */
+    C.sort((x,y)=>x.d+x.h-y.d-y.h);const V=RED.busca(meta,C.slice(0,12).map(c=>c.n),op,true);let m=null;if(V)for(const c of C)if(V.has(c.n)){const d=c.d+V.get(c.n);if(!m||d<m.d)m={d,n:c.n};}
     if(!m||!va([m.n],'para'))return null;T[T.length-1].p=o.para.find(p=>RED.cerca(p.x,p.z,p.y,60)===m.n);}
   if(!va(F.s?metas:[metas[0]],'fin'))return null;
   if(!F.s){ /* sin sala: se dibuja hasta pasar los controles y el tiempo cuenta hasta la más lejana */
@@ -128,8 +128,8 @@ const OPC={dir:'Más rápida',sin:'Sin escaleras',com:'Con parada a comer',ban:'
 function calcula(){sel=-1;RU=null;const F=finDe(),i=iniDe();PLANO.ini=i;PLANO.fin=null;$('guiado').hidden=true;
   if(!F||!i||!listoRed){PLANO.ruta=null;return;}
   const O={},com=PL.tiendas.filter(t=>t[1]==='cafe').map(t=>({n:t[0],i:'☕',x:t[2],z:t[3],y:t[4]})),ban=PL.banos.map(b=>({n:b[3],i:'🚻',x:b[0],z:b[1],y:b[2]})),t2=F.ctl==='G'||F.ctl==='H',de=L=>L.filter(p=>p.x>T2X===t2);
-  for(const [k,o] of [['dir',{}],['sin',{sin:1}],['com',{para:de(com)}],['ban',{para:de(ban)}]]){const r=traza(i,F,o);if(r)O[k]=relata(r);}
-  if(O.dir&&!O.dir.P.some(p=>p.ic==='↗️')){O.plana=1;delete O.sin;}
+  for(const [k,o] of [['dir',{}],['sin',{sin:1}],['com',{para:de(com)}],['ban',{para:de(ban)}]]){if(k==='sin'&&O.dir&&!O.dir.P.some(p=>p.ic==='↗️'))continue;const r=traza(i,F,o);if(r)O[k]=relata(r);}
+  if(O.dir&&!O.dir.P.some(p=>p.ic==='↗️')){O.plana=1;}
   const L=Object.keys(OPC).filter(k=>O[k]);if(!L.length){RU={O:null};PLANO.ruta=null;return;}
   if(!O[S.op])S.op=L[0];RU={O,L,F};}
 const dep=()=>S.modo==='vuelo'&&S.v?conHora(S.hora,S.v.dep0)||null:conHora(S.hora);
@@ -151,7 +151,7 @@ function pRes(){const e=$('sRes'),s=$('sPasos'),F=finDe();s.innerHTML='';
   pinta();}
 function pinta(){const R=RU&&RU.O&&RU.O[S.op],F=finDe();PLANO.ruta=R?R.pts:null;
   const f=R&&(F.s||{...R.pts[R.pts.length-1]});PLANO.fin=f?{x:f.x,z:f.z,y:f.y,t:F.s?'Sala '+F.s.k:'Zona de '+ZT[F.ctl]}:null;
-  const i=iniDe();if(sel<0&&i&&(R||S.ini!=='gps'))PLANO.niv=nivel(i.y);else if(sel<0&&!R)PLANO.niv=2;ver();pPisos();pGuiado();}
+  const i=iniDe();if(sel<0&&i&&(R||S.ini!=='gps'))PLANO.niv=nivel(i.y);else if(sel<0&&!R)PLANO.niv=2;pGuiado();ver();pPisos();}
 /* sin paso elegido se ve toda la ruta de la terminal donde se está; con uno, solo ese tramo */
 function ver(){const R=RU&&RU.O&&RU.O[S.op],i=iniDe();if(sel>=0&&R){const p=R.P[sel],L=R.pts.slice(p.a,p.b+1);PLANO.resalta=[p.a,p.b];PLANO.niv=nivel((L[p.ic==='↗️'||p.ic==='🛗'?0:L.length-1]||L[0]).y);PLANO.encuadra(L,500);return;}
   PLANO.resalta=null;if(R){const t=i.x>T2X;PLANO.encuadra(R.pts.filter(p=>p.x>T2X===t));}else if(i)PLANO.encuadra([i],2200);else PLANO.encuadra([{x:-50,z:-150},{x:8300,z:3100}]);}

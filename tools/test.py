@@ -270,15 +270,15 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
             for(const q of Q.TR.pasos)if(/lector|filtro|mig/.test(q.t)){const suyo=(rol==='int')===['AB','EM','IN'].includes(q.g);A.VJ.hecho[q.t+q.g]=1;A.VJ.hecho[q.g]=1;if(Q.E.pasaT(q.id)!==suyo)sep=false;}}
           if(de.nal.some((L,i)=>!L.length||!de.int[i].length||L.some(id=>de.int[i].includes(id))))sep=false;r.push(sep);return r.map(Number).join('');})()""") if fr else 'no abrió'
         if it!='1111111':errs.append('interior de la terminal: '+it)
-        # v175: guía para pasajeros: ruta de cada puerta a todas las salas, vuelo a mano, hora, bus entre terminales, GPS adentro y lejos, y nada se desborda
+        # v175: guía para pasajeros: ruta de cada puerta a todas las salas (todas en computador, unas pocas en los demás: el cálculo es el mismo), vuelo a mano, hora, bus entre terminales, GPS adentro y lejos, y nada se desborda
         pg.goto(U+'guia/index.html');pg.wait_for_timeout(500)
-        gu=pg.evaluate("""(async()=>{const q=s=>document.querySelector(s),G=__guiaP,S=G.S,E=n=>{errG.push(n);},errG=[],es=t=>new Promise(r=>setTimeout(r,t));
+        gu=pg.evaluate("""(async()=>{const todo=innerWidth>1000,q=s=>document.querySelector(s),G=__guiaP,S=G.S,E=n=>{errG.push(n);},errG=[],es=t=>new Promise(r=>setTimeout(r,t));
           q('[data-a=mano]').click();q('#mAl').value='AV';q('#mZo').value='nal';const h=new Date(Date.now()+5*36e5-5*36e5+4*36e5);q('#mHo').value=h.toISOString().slice(11,16);q('[data-a=mOk]').click();await es(50);
           if(!G.RU||!G.RU.O||!q('#sRes .hora'))E('vuelo a mano');
           if(S.v.cd!=='AV'||!/salas D/.test(q('#sDest').textContent))E('zona de Avianca');q('[data-k=sala]').click();
           const sal=[...q('#fSala').options].map(o=>o.value).filter(Boolean);if(sal.length<40)E('salas '+sal.length);
-          for(const s of sal){S.sala=s;G.todo();const R=G.RU&&G.RU.O&&G.RU.O.dir;if(!R||!(R.pts.length>1))E('sin ruta a '+s);}
-          for(const p of [...q('#fPta').options].map(o=>o.value))for(const s of ['D5','A5','G2']){S.pta=p;S.sala=s;G.todo();const R=G.RU&&G.RU.O&&Object.values(G.RU.O)[0];if(!R)E(p+' a '+s);else if((p[1]==='2')!==(s==='G2')!==R.P.some(x=>x.ic==='🚌'))E('bus '+p+' '+s);}
+          for(const s of sal.filter((_,i)=>todo||i%8===0)){S.sala=s;G.todo();const R=G.RU&&G.RU.O&&G.RU.O.dir;if(!R||!(R.pts.length>1))E('sin ruta a '+s);}
+          for(const p of [...q('#fPta').options].map(o=>o.value).filter((_,i)=>todo||i%6===0))for(const s of ['D5','A5','G2']){S.pta=p;S.sala=s;G.todo();const R=G.RU&&G.RU.O&&Object.values(G.RU.O)[0];if(!R)E(p+' a '+s);else if((p[1]==='2')!==(s==='G2')!==R.P.some(x=>x.ic==='🚌'))E('bus '+p+' '+s);}
           S.pta='T1:7:2';S.sala='D5';q('[data-seg=ini] [data-k=gps]').click();const [la,lo]=G.UBI.aLL(3000,900);G.ubica({latitude:la,longitude:lo,accuracy:15});await es(50);
           if(!S.pto||Math.hypot(S.pto.x-3000,S.pto.z-900)>150||!G.RU.O)E('gps adentro');S.pto=null;G.ubica({latitude:4.6,longitude:-74.08,accuracy:15});if(S.pto||!/km/.test(q('#sIni').textContent))E('gps lejos');
           if(/"(pto|lat|latitude)"/.test(JSON.stringify(localStorage)))E('guardó la ubicación');
