@@ -6,8 +6,6 @@
 - **Bordes completos**: la vía junto a la 65, el lote de equipos del sur y el acceso en asfalto del suroccidente. Se quitó un edificio que ya no existe y
   que aparecía encima de la 64, y los carros parqueados sobre ese acceso.
 - **Supuesto**: el eje punteado de la vía entre la 65 y Puente Aéreo, y la textura donde en 2025 todavía había tierra.
-- **«Foto de Google»** en la tarjeta de cada PSN y en Capas: abre el mapa de Google en una ventana, centrado en esa PSN, con la foto del 11 de junio de
-  2026. Necesita internet. Esa foto no se copia al mapa porque Google no lo permite.
 
 ## v171 — Tiempo real con aviones de verdad y el piso limpio
 - **Cada avión se ve con su modelo y los colores de su aerolínea**, parado en su posición y con el nombre de la aerolínea escrito en el fuselaje. Son
