@@ -31,7 +31,7 @@ function conHora(txt,cerca){const m=/^(\d\d):(\d\d)/.exec(txt||'');if(!m)return 
 
 /* ---------- vuelos ---------- */
 let VUE=null,falla='';
-const zonaDe=(cs,ap)=>ap?/^SK/.test(ap)?'nal':'int':/^AVA0?\d{1,3}[A-Z]?$/.test(cs)?'int':/^(AVA|AVR|ARE|JEC|EFY|NSE|RPB)/.test(cs)?'nal':'int';
+const zonaDe=(cs,ap)=>ap?/^SK/.test(ap)?'nal':'int':/^AVA0?\d{1,3}[A-Z]?$|^JEC587/.test(cs)?'int':/^(AVA|AVR|ARE|JEC|EFY|NSE|RPB)/.test(cs)?'nal':'int';
 async function trae(){const pide=n=>fetch(URLD+n+'?t='+Math.floor(Date.now()/600000)).then(r=>r.ok?r.json():null).catch(()=>null);
   const [it,ru,tu]=await Promise.all(['itinerario.json','rutas_vrs.json','turno.json'].map(pide));if(!it||!it.dias){falla='No se pudo traer la lista de vuelos. Puedes escribir los datos de tu vuelo.';VUE=[];pDest();return;}
   const cor=cs=>cs.slice(0,3)+cs.slice(3).replace(/^0+/,''),R=ru&&ru.r||{},C=ru&&ru.c||{},out=((tu&&tu.med&&tu.med.out||[0,0])[0]>14?tu.med.out[1]:20)*60,M=new Map();
@@ -42,6 +42,9 @@ async function trae(){const pide=n=>fetch(URLD+n+'?t='+Math.floor(Date.now()/600
 const plano=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function busca(q){q=plano(q).trim();const L=VUE||[];if(!q)return L;const j=q.replace(/\s/g,'');return L.filter(v=>plano(v.n).replace(/\s/g,'').includes(j)||q.split(/\s+/).every(w=>plano(v.al+' '+v.ci+' '+v.n).includes(w)));}
 const accesoDe=v=>v.z==='int'?'AB':NACZ[v.cd]||'D';
+/* v177: los nacionales de JetSMART, Clic y SATENA salen todos de la Terminal 2 (lo dijo Victor y lo confirman las posiciones medidas); los internacionales,
+   como el JetSMART a Santiago, de la Terminal 1, que es la que tiene migración */
+const esT2=c=>c==='G'||c==='H',terDe=v=>esT2(accesoDe(v))?2:1;
 
 /* ---------- salas ---------- */
 const SALAS=[];/* «A1», «C7 / C9», «Salas A9-A y A9-B, piso 1», «Salas D6-A a D6-F, piso 1» */
@@ -54,20 +57,26 @@ const salaDe=k=>SALAS.find(s=>s.k===k),opSalas=(sel,solo)=>[['AB','Internacional
 /* ---------- formularios ---------- */
 const seg=(id,L,sel)=>`<div class="seg" role="group"${id?` data-seg="${id}"`:''}>${L.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${t}</button>`).join('')}</div>`;
 let mano=false;
-function lista(){const L=busca(S.q),h=L.slice(0,60).map(v=>`<li><button type="button" data-v="${esc(v.id)}"><b>${esc(v.n)}</b><span>${esc(v.ci||'Destino por confirmar')} · ${esc(v.al)}</span><time>${hm(v.dep)}${diaDe(v.dep)>diaDe(ahora())?' mañ.':''}</time></button></li>`).join('');
+function lista(){const L=busca(S.q),h=L.slice(0,60).map(v=>`<li><button type="button" data-v="${esc(v.id)}"><b>${esc(v.n)}</b><span>${esc(v.ci||'Destino por confirmar')} · ${esc(v.al)}${terDe(v)===2?' · Terminal 2':''}</span><time>${hm(v.dep)}${diaDe(v.dep)>diaDe(ahora())?' mañ.':''}</time></button></li>`).join('');
   return VUE===null?'<p class="nota">Trayendo los vuelos…</p>':falla?`<p class="ojo">${esc(falla)}</p>`:h?`<ul class="vue">${h}</ul>`:'<p class="nota">No hay ningún vuelo así en la lista. Revisa el número o escribe los datos tú.</p>';}
 function pDest(){const v=S.v,e=$('sDest');let h='<h2>¿A dónde vas?</h2>'+seg('modo',[['vuelo','Mi vuelo'],['sala','Una sala']],S.modo);
   if(S.modo==='sala')h+=`<div class="dos"><label class="cam"><span>Sala</span><select id="fSala"><option value="">Elige la sala</option>${opSalas(S.sala)}</select></label><label class="cam"><span>Hora de salida del vuelo (opcional)</span><input type="time" id="fHora" value="${esc(S.hora)}"></label></div>`;
-  else if(v){const ac=accesoDe(v),ok=c=>v.z==='int'?c==='AB':c!=='AB';h+=`<div class="eleg"><div><b>${esc(v.n)}</b><small>${esc([v.al,v.ci].filter(Boolean).join(' a '))} · ${v.z==='int'?'internacional':'nacional'}</small></div><button type="button" class="btn" data-a="otro">Cambiar</button></div>
+  else if(v){const ac=accesoDe(v),ok=c=>v.z==='int'?c==='AB':c!=='AB'&&esT2(c)===esT2(ac);h+=`<div class="eleg"><div><b>${esc(v.n)}</b><small>${esc([v.al,v.ci].filter(Boolean).join(' a '))} · ${v.z==='int'?'internacional':'nacional'}</small><strong class="ter">Sale de la Terminal ${terDe(v)}${terDe(v)===2?' (Puente Aéreo)':''}</strong></div><button type="button" class="btn" data-a="otro">Cambiar</button></div>
     <div class="dos"><label class="cam"><span>Hora de salida en tu pasabordo</span><input type="time" id="fHora" value="${esc(S.hora)}"></label><label class="cam"><span>Sala</span><select id="fSala"><option value="">Todavía no la sé</option>${opSalas(S.sala,ok)}</select></label></div>
     <p class="ojo">${v.dep0?'La hora es aproximada: corrígela con la de tu pasabordo. ':''}${S.sala?'Confirma la sala en las pantallas: puede cambiar.':`Mira la sala en las pantallas y elígela aquí. Mientras tanto te llevo a las ${ZT[ac]}, ${v.z==='int'?'de donde salen los vuelos internacionales':'que es lo usual para '+esc(v.al)}${v.cd==='VE'?' (también usa las H)':''}.`}</p>`;}
   else if(mano)h+=`<div class="dos"><label class="cam"><span>Aerolínea</span><select id="mAl">${NOMAL.map(([n,c])=>`<option value="${c}">${esc(n)}</option>`).join('')}</select></label><label class="cam"><span>Número de vuelo (opcional)</span><input id="mNu" inputmode="numeric" maxlength="5" autocomplete="off"></label><label class="cam"><span>Hora de salida</span><input type="time" id="mHo"></label><label class="cam"><span>Destino</span><select id="mZo"><option value="nal">Dentro de Colombia</option><option value="int">Otro país</option></select></label></div><p class="ojo" id="mMal" hidden></p><div class="dos"><button type="button" class="btn pri" data-a="mOk">Usar este vuelo</button><button type="button" class="btn" data-a="mNo">Volver a la lista</button></div>`;
   else h+=`<label class="cam"><span>Busca por número, ciudad o aerolínea</span><input id="fQ" type="search" value="${esc(S.q)}" placeholder="AV 9427, Cali, LATAM…" autocomplete="off" enterkeyhint="search"></label><div id="lis">${lista()}</div><button type="button" class="lig" data-a="mano">Mi vuelo no aparece</button>`;
   e.innerHTML=h;}
 const ENT=[['Terminal 1, piso 2 (salidas)',/^T1:\d+:2/],['Terminal 1, piso 1 (llegadas)',/^T1:\d+:1/],['Terminal 2',/^T2/]];
+/* si el vuelo sale de la otra terminal, se empieza en la suya: así el mapa abre donde es. Quien ya esté en la otra elige su puerta y ve el bus */
+let puesta=0;const ptaDe={1:'T1:7:2',2:'T2:2:1'};if(/^T1/.test(S.pta))ptaDe[1]=S.pta;else ptaDe[2]=S.pta;
+function acomoda(){const F=finDe();if(!F||S.ini!=='puerta')return;const t=esT2(F.ctl)?2:1;if(S.pta[1]===String(t)){if(puesta&&puesta!==t)puesta=0;pIni();return;}S.pta=ptaDe[t];puesta=t;pIni();}
+function avisoTer(){const F=finDe();if(!F)return'';const t=esT2(F.ctl)?2:1,o=3-t;
+  if(S.pta[1]!==String(t))return `<p class="ojo">Tu ${S.modo==='sala'?'sala queda en':'vuelo sale de'} la Terminal ${t} y esa puerta es de la Terminal ${o}. La ruta incluye el bus gratis entre las dos.</p><button type="button" class="btn" data-a="ter">Voy directo a la Terminal ${t}</button>`;
+  return puesta===t?`<p class="nota">Puse la Puerta ${S.pta.split(':')[1]} de la Terminal ${t} porque ${S.modo==='sala'?'tu sala queda allí':'tu vuelo sale de allí'}. Si ya estás en la Terminal ${o}, elige tu puerta y te muestro cómo pasar.</p>`:'';}
 let GP={est:'',txt:'',v:null,p:null,sigue:null};
 function pIni(){const e=$('sIni');let h='<h2>¿Dónde estás?</h2>'+seg('ini',[['puerta','En una puerta'],['mapa','Marcar en el mapa'],['gps','Usar mi GPS']],S.ini);
-  if(S.ini==='puerta')h+=`<label class="cam"><span>Puerta por la que entras</span><select id="fPta">${ENT.map(([t,r])=>`<optgroup label="${t}">${PL.entradas.filter(q=>r.test(q[0])).map(q=>`<option value="${q[0]}"${q[0]===S.pta?' selected':''}>Puerta ${q[0].split(':')[1]} · ${esc(q[1].split(' · ')[1]||'')}</option>`).join('')}</optgroup>`).join('')}</select></label><p class="nota">El número está encima de cada puerta. Cada piso tiene su propia numeración.</p>`;
+  if(S.ini==='puerta')h+=`<label class="cam"><span>Puerta por la que entras</span><select id="fPta">${ENT.map(([t,r])=>`<optgroup label="${t}">${PL.entradas.filter(q=>r.test(q[0])).map(q=>`<option value="${q[0]}"${q[0]===S.pta?' selected':''}>Puerta ${q[0].split(':')[1]} · ${esc(q[1].split(' · ')[1]||'')}</option>`).join('')}</optgroup>`).join('')}</select></label><p class="nota">El número está encima de cada puerta. Cada piso tiene su propia numeración.</p>`+avisoTer();
   else if(S.ini==='mapa')h+=`<p class="nota">${S.pto?'Listo. Si no quedó bien, elige el piso y toca otra vez el mapa.':'Elige el piso y toca el mapa en el punto donde estás. Guíate por las tiendas y las salas cercanas.'}</p><button type="button" class="btn" data-a="alMapa">Ir al mapa</button>`;
   else h+=`${GP.txt?`<p class="${GP.est==='mal'?'ojo':'nota'}" role="status">${GP.txt}</p>`:'<p class="nota">El GPS se usa solo en este teléfono: no se guarda ni se envía. Bajo techo puede fallar por varios metros y no sabe en qué piso estás.</p>'}<div class="dos"><button type="button" class="btn${GP.p?'':' pri'}" data-a="gps"${GP.est==='busca'?' disabled':''}>${GP.est==='busca'?'Buscando…':GP.p?'Buscar otra vez':'Encontrar mi ubicación'}</button>${GP.p?`<button type="button" class="btn" data-a="alMapa">Corregir en el mapa</button>`:''}</div>${GP.p?`<div><span class="eti">¿En qué piso estás?</span>${seg('piso',GP.pisos.map(k=>[k,nomPiso(k,GP.p.x>T2X)]),S.pto?nivel(S.pto.y):-1)}</div>`:''}`;
   e.innerHTML=h;}
@@ -182,23 +191,24 @@ function ubica(c){if(S.ini!=='gps')return;const [x,z]=UBI.deLL(c.latitude,c.long
   PLANO.gps={x,z,r};S.pto={x:RED.x(q.n),z:RED.z(q.n),y:RED.y(q.n),t:'Aquí estás'};pIni();todo();}
 
 /* ---------- botones ---------- */
-function elige(v){S.v=v;S.sala='';S.hora=h24(v.dep);S.op='dir';mano=false;pDest();pAj();todo();}
+function elige(v){S.v=v;S.sala='';S.hora=h24(v.dep);S.op='dir';mano=false;acomoda();pDest();pAj();todo();}
 $('col').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const sg=b.closest('[data-seg]'),a=b.dataset.a;
   if(sg){const k=b.dataset.k,c=sg.dataset.seg;
-    if(c==='modo'){if(S.modo===k)return;S.modo=k;S.sala='';if(k==='sala')S.hora='';else if(S.v)S.hora=h24(S.v.dep);pDest();pAj();todo();}
-    else if(c==='ini'){if(S.ini===k)return;S.ini=k;S.pto=null;GP={est:'',txt:'',p:null};PLANO.gps=null;aviso('');pIni();todo();if(k==='mapa')marcar();}
+    if(c==='modo'){if(S.modo===k)return;S.modo=k;S.sala='';if(k==='sala')S.hora='';else if(S.v)S.hora=h24(S.v.dep);puesta=0;acomoda();if(!finDe()&&S.ini==='puerta')pIni();pDest();pAj();todo();}
+    else if(c==='ini'){if(S.ini===k)return;S.ini=k;puesta=0;S.pto=null;GP={est:'',txt:'',p:null};PLANO.gps=null;aviso('');pIni();todo();if(k==='mapa')marcar();}
     else if(c==='piso'){const q=GP.V.find(q=>nivel(q.y)===+k);S.pto={x:RED.x(q.n),z:RED.z(q.n),y:RED.y(q.n),t:'Aquí estás'};pIni();todo();}
     else{S[c]=k;if(c==='fila')S.min='';guarda();pAj();todo();}
     const f=document.querySelector(`[data-seg=${c}] [data-k="${k}"]`);if(f)f.focus({preventScroll:true});return;}
   if(b.dataset.v){const v=VUE.find(q=>q.id===b.dataset.v);v.dep0=v.dep;elige(v);const f=$('fHora');if(f)f.focus({preventScroll:true});}
   else if(b.dataset.op){S.op=b.dataset.op;sel=-1;pRes();document.querySelector(`[data-op=${S.op}]`).focus({preventScroll:true});}
-  else if(a==='otro'){S.v=null;S.sala='';S.hora='';pDest();pAj();todo();}
+  else if(a==='otro'){S.v=null;S.sala='';S.hora='';puesta=0;pDest();pIni();pAj();todo();}
   else if(a==='mano'||a==='mNo'){mano=a==='mano';pDest();}
   else if(a==='mOk'){const cd=$('mAl').value,t=conHora($('mHo').value),m=$('mMal');if(!t){m.textContent='Falta la hora de salida.';m.hidden=false;$('mHo').focus();return;}const nu=$('mNu').value.replace(/\D/g,''),al=NOMAL.find(q=>q[1]===cd)[0];elige({id:'mano',n:nu?cd+' '+nu:'Tu vuelo',cd,al,ci:'',z:$('mZo').value,dep:t});}
+  else if(a==='ter'){acomoda();todo();$('fPta').focus({preventScroll:true});}
   else if(a==='gps')gps();else if(a==='alMapa')marcar();});
 $('col').addEventListener('input',e=>{if(e.target.id==='fQ'){S.q=e.target.value;$('lis').innerHTML=lista();}});
 $('col').addEventListener('change',e=>{const t=e.target,i=t.id;
-  if(i==='fSala'){S.sala=t.value;S.modo==='vuelo'&&pDest();pAj();todo();}else if(i==='fHora'){S.hora=t.value;pRes();}else if(i==='fPta'){S.pta=t.value;guarda();todo();}
+  if(i==='fSala'){S.sala=t.value;acomoda();S.modo==='vuelo'&&pDest();pAj();todo();}else if(i==='fHora'){S.hora=t.value;pRes();}else if(i==='fPta'){S.pta=t.value;ptaDe[S.pta[1]]=S.pta;puesta=0;guarda();pIni();$('fPta').focus({preventScroll:true});todo();}
   else if(i==='cMal'||i==='cBio'){S[i==='cMal'?'mal':'bio']=t.checked;guarda();todo();}else if(i==='fMin'){S.min=t.value===''?'':String(Math.max(0,Math.min(240,Math.round(+t.value)||0)));pAj();todo();}});
 $('pisos').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){const t2=b.dataset.t==='2',R=PLANO.ruta,L=R?R.filter(p=>p.x>T2X===t2):[];PLANO.niv=L.length?nivel(L[0].y):t2?0:2;PLANO.encuadra(L.length?L:t2?[{x:11150,z:250},{x:13300,z:560}]:[{x:-50,z:-150},{x:8300,z:3100}]);}else PLANO.niv=+b.dataset.k;pPisos();};
 document.querySelector('.zoom').onclick=e=>{const z=e.target.closest('button')?.dataset.z;if(z==='0'){sel=-1;pinta();}else if(z)PLANO.acerca(z==='1'?1.5:1/1.5);};

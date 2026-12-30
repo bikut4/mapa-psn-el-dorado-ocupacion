@@ -75,3 +75,5 @@ details.mas>div{display:grid;gap:12px;padding-top:4px}
   .col{grid-row:1/4}.mapa{height:min(66vh,680px)}
   .pasos li button{min-height:50px;padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* v177: de qué terminal sale el vuelo */
+.eleg .ter{display:block;margin-top:4px;font-weight:800;color:var(--primary)}

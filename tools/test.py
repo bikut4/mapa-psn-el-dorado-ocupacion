@@ -280,7 +280,11 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
         gu=pg.evaluate("""(async()=>{const todo=innerWidth>1000,q=s=>document.querySelector(s),G=__guiaP,S=G.S,E=n=>{errG.push(n);},errG=[],es=t=>new Promise(r=>setTimeout(r,t));
           q('[data-a=mano]').click();q('#mAl').value='AV';q('#mZo').value='nal';const h=new Date(Date.now()+5*36e5-5*36e5+4*36e5);q('#mHo').value=h.toISOString().slice(11,16);q('[data-a=mOk]').click();await es(50);
           if(!G.RU||!G.RU.O||!q('#sRes .hora'))E('vuelo a mano');
-          if(S.v.cd!=='AV'||!/salas D/.test(q('#sDest').textContent))E('zona de Avianca');q('[data-k=sala]').click();
+          if(S.v.cd!=='AV'||!/salas D/.test(q('#sDest').textContent))E('zona de Avianca');
+          /* v177: los nacionales de JetSMART, Clic y SATENA abren en la Terminal 2, sin bus; el internacional de JetSMART, en la 1 */
+          for(const [cd,z,t] of [['JA','nal','2'],['VE','nal','2'],['9R','nal','2'],['JA','int','1'],['JA','nal','2'],['AV','nal','1']]){G.elige({id:'p',n:'x',cd,al:'x',ci:'',z,dep:Date.now()/1000+18000});const R=G.RU&&G.RU.O&&G.RU.O.dir;
+            if(!R||S.pta[1]!==t||R.P.some(x=>x.ic==='🚌')||R.pts.some(x=>(x.x>1e4)!==(t==='2'))||(G.PLANO.centro()[0]>1e4)!==(t==='2')||!q('#sDest').textContent.includes('Sale de la Terminal '+t))E('terminal de '+cd+' '+z);}
+          q('[data-k=sala]').click();
           const sal=[...q('#fSala').options].map(o=>o.value).filter(Boolean);if(sal.length<40)E('salas '+sal.length);
           for(const s of sal.filter((_,i)=>todo||i%8===0)){S.sala=s;G.todo();const R=G.RU&&G.RU.O&&G.RU.O.dir;if(!R||!(R.pts.length>1))E('sin ruta a '+s);}
           for(const p of [...q('#fPta').options].map(o=>o.value).filter((_,i)=>todo||i%6===0))for(const s of ['D5','A5','G2']){S.pta=p;S.sala=s;G.todo();const R=G.RU&&G.RU.O&&Object.values(G.RU.O)[0];if(!R)E(p+' a '+s);else if((p[1]==='2')!==(s==='G2')!==R.P.some(x=>x.ic==='🚌'))E('bus '+p+' '+s);}

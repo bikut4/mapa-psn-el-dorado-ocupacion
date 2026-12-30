@@ -217,6 +217,8 @@ CSS: `src/styles.css` está en orden histórico; las secciones nuevas están mar
   la de mayor prioridad libre) → muelle por aerolínea (AV, P5 y VB en el sur/muelle D; LA en el
   norte/muelle C) → contacto antes que remotas (v114: JA, VE y 9R primero a las F, `PUENTE_AL`/`prefF` en `17-asignacion.js`; `vivoPsn(lat,lon,cs)` entre varias PSN a menos de `VIVO_ENTRE` m elige F, luego contacto) → menor cierre de vecinas (`costoPsn`, pesa más
   cerrar posiciones grandes) → ajuste de tamaño.
+- **Terminal 2** (v177, pedido del usuario): los nacionales de JA, VE y 9R salen todos de T2, aunque el avión esté en una remota (`t2rem` en `zonaPsn`, `deT2` en
+  `54-vuelos-terminal.js`, `esT2`/`acomoda` en la guía). Lo internacional de JA (5870/5871, Santiago) va por T1.
 - **Carga**: a las posiciones E; si la aeronave es categoría C o menor, a E18–E28.
 - **Ocupación por salida**: la PSN se ocupa 40 min antes del despegue (categoría C o menor) y
   90 min antes (mayor).

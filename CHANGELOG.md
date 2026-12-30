@@ -1,5 +1,16 @@
 # Historial
 
+## v177 — JetSMART, Clic y SATENA salen de la Terminal 2
+
+- **Guía para pasajeros:** al elegir un vuelo nacional de JetSMART, Clic o SATENA, la guía empieza en la Puerta 2 de la Terminal 2 y
+  abre ese mapa. Antes empezaba siempre en la Terminal 1 y mandaba a tomar el bus. Quien ya esté en la Terminal 1 elige su puerta y ve
+  cómo pasar en el bus.
+- La lista de vuelos y la ficha del vuelo dicen de qué terminal sale. Para esas aerolíneas solo se ofrecen salas G y H.
+- El vuelo de JetSMART a Santiago de Chile sigue en la Terminal 1, donde está migración. Así aparece en las fuentes consultadas.
+- **Interior de la terminal y Simulación 3D:** los pasajeros nacionales de esas aerolíneas ya no van a salas de la Terminal 1.
+- **Asignación:** si las posiciones F y las 62 a 68 están llenas, esos aviones van primero a otra posición remota. Una de contacto de la
+  Terminal 1 queda solo si no hay ninguna otra libre.
+
 ## v176 — Cambiar los nombres de los locales
 - **Botón «🏪 Locales» en Edición**: lista los 282 locales y las 9 salas VIP de las dos terminales, por piso y zona, con buscador. Se escribe el nombre
   nuevo encima y queda guardado. Cada uno dice junto a qué local queda, para distinguir los que se llaman igual, y se pueden cambiar todos a la vez.

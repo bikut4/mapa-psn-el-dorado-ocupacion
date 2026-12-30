@@ -31,7 +31,7 @@ function operPsn(s,cat,taken,blk,largo,minDia){
   if(sugU)return{psn:sugU,origen:'criterio',motivo:'sugerida por configuración'};
   /* la carga va a la plataforma E; la de categoría C o menor, a E18–E28 */
   const zs=carga?(CATS.indexOf(cat)<=CATS.indexOf('C')?['cargaCD','carga']:['carga'])
-    :(s.z==='t2'||(PUENTE_AL[cod]&&s.z!=='int'))?['puente',...(mn?[mn]:[]),'sur','norte']:s.z==='int'?['inter','norte','sur']
+    :(s.z==='t2'||(PUENTE_AL[cod]&&s.z!=='int'))?['puente','t2rem',...(mn?[mn]:[]),'sur','norte']:s.z==='int'?['inter','norte','sur']
     :(mn?[mn,mn==='sur'?'norte':'sur','inter']:['sur','norte','inter']);
   for(const z of zs){
     const c2=IDS.filter(id=>!taken.has(id)&&!(blk.get(id)>0)&&P[id]&&
@@ -40,7 +40,7 @@ function operPsn(s,cat,taken,blk,largo,minDia){
     if(!c2.length)continue;
     const inf={cd:cod,cat,modelo:mod,zona:zonaP,min:minDia};
     const me=mejorDe(c2,(x,y)=>prefUsuario(y,inf)-prefUsuario(x,inf)||prefF(cod,x)-prefF(cod,y)||(carga?0:(isContactPos(x)?0:1)-(isContactPos(y)?0:1))||costoPsn(x,cat)-costoPsn(y,cat)||_natCmp(x,y));
-    return{psn:me,origen:'criterio',motivo:(FZONES[z]&&FZONES[z].t)||z};
+    return{psn:me,origen:'criterio',motivo:z==='t2rem'?'Terminal 2, con bus':(FZONES[z]&&FZONES[z].t)||z};
   }
   /* v76: una aeronave que se queda varias horas no ocupa una posición de contacto toda la noche:
      se parquea donde quepa, incluidas la plataforma de carga y la zona de mantenimiento. */
