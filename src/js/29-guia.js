@@ -82,6 +82,7 @@
       ['.term-box','Elige quién eres',`Toca ${B('🚶 Caminar','suave')} y elige pasajero nacional, pasajero internacional o inspector. Después eliges el vuelo y la puerta por la que entras.`],
       ['.term-box','Sigue la línea',`La línea del piso te lleva por cada paso: check-in, pasabordo, seguridad, migración, sala y avión. En cada control sale un botón para hacerlo. ${B('👣 Seguir la línea','suave')} camina solo.`],
       ['.term-box','Pide otra ruta',`Con ${B('🧭 Ir a…','suave')} vas a cualquier sala, puerta, mostrador, banco, comida o salida, y con ${B('🚻 Baño','suave')} al más cercano. Acércate a la gente para hablar.`],
+      ['.term-box','Ver piso por piso',`En la lista de vistas, arriba, están los pisos 1 a 4 y las oficinas de los pisos 2, 3 y 4: lo de más arriba se quita y ves los pasillos. A pie, a los pisos 3 y 4 de oficinas se sube en ascensor; usa «Ir a…» → Oficinas de aerolíneas.`],
       ['.term-box','El minimapa',`Mientras caminas, arriba a la derecha está el mapa del piso con tu flecha y tu ruta. Tócalo, o usa la tecla M, para verlo completo.`],
       ['#termInfo','Qué es dato y qué es supuesto',`Aquí dice de dónde sale cada parte del modelo y qué es aproximado.`]],
     notam:[ /* v133 */

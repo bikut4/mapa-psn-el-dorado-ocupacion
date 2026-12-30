@@ -1,5 +1,15 @@
 # Historial
 
+## v181 — Pasillos de las oficinas y cómo subir al piso 3
+- **Pasillos del piso 2 completos**, como en el mapa público de El Dorado: dos entradas desde el hall internacional (occidental, junto a los baños, y
+  oriental), el pasillo largo y los dos ensanches. Antes solo existía un pasillo recto con una entrada.
+- **Nueve oficinas en su sitio en el piso 2:** American, Air Europa, Air France · KLM, Iberia, Spirit, Gol, Plus Ultra, Turkish y United.
+- **Cómo subir a los pisos 3 y 4:** avisos en el hall, en las dos entradas y en cada cruce hasta el ascensor, y un directorio por pisos.
+- **Ver cada piso por dentro:** la lista de vistas tiene los pisos 1 a 4 y las oficinas de los pisos 2, 3 y 4, con lo de arriba quitado y el nombre de
+  cada oficina.
+- «Caminar» puede empezar en las oficinas de cada piso, y «Ir a…» lleva al ascensor y a los pisos 3 y 4.
+- **Aproximado:** en el piso 2 los anchos están ajustados unos 3 m para que quepan detrás de los mostradores.
+
 ## v179 — Oficinas, salas VIP y pisos 2, 3 y 4 de la terminal
 - **Oficinas de aerolíneas de los pisos 2, 3 y 4**, detrás de los mostradores internacionales, con su entrada, pasillos, baños, dos ascensores y dos
   escaleras. Cada oficina tiene su nombre y se puede entrar.

@@ -4,7 +4,7 @@ import * as T from 'three';
 import {creaCalle} from './calle.js';
 import {UL} from './luz.js';
 import {MATRIZ,aMundo,exposicion} from './anfitrion.js';
-import {K} from './planta.js';
+import {K,X,Z,P2,P3,P4,L2_OF,L3_OF,L4_OF} from './planta.js';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {creaEscena,Lote,lienzo,letrero} from './escena.js';
 import {creaTerminal} from './terminal.js';
@@ -23,7 +23,9 @@ import {dueno} from './separa.js';
 import {en,LARGO,Y47,DY,PTA,ESCL,LIBRES,EMER8,PPU,PSALA,PUENTE,SALA} from './geo.js';
 
 const VISTAS=[['real','Edificio'],['todo','Dos niveles'],['470','4.70'],['870','8.70']];
-const CAMS=[['term','Toda la terminal'],['t2','Terminal 2'],['gen','Swing gate'],['planta','Desde arriba'],['punta','Punta: puentes 19, 20 y 22'],['migra','Pasillo a migración'],['nal','Pasillo nacional'],['salaP','Dentro de la sala C7/B7'],['s22','Dentro de la sala C8/B6'],['s24','Dentro de la sala C9/B5'],['s27','Dentro de la sala B3'],['s17','Dentro de la sala C6/B8'],['s15','Dentro de la sala C5'],['esc','Esclusas A16, A17, A22 y A23'],['plat','Plataforma: 19 y 20'],['plat2','Plataforma: 22, 24 y 27'],['plat3','Plataforma: 17 y 15']];
+/* v181: ver un piso por dentro, con lo de arriba cortado: [cámara, nombre, altura del corte, desde dónde, hacia dónde] */
+const PISOV=[['v1','Piso 1: llegadas y equipaje',3.7],['v2','Piso 2: salidas y salas',12],['v3','Piso 3: comidas, VIP y oficinas',16.3],['v4','Piso 4: oficinas',19.9],['o2','Oficinas del piso 2',11.4,8.7],['o3','Oficinas del piso 3',16.3,13.7],['o4','Oficinas del piso 4',19.9,17.3]];
+const CAMS=[['term','Toda la terminal'],...PISOV,['t2','Terminal 2'],['gen','Swing gate'],['planta','Desde arriba'],['punta','Punta: puentes 19, 20 y 22'],['migra','Pasillo a migración'],['nal','Pasillo nacional'],['salaP','Dentro de la sala C7/B7'],['s22','Dentro de la sala C8/B6'],['s24','Dentro de la sala C9/B5'],['s27','Dentro de la sala B3'],['s17','Dentro de la sala C6/B8'],['s15','Dentro de la sala C5'],['esc','Esclusas A16, A17, A22 y A23'],['plat','Plataforma: 19 y 20'],['plat2','Plataforma: 22, 24 y 27'],['plat3','Plataforma: 17 y 15']];
 const VELS=[[1,'Tiempo real'],[5,'×5'],[15,'×15'],[60,'×60'],[300,'×300']];
 
 function crea(caja,api){
@@ -61,7 +63,12 @@ function crea(caja,api){
   /* ---- cámara ---- */
   const y8=()=>Y47+DY+off,pon=(p,m,suave=true)=>{vuelo={p0:cam.position.clone(),m0:ctl.target.clone(),p1:new T.Vector3(...p),m1:new T.Vector3(...m),k:suave?0:1};sucio=true};
   const alto=()=>H>W*1.05;
-  function camara(k,suave){camK=k;$('.v3cam').value=k;dejar(true);const dentro=k[0]==='s'&&k!=='salaP'||k==='esc';
+  /* corte horizontal: lo que queda más arriba no se dibuja */
+  const tapa=new T.Plane(new T.Vector3(0,-1,0),0);function corta(y){if(HO)return;tapa.constant=y;render.clippingPlanes=y?[tapa]:[];sucio=true}
+  /* nombres de las oficinas, para leerlos desde arriba */
+  const NOF={};function nombresOf(k){for(const q in NOF)NOF[q].visible=q===k;const D={o2:[L2_OF,P2],o3:[L3_OF,P3],o4:[L4_OF,P4]}[k];if(!D||NOF[k])return;const g=NOF[k]=new T.Group();E.S.add(g);const pon=(t,u,v,c)=>{const w=Math.max(4,t.length*.62),s=new T.Sprite(new T.SpriteMaterial({map:letrero(t,c,'#fff',Math.round(w*56),92),depthTest:false,toneMapped:false,clippingPlanes:[]}));s.scale.set(w,1.64,1);s.position.set(X(u),D[1]+1.7,Z(v));s.renderOrder=9;g.add(s)};
+    for(const l of D[0])pon(l[6],(l[0]+l[1])/2,(l[2]+l[3])/2,'#1f3a63');pon(k==='o2'?'🛗 A los pisos 3 y 4':'🛗 Ascensor',137,-115.4,'#0f7a4d');if(k==='o2'){pon('Entrada occidental',25.3,-109.4,'#0f7a4d');pon('Entrada oriental',190.5,-109.4,'#0f7a4d')}else for(const [u,v] of [[51.7,-114.4],[162.3,-115]])pon('Escalera',u,v,'#565d66')}
+  function camara(k,suave){camK=k;$('.v3cam').value=k;dejar(true);const pv=PISOV.find(p=>p[0]===k);if(pv||pv===undefined)corta(pv?pv[2]:0);nombresOf(k);if(pv){ponVista('real',true);const a=alto(),q=pv[3];if(!q)a?pon([260,430,330],[260,0,20],suave):pon([330,250,215],[330,0,20],suave);else{const x=458;a?pon([x-34,q+128,4],[x-2,q,4],suave):pon([x,q+84,62],[x,q,8],suave)}return}const dentro=k[0]==='s'&&k!=='salaP'||k==='esc';
     if(['migra','nal','salaP'].includes(k)||dentro||k.startsWith('plat'))ponVista('real',true);
     if(k==='planta'&&vista==='todo')ponVista('470',true);const v=vista,y=v==='870'?y8():Y47,a=alto();
     if(k==='term')a?pon([210,520,560],[190,0,60],suave):pon([150,300,400],[230,0,40],suave);else if(k==='t2')pon([1130,120,190],[1230,0,-10],suave);else if(k==='gen'&&v==='real')a?pon([-74,64,78],[56,2,4],suave):pon([-34,46,88],[44,1,4],suave);
@@ -97,7 +104,7 @@ function crea(caja,api){
   /* puertas de los puentes: se abren con el vuelo (las abre la aerolínea, confirmado por el usuario) */
   const puente=id=>{const {p,f}=PPU[id];return F.V.some(v=>v&&v.a.psn===p&&!v.remoto&&(v.llega?!f&&t>=v.a.ini+.5&&t<v.fin+2&&(()=>{const x=v.tr[Math.max(0,Math.min(v.tr.length-1,Math.floor((t-v.tr[0].t)/5)))];return x.ok&&!(x.hab>t)})():(f||!PUENTE[p].r)&&!v.sinCam&&t>=v.iniAb-.2&&t<v.fin+.3))};
   const AN=creaAndar({marco,cv,E,G,F,VU,cam,api,antes:$('.v3p'),t:()=>t,ensucia(){sucio=true},puertas(){pasoU=-1},fuera(){dejar()},
-    entra(ya){if(ya)return;dejar(true);llena=!HO&&AN.tactil&&!full();if(llena)$('.v3full').click();vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';velA=vel;ponVel(1);if(!anda)ponAnda(true);sucio=true;pasoU=-1;if(HO)HO.entra()},
+    entra(ya){if(ya)return;corta(0);nombresOf('');dejar(true);llena=!HO&&AN.tactil&&!full();if(llena)$('.v3full').click();vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';velA=vel;ponVel(1);if(!anda)ponAnda(true);sucio=true;pasoU=-1;if(HO)HO.entra()},
     guiado(){dejar(true);vuelo=null;ponVista('real',true);ctl.enabled=false;velA=null;ponVel(1);if(!anda)ponAnda(true);sucio=true;pasoU=-1},avisa(d){parent.postMessage({guia:d},'*')},
     sale(){if(HO)HO.sale();ctl.enabled=!HO;if(llena&&full())$('.v3full').click();llena=false;if(velA)ponVel(velA);velA=null;sucio=true;pasoU=-1},
     plan:id=>F.eq.abierta(id,t),puente,color:k=>colores[k],salta(x){if(HO)HO.salta(x);t=x;api.ponT(t,false);sucio=true;pasoU=-1;const ra=$('.v3ra');ra.value=t},
