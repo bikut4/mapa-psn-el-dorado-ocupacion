@@ -4,6 +4,7 @@
    la B3) y del muelle C. Supuestos: el local exacto de cada tienda, cuál baño es de hombres o de mujeres, cuántos sanitarios hay y
    para qué se usa cada cuarto. */
 import * as T from 'three';
+import {nombra} from './nombres.js';
 /* para ir a un baño: [x, z, nivel] adentro, y nombre */
 export const BANOS=[[41.4,-3.6,0,'Baños de la sala C7/B7'],[41.6,5.4,0,'Baños de la sala C7/B7'],[136,-3.5,0,'Baños del pasillo a migración'],[141.8,-3.5,0,'Baños del pasillo a migración'],
   [48.6,-2.2,1,'Baños de la circulación internacional'],[58.8,-2.2,1,'Baños de la circulación internacional'],[68.7,1,1,'Baños de la circulación nacional'],[78.7,1,1,'Baños de la circulación nacional']];
@@ -22,6 +23,7 @@ export const LUGARES=[['4',39.6,44,-9.6,-2.3,'Baño de hombres, sala C7/B7'],['4
 /* tiendas del 8.70: x0, x1, frente, fondo, qué venden, nombre */
 export const TIENDAS=[[100.5,102.8,.3,5.6,'joyas','Green Fire Jewelry'],[102.8,105.2,.3,5.6,'arte','Precolombinos La Ermita'],[105.2,110.5,.3,2.8,'arte','Cocosanta'],[121.5,125.2,.3,6.1,'grande','Attenza Duty Free'],[128.9,132.3,.3,6.1,'arte','Almacén Bacatá'],
   [135.3,138.1,.3,4.4,'farma','Droguería PURA'],[138.1,140.6,.3,4.4,'arte','Emprende 57'],[100.5,118.2,9.5,5.9,'grande','Travel Market'],[121.5,125.2,9.5,6.1,'cafe','Café Don Pedro'],[128.9,132.3,9.5,6.1,'cafe','The Cookie Company'],[132.3,135.3,9.5,7.4,'cafe','Mundo Delicias']];
+nombra({TIENDAS},5);
 for(const [a,b,f,g,,n] of TIENDAS)LUGARES.push(['8',a,b,Math.min(f,g),Math.max(f,g),n]);
 
 const G=.06;
