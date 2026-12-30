@@ -6,11 +6,15 @@
    - `acc`: los de las PSN del Swing gate en el formato de esa app; `tk` los une con los de arriba. */
 function vuelosTerminal(L,lugar){
   const SGP={'15':{nal:'C5'},'17':{nal:'C6',int:'B8'},'19':{nal:'C7A',int:'B7A'},'20':{nal:'C7B',int:'B7B'},'22':{nal:'C8',int:'B6'},'24':{nal:'C9',int:'B5'},'27':{int:'B3'}};
+  /* v177: los nacionales de JetSMART, Clic y SATENA salen y llegan por la Terminal 2 aunque el avión esté en otra PSN (62 a 68, o la que usó para el Santiago):
+     sus pasajeros no van a una sala de la Terminal 1. El 5870 y el 5871 de JetSMART son los de Santiago */
+  const deT2=(v,s)=>v?/^(JA|VE|9R|JEC|EFY|NSE) ?(?!587\d)\d/.test(String(v).toUpperCase()):s.z!=='int'&&/^(JA|VE|9R)$/.test(s.cd||'');
   const V=[],A=[];let fuera=0;
-  for(const {s,psn,ll,sa} of L){if(s.carga||s.ga||!(psn||s.psn)||/^carga$/.test(s.z||''))continue;const p=String(psn||s.psn),sg=SGP[p];
+  for(let {s,psn,ll,sa} of L){if(s.carga||s.ga||!(psn||s.psn)||/^carga$/.test(s.z||''))continue;const p=String(psn||s.psn),sg=SGP[p];
     if(!sg&&p[0]!=='F'&&!PSN_SALA[p])continue;
     let z=s.z==='int'?'int':'nal';if(sg&&!sg[z])z=sg.nal?'nal':'int';
     if(PSN_SALA[p]&&!PSN_SALA[p][z]){fuera++;continue;} /* la PSN no tiene sala para ese tipo de vuelo */
+    if(p[0]!=='F'){if(deT2(s.vin,s))ll=null;if(deT2(s.vuelo,s))sa=null;}
     if((ll==null||ll>=1440)&&sa==null)continue;
     const v={p,s:sg?sg[z]:p[0]!=='F'&&/^[GH]/.test(s.sala||'')?'':s.sala||'', /* una sala de la Terminal 2 no va con una PSN de la Terminal 1 */
      z,cd:s.cd||'',an:(s.nom||'').replace(/ *\(.*/,''),m:s.modelo||'',c:s.cat||'C',ll:ll!=null&&ll<1440?ll:null,sa,vl:s.vin||'',vs:sa!=null?s.vuelo||'':'',o:lugar['l'+s.vin]||'',d:lugar['s'+s.vuelo]||''};

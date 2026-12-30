@@ -41,7 +41,9 @@ function psnVa(id,cat,mod,carga){
   if(!g.length)return true;
   return mg?mg.some(x=>g.includes(x)):cat==='C'?g.some(x=>/^C[3-6]$/.test(x)):g.some(x=>x[0]===cat);
 }
-const zonaPsn=(z,id)=>FZONES[z]&&FZONES[z].f(id);
+/* v177: 't2rem' = cualquier remota. JetSMART, Clic y SATENA nacionales salen de la Terminal 2: si las F y las 62–68 están llenas, sus pasajeros van en bus
+   a una remota; una de contacto de la Terminal 1 queda solo si no hay otra */
+const zonaPsn=(z,id)=>z==='t2rem'?!/^E/.test(id)&&isRemotePos(id):FZONES[z]&&FZONES[z].f(id);
 /* una posición se considera ocupada desde 40 min antes de la salida (cat C o menor) o 90 min (cat mayor) */
 const ANTIC_C=40, ANTIC_GRANDE=90;
 function ventanaSalida(b){
@@ -73,7 +75,7 @@ function zonasDe(a){
   if(esCarga(a))return ['carga'];
   const z=[];
   const mn=c&&MUELLE_NAL[c];
-  if(a.zona==='t2'||(PUENTE_AL[c]&&a.zona!=='internacional'))z.push('puente');
+  if(a.zona==='t2'||(PUENTE_AL[c]&&a.zona!=='internacional'))z.push('puente','t2rem');
   else if(a.zona==='internacional')z.push('inter');
   else if(a.zona==='nacional'){
     if(mn)z.push(mn,mn==='sur'?'norte':'sur');
@@ -200,7 +202,7 @@ function asignar(){
     const cont=isContactPos(best.id);
     const mnz=cod&&MUELLE_NAL[cod];
     const zTxt=best.chica?'carga pequeña (E18–E28)':
-      ((mnz&&mnz===best.z&&MUELLE_TXT[best.z])?(cod+' opera en '+MUELLE_TXT[best.z]):(FZONES[best.z]?FZONES[best.z].t:best.z));
+      ((mnz&&mnz===best.z&&MUELLE_TXT[best.z])?(cod+' opera en '+MUELLE_TXT[best.z]):(best.z==='t2rem'?'Terminal 2, con bus':FZONES[best.z]?FZONES[best.z].t:best.z));
     res.push({a,psn:best.id,cat,carga,origen:'criterio',
       motivo:(best.pref?'ya vista con esta aerolínea · ':'')+(carga?'carga · ':'')+zTxt+' · '+(cont?'contacto':'remota')});
   }
