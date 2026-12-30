@@ -162,6 +162,7 @@ let LV={epoch:0,l:[],por:new Map(),err:'',pid:0};
 const opCs=a=>{const cs=String(a.cs||a.matricula||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(/^(HK|FAC|EJC|ARC|PNC|N)\d/.test(cs))return'ga';if(esCarga({cs}))return'carga';
   if(a.intl===true)return'int';if(a.intl===false)return'nal';
+  if(/^JEC587/.test(cs)||/^AVA0?\d{1,3}$/.test(cs))return'int'; /* v169 */
   if(/^(NSE|EFY|JEC)/.test(cs))return'nal';return/^(AVA|ARE|RPB|AVR|LAE)/.test(cs)?'nal':/^[A-Z]{3}\d/.test(cs)?'int':'nal';};
 function ponVivo(d){
   const l=[],por=new Map(),bit={};for(const b of d.bitacora||[])if(b.icao&&!b.salio)bit[b.icao]=b;

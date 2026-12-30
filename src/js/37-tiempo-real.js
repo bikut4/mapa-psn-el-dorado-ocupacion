@@ -25,6 +25,7 @@ if(PAGINA==='vivo')(function(){
     if(a.intl===false)return{t:'nal',seguro:true};
     const cs=(a.cs||a.matricula||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(!cs)return{t:'?',seguro:false};
+    if(/^JEC587/.test(cs)||/^AVA0?\d{1,3}$/.test(cs))return{t:'int',seguro:false}; /* v169: JetSMART a Santiago y Avianca de tres cifras */
     if(/^HK/.test(cs)||SOLO_NAL.includes(cs.slice(0,3)))return{t:'nal',seguro:false};
     if(AMBAS.includes(cs.slice(0,3))||AMBAS.includes(cs.slice(0,2)))return{t:'?',seguro:false};
     if(/^[A-Z]{3}\d/.test(cs))return{t:'int',seguro:false};
@@ -46,7 +47,7 @@ if(PAGINA==='vivo')(function(){
       `<span class="tv-dot"></span><div><b>${VIVO.err?'Sin datos en vivo':'Buscando datos en vivo…'}</b><small>${esc(VIVO.err||'')}</small></div>`;
     const prox=rev!=null?Math.max(0,60-rev):null;
     $('tvRev').textContent=(os&&os._hist?'Mientras ves una foto pasada la página sigue trayendo las nuevas. ':'')+(rev!=null?'Revisado '+hace(rev)+(prox!=null?' · próxima revisión en '+Math.round(prox)+' s':''):'Revisando…')+
-      ' · el robot toma una foto cada 5 min'+(viejo?'. La foto tiene más de 20 min: puede que se hayan acabado las consultas gratis del día.':'');
+      ' · el robot toma una foto cada 6 min'+(viejo?'. La última tiene más de 20 min: el robot está entre una tanda y otra. Si pasa de 2 horas, puede haber fallado.':'');
   }
   function pinta(){
     const c=VIVO.cruce,L=(c&&c.aeronaves)||[];

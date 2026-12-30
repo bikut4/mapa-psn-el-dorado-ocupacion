@@ -1,6 +1,5 @@
 /* ===================== v35: OCUPACIÓN ESTIMADA (datos públicos) ===================== */
 const OCU_EMB=/*@ocupacion_emb@*/;
-const OCU_URL='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado/main/data/ocupacion.json';
 let OCU=OCU_EMB;
 const ocuByPsn=()=>{const m=new Map();for(const a of (OCU.aeronaves||[]))if(a.psn&&a.estado!=='rodando'&&gaDecide(a,a.cat)!=='fuera')m.set(a.psn,a);return m;};
 const ASG_COL={adsb:'#14b8a6',sala:'#7dd3fc',criterio:'#a16207'};
@@ -79,7 +78,7 @@ const _rm50=renderMap;renderMap=function(){_rm50();applySectorFocus();};
 const _al35=applyLayers;applyLayers=function(){_al35();$('g-ocu').style.display=LAY.ocu?'':'none';};
 function renderOcu(){
   if(!OCU)return;
-  $('ocuStamp').textContent='ADS-B: '+(OCU.adsb_hora_local||'?')+' · Tablero: '+(OCU.tablero_hora_local||'—')+' (hora de Bogotá)';
+  $('ocuStamp').textContent='ADS-B: '+(OCU.adsb_hora_local||'?')+(OCU.tablero_hora_local?' · Tablero: '+OCU.tablero_hora_local:'')+' (hora de Bogotá)';
   const m=ocuByPsn(),mov=(OCU.aeronaves||[]).filter(a=>a.estado==='rodando'||a.estado==='fuera');
   const gates=Object.entries(OCU.uso_muelle||{});
   $('ocuSum').innerHTML=`<i class="on"><b>${m.size}</b>posiciones con avión</i><i><b>${mov.length}</b>en movimiento</i><i><b>${(OCU.aterrizajes||[]).length}</b>aterrizajes en 2 h</i>`;
@@ -251,13 +250,15 @@ function renderAn(){
   const domin=Object.entries(mez).sort((a,b)=>b[1]-a[1])[0];
   const usoPico=Math.round(pc.nivel/cp.C_total*100);
   const cs=[];
-  cs.push(['ok','1',`El máximo de hoy fue a las <b>${('0'+pc.h).slice(-2)}:00</b> con <b>${pc.nivel} aeronaves en tierra</b>: alrededor del <b>${usoPico}%</b> de las ${cp.C_total} posiciones que se pueden usar a la vez con aviones tamaño C.`]);
+  cs.push(['ok','1',`El máximo ${ALDIA.dia?'del '+ALDIA.dia:'de la muestra'} fue a las <b>${('0'+pc.h).slice(-2)}:00</b> con <b>${pc.nivel} aeronaves en tierra</b>: alrededor del <b>${usoPico}%</b> de las ${cp.C_total} posiciones que se pueden usar a la vez con aviones tamaño C.`]);
   if(domin)cs.push(['ok','2',`La flota observada es casi toda tamaño <b>${domin[0]}</b> (${domin[1]} de ${totMez} con tipo conocido). Con ese tamaño las restricciones apenas muerden: de ${AN.capacidad[domin[0]].total} posiciones aptas se pueden ocupar ${cp.C_total} a la vez.`]);
-  cs.push(['w','3',`El cuello de botella son los aviones grandes: solo <b>${AN.capacidad.E.total} posiciones admiten tamaño E</b> y <b>${AN.capacidad.F.total} admiten F</b>. Al pico de hoy, una flota toda tamaño E no habría cabido.`]);
+  cs.push(['w','3',`El cuello de botella son los aviones grandes: solo <b>${AN.capacidad.E.total} posiciones admiten tamaño E</b> y <b>${AN.capacidad.F.total} admiten F</b>. A esa hora, una flota toda tamaño E no habría cabido.`]);
   cs.push(['g','4',`<b>${co.sin_impacto} de ${co.total_psn}</b> posiciones no cierran ninguna vecina al ocuparlas con un tamaño C. En promedio cada posición ocupada cierra <b>${co.promedio_bloquea}</b> vecinas.`]);
   const pm=AN.pico_mov,ci=AN.ciclo||{};
   const hh=x=>('0'+x.h).slice(-2)+':00';
-  if(ci.noche_alta&&ci.manana_baja)
+  if(ALDIA.dia)
+    cs.push(['g','5',`El ciclo del día: hubo <b>${ci.noche_alta.nivel}</b> aviones en tierra a las <b>${hh(ci.noche_alta)}</b>, las salidas la vaciaron hasta <b>${ci.dia_baja.nivel}</b> a las <b>${hh(ci.dia_baja)}</b> y la jornada cerró con <b>${ci.cierre.nivel}</b>. La hora de más movimiento fue las <b>${hh(pm)}</b> con ${pm.mov} operaciones.`]);
+  else if(ci.noche_alta&&ci.manana_baja)
     cs.push(['g','5',`El ciclo del día: la plataforma se llena de noche (máximo <b>${ci.noche_alta.nivel}</b> a las <b>${hh(ci.noche_alta)}</b>), el banco de salidas de la mañana la vacía (mínimo <b>${ci.manana_baja.nivel}</b> a las <b>${hh(ci.manana_baja)}</b>) y las llegadas de media mañana la vuelven a llenar hasta <b>${pc.nivel}</b>. La hora de más movimiento fue las <b>${hh(pm)}</b> con ${pm.mov} operaciones.`]);
   else cs.push(['g','5',`La hora de más movimiento fue las <b>${hh(pm)}</b> con ${pm.mov} operaciones.`]);
   $('anConc').innerHTML=cs.map(([k,n,txt])=>`<div class="an-c ${k==='ok'?'':k}"><i>${n}</i><span>${txt}</span></div>`).join('');
@@ -273,7 +274,7 @@ function renderAn(){
   $('anCaras').innerHTML=(AN.mas_costosas||[]).slice(0,6).map(x=>
     `<div class="an-car"><b>${esc(x.psn)}</b><span>cierra ${x.bloquea.map(esc).join(', ')}${x.limita.length?' · limita '+x.limita.map(esc).join(', '):''}</span></div>`).join('')
     ||'<small class="lp-note">Ninguna.</small>';
-  const Z={nacional:'Nacional',internacional:'Internacional',t2:'Terminal 2'};
+  const Z={nacional:'Nacional',internacional:'Internacional',t2:'Terminal 2',carga:'Carga'};
   $('anZonas').innerHTML=Object.entries(AN.zonas_llegada||{}).map(([k,v])=>`<span>${esc(Z[k]||k)}: ${v}</span>`).join('')||'<small class="lp-note">Sin datos.</small>';
   $('anNota').textContent='Las cifras de capacidad salen de las reglas de restricción cargadas en este mapa; las de ocupación, del histórico ADS-B, que cuenta solo las aeronaves que emiten. «A la vez» es cuántas posiciones de ese tamaño podrían usarse simultáneamente repartiendo bien, sin que las reglas se crucen.';
 }

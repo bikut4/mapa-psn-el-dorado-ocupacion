@@ -160,20 +160,5 @@ $('openOcu').onclick=()=>openOcuPanel(!$('ocuPanel').classList.contains('open'))
 $('openLin').onclick=()=>openLinPanel(!$('linPanel').classList.contains('open'));
 $('linPanelClose').onclick=()=>openLinPanel(false);
 $('ocuClose').onclick=()=>openOcuPanel(false);
-$('ocuRef').onclick=async()=>{
-  const b=$('ocuRef');b.disabled=true;b.textContent='Buscando…';
-  try{
-    const r=await fetch(OCU_URL+'?t='+Date.now(),{cache:'no-store'});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await r.json();
-    if(!j||!Array.isArray(j.aeronaves))throw new Error('archivo inesperado');
-    const nuevo=(j.adsb_epoch||0)>(OCU.adsb_epoch||0);
-    OCU=j;
-    try{const rh=await fetch(OCU_URL.replace('ocupacion.json','historico.json')+'?t='+Date.now(),{cache:'no-store'});
-      if(rh.ok){const jh=await rh.json();if(jh&&jh.horas){HIST=jh;histSel=null;LIN.stays=null;LIN.blkCache=new Map();if(LIN.on){linArma();linPintaStrip();linTicks();$('linRange').max=LIN.n-1;linIr(Math.min(LIN.i,LIN.n-1));}}}}catch(e){}
-    renderOcu();render();
-    toast(nuevo?'Datos actualizados: '+(j.adsb_hora_local||''):'Ya tenías la versión más reciente.');
-  }catch(e){toast('No se pudo actualizar ('+e.message+'). Se mantiene la última foto.',true);}
-  b.disabled=false;b.textContent='↻ Buscar datos más recientes';
-};
+$('ocuRef').onclick=()=>VIVO.on?vivoTrae(true):vivoEnciende(); /* en Ocupación lo cambia 42f-ocupacion-al-dia.js */
 

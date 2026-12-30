@@ -86,7 +86,25 @@ async function semrBotonFr(){
 function semrDias(){return cgDias(semrDiasRob());}
 function semrDiasRob(){const J=SEMR.j;if(!J||!J.dias)return[];
   return Object.keys(J.dias).sort().map(d=>({d,n:((J.dias[d].ll||[]).length+(J.dias[d].sa||[]).length)})).filter(x=>x.n>0);}
-const semrZona=(cs,ap)=>SEMR_CARGA.test(cs)?'carga':(ap&&ap.length===4&&!/^SK/.test(ap))?'int':'nal';
+/* v169: nacional o internacional. Más de la mitad de los movimientos llega sin aeropuerto (o con el mismo SKBO, que no dice nada):
+   se mira qué ruta tuvo ese vuelo otros días y, si no se conoce, la aerolínea */
+const semrAp=ap=>ap&&ap.length===4&&ap!=='SKBO'?ap:'';
+let _semrZn={j:null,m:null};
+function semrZonas(){
+  if(_semrZn.j===SEMR.j&&_semrZn.m)return _semrZn.m;
+  const m={},J=SEMR.j;
+  if(J&&J.dias)for(const d in J.dias)for(const k of['ll','sa'])for(const r of J.dias[d][k]||[]){const a=semrAp(r[3]);if(a&&r[1])m[r[1]]=(m[r[1]]||0)+(/^SK/.test(a)?-1:1);}
+  _semrZn={j:J,m};return m;
+}
+/* solo por el indicativo: Avianca numera lo internacional con tres cifras; JetSMART va a Santiago con el 5870 y el 5871 */
+function zonaVuelo(cs){
+  cs=String(cs||'').toUpperCase();
+  if(/^AVA0?\d{1,3}[A-Z]?$/.test(cs)||/^JEC587/.test(cs))return'int';
+  if(/^(AVA|ARE|AVR|NSE|EFY|JEC|RPB|SRC|ARP|ADA|SAR|HK|FAC|PNC|EJC|ARC|HEL)/.test(cs))return'nal';
+  return/^(CMP|GLG|TAI|DWI|VOI|AMX|VIV|LAN|LPE|GLO|TAM|ARG|AAL|DAL|UAL|JBU|NKS|ACA|TSC|WJA|IBE|AEA|PUE|AFR|KLM|DLH|THY|BAW|QTR|UAE|LRC|WWP|RUC|LAV|VTU|JAT|SKU|JES|BOV|TPU|EDW|ITY)\d/.test(cs)?'int':'nal';
+}
+const semrZona=(cs,ap)=>{if(SEMR_CARGA.test(cs))return'carga';ap=semrAp(ap);if(ap)return/^SK/.test(ap)?'nal':'int';
+  const z=semrZonas()[cs];return z?(z>0?'int':'nal'):zonaVuelo(cs);};
 function semrFilas(){
   if(SEMR.filas)return SEMR.filas;
   const J=SEMR.j;if(!J||!J.dias)return[];

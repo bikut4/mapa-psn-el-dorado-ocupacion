@@ -4,7 +4,7 @@
 if(EN_PLAT)window.__platNot=(function(){
   const RG=window.__plReg,VN=RG.VN,ST=__plat.ST,box=$('plNot'),dos=n=>('0'+n).slice(-2);
   box.innerHTML=`<div class="pln-top"><b>📋 NOTAM</b><button class="pl-b" id="plnYa">Volver a ahora</button><button id="plnOn" role="switch"></button></div>
-    <div id="plnSi"><div class="pl-dos"><label class="pl-sel">Día<input type="date" id="plnDia"></label><label class="pl-sel" id="plnHL">Hora de Bogotá<input type="time" id="plnHora"></label></div>
+    <p class="pln-viejo" id="plnViejo" hidden></p><div id="plnSi"><div class="pl-dos"><label class="pl-sel">Día<input type="date" id="plnDia"></label><label class="pl-sel" id="plnHL">Hora de Bogotá<input type="time" id="plnHora"></label></div>
     <details id="plnDet"><summary id="plnAh"></summary><div id="plnFr"></div><small class="lp-note" id="plnLis"></small></details></div>
     <p class="plr-nota" id="plnNo">Las rutas, los avisos y los tiempos de abajo no tienen en cuenta los NOTAM.</p>`;
   $('plnDet').open=!matchMedia('(max-width:700px),(max-height:500px)').matches; /* en pantallas pequeñas, solo el resumen */
@@ -24,6 +24,9 @@ if(EN_PLAT)window.__platNot=(function(){
     box.classList.toggle('no',!on);$('plnOn').textContent=on?'✓ Activados':'Desactivados';$('plnOn').setAttribute('aria-checked',on);
     $('plnSi').hidden=!on;$('plnNo').hidden=on;if(!on){$('plnYa').hidden=true;return;}
     val('plnDia',iso(t));val('plnHora',RG.fHora(t));$('plnHL').hidden=multi;$('plnYa').hidden=RG.viva();
+    let ed=null;try{ed=NOTAM.edad();}catch(e){} /* 49-notam-datos.js carga después: en la primera pintada aún no está */
+    const vj=ed>=1.5?`⚠️ La lista de NOTAM tiene ${Math.floor(ed)} días. Puede faltar un cierre nuevo. <a href="../notam/">Cargar la de hoy</a>`:'',ev=$('plnViejo');
+    if(ev.__h!==vj){ev.__h=vj;ev.innerHTML=vj;ev.hidden=!vj;}
     const b=multi||ST.modo==='reg'?null:__plat.mide(null);
     const qa=que(RG.X),ah=multi?'Cierres de ese día':`${RG.viva()?'Ahora':'A esa hora'}: ${qa[0].toLowerCase()+qa.slice(1)}`+(L.length>1?`. Ver las ${L.length} franjas del día`:'');
     $('plnAh').textContent=ah;

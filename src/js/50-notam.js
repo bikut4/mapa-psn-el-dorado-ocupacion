@@ -332,7 +332,7 @@ if(PAGINA==='notam')(function(){
     const horas=t=>(Date.now()/1000-t)/3600;
     if(u&&u.modo==='solo'){const h=horas(u.ts);a=`<b>Falta la verificación de hoy.</b> La última fue hace ${dur(h*3600)}, el ${fvLarga(u.ts)}. Puede haber NOTAM nuevos o cancelados.`;}
     else if(s.emb.robot){const c=Date.parse(s.emb.consulta)/1000;a=c>=hoy0()&&!s.emb.fallo?'':`<b>La actualización automática ${s.emb.fallo?'falló el '+fvLarga(Date.parse(s.emb.fallo.ts)/1000):'de hoy no ha llegado'}.</b> Se usa la última lista buena, del ${fvLarga(c)}. Pueden faltar NOTAM nuevos.`;}
-    else a=`<b>Lista por confirmar.</b> La que trae la aplicación es del ${largaF(s.emb.act)}. Pueden faltar NOTAM nuevos y sobrar cancelados. Compárala con la oficial.`;
+    else a=`<b>Lista por confirmar.</b> La que trae la aplicación es del ${largaF(s.emb.act)}. ${NOTAM.edad()>=1.5?`<b>Tiene ${Math.floor(NOTAM.edad())} días${s.emb.fallo?': la página de la Aerocivil no dejó bajar una más nueva':''}.</b> `:''}Pueden faltar NOTAM nuevos y sobrar cancelados. Compárala con la oficial.`;
     const vb=' <button class="pl-b" data-verif>🔄 Verificar los NOTAM de hoy</button>',ver=NOTAM.viendo;
     if(ver)a=`<b>Estás viendo la consulta del ${fvLarga(ver)}.</b> Así estaba la lista en ese momento. <button class="pl-b" data-actual>Volver a la lista de hoy</button>`;
     else{const hc=NOTAM.hist().c;if(ST.dia<hoy0()&&hc.length)a='<b>No hay consultas guardadas de ese día.</b> Se usa la lista actual: pueden faltar NOTAM que ya vencieron.';
@@ -505,5 +505,5 @@ if(PAGINA==='notam')(function(){
   window.__notam={ST,colores:()=>{const v=D.filter(x=>!ST.oculto.has(x.n.num)&&x.n.ubicado),o=new Set(v.filter(enHora).map(x=>x.n.ef));if(v.some(x=>!enHora(x)))o.add('no');if(v.some(x=>x.n.el.some(e=>e.rol==='permitido')))o.add('ok');return o;},pinta,abre,irDia,consulta,informeTxt,describe,oper,quien,donde,ratosT,NEF,tr,alertas,psnDe,diaIso,usa,pdfTexto,geo,titulo,efectos,base,get D(){return D;}};
   $('ntCatC').innerHTML=ayudaCat();
   nombresCalles();pinta(false);setTimeout(()=>encuadra(CAJA,0),500);
-  trae().then(r=>{if(r==='nueva')pinta(false);}); /* v144: al abrir se busca sola la lista publicada */
+  trae().then(r=>{if(r==='nueva'||r==='estado')pinta(false);}); /* v144: al abrir se busca sola la lista publicada */
 })();

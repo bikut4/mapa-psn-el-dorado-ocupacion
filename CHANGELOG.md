@@ -1,5 +1,22 @@
 # Historial
 
+## v169 — Revisión completa: datos al día y uso cómodo en teléfono y tableta
+- **Ocupación abre en vivo.** Antes mostraba una foto fija del 14 de diciembre. Ahora trae la última foto del robot, los aterrizajes recientes con su
+  PSN y la ocupación por hora del último día completo. Si la apagas, se acuerda. Sin internet queda la foto incluida, con su fecha.
+- **PSN mejor ubicadas**: el robot daba la posición más cercana aunque el avión no cupiera (un A330 en la 28, por ejemplo). Ahora toma la que sí
+  admite ese avión. En las dos semanas guardadas, los casos imposibles bajaron de 292 a 31. Vale para todas las secciones y el Centro de turno.
+- **Nacional o internacional**: más de la mitad de los vuelos del robot llega sin aeropuerto y todos se contaban como nacionales. Ahora se mira la
+  ruta que tuvo ese vuelo otros días, el número (Avianca usa tres cifras en los internacionales) y la aerolínea. JetSMART a Santiago, que empezó
+  el 1 de diciembre, ya sale internacional.
+- **Fotos más seguidas**: el robot toma 8 fotos por tanda en vez de 4, para que casi no queden huecos de media hora. El aviso de foto vieja dice la
+  causa real.
+- **NOTAM**: Plataforma, Simulación y NOTAM avisan cuántos días tiene la lista. Desde el 23 de diciembre la Aerocivil no deja bajar una nueva.
+- **Teléfono**: el botón ◉ ya no tapa la guía ⓘ, la fecha no se monta sobre los paneles y el final de cada panel se lee por encima del Menú.
+- **Acostado (teléfono y tableta)**: en Tiempo real, Plataforma y NOTAM los botones van en una fila de íconos y dejan ver el mapa. En Restricciones el
+  Menú ya no tapa «Editar restricciones» ni «Ajustes».
+- **Línea del tiempo en tableta**: se leen completos los nombres de las fuentes y la fecha no tapa el título.
+- **Botones más grandes para el dedo** en Tiempo real, Plataforma, NOTAM y la leyenda.
+
 ## v168 — La terminal completa por fuera: nivel de plataforma, cubierta y patio
 
 - Se cerraron los huecos del edificio. Un programa lanzó rayos por toda la fachada, los techos y los pisos para encontrar por dónde se

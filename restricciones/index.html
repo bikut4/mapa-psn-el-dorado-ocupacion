@@ -2663,6 +2663,64 @@ dialog.cg::backdrop{background:rgba(2,6,23,.55)}
 /* ===== v167: hangares en la simulación ===== */
 .sim-hg{display:flex;align-items:center;gap:8px;flex:1 0 100%;margin:6px 0;font-weight:700;color:var(--text-primary)}
 .sim-hg select{flex:1;min-width:0;min-height:40px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-weight:500}
+
+/* ===== v169: teléfono y tableta: botones que se tapaban, tamaño para el dedo y horizontal más despejado ===== */
+/* teléfono vertical: el botón ◉ tapaba la guía ⓘ */
+@media (orientation:portrait) and (max-width:760px){body.hud-fab-on .search-row{margin-right:46px}}
+@media (pointer:coarse){
+  .tema-fab{width:38px;height:38px}
+  .zpill{min-height:36px}
+  .ley-bar .ly-tog{min-width:36px;min-height:30px;justify-content:center}
+  :is(.tv-tools,.tv-lin .lin-row) button{min-height:38px;min-width:38px}
+  .tv-tabs button{min-height:40px}
+  #plTodo,#ntTodo{min-height:38px;padding-inline:12px}
+  #plsAtr,#plsAde,button.solo-sim{min-width:36px}
+}
+/* horizontal con panel al lado (Tiempo real, Plataforma, NOTAM): los botones van en una sola fila de íconos */
+@media (orientation:landscape) and (min-width:560px){
+  :root body:is(.pag-vivo,.pag-plat,.pag-notam) .hud{--ladop:min(380px,34vw);left:auto;right:calc(var(--ladop) + 20px);bottom:auto;width:auto;max-width:none;
+    flex-direction:row;align-items:flex-start;gap:6px;padding:max(10px,env(safe-area-inset-top)) 0 0;overflow:visible}
+  body:is(.pag-vivo,.pag-plat,.pag-notam) .hud .quick-row{flex-wrap:nowrap;padding:0}
+  body:is(.pag-vivo,.pag-plat,.pag-notam) #quickRow .plbl,body:is(.pag-vivo,.pag-plat,.pag-notam) #quickRow .qsep{display:none!important}
+  body:is(.pag-vivo,.pag-plat,.pag-notam) #quickRow .icon-btn.pill{width:42px;height:42px;padding:0;justify-content:center;border-radius:14px}
+  body:is(.pag-vivo,.pag-plat,.pag-notam) .hud .icon-btn{width:42px;height:42px}
+  body:is(.pag-vivo,.pag-plat,.pag-notam):not(.hud-off) .ley-bar{right:calc(min(380px,34vw) + 215px)}
+}
+@media (orientation:landscape) and (min-width:560px) and (max-width:899px){
+  :root body:is(.pag-vivo,.pag-plat,.pag-notam) .hud{--ladop:min(330px,46vw)}
+  body:is(.pag-vivo,.pag-plat,.pag-notam):not(.hud-off) .ley-bar{right:calc(min(330px,46vw) + 215px)}
+}
+/* teléfono acostado: Capas, Ajustes y Filtros van como ícono para que el Menú no los tape */
+@media (orientation:landscape) and (max-height:520px){
+  #quickRow :is(#openLayers,#openCfg,#toggleFilters) .plbl{display:none}
+  .hint{left:calc((100vw - min(42vw,340px))/2)}
+}
+/* Línea del tiempo en tableta: la fecha no se monta en el panel y los nombres de las fuentes se leen completos */
+:root body.lt-on .fecha-vis{left:calc((100vw - var(--lt-side))/2);max-width:calc(100vw - var(--lt-side) - 20px)}
+@media (max-width:1199px){
+  body.lt-on .lt-side .lin-src{flex-wrap:wrap}
+  body.lt-on .lt-side .lin-src button{flex:1 1 30%;min-height:38px;overflow:visible}
+  body.lt-on .lt-side .lin-kpi i{letter-spacing:0;padding-inline:6px;overflow-wrap:anywhere;font-size:calc(.6rem * var(--lin-fs,1))}
+}
+@media (orientation:landscape) and (min-width:560px){
+  :root body.pag-vivo .hud .sec-sel{flex:none;width:auto;max-width:190px;height:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.pag-vivo:not(.hud-off) .ley-bar{right:calc(min(380px,34vw) + 320px)}
+}
+@media (orientation:landscape) and (max-height:520px){
+  :root body.pag-vivo .hud .sec-sel{width:42px;padding:0 0 0 11px;text-overflow:clip}
+  body.pag-vivo:not(.hud-off) .ley-bar{right:calc(min(330px,46vw) + 170px)}
+  :root body.pag-ocu .fecha-vis{left:calc((100vw - min(42vw,340px))/2)}
+}
+/* teléfono: la fila de la línea de Tiempo real cabe en un renglón */
+@media (max-width:480px){.tv-lin .lin-row{flex-wrap:nowrap}:root body .tv-lin .lin-row button{min-width:34px;padding-inline:5px;flex:none}.tv-lin .lin-row b{min-width:0;flex:1}}
+/* con un panel abierto, la fecha y el aviso «Toca un avión» no se montan encima */
+body:has(:is(.layers-panel,.ocu-panel,.psn-panel).open) .hint{opacity:0!important;pointer-events:none}
+@media (max-width:1199px){:root body.pag-ocu:has(#ocuPanel.open) .fecha-vis{display:none}}
+/* teléfono: el final de cada panel se puede leer por encima del botón Menú */
+@media (max-width:760px){:is(.layers-panel,.ocu-panel,.psn-panel) .lp-body{padding-bottom:76px}}
+@media (max-width:480px){:root body .tv-lin .lin-row{flex-wrap:nowrap}:root body .tv-lin .lin-row :is(#tvLinT,b){flex:1 1 0;min-width:0;font-size:.72rem}}
+.pln-viejo{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--gold-soft);color:var(--text-primary);font-size:.82rem;line-height:1.35}
+.pln-viejo[hidden],#plNot.no .pln-viejo{display:none}.pln-viejo a{color:var(--primary);font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3093,7 +3151,7 @@ dialog.cg::backdrop{background:rgba(2,6,23,.55)}
     <div class="ocu-warn">Estimación hecha con <b>datos públicos</b>. No es la asignación real de OPAIN: sirve para hacerse una idea, no para operar.</div>
     <div class="ocu-stamp" id="ocuStamp"></div>
     <details class="ocu-sec vivo-box" id="vivoBox" open><summary>🔴 En vivo: OpenSky + segunda red ADS-B</summary>
-      <small class="lp-note">Cada 5 minutos un robot trae de dos redes públicas, <b>OpenSky</b> y una segunda red (<b>airplanes.live</b> o, si no responde, <b>adsb.fi</b>), los aviones que están en El Dorado; la app los ubica en la PSN más cercana y cruza las dos redes posición por posición. Si cargas el <b>ADS-B de OPAIN</b> (archivo CSV o JSON con PSN, o con latitud y longitud), el cruce se hace contra OPAIN en lugar de la segunda red. Un avión quieto que apaga el transpondedor se sigue contando, con borde punteado, hasta que se vea moverse.</small>
+      <small class="lp-note">Cada 6 minutos, por tandas, un robot trae de dos redes públicas, <b>OpenSky</b> y una segunda red (<b>airplanes.live</b> o, si no responde, <b>adsb.fi</b>), los aviones que están en El Dorado; la app los ubica en la PSN más cercana y cruza las dos redes posición por posición. Si cargas el <b>ADS-B de OPAIN</b> (archivo CSV o JSON con PSN, o con latitud y longitud), el cruce se hace contra OPAIN en lugar de la segunda red. Un avión quieto que apaga el transpondedor se sigue contando, con borde punteado, hasta que se vea moverse.</small>
       <div class="lp-actions ocu-act"><button id="vivoOn">🔴 Activar en vivo</button><button id="vivoOpBtn">📂 Cargar ADS-B de OPAIN</button><button id="vivoOpQuita" hidden>✕ Quitar OPAIN</button></div>
       <input type="file" id="vivoOpFile" accept=".csv,.txt,.json,.tsv" hidden>
       <label class="vivo-url">Enlace del ADS-B de OPAIN (opcional, se lee cada minuto)<input id="vivoUrl" type="url" placeholder="https://…" autocomplete="off"></label>
@@ -3109,7 +3167,7 @@ dialog.cg::backdrop{background:rgba(2,6,23,.55)}
       <div class="an-tab" id="anCap"></div>
       <div class="an-t">Posiciones que más cuestan al ocuparlas</div>
       <div id="anCaras"></div>
-      <div class="an-t">Llegadas de hoy por zona</div>
+      <div class="an-t">Llegadas por zona</div>
       <div class="ocu-g" id="anZonas"></div>
       <small class="lp-note" id="anNota"></small>
     </details>
@@ -3218,7 +3276,7 @@ dialog.cg::backdrop{background:rgba(2,6,23,.55)}
     <details class="ocu-sec"><summary>En movimiento (rodaje)</summary>
     <div id="ocuMov"></div>
     </details>
-    <details class="ocu-sec"><summary>Ocupación por hora (últimas 18 h)</summary>
+    <details class="ocu-sec"><summary>Ocupación por hora</summary>
     <div class="ocu-stamp" id="histWin"></div>
     <div class="ocu-stamp" style="margin-top:6px">Horas de mayor ocupación</div>
     <div class="psn-chips" id="histTop"></div>
@@ -8355,7 +8413,6 @@ const _sync33=window.__v28Sync;window.__v28Sync=function(){if(_sync33)_sync33();
 
 /* ===================== v35: OCUPACIÓN ESTIMADA (datos públicos) ===================== */
 const OCU_EMB=JSON.parse('{"v":2,"generado":"2026-12-14T17:40:45+00:00","adsb_epoch":1797269914,"adsb_hora_local":"2026-12-14 12:38","tablero_hora_local":"2026-12-14 12:05","fuentes":[{"nombre":"OpenSky Network (ADS-B)","url":"https://opensky-network.org/","uso":"aeronaves en tierra y aterrizajes en SKBO"},{"nombre":"ADSBdb","url":"https://api.adsbdb.com/","uso":"tipo de aeronave, matrícula y operador"},{"nombre":"Tablero público de OPAIN","url":"https://eldorado.aero/vuelos/salidas","uso":"puerta y estado (muestra manual)"}],"aeronaves":[{"icao":"e8024a","cs":"ARE4272","lat":4.7003,"lon":-74.1449,"vel":0.0,"psn":"19","dist":64,"estado":"cerca","tipo":"A320","modelo":"320","cat":"C","matricula":"CC-COP","operador":"LATAM Airlines","fab":"Airbus"},{"icao":"e8026a","cs":"ARE4229","lat":4.6995,"lon":-74.1426,"vel":0.0,"psn":"12","dist":15,"estado":"en_psn","tipo":"A320","modelo":"320","cat":"C","matricula":"CC-BFJ","operador":"LATAM Peru","fab":"Airbus"},{"icao":"ad4397","cs":"AVR4895","lat":4.6987,"lon":-74.1441,"vel":1.3,"psn":"73","dist":23,"estado":"en_psn","tipo":"A320","modelo":"320","cat":"C","matricula":"N954AV","operador":"Avianca","fab":"Airbus"},{"icao":"a2dceb","cs":"AVR4871","lat":4.6981,"lon":-74.1437,"vel":0.0,"psn":"71","dist":9,"estado":"en_psn","tipo":"A320","modelo":"320","cat":"C","matricula":"N284AV","operador":"Avianca","fab":"Airbus"},{"icao":"e80417","cs":"ARE4250","lat":4.7058,"lon":-74.1452,"vel":11.8,"psn":null,"dist":481,"estado":"rodando","tipo":"A320","modelo":"320","cat":"C","matricula":"CC-BAG","operador":"LATAM Airlines","fab":"Airbus"},{"icao":"e80435","cs":"ARE4024","lat":4.7115,"lon":-74.1684,"vel":0.0,"psn":null,"dist":281,"estado":"fuera","tipo":"A320","modelo":"320","cat":"C","matricula":"CC-BAW","operador":"LATAM Colombia","fab":"Airbus"},{"icao":"0ac1b3","cs":"IP01","lat":4.7009,"lon":-74.145,"vel":0.0,"psn":"20","dist":65,"estado":"cerca"},{"icao":"0ac1b5","cs":"IP03","lat":4.7012,"lon":-74.1439,"vel":3.1,"psn":null,"dist":51,"estado":"rodando"},{"icao":"a9c158","cs":"AVR4870","lat":4.7037,"lon":-74.1445,"vel":0.0,"psn":null,"dist":238,"estado":"fuera","tipo":"A320","modelo":"320","cat":"C","matricula":"N728AV","operador":"Avianca","fab":"Airbus"},{"icao":"0aca5e","cs":"AVA9432","lat":4.7122,"lon":-74.1688,"vel":0.0,"psn":null,"dist":253,"estado":"fuera","tipo":"A20N","modelo":"32N","cat":"C","matricula":"HK-5390","operador":"Viva Air Colombia","fab":"Airbus"},{"icao":"0ac95b","cs":"AVA117","lat":4.7073,"lon":-74.1473,"vel":11.3,"psn":null,"dist":722,"estado":"rodando","tipo":"A320","modelo":"320","cat":"C","matricula":"HK-5318","operador":"Avianca","fab":"Airbus"},{"icao":"ad5273","cs":"AVA8522","lat":4.699,"lon":-74.1459,"vel":0.0,"psn":"78","dist":9,"estado":"en_psn","tipo":"A320","modelo":"320","cat":"C","matricula":"N958AV","operador":"Avianca","fab":"Airbus"},{"icao":"0ac9ad","cs":"EFY9130","lat":4.7041,"lon":-74.143,"vel":9.3,"psn":null,"dist":296,"estado":"rodando","tipo":"AT46","modelo":"AT4","cat":"C","matricula":"HK-5349","operador":"EasyFly","fab":"ATR"},{"icao":"a71980","cs":"AVA9251","lat":4.6976,"lon":-74.1449,"vel":0.0,"psn":"86","dist":11,"estado":"en_psn","tipo":"A319","modelo":"319","cat":"C","matricula":"N557AV","operador":"Avianca","fab":"Airbus"},{"icao":"0c2012","cs":"RPB7265","lat":4.7012,"lon":-74.1416,"vel":0.0,"psn":"30","dist":68,"estado":"cerca","tipo":"B738","modelo":"73H","cat":"C","matricula":"HP-1523CMP","operador":"Wingo","fab":"Boeing"}],"aterrizajes":[{"icao":"e80269","cs":"ARE4047","ts":1797269039,"min":15,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"CC-BFI","operador":"LATAM Airlines","fab":"Airbus","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"0ac9ee","cs":"AVA093","ts":1797268942,"min":16,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A20N","modelo":"32N","cat":"C","matricula":"HK-5367","operador":"Viva Air Colombia","fab":"Airbus","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"0accd8","cs":"KRE143","ts":1797268883,"min":17,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"0ac959","cs":"AVR4806","ts":1797268773,"min":19,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"AT76","modelo":"AT7","cat":"C","matricula":"HK-5322","operador":"EasyFly","fab":"ATR","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"e80246","cs":"ARE4039","ts":1797268615,"min":22,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"CC-COH","operador":"LATAM Airlines","fab":"Airbus","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"ad4ebc","cs":"AVA243","ts":1797268458,"min":24,"origen":"TNCA","origen_nom":"Aruba","psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N957AV","operador":"Avianca","fab":"Airbus","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"ad2af4","cs":"AVA8431","ts":1797268416,"min":25,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N948AV","operador":"Avianca","fab":"Airbus","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"e8407d","cs":"GLG8372","ts":1797268355,"min":26,"origen":"SEQM","origen_nom":"Quito","psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"HC-CSF","operador":"Avianca Ecuador","fab":"Airbus","vuelo":"AV 8372","banda":"IC05","zona":"internacional","zona_txt":"Llegada internacional · Terminal 1","candidatas":["26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","45","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","17","19","20","22","24"],"origen_tab":"Quito","hora_prog":"12:13","psn_probable":null},{"icao":"e80625","cs":"JEC5381","ts":1797268148,"min":29,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"vuelo":"JA 5381","banda":"CD3","zona":"t2","zona_txt":"Llegada · Terminal 2 (puente aéreo)","candidatas":["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10"],"origen_tab":"Montería","hora_prog":"12:21","psn_probable":null},{"icao":"0ac3f7","cs":"EFY9035","ts":1797267810,"min":35,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"AT76","modelo":"AT7","cat":"C","matricula":"HK-5292","operador":"EasyFly","fab":"ATR","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"0acac1","cs":"AVA9743","ts":1797267648,"min":38,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"HK-5424","operador":"Avianca","fab":"Airbus","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"a1ac91","cs":"AVA9401","ts":1797267575,"min":39,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N207FR","operador":"Frontier Airlines","fab":"Airbus","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"0acc95","cs":"NSE8777","ts":1797267452,"min":41,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"vuelo":"9R 8777","banda":"CD1","zona":"t2","zona_txt":"Llegada · Terminal 2 (puente aéreo)","candidatas":["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10"],"origen_tab":"Puerto Leguízamo","hora_prog":"11:50","psn_probable":null},{"icao":"0ac9ad","cs":"EFY9113","ts":1797267379,"min":42,"origen":null,"origen_nom":null,"psn":null,"estado_actual":"rodando","cs_actual":"EFY9130","tipo":"AT46","modelo":"AT4","cat":"C","matricula":"HK-5349","operador":"EasyFly","fab":"ATR","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"0aca47","cs":"EJC1133","ts":1797267249,"min":44,"origen":"SKFR","origen_nom":"Florencia","psn":null,"estado_actual":null,"cs_actual":null,"tipo":"C208","modelo":"CN1","cat":"B","matricula":"EJC-1133","operador":"Ejército Nacional","fab":"Cessna","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"a52602","cs":"AVA8561","ts":1797266909,"min":50,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N4304","operador":"Avianca","fab":"Airbus","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"ad4397","cs":"AVR5238","ts":1797266815,"min":52,"origen":null,"origen_nom":null,"psn":"73","estado_actual":"en_psn","cs_actual":"AVR4895","tipo":"A320","modelo":"320","cat":"C","matricula":"N954AV","operador":"Avianca","fab":"Airbus","vuelo":"AV 5238","banda":"DC12","zona":"nacional","zona_txt":"Llegada nacional · Terminal 1","candidatas":null,"origen_tab":"Pereira","hora_prog":"11:46","psn_probable":null},{"icao":"a4b06c","cs":"AVA9311","ts":1797266683,"min":54,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N401AV","operador":"Avianca","fab":"Airbus","vuelo":"AV 9311","banda":"DC09","zona":"nacional","zona_txt":"Llegada nacional · Terminal 1","candidatas":["11","12","13","15","71","72","73","74","75","76","79","80","81","83","84","85","86","87","88","89","17","19","20","22","24"],"origen_tab":"Medellín","hora_prog":"11:44","psn_probable":null},{"icao":"a2d1c6","cs":"AVR4843","ts":1797266528,"min":56,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N281AV","operador":"Avianca","fab":"Airbus","vuelo":"AV 4843","banda":"DC11","zona":"nacional","zona_txt":"Llegada nacional · Terminal 1","candidatas":["11","12","13","15","71","72","73","74","75","76","79","80","81","83","84","85","86","87","88","89","17","19","20","22","24"],"origen_tab":"Bucaramanga","hora_prog":"11:41","psn_probable":null},{"icao":"0aca7e","cs":"AVA9700","ts":1797266328,"min":60,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"e80239","cs":"ARE4304","ts":1797266215,"min":62,"origen":"SKMA","origen_nom":"Marandúa","psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"CC-COD","operador":"LATAM Airlines","fab":"Airbus","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"aa1056","cs":"AVA9725","ts":1797266004,"min":65,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N748AV","operador":"Avianca","fab":"Airbus","vuelo":"AV 9725","banda":"DC13","zona":"nacional","zona_txt":"Llegada nacional · Terminal 1","candidatas":["11","12","13","15","71","72","73","74","75","76","79","80","81","83","84","85","86","87","88","89","17","19","20","22","24"],"origen_tab":"Medellín","hora_prog":"11:32","psn_probable":null},{"icao":"0ac171","cs":"HK4563","ts":1797266001,"min":65,"origen":"SKBO","origen_nom":"Bogotá (local)","psn":null,"estado_actual":null,"cs_actual":null,"tipo":"B190","modelo":"BE1","cat":"B","matricula":"HK-4563","operador":"SEARCA Colombia","fab":"Beech","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"0ac426","cs":"EFY8941","ts":1797265598,"min":72,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"AT46","modelo":"AT4","cat":"C","matricula":"HK-5315","operador":"EasyFly","fab":"ATR","vuelo":"VE 8941","banda":"CD2","zona":"t2","zona_txt":"Llegada · Terminal 2 (puente aéreo)","candidatas":["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10"],"origen_tab":"Quibdó","hora_prog":"11:24","psn_probable":null},{"icao":"e80626","cs":"JEC5171","ts":1797265351,"min":76,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"vuelo":"JA 5171","banda":"CD3","zona":"t2","zona_txt":"Llegada · Terminal 2 (puente aéreo)","candidatas":["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10"],"origen_tab":"Santa Marta","hora_prog":"11:31","psn_probable":null},{"icao":"ad474e","cs":"AVA9366","ts":1797265184,"min":79,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N955AV","operador":"Avianca","fab":"Airbus","vuelo":"AV 9366","banda":"DC13","zona":"nacional","zona_txt":"Llegada nacional · Terminal 1","candidatas":["11","12","13","15","71","72","73","74","75","76","79","80","81","83","84","85","86","87","88","89","17","19","20","22","24"],"origen_tab":"Cali","hora_prog":"11:19","psn_probable":null},{"icao":"a7beea","cs":"AVA059","ts":1797265100,"min":80,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N599AV","operador":"Avianca Ecuador","fab":"Airbus","vuelo":"AV 59","banda":"IC05","zona":"internacional","zona_txt":"Llegada internacional · Terminal 1","candidatas":["26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","45","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","17","19","20","22","24"],"origen_tab":"C. de Panamá","hora_prog":"11:18","psn_probable":null},{"icao":"e8024a","cs":"ARE4197","ts":1797264990,"min":82,"origen":null,"origen_nom":null,"psn":"19","estado_actual":"cerca","cs_actual":"ARE4272","tipo":"A320","modelo":"320","cat":"C","matricula":"CC-COP","operador":"LATAM Airlines","fab":"Airbus","vuelo":"LA 4197","banda":"DC07","zona":"nacional","zona_txt":"Llegada nacional · Terminal 1","candidatas":null,"origen_tab":"Bucaramanga","hora_prog":"11:22","psn_probable":null},{"icao":"aced2b","cs":"AVA8560","ts":1797264905,"min":83,"origen":"SKAR","origen_nom":"Armenia","psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N932AV","operador":"Avianca","fab":"Airbus","vuelo":"AV 8560","banda":"DC11","zona":"nacional","zona_txt":"Llegada nacional · Terminal 1","candidatas":["11","12","13","15","71","72","73","74","75","76","79","80","81","83","84","85","86","87","88","89","17","19","20","22","24"],"origen_tab":"Pereira","hora_prog":"11:15","psn_probable":null},{"icao":"0aca8d","cs":"AVA9449","ts":1797264801,"min":85,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"HK-5407","operador":"Avianca","fab":"Airbus","vuelo":"AV 9449","banda":"DC11","zona":"nacional","zona_txt":"Llegada nacional · Terminal 1","candidatas":["11","12","13","15","71","72","73","74","75","76","79","80","81","83","84","85","86","87","88","89","17","19","20","22","24"],"origen_tab":"Cúcuta","hora_prog":"11:13","psn_probable":null},{"icao":"0ac12f","cs":"HK4758","ts":1797264718,"min":87,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"H900","modelo":"H25","cat":"B","matricula":"HK-4758","operador":"Helistar SA","fab":"Hawker","vuelo":null,"banda":null,"zona":null,"zona_txt":null,"candidatas":null,"origen_tab":null,"psn_probable":null},{"icao":"a17ad2","cs":"AVA9307","ts":1797264371,"min":92,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N195AV","operador":"Avianca","fab":"Airbus","vuelo":"AV 9307","banda":"DC12","zona":"nacional","zona_txt":"Llegada nacional · Terminal 1","candidatas":["11","12","13","15","71","72","73","74","75","76","79","80","81","83","84","85","86","87","88","89","17","19","20","22","24"],"origen_tab":"Medellín","hora_prog":"11:06","psn_probable":["73"]},{"icao":"a4ea7e","cs":"AVA9383","ts":1797263984,"min":99,"origen":null,"origen_nom":null,"psn":null,"estado_actual":null,"cs_actual":null,"tipo":"A320","modelo":"320","cat":"C","matricula":"N416AV","operador":"Avianca","fab":"Airbus","vuelo":"AV 9383","banda":"DC13","zona":"nacional","zona_txt":"Llegada nacional · Terminal 1","candidatas":["11","12","13","15","71","72","73","74","75","76","79","80","81","83","84","85","86","87","88","89","17","19","20","22","24"],"origen_tab":"Medellín","hora_prog":"10:59","psn_probable":null}],"tablero":[{"destino":"Riohacha","hora":"11:55","puerta":"D3","vuelo":"AV 8412","terminal":"1","estado":"Abordando"},{"destino":"Tumaco","hora":"10:20","puerta":"G5","vuelo":"VE 7884","terminal":"2","estado":"Cerrado"},{"destino":"Saravena","hora":"10:25","puerta":"H2","vuelo":"9R 8752","terminal":"2","estado":"Cerrado"},{"destino":"Cartagena","hora":"13:33","puerta":"D","vuelo":"P5 7230","terminal":"1","estado":"Demorado"}],"puertas_psn":{"D3":"72"},"nota":"Estimación con datos públicos. No es la asignación real de OPAIN.","llegadas_tablero":[{"origen":"Medellín","hora":"11:32","banda":"DC13","cd":"AV","num":"9725","terminal":"1","estado":"Aterrizó"},{"origen":"Medellín","hora":"12:39","banda":"DC08","cd":"P5","num":"7299","terminal":"1","estado":"Aterrizó"},{"origen":"Santa Marta","hora":"11:31","banda":"CD3","cd":"JA","num":"5171","terminal":"2","estado":"Aterrizó"},{"origen":"Cali","hora":"10:48","banda":"DC11","cd":"AV","num":"9228","terminal":"1","estado":"Aterrizó"},{"origen":"Montería","hora":"12:21","banda":"CD3","cd":"JA","num":"5381","terminal":"2","estado":"Aterrizó"},{"origen":"Santa Marta","hora":"10:39","banda":"DC07","cd":"LA","num":"4177","terminal":"1","estado":"Aterrizó"},{"origen":"Pereira","hora":"11:15","banda":"DC11","cd":"AV","num":"8560","terminal":"1","estado":"Aterrizó"},{"origen":"Manizales","hora":"10:53","banda":"CD2","cd":"VE","num":"7835","terminal":"2","estado":"Aterrizó"},{"origen":"Santa Marta","hora":"10:43","banda":"DC09","cd":"AV","num":"8487","terminal":"1","estado":"Aterrizó"},{"origen":"Medellín","hora":"11:06","banda":"DC12","cd":"AV","num":"9307","terminal":"1","estado":"Aterrizó"},{"origen":"Barranquilla","hora":"10:48","banda":"DC08","cd":"LA","num":"4161","terminal":"1","estado":"Aterrizó"},{"origen":"Cartagena","hora":"10:43","banda":"DC08","cd":"LA","num":"4133","terminal":"1","estado":"Aterrizó"},{"origen":"Medellín","hora":"10:59","banda":"DC13","cd":"AV","num":"9383","terminal":"1","estado":"Aterrizó"},{"origen":"C. de Panamá","hora":"11:00","banda":"IC05","cd":"CM","num":"332","terminal":"1","estado":"Aterrizó"},{"origen":"Leticia","hora":"10:51","banda":"DC10","cd":"AV","num":"9489","terminal":"1","estado":"Aterrizó"},{"origen":"Washington","hora":"10:50","banda":"IC02","cd":"AV","num":"149","terminal":"1","estado":"Aterrizó"},{"origen":"Bucaramanga","hora":"11:22","banda":"DC07","cd":"LA","num":"4197","terminal":"1","estado":"Aterrizó"},{"origen":"Asunción","hora":"11:08","banda":"IC06","cd":"AV","num":"212","terminal":"1","estado":"Aterrizó"},{"origen":"Quibdó","hora":"11:24","banda":"CD2","cd":"VE","num":"8941","terminal":"2","estado":"Aterrizó"},{"origen":"Córdoba","hora":"11:27","banda":"IC04","cd":"AV","num":"138","terminal":"1","estado":"Aterrizó"},{"origen":"Buenos Aires Aeroparque","hora":"11:34","banda":"IC04","cd":"AV","num":"154","terminal":"1","estado":"Aterrizó"},{"origen":"Cúcuta","hora":"11:13","banda":"DC11","cd":"AV","num":"9449","terminal":"1","estado":"Aterrizó"},{"origen":"Cali","hora":"11:19","banda":"DC13","cd":"AV","num":"9366","terminal":"1","estado":"Aterrizó"},{"origen":"San Salvador","hora":"11:17","banda":"IC06","cd":"AV","num":"383","terminal":"1","estado":"Aterrizó"},{"origen":"Orlando","hora":"12:02","banda":"IC01","cd":"F9","num":"548","terminal":"1","estado":"Aterrizó"},{"origen":"Pereira","hora":"11:46","banda":"DC12","cd":"AV","num":"5238","terminal":"1","estado":"Aterrizó"},{"origen":"Medellín","hora":"11:44","banda":"DC09","cd":"AV","num":"9311","terminal":"1","estado":"Aterrizó"},{"origen":"Bucaramanga","hora":"11:41","banda":"DC11","cd":"AV","num":"4843","terminal":"1","estado":"Aterrizó"},{"origen":"C. de Panamá","hora":"11:18","banda":"IC05","cd":"AV","num":"59","terminal":"1","estado":"Aterrizó"},{"origen":"Quito","hora":"12:13","banda":"IC05","cd":"AV","num":"8372","terminal":"1","estado":"Aterrizó"},{"origen":"Puerto Leguízamo","hora":"11:50","banda":"CD1","cd":"9R","num":"8777","terminal":"2","estado":"Aterrizó"}],"tablero_llegadas_hora_local":"2026-12-14 12:50","zonas":{"nacional":{"n":25},"internacional":{"n":39},"t2":{"n":10}},"bandas_psn":{"DC12":[{"psn":"73","cs":"AVR5238","vuelo":"AV 5238","ts":1797266815}],"DC07":[{"psn":"19","cs":"ARE4197","vuelo":"LA 4197","ts":1797264990}]},"metodo":{"confirmada":"La aeronave sigue transmitiendo ADS-B y su posición cae sobre una PSN.","por_banda":"La banda de equipaje de ese vuelo ya se vio antes asociada a una PSN concreta; es una pista, no una certeza.","zona":"La banda solo dice si la llegada fue nacional, internacional o de Terminal 2; acota el sector, no la posición."},"preferencias":{"LA":{"19":1,"12":1},"AV":{"73":1,"71":1,"78":1,"86":1},"P5":{"30":1}},"preferencias_nota":"Posiciones vistas en uso por cada aerolínea. Se acumula con cada foto; hoy es una muestra pequeña."}');
-const OCU_URL='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado/main/data/ocupacion.json';
 let OCU=OCU_EMB;
 const ocuByPsn=()=>{const m=new Map();for(const a of (OCU.aeronaves||[]))if(a.psn&&a.estado!=='rodando'&&gaDecide(a,a.cat)!=='fuera')m.set(a.psn,a);return m;};
 const ASG_COL={adsb:'#14b8a6',sala:'#7dd3fc',criterio:'#a16207'};
@@ -8434,7 +8491,7 @@ const _rm50=renderMap;renderMap=function(){_rm50();applySectorFocus();};
 const _al35=applyLayers;applyLayers=function(){_al35();$('g-ocu').style.display=LAY.ocu?'':'none';};
 function renderOcu(){
   if(!OCU)return;
-  $('ocuStamp').textContent='ADS-B: '+(OCU.adsb_hora_local||'?')+' · Tablero: '+(OCU.tablero_hora_local||'—')+' (hora de Bogotá)';
+  $('ocuStamp').textContent='ADS-B: '+(OCU.adsb_hora_local||'?')+(OCU.tablero_hora_local?' · Tablero: '+OCU.tablero_hora_local:'')+' (hora de Bogotá)';
   const m=ocuByPsn(),mov=(OCU.aeronaves||[]).filter(a=>a.estado==='rodando'||a.estado==='fuera');
   const gates=Object.entries(OCU.uso_muelle||{});
   $('ocuSum').innerHTML=`<i class="on"><b>${m.size}</b>posiciones con avión</i><i><b>${mov.length}</b>en movimiento</i><i><b>${(OCU.aterrizajes||[]).length}</b>aterrizajes en 2 h</i>`;
@@ -8606,13 +8663,15 @@ function renderAn(){
   const domin=Object.entries(mez).sort((a,b)=>b[1]-a[1])[0];
   const usoPico=Math.round(pc.nivel/cp.C_total*100);
   const cs=[];
-  cs.push(['ok','1',`El máximo de hoy fue a las <b>${('0'+pc.h).slice(-2)}:00</b> con <b>${pc.nivel} aeronaves en tierra</b>: alrededor del <b>${usoPico}%</b> de las ${cp.C_total} posiciones que se pueden usar a la vez con aviones tamaño C.`]);
+  cs.push(['ok','1',`El máximo ${ALDIA.dia?'del '+ALDIA.dia:'de la muestra'} fue a las <b>${('0'+pc.h).slice(-2)}:00</b> con <b>${pc.nivel} aeronaves en tierra</b>: alrededor del <b>${usoPico}%</b> de las ${cp.C_total} posiciones que se pueden usar a la vez con aviones tamaño C.`]);
   if(domin)cs.push(['ok','2',`La flota observada es casi toda tamaño <b>${domin[0]}</b> (${domin[1]} de ${totMez} con tipo conocido). Con ese tamaño las restricciones apenas muerden: de ${AN.capacidad[domin[0]].total} posiciones aptas se pueden ocupar ${cp.C_total} a la vez.`]);
-  cs.push(['w','3',`El cuello de botella son los aviones grandes: solo <b>${AN.capacidad.E.total} posiciones admiten tamaño E</b> y <b>${AN.capacidad.F.total} admiten F</b>. Al pico de hoy, una flota toda tamaño E no habría cabido.`]);
+  cs.push(['w','3',`El cuello de botella son los aviones grandes: solo <b>${AN.capacidad.E.total} posiciones admiten tamaño E</b> y <b>${AN.capacidad.F.total} admiten F</b>. A esa hora, una flota toda tamaño E no habría cabido.`]);
   cs.push(['g','4',`<b>${co.sin_impacto} de ${co.total_psn}</b> posiciones no cierran ninguna vecina al ocuparlas con un tamaño C. En promedio cada posición ocupada cierra <b>${co.promedio_bloquea}</b> vecinas.`]);
   const pm=AN.pico_mov,ci=AN.ciclo||{};
   const hh=x=>('0'+x.h).slice(-2)+':00';
-  if(ci.noche_alta&&ci.manana_baja)
+  if(ALDIA.dia)
+    cs.push(['g','5',`El ciclo del día: hubo <b>${ci.noche_alta.nivel}</b> aviones en tierra a las <b>${hh(ci.noche_alta)}</b>, las salidas la vaciaron hasta <b>${ci.dia_baja.nivel}</b> a las <b>${hh(ci.dia_baja)}</b> y la jornada cerró con <b>${ci.cierre.nivel}</b>. La hora de más movimiento fue las <b>${hh(pm)}</b> con ${pm.mov} operaciones.`]);
+  else if(ci.noche_alta&&ci.manana_baja)
     cs.push(['g','5',`El ciclo del día: la plataforma se llena de noche (máximo <b>${ci.noche_alta.nivel}</b> a las <b>${hh(ci.noche_alta)}</b>), el banco de salidas de la mañana la vacía (mínimo <b>${ci.manana_baja.nivel}</b> a las <b>${hh(ci.manana_baja)}</b>) y las llegadas de media mañana la vuelven a llenar hasta <b>${pc.nivel}</b>. La hora de más movimiento fue las <b>${hh(pm)}</b> con ${pm.mov} operaciones.`]);
   else cs.push(['g','5',`La hora de más movimiento fue las <b>${hh(pm)}</b> con ${pm.mov} operaciones.`]);
   $('anConc').innerHTML=cs.map(([k,n,txt])=>`<div class="an-c ${k==='ok'?'':k}"><i>${n}</i><span>${txt}</span></div>`).join('');
@@ -8628,7 +8687,7 @@ function renderAn(){
   $('anCaras').innerHTML=(AN.mas_costosas||[]).slice(0,6).map(x=>
     `<div class="an-car"><b>${esc(x.psn)}</b><span>cierra ${x.bloquea.map(esc).join(', ')}${x.limita.length?' · limita '+x.limita.map(esc).join(', '):''}</span></div>`).join('')
     ||'<small class="lp-note">Ninguna.</small>';
-  const Z={nacional:'Nacional',internacional:'Internacional',t2:'Terminal 2'};
+  const Z={nacional:'Nacional',internacional:'Internacional',t2:'Terminal 2',carga:'Carga'};
   $('anZonas').innerHTML=Object.entries(AN.zonas_llegada||{}).map(([k,v])=>`<span>${esc(Z[k]||k)}: ${v}</span>`).join('')||'<small class="lp-note">Sin datos.</small>';
   $('anNota').textContent='Las cifras de capacidad salen de las reglas de restricción cargadas en este mapa; las de ocupación, del histórico ADS-B, que cuenta solo las aeronaves que emiten. «A la vez» es cuántas posiciones de ese tamaño podrían usarse simultáneamente repartiendo bien, sin que las reglas se crucen.';
 }
@@ -9198,22 +9257,7 @@ $('openOcu').onclick=()=>openOcuPanel(!$('ocuPanel').classList.contains('open'))
 $('openLin').onclick=()=>openLinPanel(!$('linPanel').classList.contains('open'));
 $('linPanelClose').onclick=()=>openLinPanel(false);
 $('ocuClose').onclick=()=>openOcuPanel(false);
-$('ocuRef').onclick=async()=>{
-  const b=$('ocuRef');b.disabled=true;b.textContent='Buscando…';
-  try{
-    const r=await fetch(OCU_URL+'?t='+Date.now(),{cache:'no-store'});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await r.json();
-    if(!j||!Array.isArray(j.aeronaves))throw new Error('archivo inesperado');
-    const nuevo=(j.adsb_epoch||0)>(OCU.adsb_epoch||0);
-    OCU=j;
-    try{const rh=await fetch(OCU_URL.replace('ocupacion.json','historico.json')+'?t='+Date.now(),{cache:'no-store'});
-      if(rh.ok){const jh=await rh.json();if(jh&&jh.horas){HIST=jh;histSel=null;LIN.stays=null;LIN.blkCache=new Map();if(LIN.on){linArma();linPintaStrip();linTicks();$('linRange').max=LIN.n-1;linIr(Math.min(LIN.i,LIN.n-1));}}}}catch(e){}
-    renderOcu();render();
-    toast(nuevo?'Datos actualizados: '+(j.adsb_hora_local||''):'Ya tenías la versión más reciente.');
-  }catch(e){toast('No se pudo actualizar ('+e.message+'). Se mantiene la última foto.',true);}
-  b.disabled=false;b.textContent='↻ Buscar datos más recientes';
-};
+$('ocuRef').onclick=()=>VIVO.on?vivoTrae(true):vivoEnciende(); /* en Ocupación lo cambia 42f-ocupacion-al-dia.js */
 
 /* ===================== v135: AVISO DE INGRESO REMOLCADO (todas las páginas) =====================
    Dice si a una PSN hay que ENTRAR con remolque. Es un aviso: no bloquea ni cambia la asignación. La salida
@@ -11368,13 +11412,26 @@ setTimeout(()=>{
 const VIVO_URL='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado-ocupacion/envivo/envivo.json';
 const VIVOK='psn_v83_vivo';
 const VIVO={on:false,os:null,op:null,opNom:'',opUrl:'',t:null,base:null,cruce:null,err:''};
-try{Object.assign(VIVO,JSON.parse(localStorage.getItem(VIVOK)||'{}'),{t:null,base:null,cruce:null,err:''});}catch(e){}
+/* v169: Ocupación arranca en vivo mientras el usuario no lo apague */
+try{VIVO.on=PAGINA==='ocu';Object.assign(VIVO,JSON.parse(localStorage.getItem(VIVOK)||'{}'),{t:null,base:null,cruce:null,err:''});}catch(e){}
 const vivoGuarda=()=>{try{localStorage.setItem(VIVOK,JSON.stringify({on:VIVO.on,op:VIVO.op,opNom:VIVO.opNom,opUrl:VIVO.opUrl}));}catch(e){}};
 const VIVO_QUIETO=3,VIVO_EN=45,VIVO_CERCA=90;   /* nudos; metros al centro de la PSN */
 
 /* v114: si el avión queda entre varias PSN (a menos de VIVO_ENTRE m de la más cercana), se elige
    primero la F para JA/VE/9R, luego la de contacto y luego la más cercana */
 const VIVO_ENTRE=20;
+/* v159: qué PSN admiten ese avión (un ATR no está en un puente, la carga está en las E); null = no se sabe */
+function vivoCod(cs){try{return cs?codeOf({cs:String(cs).trim().toUpperCase()}):null;}catch(e){return null;}}
+function vivoVa(cs,mod){const c=vivoCod(cs),cg=!!(c&&AL[c]&&AL[c].type==='cargo'),m=mod&&modelGroups[mod]?mod:null;
+  return m?id=>psnVa(id,catOf(m),m,cg):cg?id=>/^E/.test(id):null;}
+/* v169: PSN que midió el robot (la más cercana, sin mirar el avión) -> la que de verdad admite ese avión.
+   Con la coordenada donde paró se busca otra vez; sin ella, la vecina más cercana que lo admita, a 60 m o menos. */
+function psnMed(id,pos,cs,mod){
+  if(!P[id])return'';
+  if(Array.isArray(pos)&&pos[0]!=null){const u=vivoPsn(pos[0],pos[1],cs,mod);if(u.psn&&u.dist<=VIVO_CERCA)return u.psn;}
+  const va=vivoVa(cs,mod),o=GEO.pos[id];if(!va||va(id)||!o)return id;
+  let b=id,d=60*SC;for(const k in GEO.pos){const p=GEO.pos[k];if(!p||!P[k]||k===id)continue;const x=Math.hypot(p.x-o.x,p.y-o.y);if(x<=d&&va(k)){d=x;b=k;}}
+  return b;}
 function vivoPsn(lat,lon,cs,mod){
   const w=ll2w(lat,lon),L=[];let m0=null;
   for(const id in GEO.pos){const p=GEO.pos[id];if(!p||!P[id])continue;
@@ -11382,11 +11439,10 @@ function vivoPsn(lat,lon,cs,mod){
   if(!m0)return{psn:null,dist:1e9};
   if(!L.length)L.push(m0);else if(L.length>1)L.sort((a,b)=>a[1]-b[1]);
   const d0=L[0][1];
-  let cod=null;try{cod=cs?codeOf({cs:String(cs).trim().toUpperCase()}):null;}catch(e){}
+  const cod=vivoCod(cs);
   let cerca=L.filter(x=>x[1]<=d0+VIVO_ENTRE&&x[1]<=VIVO_CERCA);
-  /* v159: entre las cercanas, solo las que admiten ese avión (un ATR no está en un puente, la carga está en las E) */
-  if(cerca.length){const cg=cod&&AL[cod]&&AL[cod].type==='cargo',m=mod&&modelGroups[mod]?mod:null,va=x=>m?psnVa(x[0],catOf(m),m,cg):!cg||/^E/.test(x[0]);
-    if(m||cg){const b=cerca.filter(va);cerca=b.length?b:L.filter(x=>x[1]<=VIVO_CERCA&&va(x)).slice(0,1).concat(cerca).slice(0,1);}}
+  const va=vivoVa(cs,mod);
+  if(cerca.length&&va){const b=cerca.filter(x=>va(x[0]));cerca=b.length?b:L.filter(x=>x[1]<=VIVO_CERCA&&va(x[0])).slice(0,1).concat(cerca).slice(0,1);}
   if(cerca.length>1)cerca.sort((a,b)=>prefF(cod,a[0])-prefF(cod,b[0])||(isContactPos(a[0])?0:1)-(isContactPos(b[0])?0:1)||a[1]-b[1]);
   const b=cerca.length?cerca[0]:L[0];
   return {psn:b[0],dist:Math.round(b[1])};
@@ -11472,6 +11528,8 @@ function vivoCruza(){
   return {aeronaves:res.concat(mov),cnt,nOs:os.length,nOp:op.length};
 }
 function vivoAplica(){
+  /* v169: sin internet en Ocupación se queda la foto incluida, en vez de un mapa vacío */
+  if(PAGINA==='ocu'&&!VIVO.os&&!VIVO.op&&!(VIVO.fr&&VIVO.fr.aeronaves)){vivoPinta();return;}
   if(!VIVO.base)VIVO.base=OCU;
   const c=vivoCruza();VIVO.cruce=c;
   const e=VIVO.os&&VIVO.os.epoch;
@@ -11480,7 +11538,7 @@ function vivoAplica(){
     adsb_epoch:e||VIVO.base.adsb_epoch,
     adsb_hora_local:(VIVO.os&&VIVO.os.hora_local)||(VIVO.op?'archivo de OPAIN':VIVO.base.adsb_hora_local),
     fuentes:[{nombre:(VIVO.os&&VIVO.os.fuente)||'OpenSky Network (ADS-B)'}].concat(VIVO.op?[{nombre:'ADS-B de OPAIN'+(VIVO.opNom?' ('+VIVO.opNom+')':'')}]:VIVO.os&&VIVO.os.red2?[{nombre:VIVO.os.red2.fuente}]:[]).concat((VIVO.base.fuentes||[]).slice(1)),
-    vivo:true});
+    vivo:true},ocuAlDia());
   renderOcu();render();vivoPinta();
 }
 function vivoApaga(){
@@ -11497,8 +11555,8 @@ async function vivoTrae(aviso){
   vivoAplica();
   if(aviso)toast(VIVO.err?'No se pudo traer todo: '+VIVO.err:'En vivo: '+(OCU.adsb_hora_local||''),!!VIVO.err);
 }
-function vivoEnciende(){
-  VIVO.on=true;vivoGuarda();vivoTrae(true);
+function vivoEnciende(callado){
+  VIVO.on=true;vivoGuarda();vivoTrae(callado!==true);
   clearInterval(VIVO.t);VIVO.t=setInterval(()=>{if(!document.hidden)vivoTrae(false);},60000);
 }
 const VIVO_TXT={ambas:'Coinciden',distinto:'Avión distinto',solo_os:'Solo OpenSky',solo_op:'Solo OPAIN'};
@@ -11516,7 +11574,7 @@ function vivoPinta(){
     'OpenSky: '+(VIVO.os?esc(VIVO.os.hora_local)+(edad!=null?' (hace '+edad+' min)':''):'sin datos')+
     ' · '+(VIVO.op?'OPAIN: '+VIVO.op.length+' aviones'+(VIVO.opNom?' ('+esc(VIVO.opNom)+')':''):VIVO.os&&VIVO.os.red2?esc(vivoN2())+': '+esc(VIVO.os.red2.hora_local)+', '+(VIVO.os.red2.aeronaves||[]).length+' aviones':'segunda red: sin datos')+
     (VIVO.err?'<br><span class="vivo-err">'+esc(VIVO.err)+'</span>':'')+
-    (edad!=null&&edad>20?'<br><span class="vivo-err">La foto de OpenSky tiene más de 20 min: el robot pudo quedarse sin consultas del día.</span>':'');
+    (edad!=null&&edad>20?'<br><span class="vivo-err">La foto de OpenSky tiene más de 20 min: el robot está entre una tanda y otra.</span>':'');
   $('vivoLeg2').textContent='solo '+vivoN2();
   if(!c||!VIVO.on){S.innerHTML='';Lst.replaceChildren();return;}
   S.innerHTML=Object.keys(VIVO_TXT).map(k=>`<i class="vc-${k}"><b>${c.cnt[k]}</b>${vivoTxt(k)}</i>`).join('');
@@ -11545,7 +11603,7 @@ $('vivoOpFile').onchange=async ev=>{
 $('vivoOpQuita').onclick=()=>{VIVO.op=null;VIVO.opNom='';vivoGuarda();VIVO.on?vivoAplica():vivoPinta();};
 $('vivoUrl').onchange=()=>{VIVO.opUrl=$('vivoUrl').value.trim();vivoGuarda();if(VIVO.on)vivoTrae(true);};
 vivoPinta();
-if(VIVO.on)setTimeout(vivoEnciende,1500);
+if(VIVO.on)setTimeout(()=>vivoEnciende(PAGINA==='ocu'),PAGINA==='ocu'?600:1500);
 /* ===== v89: guía interactiva de cada sección (misma forma que la de Swing gate) =====
    Se abre sola la primera vez que se entra a cada sección y se vuelve a ver con ⓘ.
    Cada paso resalta una parte de la pantalla y explica para qué sirve.  Todas las secciones usan
@@ -12812,6 +12870,7 @@ if(PAGINA==='vivo')(function(){
     if(a.intl===false)return{t:'nal',seguro:true};
     const cs=(a.cs||a.matricula||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(!cs)return{t:'?',seguro:false};
+    if(/^JEC587/.test(cs)||/^AVA0?\d{1,3}$/.test(cs))return{t:'int',seguro:false}; /* v169: JetSMART a Santiago y Avianca de tres cifras */
     if(/^HK/.test(cs)||SOLO_NAL.includes(cs.slice(0,3)))return{t:'nal',seguro:false};
     if(AMBAS.includes(cs.slice(0,3))||AMBAS.includes(cs.slice(0,2)))return{t:'?',seguro:false};
     if(/^[A-Z]{3}\d/.test(cs))return{t:'int',seguro:false};
@@ -12833,7 +12892,7 @@ if(PAGINA==='vivo')(function(){
       `<span class="tv-dot"></span><div><b>${VIVO.err?'Sin datos en vivo':'Buscando datos en vivo…'}</b><small>${esc(VIVO.err||'')}</small></div>`;
     const prox=rev!=null?Math.max(0,60-rev):null;
     $('tvRev').textContent=(os&&os._hist?'Mientras ves una foto pasada la página sigue trayendo las nuevas. ':'')+(rev!=null?'Revisado '+hace(rev)+(prox!=null?' · próxima revisión en '+Math.round(prox)+' s':''):'Revisando…')+
-      ' · el robot toma una foto cada 5 min'+(viejo?'. La foto tiene más de 20 min: puede que se hayan acabado las consultas gratis del día.':'');
+      ' · el robot toma una foto cada 6 min'+(viejo?'. La última tiene más de 20 min: el robot está entre una tanda y otra. Si pasa de 2 horas, puede haber fallado.':'');
   }
   function pinta(){
     const c=VIVO.cruce,L=(c&&c.aeronaves)||[];
@@ -13066,7 +13125,7 @@ if(PAGINA==='vivo')(function(){
     const fl=R.filter(x=>x.hex===icao&&x.d==='SKBO'&&x.ater&&x.ater<=s.t).sort((a,b)=>b.ater-a.ater)[0];
     if(fl&&s.t-fl.ater<18*3600)lleg={cs:fl.vuelo||fl.cs,orig:fl.oi||fl.o,ater:fl.ater,fuente:'Flightradar24'};
     const e=B.filter(e=>String(e.icao).toLowerCase()===icao&&(e.llego||0)<=s.t&&s.t-(e.llego||0)<18*3600).sort((a,b)=>(b.llego||0)-(a.llego||0))[0];
-    if(e){if(e._psn===undefined&&e.lat!=null){const u=vivoPsn(e.lat,e.lon,e.cs);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
+    if(e){if(e._psn===undefined&&e.lat!=null){const u=vivoPsn(e.lat,e.lon,e.cs_in||e.cs,perModelo(e.tipo));e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
       if(!av.psn&&e._psn)av.psn=e._psn;
       const ri=e.ruta_in,orig=ri&&esBog(ri[1])?ruta(ri,0):null;
       if(lleg){lleg.llego=e.llego;lleg.psn=e._psn;if(!lleg.cs&&e.cs_in)lleg.cs=e.cs_in;}
@@ -13112,7 +13171,7 @@ if(PAGINA==='vivo')(function(){
   function bitaPsn(id){
     const B=(VIVO.os&&VIVO.os.bitacora)||[],r=[];
     for(const e of B){if(e.lat==null)continue;
-      if(e._psn===undefined){const u=vivoPsn(e.lat,e.lon,e.cs);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
+      if(e._psn===undefined){const u=vivoPsn(e.lat,e.lon,e.cs_in||e.cs,perModelo(e.tipo));e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
       if(e._psn===id&&(e.llego||0)<=ahora()+60)r.push(e);}
     return r.sort((a,b)=>(b.llego||0)-(a.llego||0));
   }
@@ -13295,7 +13354,7 @@ if(PAGINA==='vivo')(function(){
   function ocupadas(fo){
     if(TVT.ocu.has(fo.e))return TVT.ocu.get(fo.e);
     const s=new Set();
-    for(const r of fo.a){if((r[4]||0)>=VIVO_QUIETO)continue;const u=vivoPsn(r[2],r[3],r[1]);if(u.dist<=VIVO_CERCA)s.add(u.psn);}
+    for(const r of fo.a){if((r[4]||0)>=VIVO_QUIETO)continue;const u=vivoPsn(r[2],r[3],r[1],perModelo(r[5]));if(u.dist<=VIVO_CERCA)s.add(u.psn);}
     TVT.ocu.set(fo.e,s.size);return s.size;
   }
 
@@ -13449,7 +13508,7 @@ if(PAGINA==='vivo')(function(){
     let k=-1;for(let i=F.length-1;i>=0;i--)if(F[i].e<=T+60){k=i;break;}
     if(k<0)return null;
     const mk=icao+'|'+p+'|'+F[k].e+'|'+F.length;if(ESTM.has(mk))return ESTM.get(mk);
-    const en=fo=>{const r=fo.a.find(x=>x[0]===icao);if(!r||r[2]==null)return false;const u=vivoPsn(r[2],r[3],r[1]);return u.psn===p&&u.dist<=VIVO_CERCA;};
+    const en=fo=>{const r=fo.a.find(x=>x[0]===icao);if(!r||r[2]==null)return false;const u=vivoPsn(r[2],r[3],r[1],perModelo(r[5]));return u.psn===p&&u.dist<=VIVO_CERCA;};
     let res=null;
     if(en(F[k])){
       let i=k;while(i>0&&F[i].e-F[i-1].e<5400&&en(F[i-1]))i--;
@@ -13508,7 +13567,7 @@ if(PAGINA==='vivo')(function(){
     const c=VIVO.cruce,m=new Map();if(c)for(const a of c.aeronaves)if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);
     for(const e of B){
       if(e.lat==null)continue;
-      if(e._psn===undefined){const u=vivoPsn(e.lat,e.lon,e.cs);e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
+      if(e._psn===undefined){const u=vivoPsn(e.lat,e.lon,e.cs_in||e.cs,perModelo(e.tipo));e._psn=u.dist<=VIVO_CERCA?u.psn:null;}
       const p=e._psn;if(!p||!SGP[p]||(e.llego||0)>T)continue;
       const a=m.get(p),aqui=a&&a.icao===e.icao&&(!e.salio||e.salio>T);
       /* desembarque */
@@ -13841,7 +13900,25 @@ async function semrBotonFr(){
 function semrDias(){return cgDias(semrDiasRob());}
 function semrDiasRob(){const J=SEMR.j;if(!J||!J.dias)return[];
   return Object.keys(J.dias).sort().map(d=>({d,n:((J.dias[d].ll||[]).length+(J.dias[d].sa||[]).length)})).filter(x=>x.n>0);}
-const semrZona=(cs,ap)=>SEMR_CARGA.test(cs)?'carga':(ap&&ap.length===4&&!/^SK/.test(ap))?'int':'nal';
+/* v169: nacional o internacional. Más de la mitad de los movimientos llega sin aeropuerto (o con el mismo SKBO, que no dice nada):
+   se mira qué ruta tuvo ese vuelo otros días y, si no se conoce, la aerolínea */
+const semrAp=ap=>ap&&ap.length===4&&ap!=='SKBO'?ap:'';
+let _semrZn={j:null,m:null};
+function semrZonas(){
+  if(_semrZn.j===SEMR.j&&_semrZn.m)return _semrZn.m;
+  const m={},J=SEMR.j;
+  if(J&&J.dias)for(const d in J.dias)for(const k of['ll','sa'])for(const r of J.dias[d][k]||[]){const a=semrAp(r[3]);if(a&&r[1])m[r[1]]=(m[r[1]]||0)+(/^SK/.test(a)?-1:1);}
+  _semrZn={j:J,m};return m;
+}
+/* solo por el indicativo: Avianca numera lo internacional con tres cifras; JetSMART va a Santiago con el 5870 y el 5871 */
+function zonaVuelo(cs){
+  cs=String(cs||'').toUpperCase();
+  if(/^AVA0?\d{1,3}[A-Z]?$/.test(cs)||/^JEC587/.test(cs))return'int';
+  if(/^(AVA|ARE|AVR|NSE|EFY|JEC|RPB|SRC|ARP|ADA|SAR|HK|FAC|PNC|EJC|ARC|HEL)/.test(cs))return'nal';
+  return/^(CMP|GLG|TAI|DWI|VOI|AMX|VIV|LAN|LPE|GLO|TAM|ARG|AAL|DAL|UAL|JBU|NKS|ACA|TSC|WJA|IBE|AEA|PUE|AFR|KLM|DLH|THY|BAW|QTR|UAE|LRC|WWP|RUC|LAV|VTU|JAT|SKU|JES|BOV|TPU|EDW|ITY)\d/.test(cs)?'int':'nal';
+}
+const semrZona=(cs,ap)=>{if(SEMR_CARGA.test(cs))return'carga';ap=semrAp(ap);if(ap)return/^SK/.test(ap)?'nal':'int';
+  const z=semrZonas()[cs];return z?(z>0?'int':'nal'):zonaVuelo(cs);};
 function semrFilas(){
   if(SEMR.filas)return SEMR.filas;
   const J=SEMR.j;if(!J||!J.dias)return[];
@@ -14016,14 +14093,15 @@ function rdCompleta(F){
   for(const [L,k] of [[T.ater,'A'],[T.desp,'D']])for(const y of rdL(L)){const cs=rdCs(y.cs);if(!y.icao||!y.t)continue;
     const f=halla(k,M(y.icao),y.t,30)||(/^[A-Z]{3}\d/.test(cs)?nueva(k,cs,y.icao,y.t):null);if(!f)continue;
     if(k==='A'){f.ld=y.t;f.ti=y.t+rin;}else{f.tk=y.t;f.to=y.t-rout;}
-    if(P[y.psn])f.psn=y.psn;}
+    if(P[y.psn])f.psn=psnMed(y.psn,y.q,cs,f.m);}
   /* 2. recorridos medidos: a qué hora paró en la PSN, a qué hora salió de ella y los remolques */
   let nMed=0;
   for(const d in RDAT.med)for(const e of RDAT.med[d].ev){const mat=M(e.icao);
-    if(e.k==='rem'){if(P[e.psn])F.push({k:'T',f:d,mat,tt:e.t0,psn:e.psn,po:P[e.de]?e.de:''});continue;}
+    if(e.k==='rem'){if(P[e.psn]){const c=(por.A[mat]||[]).concat(por.D[mat]||[])[0]||{},m=c.m,cs=c.vin||c.v||e.cs,a=psnMed(e.psn,e.q,cs,m),de=P[e.de]?psnMed(e.de,null,cs,m):'';
+      if(a!==de)F.push({k:'T',f:d,mat,tt:e.t0,psn:a,po:de});}continue;}
     const f=e.k==='in'?halla('A',mat,e.t0,30):e.k==='out'?halla('D',mat,e.t1,30):null;if(!f)continue;nMed++;
     if(e.k==='in'){f.ld=e.t0;f.ti=e.t1;}else{f.tk=e.t1;f.to=e.t0;}
-    if(P[e.psn])f.psn=e.psn;}
+    if(P[e.psn])f.psn=psnMed(e.psn,e.q,f.k==='A'?f.vin:f.v,f.m);}
   RDAT.nMed=nMed;
   /* 3. los que siguen parqueados en la última foto: no se van antes de esa hora */
   const ultA={},ultD={};for(const f of F){if(f.k==='A'&&!(ultA[f.mat]&&ultA[f.mat].ld>f.ld))ultA[f.mat]=f;if(f.k==='D'&&!(ultD[f.mat]>f.tk))ultD[f.mat]=f.tk;}
@@ -14077,7 +14155,7 @@ function linBuildFotos(){
   const paso=900,t0=Math.floor(L[0].e/paso)*paso,n=Math.floor((L[L.length-1].e-t0)/paso)+1,abre=new Map(),st=[];
   const ix=e=>Math.floor((e-t0)/paso),HUECO=100*60;
   for(const f of L){const v=new Map();
-    for(const r of f.a){if((r[4]||0)>=VIVO_QUIETO||r[2]==null||vivoNoAvion({cs:r[1]}))continue;const u=vivoPsn(r[2],r[3],r[1]);if(u.dist>VIVO_CERCA)continue;
+    for(const r of f.a){if((r[4]||0)>=VIVO_QUIETO||r[2]==null||vivoNoAvion({cs:r[1]}))continue;const u=vivoPsn(r[2],r[3],r[1],perModelo(r[5]));if(u.dist>VIVO_CERCA)continue;
       const y=v.get(u.psn);if(!y||y.r[6]&&!r[6]||y.r[6]===r[6]&&u.dist<y.d)v.set(u.psn,{r,d:u.dist});}
     for(const [psn,{r}] of v){const s=abre.get(psn);
       if(s&&s.icao===r[0]&&f.e-s.ult<=HUECO){s.ult=f.e;if(r[1]&&r[1]!==s.cs)s.cs=r[1];if(r[5])s.tipo=r[5];if(r[8]!=null)s.intl=r[8];continue;}
@@ -14491,6 +14569,47 @@ function cgDias(L){
   if(!cgUsa())return L;const o=new Map(L.map(x=>[x.d,x]));
   for(const d in CG.dias){const n=(CG.dias[d].A||0)+(CG.dias[d].D||0),x=o.get(d);if(n)o.set(d,{d,n:Math.max(n,x?x.n:0),ar:1});}
   return[...o.values()].sort((a,b)=>a.d<b.d?-1:1);}
+/* ===================== v169: LA SECCIÓN OCUPACIÓN, AL DÍA =====================
+   Ocupación abría con la foto fija del 14 dic 2026.  Ahora arranca en vivo (28-envivo.js; se apaga con «Apagar
+   en vivo» y se acuerda) y lo demás del panel sale del robot: últimos aterrizajes con su PSN, ocupación por
+   hora y conclusiones del último día completo.  Sin internet o sin robot se queda la foto incluida, con su fecha. */
+var ALDIA={ll:null,dia:''};
+/* lo que se suma a OCU mientras está en vivo: el tablero y las puertas de la foto fija ya no valen */
+function ocuAlDia(){return PAGINA!=='ocu'?{}:Object.assign({tablero:[],tablero_hora_local:null,uso_muelle:{}},ALDIA.ll?{aterrizajes:ALDIA.ll}:{aterrizajes:[]});}
+if(PAGINA==='ocu')(function(){
+  const enP=()=>{const o={};for(const a of (VIVO.cruce&&VIVO.cruce.aeronaves)||[])if(a.psn&&a.icao&&a.estado!=='rodando')o[String(a.icao).toUpperCase()]=a;return o;};
+  function aterrizajes(F){
+    const t=Date.now()/1000,V=enP();
+    return F.filter(f=>f.k==='A'&&!f.esp&&f.ld<=t&&f.ld>t-7200).sort((a,b)=>b.ld-a.ld).map(f=>{const v=V[f.mat]||{},m=f.m||v.modelo||null;
+      return{icao:f.mat,cs:f.vin,ts:f.ld,min:Math.round((t-f.ld)/60),psn:f.psn||v.psn||null,tipo:m,modelo:m,cat:m?catOf(m):v.cat||null,matricula:v.matricula||null,operador:v.operador||null,intl:f.z==='int'};});}
+  function historico(F){
+    const D=RDAT.dias&&RDAT.dias.dias,d=D&&Object.keys(D).filter(x=>D[x].cerrado&&Array.isArray(D[x].tierra)).sort().pop();if(!d)return;
+    const X=D[d],t0=perMedianoche(d),suma=v=>v.reduce((a,b)=>a+(b||0),0);if(suma(X.tierra)<24)return;
+    const H=X.tierra.map((n,h)=>({dia:d,h,llegadas:X.ll[h]||0,salidas:X.sa[h]||0,neto:(X.ll[h]||0)-(X.sa[h]||0),nivel:n||0,mov:(X.ll[h]||0)+(X.sa[h]||0),parcial:false}));
+    const alto=(k,L)=>[...L].sort((a,b)=>b[k]-a[k]);
+    HIST={v:1,ventana:{desde:t0,hasta:t0+86400,horas:24,desde_txt:fvDia(t0)+' 00:00',hasta_txt:'24:00'},horas:H,max_nivel:alto('nivel',H)[0].nivel,pico_ocupacion:alto('nivel',H).slice(0,3),pico_movimientos:alto('mov',H).slice(0,3),
+      metrica:'Aviones que el robot contó en tierra a cada hora, con llegadas y salidas reales.',limite:'Es un mínimo: los que tienen el transpondedor apagado no se ven.'};
+    histSel=null;ALDIA.dia=fvDia(t0);
+    /* conclusiones: las capacidades salen de las reglas; el pico, el ciclo y la mezcla, de ese día */
+    const p=alto('nivel',H)[0],noche=alto('nivel',H.slice(0,7))[0],baja=[...H.slice(noche.h)].sort((a,b)=>a.nivel-b.nivel)[0],mez={},zon={nacional:0,internacional:0,carga:0};
+    for(const f of F)if(f.k==='A'&&!f.esp&&f.ld>=t0&&f.ld<t0+86400){const c=f.m&&catOf(f.m);if(c)mez[c]=(mez[c]||0)+1;const z={nal:'nacional',int:'internacional',carga:'carga'}[f.z];if(z)zon[z]++;}
+    Object.assign(AN,{pico:p,pico_mov:alto('mov',H)[0],ciclo:{noche_alta:noche,dia_baja:baja,cierre:H[23]}});
+    if(Object.keys(mez).length){AN.mezcla_categorias=mez;AN.zonas_llegada=zon;}
+    renderHist();renderAn();
+  }
+  let veces=0;
+  function alDia(forzar){return semrTrae(forzar).then(()=>{
+    if(!RDAT.t&&!RDAT.dias)return false;
+    const F=semrFilas();ALDIA.ll=aterrizajes(F);if(!veces++||forzar)historico(F);
+    if(VIVO.on&&VIVO.cruce)vivoAplica();return true;}).catch(()=>false);}
+  setTimeout(alDia,2200);
+  setInterval(()=>{if(!document.hidden&&VIVO.on)alDia(true);},6*60000);
+  $('ocuRef').onclick=async()=>{const b=$('ocuRef');b.disabled=true;b.textContent='Buscando…';
+    if(!VIVO.on)vivoEnciende(true);else await vivoTrae(false);
+    const ok=await alDia(true);
+    toast(VIVO.err||!ok?'No se pudo traer todo. Se mantiene lo último que había.':'Datos actualizados: foto de las '+(OCU.adsb_epoch?hhmm(OCU.adsb_epoch):'—')+'.',!!VIVO.err||!ok);
+    b.disabled=false;b.textContent='↻ Buscar datos más recientes';};
+})();
 /* ===================== v112: OPERACIÓN EN TIEMPO REAL EN CELULAR: TABLERO DE PSN =====================
    En pantalla pequeña el esquema queda diminuto. Aquí se arma una vista que se lee de un vistazo:
    cada sector (Muelle norte, Espigón norte, Espigón sur, Remotas, Puente aéreo, Carga…) con su
@@ -14620,6 +14739,7 @@ if(PAGINA==='linea')(function(){
     if(s.z==='int')return'int';if(s.z==='nal'||s.z==='t2')return'nal';
     /* línea medida (ADS-B): por el indicativo, como en Operación en tiempo real (probable) */
     const cs=String(s.cs||s.vuelo||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(/^JEC587/.test(cs)||/^AVA0?\d{1,3}$/.test(cs))return'int';
     if(/^HK/.test(cs)||['NSE','EFY','JEC','SRC','KRE','ARP','ADA','SAR','LCO'].includes(cs.slice(0,3)))return'nal';
     if(['AVA','AVR','ARE','RPB','LAE','TPA','AVH'].includes(cs.slice(0,3)))return'?';
     if(/^[A-Z]{3}\d/.test(cs))return'int';
@@ -15418,7 +15538,7 @@ if(EN_PLAT)(function(){
 if(EN_PLAT)window.__platNot=(function(){
   const RG=window.__plReg,VN=RG.VN,ST=__plat.ST,box=$('plNot'),dos=n=>('0'+n).slice(-2);
   box.innerHTML=`<div class="pln-top"><b>📋 NOTAM</b><button class="pl-b" id="plnYa">Volver a ahora</button><button id="plnOn" role="switch"></button></div>
-    <div id="plnSi"><div class="pl-dos"><label class="pl-sel">Día<input type="date" id="plnDia"></label><label class="pl-sel" id="plnHL">Hora de Bogotá<input type="time" id="plnHora"></label></div>
+    <p class="pln-viejo" id="plnViejo" hidden></p><div id="plnSi"><div class="pl-dos"><label class="pl-sel">Día<input type="date" id="plnDia"></label><label class="pl-sel" id="plnHL">Hora de Bogotá<input type="time" id="plnHora"></label></div>
     <details id="plnDet"><summary id="plnAh"></summary><div id="plnFr"></div><small class="lp-note" id="plnLis"></small></details></div>
     <p class="plr-nota" id="plnNo">Las rutas, los avisos y los tiempos de abajo no tienen en cuenta los NOTAM.</p>`;
   $('plnDet').open=!matchMedia('(max-width:700px),(max-height:500px)').matches; /* en pantallas pequeñas, solo el resumen */
@@ -15438,6 +15558,9 @@ if(EN_PLAT)window.__platNot=(function(){
     box.classList.toggle('no',!on);$('plnOn').textContent=on?'✓ Activados':'Desactivados';$('plnOn').setAttribute('aria-checked',on);
     $('plnSi').hidden=!on;$('plnNo').hidden=on;if(!on){$('plnYa').hidden=true;return;}
     val('plnDia',iso(t));val('plnHora',RG.fHora(t));$('plnHL').hidden=multi;$('plnYa').hidden=RG.viva();
+    let ed=null;try{ed=NOTAM.edad();}catch(e){} /* 49-notam-datos.js carga después: en la primera pintada aún no está */
+    const vj=ed>=1.5?`⚠️ La lista de NOTAM tiene ${Math.floor(ed)} días. Puede faltar un cierre nuevo. <a href="../notam/">Cargar la de hoy</a>`:'',ev=$('plnViejo');
+    if(ev.__h!==vj){ev.__h=vj;ev.innerHTML=vj;ev.hidden=!vj;}
     const b=multi||ST.modo==='reg'?null:__plat.mide(null);
     const qa=que(RG.X),ah=multi?'Cierres de ese día':`${RG.viva()?'Ahora':'A esa hora'}: ${qa[0].toLowerCase()+qa.slice(1)}`+(L.length>1?`. Ver las ${L.length} franjas del día`:'');
     $('plnAh').textContent=ah;
@@ -15498,7 +15621,7 @@ window.fechaVista=function(x){FV_PROPIO=x==null?null:x;try{fvPinta();}catch(e){}
         const D=PERD,rg=fvRango(D.t0,D.t0+(D.nDias-1)*86400);
         return PERI>=0?['🕘 Momento',fvLarga(D.t0+PERI*D.paso)+' · periodo '+rg]:['📅 Periodo',rg];
       }
-      if(OCU&&OCU.adsb_epoch)return['📷 Foto del',fvLarga(OCU.adsb_epoch)];
+      if(OCU&&OCU.adsb_epoch)return[OCU.vivo?'🔴 En vivo':'📷 Foto del',fvLarga(OCU.adsb_epoch)];
     }
     return null;
   }
@@ -16701,7 +16824,7 @@ var NOTAM=(function(){
     const pide=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
       try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store',signal:c.signal});return r.ok?await r.json():null;}catch(e){return null;}finally{clearTimeout(t);}};
     const x=(await Promise.all([/^https?:$/.test(location.protocol)?'../data/notam.json':RAMA+'main/data/notam.json',RAMA+'notam/notam.json'].map(pide))).filter(Boolean);
-    return x.map(renueva).some(Boolean)?'nueva':x.length?'igual':'sin';}
+    const l0=JSON.stringify(EMBN.lista),c=x.map(renueva).some(Boolean);return c?(JSON.stringify(EMBN.lista)===l0?'estado':'nueva'):x.length?'igual':'sin';}
   /* v144: NOTAM que siguen vigentes pero cuya serie no viene en los archivos leídos (p. ej. la D): no se pueden dar por
      cancelados, así que se conservan.  r = lo que devolvió lista() */
   function sigue(antes,r,t){const S=new Set([...r.lista.map(x=>x.n),...r.fuera,...r.malos].map(n=>n[0])),ya=new Set([...r.lista.map(x=>x.n),...r.baja]);
@@ -16710,7 +16833,9 @@ var NOTAM=(function(){
   function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}
   const pide=(tp,t0,t1)=>{const o=[];for(const n of todos()){if(n.ef!=='cerrada'&&n.ef!=='limitada')continue;
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
-  return{trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
+  /* v169: días que tiene la lista que se está usando (la del usuario o la incluida); null si no se sabe */
+  function edad(){const s=estado(),t=s.mio?s.mio.ts:Date.parse(s.emb.act||s.emb.consulta)/1000;return isFinite(t)?(Date.now()/1000-t)/86400:null;}
+  return{edad,trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
 })();
 /* ===================== v165: LECTOR DE PDF =====================
    Estaba dentro de 50-notam.js.  Lo usan la página de NOTAM, el botón «Cargar archivos» (54-cargar.js) y el
@@ -17126,7 +17251,7 @@ if(PAGINA==='notam')(function(){
     const horas=t=>(Date.now()/1000-t)/3600;
     if(u&&u.modo==='solo'){const h=horas(u.ts);a=`<b>Falta la verificación de hoy.</b> La última fue hace ${dur(h*3600)}, el ${fvLarga(u.ts)}. Puede haber NOTAM nuevos o cancelados.`;}
     else if(s.emb.robot){const c=Date.parse(s.emb.consulta)/1000;a=c>=hoy0()&&!s.emb.fallo?'':`<b>La actualización automática ${s.emb.fallo?'falló el '+fvLarga(Date.parse(s.emb.fallo.ts)/1000):'de hoy no ha llegado'}.</b> Se usa la última lista buena, del ${fvLarga(c)}. Pueden faltar NOTAM nuevos.`;}
-    else a=`<b>Lista por confirmar.</b> La que trae la aplicación es del ${largaF(s.emb.act)}. Pueden faltar NOTAM nuevos y sobrar cancelados. Compárala con la oficial.`;
+    else a=`<b>Lista por confirmar.</b> La que trae la aplicación es del ${largaF(s.emb.act)}. ${NOTAM.edad()>=1.5?`<b>Tiene ${Math.floor(NOTAM.edad())} días${s.emb.fallo?': la página de la Aerocivil no dejó bajar una más nueva':''}.</b> `:''}Pueden faltar NOTAM nuevos y sobrar cancelados. Compárala con la oficial.`;
     const vb=' <button class="pl-b" data-verif>🔄 Verificar los NOTAM de hoy</button>',ver=NOTAM.viendo;
     if(ver)a=`<b>Estás viendo la consulta del ${fvLarga(ver)}.</b> Así estaba la lista en ese momento. <button class="pl-b" data-actual>Volver a la lista de hoy</button>`;
     else{const hc=NOTAM.hist().c;if(ST.dia<hoy0()&&hc.length)a='<b>No hay consultas guardadas de ese día.</b> Se usa la lista actual: pueden faltar NOTAM que ya vencieron.';
@@ -17299,7 +17424,7 @@ if(PAGINA==='notam')(function(){
   window.__notam={ST,colores:()=>{const v=D.filter(x=>!ST.oculto.has(x.n.num)&&x.n.ubicado),o=new Set(v.filter(enHora).map(x=>x.n.ef));if(v.some(x=>!enHora(x)))o.add('no');if(v.some(x=>x.n.el.some(e=>e.rol==='permitido')))o.add('ok');return o;},pinta,abre,irDia,consulta,informeTxt,describe,oper,quien,donde,ratosT,NEF,tr,alertas,psnDe,diaIso,usa,pdfTexto,geo,titulo,efectos,base,get D(){return D;}};
   $('ntCatC').innerHTML=ayudaCat();
   nombresCalles();pinta(false);setTimeout(()=>encuadra(CAJA,0),500);
-  trae().then(r=>{if(r==='nueva')pinta(false);}); /* v144: al abrir se busca sola la lista publicada */
+  trae().then(r=>{if(r==='nueva'||r==='estado')pinta(false);}); /* v144: al abrir se busca sola la lista publicada */
 })();
 /* ===================== v137: REPORTE DIARIO DE NOTAM (página notam/) =====================
    Descarga la lista con el formato del reporte que entrega el usuario: tabla NOTAM / DESCRIPCIÓN en amarillo,

@@ -427,7 +427,7 @@
     <div class="ocu-warn">Estimación hecha con <b>datos públicos</b>. No es la asignación real de OPAIN: sirve para hacerse una idea, no para operar.</div>
     <div class="ocu-stamp" id="ocuStamp"></div>
     <details class="ocu-sec vivo-box" id="vivoBox" open><summary>🔴 En vivo: OpenSky + segunda red ADS-B</summary>
-      <small class="lp-note">Cada 5 minutos un robot trae de dos redes públicas, <b>OpenSky</b> y una segunda red (<b>airplanes.live</b> o, si no responde, <b>adsb.fi</b>), los aviones que están en El Dorado; la app los ubica en la PSN más cercana y cruza las dos redes posición por posición. Si cargas el <b>ADS-B de OPAIN</b> (archivo CSV o JSON con PSN, o con latitud y longitud), el cruce se hace contra OPAIN en lugar de la segunda red. Un avión quieto que apaga el transpondedor se sigue contando, con borde punteado, hasta que se vea moverse.</small>
+      <small class="lp-note">Cada 6 minutos, por tandas, un robot trae de dos redes públicas, <b>OpenSky</b> y una segunda red (<b>airplanes.live</b> o, si no responde, <b>adsb.fi</b>), los aviones que están en El Dorado; la app los ubica en la PSN más cercana y cruza las dos redes posición por posición. Si cargas el <b>ADS-B de OPAIN</b> (archivo CSV o JSON con PSN, o con latitud y longitud), el cruce se hace contra OPAIN en lugar de la segunda red. Un avión quieto que apaga el transpondedor se sigue contando, con borde punteado, hasta que se vea moverse.</small>
       <div class="lp-actions ocu-act"><button id="vivoOn">🔴 Activar en vivo</button><button id="vivoOpBtn">📂 Cargar ADS-B de OPAIN</button><button id="vivoOpQuita" hidden>✕ Quitar OPAIN</button></div>
       <input type="file" id="vivoOpFile" accept=".csv,.txt,.json,.tsv" hidden>
       <label class="vivo-url">Enlace del ADS-B de OPAIN (opcional, se lee cada minuto)<input id="vivoUrl" type="url" placeholder="https://…" autocomplete="off"></label>
@@ -443,7 +443,7 @@
       <div class="an-tab" id="anCap"></div>
       <div class="an-t">Posiciones que más cuestan al ocuparlas</div>
       <div id="anCaras"></div>
-      <div class="an-t">Llegadas de hoy por zona</div>
+      <div class="an-t">Llegadas por zona</div>
       <div class="ocu-g" id="anZonas"></div>
       <small class="lp-note" id="anNota"></small>
     </details>
@@ -552,7 +552,7 @@
     <details class="ocu-sec"><summary>En movimiento (rodaje)</summary>
     <div id="ocuMov"></div>
     </details>
-    <details class="ocu-sec"><summary>Ocupación por hora (últimas 18 h)</summary>
+    <details class="ocu-sec"><summary>Ocupación por hora</summary>
     <div class="ocu-stamp" id="histWin"></div>
     <div class="ocu-stamp" style="margin-top:6px">Horas de mayor ocupación</div>
     <div class="psn-chips" id="histTop"></div>
