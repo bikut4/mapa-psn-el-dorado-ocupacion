@@ -90,12 +90,16 @@ function pAj(){const int=S.modo==='sala'?/^[AB]/.test(S.sala):S.v&&S.v.z==='int'
 /* ---------- ruta ---------- */
 let RU=null,sel=-1,listoRed=false;
 const finDe=()=>{if(S.modo==='sala'){const s=salaDe(S.sala);return s?{ctl:s.ctl,s,int:s.ctl==='AB',cd:''}:null;}if(!S.v)return null;const s=S.sala&&salaDe(S.sala);return {ctl:s?s.ctl:accesoDe(S.v),s,int:S.v.z==='int',cd:S.v.cd};};
-const iniDe=()=>{if(S.ini==='puerta'){const q=PL.entradas.find(e=>e[0]===S.pta);return {x:q[2],z:q[3],y:q[4],t:'Puerta '+q[0].split(':')[1]};}return S.pto;};
+const iniDe=()=>{if(S.ini==='puerta'){const q=PL.entradas.find(e=>e[0]===S.pta);/* q está en el andén; e, dos metros adentro: la ruta entra por esa puerta y no por la de al lado */
+    let e=null;for(const g of (PL.sitios.find(g=>g[0]==='Entradas')||[0,[]])[1]){const d=Math.hypot(g[1]-q[2],g[2]-q[3]);if(Math.abs(g[3]-q[4])<2&&d>5&&d<90&&(!e||d<e.d))e={d,x:g[1],z:g[2],y:g[3]};}
+    return {x:q[2],z:q[3],y:q[4],e,t:'Puerta '+q[0].split(':')[1]};}return S.pto;};
 const punto=(p,r)=>RED.cerca(p.x,p.z,p.y,r);
 /* tramos: [desde, metas, opciones]; entre las dos terminales se va en el bus */
 function traza(ini,F,o){const op={ctl:F.ctl,tipo:F.int?'int':'nal',bio:S.bio,bc:F.s&&/^B[78]$/.test(F.s.k),sin:o.sin},T=[],a0=punto(ini);if(a0<0)return null;let a=a0;const dT2=F.ctl==='G'||F.ctl==='H';
   const va=(metas,k)=>{const L=RED.busca(a,metas,op);if(!L)return false;T.push({L,k});a=L[L.length-1];return true;};
-  if(ini.x>T2X!==dT2){const b=PL.bus.find(q=>q[0]===(dT2?'T2':'T1')),c=PL.bus.find(q=>q[0]===(dT2?'T1':'T2'));if(!va([RED.cerca(b[1],b[2],b[3])],'bus'))return null;a=RED.cerca(c[1],c[2],c[3]);}
+  /* solo se queda afuera quien ya está en el andén del bus */
+  const bus=ini.x>T2X!==dT2;let pre=null;if(ini.e&&!(bus&&nivel(ini.y)===0)){const n=punto(ini.e),L=n<0?null:RED.busca(a,[n],op);if(L&&L.length<90){pre=L;a=n;}}
+  if(bus){const b=PL.bus.find(q=>q[0]===(dT2?'T2':'T1')),c=PL.bus.find(q=>q[0]===(dT2?'T1':'T2'));if(!va([RED.cerca(b[1],b[2],b[3])],'bus'))return null;a=RED.cerca(c[1],c[2],c[3]);}
   const control=PL.pasos.filter(q=>q[2]===F.ctl&&q[1]==='lector').map(q=>RED.cerca(q[3],q[4],q[5],40));
   if(S.mal){const M=ISLA(F.cd,F.ctl);if(M.length)if(!va(M.map(q=>RED.cerca(q[3],q[4],q[5])),'check'))return null;}
   const metas=F.s?[punto(F.s)]:SALAS.filter(s=>s.ctl===F.ctl).map(s=>punto(s));let lejos=0;
@@ -106,15 +110,16 @@ function traza(ini,F,o){const op={ctl:F.ctl,tipo:F.int?'int':'nal',bio:S.bio,bc:
     if(!m||!va([m.n],'para'))return null;T[T.length-1].p=o.para.find(p=>RED.cerca(p.x,p.z,p.y,60)===m.n);}
   if(!va(F.s?metas:[metas[0]],'fin'))return null;
   if(!F.s){ /* sin sala: se dibuja hasta pasar los controles y el tiempo cuenta hasta la más lejana */
-    const D=RED.busca(T.length>1?T[T.length-1].L[0]:a0,metas,op,true),u=T[T.length-1];let k=0;u.L.forEach((n,i)=>{if(/:/.test(RED.puerta(n)))k=i;});const cor=u.L.slice(0,Math.min(u.L.length,k+36));lejos=Math.max(0,Math.max(...D.values())-mideC(u.L.slice(0,cor.length)));u.L=cor;}
-  return {T,lejos,ini:a0,F};}
-const mide=L=>{let d=0;for(let i=1;i<L.length;i++)if(!RED.ascensor(L[i-1],L[i]))d+=Math.hypot(RED.x(L[i])-RED.x(L[i-1]),RED.z(L[i])-RED.z(L[i-1]));return d;};
+    const D=RED.busca(T.length>1?T[T.length-1].L[0]:a0,metas,op,true),u=T[T.length-1];let k=0;u.L.forEach((n,i)=>{if(/:/.test(RED.puerta(n)))k=i;});const cor=u.L.slice(0,Math.min(u.L.length,k+36));lejos=Math.max(0,Math.max(...D.values())*1.099-mideC(u.L.slice(0,cor.length)));u.L=cor;}
+  if(pre){T[0].pre=pre.length-1;T[0].L=pre.concat(T[0].L.slice(1));}
+  return {T,lejos,ini:a0,F,entra:!!pre};}
+const mide=L=>{let d=0;for(let i=1;i<L.length;i++)if(!RED.ascensor(L[i-1],L[i]))d+=Math.hypot(RED.x(L[i])-RED.x(L[i-1]),RED.z(L[i])-RED.z(L[i-1]));return d*1.099;};/* 1,099: metros de verdad por metro del plano */
 const mideC=L=>mide(L);
 /* de puntos a pasos en palabras */
 function relata(r){const P=[],pts=[],marcas=[],F=r.F,f=FILA[S.fila],vel=VEL[S.paso];let desde=0;const t2=n=>RED.x(n)>T2X;
   const paso=(ic,tx,su,mi,m,n)=>{P.push({ic,tx,su,mi,m,a:desde,b:pts.length-1});desde=Math.max(0,pts.length-1);if(n!==undefined)marcas.push({x:RED.x(n),z:RED.z(n),y:RED.y(n),t:ic});};
   const cerca=L=>{const V=[];for(let i=Math.floor(L.length*.2);i<L.length*.95;i+=6)for(const t of PL.tiendas){if(t[1]==='banco'||V.includes(t[0])||V.length>1)continue;if(Math.abs(t[4]-RED.y(L[i]))<2&&Math.hypot(t[2]-RED.x(L[i]),t[3]-RED.z(L[i]))<75){V.push(t[0]);i+=30;}}return V.length?'Pasas por '+V.join(' y '):'';};
-  for(const {L,k,p} of r.T){const A=RED.alisa(L);let tr=[L[0]],m=0;const pon=n=>pts.push({x:RED.x(n),z:RED.z(n),y:RED.y(n)});pon(L[0]);desde=pts.length-1;let hecho={},ult=0;
+  for(const {L,k,p,pre} of r.T){const A=pre?[0,...RED.alisa(L.slice(pre)).map(i=>i+pre)]:RED.alisa(L);let tr=[L[0]],m=0;const pon=n=>pts.push({x:RED.x(n),z:RED.z(n),y:RED.y(n)});pon(L[0]);desde=pts.length-1;let hecho={},ult=0;
     const camina=(hasta,b)=>{const d=mide(L.slice(ult,b+1));if(d>60)paso('🚶',hasta,cerca(L.slice(ult,b+1)),d/vel,d/10);ult=b;};
     let q=1;for(let i=1;i<A.length;i++){const n=L[A[i]],an=L[A[i-1]],dy=RED.y(n)!==RED.y(an);pon(n);
       if(RED.ascensor(an,n)){pts[pts.length-2].salto=1;ult=A[i];paso('🛗',`Toma el ascensor al ${nomPiso(nivel(RED.y(n)),t2(n)).toLowerCase()}`,'',1.5,0,an);continue;}
@@ -131,7 +136,7 @@ function relata(r){const P=[],pts=[],marcas=[],F=r.F,f=FILA[S.fila],vel=VEL[S.pa
     else if(k==='check'){camina('Camina al mostrador de '+(S.v?S.v.al:'tu aerolínea'),L.length-1);paso('🧳','Entrega la maleta o recoge tu pasabordo','Fila supuesta',F.int?f.mai:f.mal,0,n);r.check=P.length-1;}
     else if(k==='para'){camina('Camina a '+p.n,L.length-1);paso(p.i,p.n,p.i==='🚻'?'Parada de 5 minutos':'Parada de 15 minutos',p.i==='🚻'?5:15,0,n);}
     else if(F.s)camina('Camina a la sala '+F.s.k,L.length-1);else{camina('Llegas a la zona de '+ZT[F.ctl],L.length-1);paso('👀','Busca tu sala en las pantallas',`La más lejana de esta zona queda a ${Math.round(r.lejos/10)} m`,r.lejos/vel,r.lejos/10);}}
-  pts.marcas=marcas;return {P,pts,min:P.reduce((s,p)=>s+p.mi,0),m:Math.round(P.reduce((s,p)=>s+p.m,0)),check:r.check,F};}
+  pts.marcas=marcas;return {P,pts,min:P.reduce((s,p)=>s+p.mi,0),m:Math.round(P.reduce((s,p)=>s+p.m,0)),check:r.check,F,entra:r.entra};}
 /* las horas: cuándo empezar y cuándo ya es tarde */
 function horas(R,dep){const F=R.F,int=F.int,cd=F.cd,ant=int?60:40,mb=dep-ant*60;let a=mb-(R.min+10)*60,b=dep-20*60-R.min*60,ci=null;
   if(R.check!==undefined){ci=dep-(cd==='JA'?int?70:50:int?60:45)*60;const w=R.P.slice(0,R.check).reduce((s,p)=>s+p.mi,0),q=R.P[R.check].mi;a=Math.min(a,ci-(w+q+10)*60);b=Math.min(b,ci-(w+q)*60);}
@@ -156,10 +161,11 @@ function pRes(){const e=$('sRes'),s=$('sPasos'),F=finDe();s.innerHTML='';
     h+=`<div class="hora ${c}"><p class="g">Empieza a ir a tu sala a las</p><div class="h">${hm(H.a)}</div><p class="est">${m}${cuando(H.a)?' Es la hora'+cuando(H.a)+'.':''}</p><dl><dt>A más tardar</dt><dd>${hm(H.b)}</dd><dt>El recorrido con filas toma</dt><dd>${dura(R.min)}</dd>${H.ci?`<dt>Cierra el mostrador${F.cd==='JA'||F.cd==='AV'?'':' (aprox.)'}</dt><dd>${hm(H.ci)}</dd>`:''}<dt>Conviene estar en la sala</dt><dd>${hm(H.sala)}</dd><dt>Cierran la puerta (aprox.)</dt><dd>${hm(H.puerta)}</dd><dt>Sale el vuelo</dt><dd>${hm(d)}</dd></dl><p class="nota">El Dorado pide estar en el aeropuerto desde las ${hm(H.llega)} (${F.int?3:2} horas antes). Las filas son un cálculo: si puedes, sal con más tiempo.</p></div>`;}
   else h+=`<div class="hora"><p class="g">El recorrido con filas toma</p><div class="h">${dura(R.min)}</div><p class="nota">Escribe la hora de salida del vuelo y te digo a qué hora empezar.</p></div>`;
   h+=`<div class="rutas" role="group" aria-label="Opciones de ruta">${L.map(k=>{const r=O[k],q=d&&horas(r,d);return `<button type="button" data-op="${k}" aria-pressed="${k===S.op}"><b>${OPC[k]}</b><small>${k==='dir'?(O.plana?'No tiene escaleras':'Usa escaleras'):k==='sin'?'Usa ascensor':esc((r.P.find(p=>p.ic==='☕'||p.ic==='🚻')||{}).tx||'')} · ${r.m} m caminando</small><em>${dura(r.min)}${q?`<i>desde ${hm(q.a)}</i>`:''}</em></button>`;}).join('')}</div>`;
+  h+='<button type="button" class="btn pri ir3d" data-a="tres">🚶 Recorrer esta ruta en 3D</button>';
   if(!O.plana&&!O.sin)h+='<p class="ojo" style="margin-top:8px">No encontré una ruta sin escaleras hasta allá. Pide ayuda en el mostrador de tu aerolínea o en información.</p>';
   if(!F.cd&&S.mal)h+='<p class="nota" style="margin-top:8px">Para contar el mostrador, elige tu vuelo en vez de una sala.</p>';
   e.innerHTML=h;
-  s.innerHTML=`<h2>Paso a paso</h2><ol>${R.P.map((p,i)=>`<li><button type="button" data-p="${i}"><i>${p.ic}</i><span><b>${esc(p.tx)}</b>${p.su?`<small>${esc(p.su)}</small>`:''}</span><em>${p.m>5?Math.round(p.m)+' m · ':''}${Math.max(1,Math.round(p.mi))} min</em></button></li>`).join('')}</ol>`;
+  s.innerHTML=`<h2>Paso a paso</h2><ol>${R.P.map((p,i)=>`<li><button type="button" data-p="${i}"><i>${p.ic}</i><span><b>${esc(p.tx)}</b>${p.ic==='🚶'?`<small>${esc(enPalabras(R,p))}</small>`:p.su?`<small>${esc(p.su)}</small>`:''}</span><em>${p.m>5?Math.round(p.m)+' m · ':''}${Math.max(1,Math.round(p.mi))} min</em></button></li>`).join('')}</ol>`;
   pinta();}
 function pinta(){const R=RU&&RU.O&&RU.O[S.op],F=finDe();PLANO.ruta=R?R.pts:null;
   const f=R&&(F.s||{...R.pts[R.pts.length-1]});PLANO.fin=f?{x:f.x,z:f.z,y:f.y,t:F.s?'Sala '+F.s.k:'Zona de '+ZT[F.ctl]}:null;
@@ -205,7 +211,7 @@ $('col').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='mano'||a==='mNo'){mano=a==='mano';pDest();}
   else if(a==='mOk'){const cd=$('mAl').value,t=conHora($('mHo').value),m=$('mMal');if(!t){m.textContent='Falta la hora de salida.';m.hidden=false;$('mHo').focus();return;}const nu=$('mNu').value.replace(/\D/g,''),al=NOMAL.find(q=>q[1]===cd)[0];elige({id:'mano',n:nu?cd+' '+nu:'Tu vuelo',cd,al,ci:'',z:$('mZo').value,dep:t});}
   else if(a==='ter'){acomoda();todo();$('fPta').focus({preventScroll:true});}
-  else if(a==='gps')gps();else if(a==='alMapa')marcar();});
+  else if(a==='tres')TRES.abre(RU.O[S.op]);else if(a==='gps')gps();else if(a==='alMapa')marcar();});
 $('col').addEventListener('input',e=>{if(e.target.id==='fQ'){S.q=e.target.value;$('lis').innerHTML=lista();}});
 $('col').addEventListener('change',e=>{const t=e.target,i=t.id;
   if(i==='fSala'){S.sala=t.value;acomoda();S.modo==='vuelo'&&pDest();pAj();todo();}else if(i==='fHora'){S.hora=t.value;pRes();}else if(i==='fPta'){S.pta=t.value;ptaDe[S.pta[1]]=S.pta;puesta=0;guarda();pIni();$('fPta').focus({preventScroll:true});todo();}
@@ -225,4 +231,4 @@ const reloj=()=>{$('reloj').textContent=hm(ahora());};reloj();setInterval(()=>{r
 function pResHora(){const y=document.querySelector('#sRes .hora');if(!y)return;const s=sel,g=PLANO.niv;const t=document.createElement('div');const R=RU.O[S.op],d=dep(),H=horas(R,d),n=ahora(),fal=(H.a-n)/60,tar=(H.b-n)/60;t.textContent=d<n?'Ese vuelo ya debió salir. Revisa la hora.':tar<0?'Vas muy justo. Ve directo y avísale ya al personal de tu aerolínea.':fal<=0?'Ya es hora de ir a la sala.':'Te quedan '+dura(fal)+'.'+(cuando(H.a)?' Es la hora'+cuando(H.a)+'.':'');y.className='hora '+(d<n||tar<0?'mal':fal<=0?'ya':'');const p=y.querySelector('.est');if(p.textContent!==t.textContent)p.textContent=t.textContent;}
 pDest();pIni();pAj();pinta();trae();
 setTimeout(()=>RED.abre().then(()=>{listoRed=true;todo();}).catch(()=>{$('sRes').innerHTML='<p class="ojo">Este navegador es muy antiguo para trazar la ruta. Actualízalo o usa otro.</p>';}),60);
-window.__guiaP={S,RED,PLANO,UBI,elige,ubica,horas,get RU(){return RU;},get VUE(){return VUE;},todo,irA};
+window.__guiaP={TRES,indica,S,RED,PLANO,UBI,elige,ubica,horas,get RU(){return RU;},get VUE(){return VUE;},todo,irA};

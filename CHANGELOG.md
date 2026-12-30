@@ -13,6 +13,18 @@
 - **Salidas de emergencia:** no se marcó ninguna, porque ninguna fuente pública dice cuáles son. Las escaleras dicen solo «Escalera».
 - **Supuesto:** alturas, muebles y puertas de los pisos nuevos, y el andén hasta Objetos perdidos.
 
+## v178 — La ruta de la guía, caminada en 3D
+
+- **Botón «🚶 Recorrer esta ruta en 3D» en la guía para pasajeros:** una persona camina sola por dentro de la terminal la misma ruta del mapa, desde la
+  puerta hasta la sala, siguiendo una línea en el piso.
+- **Indicaciones claras:** arriba se ve una flecha grande y qué hacer, con los metros que faltan y un sitio de referencia: «En 12 m, gira a la izquierda,
+  junto a Tomo». También avisa las escaleras, el ascensor, el bus, el lector del pasabordo, el control de seguridad y migración, y dice qué viene después.
+- Se puede pausar, ir a la indicación anterior o a la siguiente, mover la barra, cambiar la velocidad, ver con los ojos de la persona y oír las
+  indicaciones en voz alta.
+- **Paso a paso con giros:** la lista de pasos también dice dónde girar y a cuántos metros.
+- **Corregido:** la ruta ahora entra por la puerta elegida. Antes podía seguir por el andén y entrar por la de al lado. Las distancias salían un 9 % cortas.
+- El modelo es una aproximación y se ve siempre de día. La primera vez baja unos 3 MB, solo cuando se toca el botón.
+
 ## v177 — JetSMART, Clic y SATENA salen de la Terminal 2
 
 - **Guía para pasajeros:** al elegir un vuelo nacional de JetSMART, Clic o SATENA, la guía empieza en la Puerta 2 de la Terminal 2 y

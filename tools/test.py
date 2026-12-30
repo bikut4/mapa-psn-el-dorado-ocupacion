@@ -287,8 +287,12 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           q('[data-k=sala]').click();
           const sal=[...q('#fSala').options].map(o=>o.value).filter(Boolean);if(sal.length<40)E('salas '+sal.length);
           for(const s of sal.filter((_,i)=>todo||i%8===0)){S.sala=s;G.todo();const R=G.RU&&G.RU.O&&G.RU.O.dir;if(!R||!(R.pts.length>1))E('sin ruta a '+s);}
-          for(const p of [...q('#fPta').options].map(o=>o.value).filter((_,i)=>todo||i%6===0))for(const s of ['D5','A5','G2']){S.pta=p;S.sala=s;G.todo();const R=G.RU&&G.RU.O&&Object.values(G.RU.O)[0];if(!R)E(p+' a '+s);else if((p[1]==='2')!==(s==='G2')!==R.P.some(x=>x.ic==='🚌'))E('bus '+p+' '+s);}
-          S.pta='T1:7:2';S.sala='D5';q('[data-seg=ini] [data-k=gps]').click();const [la,lo]=G.UBI.aLL(3000,900);G.ubica({latitude:la,longitude:lo,accuracy:15});await es(50);
+          for(const p of [...q('#fPta').options].map(o=>o.value).filter((_,i)=>todo||i%6===0))for(const s of ['D5','A5','G2']){S.pta=p;S.sala=s;G.todo();const R=G.RU&&G.RU.O&&Object.values(G.RU.O)[0];if(!R)E(p+' a '+s);else{const I=G.indica(R).M;if(!/Puerta/.test(I[0].tx)||I[I.length-1].k!=='fin'||I.some((m,i)=>i&&m.s<I[i-1].s-.01||!m.tx)||I.length>22)E('indicaciones '+p+' '+s);}if(R&&(p[1]==='2')!==(s==='G2')!==R.P.some(x=>x.ic==='🚌'))E('bus '+p+' '+s);}
+          S.pta='T1:7:2';S.sala='D5';G.todo();
+          /* v178: la ruta en 3D abre, la persona avanza sola, se salta a otra indicación y se cierra */
+          q('.ir3d').click();for(let i=0;i<240&&!G.TRES.listo;i++)await es(250);if(!G.TRES.listo)E('3D no abrió');else{for(let i=0;i<80&&!(G.TRES.s>0);i++)await es(250);if(!(G.TRES.s>0))E('3D no camina');q('#tres [data-t=p]').click();q('#tres [data-t="+"]').click();await es(300);const s3=G.TRES.s;if(!(s3>5))E('3D no salta');if(!q('#tres .t3t b').textContent)E('3D sin indicación');const c3=q('.t3b').getBoundingClientRect();if(c3.right>innerWidth||c3.bottom>innerHeight)E('3D se desborda');}
+          dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));if(!q('#tres').hidden||q('#tres iframe'))E('3D no cierra');
+          q('[data-seg=ini] [data-k=gps]').click();const [la,lo]=G.UBI.aLL(3000,900);G.ubica({latitude:la,longitude:lo,accuracy:15});await es(50);
           if(!S.pto||Math.hypot(S.pto.x-3000,S.pto.z-900)>150||!G.RU.O)E('gps adentro');S.pto=null;G.ubica({latitude:4.6,longitude:-74.08,accuracy:15});if(S.pto||!/km/.test(q('#sIni').textContent))E('gps lejos');
           if(/"(pto|lat|latitude)"/.test(JSON.stringify(localStorage)))E('guardó la ubicación');
           q('[data-seg=ini] [data-k=puerta]').click();await es(50);if(document.documentElement.scrollWidth>innerWidth)E('se desborda');return errG.slice(0,6).join('; ');})()""")
