@@ -1,5 +1,12 @@
 # Historial
 
+## v173 — Las PSN 62 a 68, terminadas en todas las vistas
+- **La plataforma 62–68 ya se ve terminada** en el mapa con foto (todas las versiones y Satélite), en Tiempo real y en la Simulación 3D, con el piso
+  real: son las losas de la foto de 2025, sin la maquinaria ni las barreras de la obra. Los ejes, límites, barras y números son los del plano de la AIP.
+- **Bordes completos**: la vía junto a la 65, el lote de equipos del sur y el acceso en asfalto del suroccidente. Se quitó un edificio que ya no existe y
+  que aparecía encima de la 64, y los carros parqueados sobre ese acceso.
+- **Supuesto**: el eje punteado de la vía entre la 65 y Puente Aéreo, y la textura donde en 2025 todavía había tierra.
+
 ## v171 — Tiempo real con aviones de verdad y el piso limpio
 - **Cada avión se ve con su modelo y los colores de su aerolínea**, parado en su posición y con el nombre de la aerolínea escrito en el fuselaje. Son
   los mismos aviones de la Simulación 3D, vistos desde arriba. Al lado van la PSN y el vuelo; el color dice si es nacional o internacional.

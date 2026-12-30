@@ -30,11 +30,13 @@ if(PAGINA==='sim')window.__ciudad=(function(){
     for(const v of E.serv)cinta(m,v.p,7,[1,7/25.5,6/255,MA.serv]);
     return m;}
   /* ---------- parqueaderos: carros a los dos lados de los pasillos, en sus puestos ---------- */
+  /* v173: el acceso de la plataforma 62–68 era un parqueadero en los datos viejos */
+  const Z60=[[1326,670],[1400,670],[1400,622],[1326,622]].map(p=>{const q=OBRA.punto(...p);return[q[0]/2-3500,q[1]/2-2150];});
   const LOTES=(()=>{const o=[],cj=E.lotes.map(p=>[Math.min(...p.map(a=>a[0])),Math.min(...p.map(a=>a[1])),Math.max(...p.map(a=>a[0])),Math.max(...p.map(a=>a[1]))]),PA=E.vias.filter(v=>v.k>=6&&!v.alta),dl=(x,z)=>E.lotes.some((p,i)=>x>cj[i][0]&&x<cj[i][2]&&z>cj[i][1]&&z<cj[i][3]&&dentro(p,x,z));
     const cel=new Map(),ck=(x,z)=>Math.floor(x/12)+'_'+Math.floor(z/12);for(const v of E.vias)if(!v.alta)v.p.forEach((q,i)=>{if(!i)return;const a=v.p[i-1],l=hip(q[0]-a[0],q[1]-a[1]);for(let s=0;s<=l;s+=6){const x=a[0]+(q[0]-a[0])*s/(l||1),z=a[1]+(q[1]-a[1])*s/(l||1);for(const i of [-1,0,1])for(const j of [-1,0,1]){const k=(Math.floor(x/12)+i)+'_'+(Math.floor(z/12)+j);(cel.get(k)||cel.set(k,new Set()).get(k)).add([a,q,v.w]);}}});
     const via=(x,z,r)=>{for(const [a,b,w] of cel.get(ck(x,z))||[])if(dseg(x,z,a,b)<w/2+r)return true;return false;},oc=new Map(),EB=E.edi.filter(b=>b.zona||b.p.length),col=[[.80,.81,.82],[.14,.14,.15],[.50,.51,.53],[.60,.08,.07],[.10,.16,.34],[.88,.88,.87],[.33,.34,.36]];
     for(const v of PA)for(let i=1;i<v.p.length;i++){const a=v.p[i-1],b=v.p[i],l=hip(b[0]-a[0],b[1]-a[1]);if(l<8)continue;const u=[(b[0]-a[0])/l,(b[1]-a[1])/l];if(!dl((a[0]+b[0])/2,(a[1]+b[1])/2))continue;const L={lin:[],car:[]};
-      for(const g of [1,-1]){const f=[-u[1]*g,u[0]*g];for(let s=1.3;s<l-1.2;s+=2.6){const x=a[0]+u[0]*s+f[0]*5.2,z=a[1]+u[1]*s+f[1]*5.2;if(!dl(x,z)||via(x,z,2.1))continue;const k=ck(x,z);let mal=false;for(const i of [-1,0,1])for(const j of [-1,0,1])for(const c of oc.get((Math.floor(x/12)+i)+'_'+(Math.floor(z/12)+j))||[])if(hip(c[0]-x,c[1]-z)<2.45)mal=true;if(mal)continue;
+      for(const g of [1,-1]){const f=[-u[1]*g,u[0]*g];for(let s=1.3;s<l-1.2;s+=2.6){const x=a[0]+u[0]*s+f[0]*5.2,z=a[1]+u[1]*s+f[1]*5.2;if(!dl(x,z)||dentro(Z60,x,z)||via(x,z,2.1))continue;const k=ck(x,z);let mal=false;for(const i of [-1,0,1])for(const j of [-1,0,1])for(const c of oc.get((Math.floor(x/12)+i)+'_'+(Math.floor(z/12)+j))||[])if(hip(c[0]-x,c[1]-z)<2.45)mal=true;if(mal)continue;
           (oc.get(k)||oc.set(k,[]).get(k)).push([x,z]);const p=(d,e)=>[a[0]+u[0]*(s+d)+f[0]*e,a[1]+u[1]*(s+d)+f[1]*e];L.lin.push([p(-1.3,2.7),p(-1.3,7.6)]);const r=ruido(x,z);if(r<.68)L.car.push([x,z,Math.atan2(f[1],f[0])+(r<.3?Math.PI:0),col[Math.floor(ruido(z,x)*col.length)]]);}}
       o.push(L);}
     return o;})();
