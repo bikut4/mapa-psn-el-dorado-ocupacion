@@ -654,8 +654,8 @@ details.mas>div{display:grid;gap:12px;padding-top:4px}
   <section class="pasos" id="sPasos"></section>
   <details class="fuentes"><summary>De dónde salen estos datos</summary>
     <p><b>No es una guía oficial de El Dorado ni de las aerolíneas.</b> La sala y la hora que valen son las de tu pasabordo y las pantallas del aeropuerto. Pueden cambiar hasta el último momento.</p>
-    <p><b>Vuelos y salas:</b> hora, sala, terminal y estado son los del tablero público de salidas de El Dorado, que administra OPAIN. Se revisan cada pocos minutos y no se mezclan con otra fuente.</p>
-    <p><b>Cuando la sala no está publicada</b> no se adivina: la ruta llega a la zona donde salen hoy otros vuelos de tu aerolínea y cambia cuando aparece la sala.</p>
+    <p><b>Vuelos y salas:</b> hora, sala, terminal y estado son los del tablero público de salidas de El Dorado, que administra OPAIN. Tu teléfono los lee directamente del aeropuerto cada minuto. No se mezclan con otra fuente ni se guarda copia.</p>
+    <p><b>Cuando la sala no está publicada</b> no se adivina: la ruta llega a la zona que publica El Dorado (A y B, C, D, G o H) y cambia cuando aparece la sala. Cuando varias aerolíneas venden el mismo avión, se deduce por la hora, el destino y la sala.</p>
     <p><b>Mapa y rutas:</b> es un plano aproximado, hecho con el directorio público del aeropuerto, fotos y mapas abiertos. Las distancias pueden variar unos metros, y un paso puede estar cerrado por obras. El recorrido en 3D usa ese mismo plano: la gente, los avisos y parte de los muebles son inventados.</p>
     <p><b>Tiempos:</b> El Dorado pide llegar 2 horas antes de un vuelo nacional y 3 de uno internacional. Los minutos de fila son supuestos: parten del promedio de 38 a 41 minutos que Migración Colombia informó para El Dorado en 2026 y de esperas de hasta 75 minutos en días llenos. Los de seguridad y equipaje también son supuestos.</p>
     <p><b>Tu ubicación</b> se usa solo en este teléfono. No se guarda ni se envía.</p>
@@ -916,48 +916,57 @@ const TRES=(function(){
   return {abre,cierra,va,get s(){return s;},get listo(){return listo;},get I(){return I;},get marco(){return marco;}};
 })();
 /* v180: los vuelos y las salas son los del tablero público de salidas de El Dorado (OPAIN), y de nadie más.
-   El robot (tools/salidas.py) deja una copia en salidas.json con los mismos campos que usa la página del aeropuerto. */
+   El teléfono de la persona lee la misma dirección pública que usa la página del aeropuerto; aquí no se guarda ninguna copia. */
+const URLS='https://api.eldorado.aero/api/v2/flights/departures';
 const TAB={act:0,mal:'',val:null};
 /* las horas llegan con o sin zona horaria; sin ella son de Bogotá */
 function fch(s){if(s===null||s===undefined||s==='')return 0;if(typeof s==='number')return s>1e11?s/1000:s;s=String(s).trim().replace(' ','T');const t=Date.parse(/(Z|[+-]\d\d:?\d\d)$/i.test(s)?s:s+(/T/.test(s)?'':'T00:00')+'-05:00');return t?t/1000:0;}
 /* estado: lo que se muestra es el texto del tablero; esto solo dice qué hacer con él */
 function estDe(s){const t=String(s&&(s.es||s.en)||'').trim(),x=plano([s&&s.es,s&&s.en,s&&s.code].filter(Boolean).join(' '));
-  const k=/cancel/.test(x)?'can':/despeg|depart|salio/.test(x)?'fue':/ultim|final|last call/.test(x)?'ult':/cerrad|clos/.test(x)?'cie':/abord|embarc|board/.test(x)?'abo':/demor|retras|delay/.test(x)?'dem':'';
+  const k=/cancel/.test(x)?'can':/despeg|depart|salio/.test(x)?'fue':/ultim|final|last call/.test(x)?'ult':/cerrad|clos/.test(x)?'cie':/abord|embarc|board/.test(x)?'abo':/en sala/.test(x)?'sal':/demor|retras|delay/.test(x)?'dem':'';
   return {k,t:{Despego:'Despegó',Aterrizo:'Aterrizó'}[t]||t||'Programado'};}
 /* la sala publicada, en el plano. Las que cambian de nacional a internacional tienen dos nombres en el mismo punto: se usa el del lado del vuelo */
 const pega=s=>String(s||'').toUpperCase().replace(/^(SALA|PUERTA|GATE)/,'').replace(/[^A-Z0-9]/g,'').replace(/^([A-H])0+(?=\d)/,'$1');
-function salaOp(g,z){const k=pega(g);if(!k)return null;let s=SALAS.find(q=>pega(q.k)===k)||(/^[A-H]\d+$/.test(k)?SALAS.find(q=>pega(q.k).slice(0,-1)===k&&/[A-Z]$/.test(pega(q.k))):null);if(!s)return null;
+function salaOp(g,z){const k=pega(g);if(!k)return null;let s=SALAS.find(q=>pega(q.k)===k)||(/^[A-H]\d+$/.test(k)?SALAS.find(q=>pega(q.k).slice(0,-1)===k&&/[A-Z]$/.test(pega(q.k))):SALAS.find(q=>pega(q.k)===k.replace(/[A-F]$/,'')));if(!s)return null;
   const bien=q=>z==='int'?q.ctl==='AB':q.ctl!=='AB';if(!bien(s)){const o=SALAS.find(q=>q!==s&&bien(q)&&Math.hypot(q.x-s.x,q.z-s.z)<30&&Math.abs(q.y-s.y)<4);if(o)s=o;}return s;}
+/* mientras no asigna la sala, el tablero publica solo la zona: AB, C, D, G o H */
+const soloZona=g=>/^(AB|[A-H])$/.test(pega(g));
 const zonaLetra=g=>{const l=pega(g)[0];return !l?'':l==='A'||l==='B'?'AB':'CDGH'.includes(l)?l:'';};
-function deTablero(J){const n=ahora(),L=[],vis=new Set();for(const f of J&&Array.isArray(J.flights)?J.flights:[]){const cd=String(f.airline&&f.airline.code||'').toUpperCase(),nu=String(f.number||'').replace(/^0+(?=\d)/,''),prog=fch(f.scheduleDate),dep=fch(f.estimatedDate)||prog;if(!nu||!dep)continue;
-    const id=cd+nu+'|'+(prog||dep);if(vis.has(id))continue;vis.add(id);const est=estDe(f.status);if(est.k==='fue'||fch(f.actualDate)&&fch(f.actualDate)<n||dep<n-2700)continue;
-    const z=f.flighttype==='I'?'int':'nal',gate=String(f.gate||'').trim(),s=salaOp(gate,z),ter=+(/[12]/.exec(String(f.terminal||''))||[0])[0];
-    L.push({id,op:1,n:(cd+' '+nu).trim(),cd,al:String(f.airline&&f.airline.name||cd),ci:String(f.city&&(f.city.es||f.city.en)||''),z,dep,prog,gate,sa:s?s.k:'',ter,est});}
+function deTablero(J){const n=ahora(),L=[],vis=new Set();for(const f of J&&Array.isArray(J.flights)?J.flights:[]){const cd=String(f.airline&&f.airline.code||'').toUpperCase(),nu=String(f.number||'').replace(/^0+(?=\d)/,''),prog=fch(f.scheduleDate),dep=fch(f.actualDate)||fch(f.estimatedDate)||prog;/* igual que la página: actualDate trae la hora vigente aunque no haya salido */if(!nu||!dep)continue;
+    const id=cd+nu+'|'+(prog||dep);if(vis.has(id))continue;vis.add(id);const est=estDe(f.status);if(est.k==='fue'||dep<n-(est.k==='cie'?600:2700))continue;
+    const z=f.flighttype==='I'?'int':'nal',g0=String(f.gate||'').trim(),zo=soloZona(g0)?pega(g0):'',gate=zo?'':g0,s=salaOp(gate,z),ter=+(/[12]/.exec(String(f.terminal||''))||[0])[0];
+    L.push({id,op:1,n:(cd+' '+nu).trim(),cd,al:(NOMAL.find(q=>q[1]===cd)||[String(f.airline&&f.airline.name||cd)])[0],ci:String(f.city&&(f.city.es||f.city.en)||''),z,dep,prog,gate,zo,sa:s?s.k:'',ter,est});}
+  /* un mismo avión sale con varios números: misma hora, destino y sala. El mostrador es el de Avianca o LATAM si solo una de las dos está en el grupo */
+  const G=new Map();for(const v of L){const k=[v.prog,v.ci,v.gate||v.zo].join('|');G.has(k)?G.get(k).push(v):G.set(k,[v]);}
+  for(const g of G.values()){const p=g.filter(v=>v.cd==='AV'||v.cd==='LA');if(p.length===1)for(const v of g)if(v!==p[0]){v.cm=p[0].cd;v.con=p[0].n;}}
   return L.sort((a,b)=>a.dep-b.dep||a.n.localeCompare(b.n));}
 /* revisa cada vuelo contra el plano: con sala, sin publicar, sala que no está en el plano, y sala que no cuadra con el tipo de vuelo o la terminal */
-function validaT(L){const V={n:L.length,con:0,sin:0,falta:[],raro:[]};for(const v of L){if(!v.gate){V.sin++;continue;}if(!v.sa){V.falta.push(v.n+' '+v.gate);continue;}V.con++;const c=salaDe(v.sa).ctl;if((v.z==='int')!==(c==='AB')||v.ter&&(v.ter===2)!==esT2(c)){v.raro=1;V.raro.push(v.n+' '+v.gate);}}return V;}
+function validaT(L){const V={n:L.length,con:0,sin:0,zona:0,falta:[],raro:[]};for(const v of L){if(!v.gate){v.zo?V.zona++:V.sin++;const z=zonaLetra(v.zo);if(z&&((v.z==='int')!==(z==='AB')||v.ter&&(v.ter===2)!==esT2(z))){v.raro=1;V.raro.push(v.n+' '+v.zo);}continue;}if(!v.sa){V.falta.push(v.n+' '+v.gate);continue;}V.con++;const c=salaDe(v.sa).ctl;if((v.z==='int')!==(c==='AB')||v.ter&&(v.ter===2)!==esT2(c)){v.raro=1;V.raro.push(v.n+' '+v.gate);}}return V;}
 /* dónde salen hoy los demás vuelos de esa aerolínea, para el que todavía no tiene sala */
-const usual=v=>{const C={};for(const q of VUE||[])if(q.op&&q.cd===v.cd&&q.z===v.z){const z=zonaLetra(q.gate);if(z)C[z]=(C[z]||0)+1;}return Object.keys(C).sort((a,b)=>C[b]-C[a])[0]||'';};
+const usual=v=>{const C={};for(const q of VUE||[])if(q.op&&q.cd===v.cd&&q.z===v.z){const z=zonaLetra(q.gate||q.zo);if(z)C[z]=(C[z]||0)+1;}return Object.keys(C).sort((a,b)=>C[b]-C[a])[0]||'';};
 const viejo=()=>TAB.act?Math.round((ahora()-TAB.act)/60):0;
 const hace=()=>{const m=viejo();return m<2?'recién actualizado':m<90?`actualizado hace ${m} min`:`actualizado a las ${hm(TAB.act)}${cuando(TAB.act)}`;};
 const URLT='https://eldorado.aero/vuelos/salidas';
-function pon(J){const L=deTablero(J);TAB.act=J&&J.act||0;TAB.mal='';
+function pon(J){const L=deTablero(J);if(J&&J.flights)TAB.act=J.act||ahora();TAB.mal='';
   if(!J||!Array.isArray(J.flights))TAB.mal='No se pudo traer el tablero de salidas de El Dorado.';else if(viejo()>360)TAB.mal='El tablero de salidas no se actualiza desde hace varias horas.';else if(!L.length)TAB.mal='El tablero de El Dorado no muestra salidas en este momento.';
-  if(TAB.mal){if(!VUE||!VUE.length||viejo()>360){VUE=[];TAB.val=null;}}else{VUE=L;TAB.val=validaT(L);}
+  if(TAB.mal){if(!VUE||!VUE.length||J&&J.flights||viejo()>360){VUE=[];TAB.val=null;}}else{VUE=L;TAB.val=validaT(L);}
   falla=VUE.length?'':TAB.mal;
   const v=S.v;if(v&&v.op){const q=VUE.find(q=>q.id===v.id);if(q)cambia(v,q);}
   else if(S.en===0&&!mano&&document.activeElement?.id!=='fSala'){if($('lis'))$('lis').innerHTML=lista();else pDest();}}
 let pide1=0;
-async function trae(){if(pide1)return;pide1=1;let J=null;try{const r=await fetch(URLD+'salidas.json?t='+Math.floor(Date.now()/60000));if(r.ok)J=await r.json();}catch(e){}pide1=0;if(J||VUE===null)pon(J);}
+async function trae(){if(pide1)return;pide1=1;let J=null;try{const r=await fetch(URLS,{credentials:'omit',referrerPolicy:'no-referrer'});if(r.ok)J=await r.json();}catch(e){}pide1=0;if(J&&Array.isArray(J.flights)||VUE===null)pon(J);else pinta5();}
 setInterval(()=>{if(!document.hidden)trae();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)trae();});
+/* sin señal: la lista queda, pero dice de qué hora es */
+function pinta5(){if(S.en===0&&$('lis')&&viejo()>5)$('lis').innerHTML=lista();}
 /* lo que cambió en el tablero mientras la persona usa la guía */
 function cambia(a,b){const T=[];let ruta=false;
   if(b.est.k==='can'&&a.est.k!=='can')T.push(['mal',`El Dorado muestra tu vuelo ${b.n} como cancelado. Habla con ${b.al}.`]);
   if(b.gate!==a.gate&&b.gate){T.push(['ojo',a.gate?`Cambió la sala: ahora es la ${b.gate}. Antes era la ${a.gate}.`:`Ya publicaron tu sala: es la ${b.gate}.`]);ruta=true;}
   else if(b.gate!==a.gate){T.push(['ojo','El tablero ya no muestra la sala. Espera a que la publiquen de nuevo.']);ruta=true;}
+  else if(b.zo!==a.zo){if(b.zo)T.push(['ojo',`Cambió la zona de tu vuelo: ahora es la ${ZT[zonaLetra(b.zo)]||b.zo}.`]);ruta=true;}
   if(Math.abs(b.dep-a.dep)>=300)T.push(['ojo',`Nueva hora de salida: ${hm(b.dep)}. Antes era ${hm(a.dep)}.`]);
-  if(b.est.k!==a.est.k&&b.est.k!=='can'&&/abo|ult|cie/.test(b.est.k))T.push([b.est.k==='abo'?'ojo':'mal',b.est.k==='abo'?'Tu vuelo ya está abordando.':b.est.k==='ult'?'Último llamado de tu vuelo. Ve directo a la sala.':'El tablero muestra la sala cerrada. Habla ya con el personal de tu aerolínea.']);
-  const igual=!T.length&&b.est.t===a.est.t&&b.dep===a.dep&&b.ter===a.ter;S.v=b;b.dep0=b.dep;S.hora=h24(b.dep);if(ruta)S.sala=b.sa;if(igual)return;
+  if(b.est.k!==a.est.k&&b.est.k!=='can'&&/abo|ult|cie|sal/.test(b.est.k))T.push([/abo|sal/.test(b.est.k)?'ojo':'mal',b.est.k==='sal'?'El tablero ya dice «En sala»: ve a tu sala.':b.est.k==='abo'?'Tu vuelo ya está abordando.':b.est.k==='ult'?'Último llamado de tu vuelo. Ve directo a la sala.':'El tablero muestra la sala cerrada. Habla ya con el personal de tu aerolínea.']);
+  const igual=!T.length&&b.est.t===a.est.t&&b.dep===a.dep&&b.ter===a.ter&&!ruta;S.v=b;b.dep0=b.dep;S.hora=h24(b.dep);if(ruta)S.sala=b.sa;if(igual)return;
   if(ruta)ACO.desdeAqui();acomoda();pDest();if(ruta)calcula();
   if(T.length)avisa(T);pRes();ACO.pinta();}
 /* avisos: quedan a la vista hasta que la persona los cierra */
@@ -980,19 +989,20 @@ const ACO=(function(){
   function ritmo(){const r=R(),d=dep();if(!r||!d)return ['','Escribe la hora de tu vuelo y te digo si vas a tiempo.'];const f=modo==='fin'?0:r.P.slice(i).reduce((s,p,k)=>s+min(p,i+k),0),H=horas(r,d),n=ahora(),sob=(H.sala-n)/60-f,cie=(H.puerta-n)/60-f;
     if(S.v&&S.v.est&&S.v.est.k==='can')return ['mal','El tablero muestra el vuelo cancelado. Habla con tu aerolínea.'];
     if(d<n)return ['mal','La hora de salida ya pasó. Habla con tu aerolínea.'];const es=S.v&&S.v.est?S.v.est.k:'';if(es==='cie'||es==='ult')return ['mal',es==='ult'?'Último llamado. Ve directo a la sala.':'La sala aparece cerrada. Habla ya con tu aerolínea.'];
+    if(es==='sal'&&modo!=='fin')return ['ya','El tablero ya dice «En sala». Ve directo.'];
     if(es==='abo')return [modo==='fin'?'bien':'ya',modo==='fin'?'Tu vuelo está abordando.':'Tu vuelo ya está abordando. Ve directo a la sala.'];
     if(modo==='fin')return [n>H.sala?'ya':'bien',n>H.sala?'Ya debería estar abordando. Atento al llamado.':`El abordaje empieza cerca de las ${hm(H.sala)}`];
-    if(cie<0)return ['mal','No alcanzas con este ritmo. Avísale ya al personal de tu aerolínea.'];
+    if(cie<0)return ['mal','Con las filas que calculamos podrías no alcanzar. Ve directo y avísale a tu aerolínea.'];
     if(sob<0)return ['ya',`Vas justo: la puerta cierra a las ${hm(H.puerta)}. Ve directo.`];
     return ['bien',`Vas bien: te sobran ${dura(sob)} antes del abordaje.`];}
-  function cab(){const v=S.modo==='vuelo'&&S.v,d=dep(),F=finDe();q('.acv').innerHTML=`<b>${v?esc(v.n+(v.ci?' a '+v.ci:'')):'Sala '+esc(S.sala)}</b><small>${[F&&F.s?'Sala '+F.s.k:v&&v.gate?'Sala '+esc(v.gate):'Sala sin publicar',d?'sale '+hm(d):'',v&&v.est?esc(v.est.t):''].filter(Boolean).join(' · ')}</small>`;}
+  function cab(){const v=S.modo==='vuelo'&&S.v,d=dep(),F=finDe();q('.acv').innerHTML=`<b>${v?esc(v.n+(v.ci?' a '+v.ci:'')):'Sala '+esc(S.sala)}</b><small>${[F&&F.s?'Sala '+F.s.k:v?salaTx(v):'',d?'sale '+hm(d):'',v&&v.est?esc(v.est.t):''].filter(Boolean).join(' · ')}</small>`;}
   const detalle=(r,p)=>p.ic==='🚶'?enPalabras(r,p):p.su;
   const HECHO={'🚶':'Ya llegué','↗️':'Ya subí o bajé','🛗':'Ya salí del ascensor','🚌':'Ya me bajé del bus','🎫':'Ya pasé','🛄':'Ya pasé seguridad','🛂':'Ya pasé migración','🧳':'Ya entregué','☕':'Listo, sigo','🚻':'Listo, sigo','👀':'Ya vi mi sala'};
   function pinta(){if(c.hidden)return;cab();const [k,t]=ritmo(),e=q('.acr');e.className='acr '+k;if(e.textContent!==t)e.textContent=t;const r=R(),P=q('.acp'),I=q('.aci'),B=q('.acb');
     if(modo==='perdido'){pPerdido();return;}
     if(!r){I.innerHTML='<div class="acn"><b>No encontré camino desde ahí</b><small>Dime qué ves cerca y lo intento otra vez.</small></div>';B.innerHTML='<button type="button" class="btn pri" data-c="perdido">Decir dónde estoy</button>';P.innerHTML='';return;}
     if(i>=r.P.length)modo='fin';P.innerHTML=r.P.map((_,j)=>`<i class="${j<i||modo==='fin'?'h':j===i?'a':''}"></i>`).join('');
-    if(modo==='fin'){const F=r.F;I.innerHTML=`<span class="acg">🏁</span><div class="acn"><b>${F.s?'Llegaste a la sala '+F.s.k:'Llegaste a la zona de '+ZT[F.ctl]}</b><small>${F.s?'Mira que la pantalla de la sala muestre tu vuelo.':'La sala exacta todavía no está publicada.'} Deja esta página abierta: si el tablero cambia, te aviso.</small></div>`;
+    if(modo==='fin'){const F=r.F;I.innerHTML=`<span class="acg">🏁</span><div class="acn"><b>${F.s?'Llegaste a la sala '+F.s.k:'Llegaste a la zona de '+ZT[F.ctl]}</b><small>${F.s?'Mira que la pantalla de la sala muestre tu vuelo.':'Todavía no han asignado la sala.'} Deja esta página abierta: si el tablero cambia, te aviso.</small></div>`;
       B.innerHTML='<button type="button" class="btn" data-c="-">Atrás</button><button type="button" class="btn pri" data-c="x">Terminar</button>';return;}
     const p=r.P[i],s=r.P[i+1],fila=p.ic==='🛄'||p.ic==='🛂'||p.ic==='🧳',m=min(p,i);
     I.innerHTML=`<span class="acg">${p.ic}</span><div class="acn"><small>Paso ${i+1} de ${r.P.length} · ${p.m>5?Math.round(p.m)+' m · ':''}${Math.max(1,Math.round(m))} min</small><b>${esc(p.tx)}</b><small>${esc(fila?p.su.replace(/^Fila[^.]*\.? ?/,''):detalle(r,p)||'')}</small>${s?`<small class="sig">Después: ${esc(s.tx[0].toLowerCase()+s.tx.slice(1))}</small>`:''}</div>
@@ -1033,7 +1043,7 @@ const ACO=(function(){
   return {abre,cierra,pinta,di,desdeAqui,va,ritmo,get on(){return !c.hidden;},get i(){return i;},get modo(){return modo;}};
 })();
 /* Guía para pasajeros: a dónde va, dónde está, la ruta y a qué hora empezar. La ubicación del GPS se usa aquí y no se guarda ni se envía. */
-const URLD='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado-ocupacion/envivo/',CL='psn_v175_guia';
+const CL='psn_v175_guia';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,q=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[q]);
 /* aerolíneas de pasajeros: indicativo → código y nombre */
 const AER={AVA:['AV','Avianca'],AVR:['AV','Avianca'],ARE:['LA','LATAM'],LAN:['LA','LATAM'],LPE:['LA','LATAM'],TAM:['LA','LATAM'],GLO:['G3','Gol'],JEC:['JA','JetSMART'],JAT:['JA','JetSMART'],JES:['JA','JetSMART'],EFY:['VE','CLIC'],NSE:['9R','SATENA'],RPB:['P5','Wingo'],CMP:['CM','Copa Airlines'],GLG:['AV','Avianca'],AAL:['AA','American'],UAL:['UA','United'],DAL:['DL','Delta'],ACA:['AC','Air Canada'],TSC:['TS','Air Transat'],IBE:['IB','Iberia'],AMX:['AM','Aeroméxico'],VIV:['VB','Viva'],VOI:['Y4','Volaris'],DWI:['DM','Arajet'],UAE:['EK','Emirates'],ARG:['AR','Aerolíneas Argentinas'],AEA:['UX','Air Europa'],PUE:['PU','Plus Ultra'],AFR:['AF','Air France'],KLM:['KL','KLM'],DLH:['LH','Lufthansa'],EDW:['WK','Edelweiss'],THY:['TK','Turkish Airlines'],QTR:['QR','Qatar Airways'],TAI:['TA','Avianca'],LRC:['LR','Avianca'],LNE:['XL','LATAM'],JBU:['B6','JetBlue'],NKS:['NK','Spirit'],FFT:['F9','Frontier'],ROI:['9V','Avior'],GUG:['GU','Avianca']};
@@ -1067,7 +1077,7 @@ function conHora(txt,cerca){const m=/^(\d\d):(\d\d)/.exec(txt||'');if(!m)return 
 let VUE=null,falla='';
 const plano=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function busca(q){q=plano(q).trim();const L=VUE||[];if(!q)return L;const j=q.replace(/\s/g,'');return L.filter(v=>plano(v.n).replace(/\s/g,'').includes(j)||q.split(/\s+/).every(w=>plano(v.al+' '+v.ci+' '+v.n).includes(w)));}
-function accesoDe(v){const s=v.sa&&salaDe(v.sa);if(s)return s.ctl;const g=zonaLetra(v.gate);if(g)return g;if(v.z==='int')return 'AB';const z=usual(v)||NACZ[v.cd]||'D';
+function accesoDe(v){const s=v.sa&&salaDe(v.sa);if(s)return s.ctl;const g=zonaLetra(v.gate||v.zo);if(g)return g;if(v.z==='int')return 'AB';const z=usual(v)||NACZ[v.cd]||'D';
   return v.ter===2&&!esT2(z)?'G':v.ter===1&&esT2(z)?'D':z;}
 /* v177: los nacionales de JetSMART, Clic y SATENA salen todos de la Terminal 2 (lo dijo Victor y lo confirman las posiciones medidas); los internacionales,
    como el JetSMART a Santiago, de la Terminal 1, que es la que tiene migración */
@@ -1084,9 +1094,10 @@ const salaDe=k=>SALAS.find(s=>s.k===k),opSalas=(sel,solo)=>[['AB','Internacional
 /* ---------- formularios ---------- */
 const seg=(id,L,sel)=>`<div class="seg" role="group"${id?` data-seg="${id}"`:''}>${L.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${t}</button>`).join('')}</div>`;
 let mano=false;
+const salaTx=v=>v.gate?'Sala '+esc(v.gate):v.zo?({AB:'Salas A y B'}[v.zo]||'Salas '+v.zo)+', sin asignar':'Sala sin publicar';
 const marca=v=>v.est?`<em class="es ${v.est.k}">${esc(v.est.t)}</em>`:'';
 const fte=()=>`<p class="nota">Salidas de <a href="${URLT}" target="_blank" rel="noopener">El Dorado (OPAIN)</a>${TAB.act?', '+hace():''}.</p>${TAB.act&&viejo()>20&&!TAB.mal?'<p class="ojo">Estos datos ya tienen un rato. Confirma la sala en las pantallas.</p>':''}`;
-function lista(){const L=busca(S.q),h=L.slice(0,80).map(v=>`<li><button type="button" data-v="${esc(v.id)}"><b>${esc(v.n)}</b><span>${esc(v.ci||'Destino por confirmar')} · ${esc(v.al)}</span><time>${hm(v.dep)}${diaDe(v.dep)>diaDe(ahora())?' mañ.':''}</time><small>${v.gate?'Sala '+esc(v.gate):'Sala sin publicar'}${v.ter?' · Terminal '+v.ter:''}</small>${marca(v)}</button></li>`).join('');
+function lista(){const L=busca(S.q),h=L.slice(0,80).map(v=>`<li><button type="button" data-v="${esc(v.id)}"><b>${esc(v.n)}</b><span>${esc(v.ci||'Destino por confirmar')} · ${esc(v.al)}</span><time>${hm(v.dep)}${diaDe(v.dep)>diaDe(ahora())?' mañ.':''}</time><small>${salaTx(v)}${v.ter?' · Terminal '+v.ter:''}</small>${marca(v)}</button></li>`).join('');
   return VUE===null?'<p class="nota">Trayendo las salidas de El Dorado…</p>':falla?`<p class="ojo">${esc(falla)} Mira tu vuelo en <a href="${URLT}" target="_blank" rel="noopener">la página del aeropuerto</a> y escribe los datos aquí, o elige la sala.</p>`:(h?`<ul class="vue">${h}</ul>`:'<p class="nota">Ese vuelo no está en el tablero de El Dorado. Revisa el número.</p>')+fte();}
 /* las salas que tienen vuelos en el tablero, con el próximo */
 function enUso(){const M=new Map();for(const v of VUE||[])if(v.sa&&v.est.k!=='can'&&!M.has(v.sa))M.set(v.sa,v);return M;}
@@ -1099,13 +1110,14 @@ function ir(k,foco=true){S.en=k;pDest();pIni();pAj();todo();if(foco){const h=k<3
 function avVuelo(v){const s=v.sa,F=accesoDe(v),ot=(v.n+' '+v.gate);let h='';
   if(v.est&&v.est.k==='can')h+=`<p class="ojo mal">El Dorado muestra este vuelo como cancelado. Habla con ${esc(v.al)} antes de ir a la sala.</p>`;
   if(v.op&&v.prog&&Math.abs(v.dep-v.prog)>=300)h+=`<p class="ojo">Estaba programado a las ${hm(v.prog)} y ahora sale a las ${hm(v.dep)}. La hora puede volver a cambiar.</p>`;
-  if(v.op&&!v.gate&&!S.sala)h+=`<p class="ojo">El Dorado todavía no publica la sala de este vuelo. Por ahora te llevo a las ${ZT[F]}, ${v.z==='int'?'de donde salen los vuelos internacionales':usual(v)?'de donde salen hoy otros vuelos de '+esc(v.al):'que es lo usual para '+esc(v.al)}. Cuando la publiquen, te aviso y cambio la ruta.</p>`;
+  if(v.op&&!v.gate&&!S.sala)h+=`<p class="ojo">${v.zo?`El Dorado todavía no asigna la sala: solo publica la zona. Te llevo a las ${ZT[F]}. Cuando salga la sala, te aviso y cambio la ruta.</p>`:`El Dorado todavía no publica la sala de este vuelo. Por ahora te llevo a las ${ZT[F]}, ${v.z==='int'?'de donde salen los vuelos internacionales':usual(v)?'de donde salen hoy otros vuelos de '+esc(v.al):'que es lo usual para '+esc(v.al)}. Cuando la publiquen, te aviso y cambio la ruta.</p>`}`;
   if(v.op&&v.gate&&!s&&!S.sala)h+=`<p class="ojo">El Dorado publica la sala ${esc(v.gate)}, que no está en este mapa. Te llevo a las ${ZT[F]}: sigue los letreros desde ahí.</p>`;
-  if(v.raro)h+=`<p class="ojo">La sala publicada (${esc(v.gate)}) no es la usual para un vuelo ${v.z==='int'?'internacional':'nacional'}${v.ter?' de la Terminal '+v.ter:''}. Confírmala en las pantallas.</p>`;
+  if(v.con)h+=`<p class="nota">Sale con el ${esc(v.con)}: es el mismo avión, con otro número. Por eso el mostrador es el de ${v.cm==='AV'?'Avianca':'LATAM'}.</p>`;
+  if(v.raro)h+=`<p class="ojo">La sala publicada (${esc(v.gate||v.zo)}) no es la usual para un vuelo ${v.z==='int'?'internacional':'nacional'}${v.ter?' de la Terminal '+v.ter:''}. Confírmala en las pantallas.</p>`;
   if(!v.op&&!S.sala)h+=`<p class="ojo">Este vuelo no viene del tablero. Mientras miras la sala en las pantallas, te llevo a las ${ZT[F]}.</p>`;
   return h;}
 function pDest(){const v=S.v,e=$('sDest');
-  if(S.en>0&&(v||S.sala)){const n=S.modo==='sala';e.className='tarj lista';e.innerHTML=hecho(0,n?'Vas a':`Tu vuelo${v.est?' · '+esc(v.est.t):''}`,n?'Sala '+esc(S.sala):esc(v.n+(v.ci?' a '+v.ci:'')),n?S.hora?'El vuelo sale a las '+hm(conHora(S.hora)):'':`Sale a las ${hm(dep()||v.dep)}${cuando(dep()||v.dep)} · ${S.sala?'Sala '+esc(v.sa===S.sala?v.gate:S.sala):v.gate?'Sala '+esc(v.gate):'Sala sin publicar'} · Terminal ${terDe(v)}`)+(n?'':avVuelo(v)+(v.op?fte():`<label class="cam"><span>Sala</span><select id="fSala"><option value="">Todavía no la sé</option>${opSalas(S.sala,c=>v.z==='int'?c==='AB':c!=='AB')}</select></label>`));return;}
+  if(S.en>0&&(v||S.sala)){const n=S.modo==='sala';e.className='tarj lista';e.innerHTML=hecho(0,n?'Vas a':`Tu vuelo${v.est?' · '+esc(v.est.t):''}`,n?'Sala '+esc(S.sala):esc(v.n+(v.ci?' a '+v.ci:'')),n?S.hora?'El vuelo sale a las '+hm(conHora(S.hora)):'':`Sale a las ${hm(dep()||v.dep)}${cuando(dep()||v.dep)} · ${S.sala?'Sala '+esc(v.sa===S.sala?v.gate:S.sala):salaTx(v)} · Terminal ${terDe(v)}`)+(n?'':avVuelo(v)+(v.op?fte():`<label class="cam"><span>Sala</span><select id="fSala"><option value="">Todavía no la sé</option>${opSalas(S.sala,c=>v.z==='int'?c==='AB':c!=='AB')}</select></label>`));return;}
   e.className='tarj';let h=cabP(0)+seg('modo',[['vuelo','Buscar mi vuelo'],['sala','Elegir una sala']],S.modo);
   if(S.modo==='sala')h+=`<label class="cam"><span>Sala</span><select id="fSala"><option value="">Elige la sala</option>${salasTab()}</select></label>${enUso().size?'<p class="nota">Son las salas que tienen vuelos en el tablero de El Dorado.</p>':`<label class="cam"><span>Hora de salida del vuelo (opcional)</span><input type="time" id="fHora" value="${esc(S.hora)}"></label>`}<button type="button" class="btn pri" data-a="sig0"${S.sala?'':' disabled'}>Seguir</button>`;
   else if(mano)h+=`<div class="dos"><label class="cam"><span>Aerolínea</span><select id="mAl">${NOMAL.map(([n,c])=>`<option value="${c}">${esc(n)}</option>`).join('')}</select></label><label class="cam"><span>Número de vuelo (opcional)</span><input id="mNu" inputmode="numeric" maxlength="5" autocomplete="off"></label><label class="cam"><span>Hora de salida</span><input type="time" id="mHo"></label><label class="cam"><span>Tipo de vuelo</span><select id="mZo"><option value="nal">Nacional</option><option value="int">Internacional</option></select></label></div><p class="ojo" id="mMal" role="alert" hidden></p><div class="dos"><button type="button" class="btn pri" data-a="mOk">Usar este vuelo</button><button type="button" class="btn" data-a="mNo">Volver a la lista</button></div>`;
@@ -1139,7 +1151,7 @@ function pAj(){const int=S.modo==='sala'?/^[AB]/.test(S.sala):S.v&&S.v.z==='int'
 
 /* ---------- ruta ---------- */
 let RU=null,sel=-1,listoRed=false;
-const finDe=()=>{if(S.modo==='sala'){const s=salaDe(S.sala);return s?{ctl:s.ctl,s,int:s.ctl==='AB',cd:''}:null;}if(!S.v)return null;const s=S.sala&&salaDe(S.sala);return {ctl:s?s.ctl:accesoDe(S.v),s,int:S.v.z==='int',cd:S.v.cd};};
+const finDe=()=>{if(S.modo==='sala'){const s=salaDe(S.sala);return s?{ctl:s.ctl,s,int:s.ctl==='AB',cd:''}:null;}if(!S.v)return null;const s=S.sala&&salaDe(S.sala);return {ctl:s?s.ctl:accesoDe(S.v),s,int:S.v.z==='int',cd:S.v.cm||S.v.cd};};
 const iniDe=()=>{if(S.ini==='puerta'){const q=PL.entradas.find(e=>e[0]===S.pta);/* q está en el andén; e, dos metros adentro: la ruta entra por esa puerta y no por la de al lado */
     let e=null;for(const g of (PL.sitios.find(g=>g[0]==='Entradas')||[0,[]])[1]){const d=Math.hypot(g[1]-q[2],g[2]-q[3]);if(Math.abs(g[3]-q[4])<2&&d>5&&d<90&&(!e||d<e.d))e={d,x:g[1],z:g[2],y:g[3]};}
     return {x:q[2],z:q[3],y:q[4],e,t:'Puerta '+q[0].split(':')[1]};}return S.pto;};
@@ -1183,7 +1195,7 @@ function relata(r){const P=[],pts=[],marcas=[],F=r.F,f=FILA[S.fila],vel=VEL[S.pa
           else{camina('Sigue a migración',A[i]);paso('🛂',S.bio?'Migración por Biomig':'Migración, fila de ventanillas',cz!==null?'Ya contada en la fila que escribiste':'Fila supuesta',cz!==null?0:S.bio?f.bio:f.mig,0,n);}}}}
     const n=L[L.length-1];
     if(k==='bus'){camina('Camina al paradero del bus gratis',L.length-1);const g=t2(n);pts[pts.length-1].salto=1;paso('🚌',`Toma el bus gratis a la Terminal ${g?1:2}`,`Pasa cada 15 minutos. De madrugada no hay: ve en taxi. Si aún no has llegado al aeropuerto, ve directo a la Terminal ${g?1:2}`,23,0,n);}
-    else if(k==='check'){camina('Camina al mostrador de '+(S.v?S.v.al:'tu aerolínea'),L.length-1);paso('🧳','Entrega la maleta o recoge tu pasabordo','Fila supuesta',F.int?f.mai:f.mal,0,n);r.check=P.length-1;}
+    else if(k==='check'){camina('Camina al mostrador de '+(S.v?S.v.cm?{AV:'Avianca',LA:'LATAM'}[S.v.cm]:S.v.al:'tu aerolínea'),L.length-1);paso('🧳','Entrega la maleta o recoge tu pasabordo','Fila supuesta',F.int?f.mai:f.mal,0,n);r.check=P.length-1;}
     else if(k==='para'){camina('Camina a '+p.n,L.length-1);paso(p.i,p.n,p.i==='🚻'?'Parada de 5 minutos':'Parada de 15 minutos',p.i==='🚻'?5:15,0,n);}
     else if(F.s)camina('Camina a la sala '+F.s.k,L.length-1);else{camina('Llegas a la zona de '+ZT[F.ctl],L.length-1);paso('👀','Busca tu sala en las pantallas',`La más lejana de esta zona queda a ${Math.round(r.lejos/10)} m`,r.lejos/vel,r.lejos/10);}}
   pts.marcas=marcas;return {P,pts,min:P.reduce((s,p)=>s+p.mi,0),m:Math.round(P.reduce((s,p)=>s+p.m,0)),check:r.check,F,entra:r.entra};}

@@ -5,7 +5,8 @@
 - **«Empezar a guiarme»**: una indicación a la vez, con el mapa del tramo. Tocas «Ya llegué» y sigue la próxima. Dice si vas a tiempo, y en cada fila
   puedes contar si está corta o larga para ajustar la cuenta.
 - **«Estoy perdido»**: dices qué ves cerca (una sala, una tienda, un baño) o usas el GPS, y la ruta se rehace desde ahí.
-- **Vuelos y salas solo del tablero público de salidas de El Dorado (OPAIN)**: hora, sala, terminal y estado. Ya no se usa ninguna otra lista.
+- **Vuelos y salas solo del tablero público de salidas de El Dorado (OPAIN)**: hora, sala, terminal y estado, leídos
+  directamente cada minuto. Ya no se usa ninguna otra lista. Cuando El Dorado publica solo la zona, la guía lleva a esa zona hasta que asignen la sala.
 - **Cada sala se revisa contra el mapa.** Si no está publicada, no está en el mapa o no cuadra con el tipo de vuelo, la guía lo dice.
 - **Avisa si cambia algo**: sala, hora, abordaje, último llamado o cancelación. Si cambia la sala, la ruta cambia sola.
 

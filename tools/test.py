@@ -276,6 +276,7 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           if(de.nal.some((L,i)=>!L.length||!de.int[i].length||L.some(id=>de.int[i].includes(id))))sep=false;r.push(sep);return r.map(Number).join('');})()""") if fr else 'no abrió'
         if it!='1111111':errs.append('interior de la terminal: '+it)
         # v175: guía para pasajeros: ruta de cada puerta a todas las salas (todas en computador, unas pocas en los demás: el cálculo es el mismo), vuelo a mano, hora, bus entre terminales, GPS adentro y lejos, y nada se desborda
+        pg.route('https://api.eldorado.aero/**',lambda r:r.abort())   # v180: se prueba con un tablero fijo, no con el de verdad
         pg.goto(U+'guia/index.html');pg.wait_for_timeout(500)
         gu=pg.evaluate("""(async()=>{const todo=innerWidth>1000,q=s=>document.querySelector(s),G=__guiaP,S=G.S,E=n=>{errG.push(n);},errG=[],es=t=>new Promise(r=>setTimeout(r,t));
           q('[data-a=mano]').click();q('#mAl').value='AV';q('#mZo').value='nal';const h=new Date(Date.now()+5*36e5-5*36e5+4*36e5);q('#mHo').value=h.toISOString().slice(11,16);q('[data-a=mOk]').click();await es(50);if(S.en!==1||!q('#sRes').hidden&&q('#sRes').textContent)E('segunda pregunta');G.ir(3);
@@ -291,8 +292,8 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           S.pta='T1:7:2';S.sala='D5';G.ir(3);
           /* v180: el tablero de El Dorado: salas validadas contra el plano, gemelas de Swing gate, cancelados, salidos, y la guía que sigue los cambios */
           {const b=m=>new Date(Date.now()+m*6e4-18e6).toISOString().slice(0,19),f=(c,n,t,m,g,te,e='Programado')=>({airline:{code:c,name:c},number:n,city:{es:'X'},flighttype:t,scheduleDate:b(m),gate:g,terminal:te,status:{es:e}});
-           const J={act:Date.now()/1000,flights:[f('AV','9427','D',150,'D5','1'),f('LA','2391','I',170,'C7','1'),f('JA','5110','D',110,'G2','2'),f('9R','8800','D',190,'H9','2'),f('AV','9000','D',160,'','1'),f('AV','1','D',90,'D1','1','Despego'),f('CM','421','I',210,'D3','1'),f('AV','7','D',60,'D6A','1','Cancelado')]};
-           S.modo='vuelo';S.v=null;S.sala='';S.pta='T1:7:2';S.ini='puerta';G.ir(0);G.pon(J);const V=G.TAB.val;if(V.n!==7||V.con!==5||V.sin!==1||V.falta.join()!=='9R 8800 H9'||V.raro.join()!=='CM 421 D3')E('validación '+JSON.stringify(V));
+           const J={act:Date.now()/1000,flights:[f('AV','9427','D',150,'D5','1'),f('LA','2391','I',170,'C7','1'),f('JA','5110','D',110,'G2','2'),f('9R','8800','D',190,'H9','2'),f('AV','9000','D',160,'','1'),f('AV','1','D',90,'D1','1','Despego'),f('IB','77','I',220,'AB','1'),f('CM','421','I',210,'D3','1'),f('AV','7','D',60,'D6A','1','Cancelado')]};
+           S.modo='vuelo';S.v=null;S.sala='';S.pta='T1:7:2';S.ini='puerta';G.ir(0);G.pon(J);const V=G.TAB.val;if(V.n!==8||V.con!==5||V.sin!==1||V.zona!==1||V.falta.join()!=='9R 8800 H9'||V.raro.join()!=='CM 421 D3')E('validación '+JSON.stringify(V));
            if(G.VUE.find(v=>v.cd==='LA').sa!=='B7'||G.VUE.find(v=>v.n==='AV 7').est.k!=='can'||!/OPAIN/.test(q('#lis').textContent))E('tablero');
            q('[data-v^="AV9427"]').click();q('[data-a=sig1]').click();q('[data-a=sig2]').click();if(S.sala!=='D5'||!q('.irya'))E('preguntas');q('.irya').click();await es(80);const A=G.ACO;if(!A.on||!q('#aco #mapa'))E('acompañante no abre');
            q('[data-c="+"]').click();if(A.i!==1)E('acompañante no avanza');q('[data-c=perdido]').click();const Q=q('#acQ');Q.value='sala d1';Q.dispatchEvent(new Event('input',{bubbles:true}));q('#acL li button').click();if(A.i!==0||A.modo!=='paso'||S.ini!=='mapa'||G.RU.O.dir.P.some(p=>p.ic==='🛄'))E('perdido');

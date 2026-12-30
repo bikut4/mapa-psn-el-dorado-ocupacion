@@ -13,19 +13,20 @@ const ACO=(function(){
   function ritmo(){const r=R(),d=dep();if(!r||!d)return ['','Escribe la hora de tu vuelo y te digo si vas a tiempo.'];const f=modo==='fin'?0:r.P.slice(i).reduce((s,p,k)=>s+min(p,i+k),0),H=horas(r,d),n=ahora(),sob=(H.sala-n)/60-f,cie=(H.puerta-n)/60-f;
     if(S.v&&S.v.est&&S.v.est.k==='can')return ['mal','El tablero muestra el vuelo cancelado. Habla con tu aerolínea.'];
     if(d<n)return ['mal','La hora de salida ya pasó. Habla con tu aerolínea.'];const es=S.v&&S.v.est?S.v.est.k:'';if(es==='cie'||es==='ult')return ['mal',es==='ult'?'Último llamado. Ve directo a la sala.':'La sala aparece cerrada. Habla ya con tu aerolínea.'];
+    if(es==='sal'&&modo!=='fin')return ['ya','El tablero ya dice «En sala». Ve directo.'];
     if(es==='abo')return [modo==='fin'?'bien':'ya',modo==='fin'?'Tu vuelo está abordando.':'Tu vuelo ya está abordando. Ve directo a la sala.'];
     if(modo==='fin')return [n>H.sala?'ya':'bien',n>H.sala?'Ya debería estar abordando. Atento al llamado.':`El abordaje empieza cerca de las ${hm(H.sala)}`];
-    if(cie<0)return ['mal','No alcanzas con este ritmo. Avísale ya al personal de tu aerolínea.'];
+    if(cie<0)return ['mal','Con las filas que calculamos podrías no alcanzar. Ve directo y avísale a tu aerolínea.'];
     if(sob<0)return ['ya',`Vas justo: la puerta cierra a las ${hm(H.puerta)}. Ve directo.`];
     return ['bien',`Vas bien: te sobran ${dura(sob)} antes del abordaje.`];}
-  function cab(){const v=S.modo==='vuelo'&&S.v,d=dep(),F=finDe();q('.acv').innerHTML=`<b>${v?esc(v.n+(v.ci?' a '+v.ci:'')):'Sala '+esc(S.sala)}</b><small>${[F&&F.s?'Sala '+F.s.k:v&&v.gate?'Sala '+esc(v.gate):'Sala sin publicar',d?'sale '+hm(d):'',v&&v.est?esc(v.est.t):''].filter(Boolean).join(' · ')}</small>`;}
+  function cab(){const v=S.modo==='vuelo'&&S.v,d=dep(),F=finDe();q('.acv').innerHTML=`<b>${v?esc(v.n+(v.ci?' a '+v.ci:'')):'Sala '+esc(S.sala)}</b><small>${[F&&F.s?'Sala '+F.s.k:v?salaTx(v):'',d?'sale '+hm(d):'',v&&v.est?esc(v.est.t):''].filter(Boolean).join(' · ')}</small>`;}
   const detalle=(r,p)=>p.ic==='🚶'?enPalabras(r,p):p.su;
   const HECHO={'🚶':'Ya llegué','↗️':'Ya subí o bajé','🛗':'Ya salí del ascensor','🚌':'Ya me bajé del bus','🎫':'Ya pasé','🛄':'Ya pasé seguridad','🛂':'Ya pasé migración','🧳':'Ya entregué','☕':'Listo, sigo','🚻':'Listo, sigo','👀':'Ya vi mi sala'};
   function pinta(){if(c.hidden)return;cab();const [k,t]=ritmo(),e=q('.acr');e.className='acr '+k;if(e.textContent!==t)e.textContent=t;const r=R(),P=q('.acp'),I=q('.aci'),B=q('.acb');
     if(modo==='perdido'){pPerdido();return;}
     if(!r){I.innerHTML='<div class="acn"><b>No encontré camino desde ahí</b><small>Dime qué ves cerca y lo intento otra vez.</small></div>';B.innerHTML='<button type="button" class="btn pri" data-c="perdido">Decir dónde estoy</button>';P.innerHTML='';return;}
     if(i>=r.P.length)modo='fin';P.innerHTML=r.P.map((_,j)=>`<i class="${j<i||modo==='fin'?'h':j===i?'a':''}"></i>`).join('');
-    if(modo==='fin'){const F=r.F;I.innerHTML=`<span class="acg">🏁</span><div class="acn"><b>${F.s?'Llegaste a la sala '+F.s.k:'Llegaste a la zona de '+ZT[F.ctl]}</b><small>${F.s?'Mira que la pantalla de la sala muestre tu vuelo.':'La sala exacta todavía no está publicada.'} Deja esta página abierta: si el tablero cambia, te aviso.</small></div>`;
+    if(modo==='fin'){const F=r.F;I.innerHTML=`<span class="acg">🏁</span><div class="acn"><b>${F.s?'Llegaste a la sala '+F.s.k:'Llegaste a la zona de '+ZT[F.ctl]}</b><small>${F.s?'Mira que la pantalla de la sala muestre tu vuelo.':'Todavía no han asignado la sala.'} Deja esta página abierta: si el tablero cambia, te aviso.</small></div>`;
       B.innerHTML='<button type="button" class="btn" data-c="-">Atrás</button><button type="button" class="btn pri" data-c="x">Terminar</button>';return;}
     const p=r.P[i],s=r.P[i+1],fila=p.ic==='🛄'||p.ic==='🛂'||p.ic==='🧳',m=min(p,i);
     I.innerHTML=`<span class="acg">${p.ic}</span><div class="acn"><small>Paso ${i+1} de ${r.P.length} · ${p.m>5?Math.round(p.m)+' m · ':''}${Math.max(1,Math.round(m))} min</small><b>${esc(p.tx)}</b><small>${esc(fila?p.su.replace(/^Fila[^.]*\.? ?/,''):detalle(r,p)||'')}</small>${s?`<small class="sig">Después: ${esc(s.tx[0].toLowerCase()+s.tx.slice(1))}</small>`:''}</div>
