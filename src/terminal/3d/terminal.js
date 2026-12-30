@@ -227,7 +227,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   for(let v=-30;v<70;v+=16)if(v!==34)columna(zN,-34,v===-30?-34:v,ALTO,.6);for(const [u,v] of [[-50,-46],[-34,-54]])columna(zN,u,v,ALTO,.6);
   /* ---- hall internacional: un mostrador largo contra un muro de madera ---- */
   const MD=N.panel;
-  zI.mv(24,196.4,-111.4,[[190.5,3.8]],4.2,MD);zI.s(MD,24,35,4.2,ALTO,-111.6,-111.2);zI.s(MD,184,196.4,4.2,ALTO,-111.6,-111.2);zI.s(MD,34.9,184.1,4.2,4.6,-111.6,-111.2);zI.mv(23.4,27.4,-122.4,[],4.2);zI.mu(27.2,-116.6,-111.4,[],4.2);zI.mv(3.8,12,-122.4,[],4.2);zI.mu(3.8,-122.4,-107,[],4.2);zI.mv(-10,3.8,-106.9,[],4.2);zI.mu(27.3,-111.5,-107.6,[],1.1,N.gris);zI.s(M.muro,-10,24,4.2,ALTO,-107.1,-106.8);
+  zI.mv(27.1,196.4,-111.4,[[190.5,3.8]],4.2,MD);zI.s(MD,23.4,27.1,3.6,4.2,-111.52,-111.28);zI.s(MD,24,35,4.2,ALTO,-111.6,-111.2);zI.s(MD,184,196.4,4.2,ALTO,-111.6,-111.2);zI.s(MD,34.9,184.1,4.2,4.6,-111.6,-111.2);zI.mv(23.4,27.3,-122.4,[[25.3,3.4]],4.2);zI.mu(27.2,-121.6,-111.4,[],4.2);zI.mv(3.8,12,-122.4,[],4.2);zI.mu(3.8,-122.4,-107,[],4.2);zI.mv(-10,3.8,-106.9,[],4.2);zI.mu(27.3,-111.5,-107.6,[],1.1,N.gris);zI.s(M.muro,-10,24,4.2,ALTO,-107.1,-106.8);
   lugar(P2,-10,195,-111,-67,'Hall de salidas internacionales');lugar(P2,-46,-10,-84,-40,'Hall central de salidas');lugar(P2,-75,-21,-44,71,'Hall de salidas nacionales');lugar(P2,-98,-74,-60,71,'Hall de salidas nacionales');lugar(P2,195,207,-107,-85,'Oratorio y servicios');
   for(const l of L_INT)local(l[0]>90?zI2:zI,l);
   for(const i of ISLAS)isla(i.s1?i.a>90?zI2:zI:zN,i);
