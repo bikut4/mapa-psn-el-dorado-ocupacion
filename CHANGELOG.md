@@ -1,5 +1,10 @@
 # Historial
 
+## v173 — La foto más reciente de Google, a un toque
+- **«Foto de Google»** en la tarjeta de cada PSN y en Capas: abre el mapa de Google en una ventana, centrado en esa PSN. Ahí se ve terminada la
+  plataforma 62–68, con foto del 11 de junio de 2026. Arriba se cambia de PSN sin cerrar la ventana.
+- Necesita internet. En el mapa y en la Simulación 3D sigue el dibujo del plano oficial, porque Google no permite copiar su imagen.
+
 ## v170 — La Simulación 3D corre más fluida
 - **Dibuja mucho menos y se ve igual.** Ya no manda a dibujar lo que queda fuera de la vista, los aviones muy lejanos llevan una forma más simple y
   las sombras de lo que está quieto se guardan en vez de rehacerse en cada cuadro. En un teléfono dibuja entre 3 y 8 veces menos.
