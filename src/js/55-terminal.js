@@ -30,6 +30,6 @@ if(PAGINA==='term')window.__term=(function(){
     <p>No muestra procedimientos ni información reservada de seguridad. Sirve para orientarse y entrenar; no reemplaza la señalización del aeropuerto.</p><form method="dialog"><button>Entendido</button></form>`;
   document.body.append(dl);$('termInfo').onclick=()=>dl.showModal();
   /* 90-aviacion-general.js carga después: se arma cuando ya está todo */
-  setTimeout(()=>{arma();marco.src='interior.html';if(fuente==='hoy')trae();},0);
+  setTimeout(()=>{arma();LOCN.listo.then(()=>{marco.src='interior.html';});if(fuente==='hoy')trae();},0);
   return {arma,pon,get D(){return D;},get fuente(){return fuente;},marco};
 })();

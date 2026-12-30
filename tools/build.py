@@ -49,7 +49,8 @@ def ll(p):return [round(G['lon0']+(p[0]/G['S']+G['EMIN'])/G['KX'],6),round(G['la
 FOT=leer('src/foto.js')
 for a,b in (('/*@@ZONA@@*/[]',[ll(p) for p in json.loads(leer('data/zona_foto.json'))]),('/*@@PUNTOS@@*/[]',[ll((p['x'],p['y'])) for p in list(G['pos'].values())+G['spots']])):
     assert FOT.count(a)==1,a;FOT=FOT.replace(a,json.dumps(b,separators=(',',':')))
-sys.path.insert(0,R+'tools');sys.dont_write_bytecode=True;import textos
+LOC=leer('src/locales.js') # v176: nombres de los locales; va en todas las páginas y en el interior 3D
+sys.path.insert(0,R+'tools');sys.dont_write_bytecode=True;import textos,locales
 def incr(o):return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','<\\/').replace('\u2028','').replace('\u2029','')
 menu=leer('src/menu.html');assert '/*@@ESTILO@@*/' in menu and '/*@@TEXTOS@@*/' in menu
 menu=menu.replace('/*@@TEXTOS@@*/',TXJ)
@@ -58,10 +59,11 @@ for m,d,nom in PAGINAS:
     head=leer('src/head.html');assert TIT in head
     head=head.replace(TIT,'<title>El Dorado · '+nom+' (PSN)</title>')
     j=js.replace("'/*%PAGINA%*/'","'"+m+"'",1)
+    if m=='edit':assert j.count('/*@@LOCALES@@*/[]')==1;j=j.replace('/*@@LOCALES@@*/[]',incr(locales.lista(R)))
     if m=='sim':j=j.replace('/*@@ENTORNO@@*/null',cadena(leer('data/entorno.json')),1).replace('/*@@FOTOPISO@@*/null',cadena(leer('data/foto_piso.json')),1) # v158: la foto del piso
     # cada parte ya termina en salto de línea; se pegan tal cual
     salida[d+'/index.html']=(head+'<style>\n'+leer('src/styles.css')+'</style>\n'+
-        leer('src/body.html')+'<script>\n'+EST+FOT+TXJ+j+'</script>\n'+leer('src/tail.html'))
+        leer('src/body.html')+'<script>\n'+EST+FOT+TXJ+LOC+j+'</script>\n'+leer('src/tail.html'))
 salida['simulacion/puente_xplane.py']=leer('src/xplane/puente_xplane.py') # v154: se descarga desde la página
 ed=leer('src/textos.html')
 for a,b in (('/*@@ESTILO@@*/',EST),('/*@@TEXTOS@@*/',TXJ),('/*@@CATALOGO@@*/[]',incr(textos.catalogo(R))),('/*@@PASOS@@*/null',textos.pasos_js(leer('src/js/29-guia.js'))),('/*@@PASOSW@@*/null',textos.pasos_swing(leer('src/vendor/swing-gate.html')))):
@@ -82,7 +84,7 @@ sg=sg.replace(ANC,ANC+"\nwindow.__sgSet=function(acc,t){if(acc){st.acc=acc;st.ej
 k=sg.rfind('</body>');sg=sg[:k]+leer('src/vendor/swing-puente-tail.html')+sg[k:]
 salida['tiempo-real/swing.html']=sg
 # v160: el interior de la terminal es esa misma app con el modelo de src/terminal/3d/ (terminal/terminal3d.js, tools/terminal3d.sh)
-tm=leer('src/vendor/swing-gate.html').replace('<head>','<head>\n'+leer('src/vendor/terminal-puente-head.html'),1)
+tm=leer('src/vendor/swing-gate.html').replace('<head>','<head>\n<script>\n'+LOC+'</script>\n'+leer('src/vendor/terminal-puente-head.html'),1)
 for a,b in ((ANC,ANC+"\nwindow.__sgSet=function(acc,t){st.acc=acc;st.ej=false;st.hoy=true;if(t!=null)st.t=t;};"),
     ("rango(){if(!st.acc.length)return [0,1440];","vuelosT:()=>window.__vuelosT||[],rango(){return [0,1440];"),
     ("const mira=()=>{","const mira=()=>{carga();if(V3){V3.modo('todo');V3.ver(true)}return;"),

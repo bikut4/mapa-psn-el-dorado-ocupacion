@@ -21,7 +21,7 @@ if(PAGINA==='sim')window.__interior3d=(function(){
   const trae=u=>new Promise((si,no)=>{const s=document.createElement('script');s.src=u;s.onload=si;s.onerror=()=>{s.remove();no(new Error(u));};document.head.append(s);});
   let PR=null;
   function carga(){if(PR)return PR;est='carga';aviso();
-    return PR=(async()=>{if(!gl)throw new Error('sin 3D');if(!window.__INTERIOR)await trae('../terminal/interior.js');
+    return PR=(async()=>{if(!gl)throw new Error('sin 3D');if(!window.__INTERIOR)await trae('../terminal/interior.js');await LOCN.listo;
       marco=document.createElement('iframe');marco.id='simDentro';marco.title='Controles para caminar por la terminal';marco.setAttribute('aria-hidden','true');marco.srcdoc=window.__INTERIOR;$('sim3d').append(marco);
       const t0=performance.now();await new Promise((si,no)=>{const h=setInterval(()=>{const w=marco.contentWindow;let v=null;try{v=w&&w.__v3;}catch(e){clearInterval(h);no(e);return;}if(v&&v.anf){clearInterval(h);si();}else if(performance.now()-t0>90000||/no (pudo|se pudo)/i.test((marco.contentDocument.querySelector('#v3 .v3c')||{}).textContent||'')){clearInterval(h);no(new Error('no abrió'));}},60);});
       A=marco.contentWindow.__v3.anf;est='si';__ciudad.anillo(true);aviso();S().pide();})().catch(e=>{est='mal';PR=null;console.warn('Interior de la terminal: '+e.message);if(marco)marco.remove();marco=null;aviso();toast('No se pudo abrir el interior de la terminal. Revisa la conexión y vuelve a intentar.',true);throw e;});}
