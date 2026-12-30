@@ -28,6 +28,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 </header>
 <main>
   <div class="col" id="col">
+    <div class="avs" role="alert"></div>
     <section class="tarj" id="sDest"></section>
     <section class="tarj" id="sIni"></section>
     <section class="tarj" id="sAj"></section>
@@ -43,8 +44,8 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   <section class="pasos" id="sPasos"></section>
   <details class="fuentes"><summary>De dónde salen estos datos</summary>
     <p><b>No es una guía oficial de El Dorado ni de las aerolíneas.</b> La sala y la hora que valen son las de tu pasabordo y las pantallas del aeropuerto. Pueden cambiar hasta el último momento.</p>
-    <p><b>Vuelos:</b> son los que se repiten en los últimos días según las señales públicas de los aviones (OpenSky), con ciudades de Virtual Radar Server. La hora es aproximada.</p>
-    <p><b>Zona de salas:</b> El Dorado publica que los vuelos internacionales salen por A y B, los nacionales por C y D, y los de la Terminal 2 por G y H. Qué aerolínea nacional usa C, D, G o H sale de dónde se han parqueado sus aviones esta semana. La sala exacta no se adivina: cambia de un día a otro.</p>
+    <p><b>Vuelos y salas:</b> hora, sala, terminal y estado son los del tablero público de salidas de El Dorado, que administra OPAIN. Se revisan cada pocos minutos y no se mezclan con otra fuente.</p>
+    <p><b>Cuando la sala no está publicada</b> no se adivina: la ruta llega a la zona donde salen hoy otros vuelos de tu aerolínea y cambia cuando aparece la sala.</p>
     <p><b>Mapa y rutas:</b> es un plano aproximado, hecho con el directorio público del aeropuerto, fotos y mapas abiertos. Las distancias pueden variar unos metros, y un paso puede estar cerrado por obras. El recorrido en 3D usa ese mismo plano: la gente, los avisos y parte de los muebles son inventados.</p>
     <p><b>Tiempos:</b> El Dorado pide llegar 2 horas antes de un vuelo nacional y 3 de uno internacional. Los minutos de fila son supuestos: parten del promedio de 38 a 41 minutos que Migración Colombia informó para El Dorado en 2026 y de esperas de hasta 75 minutos en días llenos. Los de seguridad y equipaje también son supuestos.</p>
     <p><b>Tu ubicación</b> se usa solo en este teléfono. No se guarda ni se envía.</p>

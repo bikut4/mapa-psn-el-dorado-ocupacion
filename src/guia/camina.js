@@ -61,12 +61,12 @@ const TRES=(function(){
   const espera=(t,mal)=>{c.classList.toggle('espera',!!t);$q('.t3e p').textContent=t||'';$q('.t3e').classList.toggle('mal',!!mal);};
   function rutaM(){const L=R.pts.map(p=>[p.x/10,p.y/2,p.z/10]),J=[];R.pts.forEach((p,i)=>{if(p.salto)J.push(i);});
     const rot=I.M.filter(m=>m.k==='fin'||!F[m.k]).map(m=>{const p=I.en(m.s);return [m.s,m.k==='fin'?R.F.s?'Sala '+R.F.s.k:'Zona de '+ZT[R.F.ctl]:{asc:'Ascensor',bus:'Bus a la otra terminal',pase:'Lector de pasabordos',rayos:'Control de seguridad',migra:'Migración',maleta:'Mostrador',come:m.tx.replace(/^.*: /,''),bano:'Baños'}[m.k],p.x/10,p.y/2,p.z/10,m.k==='fin'?'#c2185b':'#1457b8'];});
-    return {L,J,P:I.M.filter(m=>m.pa).map(m=>[m.s,m.pa]),R:rot,rol:R.F.int?'int':'nal',n:sal,s:0,vel,anda,ojos};}
-  function abre(r){R=r;I=indica(R);s=0;cual=-2;anda=!matchMedia('(prefers-reduced-motion:reduce)').matches;antes=document.activeElement;c.hidden=false;document.documentElement.classList.add('con3d');botones();pinta();$q('.t3c [data-t=x]').focus();
+    return {L,J,P:I.M.filter(m=>m.pa).map(m=>[m.s,m.pa]),R:rot,rol:R.F.int?'int':'nal',n:sal,s,vel,anda,ojos};}
+  function abre(r,s0=0){R=r;I=indica(R);s=Math.min(s0,I.T);cual=-2;anda=!matchMedia('(prefers-reduced-motion:reduce)').matches;antes=document.activeElement;c.hidden=false;document.documentElement.classList.add('con3d');botones();pinta();$q('.t3c [data-t=x]').focus();
     if(marco&&listo){manda(rutaM());return;}
     if(marco)marco.remove();listo=false;espera('Abriendo la terminal en 3D. La primera vez baja unos 3 MB…');marco=document.createElement('iframe');marco.title='Terminal en 3D';marco.tabIndex=-1;marco.src='../terminal/interior.html';$q('.t3m').append(marco);
     clearTimeout(plazo);plazo=setTimeout(()=>{if(!listo)espera('El recorrido 3D no abrió. Revisa la conexión, o sigue la ruta en el mapa y en la lista de pasos.',1);},45000);}
-  function cierra(){if(c.hidden)return;c.hidden=true;document.documentElement.classList.remove('con3d');manda({anda:false});if(window.speechSynthesis)speechSynthesis.cancel();clearTimeout(plazo);
+  function cierra(){if(c.hidden)return;c.hidden=true;if(!ACO.on)document.documentElement.classList.remove('con3d');manda({anda:false});if(window.speechSynthesis)speechSynthesis.cancel();clearTimeout(plazo);
     /* sin verlo no se deja el modelo gastando batería */
     if(marco){marco.remove();marco=null;listo=false;}if(antes&&antes.isConnected)antes.focus({preventScroll:true});}
   addEventListener('message',e=>{if(!marco||e.source!==marco.contentWindow||!e.data)return;const d=e.data;

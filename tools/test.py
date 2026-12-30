@@ -278,21 +278,31 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
         # v175: guía para pasajeros: ruta de cada puerta a todas las salas (todas en computador, unas pocas en los demás: el cálculo es el mismo), vuelo a mano, hora, bus entre terminales, GPS adentro y lejos, y nada se desborda
         pg.goto(U+'guia/index.html');pg.wait_for_timeout(500)
         gu=pg.evaluate("""(async()=>{const todo=innerWidth>1000,q=s=>document.querySelector(s),G=__guiaP,S=G.S,E=n=>{errG.push(n);},errG=[],es=t=>new Promise(r=>setTimeout(r,t));
-          q('[data-a=mano]').click();q('#mAl').value='AV';q('#mZo').value='nal';const h=new Date(Date.now()+5*36e5-5*36e5+4*36e5);q('#mHo').value=h.toISOString().slice(11,16);q('[data-a=mOk]').click();await es(50);
+          q('[data-a=mano]').click();q('#mAl').value='AV';q('#mZo').value='nal';const h=new Date(Date.now()+5*36e5-5*36e5+4*36e5);q('#mHo').value=h.toISOString().slice(11,16);q('[data-a=mOk]').click();await es(50);if(S.en!==1||!q('#sRes').hidden&&q('#sRes').textContent)E('segunda pregunta');G.ir(3);
           if(!G.RU||!G.RU.O||!q('#sRes .hora'))E('vuelo a mano');
           if(S.v.cd!=='AV'||!/salas D/.test(q('#sDest').textContent))E('zona de Avianca');
           /* v177: los nacionales de JetSMART, Clic y SATENA abren en la Terminal 2, sin bus; el internacional de JetSMART, en la 1 */
           for(const [cd,z,t] of [['JA','nal','2'],['VE','nal','2'],['9R','nal','2'],['JA','int','1'],['JA','nal','2'],['AV','nal','1']]){G.elige({id:'p',n:'x',cd,al:'x',ci:'',z,dep:Date.now()/1000+18000});const R=G.RU&&G.RU.O&&G.RU.O.dir;
-            if(!R||S.pta[1]!==t||R.P.some(x=>x.ic==='🚌')||R.pts.some(x=>(x.x>1e4)!==(t==='2'))||(G.PLANO.centro()[0]>1e4)!==(t==='2')||!q('#sDest').textContent.includes('Sale de la Terminal '+t))E('terminal de '+cd+' '+z);}
-          q('[data-k=sala]').click();
+            if(!R||S.pta[1]!==t||R.P.some(x=>x.ic==='🚌')||R.pts.some(x=>(x.x>1e4)!==(t==='2'))||(G.PLANO.centro()[0]>1e4)!==(t==='2')||/Terminal (\\d)/.exec(q('#sDest .hecho').textContent)[1]!==t)E('terminal de '+cd+' '+z);}
+          G.ir(0);q('[data-k=sala]').click();
           const sal=[...q('#fSala').options].map(o=>o.value).filter(Boolean);if(sal.length<40)E('salas '+sal.length);
           for(const s of sal.filter((_,i)=>todo||i%8===0)){S.sala=s;G.todo();const R=G.RU&&G.RU.O&&G.RU.O.dir;if(!R||!(R.pts.length>1))E('sin ruta a '+s);}
-          for(const p of [...q('#fPta').options].map(o=>o.value).filter((_,i)=>todo||i%6===0))for(const s of ['D5','A5','G2']){S.pta=p;S.sala=s;G.todo();const R=G.RU&&G.RU.O&&Object.values(G.RU.O)[0];if(!R)E(p+' a '+s);else{const I=G.indica(R).M;if(!/Puerta/.test(I[0].tx)||I[I.length-1].k!=='fin'||I.some((m,i)=>i&&m.s<I[i-1].s-.01||!m.tx)||I.length>22)E('indicaciones '+p+' '+s);}if(R&&(p[1]==='2')!==(s==='G2')!==R.P.some(x=>x.ic==='🚌'))E('bus '+p+' '+s);}
-          S.pta='T1:7:2';S.sala='D5';G.todo();
+          G.ir(1);for(const p of [...q('#fPta').options].map(o=>o.value).filter((_,i)=>todo||i%6===0))for(const s of ['D5','A5','G2']){S.pta=p;S.sala=s;G.todo();const R=G.RU&&G.RU.O&&Object.values(G.RU.O)[0];if(!R)E(p+' a '+s);else{const I=G.indica(R).M;if(!/Puerta/.test(I[0].tx)||I[I.length-1].k!=='fin'||I.some((m,i)=>i&&m.s<I[i-1].s-.01||!m.tx)||I.length>22)E('indicaciones '+p+' '+s);}if(R&&(p[1]==='2')!==(s==='G2')!==R.P.some(x=>x.ic==='🚌'))E('bus '+p+' '+s);}
+          S.pta='T1:7:2';S.sala='D5';G.ir(3);
+          /* v180: el tablero de El Dorado: salas validadas contra el plano, gemelas de Swing gate, cancelados, salidos, y la guía que sigue los cambios */
+          {const b=m=>new Date(Date.now()+m*6e4-18e6).toISOString().slice(0,19),f=(c,n,t,m,g,te,e='Programado')=>({airline:{code:c,name:c},number:n,city:{es:'X'},flighttype:t,scheduleDate:b(m),gate:g,terminal:te,status:{es:e}});
+           const J={act:Date.now()/1000,flights:[f('AV','9427','D',150,'D5','1'),f('LA','2391','I',170,'C7','1'),f('JA','5110','D',110,'G2','2'),f('9R','8800','D',190,'H9','2'),f('AV','9000','D',160,'','1'),f('AV','1','D',90,'D1','1','Despego'),f('CM','421','I',210,'D3','1'),f('AV','7','D',60,'D6A','1','Cancelado')]};
+           S.modo='vuelo';S.v=null;S.sala='';S.pta='T1:7:2';S.ini='puerta';G.ir(0);G.pon(J);const V=G.TAB.val;if(V.n!==7||V.con!==5||V.sin!==1||V.falta.join()!=='9R 8800 H9'||V.raro.join()!=='CM 421 D3')E('validación '+JSON.stringify(V));
+           if(G.VUE.find(v=>v.cd==='LA').sa!=='B7'||G.VUE.find(v=>v.n==='AV 7').est.k!=='can'||!/OPAIN/.test(q('#lis').textContent))E('tablero');
+           q('[data-v^="AV9427"]').click();q('[data-a=sig1]').click();q('[data-a=sig2]').click();if(S.sala!=='D5'||!q('.irya'))E('preguntas');q('.irya').click();await es(80);const A=G.ACO;if(!A.on||!q('#aco #mapa'))E('acompañante no abre');
+           q('[data-c="+"]').click();if(A.i!==1)E('acompañante no avanza');q('[data-c=perdido]').click();const Q=q('#acQ');Q.value='sala d1';Q.dispatchEvent(new Event('input',{bubbles:true}));q('#acL li button').click();if(A.i!==0||A.modo!=='paso'||S.ini!=='mapa'||G.RU.O.dir.P.some(p=>p.ic==='🛄'))E('perdido');
+           J.flights[0].gate='D9';G.pon(J);await es(50);if(S.sala!=='D9'||!/ahora es la D9/.test(q('#aco .avs').textContent)||G.RU.F.s.k!=='D9')E('cambio de sala');
+           for(let i=0;i<20&&A.modo!=='fin';i++)q('#aco [data-c="+"]').click();const a=q('.act').getBoundingClientRect();if(A.modo!=='fin'||a.right>innerWidth+1||a.bottom>innerHeight+1)E('final');q('#aco [data-c=x]').click();if(A.on||!q('main #mapa'))E('acompañante no cierra');}
+          S.v=null;S.modo='sala';S.ini='puerta';S.pta='T1:7:2';S.sala='D5';G.ir(3);
           /* v178: la ruta en 3D abre, la persona avanza sola, se salta a otra indicación y se cierra */
           q('.ir3d').click();for(let i=0;i<240&&!G.TRES.listo;i++)await es(250);if(!G.TRES.listo)E('3D no abrió');else{for(let i=0;i<80&&!(G.TRES.s>0);i++)await es(250);if(!(G.TRES.s>0))E('3D no camina');q('#tres [data-t=p]').click();q('#tres [data-t="+"]').click();await es(300);const s3=G.TRES.s;if(!(s3>5))E('3D no salta');if(!q('#tres .t3t b').textContent)E('3D sin indicación');const c3=q('.t3b').getBoundingClientRect();if(c3.right>innerWidth||c3.bottom>innerHeight)E('3D se desborda');}
           dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));if(!q('#tres').hidden||q('#tres iframe'))E('3D no cierra');
-          q('[data-seg=ini] [data-k=gps]').click();const [la,lo]=G.UBI.aLL(3000,900);G.ubica({latitude:la,longitude:lo,accuracy:15});await es(50);
+          G.ir(1);q('[data-seg=ini] [data-k=gps]').click();const [la,lo]=G.UBI.aLL(3000,900);G.ubica({latitude:la,longitude:lo,accuracy:15});await es(50);
           if(!S.pto||Math.hypot(S.pto.x-3000,S.pto.z-900)>150||!G.RU.O)E('gps adentro');S.pto=null;G.ubica({latitude:4.6,longitude:-74.08,accuracy:15});if(S.pto||!/km/.test(q('#sIni').textContent))E('gps lejos');
           if(/"(pto|lat|latitude)"/.test(JSON.stringify(localStorage)))E('guardó la ubicación');
           q('[data-seg=ini] [data-k=puerta]').click();await es(50);if(document.documentElement.scrollWidth>innerWidth)E('se desborda');return errG.slice(0,6).join('; ');})()""")

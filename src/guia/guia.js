@@ -4,8 +4,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,q=>({'&':'&amp;','<':'&lt;'
 /* aerolíneas de pasajeros: indicativo → código y nombre */
 const AER={AVA:['AV','Avianca'],AVR:['AV','Avianca'],ARE:['LA','LATAM'],LAN:['LA','LATAM'],LPE:['LA','LATAM'],TAM:['LA','LATAM'],GLO:['G3','Gol'],JEC:['JA','JetSMART'],JAT:['JA','JetSMART'],JES:['JA','JetSMART'],EFY:['VE','CLIC'],NSE:['9R','SATENA'],RPB:['P5','Wingo'],CMP:['CM','Copa Airlines'],GLG:['AV','Avianca'],AAL:['AA','American'],UAL:['UA','United'],DAL:['DL','Delta'],ACA:['AC','Air Canada'],TSC:['TS','Air Transat'],IBE:['IB','Iberia'],AMX:['AM','Aeroméxico'],VIV:['VB','Viva'],VOI:['Y4','Volaris'],DWI:['DM','Arajet'],UAE:['EK','Emirates'],ARG:['AR','Aerolíneas Argentinas'],AEA:['UX','Air Europa'],PUE:['PU','Plus Ultra'],AFR:['AF','Air France'],KLM:['KL','KLM'],DLH:['LH','Lufthansa'],EDW:['WK','Edelweiss'],THY:['TK','Turkish Airlines'],QTR:['QR','Qatar Airways'],TAI:['TA','Avianca'],LRC:['LR','Avianca'],LNE:['XL','LATAM'],JBU:['B6','JetBlue'],NKS:['NK','Spirit'],FFT:['F9','Frontier'],ROI:['9V','Avior'],GUG:['GU','Avianca']};
 const NOMAL=[...new Map(Object.values(AER).reverse().map(a=>[a[1],a[0]]))].sort((a,b)=>a[0].localeCompare(b[0],'es'));
-/* zona de salas: internacional A y B (lo publica El Dorado); en nacionales, dónde se parquean los aviones de cada aerolínea
-   (medido del 23 al 29 de diciembre de 2026: Avianca 272 de 273 en D, LATAM en C, JetSMART en G; SATENA 46 de 49 en H) */
+/* v180: la sala y la terminal son las del tablero de El Dorado. Mientras no publica la sala se usa la zona donde hoy salen los demás vuelos de esa
+   aerolínea; esto de aquí es solo el último recurso, con un vuelo escrito a mano */
 const NACZ={AV:'D',P5:'D',LA:'C',JA:'G','9R':'H',VE:'G'};
 const ZT={AB:'salas A y B',C:'salas C',D:'salas D',G:'puertas G',H:'puertas H'},CTL={AB:'el acceso internacional (salas A y B)',C:'el acceso a las salas C',D:'el acceso a las salas D',G:'el filtro de las puertas G',H:'el filtro de las puertas H'};
 /* mostrador de cada aerolínea en el plano: isla del modelo */
@@ -15,7 +15,7 @@ const ISLA=(cd,ctl)=>{const L=PL.check.filter(q=>!q[2]),de=k=>L.filter(q=>q[1]==
 /* minutos: supuestos, menos los que dice la fuente */
 const FILA={nor:{nal:10,int:15,mig:40,bio:7,mal:20,mai:35},lle:{nal:20,int:25,mig:75,bio:15,mal:35,mai:55}};
 const VEL={tra:480,nor:660,rap:800}; /* decímetros por minuto */
-const S={modo:'vuelo',q:'',v:null,sala:'',hora:'',ini:'puerta',pta:'T1:7:2',pto:null,bio:false,mal:false,fila:'lle',min:'',paso:'nor',op:'dir'};
+const S={modo:'vuelo',q:'',v:null,sala:'',hora:'',ini:'puerta',pta:'T1:7:2',pto:null,bio:false,mal:false,fila:'lle',min:'',paso:'nor',op:'dir',en:0};
 try{const g=JSON.parse(localStorage.getItem(CL)||'null');if(g)for(const k of ['pta','bio','mal','fila','paso'])if(k in g&&typeof g[k]===typeof S[k])S[k]=g[k];}catch(e){}
 if(!FILA[S.fila])S.fila='lle';if(!VEL[S.paso])S.paso='nor';if(!PL.entradas.some(e=>e[0]===S.pta))S.pta='T1:7:2';
 const guarda=()=>{try{localStorage.setItem(CL,JSON.stringify({pta:S.pta,bio:S.bio,mal:S.mal,fila:S.fila,paso:S.paso}));}catch(e){}};
@@ -31,17 +31,10 @@ function conHora(txt,cerca){const m=/^(\d\d):(\d\d)/.exec(txt||'');if(!m)return 
 
 /* ---------- vuelos ---------- */
 let VUE=null,falla='';
-const zonaDe=(cs,ap)=>ap?/^SK/.test(ap)?'nal':'int':/^AVA0?\d{1,3}[A-Z]?$|^JEC587/.test(cs)?'int':/^(AVA|AVR|ARE|JEC|EFY|NSE|RPB)/.test(cs)?'nal':'int';
-async function trae(){const pide=n=>fetch(URLD+n+'?t='+Math.floor(Date.now()/600000)).then(r=>r.ok?r.json():null).catch(()=>null);
-  const [it,ru,tu]=await Promise.all(['itinerario.json','rutas_vrs.json','turno.json'].map(pide));if(!it||!it.dias){falla='No se pudo traer la lista de vuelos. Puedes escribir los datos de tu vuelo.';VUE=[];pDest();return;}
-  const cor=cs=>cs.slice(0,3)+cs.slice(3).replace(/^0+/,''),R=ru&&ru.r||{},C=ru&&ru.c||{},out=((tu&&tu.med&&tu.med.out||[0,0])[0]>14?tu.med.out[1]:20)*60,M=new Map();
-  for(const d of Object.values(it.dias))for(const r of Array.isArray(d.sa)?d.sa:[]){const cs=String(r[0]||''),a=AER[cs.slice(0,3)];if(!a||!/\d/.test(cs)||!(r[1]>ahora()-1800))continue;const ap=(r[4]&&r[4]!=='SKBO'&&/^[A-Z]{4}$/.test(r[4])?r[4]:'')||(R[cor(cs)]||[])[1]||'';
-    /* el robot da la hora de despegue: el avión sale de la sala unos 20 minutos antes */
-    const v={id:cs+'|'+r[1],n:a[0]+' '+cs.slice(3).replace(/^0+/,''),cd:a[0],al:a[1],ci:ap?(C[ap]||[])[0]||ap:'',z:zonaDe(cs,ap),dep:Math.round((r[1]-out)/300)*300,seg:r[2]};if(v.dep<ahora()-900)continue;const k=v.n+'|'+Math.round(v.dep/7200);if(!M.has(k))M.set(k,v);}
-  VUE=[...M.values()].sort((a,b)=>a.dep-b.dep);falla=VUE.length?'':'La lista de vuelos está desactualizada. Puedes escribir los datos de tu vuelo.';if(!S.v)pDest();}
 const plano=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function busca(q){q=plano(q).trim();const L=VUE||[];if(!q)return L;const j=q.replace(/\s/g,'');return L.filter(v=>plano(v.n).replace(/\s/g,'').includes(j)||q.split(/\s+/).every(w=>plano(v.al+' '+v.ci+' '+v.n).includes(w)));}
-const accesoDe=v=>v.z==='int'?'AB':NACZ[v.cd]||'D';
+function accesoDe(v){const s=v.sa&&salaDe(v.sa);if(s)return s.ctl;const g=zonaLetra(v.gate);if(g)return g;if(v.z==='int')return 'AB';const z=usual(v)||NACZ[v.cd]||'D';
+  return v.ter===2&&!esT2(z)?'G':v.ter===1&&esT2(z)?'D':z;}
 /* v177: los nacionales de JetSMART, Clic y SATENA salen todos de la Terminal 2 (lo dijo Victor y lo confirman las posiciones medidas); los internacionales,
    como el JetSMART a Santiago, de la Terminal 1, que es la que tiene migración */
 const esT2=c=>c==='G'||c==='H',terDe=v=>esT2(accesoDe(v))?2:1;
@@ -57,14 +50,31 @@ const salaDe=k=>SALAS.find(s=>s.k===k),opSalas=(sel,solo)=>[['AB','Internacional
 /* ---------- formularios ---------- */
 const seg=(id,L,sel)=>`<div class="seg" role="group"${id?` data-seg="${id}"`:''}>${L.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${t}</button>`).join('')}</div>`;
 let mano=false;
-function lista(){const L=busca(S.q),h=L.slice(0,60).map(v=>`<li><button type="button" data-v="${esc(v.id)}"><b>${esc(v.n)}</b><span>${esc(v.ci||'Destino por confirmar')} · ${esc(v.al)}${terDe(v)===2?' · Terminal 2':''}</span><time>${hm(v.dep)}${diaDe(v.dep)>diaDe(ahora())?' mañ.':''}</time></button></li>`).join('');
-  return VUE===null?'<p class="nota">Trayendo los vuelos…</p>':falla?`<p class="ojo">${esc(falla)}</p>`:h?`<ul class="vue">${h}</ul>`:'<p class="nota">No hay ningún vuelo así en la lista. Revisa el número o escribe los datos tú.</p>';}
-function pDest(){const v=S.v,e=$('sDest');let h='<h2>¿A dónde vas?</h2>'+seg('modo',[['vuelo','Mi vuelo'],['sala','Una sala']],S.modo);
-  if(S.modo==='sala')h+=`<div class="dos"><label class="cam"><span>Sala</span><select id="fSala"><option value="">Elige la sala</option>${opSalas(S.sala)}</select></label><label class="cam"><span>Hora de salida del vuelo (opcional)</span><input type="time" id="fHora" value="${esc(S.hora)}"></label></div>`;
-  else if(v){const ac=accesoDe(v),ok=c=>v.z==='int'?c==='AB':c!=='AB'&&esT2(c)===esT2(ac);h+=`<div class="eleg"><div><b>${esc(v.n)}</b><small>${esc([v.al,v.ci].filter(Boolean).join(' a '))} · ${v.z==='int'?'internacional':'nacional'}</small><strong class="ter">Sale de la Terminal ${terDe(v)}${terDe(v)===2?' (Puente Aéreo)':''}</strong></div><button type="button" class="btn" data-a="otro">Cambiar</button></div>
-    <div class="dos"><label class="cam"><span>Hora de salida en tu pasabordo</span><input type="time" id="fHora" value="${esc(S.hora)}"></label><label class="cam"><span>Sala</span><select id="fSala"><option value="">Todavía no la sé</option>${opSalas(S.sala,ok)}</select></label></div>
-    <p class="ojo">${v.dep0?'La hora es aproximada: corrígela con la de tu pasabordo. ':''}${S.sala?'Confirma la sala en las pantallas: puede cambiar.':`Mira la sala en las pantallas y elígela aquí. Mientras tanto te llevo a las ${ZT[ac]}, ${v.z==='int'?'de donde salen los vuelos internacionales':'que es lo usual para '+esc(v.al)}${v.cd==='VE'?' (también usa las H)':''}.`}</p>`;}
-  else if(mano)h+=`<div class="dos"><label class="cam"><span>Aerolínea</span><select id="mAl">${NOMAL.map(([n,c])=>`<option value="${c}">${esc(n)}</option>`).join('')}</select></label><label class="cam"><span>Número de vuelo (opcional)</span><input id="mNu" inputmode="numeric" maxlength="5" autocomplete="off"></label><label class="cam"><span>Hora de salida</span><input type="time" id="mHo"></label><label class="cam"><span>Destino</span><select id="mZo"><option value="nal">Dentro de Colombia</option><option value="int">Otro país</option></select></label></div><p class="ojo" id="mMal" hidden></p><div class="dos"><button type="button" class="btn pri" data-a="mOk">Usar este vuelo</button><button type="button" class="btn" data-a="mNo">Volver a la lista</button></div>`;
+const marca=v=>v.est?`<em class="es ${v.est.k}">${esc(v.est.t)}</em>`:'';
+const fte=()=>`<p class="nota">Salidas de <a href="${URLT}" target="_blank" rel="noopener">El Dorado (OPAIN)</a>${TAB.act?', '+hace():''}.</p>${TAB.act&&viejo()>20&&!TAB.mal?'<p class="ojo">Estos datos ya tienen un rato. Confirma la sala en las pantallas.</p>':''}`;
+function lista(){const L=busca(S.q),h=L.slice(0,80).map(v=>`<li><button type="button" data-v="${esc(v.id)}"><b>${esc(v.n)}</b><span>${esc(v.ci||'Destino por confirmar')} · ${esc(v.al)}</span><time>${hm(v.dep)}${diaDe(v.dep)>diaDe(ahora())?' mañ.':''}</time><small>${v.gate?'Sala '+esc(v.gate):'Sala sin publicar'}${v.ter?' · Terminal '+v.ter:''}</small>${marca(v)}</button></li>`).join('');
+  return VUE===null?'<p class="nota">Trayendo las salidas de El Dorado…</p>':falla?`<p class="ojo">${esc(falla)} Mira tu vuelo en <a href="${URLT}" target="_blank" rel="noopener">la página del aeropuerto</a> y escribe los datos aquí, o elige la sala.</p>`:(h?`<ul class="vue">${h}</ul>`:'<p class="nota">Ese vuelo no está en el tablero de El Dorado. Revisa el número.</p>')+fte();}
+/* las salas que tienen vuelos en el tablero, con el próximo */
+function enUso(){const M=new Map();for(const v of VUE||[])if(v.sa&&v.est.k!=='can'&&!M.has(v.sa))M.set(v.sa,v);return M;}
+function salasTab(){const M=enUso();if(!M.size)return opSalas(S.sala);return [['AB','Internacionales, A y B'],['C','Nacionales, C'],['D','Nacionales, D'],['G','Terminal 2, G'],['H','Terminal 2, H']].map(([c,t])=>{const L=SALAS.filter(s=>s.ctl===c&&M.has(s.k));return L.length?`<optgroup label="${t}">${L.map(s=>{const v=M.get(s.k);return `<option value="${s.k}"${s.k===S.sala?' selected':''}>Sala ${s.k} · ${esc(v.n)} a ${esc(v.ci)}, ${hm(v.dep)}</option>`;}).join('')}</optgroup>`:'';}).join('');}
+/* v180: una pregunta a la vez. Lo contestado queda en un renglón que se puede tocar para cambiarlo */
+const PREG=['¿Cuál es tu vuelo?','¿Dónde estás?','¿Qué te falta hacer?'];
+const cabP=i=>`<p class="cu">Pregunta ${i+1} de 3</p><h2 tabindex="-1">${PREG[i]}</h2>`;
+const hecho=(i,a,b,x)=>`<button type="button" class="hecho" data-en="${i}"><i aria-hidden="true">✓</i><span><small>${a}</small><b>${b}</b>${x?`<small>${x}</small>`:''}</span><em>Cambiar</em></button>`;
+function ir(k,foco=true){S.en=k;pDest();pIni();pAj();todo();if(foco){const h=k<3?$(['sDest','sIni','sAj'][k]).querySelector('h2'):$('sRes').querySelector('.irya');if(h){h.focus({preventScroll:true});(k<3?h.closest('section'):$('sRes')).scrollIntoView({behavior:'smooth',block:'start'});}}}
+function avVuelo(v){const s=v.sa,F=accesoDe(v),ot=(v.n+' '+v.gate);let h='';
+  if(v.est&&v.est.k==='can')h+=`<p class="ojo mal">El Dorado muestra este vuelo como cancelado. Habla con ${esc(v.al)} antes de ir a la sala.</p>`;
+  if(v.op&&v.prog&&Math.abs(v.dep-v.prog)>=300)h+=`<p class="ojo">Estaba programado a las ${hm(v.prog)} y ahora sale a las ${hm(v.dep)}. La hora puede volver a cambiar.</p>`;
+  if(v.op&&!v.gate&&!S.sala)h+=`<p class="ojo">El Dorado todavía no publica la sala de este vuelo. Por ahora te llevo a las ${ZT[F]}, ${v.z==='int'?'de donde salen los vuelos internacionales':usual(v)?'de donde salen hoy otros vuelos de '+esc(v.al):'que es lo usual para '+esc(v.al)}. Cuando la publiquen, te aviso y cambio la ruta.</p>`;
+  if(v.op&&v.gate&&!s&&!S.sala)h+=`<p class="ojo">El Dorado publica la sala ${esc(v.gate)}, que no está en este mapa. Te llevo a las ${ZT[F]}: sigue los letreros desde ahí.</p>`;
+  if(v.raro)h+=`<p class="ojo">La sala publicada (${esc(v.gate)}) no es la usual para un vuelo ${v.z==='int'?'internacional':'nacional'}${v.ter?' de la Terminal '+v.ter:''}. Confírmala en las pantallas.</p>`;
+  if(!v.op&&!S.sala)h+=`<p class="ojo">Este vuelo no viene del tablero. Mientras miras la sala en las pantallas, te llevo a las ${ZT[F]}.</p>`;
+  return h;}
+function pDest(){const v=S.v,e=$('sDest');
+  if(S.en>0&&(v||S.sala)){const n=S.modo==='sala';e.className='tarj lista';e.innerHTML=hecho(0,n?'Vas a':`Tu vuelo${v.est?' · '+esc(v.est.t):''}`,n?'Sala '+esc(S.sala):esc(v.n+(v.ci?' a '+v.ci:'')),n?S.hora?'El vuelo sale a las '+hm(conHora(S.hora)):'':`Sale a las ${hm(dep()||v.dep)}${cuando(dep()||v.dep)} · ${S.sala?'Sala '+esc(v.sa===S.sala?v.gate:S.sala):v.gate?'Sala '+esc(v.gate):'Sala sin publicar'} · Terminal ${terDe(v)}`)+(n?'':avVuelo(v)+(v.op?fte():`<label class="cam"><span>Sala</span><select id="fSala"><option value="">Todavía no la sé</option>${opSalas(S.sala,c=>v.z==='int'?c==='AB':c!=='AB')}</select></label>`));return;}
+  e.className='tarj';let h=cabP(0)+seg('modo',[['vuelo','Buscar mi vuelo'],['sala','Elegir una sala']],S.modo);
+  if(S.modo==='sala')h+=`<label class="cam"><span>Sala</span><select id="fSala"><option value="">Elige la sala</option>${salasTab()}</select></label>${enUso().size?'<p class="nota">Son las salas que tienen vuelos en el tablero de El Dorado.</p>':`<label class="cam"><span>Hora de salida del vuelo (opcional)</span><input type="time" id="fHora" value="${esc(S.hora)}"></label>`}<button type="button" class="btn pri" data-a="sig0"${S.sala?'':' disabled'}>Seguir</button>`;
+  else if(mano)h+=`<div class="dos"><label class="cam"><span>Aerolínea</span><select id="mAl">${NOMAL.map(([n,c])=>`<option value="${c}">${esc(n)}</option>`).join('')}</select></label><label class="cam"><span>Número de vuelo (opcional)</span><input id="mNu" inputmode="numeric" maxlength="5" autocomplete="off"></label><label class="cam"><span>Hora de salida</span><input type="time" id="mHo"></label><label class="cam"><span>Tipo de vuelo</span><select id="mZo"><option value="nal">Nacional</option><option value="int">Internacional</option></select></label></div><p class="ojo" id="mMal" role="alert" hidden></p><div class="dos"><button type="button" class="btn pri" data-a="mOk">Usar este vuelo</button><button type="button" class="btn" data-a="mNo">Volver a la lista</button></div>`;
   else h+=`<label class="cam"><span>Busca por número, ciudad o aerolínea</span><input id="fQ" type="search" value="${esc(S.q)}" placeholder="AV 9427, Cali, LATAM…" autocomplete="off" enterkeyhint="search"></label><div id="lis">${lista()}</div><button type="button" class="lig" data-a="mano">Mi vuelo no aparece</button>`;
   e.innerHTML=h;}
 const ENT=[['Terminal 1, piso 2 (salidas)',/^T1:\d+:2/],['Terminal 1, piso 1 (llegadas)',/^T1:\d+:1/],['Terminal 2',/^T2/]];
@@ -75,17 +85,23 @@ function avisoTer(){const F=finDe();if(!F)return'';const t=esT2(F.ctl)?2:1,o=3-t
   if(S.pta[1]!==String(t))return `<p class="ojo">Tu ${S.modo==='sala'?'sala queda en':'vuelo sale de'} la Terminal ${t} y esa puerta es de la Terminal ${o}. La ruta incluye el bus gratis entre las dos.</p><button type="button" class="btn" data-a="ter">Voy directo a la Terminal ${t}</button>`;
   return puesta===t?`<p class="nota">Puse la Puerta ${S.pta.split(':')[1]} de la Terminal ${t} porque ${S.modo==='sala'?'tu sala queda allí':'tu vuelo sale de allí'}. Si ya estás en la Terminal ${o}, elige tu puerta y te muestro cómo pasar.</p>`:'';}
 let GP={est:'',txt:'',v:null,p:null,sigue:null};
-function pIni(){const e=$('sIni');let h='<h2>¿Dónde estás?</h2>'+seg('ini',[['puerta','En una puerta'],['mapa','Marcar en el mapa'],['gps','Usar mi GPS']],S.ini);
+function pIni(){const e=$('sIni');e.hidden=S.en<1;e.className='tarj'+(S.en>1?' lista':'');
+  if(S.en>1){const q=PL.entradas.find(q=>q[0]===S.pta);e.innerHTML=hecho(1,'Estás en',S.ini==='puerta'?`Puerta ${S.pta.split(':')[1]}, Terminal ${S.pta[1]}`:S.pto?S.ini==='gps'?'Tu ubicación por GPS':'El punto que marcaste':'Falta decir dónde',S.ini==='puerta'&&q?esc(q[1].split(' · ')[1]||''):S.pto?nomPiso(nivel(S.pto.y),S.pto.x>T2X):'')+avisoTer();ACO.on&&ACO.modo==='perdido'&&ACO.pinta();return;}
+  let h=cabP(1)+seg('ini',[['puerta','En una puerta'],['mapa','Marcar en el mapa'],['gps','Usar mi GPS']],S.ini);
   if(S.ini==='puerta')h+=`<label class="cam"><span>Puerta por la que entras</span><select id="fPta">${ENT.map(([t,r])=>`<optgroup label="${t}">${PL.entradas.filter(q=>r.test(q[0])).map(q=>`<option value="${q[0]}"${q[0]===S.pta?' selected':''}>Puerta ${q[0].split(':')[1]} · ${esc(q[1].split(' · ')[1]||'')}</option>`).join('')}</optgroup>`).join('')}</select></label><p class="nota">El número está encima de cada puerta. Cada piso tiene su propia numeración.</p>`+avisoTer();
   else if(S.ini==='mapa')h+=`<p class="nota">${S.pto?'Listo. Si no quedó bien, elige el piso y toca otra vez el mapa.':'Elige el piso y toca el mapa en el punto donde estás. Guíate por las tiendas y las salas cercanas.'}</p><button type="button" class="btn" data-a="alMapa">Ir al mapa</button>`;
   else h+=`${GP.txt?`<p class="${GP.est==='mal'?'ojo':'nota'}" role="status">${GP.txt}</p>`:'<p class="nota">El GPS se usa solo en este teléfono: no se guarda ni se envía. Bajo techo puede fallar por varios metros y no sabe en qué piso estás.</p>'}<div class="dos"><button type="button" class="btn${GP.p?'':' pri'}" data-a="gps"${GP.est==='busca'?' disabled':''}>${GP.est==='busca'?'Buscando…':GP.p?'Buscar otra vez':'Encontrar mi ubicación'}</button>${GP.p?`<button type="button" class="btn" data-a="alMapa">Corregir en el mapa</button>`:''}</div>${GP.p?`<div><span class="eti">¿En qué piso estás?</span>${seg('piso',GP.pisos.map(k=>[k,nomPiso(k,GP.p.x>T2X)]),S.pto?nivel(S.pto.y):-1)}</div>`:''}`;
+  h+=`<button type="button" class="btn pri" data-a="sig1"${iniDe()?'':' disabled'}>Seguir</button>`;
   e.innerHTML=h;}
-function pAj(){const int=S.modo==='sala'?/^[AB]/.test(S.sala):S.v&&S.v.z==='int',e=$('sAj');e.hidden=!(S.v||S.modo==='sala'&&S.sala);const ab=e.querySelector('details')?.open;
-  e.innerHTML=`<label class="chk"><input type="checkbox" id="cMal"${S.mal?' checked':''}>Tengo que pasar por el mostrador (maleta o pasabordo)</label>${int?`<label class="chk"><input type="checkbox" id="cBio"${S.bio?' checked':''}>Estoy inscrito en Biomig (migración con el iris o la cara)</label>`:''}
+function pAj(){const int=S.modo==='sala'?/^[AB]/.test(S.sala):S.v&&S.v.z==='int',e=$('sAj');e.hidden=S.en<2;e.className='tarj'+(S.en>2?' lista':'');
+  if(S.en>2){e.innerHTML=hecho(2,'Antes de la sala',S.mal?'Pasas por el mostrador':'Vas directo a los controles',(int?S.bio?'Migración por Biomig · ':'Migración por ventanilla · ':'')+(S.min!==''?S.min+' min de fila':S.fila==='lle'?'aeropuerto lleno':'día normal'));return;}
+  const ab=e.querySelector('details')?.open;
+  const sn=(id,t,v)=>`<div><span class="pre">${t}</span>${seg(id,[['1','Sí'],['','No']],v?'1':'')}</div>`;
+  e.innerHTML=cabP(2)+sn('mal','¿Tienes que entregar maleta o recoger el pasabordo en el mostrador?',S.mal)+(int?sn('bio','¿Estás inscrito en Biomig, la migración con el iris o la cara?',S.bio):'')+`
   <details class="mas"${ab?' open':''}><summary>Filas y paso: ${S.min!==''?S.min+' min de fila':S.fila==='lle'?'aeropuerto lleno':'día normal'}, paso ${{tra:'tranquilo',nor:'normal',rap:'rápido'}[S.paso]}</summary><div>
   <div><span class="eti">¿Cómo están las filas?</span>${seg('fila',[['nor','Día normal'],['lle','Muy lleno']],S.min!==''?'':S.fila)}</div>
   <label class="cam"><span>O escribe los minutos que publica El Dorado para tu acceso</span><input type="number" id="fMin" min="0" max="240" inputmode="numeric" value="${esc(S.min)}"></label><a class="lig" href="https://eldorado.aero/informacion-en-tiempo-real/tiempo-en-filas" target="_blank" rel="noopener">Ver el tiempo en filas de El Dorado</a>
-  <div><span class="eti">¿A qué paso caminas?</span>${seg('paso',[['tra','Tranquilo'],['nor','Normal'],['rap','Rápido']],S.paso)}</div></div></details>`;}
+  <div><span class="eti">¿A qué paso caminas?</span>${seg('paso',[['tra','Tranquilo'],['nor','Normal'],['rap','Rápido']],S.paso)}</div></div></details><button type="button" class="btn pri" data-a="sig2">Ver mi ruta</button>`;}
 
 /* ---------- ruta ---------- */
 let RU=null,sel=-1,listoRed=false;
@@ -150,7 +166,7 @@ function calcula(){sel=-1;RU=null;const F=finDe(),i=iniDe();PLANO.ini=i;PLANO.fi
   const L=Object.keys(OPC).filter(k=>O[k]);if(!L.length){RU={O:null};PLANO.ruta=null;return;}
   if(!O[S.op])S.op=L[0];RU={O,L,F};}
 const dep=()=>S.modo==='vuelo'&&S.v?conHora(S.hora,S.v.dep0)||null:conHora(S.hora);
-function pRes(){const e=$('sRes'),s=$('sPasos'),F=finDe();s.innerHTML='';
+function pRes(){const e=$('sRes'),s=$('sPasos'),F=finDe();s.innerHTML='';if(S.en<3){e.innerHTML='';pinta();return;}
   if(!F){e.innerHTML='';pinta();return;}
   if(!listoRed){e.innerHTML='<p class="tarj">Preparando el mapa…</p>';return;}
   if(!iniDe()){e.innerHTML='<p class="tarj">Falta decir dónde estás para trazar la ruta.</p>';pinta();return;}
@@ -161,7 +177,7 @@ function pRes(){const e=$('sRes'),s=$('sPasos'),F=finDe();s.innerHTML='';
     h+=`<div class="hora ${c}"><p class="g">Empieza a ir a tu sala a las</p><div class="h">${hm(H.a)}</div><p class="est">${m}${cuando(H.a)?' Es la hora'+cuando(H.a)+'.':''}</p><dl><dt>A más tardar</dt><dd>${hm(H.b)}</dd><dt>El recorrido con filas toma</dt><dd>${dura(R.min)}</dd>${H.ci?`<dt>Cierra el mostrador${F.cd==='JA'||F.cd==='AV'?'':' (aprox.)'}</dt><dd>${hm(H.ci)}</dd>`:''}<dt>Conviene estar en la sala</dt><dd>${hm(H.sala)}</dd><dt>Cierran la puerta (aprox.)</dt><dd>${hm(H.puerta)}</dd><dt>Sale el vuelo</dt><dd>${hm(d)}</dd></dl><p class="nota">El Dorado pide estar en el aeropuerto desde las ${hm(H.llega)} (${F.int?3:2} horas antes). Las filas son un cálculo: si puedes, sal con más tiempo.</p></div>`;}
   else h+=`<div class="hora"><p class="g">El recorrido con filas toma</p><div class="h">${dura(R.min)}</div><p class="nota">Escribe la hora de salida del vuelo y te digo a qué hora empezar.</p></div>`;
   h+=`<div class="rutas" role="group" aria-label="Opciones de ruta">${L.map(k=>{const r=O[k],q=d&&horas(r,d);return `<button type="button" data-op="${k}" aria-pressed="${k===S.op}"><b>${OPC[k]}</b><small>${k==='dir'?(O.plana?'No tiene escaleras':'Usa escaleras'):k==='sin'?'Usa ascensor':esc((r.P.find(p=>p.ic==='☕'||p.ic==='🚻')||{}).tx||'')} · ${r.m} m caminando</small><em>${dura(r.min)}${q?`<i>desde ${hm(q.a)}</i>`:''}</em></button>`;}).join('')}</div>`;
-  h+='<button type="button" class="btn pri ir3d" data-a="tres">🚶 Recorrer esta ruta en 3D</button>';
+  h='<button type="button" class="btn pri irya" data-a="ya">▶ Empezar a guiarme</button>'+h+'<button type="button" class="btn ir3d" data-a="tres">🚶 Recorrer esta ruta en 3D</button>';
   if(!O.plana&&!O.sin)h+='<p class="ojo" style="margin-top:8px">No encontré una ruta sin escaleras hasta allá. Pide ayuda en el mostrador de tu aerolínea o en información.</p>';
   if(!F.cd&&S.mal)h+='<p class="nota" style="margin-top:8px">Para contar el mostrador, elige tu vuelo en vez de una sala.</p>';
   e.innerHTML=h;
@@ -197,25 +213,27 @@ function ubica(c){if(S.ini!=='gps')return;const [x,z]=UBI.deLL(c.latitude,c.long
   PLANO.gps={x,z,r};S.pto={x:RED.x(q.n),z:RED.z(q.n),y:RED.y(q.n),t:'Aquí estás'};pIni();todo();}
 
 /* ---------- botones ---------- */
-function elige(v){S.v=v;S.sala='';S.hora=h24(v.dep);S.op='dir';mano=false;acomoda();pDest();pAj();todo();}
+function elige(v){S.v=v;S.sala=v.sa||'';if(S.en<1)S.en=1;S.hora=h24(v.dep);S.op='dir';mano=false;acomoda();pDest();pIni();pAj();todo();}
 $('col').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const sg=b.closest('[data-seg]'),a=b.dataset.a;
   if(sg){const k=b.dataset.k,c=sg.dataset.seg;
     if(c==='modo'){if(S.modo===k)return;S.modo=k;S.sala='';if(k==='sala')S.hora='';else if(S.v)S.hora=h24(S.v.dep);puesta=0;acomoda();if(!finDe()&&S.ini==='puerta')pIni();pDest();pAj();todo();}
     else if(c==='ini'){if(S.ini===k)return;S.ini=k;puesta=0;S.pto=null;GP={est:'',txt:'',p:null};PLANO.gps=null;aviso('');pIni();todo();if(k==='mapa')marcar();}
     else if(c==='piso'){const q=GP.V.find(q=>nivel(q.y)===+k);S.pto={x:RED.x(q.n),z:RED.z(q.n),y:RED.y(q.n),t:'Aquí estás'};pIni();todo();}
-    else{S[c]=k;if(c==='fila')S.min='';guarda();pAj();todo();}
+    else{S[c]=c==='mal'||c==='bio'?k==='1':k;if(c==='fila')S.min='';guarda();pAj();todo();}
     const f=document.querySelector(`[data-seg=${c}] [data-k="${k}"]`);if(f)f.focus({preventScroll:true});return;}
-  if(b.dataset.v){const v=VUE.find(q=>q.id===b.dataset.v);v.dep0=v.dep;elige(v);const f=$('fHora');if(f)f.focus({preventScroll:true});}
+  if(b.dataset.v){const v=VUE.find(q=>q.id===b.dataset.v);v.dep0=v.dep;elige(v);ir(1);}
   else if(b.dataset.op){S.op=b.dataset.op;sel=-1;pRes();document.querySelector(`[data-op=${S.op}]`).focus({preventScroll:true});}
-  else if(a==='otro'){S.v=null;S.sala='';S.hora='';puesta=0;pDest();pIni();pAj();todo();}
+  else if(b.dataset.en){const k=+b.dataset.en;if(k===0){S.v=null;S.sala='';S.hora='';puesta=0;}ir(k);}
+  else if(a==='sig0'||a==='sig1'||a==='sig2')ir(+a[3]+1);
+  else if(a==='ya')ACO.abre();
   else if(a==='mano'||a==='mNo'){mano=a==='mano';pDest();}
-  else if(a==='mOk'){const cd=$('mAl').value,t=conHora($('mHo').value),m=$('mMal');if(!t){m.textContent='Falta la hora de salida.';m.hidden=false;$('mHo').focus();return;}const nu=$('mNu').value.replace(/\D/g,''),al=NOMAL.find(q=>q[1]===cd)[0];elige({id:'mano',n:nu?cd+' '+nu:'Tu vuelo',cd,al,ci:'',z:$('mZo').value,dep:t});}
+  else if(a==='mOk'){const cd=$('mAl').value,t=conHora($('mHo').value),m=$('mMal');if(!t){m.textContent='Falta la hora de salida.';m.hidden=false;$('mHo').focus();return;}const nu=$('mNu').value.replace(/\D/g,''),al=NOMAL.find(q=>q[1]===cd)[0];elige({id:'mano',n:nu?cd+' '+nu:'Tu vuelo',cd,al,ci:'',z:$('mZo').value,dep:t});ir(1);}
   else if(a==='ter'){acomoda();todo();$('fPta').focus({preventScroll:true});}
   else if(a==='tres')TRES.abre(RU.O[S.op]);else if(a==='gps')gps();else if(a==='alMapa')marcar();});
 $('col').addEventListener('input',e=>{if(e.target.id==='fQ'){S.q=e.target.value;$('lis').innerHTML=lista();}});
 $('col').addEventListener('change',e=>{const t=e.target,i=t.id;
-  if(i==='fSala'){S.sala=t.value;acomoda();S.modo==='vuelo'&&pDest();pAj();todo();}else if(i==='fHora'){S.hora=t.value;pRes();}else if(i==='fPta'){S.pta=t.value;ptaDe[S.pta[1]]=S.pta;puesta=0;guarda();pIni();$('fPta').focus({preventScroll:true});todo();}
-  else if(i==='cMal'||i==='cBio'){S[i==='cMal'?'mal':'bio']=t.checked;guarda();todo();}else if(i==='fMin'){S.min=t.value===''?'':String(Math.max(0,Math.min(240,Math.round(+t.value)||0)));pAj();todo();}});
+  if(i==='fSala'){S.sala=t.value;const v=S.modo==='sala'&&enUso().get(S.sala);if(v)S.hora=h24(v.dep);acomoda();pDest();pAj();todo();$('fSala')?.focus({preventScroll:true});}else if(i==='fHora'){S.hora=t.value;pRes();}else if(i==='fPta'){S.pta=t.value;ptaDe[S.pta[1]]=S.pta;puesta=0;guarda();pIni();$('fPta').focus({preventScroll:true});todo();}
+  else if(i==='fMin'){S.min=t.value===''?'':String(Math.max(0,Math.min(240,Math.round(+t.value)||0)));pAj();todo();}});
 $('pisos').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){const t2=b.dataset.t==='2',R=PLANO.ruta,L=R?R.filter(p=>p.x>T2X===t2):[];PLANO.niv=L.length?nivel(L[0].y):t2?0:2;PLANO.encuadra(L.length?L:t2?[{x:11150,z:250},{x:13300,z:560}]:[{x:-50,z:-150},{x:8300,z:3100}]);}else PLANO.niv=+b.dataset.k;pPisos();};
 document.querySelector('.zoom').onclick=e=>{const z=e.target.closest('button')?.dataset.z;if(z==='0'){sel=-1;pinta();}else if(z)PLANO.acerca(z==='1'?1.5:1/1.5);};
 const irA=i=>{sel=i;ver();pPisos();pGuiado();};
@@ -231,4 +249,4 @@ const reloj=()=>{$('reloj').textContent=hm(ahora());};reloj();setInterval(()=>{r
 function pResHora(){const y=document.querySelector('#sRes .hora');if(!y)return;const s=sel,g=PLANO.niv;const t=document.createElement('div');const R=RU.O[S.op],d=dep(),H=horas(R,d),n=ahora(),fal=(H.a-n)/60,tar=(H.b-n)/60;t.textContent=d<n?'Ese vuelo ya debió salir. Revisa la hora.':tar<0?'Vas muy justo. Ve directo y avísale ya al personal de tu aerolínea.':fal<=0?'Ya es hora de ir a la sala.':'Te quedan '+dura(fal)+'.'+(cuando(H.a)?' Es la hora'+cuando(H.a)+'.':'');y.className='hora '+(d<n||tar<0?'mal':fal<=0?'ya':'');const p=y.querySelector('.est');if(p.textContent!==t.textContent)p.textContent=t.textContent;}
 pDest();pIni();pAj();pinta();trae();
 setTimeout(()=>RED.abre().then(()=>{listoRed=true;todo();}).catch(()=>{$('sRes').innerHTML='<p class="ojo">Este navegador es muy antiguo para trazar la ruta. Actualízalo o usa otro.</p>';}),60);
-window.__guiaP={TRES,indica,S,RED,PLANO,UBI,elige,ubica,horas,get RU(){return RU;},get VUE(){return VUE;},todo,irA};
+window.__guiaP={TRES,ACO,TAB,pon,ir,validaT,deTablero,indica,S,RED,PLANO,UBI,elige,ubica,horas,get RU(){return RU;},get VUE(){return VUE;},todo,irA};
