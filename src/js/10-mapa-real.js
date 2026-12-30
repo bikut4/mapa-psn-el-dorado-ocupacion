@@ -302,7 +302,7 @@ function applyBgUI(){
   const F=FONDOS[on?PR.bg:PR.tipo],ae=esAerea();
   if(on)$('attrib').textContent=F.cred;
   $('bgNota').textContent=on?F.nota:'El botón «Ver fondo» prende: '+F.nom+'.';
-  if(on&&esAerea()&&LAY.obra!==false)$('attrib').textContent+=' · PSN 62–68: dibujo con el plano de la AIP';
+  if(on&&(PR.bg==='pl'||(esAerea()||PR.bg==='sat')&&LAY.obra!==false))$('attrib').textContent+=' · PSN 62–68: losas de '+(PR.bg==='sat'?'la ortoimagen Bogotá 2025 © SDP / IDECA – UAECD, CC BY 4.0,':'esa foto,')+' retocadas, y pintura según el plano de la AIP';
   limpiaUI();
   /* v149: con la aérea se puede acercar hasta unos 6 cm por punto de pantalla */
   kMax=ae&&window.__geoOn?8:2.5;if(cam.k>kMax){cam.k=kMax;camPinta();}

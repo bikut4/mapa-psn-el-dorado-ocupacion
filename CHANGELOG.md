@@ -1,5 +1,12 @@
 # Historial
 
+## v173 — Las PSN 62 a 68, terminadas en todas las vistas
+- **La plataforma 62–68 ya se ve terminada** en el mapa con foto (todas las versiones y Satélite), en Tiempo real y en la Simulación 3D, con el piso
+  real: son las losas de la foto de 2025, sin la maquinaria ni las barreras de la obra. Los ejes, límites, barras y números son los del plano de la AIP.
+- **Bordes completos**: la vía junto a la 65, el lote de equipos del sur y el acceso en asfalto del suroccidente. Se quitó un edificio que ya no existe y
+  que aparecía encima de la 64, y los carros parqueados sobre ese acceso.
+- **Supuesto**: el eje punteado de la vía entre la 65 y Puente Aéreo, y la textura donde en 2025 todavía había tierra.
+
 ## v172 — La operación de ahora, en la Simulación 3D
 - **Botón «🔴 Ahora»** en la Simulación 3D y en Plataforma: muestra el aeropuerto en este momento con los mismos datos de Tiempo real, sigue el reloj de
   Bogotá y se actualiza solo. Desde Tiempo real se entra con «🎮 Ver en 3D». Dice de qué hora es la última señal y cuántos aviones están en la PSN
