@@ -205,8 +205,10 @@ if(PAGINA==='sim')window.__serv=(function(){
           l2={x:p[0],z:p[1],h:p[2],e:en.e,P:[...en.P,...Q.reverse(),[p[0]+w[0]*5,p[1]+w[1]*5],[p[0],p[1]]],rec:0,ade:1,v:t.v};}
         else{const p=pu(t.i);l={x:p[0],z:p[1],h:p[2],e:en.e,P:[...en.P,[t.s.x-OX,t.s.y-OZ],[p[0],p[1]]],rec:0};}
     return[l,l2];}
-  const DEP=async()=>new Promise(r=>setTimeout(r,0));
-  async function programa(){const tk=++TOK;LISTA=false;LKO=V.ops;indice();vedaArma();pqArma();FLO=[];for(const p of PUES){p.o=null;p.x0=null;p.no=null;}limpiaX();YA.clear();SEG=new Map();TS=[...new Set(V.ops.map(o=>o.tr.T))];const TA=[];EST={tareas:0,sin:0,tarde:0,espera:0};let ul=performance.now();const cede=async()=>{if(performance.now()-ul>(V.juega?5:14)){await DEP();ul=performance.now();}return tk===TOK&&V.ops===LKO;};
+  /* v170: mientras se reproduce o se mueve la cámara, trabaja un rato corto después de cada cuadro; antes llenaba todo el tiempo libre y la
+     imagen iba a saltos el primer minuto. Quieto, sigue de largo */
+  const OCU=()=>!document.hidden&&(V.juega||window.__sim&&__sim.tocando),DEP=async()=>new Promise(r=>OCU()?requestAnimationFrame(()=>setTimeout(r,0)):setTimeout(r,0));
+  async function programa(){const tk=++TOK;LISTA=false;LKO=V.ops;indice();vedaArma();pqArma();FLO=[];for(const p of PUES){p.o=null;p.x0=null;p.no=null;}limpiaX();YA.clear();SEG=new Map();TS=[...new Set(V.ops.map(o=>o.tr.T))];const TA=[];EST={tareas:0,sin:0,tarde:0,espera:0};let ul=performance.now();const cede=async()=>{if(performance.now()-ul>(OCU()?7:14)){await DEP();ul=performance.now();}return tk===TOK&&V.ops===LKO;};
     for(const z of V.parq){const e=z.e,q=TY.dim(e.modelo,e.cat),s=TY.SITIO(z.psn,q);for(const t of tareas(z,q,e.modelo,e.cat))TA.push({...t,z,q,s});}
     /* tractores: el que empuja llega antes y vuelve cuando suelta el avión; el que recibe a un avión remolcado lo espera en la calle */
     for(const o of V.ops){const v=o.tr,T=v.T,q=T.q,F=TY.IF;if(o.k!=='L'&&q.L>18){let f=0;for(let i=0;i<=T.n;i++)if([F.empuje,F.hala,F.remolque].includes(T.f[i]))f=i;const psn=o.k==='T'&&o.de0?o.psn:o.psn;TA.push({k:'tractor',emp:o,psn,q,s:TY.SITIO(psn,q),a:v.t0-300,b:TY.hora(v,f,1)+25,i:f,v});}
@@ -216,7 +218,14 @@ if(PAGINA==='sim')window.__serv=(function(){
     const T0=(V.T||0)-3600,or=t=>(t.a>=T0?t.a:t.a+1e5)-(t.k==='tractor'?2400:t.k==='bus'?2000:0);TA.sort((a,b)=>or(a)-or(b));EST.tareas=TA.length;FIJ=[];CAM.clear();const vis=new Set();for(const t of TA)if(t.z){const k=t.k+t.z.psn+t.z.e.modelo+t.z.e.cat;if(vis.has(k))continue;vis.add(k);if(!(await cede()))return;const l=lugar(t.z.psn,t.q,t.k,t.fw,t.de,t.h,t.s);if(l){FIJ.push(capsu(l,t.k));camino_(l.P,t.k==='bus'?5.2:t.k==='mula'||t.k==='dolly'?4.3:3.8);}}
     for(const t of TA)if(t.k==='tractor'){if(!(await cede()))return;const L=remol(t);if(L){camino_(L[0].P,3.8);camino_(L[1].P,3.8);}}
     for(const s of SITIOS){const q=s.q;if(q.L>18)for(const e of [0,5,-5]){if(!(await cede()))return;const l=lugar(s.id,q,'tractor',q.nariz+8.3,e,0,{x:s.x+OX,y:s.z+OZ,h:s.h});if(l){camino_(l.P,3.8);break;}}}
-    for(const t of TA){if(!(await cede()))return;const psn=t.psn||t.z.psn,q=t.q,n=q.nariz;let l,l2;
+    /* v170: en teléfono y tableta solo se arman las tres horas que siguen a la que se ve; el resto, a medida que avanza la hora. Si se salta
+       a otra hora, se empieza de nuevo por ahí */
+    let HA=T0+3600+10800;const TOCA=matchMedia('(pointer:coarse)').matches&&!window.__ven;
+    for(const t of TA){if(!(await cede()))return;
+      if(TOCA&&or(t)>HA){if(!(await repasa(cede)))return;if(tk!==TOK)return;LISTA=true;window.__sim&&__sim.pide();
+        while(V.T>=T0&&V.T<HA-7200){await new Promise(r=>setTimeout(r,1000));if(tk!==TOK||V.ops!==LKO)return;}
+        if(V.T<T0||V.T>HA+1800)return programa();HA=V.T+10800;LISTA=false;if(or(t)>HA)HA=or(t);ul=performance.now();}
+      const psn=t.psn||t.z.psn,q=t.q,n=q.nariz;let l,l2;
       if(t.k!=='tractor'){l=l2=lugar(psn,q,t.k,t.fw,t.de,t.h,t.s);}
       else{const L=remol(t);if(!L){falla('sitio tractor '+psn);continue;}[l,l2]=L;}
       if(!l){falla('sitio '+t.k+' '+psn);continue;}
@@ -224,9 +233,9 @@ if(PAGINA==='sim')window.__serv=(function(){
       /* el vehículo libre más cercano o, si ninguno puede, otro de su puesto. Ida, trabajo y vuelta se planean juntos: si no hay
          cómo volver a su zona sin estorbar, no sale */
       const co=RED.comp[RED.ED[l.e][0]],LI=FLO.filter(f=>f.k===t.k&&f.c===co).map(f=>({f,l:hip(f.home.x-l.x,f.home.z-l.z)})).sort((a,b)=>a.l-b.l).slice(0,14);let ok=null,por='sin puesto comp'+co;
-      for(const m of [l,...otros]){for(const {f} of LI){ok=plan(f,t,m,otros.length?m:l2);if(ok)break;}if(ok){l=m;break;}}
-      if(!ok)for(let n=0;n<3&&!ok;n++){let b=null;for(const p of PUES){if(p.o||p.c!==co||p.x0===t||(t.k==='bus')!==!!p.bus)continue;const d=hip(p.x-l.x,p.z-l.z)+p.m;if(b&&d>=b.d)continue;if(p.no&&p.no[t.k])continue;const h=hogar(p,t.k);if(!p.bus&&!cabe(h,t.k)){(p.no=p.no||{})[t.k]=1;continue;}b={d,p,h};}if(!b)break;por='sin turno '+t.k;
-        const f={k:t.k,c:co,home:b.h,oc:[],tr:[],n:FLO.length};for(const m of [l,...otros]){ok=plan(f,t,m,otros.length?m:l2);if(ok){l=m;break;}}if(ok){b.p.o=f;f.pu=b.p;FLO.push(f);camino_(b.h.ent,2.6);camino_(b.h.sal,2.6);quieto(capsu(b.h,t.k),-1e9,1e9,f.n);}else b.p.x0=t;}
+      for(const m of [l,...otros]){for(const {f} of LI){ok=await plan(f,t,m,otros.length?m:l2,cede);if(ok)break;}if(ok){l=m;break;}}
+      if(!ok)for(let n=0;n<3&&!ok;n++){let b=null;for(const p of PUES){if(p.o||p.c!==co||p.x0===t||(t.k==='bus')!==!!p.bus)continue;const d=hip(p.x-l.x,p.z-l.z)+p.m;if(b&&d>=b.d)continue;if(p.no&&p.no[t.k])continue;if(!(await cede()))return;const h=hogar(p,t.k);if(!p.bus&&!cabe(h,t.k)){(p.no=p.no||{})[t.k]=1;continue;}b={d,p,h};}if(!b)break;por='sin turno '+t.k;
+        const f={k:t.k,c:co,home:b.h,oc:[],tr:[],n:FLO.length};for(const m of [l,...otros]){ok=await plan(f,t,m,otros.length?m:l2,cede);if(ok){l=m;break;}}if(ok){b.p.o=f;f.pu=b.p;FLO.push(f);camino_(b.h.ent,2.6);camino_(b.h.sal,2.6);quieto(capsu(b.h,t.k),-1e9,1e9,f.n);}else b.p.x0=t;}
       if(!ok){falla(por);continue;}
       const {f,ida,vue}=ok;if(ida.b>t.a+60)EST.tarde++;EST.espera+=ida.es+vue.es;
       ida.tk=vue.tk=t;vue.casa=1;f.tr.push(ida);if(t.k==='tractor')f.tr.push({t:Math.max(ida.b,t.emp?t.v.t0:t.v.t0+t.i+150),b:t.emp?t.b-25:TY.fin(t.v),pega:t});f.tr.push(vue);f.tr.sort((a,b)=>a.t-b.t);f.oc.push([ida.t,vue.b+20]);
@@ -260,14 +269,15 @@ if(PAGINA==='sim')window.__serv=(function(){
   const enVia=(e1,p1,e2,p2)=>{const r=porRed(e1,p1,e2,p2);return r&&{P:derecha([p1,...r.P,p2],2.1),l:r.l};};
   const ocup=(f,a,b)=>f.oc.some(o=>o[0]<b&&o[1]>a);
   const alto=(r,l)=>{const T=r.c[r.c.length-1],p=enP(r,T);return{x:p[0],z:p[1],h:rumbo(r,T)};};
-  function plan(f,t,l,l2){const H=f.home,A=f.k,v=VEL[A],i=enVia(H.eb??H.e,H.b,l.e,l.P[0]),w=enVia(l2.e,l2.P[0],H.e,H.a);if(!i||!w)return null;
+  /* `cede` devuelve el turno a la página entre un intento y otro: un solo plan puede tardar más de un segundo */
+  async function plan(f,t,l,l2,cede){const H=f.home,A=f.k,v=VEL[A],i=enVia(H.eb??H.e,H.b,l.e,l.P[0]),w=enVia(l2.e,l2.P[0],H.e,H.a);if(!i||!w)return null;
     const PI=curva([...H.sal,...i.P.slice(1,-1),...l.P]),sa=reves(l2.P);if(l2.ade)sa.splice(0,2,sa[0],sa[1]);const PV=curva([...sa,...w.P.slice(1,-1),...H.ent]),L=TREN[A]?13:3.5;
     PI.c=suma(PI);const du=PI.c[PI.c.length-1]/(v*.62)+30;let ida=null;
-    for(const d of t.k==='tractor'?[0,-40,40,-90,90,-150,-220,-300,-400]:A==='bus'?[0,-15,15,-35,35,-60,60,90,-90,120,150,185,220,260,300,350,400,460,520,600]:[0,-25,25,-60,60,110,160,220,300,400,520,660]){const t0=t.a-du+d;if(ocup(f,t0,t.b)||t0<0&&t.a>0&&t0<-600)continue;const r=rueda(PI,Math.round(t0),v,{lento:22,sale:6,salvo:t.v,lar:3});if(!r||r.b>t.b-90)continue;r.rev=H.rev;if(choque(r,A,f.n,t.psn||t.z.psn))continue;if(t.k!=='tractor'){/* v159: el sitio que ocupa es con el rumbo con el que de verdad llega */const q=alto(r,l),S=capsu(q,A);if(choca([S],r.b,t.b,f.n)||barrido(S,r.b,t.b,t.v)||parado(S,r.b,t.b,t.z.psn)||A==='bus'&&TY.sepa([[S[0]+OX,S[1]+OZ,S[2]+OX,S[3]+OZ,S[4]]],t.s.c)<.8)continue;r.alto=q;}ida=r;break;}
+    for(const d of t.k==='tractor'?[0,-40,40,-90,90,-150,-220,-300,-400]:A==='bus'?[0,-15,15,-35,35,-60,60,90,-90,120,150,185,220,260,300,350,400,460,520,600]:[0,-25,25,-60,60,110,160,220,300,400,520,660]){const t0=t.a-du+d;if(ocup(f,t0,t.b)||t0<0&&t.a>0&&t0<-600)continue;if(!(await cede()))return null;const r=rueda(PI,Math.round(t0),v,{lento:22,sale:6,salvo:t.v,lar:3});if(!r||r.b>t.b-90)continue;r.rev=H.rev;if(choque(r,A,f.n,t.psn||t.z.psn))continue;if(t.k!=='tractor'){/* v159: el sitio que ocupa es con el rumbo con el que de verdad llega */const q=alto(r,l),S=capsu(q,A);if(choca([S],r.b,t.b,f.n)||barrido(S,r.b,t.b,t.v)||parado(S,r.b,t.b,t.z.psn)||A==='bus'&&TY.sepa([[S[0]+OX,S[1]+OZ,S[2]+OX,S[3]+OZ,S[4]]],t.s.c)<.8)continue;r.alto=q;}ida=r;break;}
     if(!ida)return null;
     /* el tractor que soltó el avión se aparta antes de que ese avión arranque */
     const TOPE=t.k==='tractor'&&t.emp&&t.emp.k==='S'?TY.hora(t.v,t.v.T.sale)-25:1e9;
-    for(let k=0;k<26;k++){const t1=Math.round(t.b+k*12);if(t1>TOPE)return null;if(k&&barrido(capsu(ida.alto||l2,A),t1-12,t1,t.v))return null;const r=rueda(PV,t1,v,{lento:14,sale:16,salvo:t.v,lar:L});if(!r)continue;if(l2.rec)r.rev=l2.rec;if(choque(r,A,f.n,t.psn||t.z.psn)||k&&choca([capsu(ida.alto||l2,A)],t.b,t1,f.n))continue;if(ocup(f,ida.t,r.b+20))return null;return{f,ida,vue:r};}
+    for(let k=0;k<26;k++){const t1=Math.round(t.b+k*12);if(t1>TOPE)return null;if(!(await cede()))return null;if(k&&barrido(capsu(ida.alto||l2,A),t1-12,t1,t.v))return null;const r=rueda(PV,t1,v,{lento:14,sale:16,salvo:t.v,lar:L});if(!r)continue;if(l2.rec)r.rev=l2.rec;if(choque(r,A,f.n,t.psn||t.z.psn)||k&&choca([capsu(ida.alto||l2,A)],t.b,t1,f.n))continue;if(ocup(f,ida.t,r.b+20))return null;return{f,ida,vue:r};}
     return null;}
   /* primero sale en reversa los metros por los que entró derecho */
   /* dos puestos vecinos no pueden montarse uno sobre otro con lo que mide cada vehículo */

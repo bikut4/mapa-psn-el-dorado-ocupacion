@@ -304,12 +304,12 @@ ${window.__post&&__post.hdr?'#define HDR\n':''}`,FAROS=TACT?6:14,COM=`#define FA
 uniform vec3 ojo,sol,luz,amb,hor,cen;uniform float nie,noche,seg;uniform sampler2D M1,AT,LU,F1,F2;uniform vec4 c1,c2;uniform highp sampler2DShadow SO;uniform mat4 ms;uniform vec4 MR;uniform vec4 pi1,pi2;uniform float txs,alc,solo;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*1.7+p.y*13.7);}
 float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ru(p);p=p*2.03+17.1;a*=.5;}return s;}
+${TACT?'/* v170: en teléfono y tableta, la mitad de capas de grano */float fb(vec2 p){return .66*ru(p)+.2775*ru(p*2.03+17.1);}':'float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ru(p);p=p*2.03+17.1;a*=.5;}return s;}'}
 /* raya de ancho w (m) cada c metros, suavizada según la distancia */
 float raya(float x,float c,float w){float f=fwidth(x),d=abs(fract(x/c+.5)-.5)*c;return clamp((w*.5+f*.5-d)/max(f,1e-4),0.,1.)*min(1.,w/max(f,1e-4))*(1.-smoothstep(c*.35,c*.9,f));}
 float filo(float d){float f=max(fwidth(d),1e-5);return 1.-smoothstep(.6,1.6,abs(d)/max(f,.0022));}
 vec3 cielo(vec3 d){float a=clamp(d.y,0.,1.);vec3 c=mix(hor,cen,pow(a,.45));float s=max(dot(d,sol),0.);return c+luz*(.10*pow(s,6.)+.30*pow(s,60.))*(1.-noche);}
-float som(vec3 w,vec3 n){vec4 q=ms*vec4(w+n*alc*.0016,1.);vec3 p=q.xyz*.5+.5;if(p.x<.004||p.y<.004||p.x>.996||p.y>.996||p.z>1.)return 1.;p.z-=.0006;float s=0.;for(int i=0;i<9;i++)s+=texture(SO,vec3(p.xy+vec2(i%3-1,i/3-1)*txs*1.1,p.z));vec2 e=abs(p.xy-.5)*2.;return mix(s/9.,1.,smoothstep(.85,.99,max(e.x,e.y)));}
+float som(vec3 w,vec3 n){vec4 q=ms*vec4(w+n*alc*.0016,1.);vec3 p=q.xyz*.5+.5;if(p.x<.004||p.y<.004||p.x>.996||p.y>.996||p.z>1.)return 1.;p.z-=.0006;float s=0.;${TACT?'for(int i=0;i<4;i++)s+=2.25*texture(SO,vec3(p.xy+(vec2(i&1,i>>1)-.5)*txs*1.5,p.z));':'for(int i=0;i<9;i++)s+=texture(SO,vec3(p.xy+vec2(i%3-1,i/3-1)*txs*1.1,p.z));'}vec2 e=abs(p.xy-.5)*2.;return mix(s/9.,1.,smoothstep(.85,.99,max(e.x,e.y)));}
 /* v164: con HDR el contraste y el color los pone 52a1 al final, una sola vez */
 #ifdef HDR
 #define GAM(x) pow(x,vec3(2.2))

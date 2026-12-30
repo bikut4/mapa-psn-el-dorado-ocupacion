@@ -324,7 +324,7 @@ if(EN_PLAT)(function(){
   function cuadro(w){
     raf=0;if(!JUEGA||!activa())return;
     const dt=Math.min(200,w-ult);
-    if(dt>=(TACTIL?32:15)){ult=w;T+=dt/1000*C.x;if(T>=DIA){T=DIA-1;para();}
+    if(dt>=(TACTIL&&!(window.__sim&&__sim.tocando)?31:15)){ult=w;T+=dt/1000*C.x;if(T>=DIA){T=DIA-1;para();}
       lienzo();if(w-ultTxt>450){ultTxt=w;muestra(false,true);}}
     if(JUEGA)raf=requestAnimationFrame(cuadro);
   }
