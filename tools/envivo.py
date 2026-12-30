@@ -1,4 +1,4 @@
-"""v83: foto en vivo de El Dorado con OpenSky (v97: y una segunda red, airplanes.live o adsb.fi).
+"""v83: foto en vivo de El Dorado con OpenSky (v97: y una segunda red, adsb.fi y adsb.lol).
 
 La corre el robot de GitHub (.github/workflows/envivo.yml) cada 5 minutos y deja
 envivo.json en la rama `envivo`. La aplicación lo lee y decide en qué PSN está
@@ -61,19 +61,20 @@ def opensky(hdr):
         vistos[icao] = {'icao': icao, 'cs': cs, 'lat': round(lat, 5), 'lon': round(lon, 5),
                         'vel': round((vel or 0) * 1.943844, 1), 'suelo': bool(suelo),
                         'visto': int(s[4] or ahora), 'alt': s[13] if s[13] is not None else s[7]}
+        if s[10] is not None:                              # v172: hacia dónde apunta, para dibujarlo mientras rueda
+            vistos[icao]['rumbo'] = round(s[10])
     return ahora, vistos
 
 
-RED2 = [  # v97: segunda red pública, en orden; se usa la primera que responda (todas de uso no comercial)
-    ('airplanes.live', 'https://api.airplanes.live/v2/point/4.7016/-74.1469/5'),
+RED2 = [  # v97: otras redes públicas; v172: se juntan todas. airplanes.live salió: desde agosto de 2026 su API es de pago
     ('adsb.fi', 'https://opendata.adsb.fi/api/v2/lat/4.7016/lon/-74.1469/dist/5'),
     ('adsb.lol', 'https://api.adsb.lol/v2/point/4.7016/-74.1469/5'),
 ]
 
 
 def red2_consulta():
-    """Usa la primera red que vea aviones en el aeropuerto; si ninguna ve, la primera que respondió."""
-    fallas, vacia = [], None
+    """v172: junta lo que ven todas las redes (antes, solo la primera que respondiera con aviones). Del avión que está en dos, la señal más nueva."""
+    fallas, hay, junta, ahora = [], [], {}, 0
     for nombre, url in RED2:
         try:
             r = airplanes_live(url)
@@ -81,11 +82,13 @@ def red2_consulta():
             fallas.append(nombre + ': ' + str(e)[:80])
             continue
         print(f'{nombre}: {len(r[1])} aviones en el aeropuerto ({r[2]} en la respuesta)')
-        if r[1]:
-            return (nombre, r[0], r[1])
-        vacia = vacia or (nombre, r[0], r[1])
-    if vacia:
-        return vacia
+        hay.append((nombre, len(r[1])))
+        ahora = max(ahora, r[0])
+        for ic, a in r[1].items():
+            if ic not in junta or a['visto'] > junta[ic]['visto']:
+                junta[ic] = a
+    if hay:
+        return (' + '.join([n for n, k in hay if k] or [hay[0][0]]), ahora, junta)
     raise RuntimeError(' / '.join(fallas))
 
 
@@ -105,18 +108,34 @@ def airplanes_live(url):
         d = {'icao': icao, 'cs': (a.get('flight') or '').strip(), 'lat': round(lat, 5), 'lon': round(lon, 5),
              'vel': round(a.get('gs') or 0, 1), 'suelo': alt == 'ground',
              'visto': ahora - int(a.get('seen_pos') or a.get('seen') or 0), 'alt': None if alt == 'ground' else alt}
+        r = a.get('true_heading') if a.get('true_heading') is not None else a.get('track')
+        if isinstance(r, (int, float)): d['rumbo'] = round(r)
         if a.get('t'): d['tipo'] = a['t']
         if a.get('r'): d['matricula'] = a['r']
         vistos[icao] = d
     return ahora, vistos, len(j.get('ac') or j.get('aircraft') or [])
 
 
-def recuerda(prev, vistos, ahora):
+def ultimas_salidas():
+    """v172: último despegue conocido de cada avión (recorridos minuto a minuto y vuelos del día), para no recordar parqueado al que ya se fue."""
+    s = {}
+    for x in leer('medidas/estado.json', {}).get('desp') or []:
+        s[x['icao']] = max(s.get(x['icao'], 0), x['t'])
+    dias = leer('semana.json', {}).get('dias') or {}
+    for d in sorted(dias)[-2:]:
+        for r in dias[d].get('sa') or []:
+            s[r[0]] = max(s.get(r[0], 0), r[2] or 0)
+    return s
+
+
+def recuerda(prev, vistos, ahora, salidas={}):
     """El avión que estaba quieto en tierra y ya no aparece sigue ahí (muchos apagan el
     transpondedor al parquearse) hasta que se vea moverse o pasen MEMORIA_H horas."""
     memoria = []
     for a in (prev.get('aeronaves') or []) + (prev.get('memoria') or []):
         if a['icao'] in vistos or no_avion(a.get('cs')) or not a.get('suelo') or a.get('vel', 0) >= QUIETO_KT:
+            continue
+        if salidas.get(a['icao'], 0) > a.get('visto', 0) + 300:      # despegó después de la última señal quieta
             continue
         if ahora - a.get('visto', 0) > MEMORIA_H * 3600 or any(m['icao'] == a['icao'] for m in memoria):
             continue
@@ -224,7 +243,8 @@ def main():
     except Exception as e:                       # sin OpenSky se conserva lo último
         fallas.append('OpenSky: ' + str(e)[:120])
         ahora, vistos = prev.get('epoch') or int(time.time()), {a['icao']: a for a in prev.get('aeronaves') or []}
-    memoria = recuerda(prev, vistos, ahora) if not fallas else prev.get('memoria') or []
+    salidas = ultimas_salidas()
+    memoria = recuerda(prev, vistos, ahora, salidas) if not fallas else prev.get('memoria') or []
     # Cada 20 min (para no gastar las consultas gratis del día) se revisa si los recordados despegaron.
     if not fallas and memoria and (ahora // 300) % 4 == 0:
         try:
@@ -236,7 +256,7 @@ def main():
     p2 = prev.get('red2') or {}
     try:
         n2, a2, v2 = red2_consulta()
-        m2 = recuerda(p2, v2, a2)
+        m2 = recuerda(p2, v2, a2, salidas)
         red2 = {'fuente': n2 + ' (ADS-B)', 'epoch': a2,
                 'hora_local': datetime.datetime.fromtimestamp(a2, TZ).strftime('%Y-%m-%d %H:%M'),
                 'aeronaves': sorted(v2.values(), key=lambda a: a['icao']), 'memoria': sorted(m2, key=lambda a: a['icao'])}

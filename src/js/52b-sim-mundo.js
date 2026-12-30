@@ -301,7 +301,7 @@ if(PAGINA==='sim')window.__mundo=(function(){
   const CAB=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;
 ${window.__post&&__post.hdr?'#define HDR\n':''}`,FAROS=TACT?6:14,COM=`#define FAROS ${FAROS}
-uniform vec3 ojo,sol,luz,amb,hor,cen;uniform float nie,noche,seg;uniform sampler2D M1,AT,LU,F1,F2;uniform vec4 c1,c2;uniform highp sampler2DShadow SO;uniform mat4 ms;uniform vec4 MR;uniform vec4 pi1,pi2;uniform float txs,alc,solo;
+uniform vec3 ojo,sol,luz,amb,hor,cen;uniform float nie,noche,seg;uniform sampler2D M1,AT,LU,F1,F2;uniform vec4 c1,c2;uniform highp sampler2DShadow SO;uniform mat4 ms;uniform vec4 MR;uniform vec4 pi1,pi2;uniform float txs,alc,solo,nub,nieb;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*1.7+p.y*13.7);}
 float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 ${TACT?'/* v170: en teléfono y tableta, la mitad de capas de grano */float fb(vec2 p){return .66*ru(p)+.2775*ru(p*2.03+17.1);}':'float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ru(p);p=p*2.03+17.1;a*=.5;}return s;}'}
@@ -464,8 +464,8 @@ void main(){vec2 p=w.xz,U=(p-MR.xy)/MR.zw;float f=length(fwidth(p));vec4 t=textu
  o=vec4(tono(bruma(col,w)),a);}`;
   const VC=CAB+`layout(location=0)in vec2 p;out vec2 q;void main(){q=p;gl_Position=vec4(p,.99999,1.);}`;
   const FC=CAB+COM+`in vec2 q;out vec4 o;uniform vec3 fr,de,ar;void main(){vec3 d=normalize(fr+de*q.x+ar*q.y);vec3 c=cielo(d);if(d.y>0.){c+=luz*3.*smoothstep(.99985,.99995,dot(d,sol))*(1.-noche);
- vec2 p=d.xz/(d.y+.09);float n=fb(p*1.15+vec2(seg*.00006,2.)),m=fb(p*3.9+n*2.);float v=smoothstep(.46,.74,n*.72+m*.34)*smoothstep(.0,.16,d.y);float cl=smoothstep(.5,.9,n*.6+m*.5);vec3 nu=mix(luz*.95+amb*.55,amb*.95+hor*.12,cl*.8);c=mix(c,nu,v*.82);
- c+=noche*(1.-v)*step(.9975,h1(floor(d.xz/(d.y+.4)*420.)))*.5*smoothstep(.05,.3,d.y);}o=vec4(tono(c),1.);}`;
+ vec2 p=d.xz/(d.y+.09);float n=fb(p*1.15+vec2(seg*.00006,2.)),m=fb(p*3.9+n*2.);float u0=nub<0.?.46:mix(.70,.02,nub);float v=smoothstep(u0,u0+.28,n*.72+m*.34)*smoothstep(.0,.16,d.y);float cl=smoothstep(.5,.9,n*.6+m*.5);vec3 nu=mix(luz*.95+amb*.55,amb*.95+hor*.12,cl*.8);c=mix(c,nu,v*(nub<0.?.82:mix(.82,.96,nub)));
+ c+=noche*(1.-v)*step(.9975,h1(floor(d.xz/(d.y+.4)*420.)))*.5*smoothstep(.05,.3,d.y);}c=mix(c,hor,nieb*(1.-.35*max(d.y,0.)));o=vec4(tono(c),1.);}`;
   /* solo profundidad, para las sombras */
   const FZ=CAB+`in vec3 w;void main(){}`;
   /* textos del piso y letreros */

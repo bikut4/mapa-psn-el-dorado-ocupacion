@@ -11,7 +11,7 @@ if(PAGINA==='sim')window.__interior3d=(function(){
   const PISOS=[['todo','Edificio cerrado',0],['p2','Piso 2: salas y salidas',11.4],['e1','Entrepiso: llegadas',7.3],['p1','Piso 1: equipaje y calle',4]];
   let gl=null,cv=null,marco=null,A=null,est='no',corte=0,LKO=null,ult=0,yo=null,xAntes=null,jAntes=false,quiere=null,mal='';
   const HO=window.__anfHO={get gl(){return gl;},get cv(){return cv;},hdr:window.__post&&__post.hdr,
-    vel(v){V.C.x=v;botones();},anda(a){a?V.anda():V.para();botones();},salta(m){V.va(m*60);},entra(){entra();},sale(){sale();}};
+    vel(v){if(caja.hidden)return;/* v172: solo manda en la velocidad quien está caminando */V.C.x=v;botones();},anda(a){a?V.anda():V.para();botones();},salta(m){V.va(m*60);},entra(){entra();},sale(){sale();}};
   /* ---------- vuelos ---------- */
   function vuelos(){const O=V.ops,ent=new Set(),sal=new Map();for(const o of O){if(o.k==='L'&&o.est)ent.add(o.est);if(o.k==='S'&&o.est)sal.set(o.est,o);}
     const L=V.parq.map(z=>({s:z.e,psn:z.psn,ll:ent.has(z.e)?z.a/60:null,sa:sal.has(z.e)&&z.b<86400?z.b/60:null}));

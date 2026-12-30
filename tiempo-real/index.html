@@ -2721,6 +2721,15 @@ body:has(:is(.layers-panel,.ocu-panel,.psn-panel).open) .hint{opacity:0!importan
 @media (max-width:480px){:root body .tv-lin .lin-row{flex-wrap:nowrap}:root body .tv-lin .lin-row :is(#tvLinT,b){flex:1 1 0;min-width:0;font-size:.72rem}}
 .pln-viejo{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--gold-soft);color:var(--text-primary);font-size:.82rem;line-height:1.35}
 .pln-viejo[hidden],#plNot.no .pln-viejo{display:none}.pln-viejo a{color:var(--primary);font-weight:700;white-space:nowrap}
+/* ===== v172: operación de ahora en la simulación ===== */
+#plsAhora{align-self:center;min-height:34px;padding:0 11px;margin-left:auto;border:1px solid var(--border-strong);border-radius:17px;background:var(--bg-surface-2);color:var(--text-primary);font:inherit;font-size:.8rem;font-weight:800;white-space:nowrap;cursor:pointer}
+#plsAhora.on{background:var(--danger);color:#fff;border-color:transparent}
+.pls-top #plsRes{text-align:right;min-width:0}
+.pls-n{white-space:nowrap}.sim-ops>.pl-b{margin-right:6px}
+.plm-vivo{border-left:4px solid var(--danger);padding-left:10px}
+.plm-vivo p{margin:4px 0}
+#simMet{display:block}
+@media (pointer:coarse){#plsAhora{min-height:40px}}
 </style>
 </head>
 <body>
@@ -3041,13 +3050,13 @@ body:has(:is(.layers-panel,.ocu-panel,.psn-panel).open) .hint{opacity:0!importan
   <div class="tv-tabs" id="plModo"><button data-m="sal" class="on">🛫 Salida</button><button data-m="tras">🔁 Traslado</button><button data-m="lleg">🛬 Llegada</button><button data-m="multi">🔀 Varias</button><button data-m="reg">🚧 Límites</button></div>
   <!-- v129: varias operaciones a la vez; el reloj queda a la vista aunque el panel esté plegado -->
   <div class="pl-sim" id="plSim" hidden>
-    <div class="pls-top"><b id="plsHora">00:00</b><span id="plsRes" aria-live="off"></span></div>
+    <div class="pls-top"><b id="plsHora">00:00</b><button id="plsAhora" type="button" aria-pressed="false" title="La operación de este momento, con los datos de Tiempo real">🔴 Ahora</button><span id="plsRes" aria-live="off"></span></div>
     <div class="pls-tira"><svg id="plsTira" viewBox="0 0 288 30" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="plsT" min="0" max="86399" step="1" aria-label="Hora del día"></div>
     <div class="pls-row"><button id="plsAtr" aria-label="Cinco minutos atrás">−5</button><button id="plsPlay" class="pri">▶ Reproducir</button><button id="plsAde" aria-label="Cinco minutos adelante">+5</button><span class="pls-vel" id="plsVel" role="group" aria-label="Velocidad"><button data-x="1" class="solo-sim">×1</button><button data-x="10">×10</button><button data-x="30">×30</button><button data-x="90">×90</button></span></div>
   </div>
   <div class="tv-body" id="plBody">
     <div id="plMulti" hidden>
-      <div id="plmSel"></div>
+      <div id="plmVivo"></div><div id="plmSel"></div>
       <div class="pl-sub">En movimiento ahora</div><div id="plmAhora" class="plm-ops"></div>
       <div class="pl-sub" id="plmCalT">Calles de rodaje</div><div id="plmCal"></div>
       <div class="pl-sub" id="plmCoiT">Coincidencias</div><div id="plmCoi" class="plm-ops"></div>
@@ -3151,13 +3160,13 @@ body:has(:is(.layers-panel,.ocu-panel,.psn-panel).open) .hint{opacity:0!importan
     <div class="ocu-warn">Estimación hecha con <b>datos públicos</b>. No es la asignación real de OPAIN: sirve para hacerse una idea, no para operar.</div>
     <div class="ocu-stamp" id="ocuStamp"></div>
     <details class="ocu-sec vivo-box" id="vivoBox" open><summary>🔴 En vivo: OpenSky + segunda red ADS-B</summary>
-      <small class="lp-note">Cada 6 minutos, por tandas, un robot trae de dos redes públicas, <b>OpenSky</b> y una segunda red (<b>airplanes.live</b> o, si no responde, <b>adsb.fi</b>), los aviones que están en El Dorado; la app los ubica en la PSN más cercana y cruza las dos redes posición por posición. Si cargas el <b>ADS-B de OPAIN</b> (archivo CSV o JSON con PSN, o con latitud y longitud), el cruce se hace contra OPAIN en lugar de la segunda red. Un avión quieto que apaga el transpondedor se sigue contando, con borde punteado, hasta que se vea moverse.</small>
+      <small class="lp-note">Cada 6 minutos, por tandas, un robot trae de dos redes públicas, <b>OpenSky</b> y una segunda (<b>adsb.fi</b> y <b>adsb.lol</b> juntas), los aviones que están en El Dorado; la app los ubica en la PSN más cercana y cruza las dos redes posición por posición. Si cargas el <b>ADS-B de OPAIN</b> (archivo CSV o JSON con PSN, o con latitud y longitud), el cruce se hace contra OPAIN en lugar de la segunda red. Un avión quieto que apaga el transpondedor se sigue contando, con borde punteado, hasta que se vea moverse.</small>
       <div class="lp-actions ocu-act"><button id="vivoOn">🔴 Activar en vivo</button><button id="vivoOpBtn">📂 Cargar ADS-B de OPAIN</button><button id="vivoOpQuita" hidden>✕ Quitar OPAIN</button></div>
       <input type="file" id="vivoOpFile" accept=".csv,.txt,.json,.tsv" hidden>
       <label class="vivo-url">Enlace del ADS-B de OPAIN (opcional, se lee cada minuto)<input id="vivoUrl" type="url" placeholder="https://…" autocomplete="off"></label>
       <div class="ocu-stamp" id="vivoStamp"></div>
       <div class="ocu-sum vivo-sum" id="vivoSum"></div>
-      <div class="ocu-leg"><span class="vc-ambas">coinciden</span><span class="vc-solo_os">solo OpenSky</span><span class="vc-solo_op" id="vivoLeg2">solo airplanes.live</span><span class="vc-distinto">avión distinto</span></div>
+      <div class="ocu-leg"><span class="vc-ambas">coinciden</span><span class="vc-solo_os">solo OpenSky</span><span class="vc-solo_op" id="vivoLeg2">solo la segunda red</span><span class="vc-distinto">avión distinto</span></div>
       <div id="vivoList"></div>
     </details>
     <details class="an-box ocu-sec" id="anBox">
@@ -10076,7 +10085,13 @@ function periodoDatos(t0,nDiasPed,opts){
     it.ga=g==='terminal';quedan.push(it);
   }
   items.length=0;items.push(...quedan);
-  items.sort((a,b)=>a.i0-b.i0||a.i1-b.i1);
+  /* v172: con vuelos reales, el que se vio en su PSN va primero, y a los demás no se les da una PSN que otro va a tener confirmada
+     en esas horas. Antes los que se estiman la tomaban antes y el avión visto ahí terminaba en otra */
+  const conf=it=>!vuelos||!P[it.s.psn]?0:it.s.arp?3:it.s.sigue?2:1,resv={},resI={};
+  items.sort((a,b)=>a.i0-b.i0||conf(b)-conf(a)||a.i1-b.i1);
+  if(vuelos)for(const it of items)if(conf(it)&&(it.s.arp||psnVa(it.s.psn,it.cat,it.mod,it.s.z==='carga')))(resv[it.s.psn]=resv[it.s.psn]||[]).push(it);
+  const libres=(taken,it)=>{let m=taken;for(const id in resv){if(taken.has(id))continue;const L=resv[id];let k=resI[id]||0;while(k<L.length&&L[k].i1<=it.i0)k++;resI[id]=k;
+    for(;k<L.length&&L[k].i0<it.i1;k++)if(L[k]!==it&&L[k].i1>it.i0){if(m===taken)m=new Map(taken);m.set(id,L[k]);break;}}return m;};
   const ev=[];items.forEach((it,k)=>{ev.push([it.i0,0,k]);ev.push([it.i1,1,k]);});
   ev.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
   const taken=new Map(),blk=new Map(),stays=[];
@@ -10095,7 +10110,8 @@ function periodoDatos(t0,nDiasPed,opts){
       else{choque++;}
     }
     /* v88: los mantenimientos y restricciones temporales cierran posiciones mientras duran */
-    if(!r)r=mantPsn(blk,t0+it.i0*paso,t0+it.i1*paso,it.cat,b=>operPsn(it.s,it.cat,taken,b,(it.i1-it.i0)*paso>=4*3600,Math.floor(((it.i0*paso)%86400)/60)),opts.sinMant);
+    if(!r){const TK=vuelos?libres(taken,it):taken;r=mantPsn(blk,t0+it.i0*paso,t0+it.i1*paso,it.cat,b=>operPsn(it.s,it.cat,TK,b,(it.i1-it.i0)*paso>=4*3600,Math.floor(((it.i0*paso)%86400)/60)),opts.sinMant);
+      if(!r.psn&&TK!==taken){const z=mantPsn(blk,t0+it.i0*paso,t0+it.i1*paso,it.cat,b=>operPsn(it.s,it.cat,taken,b,(it.i1-it.i0)*paso>=4*3600,Math.floor(((it.i0*paso)%86400)/60)),opts.sinMant);if(z.psn)r=z;}}
     if(!r.psn){if(it.i1>porDia){sinPsn++;sinCat[it.cat]=(sinCat[it.cat]||0)+1;perdidos.push({i0:it.i0-porDia,i1:it.i1-porDia,cat:it.cat,v:it.s.v||'',carga:it.s.z==='carga'});}continue;}
     it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
     stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],
@@ -10662,7 +10678,7 @@ function perRot(a,d,cruce){
     h:perHMde(tOut),in:tIn?perHMde(tIn):null,tOut,tIn,fecha:perISO(tOut),
     ld:(a&&a.ld)||(d&&d.ld)||null,tk:(d&&d.tk)||null,
     p:(d&&d.p)||(a&&a.p)||'',psn:pOut||pIn,psn1:(pIn&&pOut&&pIn!==pOut)?pIn:'',z:(d&&d.z!=='nal'?d.z:(a&&a.z))||(d&&d.z)||'nal',
-    m:mod,real:1,cruce,soloIn,arp:(pOut?d.arp:a?a.arp:d.arp)?1:0,esp:(a&&a.esp)||(d&&d.esp?(a?'sal':'hab'):'')};
+    m:mod,real:1,cruce,soloIn,sigue:(a&&a.sigue)||0,arp:(pOut?d.arp:a?a.arp:d.arp)?1:0,esp:(a&&a.esp)||(d&&d.esp?(a?'sal':'hab'):'')};
 }
 /* hora de entrada y de salida de una rotación; sin llegada, la regla 40/90 min antes de salir */
 function perTiempos(s){
@@ -11672,6 +11688,7 @@ if(VIVO.on)setTimeout(()=>vivoEnciende(PAGINA==='ocu'),PAGINA==='ocu'?600:1500);
       [null,'🎮 Simulación 3D y X-Plane',`Todo el aeropuerto en una sola simulación: la operación en plataforma y las terminales por dentro, con los mismos vuelos, las mismas PSN y la misma hora.`],
       MENU,
       ['#plSim','El reloj',`Toca ${B('▶ Reproducir','suave')} y los aviones se mueven. ${B('×1','suave')} es la velocidad real. Arrastra la barra para ir a otra hora: de noche se prenden las luces.`],
+      ['#plsAhora','La operación de ahora',`${B('🔴 Ahora','suave')} pone la simulación en este momento, con los mismos datos de Tiempo real, y sigue el reloj. Entre una señal y otra el movimiento es calculado. Para salir, pausa o mueve la hora.`],
       ['#simCam','Las cámaras',`${B('🚁 Libre','suave')} para recorrer, ${B('🗼 Torre','suave')} para mirar desde la torre, ${B('✈️ Seguir','suave')} y ${B('👨‍✈️ Cabina','suave')} para ir con un avión, y ${B('🗺 Plano','suave')} para verlo en el mapa.`],
       ['#simInt','La terminal por dentro',`Quita el techo y muestra el piso que elijas: salas y salidas, llegadas o equipaje y calle, con la gente de los vuelos de esa hora.`],
       ['#simCamina','Camina por el aeropuerto',`Eliges quién eres, tu vuelo y por dónde entras, y sigues la línea hasta el avión. Por los vidrios ves la operación. El minimapa muestra dónde estás; tócalo para ver el piso completo.`],
@@ -13918,7 +13935,9 @@ function zonaVuelo(cs){
   return/^(CMP|GLG|TAI|DWI|VOI|AMX|VIV|LAN|LPE|GLO|TAM|ARG|AAL|DAL|UAL|JBU|NKS|ACA|TSC|WJA|IBE|AEA|PUE|AFR|KLM|DLH|THY|BAW|QTR|UAE|LRC|WWP|RUC|LAV|VTU|JAT|SKU|JES|BOV|TPU|EDW|ITY)\d/.test(cs)?'int':'nal';
 }
 const semrZona=(cs,ap)=>{if(SEMR_CARGA.test(cs))return'carga';ap=semrAp(ap);if(ap)return/^SK/.test(ap)?'nal':'int';
-  const z=semrZonas()[cs];return z?(z>0?'int':'nal'):zonaVuelo(cs);};
+  const z=semrZonas()[cs];if(z)return z>0?'int':'nal';
+  const v=typeof FUE!=='undefined'&&FUE&&FUE.ruta(cs);if(v)return/^SK/.test(v)?'nal':'int'; /* v172: tabla abierta de rutas (42g) */
+  return zonaVuelo(cs);};
 function semrFilas(){
   if(SEMR.filas)return SEMR.filas;
   const J=SEMR.j;if(!J||!J.dias)return[];
@@ -14069,7 +14088,8 @@ function rdTrae(forzar){
   if(RDAT.prom&&!forzar&&Date.now()-RDAT.hora<5*60000)return RDAT.prom;
   RDAT.hora=Date.now();
   const pide=n=>fetch(RD_U(n)+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
-  return RDAT.prom=Promise.all(['turno.json','itinerario.json','dias.json','envivo.json'].map(pide)).then(async([t,it,di,fo])=>{
+  return RDAT.prom=Promise.all(['turno.json','itinerario.json','dias.json','envivo.json','clima.json','rutas_vrs.json'].map(pide)).then(async([t,it,di,fo,cl,ru])=>{
+    FUE.pon(cl,ru);
     if(t&&t.epoch)RDAT.t=t;if(it&&it.dias)RDAT.it=it;if(di&&di.dias)RDAT.dias=di;if(fo&&fo.epoch)RDAT.foto=fo;
     try{RDAT.fr=JSON.parse(localStorage.getItem(RD_FRLL)||'null');}catch(e){}
     /* recorridos en tierra: solo los días que tienen medidas (turno.json los lista en md, también hoy); los cerrados no cambian */
@@ -14107,8 +14127,18 @@ function rdCompleta(F){
   const ultA={},ultD={};for(const f of F){if(f.k==='A'&&!(ultA[f.mat]&&ultA[f.mat].ld>f.ld))ultA[f.mat]=f;if(f.k==='D'&&!(ultD[f.mat]>f.tk))ultD[f.mat]=f.tk;}
   const fo=RDAT.foto;
   if(fo&&t-fo.epoch<3*RD_H)for(const a of rdL(fo.aeronaves).concat(rdL(fo.memoria))){if(a.suelo===false||(a.vel||0)>=VIVO_QUIETO||a.lat==null)continue;
-    const f=ultA[M(a.icao)];if(!f||ultD[f.mat]>f.ld)continue;f.sigue=fo.epoch;
-    const u=vivoPsn(a.lat,a.lon,a.cs,f.m);if(u.dist<=VIVO_CERCA&&!f.psn)f.psn=u.psn;}
+    const mt=M(a.icao);let f=ultA[mt];
+    if(!f||ultD[mt]>f.ld){
+      /* v172: está parqueado y no se le conoce la llegada (o ya había salido y volvió): entra con la hora en que se le empezó a ver.
+         Si su última señal es anterior al despegue, es que ya se fue */
+      if(ultD[mt]&&(a.visto||0)<=ultD[mt]+300||vivoNoAvion(a))continue;
+      const cs=rdCs(a.cs),mo=perModelo(a.tipo||''),u=vivoPsn(a.lat,a.lon,cs,mo);if(u.dist>VIVO_CERCA||!cs&&!a.matricula)continue;
+      const b=rdL(fo.bitacora).filter(b=>b.icao===a.icao&&!b.salio&&b.llego).pop(),ti=Math.max((ultD[mt]||0)+900,b?b.llego:(a.visto||fo.epoch)-3600);
+      f=ultA[mt]=nueva('A',cs||rdCs(a.matricula),a.icao,ti-rin,a.destino==='SKBO'?a.origen:'',a.tipo,{sigue:fo.epoch,psn:u.psn});continue;}
+    f.sigue=fo.epoch;
+    const u=vivoPsn(a.lat,a.lon,a.cs,f.m);if(u.dist>VIVO_CERCA)continue;if(!f.psn)f.psn=u.psn;
+    /* v172: lo último que se vio manda: si está en otra PSN, lo remolcaron desde que llegó */
+    else if(f.psn!==u.psn&&u.dist<=VIVO_EN&&!F.some(x=>x.k==='T'&&x.mat===mt&&x.tt>f.ti))F.push({k:'T',f:perISO(fo.epoch),mat:mt,tt:Math.max(f.ti+900,Math.min((a.visto||fo.epoch)-600,fo.epoch-600)),psn:u.psn,po:f.psn});}
   /* 4. de ahora en adelante: lo que viene en el aire y lo habitual */
   if(!I&&!T.ll_epoch&&!RDAT.fr)return F;
   const cs1={};for(const f of F)if((f.k==='A'?f.ld:f.tk)>t-12*RD_H){const k=f.k+(f.k==='A'?f.vin:f.v);(cs1[k]=cs1[k]||[]).push(hora(f));}
@@ -14216,7 +14246,7 @@ if(PAGINA==='vivo')(function(){
 })();
 /* días que faltan por volar y se pueden simular en Plataforma */
 function rdFuturo(){if(!RDAT.it)return[];const h=perISO(Date.now()/1000);
-  return Object.keys(RDAT.it.dias).filter(d=>d>h&&!(cgUsa()&&CG.dias[d])).sort().map(d=>({d,n:rdL(RDAT.it.dias[d].ll).length+rdL(RDAT.it.dias[d].sa).length,esp:1}));}
+  return Object.keys(RDAT.it.dias).filter(d=>(d>h||d===h&&!semrDias().some(x=>x.d===d))&&!(cgUsa()&&CG.dias[d])).sort().map(d=>({d,n:rdL(RDAT.it.dias[d].ll).length+rdL(RDAT.it.dias[d].sa).length,esp:1}));}
 /* ===================== v153: COMPARAR DÍAS (componente compartido) =====================
    Lo usan el Centro de turno (src/turno/auto.js, tools/turno.py lo toma de aquí) y el análisis técnico.
    comparaDias(H) devuelve lo que se pinta; H trae los datos y las piezas de cada página:
@@ -14610,6 +14640,44 @@ if(PAGINA==='ocu')(function(){
     toast(VIVO.err||!ok?'No se pudo traer todo. Se mantiene lo último que había.':'Datos actualizados: foto de las '+(OCU.adsb_epoch?hhmm(OCU.adsb_epoch):'—')+'.',!!VIVO.err||!ok);
     b.disabled=false;b.textContent='↻ Buscar datos más recientes';};
 })();
+/* ===================== v172: FUENTES ABIERTAS QUE COMPLETAN LA OPERACIÓN (FUE) =====================
+   Las baja el robot (tools/fuentes.py) y las trae `rdTrae` (42b):
+   - clima.json: METAR de SKBO (Aviation Weather Center, dominio público). `clima(ts)` = el que regía a esa hora.
+   - rutas_vrs.json: de dónde viene y a dónde va cada vuelo de Bogotá (Virtual Radar Server, CC0). `ruta(cs,i)`, `aeroNom(oaci)`.
+   - la pista de cada aterrizaje y despegue (`rw` en turno.json y medidas/): `pista(avión,ts,'L'|'S')`, `sentido(ts)`.
+   Si falta un archivo, cada función devuelve nulo y todo queda como antes. */
+var FUE=(function(){
+  let C=null,R=null,IX=null,de=null,md=0;
+  const norm=cs=>{cs=String(cs||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return cs.slice(0,3)+cs.slice(3).replace(/^0+/,'');};
+  function pon(c,r){if(c&&Array.isArray(c.m)&&c.m.length)C=c;if(r&&r.r)R=r;}
+  /* i: 0 = de dónde viene; 1 = a dónde va; sin i, lo que se conozca */
+  function ruta(cs,i){const x=R&&R.r[norm(cs)];if(!x)return'';const a=i===undefined?x[0]||x[1]:x[i];return a&&a!=='SKBO'?a:'';}
+  function indice(){const n=Object.keys(RDAT.med).reduce((s,d)=>s+RDAT.med[d].ev.length,0);if(IX&&de===RDAT.t&&md===n)return IX;de=RDAT.t;md=n;const m=new Map(),L=[];
+    const mete=(ic,k,t,w)=>{if(!w||!ic||!t)return;ic=String(ic).toUpperCase();const a=m.get(ic)||[];if(a.some(x=>x.k===k&&Math.abs(x.t-t)<900))return;const x={k,t,w};a.push(x);m.set(ic,a);L.push(x);};
+    for(const y of rdL(RDAT.t&&RDAT.t.ater))mete(y.icao,'L',y.t,y.rw);for(const y of rdL(RDAT.t&&RDAT.t.desp))mete(y.icao,'S',y.t,y.rw);
+    for(const d in RDAT.med)for(const e of RDAT.med[d].ev)if(e.k==='in')mete(e.icao,'L',e.t0,e.rw);else if(e.k==='out')mete(e.icao,'S',e.t1,e.rw);
+    return IX={m,L:L.sort((a,b)=>a.t-b.t)};}
+  function pista(mat,t,k){const L=mat&&indice().m.get(String(mat).toUpperCase());if(!L)return'';const x=L.find(x=>x.k===k&&Math.abs(x.t-t)<1200);return x?x.w:'';}
+  function clima(ts){if(!C||!ts)return null;const M=C.m;let a=0,b=M.length-1;if(ts<M[0].t)return M[0].t-ts<3600?M[0]:null;while(a<b){const m=(a+b+1)>>1;if(M[m].t<=ts)a=m;else b=m-1;}return ts-M[a].t<3*3600?M[a]:null;}
+  /* hacia dónde operaba el aeropuerto: lo que hicieron los demás en hora y media; si no se vio a nadie, el viento */
+  function sentido(ts){let n14=0,n32=0;for(const x of indice().L){if(x.t<ts-5400)continue;if(x.t>ts+5400)break;if(x.w[0]==='1')n14++;else n32++;}
+    if(n14!==n32)return{d:n14>n32?'14':'32',de:'según los aviones que se vieron'};
+    const c=clima(ts);if(!c||c.dir==null||c.kt<4)return null;const f=c.kt*Math.cos((c.dir-127)*Math.PI/180);if(Math.abs(f)<3)return null;return{d:f>0?'14':'32',de:'según el viento'};}
+  const NUB={SKC:0,CLR:0,NSC:.1,CAVOK:.1,FEW:.22,SCT:.45,BKN:.75,OVC:1,VV:1,OVX:1},NOM={FEW:'pocas nubes',SCT:'nubes dispersas',BKN:'muy nublado',OVC:'cielo cubierto',VV:'cielo tapado por la niebla',OVX:'cielo tapado por la niebla'};
+  const nubes=c=>rdL(c.nub).reduce((m,x)=>Math.max(m,NUB[x[0]]||0),0);
+  /* 0 = no llueve; 1 = aguacero */
+  const lluvia=c=>{const w=c.wx||'';return/RA|DZ|SH|TS|GR/.test(w)&&!/VC(SH|TS)\s*$/.test(w)?/\+/.test(w)?1:/-|DZ/.test(w)?.35:/RA|SH|GR/.test(w)?.65:0:0;};
+  function frase(c){const w=c.wx||'',top=rdL(c.nub).slice().sort((a,b)=>(NUB[b[0]]||0)-(NUB[a[0]]||0))[0],l=lluvia(c);
+    return[c.temp!=null?Math.round(c.temp)+' °C':'',c.kt?(c.dir==null?'viento variable':'viento de los '+c.dir+'°')+' a '+c.kt+' nudos'+(c.raf?', ráfagas de '+c.raf:''):'viento en calma',
+      c.vis==null?'':'visibilidad '+(c.vis>=10000?'de 10 km o más':c.vis>=1000?'de '+String(Math.round(c.vis/100)/10).replace('.',',')+' km':'de '+c.vis+' m'),
+      top?NOM[top[0]]||'cielo despejado':'cielo despejado',/TS/.test(w)?'tormenta':'',l?l<.5?'lluvia ligera':l<1?'lluvia':'aguacero':'',/FG/.test(w)?'niebla':/BR/.test(w)?'neblina':''].filter(Boolean).join(', ')+'. Reporte de las '+rdHM(c.t).replace(/\.$/,'')+'.';}
+  const nom=a=>{const x=R&&R.c[a];return x&&x[0]||a;};
+  return{pon,ruta,pista,sentido,clima,nubes,lluvia,frase,nom,get hay(){return{clima:C?C.m.length:0,rutas:R?Object.keys(R.r).length:0};}};
+})();
+/* la ciudad de un aeropuerto; si no se conoce, su código */
+function aeroNom(a){return FUE.nom(a);}
+/* Tiempo real: el mismo momento, en 3D */
+if(PAGINA==='vivo'){const t=document.querySelector('.tv-tools');if(t){const b=document.createElement('button');b.className='tv-ref';b.id='tvIr3d';b.title='Ver la operación de ahora en la Simulación 3D';b.textContent='🎮 Ver en 3D';b.onclick=()=>irPagina('sim','ahora');t.append(b);}}
 /* ===================== v112: OPERACIÓN EN TIEMPO REAL EN CELULAR: TABLERO DE PSN =====================
    En pantalla pequeña el esquema queda diminuto. Aquí se arma una vista que se lee de un vistazo:
    cada sector (Muelle norte, Espigón norte, Espigón sur, Remotas, Puente aéreo, Carga…) con su
@@ -15676,7 +15744,7 @@ if(EN_PLAT)(function(){
   const KC=PAGINA==='sim'?'psn_v154_sim':'psn_v125_sim',KO='psn_v125_ops',DIA=86400;
   const COL={L:'#22c55e',S:'#f97316',T:'#a855f7'},ICO={L:'🛬',S:'🛫',T:'🔁'},NOM={L:'Llegada',S:'Salida',T:'Traslado'};
   const HOLG=15,COLA=70*SC,ROLL=55,TOPE=1800; /* s entre dos aviones por un punto; m entre los de la cola; s en pista; espera máxima */
-  const C={src:'banco',dir:'14',lle:'amb',sal:'amb',esp:true,v:15,emp:5,sep:90,x:PAGINA==='sim'?1:30,
+  const C={src:'banco',pis:'uso',dir:'14',lle:'amb',sal:'amb',esp:true,v:15,emp:5,sep:90,x:PAGINA==='sim'?1:30,
     vt:8,tr:'rem',con:5,len:10}; /* v132: nudos remolcado, traslado remolcado o rodando ('rod'), min para enganchar el tractor, % más lento en hora pico */
   try{const s=JSON.parse(localStorage.getItem(KC)||'{}');for(const k in C)if(typeof s[k]===typeof C[k])C[k]=s[k];}catch(e){}
   if(!['banco','real','mias'].includes(C.src))C.src='banco';
@@ -15688,8 +15756,13 @@ if(EN_PLAT)(function(){
   const dos=n=>('0'+n).slice(-2);
   const hms=(t,seg)=>{t=Math.max(0,Math.min(DIA-1,Math.floor(t)));return dos(Math.floor(t/3600))+':'+dos(Math.floor(t/60)%60)+(seg?':'+dos(t%60):'');};
   const dura=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min'+(Math.round(s%60)?' '+Math.round(s%60)+' s':'');
-  const PIS=q=>({'14':{n:'14L',s:'14R'},'32':{n:'32R',s:'32L'}})[C.dir][q];
-  const pistasDe=q=>{const l=q==='amb'?[PIS('n'),PIS('s')]:[PIS(q)],a=l.filter(w=>!RG.pistaNo(w));return a.length?a:l;}; /* v142: la cerrada por NOTAM a esa hora no se usa, si hay otra */
+  const PIS=(q,d)=>({'14':{n:'14L',s:'14R'},'32':{n:'32R',s:'32L'}})[d||C.dir][q];
+  const pistasDe=(q,d)=>{const l=q==='amb'?[PIS('n',d),PIS('s',d)]:[PIS(q,d)],a=l.filter(w=>!RG.pistaNo(w));return a.length?a:l;}; /* v142: la cerrada por NOTAM a esa hora no se usa, si hay otra */
+
+  /* v172: con vuelos reales, la pista en que se vio a ese avión; si no se vio, el sentido que llevaban los demás a esa hora o el del viento */
+  const pistasOp=o=>{const q=o.k==='L'?C.lle:C.sal;if(C.src!=='real'||C.pis!=='uso'||!REAL.t0||o.mia)return pistasDe(q);
+    const t=REAL.t0+o.t,w=FUE.pista(o.est&&o.est.mat,t,o.k);if(w){o.vista=1;return[w];}
+    const s=FUE.sentido(t);return pistasDe('amb',s&&s.d);};
 
   /* ---------- de dónde salen los vuelos ---------- */
   let ESTS=[],L3=null; /* v154: L3 = quien dibuja en 3D (53-simulador.js) */
@@ -15706,7 +15779,19 @@ if(EN_PLAT)(function(){
       if(s.tramo===2){if(tras&&ll>=0&&ll<DIA)o.push({...b,k:'T',psn:tras.psn,dest:s.psn,desde:tras,v:vl||vs,t:ll});}
       else if(ll!=null&&ll>=0&&ll<DIA)o.push({...b,k:'L',v:vl,t:ll});
       if(s.tramo!==1&&sa!=null&&sa>=0&&sa<DIA)o.push({...b,k:'S',v:vs,t:sa});
+      s.__ll=ll;
     }
+    /* v172: de una salida real sin llegada conocida no se sabe desde cuándo está el avión. Antes quedaba parqueado desde la medianoche,
+       y en una misma PSN se juntaban varios: ahora entra cuando se va el que estaba antes */
+    if(C.src==='real'){const Q={};for(const s of L)if(s.__s)(Q[s.psn]=Q[s.psn]||[]).push(s);
+      for(const id in Q)for(const s of Q[id]){s.__a=0;if(s.__ll!=null||s.__s[1]>=DIA)continue;
+        for(const y of Q[id])if(y!==s&&y.__s[1]<s.__s[1])s.__a=Math.max(s.__a,Math.min(y.__s[1]+600,s.__s[1]-1800));
+        if(s.__a>0)s.__s[0]=s.__a;}
+      /* y al revés: si no se conoce la salida y otro avión necesita esa PSN, se supone una salida antes; si no, la PSN quedaba tomada hasta la medianoche */
+      for(const id in Q)for(const s of Q[id]){if(s.__s[1]<DIA||s.tramo===1)continue;let y=null;for(const z of Q[id])if(z!==s&&z.__s[0]>s.__s[0]&&(!y||z.__s[0]<y.__s[0]))y=z;
+        if(!y||y.__s[0]>=DIA)continue;const a=s.__s[0],t=Math.min(y.__s[0]-1500,s.tOut&&s.tOut-REAL.t0>a+1800?s.tOut-REAL.t0:DIA);if(t<a+1500||s.sigue&&t<s.sigue-REAL.t0)continue;
+        s.__s[1]=t;o.push({psn:s.psn,mod:s.modelo,cat:s.cat,est:s,k:'S',v:'',t,sup:1});}
+      for(const id in Q)OCUP[id]=Q[id].map(s=>[s.__s[0],s.__s[1]]);}
     return o;};
   function vuelos(){
     FUERA=0;OCUP={};ESTS=[];let o=[];
@@ -15719,7 +15804,7 @@ if(EN_PLAT)(function(){
   async function traeReal(dia){
     const j=await semrTrae();const D=j?semrDias():[];
     if(!D.length)throw new Error(SEMR.err||'no hay vuelos guardados');
-    REAL.dias=D.concat(rdFuturo());dia=dia||cgDia();REAL.dia=REAL.dias.some(x=>x.d===dia)?dia:(D.length>1?D[D.length-2]:D[0]).d; /* el último día completo */
+    REAL.dias=D.concat(rdFuturo());dia=dia||cgDia();if(VA&&!REAL.dias.some(x=>x.d===dia))REAL.dias.push({d:dia,n:0});REAL.dia=REAL.dias.some(x=>x.d===dia)?dia:(D.length>1?D[D.length-2]:D[0]).d; /* el último día completo */
     REAL.t0=perMedianoche(REAL.dia);
     const p=periodoDatos(REAL.t0,1,{vuelos:semrRot()});REAL.stays=p?p.stays:[];
   }
@@ -15810,14 +15895,14 @@ if(EN_PLAT)(function(){
   const ocupaPista=(rwy,h)=>PISTA[rwy].splice(h.i,0,h.t);
   function programaLlegada(o){
     let m=null;
-    for(const w of pistasDe(C.lle)){const x=rutas(o,w)[0];if(!x)continue;const h=hueco(w,o.t),k=h.t+x.r.m/mps();if(!m||k<m.k)m={w,x,h,k};}
+    for(const w of pistasOp(o)){const x=rutas(o,w)[0];if(!x)continue;const h=hueco(w,o.t),k=h.t+x.r.m/mps();if(!m||k<m.k)m={w,x,h,k};}
     if(!m)return false;ocupaPista(m.w,m.h);o.rwy=m.w;o.x=m.x;o.tp=m.h.t;return true;
   }
   function programa(o){
     let ops;
     if(o.k==='L')ops=[{w:o.rwy,x:o.x}];
     else if(o.k==='T')ops=rutas(o).map(x=>({w:'',x}));
-    else ops=pistasDe(C.sal).flatMap(w=>rutas(o,w).map(x=>({w,x})));
+    else ops=pistasOp(o).flatMap(w=>rutas(o,w).map(x=>({w,x})));
     let m=null;
     for(const q of ops){
       const ini=o.k==='L'?o.tp+ROLL:o.t;let d=0,V=visitas(o,q.x,ini),por=null,falla=false;
@@ -15858,25 +15943,27 @@ if(EN_PLAT)(function(){
   let LISTO=false,TURNO=0,EV=[],SINR=0,FIRMA='';
   const pausa=()=>new Promise(r=>setTimeout(r,0));
   /* arma el día por partes, para no congelar el celular */
-  async function arma(){
-    const yo=++TURNO;LISTO=false;SEL=null;NOD=new Map();TRA=new Map();REGS=new Map();PISTA={};RUT=new Map();HX={};SINR=0;tramos();
-    $('plsRes').textContent='Calculando…';lienzo();
+  /* v172: `callado` = la actualización en vivo: sigue a la vista lo anterior hasta que lo nuevo esté listo */
+  async function arma(callado){
+    callado=callado===true&&LISTO;const yo=++TURNO,eraS=callado&&SEL;if(!callado){LISTO=false;SEL=null;}NOD=new Map();TRA=new Map();REGS=new Map();PISTA={};RUT=new Map();HX={};SINR=0;tramos();
+    if(!callado){$('plsRes').textContent='Calculando…';lienzo();}
     const O=vuelos().sort((a,b)=>a.t-b.t),ok=[];let t=performance.now();
     const cede=async()=>{if(performance.now()-t<24)return true;await pausa();t=performance.now();return yo===TURNO;};
     if(window.__tray){ /* v155: en la simulación 3D, movimiento segundo a segundo (48c-trayectorias.js) */
-      const R=await __tray.arma(O,ESTS,C,{cede,pistasDe:(o,h)=>RG.aHora(h,()=>pistasDe(o.k==='L'?C.lle:C.sal)),rutas:(o,w)=>RG.aHora(o.t,()=>rutas(o,w))});
-      if(!R||yo!==TURNO)return;OPS=R.ops;PARQ=R.est;SINR=R.sin.length;MOVI=R.mov;
+      const R=await __tray.arma(O,ESTS,C,{cede,pistasDe:(o,h)=>RG.aHora(h,()=>pistasOp(o)),rutas:(o,w)=>RG.aHora(o.t,()=>rutas(o,w))});
+      if(!R||yo!==TURNO)return;OPS=R.ops;PARQ=R.est;SINR=R.sin.length;SINL=R.sin;MOVI=R.mov;
       const {N,E}=red();
       for(const o of OPS){o.hit=[];o.lim=limites(o);o.z=__tray.calles(o);const T0=o.tr.t0,q=o.tr.T;o.V={a:o.k==='L'?o.tp:T0,b:o.k==='L'?o.tp:T0+(q.sale||0),c:o.k==='S'?T0+q.esp:o.t1,v:mps(),n:[],e:[],g:[]};
         const p=o.pr;if(p&&o.d>=20&&p.o!==o){let m=0,d=1e12;N.forEach((n,i)=>{const g=Math.hypot(n[0]/SC-p.x,n[1]/SC-p.y);if(g<d){d=g;m=i;}});const e=E.find(e=>e.t===m);o.por={o:p.o,tipo:p.tipo,nodo:m,t:o.t0,falta:o.d,ref:e?e.ref:''};}else o.por=null;}
-      listo();return;}
+      listo(eraS);return;}
     for(const o of O)if(o.k==='L'){o.listo=RG.aHora(o.t,()=>programaLlegada(o));if(!await cede())return;}
     /* las llegadas ya tienen pista y van primero cuando empatan */
     O.sort((a,b)=>(a.k==='L'?a.tp+ROLL:a.t)-(b.k==='L'?b.tp+ROLL:b.t));
     for(const o of O){if((o.k==='L'&&!o.listo)||!RG.aHora(o.t,()=>programa(o))){SINR++;continue;}ok.push(o);if(!await cede())return;}
-    OPS=ok;listo();}
-  let PARQ=[],MOVI=0;
-  function listo(){
+    OPS=ok;listo(eraS);}
+  let PARQ=[],MOVI=0,SINL=[];
+  function listo(eraS){
+    if(eraS)SEL=OPS.find(o=>o.k===eraS.k&&o.est&&eraS.est&&o.est.mat===eraS.est.mat&&Math.abs(o.t-eraS.t)<5400)||null;if(VA){T=seg();YAFUE=true;}
     OPS.sort((a,b)=>a.t0-b.t0);OPS.forEach((o,i)=>o.i=i);
     EV=[];for(const o of OPS){if(o.por)EV.push({o,...{c:o.por},t:o.k==='L'?o.V.a-o.d:o.t});for(const c of o.hit)EV.push({o,c,t:c.t});}
     EV.sort((a,b)=>a.t-b.t);
@@ -15987,14 +16074,48 @@ if(EN_PLAT)(function(){
   let ultTxt=0;
   function cuadro(w){
     raf=0;if(!JUEGA||!activa())return;
-    const dt=Math.min(200,w-ult);
-    if(dt>=(TACTIL&&!(window.__sim&&__sim.tocando)?31:15)){ult=w;T+=dt/1000*C.x;if(T>=DIA){T=DIA-1;para();}
+    const dt=Math.min(200,w-ult);if(VA&&C.x!==1){sueltaVivo();}
+    if(dt>=(TACTIL&&!(window.__sim&&__sim.tocando)?31:15)){ult=w;if(VA){const s=seg();if(s>=DIA)return void ahora();T=s;}else T+=dt/1000*C.x;if(T>=DIA){T=DIA-1;para();}
       lienzo();if(w-ultTxt>450){ultTxt=w;muestra(false,true);}}
     if(JUEGA)raf=requestAnimationFrame(cuadro);
   }
   function para(){JUEGA=false;$('plsPlay').textContent='▶ Reproducir';muestra();}
   function anda(){if(!LISTO)return;if(T>=DIA-2)T=0;JUEGA=true;ult=performance.now();$('plsPlay').textContent='⏸ Pausar';if(!raf)raf=requestAnimationFrame(cuadro);}
-  function va(t){T=Math.max(0,Math.min(DIA-1,t));muestra(true);}
+  function va(t){sueltaVivo();T=Math.max(0,Math.min(DIA-1,t));muestra(true);}
+
+  /* ---------- v172: «🔴 Ahora» ----------
+     Los mismos datos de Tiempo real, con el reloj de Bogotá. Entre una señal y la siguiente el movimiento es calculado.
+     Cambiar la hora, el día, la velocidad o pausar sale de este modo. */
+  let VA=false,XANT=0,VEZ=0,EPO='',OCUPADO=false;
+  const seg=()=>Date.now()/1000-REAL.t0,epo=()=>(RDAT.t?RDAT.t.epoch:0)+'|'+(RDAT.foto?RDAT.foto.epoch:0),CADA=(TACTIL?20:12)*60000;
+  function sueltaVivo(){if(!VA)return;VA=false;if(C.x===1&&XANT){C.x=XANT;vel();}pintaVivo();}
+  async function ahora(){
+    if(OCUPADO)return;OCUPADO=true;const antes=C.src,sigue=VA;if(!VA)XANT=C.x;VA=true;C.x=1;vel();pintaVivo();
+    try{if(!sigue)$('plsRes').textContent='Trayendo la operación de ahora…';C.src='real';
+      await semrTrae(sigue||Date.now()-RDAT.hora>300000);await traeReal(perISO(Date.now()/1000));if(!VA)return;FIRMA=firma();VEZ=Date.now();EPO=epo();guardaC();opciones();
+      ARMA=arma(sigue);await ARMA;if(VA&&LISTO){T=seg();anda();}
+    }catch(x){sueltaVivo();if(!sigue)C.src=antes==='real'&&REAL.stays?'real':'banco';toast('No se pudo traer la operación de ahora: '+x.message+'.',true);if(!LISTO){FIRMA='';asegura();}}
+    finally{OCUPADO=false;pintaVivo();}}
+  /* si el robot dejó datos nuevos, rehace el día sin quitar lo que se está viendo */
+  async function refresca(ya){
+    if(!VA||OCUPADO||document.hidden||!activa())return;if(seg()>=DIA)return ahora();pintaVivo();if(ya!==true&&Date.now()-VEZ<CADA)return;VEZ=Date.now();OCUPADO=true;
+    try{await semrTrae(true);if(!VA||epo()===EPO)return;EPO=epo();await traeReal(perISO(Date.now()/1000));if(VA){ARMA=arma(true);await ARMA;}}catch(x){}finally{OCUPADO=false;pintaVivo();}}
+  setInterval(()=>refresca(),30000);
+  /* de los aviones quietos en la última foto, cuántos están aquí en la PSN donde se vieron */
+  function cotejo(){const F=RDAT.foto;if(!F||!LISTO)return null;const t=F.epoch-REAL.t0,Z=new Map();let n=0,si=0;
+    for(const z of PARQ.length?PARQ:ESTS.map(e=>({e,psn:e.psn,a:e.__s[0],b:e.__s[1]})))if(z.a<=t&&t<z.b&&z.e.mat)Z.set(z.e.mat,z.psn);
+    for(const a of rdL(F.aeronaves).concat(rdL(F.memoria))){if(a.suelo===false||(a.vel||0)>=VIVO_QUIETO||a.lat==null||vivoNoAvion(a))continue;const u=vivoPsn(a.lat,a.lon,a.cs,perModelo(a.tipo||''));if(u.dist>VIVO_CERCA)continue;n++;if(Z.get(String(a.icao).toUpperCase())===u.psn)si++;}
+    return{n,si};}
+  const hace=e=>{const m=Math.max(0,Math.round((Date.now()/1000-e)/60));return m<1?'hace menos de un minuto':m<60?'hace '+m+' min':'hace '+Math.floor(m/60)+' h '+m%60+' min';};
+  function pintaVivo(){
+    const b=$('plsAhora'),x=$('plmVivo');if(!b)return;b.classList.toggle('on',VA);b.setAttribute('aria-pressed',VA);
+    const F=RDAT.foto;if(!VA||!F||!LISTO){pon('plmVivo',VA?'<div class="pl-res"><p>Trayendo la operación de ahora…</p></div>':'');return;}
+    const q=cotejo(),s=FUE.sentido(REAL.t0+T),cl=FUE.clima(REAL.t0+T),vj=Date.now()/1000-F.epoch>2700;
+    pon('plmVivo',`<div class="pl-res plm-vivo"><div class="pl-tit">🔴 Operación de ahora</div>
+      <p>Última señal del robot: <b>${rdHM(F.epoch)}</b>, ${hace(F.epoch)}.${q&&q.n?` De los ${q.n} aviones que se vieron parqueados, <b>${q.si}</b> están aquí en esa misma PSN.`:''}</p>
+      ${s?`<p>Pistas: <b>${s.d==='14'?'por las 14':'por las 32'}</b>, ${s.de}.</p>`:''}${cl&&PAGINA!=='sim'?`<p>🌦 ${FUE.frase(cl)}</p>`:''}
+      ${vj?'<div class="pl-aviso">Los datos están atrasados. Lo que se ve desde esa hora es lo esperado, no lo confirmado.</div>':''}
+      <small class="lp-note">Entre una señal y otra el movimiento es calculado. Los vuelos sin señal van a su hora habitual y en la PSN que propone la asignación.</small></div>`);}
 
   /* ---------- panel ---------- */
   const pon=(id,h)=>{const e=$(id);if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
@@ -16023,7 +16144,7 @@ if(EN_PLAT)(function(){
     fecha();if(!juega)lienzo();
     if(!LISTO)return;
     const n=k=>VIVAS.filter(o=>o.k===k).length,ref=new Map();
-    $('plsRes').innerHTML=VIVAS.length?`<b>${VIVAS.length}</b> en movimiento · 🛬 ${n('L')} · 🛫 ${n('S')}${n('T')?' · 🔁 '+n('T'):''}`:'Nadie se mueve ahora';
+    $('plsRes').innerHTML=VIVAS.length?`<b>${VIVAS.length}</b> en movimiento <span class="pls-n">🛬 ${n('L')} · 🛫 ${n('S')}${n('T')?' · 🔁 '+n('T'):''}</span>`:'Nadie se mueve ahora';
     if($('plPanel').classList.contains('min')&&M.chico()&&!todo)return;
     for(const o of VIVAS)for(const z of o.z)if(z.a<=T&&T<z.b)ref.set(z.r,(ref.get(z.r)||0)+1);
     pon('plmAhora',VIVAS.length?VIVAS.map(o=>fila(o,FASE[o.s.fase](o),`data-o="${o.i}"`)).join(''):`<p class="pl-vacio">${OPS.length?'Reproduce o mueve la barra para ver el siguiente movimiento.':C.src==='mias'?'Todavía no tienes operaciones. Agrégalas abajo, en «Mis operaciones».':'No hay operaciones para simular.'}</p>`);
@@ -16052,7 +16173,7 @@ if(EN_PLAT)(function(){
     if(!SEL){pon('plmSel','');return;}
     const o=SEL,c=nombres(o);
     pon('plmSel',`<div class="pl-res plm-sel" style="--c:${COL[o.k]}"><div class="pl-tit">${ICO[o.k]} ${nomV(o)} · ${deA(o)}</div>
-      <p>${o.k==='L'?`Aterriza a las <b>${hms(o.tp)}</b> y deja la pista por <b>${o.x.x}</b>`:`Sale de la PSN a las <b>${hms(o.V.a)}</b>${o.x.s?' por el spot '+`<span class="pl-chip">${o.x.s}</span>`:''}`}. Rueda por <b>${c||'la calle de acceso'}</b> y ${o.k==='S'?`despega a las <b>${hms(o.tp)}</b>`:`llega a la PSN a las <b>${hms(o.V.c+15)}</b>`}.</p>
+      ${o.sup?'<p>🕓 Salida supuesta: no se conoce el vuelo con que sigue este avión y la PSN la necesita otro.</p>':o.est&&(o.est.esp==='hab'||o.est.esp==='sal'&&o.k==='S'||o.est.esp==='aire')?`<p>🕓 ${o.est.esp==='aire'?'Viene en el aire; la hora es calculada':'Esperado por su horario habitual, todavía sin señal'}.</p>`:''}<p>${o.k==='L'?`Aterriza a las <b>${hms(o.tp)}</b> y deja la pista por <b>${o.x.x}</b>`:`Sale de la PSN a las <b>${hms(o.V.a)}</b>${o.x.s?' por el spot '+`<span class="pl-chip">${o.x.s}</span>`:''}`}. Rueda por <b>${c||'la calle de acceso'}</b> y ${o.k==='S'?`despega a las <b>${hms(o.tp)}</b>`:`llega a la PSN a las <b>${hms(o.V.c+15)}</b>`}.</p>
       ${o.d>=1?`<p>⏳ Esperó ${dura(o.d)}${o.por?' por '+nomV(o.por.o)+porQue(o.por):''}.</p>`:''}${o.k==='S'&&o.tp-o.V.c>=30?`<p>⏳ ${dura(o.tp-o.V.c)} en el punto de espera de la pista.</p>`:''}
       ${o.lim.length?`<div class="pl-aviso">🚧 Categoría ${o.cat}. ${o.lim.map(r=>esc(RG.frase(r))).join(' ')}</div>`:''}
       <button class="pl-b" data-suelta>✕ Soltar</button></div>`);
@@ -16070,9 +16191,10 @@ if(EN_PLAT)(function(){
     pon('plmOpc',grupo('Vuelos',[bot('src','banco','Día de ejemplo'),bot('src','real','Vuelos reales'),bot('src','mias','Solo los míos')])
       +(C.src==='real'&&REAL.dias.length?`<label class="pl-sel">Día<select id="plmDia">${REAL.dias.map(d=>`<option value="${d.d}"${d.d===REAL.dia?' selected':''}>${d.d} (${d.n} ${d.esp?'esperados':'movimientos'})</option>`).join('')}</select></label>`:'')
       +(window.__tray?'':grupo('Cuando dos coinciden',[bot('esp',true,'Esperan su turno'),bot('esp',false,'Sin esperas')]))
-      +grupo('Sentido de la operación',[bot('dir','14','Por las 14'),bot('dir','32','Por las 32')])
+      +(C.src==='real'?grupo('Pistas',[bot('pis','uso','Las que se usaron'),bot('pis','mano','Las que yo elija')]):'')
+      +(C.src==='real'&&C.pis==='uso'?`<small class="lp-note">La pista de cada avión sale de su señal. Si no se vio, sigue el sentido de los demás a esa hora o el del viento.</small>`:grupo('Sentido de la operación',[bot('dir','14','Por las 14'),bot('dir','32','Por las 32')])
       +grupo('Aterrizan por',[bot('lle','amb','Las dos'),bot('lle','n',PIS('n')),bot('lle','s',PIS('s'))])
-      +grupo('Despegan por',[bot('sal','amb','Las dos'),bot('sal','n',PIS('n')),bot('sal','s',PIS('s'))])
+      +grupo('Despegan por',[bot('sal','amb','Las dos'),bot('sal','n',PIS('n')),bot('sal','s',PIS('s'))]))
       +grupo('Velocidad de rodaje',[10,15,20].map(v=>bot('v',v,v+' nudos')))
       +grupo('Empuje y encendido',[3,5,7].map(v=>bot('emp',v,v+' min')))
       +grupo('Los traslados van',[bot('tr','rem','Remolcados'),bot('tr','rod','Por sus propios medios')])
@@ -16104,7 +16226,7 @@ if(EN_PLAT)(function(){
     else if('suelta' in d){SEL=null;muestra(true);}
     else if('mascal' in d){TODAS=!TODAS;muestra(true);}
     else if(d.c){const v=typeof C[d.c]==='number'?+d.v:typeof C[d.c]==='boolean'?d.v==='true':d.v;if(C[d.c]===v&&d.c!=='src')return;
-      const antes=C[d.c];C[d.c]=v;
+      const antes=C[d.c];C[d.c]=v;if(d.c==='src')sueltaVivo();
       if(d.c==='src'&&v==='real'){$('plsRes').textContent='Trayendo los vuelos reales…';try{await traeReal();}catch(x){C.src=antes==='real'?'banco':antes;toast('No se pudieron traer los vuelos reales: '+x.message+'.',true);}}
       guardaC();opciones();arma();}
     else if(d.k){FO.k=d.k;mias();}
@@ -16125,12 +16247,13 @@ if(EN_PLAT)(function(){
   }
   $('plMulti').addEventListener('input',e=>{const f=e.target.dataset.f;if(f)FO[f]=e.target.value;
     if(f==='cat'){const q=['psn','dest'].filter(k=>FO[k]&&!M.cabe(FO[k],FO.cat));if(q.length)toast(`La PSN ${q.map(k=>FO[k]).join(' y la ')} no admite${q.length>1?'n':''} categoría ${FO.cat}. Elige otra.`,true);q.forEach(k=>FO[k]='');mias();}}); /* v147 */
-  $('plMulti').addEventListener('change',async e=>{if(e.target.id==='plmDia'){await traeReal(e.target.value);arma();}});
-  $('plsPlay').onclick=()=>JUEGA?para():anda();
+  $('plMulti').addEventListener('change',async e=>{if(e.target.id==='plmDia'){sueltaVivo();await traeReal(e.target.value);arma();}});
+  $('plsPlay').onclick=()=>{if(JUEGA)sueltaVivo();JUEGA?para():anda();};
+  $('plsAhora').onclick=()=>VA?(sueltaVivo(),para()):ahora();
   $('plsAtr').onclick=()=>va(T-300);$('plsAde').onclick=()=>va(T+300);
-  $('plsT').addEventListener('input',e=>{T=+e.target.value;if(!pendT)pendT=requestAnimationFrame(()=>{pendT=0;muestra();});});let pendT=0;
+  $('plsT').addEventListener('input',e=>{sueltaVivo();T=+e.target.value;if(!pendT)pendT=requestAnimationFrame(()=>{pendT=0;muestra();});});let pendT=0;
   const vel=()=>document.querySelectorAll('#plsVel button').forEach(b=>b.classList.toggle('on',+b.dataset.x===C.x));
-  $('plsVel').onclick=e=>{const b=e.target.closest('[data-x]');if(b){C.x=+b.dataset.x;guardaC();vel();}};vel();
+  $('plsVel').onclick=e=>{const b=e.target.closest('[data-x]');if(b){if(VA&&b.dataset.x!=='1')XANT=0,sueltaVivo();C.x=+b.dataset.x;guardaC();vel();}};vel();
 
   /* tocar un avión lo elige; tocar una PSN la pone en «Mis operaciones» */
   let baja=null,ignora=0;
@@ -16163,10 +16286,11 @@ if(EN_PLAT)(function(){
     FIRMA=firma();LISTO=false;TURNO++;
     return ARMA=(C.src==='real'&&!REAL.stays?traeReal().catch(x=>{C.src='banco';toast('No se pudieron traer los vuelos reales: '+x.message+'. Se usa el día de ejemplo.',true);}):pausa()).then(arma);
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&JUEGA)para();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&JUEGA)para();else if(!document.hidden&&VA&&activa()&&LISTO){if(seg()>=DIA)ahora();else{T=seg();anda();refresca();}}});
   addEventListener('resize',()=>{if(activa())requestAnimationFrame(lienzo);});
-  window.__platVarias={prepara,rutasDe:o=>pistasDe(o.k==="L"?C.lle:C.sal).flatMap(w=>rutas(o,w).map(x=>({w,x}))),elige,nomV,deA,FASE,COL,ICO,ROLL,dibuja3d:f=>{L3=f;lienzo();},get ests(){return ESTS;},get parq(){return PARQ;},get sel(){return SEL;},get juega(){return JUEGA;},get real(){return C.src==='real'&&REAL.t0?REAL.t0:null;},sinc,asegura,sondea,mide,cambia,deOp,firma,C,arma,va,estado,get T(){return T;},get listo(){return LISTO;},get ops(){return OPS;},get ev(){return EV;},get mias(){return MIAS;},anda,para,calles,get sinRuta(){return SINR;},get puntos(){return PUNTOS;}};
-  if(activa())sinc();
+  window.__platVarias={prepara,rutasDe:o=>pistasOp(o).flatMap(w=>rutas(o,w).map(x=>({w,x}))),elige,nomV,deA,FASE,COL,ICO,ROLL,dibuja3d:f=>{L3=f;lienzo();},get ests(){return ESTS;},get parq(){return PARQ;},get sel(){return SEL;},get juega(){return JUEGA;},get real(){return C.src==='real'&&REAL.t0?REAL.t0:null;},sinc,asegura,sondea,mide,cambia,deOp,firma,C,arma,va,estado,get T(){return T;},get listo(){return LISTO;},get ops(){return OPS;},get ev(){return EV;},get mias(){return MIAS;},anda,para(){sueltaVivo();para();},ahora,refresca,get vivo(){return VA;},get ocupado(){return OCUPADO;},cotejo,calles,get sinRuta(){return SINR;},get sinLista(){return SINL;},get puntos(){return PUNTOS;}};
+  if(/^#ahora/.test(location.hash)&&PAGINA==='sim'){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}FIRMA=firma();sinc();setTimeout(ahora,0);}
+  else if(activa())sinc();
 })();
 /* ===================== v132: CUÁNTO DURA CADA MOVIMIENTO (Plataforma: Salida, Traslado y Llegada) =====================
    - Calles libres: enganche + empuje + rodaje + entrada, con las velocidades de `__platVarias.C`.
@@ -16518,7 +16642,7 @@ if(PAGINA==='sim')window.__tray=(function(){
       for(const h of PRU){const a={...E0[0],psn:'G1'},b={...E0[0]},d=E0[E0.length-1];N.push({k:'T',psn:'G2',dest:'G1',t:h,v:'AV prueba de motores',cat:'C',mod:'320',pm:1,desde:d,est:a},{k:'T',psn:'G1',dest:'G2',t:h+3300,v:'AV prueba de motores',cat:'C',mod:'320',pm:1,desde:a,est:b});E0.push(a,b);}
       O=[...O,...N].sort((a,b)=>a.t-b.t);ESTS=[...ESTS,...E0];}
     const EST=new Map(),PS={},HECHO=[],PIS={},SALE=new Map(),SIN=[];let IGN=0;
-    for(const e of ESTS){const q=dim(e.modelo,e.cat),s=SITIO(e.psn,q),z={e,s,psn:e.psn,a:0,b:Infinity,o:null};EST.set(e,z);(PS[e.psn]=PS[e.psn]||[]).push(z);}
+    for(const e of ESTS){const q=dim(e.modelo,e.cat),s=SITIO(e.psn,q),z={e,s,psn:e.psn,a:e.__a||0,b:Infinity,o:null};EST.set(e,z);(PS[e.psn]=PS[e.psn]||[]).push(z);}
     for(const o of O){const z=EST.get(o.k==='T'?o.desde:o.est);if(o.k!=='L'&&z){z.o=o;}const y=EST.get(o.est);if(y&&(o.k==='L'||o.k==='T')){y.a=Infinity;y.l=o;}}
     /* si en su PSN no cabe con los vecinos que ya hay, el avión que llega va a la PSN libre más cercana que lo admita */
     const MOVI=[];
@@ -18051,7 +18175,7 @@ if(PAGINA==='sim')window.__mundo=(function(){
   const CAB=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;
 ${window.__post&&__post.hdr?'#define HDR\n':''}`,FAROS=TACT?6:14,COM=`#define FAROS ${FAROS}
-uniform vec3 ojo,sol,luz,amb,hor,cen;uniform float nie,noche,seg;uniform sampler2D M1,AT,LU,F1,F2;uniform vec4 c1,c2;uniform highp sampler2DShadow SO;uniform mat4 ms;uniform vec4 MR;uniform vec4 pi1,pi2;uniform float txs,alc,solo;
+uniform vec3 ojo,sol,luz,amb,hor,cen;uniform float nie,noche,seg;uniform sampler2D M1,AT,LU,F1,F2;uniform vec4 c1,c2;uniform highp sampler2DShadow SO;uniform mat4 ms;uniform vec4 MR;uniform vec4 pi1,pi2;uniform float txs,alc,solo,nub,nieb;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*1.7+p.y*13.7);}
 float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 ${TACT?'/* v170: en teléfono y tableta, la mitad de capas de grano */float fb(vec2 p){return .66*ru(p)+.2775*ru(p*2.03+17.1);}':'float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ru(p);p=p*2.03+17.1;a*=.5;}return s;}'}
@@ -18214,8 +18338,8 @@ void main(){vec2 p=w.xz,U=(p-MR.xy)/MR.zw;float f=length(fwidth(p));vec4 t=textu
  o=vec4(tono(bruma(col,w)),a);}`;
   const VC=CAB+`layout(location=0)in vec2 p;out vec2 q;void main(){q=p;gl_Position=vec4(p,.99999,1.);}`;
   const FC=CAB+COM+`in vec2 q;out vec4 o;uniform vec3 fr,de,ar;void main(){vec3 d=normalize(fr+de*q.x+ar*q.y);vec3 c=cielo(d);if(d.y>0.){c+=luz*3.*smoothstep(.99985,.99995,dot(d,sol))*(1.-noche);
- vec2 p=d.xz/(d.y+.09);float n=fb(p*1.15+vec2(seg*.00006,2.)),m=fb(p*3.9+n*2.);float v=smoothstep(.46,.74,n*.72+m*.34)*smoothstep(.0,.16,d.y);float cl=smoothstep(.5,.9,n*.6+m*.5);vec3 nu=mix(luz*.95+amb*.55,amb*.95+hor*.12,cl*.8);c=mix(c,nu,v*.82);
- c+=noche*(1.-v)*step(.9975,h1(floor(d.xz/(d.y+.4)*420.)))*.5*smoothstep(.05,.3,d.y);}o=vec4(tono(c),1.);}`;
+ vec2 p=d.xz/(d.y+.09);float n=fb(p*1.15+vec2(seg*.00006,2.)),m=fb(p*3.9+n*2.);float u0=nub<0.?.46:mix(.70,.02,nub);float v=smoothstep(u0,u0+.28,n*.72+m*.34)*smoothstep(.0,.16,d.y);float cl=smoothstep(.5,.9,n*.6+m*.5);vec3 nu=mix(luz*.95+amb*.55,amb*.95+hor*.12,cl*.8);c=mix(c,nu,v*(nub<0.?.82:mix(.82,.96,nub)));
+ c+=noche*(1.-v)*step(.9975,h1(floor(d.xz/(d.y+.4)*420.)))*.5*smoothstep(.05,.3,d.y);}c=mix(c,hor,nieb*(1.-.35*max(d.y,0.)));o=vec4(tono(c),1.);}`;
   /* solo profundidad, para las sombras */
   const FZ=CAB+`in vec3 w;void main(){}`;
   /* textos del piso y letreros */
@@ -19161,7 +19285,7 @@ if(PAGINA==='sim')window.__sim=(function(){
   const TY=__tray,SUBE=0;
   /* un mismo avión conserva su identificación aunque lo remolquen a otra PSN */
   function enlaza(){const O=V.ops;if(LKO===O)return;LKO=O;IDE=new Map();SIG=new Map();let n=0;
-    for(const z of V.parq)IDE.set(z.e,'e'+n++);
+    const VZ={};for(const z of V.parq){const m=V.real&&z.e.mat;/* v172: el mismo nombre aunque se rehaga el día con datos nuevos */if(m){VZ[m]=(VZ[m]||0)+1;IDE.set(z.e,'m'+m+'_'+VZ[m]);}else IDE.set(z.e,'e'+n++);}
     for(const o of O){if(o.k==='T'&&o.desde&&IDE.has(o.desde))IDE.set(o.est,IDE.get(o.desde));if(o.k!=='L')SIG.set(o.k==='T'?o.desde:o.est,o);}}
   const idDe=o=>{enlaza();return o.est&&IDE.get(o.est)||'o'+o.i;};
   const PQ={};
@@ -19196,7 +19320,7 @@ if(PAGINA==='sim')window.__sim=(function(){
   const PT_=window.__post,IN=()=>window.__interior3d,gl=cv.getContext('webgl2',{antialias:!PT_.hdr&&(!TACT||devicePixelRatio<2),alpha:false,stencil:true,powerPreference:'high-performance'});
   document.querySelector('#plPanel .tv-head b').textContent='🎮 Simulación 3D';
   $('plTodo').title='Ver todo el aeropuerto';
-  $('plNota').textContent='Simulación para analizar y entrenar, no una autorización de rodaje. El contorno de los edificios, las vías, las puertas de embarque y la ciudad son datos reales; sus alturas y fachadas, los mástiles de luz, los vehículos, el tránsito y los colores de cada aerolínea son aproximados. El hangar de la G2 y el recinto de motores de la G1 van en su contorno real; su altura, su interior y las pruebas de las 09:00 y las 21:00 son supuestos. Los hangares llevan el contorno, el techo y el color que se ven en la foto aérea; quién los usa sale del letrero del techo o de directorios públicos, y su altura, su fachada, su interior y las puertas abiertas son supuestos. Los aviones frente a ellos son los que había el día de la foto. Los señaleros siguen el estándar de plataforma de OPAIN. El interior de las terminales es el de la sección Interior de la terminal: la distribución sale de información pública y la foto aérea, y son aproximados los locales, los equipos, las alturas, los pasajeros y las horas de los mostradores. Los puestos se compararon con el escenario oficial de X-Plane. El piso es la ortoimagen de Bogotá 2025 de IDECA (5 cm, CC BY 4.0), con los aviones parqueados ese día borrados; los carros y equipos quietos de la foto son pintura. Los puentes de embarque y el parqueo de buses se ubicaron con esa foto; el lado de cada puente, las ventanas y la altura de los aviones son aproximados. Vías internas, ejes y martillos se leyeron en ella; los de 62 a 68 salen de la AIP y el de la F10 es supuesto. Vehículos: distancias del procedimiento GOP-PR-0019 de OPAIN. Datos: © colaboradores de OpenStreetMap, Overture Maps, Esri Community Maps, Google Open Buildings y Microsoft; contiene datos modificados de Copernicus Sentinel 2026; relieve de Mapzen y SRTM.';
+  $('plNota').textContent='Simulación para analizar y entrenar, no una autorización de rodaje. El contorno de los edificios, las vías, las puertas de embarque y la ciudad son datos reales; sus alturas y fachadas, los mástiles de luz, los vehículos, el tránsito y los colores de cada aerolínea son aproximados. El hangar de la G2 y el recinto de motores de la G1 van en su contorno real; su altura, su interior y las pruebas de las 09:00 y las 21:00 son supuestos. Los hangares llevan el contorno, el techo y el color que se ven en la foto aérea; quién los usa sale del letrero del techo o de directorios públicos, y su altura, su fachada, su interior y las puertas abiertas son supuestos. Los aviones frente a ellos son los que había el día de la foto. Los señaleros siguen el estándar de plataforma de OPAIN. El interior de las terminales es el de la sección Interior de la terminal: la distribución sale de información pública y la foto aérea, y son aproximados los locales, los equipos, las alturas, los pasajeros y las horas de los mostradores. Los puestos se compararon con el escenario oficial de X-Plane. El piso es la ortoimagen de Bogotá 2025 de IDECA (5 cm, CC BY 4.0), con los aviones parqueados ese día borrados; los carros y equipos quietos de la foto son pintura. Los puentes de embarque y el parqueo de buses se ubicaron con esa foto; el lado de cada puente, las ventanas y la altura de los aviones son aproximados. Vías internas, ejes y martillos se leyeron en ella; los de 62 a 68 salen de la AIP y el de la F10 es supuesto. Vehículos: distancias del procedimiento GOP-PR-0019 de OPAIN. Datos: © colaboradores de OpenStreetMap, Overture Maps, Esri Community Maps, Google Open Buildings y Microsoft; contiene datos modificados de Copernicus Sentinel 2026; relieve de Mapzen y SRTM. Clima: METAR del Aviation Weather Center (NOAA). Rutas de los vuelos: Virtual Radar Server (CC0). Señal de los aviones: OpenSky Network, adsb.fi y adsb.lol (ODbL).';
 
   /* ---------- lo que se sube a la tarjeta gráfica (las formas y materiales están en 52b-sim-mundo.js) ---------- */
   const W3=window.__mundo,CI=window.__ciudad,EN=window.__ent,{G,MA,TORRE,SH,AER,IND,AT}=W3,met=W3.met;
@@ -19358,11 +19482,12 @@ BUF.casas=sube(W3.casa(),1);BUF.autoL=sube(W3.auto(1),1);cuadros(BUF.casas,CI.ca
     const CE=cerradas(LAV);calcomanias(t,CE);
     /* luz según el día y la hora: la posición real del sol en Bogotá (en junio pasa por el norte; en diciembre, por el sur) */
     const SO=astro(t),el=SO[1],dia=lim((el+.12)/.34,0,1),cre=Math.exp(-(el*el)/.030)*lim((el+.20)/.14,0,1),noche=1-lim((el+.05)/.15,0,1),di=lim(el/.10,0,1);
-    const cen=mez([.006,.010,.030],[.085,.215,.52],dia),hor=mez(mez([.024,.030,.055],[.46,.58,.70],dia),[.88,.38,.15],cre*.62);
+    let cen=mez([.006,.010,.030],[.085,.215,.52],dia),hor=mez(mez([.024,.030,.055],[.46,.58,.70],dia),[.88,.38,.15],cre*.62);
+    const CM=window.__clima3d?__clima3d.en(t):null,GR=CM?Math.max(CM.gris,CM.niebla):0;if(GR){const g=mez([.022,.026,.036],[.44,.48,.52],dia);cen=mez(cen,g.map(x=>x*.82),GR*.85);hor=mez(hor,g,GR*.85);}
     /* de día manda el sol; de noche queda el resplandor del cielo, que viene de arriba y no hace sombra */
-    const deDia=el>0,sol=deDia?norma([SO[0],Math.max(el,.045),SO[2]]):[.12,.985,.12],baja=1-lim(el/.42,0,1),luz=deDia?mez([1.66,1.52,1.30],[1.70,.74,.26],baja*baja).map(x=>x*di):[.020,.027,.050].map(x=>x*lim(-el/.12,0,1)),amb=mez([.040,.050,.085],mez([.27,.33,.42],[.31,.27,.31],cre*.7),dia);
+    const deDia=el>0,sol=deDia?norma([SO[0],Math.max(el,.045),SO[2]]):[.12,.985,.12],baja=1-lim(el/.42,0,1),luz=deDia?mez([1.66,1.52,1.30],[1.70,.74,.26],baja*baja).map(x=>x*di*(1-.8*GR)):[.020,.027,.050].map(x=>x*lim(-el/.12,0,1)),amb=mez([.040,.050,.085],mez([.27,.33,.42],[.31,.27,.31],cre*.7),dia);
     let {e,f}=camara();const fov=(C3.m==='torre'?(C3.zt||38):C3.m==='pie'?(w<h?74:58):C3.m==='cabina'?62:45)*rad,vw3=C3.m==='pie'?[0,0]:lateral(w,h),N3=IN(),con=N3&&N3.listo;
-    if(con){PIE=N3.prepara({t,e,f,fov,w,h,sol,luz,amb});if(C3.m==='pie'&&PIE){e=PIE.e;f=PIE.f;}}
+    if(con){PIE=N3.prepara({t,e,f,fov,w,h,sol,luz,amb,hor,nie:CM&&CM.nie?CM.nie*Math.max(1,e[1]/150):0});if(C3.m==='pie'&&PIE){e=PIE.e;f=PIE.f;}}
     const q=vista(e,f,w,h,fov);PV=q.pv;OJO=e;
     /* deja el centro de la escena donde no tapa el panel */
     const cor=new Float32Array(ID);cor[12]=vw3[0];cor[13]=vw3[1];PV=mul(cor,PV);
@@ -19401,9 +19526,9 @@ BUF.casas=sube(W3.casa(),1);BUF.autoL=sube(W3.auto(1),1);cuadros(BUF.casas,CI.ca
     const FB=PT_.empieza(W,H);gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.viewport(0,0,W,H);gl.clearColor(...hor,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const FT=conFoto?__foto.lista(e,f,fov*Math.max(1,w/h)):[];
     [TEX.m1,TEX.at,TEX.so,FT.length?FT[0].t:TEX.at].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);});
-    const [p1,p2]=[['14L','32R'],['14R','32L']].map(([a,b])=>met([GEO.rw[a],GEO.rw[b]]).flat()),nie=mez([6500],[11000],dia)[0];
+    const [p1,p2]=[['14L','32R'],['14R','32L']].map(([a,b])=>met([GEO.rw[a],GEO.rw[b]]).flat()),nie0=mez([6500],[11000],dia)[0],nie=CM&&CM.nie?Math.min(nie0,CM.nie*Math.max(1,e[1]/150)):nie0; /* v172: la niebla es una capa baja; desde arriba se atraviesa menos */
     const usa=p=>{gl.useProgram(p.p);const v3=(n,x)=>p[n]!==undefined&&gl.uniform3fv(p[n],x),v1=(n,x)=>p[n]!==undefined&&gl.uniform1f(p[n],x),v4=(n,x)=>p[n]!==undefined&&gl.uniform4fv(p[n],x),s1=(n,x)=>p[n]!==undefined&&gl.uniform1i(p[n],x);
-      if(p.pv)gl.uniformMatrix4fv(p.pv,false,PV);if(p.ms)gl.uniformMatrix4fv(p.ms,false,ms);v3('ojo',e);v3('sol',sol);v3('luz',luz);v3('amb',amb);v3('hor',hor);v3('cen',cen);v1('nie',nie);v1('noche',noche);v1('seg',t);v1('txs',1/TACHO);v1('solo',p===PT&&CIU!==2?1:0);v1('alc',al);v4('MR',W3.MR);v4('pi1',p1);v4('pi2',p2);if(p.nfa!==undefined){gl.uniform1i(p.nfa,FAN);if(FAN){gl.uniform4fv(p.faP,FAP);gl.uniform4fv(p.faD,FAD);}}s1('M1',0);s1('AT',1);s1('SO',2);s1('LU',4);s1('F1',5);s1('F2',6);v4('c1',EN.cuadros.cerca);v4('c2',EN.cuadros.lejos);};
+      if(p.pv)gl.uniformMatrix4fv(p.pv,false,PV);if(p.ms)gl.uniformMatrix4fv(p.ms,false,ms);v3('ojo',e);v3('sol',sol);v3('luz',luz);v3('amb',amb);v3('hor',hor);v3('cen',cen);v1('nie',nie);v1('nub',CM?CM.nub:-1);v1('nieb',CM?CM.niebla/Math.max(1,e[1]/150):0);v1('noche',noche);v1('seg',t);v1('txs',1/TACHO);v1('solo',p===PT&&CIU!==2?1:0);v1('alc',al);v4('MR',W3.MR);v4('pi1',p1);v4('pi2',p2);if(p.nfa!==undefined){gl.uniform1i(p.nfa,FAN);if(FAN){gl.uniform4fv(p.faP,FAP);gl.uniform4fv(p.faD,FAD);}}s1('M1',0);s1('AT',1);s1('SO',2);s1('LU',4);s1('F1',5);s1('F2',6);v4('c1',EN.cuadros.cerca);v4('c2',EN.cuadros.lejos);};
     [TEX.lu,TEX.cerca,TEX.lejos].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE4+i);gl.bindTexture(gl.TEXTURE_2D,x);});
     const ta=Math.tan(fov/2);gl.disable(gl.DEPTH_TEST);
     usa(PC);gl.uniform3fv(PC.fr,q.z.map((z,i)=>-z-q.x[i]*vw3[0]*ta*w/h-q.y[i]*vw3[1]*ta));gl.uniform3fv(PC.de,q.x.map(x=>x*ta*w/h));gl.uniform3fv(PC.ar,q.y.map(y=>y*ta));gl.bindVertexArray(BUF.pan);gl.drawArrays(gl.TRIANGLES,0,3);
@@ -19426,7 +19551,7 @@ BUF.casas=sube(W3.casa(),1);BUF.autoL=sube(W3.auto(1),1);cuadros(BUF.casas,CI.ca
     if(con){gl.bindVertexArray(null);const P=new Float32Array(q.p);P[8]=-vw3[0];P[9]=-vw3[1];N3.dibuja(FB,W,H,q.v,P);limpia();gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);}
     luces(t,noche,W,H,ta,cab);gl.bindVertexArray(null);
     PT_.termina({n:q.n,f:q.fa,tx:ta*w/h,ty:ta,cx:vw3[0],cy:vw3[1],noche,rad:C3.m==='pie'?.9:1.5});
-    rotulos(w,h,r2,CE,cab);ficha();
+    rotulos(w,h,r2,CE,cab);if(CM&&CM.llu&&C3.m!=='pie')__clima3d.lluvia(c2,w,h,r2,t,e[1],noche);ficha();
   }
   /* corrimiento de la imagen para centrarla en lo que el panel deja libre */
   function lateral(w,h){const p=$('plPanel');if(!p||p.hidden)return[0,0];const r=p.getBoundingClientRect();if(r.width>w*.6)return[0,Math.min(.5,(h-r.top)/h*.8)];return[-Math.min(.5,(w-r.left)/w),0];}
@@ -19565,7 +19690,7 @@ BUF.casas=sube(W3.casa(),1);BUF.autoL=sube(W3.auto(1),1);cuadros(BUF.casas,CI.ca
   /* ---------- opciones de la vista, dentro del panel ---------- */
   const sec=document.createElement('div');sec.className='sim-ops';
   sec.innerHTML=`<button class="pl-b" id="simCiu">🏙 Ciudad</button><button class="pl-b" id="simMot">🔧 Prueba de motores</button><button class="pl-b on" id="simFoto">🛰 Foto aérea</button><label class="sim-hg">🛩️ Hangares <select id="simHang"><option value="">Ir a un hangar…</option>${HGR.lista()}</select></label><small class="lp-note">Arrastra para moverte y con dos dedos (o el botón derecho y la rueda) gira y acércate. Toca un avión para seguirlo. En rojo: calles cerradas por NOTAM y PSN cerradas por un avión vecino.</small>`;
-  $('plmSel').before(sec);$('simFoto').onclick=()=>foto(!conFoto);
+  $('plmSel').before(sec);setTimeout(()=>{if($('simFoto'))__clima3d.monta(sec,pide);},0);$('simFoto').onclick=()=>foto(!conFoto);
   /* lleva la hora y la cámara a la prueba de motores más cercana, unos segundos antes de que prendan */
   $('simMot').onclick=()=>{const L=V.ops.filter(o=>o.pm&&o.dest==='G1'&&o.tr).sort((a,b)=>Math.abs(a.t-TV)-Math.abs(b.t-TV));if(!L.length){toast('Ese día no hay prueba de motores: la G1 o la G2 están ocupadas.',true);return;}
     cam3('libre');SELI=null;V.elige(null);const g=EN.GRE.en(34,0);Object.assign(C3,{tx:g[0],tz:g[1],d:125,yaw:EN.GRE.h+Math.PI/2-.35,p:.38});V.va(TY.fin(L[0].tr)+375);pide();};const pCiu=()=>{const b=$('simCiu'),c=CIU===2;b.classList.toggle('on',c);b.setAttribute('aria-pressed',c);b.textContent=c?'🏙 Quitar la ciudad':'🏙 Mostrar la ciudad';};$('simCiu').onclick=()=>{CIU=CIU===2?0:2;try{localStorage.setItem('psn_v157_ciudad',CIU);}catch(e){}pCiu();pide();};pCiu();
@@ -19596,7 +19721,7 @@ if(PAGINA==='sim')window.__interior3d=(function(){
   const PISOS=[['todo','Edificio cerrado',0],['p2','Piso 2: salas y salidas',11.4],['e1','Entrepiso: llegadas',7.3],['p1','Piso 1: equipaje y calle',4]];
   let gl=null,cv=null,marco=null,A=null,est='no',corte=0,LKO=null,ult=0,yo=null,xAntes=null,jAntes=false,quiere=null,mal='';
   const HO=window.__anfHO={get gl(){return gl;},get cv(){return cv;},hdr:window.__post&&__post.hdr,
-    vel(v){V.C.x=v;botones();},anda(a){a?V.anda():V.para();botones();},salta(m){V.va(m*60);},entra(){entra();},sale(){sale();}};
+    vel(v){if(caja.hidden)return;/* v172: solo manda en la velocidad quien está caminando */V.C.x=v;botones();},anda(a){a?V.anda():V.para();botones();},salta(m){V.va(m*60);},entra(){entra();},sale(){sale();}};
   /* ---------- vuelos ---------- */
   function vuelos(){const O=V.ops,ent=new Set(),sal=new Map();for(const o of O){if(o.k==='L'&&o.est)ent.add(o.est);if(o.k==='S'&&o.est)sal.set(o.est,o);}
     const L=V.parq.map(z=>({s:z.e,psn:z.psn,ll:ent.has(z.e)?z.a/60:null,sa:sal.has(z.e)&&z.b<86400?z.b/60:null}));
@@ -19841,6 +19966,29 @@ if(PAGINA==='sim')window.__simXp=(function(){
   usaEsc({ram:XPO.ram.map(r=>({n:r[0],lat:r[1],lon:r[2],rumbo:r[3],cat:r[4]})),calles:new Set(XPO.calles),pis:XPO.pis},`<a href="https://gateway.x-plane.com/airports/SKBO/show" target="_blank" rel="noopener">Escenario oficial ${XPO.pack} ↗</a>, hecho por ${esc(XPO.autor)}, del ${XPO.fecha.split('-').reverse().join('/')}`);
   pinta();
   return{puestos:()=>PUE,get esc(){return ESC;},guion,lugar,pedido,apt,compara,analiza,ponEsc,get estado(){return ES;},set vuelo(x){VUE=x;}};
+})();
+/* ===================== v172: EL CLIMA REAL EN LA SIMULACIÓN 3D =====================
+   Con vuelos reales, el cielo, la bruma y la lluvia salen del METAR de esa hora (FUE, 42g). `en(t)` lo da ya medido para 53:
+   {nub: 0 a 1 de cielo cubierto, nie: distancia de bruma en metros o 0, gris: cuánto apaga el sol, niebla, llu}. Nulo = el cielo de siempre.
+   La lluvia son rayas en el lienzo de los rótulos: no cuesta nada a la tarjeta gráfica. */
+if(PAGINA==='sim')window.__clima3d=(function(){
+  const V=__platVarias,lim=(x,a,b)=>Math.max(a,Math.min(b,x)),TACT=matchMedia('(pointer:coarse)').matches;let ON=true,U=null,UK=null;
+  try{ON=localStorage.getItem('psn_v172_clima')!=='0';}catch(e){}
+  const dato=t=>V.real?FUE.clima(V.real+t):null;
+  function en(t){const c=ON?dato(t):null;if(c===UK)return U;UK=c;if(!c)return U=null;
+    const n=FUE.nubes(c),v=c.vis==null?10000:c.vis,l=FUE.lluvia(c);
+    return U={nub:n,nie:v<10000?v/2.26:0,gris:lim((n-.5)/.5,0,1)*(l?1:.85),niebla:lim(1-v/5000,0,1),llu:l};}
+  const G=Array.from({length:TACT?70:150},(_,i)=>{const r=k=>{const x=Math.sin((i+1)*k)*43758.5453;return x-Math.floor(x);};return[r(12.98),r(78.23),.6+.8*r(37.7)];});
+  /* de afuera y a menos de 900 m de altura */
+  function lluvia(x,w,h,r,t,ojo,noche){const c=U;if(!c||!c.llu||ojo>900)return;const s=performance.now()/1000,n=Math.round(G.length*(.35+.65*c.llu)),q=V.juega?s:0;
+    x.save();x.setTransform(r,0,0,r,0,0);x.strokeStyle=noche>.5?'rgba(170,185,205,.20)':'rgba(215,226,238,.34)';x.lineWidth=1;x.beginPath();
+    for(let i=0;i<n;i++){const [a,b,k]=G[i],y=((b+q*1.9*k)%1)*(h+60)-40,z=a*(w+40)-(y*.06);x.moveTo(z,y);x.lineTo(z-1.4*k,y+22*k);}x.stroke();x.restore();}
+  function pinta(){const b=$('simClima'),m=$('simMet');if(!b)return;b.classList.toggle('on',ON);b.setAttribute('aria-pressed',ON);
+    const c=dato(V.T),s=c?'🌦 '+FUE.frase(c):V.real?'No hay reporte del clima para esta hora.':'El clima real aparece con los vuelos reales.';if(m.textContent!==s)m.textContent=s;}
+  function monta(sec,pide){const b=document.createElement('button');b.className='pl-b';b.id='simClima';b.textContent='🌦 Clima real';b.title='Nubes, bruma y lluvia según el reporte del aeropuerto';
+    b.onclick=()=>{ON=!ON;try{localStorage.setItem('psn_v172_clima',ON?1:0);}catch(e){}pinta();pide();};
+    const n=document.createElement('small');n.className='lp-note';n.id='simMet';sec.querySelector('#simFoto').after(b);sec.append(n);pinta();setInterval(()=>{if(!document.hidden)pinta();},1500);}
+  return{en,lluvia,monta,get on(){return ON;},get u(){return U;}};
 })();
 /* ===================== v165: «📂 CARGAR ARCHIVOS» =====================
    Un solo botón (Menú de cada sección, menú de inicio y Ocupación) para cualquier archivo con información:
@@ -20095,7 +20243,9 @@ function vuelosTerminal(L,lugar){
   return{vuelos:V,acc:A,fuera};}
 /* origen y destino por vuelo: los del día de ejemplo y, con `hoy`, los del itinerario del robot */
 function lugaresVuelo(hoy){const M={};for(const s of (OPER&&OPER.salidas)||[])M['s'+s.v]=s.d||'';
-  if(hoy&&typeof RDAT!=='undefined')try{for(const d of RDAT.it?Object.values(RDAT.it.dias):[])for(const k of ['ll','sa'])for(const r of rdL(d[k])){const c=r[4]&&(typeof aeroNom==='function'?aeroNom(r[4]):r[4]);if(c)M[(k==='ll'?'l':'s')+perVueloStd(r[0])]=c;}}catch(e){}
+  if(hoy&&typeof RDAT!=='undefined')try{for(const d of RDAT.it?Object.values(RDAT.it.dias):[])for(const k of ['ll','sa'])for(const r of rdL(d[k])){const c=r[4]&&(typeof aeroNom==='function'?aeroNom(r[4]):r[4]);if(c)M[(k==='ll'?'l':'s')+perVueloStd(r[0])]=c;}
+    /* v172: la tabla abierta de rutas trae más nombres que el robot, y no confunde aeropuertos vecinos */
+    for(const f of SEMR.filas||[])if(f.k==='A'||f.k==='D'){const l=f.k==='A',cs=l?f.vin:f.v,a=FUE.ruta(cs,l?0:1);if(a)M[(l?'l':'s')+perVueloStd(cs)]=aeroNom(a);}}catch(e){}
   return M;}
 /* ===================== v160: INTERIOR DE LA TERMINAL (página terminal/) =====================
    Un marco con terminal/interior.html (el modelo de src/terminal/3d/, armado con tools/terminal3d.sh dentro de la app de Swing gate) y

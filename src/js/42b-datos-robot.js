@@ -22,7 +22,8 @@ function rdTrae(forzar){
   if(RDAT.prom&&!forzar&&Date.now()-RDAT.hora<5*60000)return RDAT.prom;
   RDAT.hora=Date.now();
   const pide=n=>fetch(RD_U(n)+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
-  return RDAT.prom=Promise.all(['turno.json','itinerario.json','dias.json','envivo.json'].map(pide)).then(async([t,it,di,fo])=>{
+  return RDAT.prom=Promise.all(['turno.json','itinerario.json','dias.json','envivo.json','clima.json','rutas_vrs.json'].map(pide)).then(async([t,it,di,fo,cl,ru])=>{
+    FUE.pon(cl,ru);
     if(t&&t.epoch)RDAT.t=t;if(it&&it.dias)RDAT.it=it;if(di&&di.dias)RDAT.dias=di;if(fo&&fo.epoch)RDAT.foto=fo;
     try{RDAT.fr=JSON.parse(localStorage.getItem(RD_FRLL)||'null');}catch(e){}
     /* recorridos en tierra: solo los días que tienen medidas (turno.json los lista en md, también hoy); los cerrados no cambian */
@@ -60,8 +61,18 @@ function rdCompleta(F){
   const ultA={},ultD={};for(const f of F){if(f.k==='A'&&!(ultA[f.mat]&&ultA[f.mat].ld>f.ld))ultA[f.mat]=f;if(f.k==='D'&&!(ultD[f.mat]>f.tk))ultD[f.mat]=f.tk;}
   const fo=RDAT.foto;
   if(fo&&t-fo.epoch<3*RD_H)for(const a of rdL(fo.aeronaves).concat(rdL(fo.memoria))){if(a.suelo===false||(a.vel||0)>=VIVO_QUIETO||a.lat==null)continue;
-    const f=ultA[M(a.icao)];if(!f||ultD[f.mat]>f.ld)continue;f.sigue=fo.epoch;
-    const u=vivoPsn(a.lat,a.lon,a.cs,f.m);if(u.dist<=VIVO_CERCA&&!f.psn)f.psn=u.psn;}
+    const mt=M(a.icao);let f=ultA[mt];
+    if(!f||ultD[mt]>f.ld){
+      /* v172: está parqueado y no se le conoce la llegada (o ya había salido y volvió): entra con la hora en que se le empezó a ver.
+         Si su última señal es anterior al despegue, es que ya se fue */
+      if(ultD[mt]&&(a.visto||0)<=ultD[mt]+300||vivoNoAvion(a))continue;
+      const cs=rdCs(a.cs),mo=perModelo(a.tipo||''),u=vivoPsn(a.lat,a.lon,cs,mo);if(u.dist>VIVO_CERCA||!cs&&!a.matricula)continue;
+      const b=rdL(fo.bitacora).filter(b=>b.icao===a.icao&&!b.salio&&b.llego).pop(),ti=Math.max((ultD[mt]||0)+900,b?b.llego:(a.visto||fo.epoch)-3600);
+      f=ultA[mt]=nueva('A',cs||rdCs(a.matricula),a.icao,ti-rin,a.destino==='SKBO'?a.origen:'',a.tipo,{sigue:fo.epoch,psn:u.psn});continue;}
+    f.sigue=fo.epoch;
+    const u=vivoPsn(a.lat,a.lon,a.cs,f.m);if(u.dist>VIVO_CERCA)continue;if(!f.psn)f.psn=u.psn;
+    /* v172: lo último que se vio manda: si está en otra PSN, lo remolcaron desde que llegó */
+    else if(f.psn!==u.psn&&u.dist<=VIVO_EN&&!F.some(x=>x.k==='T'&&x.mat===mt&&x.tt>f.ti))F.push({k:'T',f:perISO(fo.epoch),mat:mt,tt:Math.max(f.ti+900,Math.min((a.visto||fo.epoch)-600,fo.epoch-600)),psn:u.psn,po:f.psn});}
   /* 4. de ahora en adelante: lo que viene en el aire y lo habitual */
   if(!I&&!T.ll_epoch&&!RDAT.fr)return F;
   const cs1={};for(const f of F)if((f.k==='A'?f.ld:f.tk)>t-12*RD_H){const k=f.k+(f.k==='A'?f.vin:f.v);(cs1[k]=cs1[k]||[]).push(hora(f));}
@@ -169,4 +180,4 @@ if(PAGINA==='vivo')(function(){
 })();
 /* días que faltan por volar y se pueden simular en Plataforma */
 function rdFuturo(){if(!RDAT.it)return[];const h=perISO(Date.now()/1000);
-  return Object.keys(RDAT.it.dias).filter(d=>d>h&&!(cgUsa()&&CG.dias[d])).sort().map(d=>({d,n:rdL(RDAT.it.dias[d].ll).length+rdL(RDAT.it.dias[d].sa).length,esp:1}));}
+  return Object.keys(RDAT.it.dias).filter(d=>(d>h||d===h&&!semrDias().some(x=>x.d===d))&&!(cgUsa()&&CG.dias[d])).sort().map(d=>({d,n:rdL(RDAT.it.dias[d].ll).length+rdL(RDAT.it.dias[d].sa).length,esp:1}));}

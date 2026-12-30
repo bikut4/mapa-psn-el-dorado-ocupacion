@@ -102,6 +102,27 @@ def pide_estados(q, hdr):
         return json.loads(f.read().decode())
 
 
+# v172: qué pista usó, por el rumbo y por cuál eje queda más cerca (umbrales del mapa: 14L–32R y 14R–32L)
+PISTAS = {'14L': ((4.713392, -74.15206), (4.692704, -74.124727)), '14R': ((4.710493, -74.169158), (4.689801, -74.141834))}
+OPUESTA = {'14L': '32R', '14R': '32L'}
+
+
+def pista_de(la, lo, rumbo):
+    if rumbo is None:
+        return ''
+    d = lambda x: abs((rumbo - x + 180) % 360 - 180)
+    sen = '14' if d(127) < 45 else '32' if d(307) < 45 else ''
+    if not sen:
+        return ''
+    dist = {}
+    for p, (a, b) in PISTAS.items():
+        ax, ay, bx, by = a[1] * 110570, a[0] * 110574, b[1] * 110570, b[0] * 110574
+        n = math.hypot(bx - ax, by - ay)
+        dist[p] = abs((bx - ax) * (la * 110574 - ay) - (by - ay) * (lo * 110570 - ax)) / n
+    p = min(dist, key=dist.get)
+    return '' if dist[p] > 350 else p if sen == '14' else OPUESTA[p]
+
+
 class Tierra:
     """Sigue cada avión de una foto a la siguiente y anota lo que dura cada recorrido."""
 
@@ -118,17 +139,17 @@ class Tierra:
         """El avión quedó quieto en una PSN desde t.  q = dónde paró: la aplicación elige con el tipo de avión (psnMed)."""
         q = [round(a['la'], 5), round(a['lo'], 5)]
         if a.get('ater'):
-            self.anota('in', a, a['ater'], t, psn=psn, q=q)
+            self.anota('in', a, a['ater'], t, psn=psn, q=q, **({'rw': a['rw']} if a.get('rw') else {}))
         elif a.get('de') and a['de'] != psn and a.get('sal'):
             self.anota('rem', a, a['sal'], t, de=a['de'], psn=psn, q=q)
         for x in self.ater:
             if x['icao'] == a['icao'] and x['t'] == a.get('ater'):
                 x['psn'], x['q'] = psn, q
         a['psn'], a['pla'], a['plo'] = psn, a['la'], a['lo']
-        for k in ('ater', 'sal', 'de', 'dm', 'dq'):
+        for k in ('ater', 'sal', 'de', 'dm', 'dq', 'rw'):
             a.pop(k, None)
 
-    def ve(self, t, ic, cs, la, lo, suelo, kt):
+    def ve(self, t, ic, cs, la, lo, suelo, kt, rumbo=None):
         a = self.st.get(ic)
         nuevo = a is None or t - a['t'] > 14 * 3600
         if nuevo:
@@ -139,16 +160,20 @@ class Tierra:
         if not suelo:
             if not nuevo and not a['aire'] and hueco <= 240:            # despegó
                 m = (a['t'] + t) // 2
-                self.desp.append({'icao': ic, 'cs': cs or a.get('cs', ''), 't': m, 'psn': a.get('de') or a.get('psn') or '', **({'q': a['dq']} if a.get('dq') else {})})
+                w = {'rw': pista_de(la, lo, rumbo)} if pista_de(la, lo, rumbo) else {}
+                self.desp.append({'icao': ic, 'cs': cs or a.get('cs', ''), 't': m, 'psn': a.get('de') or a.get('psn') or '', **w, **({'q': a['dq']} if a.get('dq') else {})})
                 if a.get('de') and a.get('sal'):
                     a['cs'] = cs or a.get('cs', '')
-                    self.anota('out', a, a['sal'], m, psn=a['de'], **({'q': a['dq']} if a.get('dq') else {}))
-            for k in ('psn', 'pla', 'plo', 'ater', 'sal', 'de', 'dm', 'dq', 'q', 'ql', 'qo'):
+                    self.anota('out', a, a['sal'], m, psn=a['de'], **w, **({'q': a['dq']} if a.get('dq') else {}))
+            for k in ('psn', 'pla', 'plo', 'ater', 'sal', 'de', 'dm', 'dq', 'q', 'ql', 'qo', 'rw'):
                 a.pop(k, None)
         else:
             if not nuevo and a['aire'] and hueco <= 300:                # aterrizó
                 a['ater'], a['dm'] = (a['t'] + t) // 2, 0
-                self.ater.append({'icao': ic, 'cs': cs or a.get('cs', ''), 't': a['ater'], 'psn': ''})
+                # la última señal en el aire dice la pista; si llegó justo al tocar, la primera en tierra mientras corre
+                w = pista_de(a['la'], a['lo'], a.get('ru')) or (pista_de(la, lo, rumbo) if kt > 50 else '')
+                self.ater.append(dict({'icao': ic, 'cs': cs or a.get('cs', ''), 't': a['ater'], 'psn': ''}, **({'rw': w} if w else {})))
+                a['rw'] = w
             elif not nuevo and not a['aire'] and (a.get('ater') or a.get('de')):
                 a['dm'] = a.get('dm', 0) + metros(la, lo, a['la'], a['lo'])
                 if hueco > 600:                                         # se dejó de ver: ya no sirve para medir
@@ -167,7 +192,7 @@ class Tierra:
                 a.pop('q', None)
         if cs:
             a['cs'] = cs
-        a.update(t=t, la=la, lo=lo, kt=kt, aire=not suelo)
+        a.update(t=t, la=la, lo=lo, kt=kt, aire=not suelo, ru=rumbo)
         if suelo and a.get('q') is not None and not a.get('psn') and (t - a['q'] >= 240 or nuevo):
             p = psn_de(la, lo)
             if p:
@@ -202,7 +227,7 @@ def mide(hdr, ahora):
         for s in j.get('states') or []:
             if s[5] is None or s[6] is None or EV.no_avion(s[1]) or t - (s[3] or 0) > 60:
                 continue
-            T.ve(int(s[3]), s[0], (s[1] or '').strip(), s[6], s[5], bool(s[8]), (s[9] or 0) * 1.943844)
+            T.ve(int(s[3]), s[0], (s[1] or '').strip(), s[6], s[5], bool(s[8]), (s[9] or 0) * 1.943844, s[10])
         n, ult, t = n + 1, t, t + 60
     T.cierra(ult)
     for x in T.ev:

@@ -44,6 +44,8 @@ jobs:
             resumen=""
             if [ "$i" = 1 ]; then timeout 240 python3 -I tools/semana.py vivo || true; resumen="--resumen"; fi
             timeout 300 python3 -I tools/operacion.py vivo $resumen || true
+            # v172: clima oficial (METAR) y tabla abierta de rutas
+            timeout 150 python3 -I tools/fuentes.py vivo $([ "$i" = 1 ] && echo --rutas) || true
             # Un solo commit que se reemplaza: la rama no crece.
             ( cd vivo && git add -A . && { git commit -q --amend -m "Foto en vivo" 2>/dev/null || git commit -q -m "Foto en vivo"; } \
               && git push -q --force origin HEAD:envivo ) || mal=$((mal+1))

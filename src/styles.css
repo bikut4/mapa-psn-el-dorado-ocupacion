@@ -2703,3 +2703,12 @@ body:has(:is(.layers-panel,.ocu-panel,.psn-panel).open) .hint{opacity:0!importan
 @media (max-width:480px){:root body .tv-lin .lin-row{flex-wrap:nowrap}:root body .tv-lin .lin-row :is(#tvLinT,b){flex:1 1 0;min-width:0;font-size:.72rem}}
 .pln-viejo{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--gold-soft);color:var(--text-primary);font-size:.82rem;line-height:1.35}
 .pln-viejo[hidden],#plNot.no .pln-viejo{display:none}.pln-viejo a{color:var(--primary);font-weight:700;white-space:nowrap}
+/* ===== v172: operación de ahora en la simulación ===== */
+#plsAhora{align-self:center;min-height:34px;padding:0 11px;margin-left:auto;border:1px solid var(--border-strong);border-radius:17px;background:var(--bg-surface-2);color:var(--text-primary);font:inherit;font-size:.8rem;font-weight:800;white-space:nowrap;cursor:pointer}
+#plsAhora.on{background:var(--danger);color:#fff;border-color:transparent}
+.pls-top #plsRes{text-align:right;min-width:0}
+.pls-n{white-space:nowrap}.sim-ops>.pl-b{margin-right:6px}
+.plm-vivo{border-left:4px solid var(--danger);padding-left:10px}
+.plm-vivo p{margin:4px 0}
+#simMet{display:block}
+@media (pointer:coarse){#plsAhora{min-height:40px}}

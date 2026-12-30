@@ -104,7 +104,9 @@ function zonaVuelo(cs){
   return/^(CMP|GLG|TAI|DWI|VOI|AMX|VIV|LAN|LPE|GLO|TAM|ARG|AAL|DAL|UAL|JBU|NKS|ACA|TSC|WJA|IBE|AEA|PUE|AFR|KLM|DLH|THY|BAW|QTR|UAE|LRC|WWP|RUC|LAV|VTU|JAT|SKU|JES|BOV|TPU|EDW|ITY)\d/.test(cs)?'int':'nal';
 }
 const semrZona=(cs,ap)=>{if(SEMR_CARGA.test(cs))return'carga';ap=semrAp(ap);if(ap)return/^SK/.test(ap)?'nal':'int';
-  const z=semrZonas()[cs];return z?(z>0?'int':'nal'):zonaVuelo(cs);};
+  const z=semrZonas()[cs];if(z)return z>0?'int':'nal';
+  const v=typeof FUE!=='undefined'&&FUE&&FUE.ruta(cs);if(v)return/^SK/.test(v)?'nal':'int'; /* v172: tabla abierta de rutas (42g) */
+  return zonaVuelo(cs);};
 function semrFilas(){
   if(SEMR.filas)return SEMR.filas;
   const J=SEMR.j;if(!J||!J.dias)return[];

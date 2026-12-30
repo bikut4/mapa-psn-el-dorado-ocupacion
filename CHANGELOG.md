@@ -1,5 +1,18 @@
 # Historial
 
+## v172 — La operación de ahora, en la Simulación 3D
+- **Botón «🔴 Ahora»** en la Simulación 3D y en Plataforma: muestra el aeropuerto en este momento con los mismos datos de Tiempo real, sigue el reloj de
+  Bogotá y se actualiza solo. Desde Tiempo real se entra con «🎮 Ver en 3D». Dice de qué hora es la última señal y cuántos aviones están en la PSN
+  donde se vieron. Entre una señal y otra el movimiento es calculado.
+- **Los aviones quedan donde se vieron.** En la prueba del 30 de diciembre, de 37 aviones vistos parqueados, 29 quedaron en su PSN; antes eran 12 de 39.
+  Ya no se juntan varios en la misma posición, y entran los que llevan días parqueados.
+- **La pista que de verdad se usó**: sale de la señal de cada avión. Si no se vio, la del resto a esa hora o la que pide el viento. En «Qué se simula»
+  puedes volver a elegirla tú.
+- **Clima real en el 3D**: nubes, niebla y lluvia según el reporte del aeropuerto a esa hora. Se quita con «🌦 Clima real».
+- **Más vuelos con ciudad de origen y destino**, con una tabla abierta de rutas. También ayuda a separar nacional e internacional.
+- **Fuentes nuevas del robot**, todas gratuitas y permitidas: clima del servicio meteorológico de Estados Unidos y rutas de Virtual Radar Server. Se
+  juntan las dos redes de respaldo y se quita airplanes.live, que ahora es de pago.
+
 ## v170 — La Simulación 3D corre más fluida
 - **Dibuja mucho menos y se ve igual.** Ya no manda a dibujar lo que queda fuera de la vista, los aviones muy lejanos llevan una forma más simple y
   las sombras de lo que está quieto se guardan en vez de rehacerse en cada cuadro. En un teléfono dibuja entre 3 y 8 veces menos.
