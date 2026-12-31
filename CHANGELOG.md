@@ -9,6 +9,17 @@
   tapada. Cada G dice por cuál puede salir o si no se puede mover. La tarjeta lo resume en palabras.
 - La foto de 2025 no cubre la esquina de las G: ahí el piso y la calle son un dibujo guía.
 
+## v187 — Interior de la terminal: pasillos cerrados, salidas de emergencia y paso en un solo sentido
+- **Los pasillos ya no quedan abiertos.** Cerca de 600 tramos de pared no llegaban al techo y se veía de una zona a otra por encima. Se midieron todos y
+  se cerraron. Los pasillos de llegada tienen pared completa hacia adentro y ventanas hacia la plataforma. Se pusieron barandas donde faltaban.
+- **Salidas de emergencia:** 14 escaleras cerradas en los muelles A, B, C y D, desde el piso 2 y el entrepiso hasta la plataforma, con puerta, letrero y
+  punto de encuentro. También quedaron señaladas las escaleras de las oficinas y las puertas de la calle. **Su ubicación es supuesta**, porque no hay un
+  plano público de evacuación: el letrero lo dice y no salen en la guía para pasajeros.
+- **«🚨 Simular una evacuación»** en «Ir a…»: abre las salidas, traza la línea a la más cercana y no deja usar ascensores. Se termina cuando se quiera.
+- **Nadie se devuelve después de un control.** Pasado el lector de pasabordo, el control de seguridad o migración, el pasajero no puede volver por ahí ni
+  pedir ruta a algo que quedó atrás; el aviso explica por qué. El inspector sí puede.
+- **La sala que se anuncia es la de la posición del avión.** En varios vuelos del ejemplo decía una sala y la línea llegaba a otra.
+
 ## v186 — Restricciones: todo revisado y aviones 3D a su tamaño
 - **La sección arranca en el mapa real**, sobre la foto aérea sin aviones. La PSN elegida muestra su avión en 3D y las vecinas afectadas su silueta: roja si se
   cierra, naranja si queda con límite. Todos van a su tamaño real y en el punto de parada pintado. El esquema sigue en «🛰 Mapa real».

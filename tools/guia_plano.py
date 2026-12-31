@@ -9,7 +9,7 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 JS=r"""()=>{const Q=__v3.prueba,A=Q.AN,R=A.R,M=A.M,E=Q.E,TR=Q.TR,VJ=A.VJ,o={},d=x=>Math.round(x*10);
   /* puertas del Swing gate que puede cruzar un pasajero que sale; las de desembarque y de servicio no */
   const SG=/^(A1|A3|A4|A5|A10|A12|A13|A16|A17|A20|A22|A23|A24|A27|A28|A29)$/;
-  if(!R.at)R.ejes();const S=new Map(),L=[],sirve=n=>!n.d||(TR.PID[n.d]?!/salida|emb/.test(TR.PID[n.d].t)&&TR.PID[n.d].g!=='IN':SG.test(n.d)),pon=n=>{if(n&&!S.has(n)&&sirve(n)){S.set(n,L.length);L.push(n)}};
+  if(!R.at)R.ejes();const S=new Map(),L=[],sirve=n=>!n.d||(TR.PID[n.d]?!/salida|emb|eme/.test(TR.PID[n.d].t)&&TR.PID[n.d].g!=='IN':SG.test(n.d)),pon=n=>{if(n&&!S.has(n)&&sirve(n)){S.set(n,L.length);L.push(n)}};
   for(const g of VJ.G)for(const [n,p] of g[1])if(!/reclamo/i.test(n))pon(R.cerca(...p));
   for(const [k] of VJ.libres('nal')){const q=VJ.lugarIni(k);pon(R.cerca(q[1],q[2],q[3]))}
   for(let i=0;i<L.length;i++){const V=R.vec(L[i]);for(let q=0;q<V.length;q+=2)pon(V[q])}
@@ -30,7 +30,7 @@ JS=r"""()=>{const Q=__v3.prueba,A=Q.AN,R=A.R,M=A.M,E=Q.E,TR=Q.TR,VJ=A.VJ,o={},d=
   o.tiendas=TR.puntos.filter(q=>q.t==='tienda').map(q=>[q.n,q.tipo,...X(q.u,q.v),Math.round(q.y*2),q.cl]);
   o.check=[];for(const q of TR.puntos)if(q.t==='check')o.check.push([q.n||'',q.isla||'',q.auto?1:0,...X(q.u,q.v),Math.round(q.y*2)]);
   o.muros=E.muros.filter(m=>m[5]-m[4]>.7).map(m=>[m.slice(0,4).map(d),+m[4].toFixed(1),+m[5].toFixed(1),m[6]?[d(m[6].x),d(m[6].z),+m[6].c.toFixed(4),+m[6].s.toFixed(4),d(m[6].hl),Math.max(1,d(m[6].hg))]:0]);
-  o.pisos=E.pisosM.map(s=>({y:s.y,r:s.r?[s.a,s.b]:0,P:s.P.map(p=>p.map(d)),H:(s.H||[]).map(h=>h.map(d))}));
+  o.pisos=E.pisosM.filter(s=>!s.eme).map(s=>({y:s.y,r:s.r?[s.a,s.b]:0,P:s.P.map(p=>p.map(d)),H:(s.H||[]).map(h=>h.map(d))}));
   o.banos=TR.banos.map(b=>[...X(b[0],b[1]),Math.round(b[2]*2),b[3]||'']);
   o.entradas=VJ.libres('nal').filter(q=>q[0][0]==='T').map(([k,n])=>{const q=VJ.lugarIni(k);return [k,n,d(q[1]),d(q[3]),Math.round(q[2]*2)]});
   return o}"""

@@ -2859,7 +2859,7 @@ body.conav .pos.tv-img .ic{visibility:hidden}
 :root body.dark-mode.rst .pos text.lb{fill:color-mix(in srgb,var(--m-rem) 48%,#000)}
 :root body.dark-mode.rst .pos.is-con text.lb{fill:color-mix(in srgb,var(--m-con) 48%,#000)}
 
-/* ===== v187: puentes recogidos, martillos y movimiento de las G sobre el mapa real (10d y 57-movimiento-g) ===== */
+/* ===== v188: puentes recogidos, martillos y movimiento de las G sobre el mapa real (10d y 57-movimiento-g) ===== */
 .mk-tu{fill:#c3cad1;stroke:#4b5560;stroke-width:1.2px}
 .mk-ca{fill:#e4e8ec;stroke:#4b5560;stroke-width:1.2px}
 .mk-ro{fill:#aab3bc;stroke:#4b5560;stroke-width:1.2px}
@@ -7749,7 +7749,7 @@ const PISO=(function(){
     const P=p=>'M'+p.map(q=>q[0]+' '+q[1]).join('L'),s=document.createElementNS('http://www.w3.org/2000/svg','svg');
     s.setAttribute('viewBox','0 0 '+W+' '+H);s.style.cssText='position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px';
     const calles=TAXI.map(t=>[P(t.pts),Math.max(23,Math.min(60,t.w||23))*SC]),pis=[['14L','32R'],['14R','32L']].map(([a,b])=>P([GEO.rw[a],GEO.rw[b]]));
-    /* plataforma de las G (v187: una sola losa, no un círculo por posición) */
+    /* plataforma de las G (v188: una sola losa, no un círculo por posición) */
     const gp=['G8','G9','G5','G6','G2','G3','G4','G7'].map(i=>GEO.pos[i]).filter(Boolean),g1=GEO.pos.G1,G=(gp.length>2?'<path d="M'+gp.map(p=>p.x+' '+p.y).join('L')+'Z" fill="#74746f" stroke="#74746f" stroke-width="'+76*SC+'" stroke-linejoin="round"/>':'')+(g1?'<circle cx="'+g1.x+'" cy="'+g1.y+'" r="'+42*SC+'" fill="#74746f"/>':'');
     s.innerHTML='<rect width="'+W+'" height="'+H+'" fill="#515a2e"/><g fill="none" stroke-linejoin="round" stroke-linecap="round">'+
       calles.map(c=>'<path d="'+c[0]+'" stroke="#5f6060" stroke-width="'+(c[1]+14*SC)+'"/>').join('')+pis.map(p=>'<path d="'+p+'" stroke="#55565a" stroke-width="'+60*SC+'" stroke-linecap="butt"/>').join('')+'</g>'+G+
@@ -7774,8 +7774,8 @@ const PISO=(function(){
   const cargando=()=>!!caja&&[...caja.querySelectorAll('img')].some(i=>!i.complete);
   return{pinta,cargando,suelta(){caja=null;capas={};},BASE,D};
 })();
-/* ===================== v187: PUENTES Y MARTILLOS SOBRE EL PISO LIMPIO =====================
-   La foto quedó sin puentes ni equipos (tools/pintura/limpio187.py).  Encima van:
+/* ===================== v188: PUENTES Y MARTILLOS SOBRE EL PISO LIMPIO =====================
+   La foto quedó sin puentes ni equipos (tools/pintura/limpio188.py).  Encima van:
    - los puentes de embarque, siempre recogidos, en su sitio real (data/puentes.json, los mismos de la Simulación 3D);
    - los martillos de cada PSN (data/martillos.json) con un grueso mínimo en pantalla para que se vean desde lejos; de cerca,
      al lado de cada barra, los aviones que paran ahí.
@@ -19508,9 +19508,9 @@ if(PAGINA==='vivo'||PAGINA==='restr')window.__avv=(function(){
       x.fillStyle=A[4]?(cl||A[4][0]>.9?(k==='NK'?'#111':'#b0121b'):'#f5f7fa'):cl?'#0b1f5c':css(A[1]);x.fillText(A[0],0,0,la*e);x.restore();}
     if(gl.isContextLost())return null; /* se perdió a media imagen: saldría vacía */
     return new Promise(r=>c.toBlob(b=>r(b?{u:URL.createObjectURL(b),lado,b}:null),'image/png'));}
-  /* v187: cada avión ya dibujado queda guardado en el equipo; la próxima vez sale de ahí, sin encender la tarjeta gráfica.
+  /* v188: cada avión ya dibujado queda guardado en el equipo; la próxima vez sale de ahí, sin encender la tarjeta gráfica.
      Si cambian los modelos o los colores, sube el número de ALM */
-  const ALM='psn-aviones-v187',dirA=n=>'/avion/'+encodeURIComponent(n);let alm=null;
+  const ALM='psn-aviones-v188',dirA=n=>'/avion/'+encodeURIComponent(n);let alm=null;
   const abre=()=>alm||(alm=('caches' in window?caches.open(ALM).then(c=>{caches.keys().then(L=>L.forEach(k=>{if(k.startsWith('psn-aviones-')&&k!==ALM)caches.delete(k);}));return c;}):Promise.resolve(null)).catch(()=>null));
   async function guardado(n){try{const c=await abre(),r=c&&await c.match(dirA(n));if(!r)return null;const b=await r.blob(),lado=+r.headers.get('x-lado');return lado&&b.size>300?{u:URL.createObjectURL(b),lado}:null;}catch(e){return null;}}
   async function guarda(n,r){try{const c=await abre();if(c)await c.put(dirA(n),new Response(r.b,{headers:{'content-type':'image/png','x-lado':String(r.lado)}}));}catch(e){}delete r.b;}
@@ -19520,7 +19520,7 @@ if(PAGINA==='vivo'||PAGINA==='restr')window.__avv=(function(){
       if(cola.length&&!gl&&!mal){if(!motor())mal=true;else if(!await listo()&&gl)throw new Error('sombreador');}
       while(cola.length&&!mal&&gl){const q=cola[0];if(!HECHO.get(q[0]).u){const r=await pinta(q[1],q[2],q[3]);if(!r){if(gl&&gl.isContextLost()){gl=null;PR3=null;U={};}if((q[5]=(q[5]||0)+1)<4)break;}else{Object.assign(HECHO.get(q[0]),r);guarda(q[0],r);fallos=0;}}cola.shift();
         if(!cola.length||cola.length%6===0)vuelve();await new Promise(r=>setTimeout(r,8));}
-    }catch(e){ /* v187: un tropiezo ya no deja la página sin aviones: se abre otra vez y se reintenta, con más espera cada vez */
+    }catch(e){ /* v188: un tropiezo ya no deja la página sin aviones: se abre otra vez y se reintenta, con más espera cada vez */
       gl=null;PR3=null;U={};if(++fallos>4)mal=true;console.warn('aviones:',e);}
     anda=false;if(mal)cola=[];else if(cola.length)setTimeout(corre,400*(1+fallos*2));vuelve();
     /* con todo listo se devuelve la memoria de la tarjeta gráfica; si llega un modelo nuevo se vuelve a abrir */
@@ -21147,6 +21147,8 @@ function vuelosTerminal(L,lugar){
   /* v177: los nacionales de JetSMART, Clic y SATENA salen y llegan por la Terminal 2 aunque el avión esté en otra PSN (62 a 68, o la que usó para el Santiago):
      sus pasajeros no van a una sala de la Terminal 1. El 5870 y el 5871 de JetSMART son los de Santiago */
   const deT2=(v,s)=>v?/^(JA|VE|9R|JEC|EFY|NSE) ?(?!587\d)\d/.test(String(v).toUpperCase()):s.z!=='int'&&/^(JA|VE|9R)$/.test(s.cd||'');
+  /* v187: la sala que se anuncia es la de esa PSN; si el avión quedó en otra, vale la sala de donde está (antes decía «sala A3» y el camino iba a la B1) */
+  const deEsta=(p,z)=>PSN_SALA[p]&&PSN_SALA[p][z]||'';
   const V=[],A=[];let fuera=0;
   /* v184: salas C4 y B4 (piso 1, en bus): los vuelos que el tablero manda ahí y, si no trae la sala, los de LATAM en una PSN remota (supuesto) */
   const vaC4=(s,p)=>/^[BC]4/.test(s.sala||'')||s.cd==='LA'&&p[0]!=='F'&&!SGP[p]&&!PSN_SALA[p]&&!/^(A7|A9|D6)/.test(s.sala||'');
@@ -21157,7 +21159,7 @@ function vuelosTerminal(L,lugar){
     if(PSN_SALA[p]&&!PSN_SALA[p][z]){fuera++;continue;} /* la PSN no tiene sala para ese tipo de vuelo */
     if(p[0]!=='F'){if(deT2(s.vin,s))ll=null;if(deT2(s.vuelo,s))sa=null;}
     if((ll==null||ll>=1440)&&sa==null)continue;
-    const v={p,s:sg?sg[z]:p[0]!=='F'&&/^[GH]/.test(s.sala||'')?'':s.sala||'', /* una sala de la Terminal 2 no va con una PSN de la Terminal 1 */
+    const v={p,s:sg?sg[z]:deEsta(p,z),
      z,cd:s.cd||'',an:(s.nom||'').replace(/ *\(.*/,''),m:s.modelo||'',c:s.cat||'C',ll:ll!=null&&ll<1440?ll:null,sa,vl:s.vin||'',vs:sa!=null?s.vuelo||'':'',o:lugar['l'+s.vin]||'',d:lugar['s'+s.vuelo]||''};
     if(v.sa!=null&&v.ll!=null&&v.sa-v.ll<25)v.sa=v.ll+25;V.push(v);
     if(sg){const r='t'+V.length,n=v.an?'Vuelo de '+v.an:'Sin número';
@@ -21243,7 +21245,8 @@ if(PAGINA==='term')window.__term=(function(){
     <p><b>Supuesto:</b> no hay un plano oficial público con medidas, así que las posiciones pueden correrse unos 5 metros. Son aproximados el tamaño de cada local, el orden de las aerolíneas en los mostradores internacionales, qué PSN atiende cada puerta G y H, la banda de cada vuelo, las alturas, las filas y la cantidad de pasajeros. También son supuestos la altura exacta de cada techo y el sitio de cada lámpara (tomados de fotos y de lo que publican los fabricantes), cuántos mostradores abre cada aerolínea y a qué hora (de 3 h 20 min a 1 h antes de un vuelo internacional; de 2 h 25 min a 45 min antes de uno nacional), y cuántos carros, taxis y buses pasan y cuánto paran en los andenes. En los pisos 3 y 4 son supuestos las alturas, los muebles, las puertas y el andén hasta Objetos perdidos. Las aerolíneas cambian de oficina: conviene confirmar antes de ir. Los avisos publicitarios son inventados, y el sitio de las materas, los maleteros y los avisos es aproximado, igual que el orden de los recuadros de migración. Los colores de cada local son aproximados. En las salas de buses son supuestos las sillas, los mostradores y cuántas puertas de vidrio hay. En el nivel de plataforma son supuestos cuántas puertas y portones hay, el reparto de los cuartos y del patio de equipajes, y el sitio exacto de las escaleras exteriores; la cubierta, los paneles solares y el patio salen de la foto aérea de 2025. Los locales cambian seguido: algunos pueden haberse movido o cerrado. Los pocos vuelos que el ejemplo pone en una posición sin sala de su tipo no se muestran.</p>
     <p><b>Oficinas de aerolíneas:</b> los pasillos y las oficinas de los pisos 2, 3 y 4 siguen el mapa público de El Dorado. En el piso 2, el ancho de los pasillos y el fondo de las oficinas están ajustados unos 3 metros para que quepan detrás de los mostradores. Desde el piso 2 ese mapa solo muestra ascensor para subir.</p>
     <p><b>Salas C4 y B4:</b> son una sola sala en el piso 1, que por turnos es nacional (C4) o internacional (B4). Se baja por dos escaleras eléctricas, cada una con su esclusa: si adentro hay pasajeros de un tipo, la esclusa del otro no abre. Son supuestos el tamaño y los muebles de la sala, el ascensor, el cupo que muestra el aviso, el horario de cada turno y los vuelos que salen por ahí cuando el tablero no lo dice.</p>
-    <p><b>Salidas de emergencia:</b> no están marcadas. Un informe público de OPAIN de 2011 confirma que hay una escalera de emergencia hacia las oficinas, pero no dice dónde. La escalera del lado oriental entre los pisos 2 y 3 es supuesta. Las escaleras aparecen solo como «Escalera». En una emergencia siga la señalización del aeropuerto y al personal, no este modelo.</p>
+    <p><b>Salidas de emergencia:</b> su ubicación es supuesta y así lo dice cada letrero. No hay un plano público de evacuación, así que se pusieron 14 escaleras en los muelles, repartidas para que siempre haya una cerca, y se señalaron las escaleras de las oficinas y las puertas de la calle. También son supuestos los puntos de encuentro. Las puertas solo abren al simular una evacuación. En una emergencia de verdad siga la señalización del aeropuerto y al personal, no este modelo.</p>
+    <p><b>Un solo sentido:</b> después del lector de pasabordo, del control de seguridad o de migración, el pasajero no se puede devolver por ahí. El inspector sí pasa en los dos sentidos.</p>
     <p>No muestra procedimientos ni información reservada de seguridad. Sirve para orientarse y entrenar; no reemplaza la señalización del aeropuerto.</p><form method="dialog"><button>Entendido</button></form>`;
   document.body.append(dl);$('termInfo').onclick=()=>dl.showModal();
   /* 90-aviacion-general.js carga después: se arma cuando ya está todo */
@@ -21345,7 +21348,7 @@ if(PAGINA==='term'||PAGINA==='sim')(function(){
   setInterval(()=>{if(!document.hidden&&CTRL.ope().length)pinta();},5000);
   window.__ctl={abre,pinta,d};
 })();
-/* ===================== v187: POR DÓNDE SE MUEVEN LAS G, EN EL MAPA REAL =====================
+/* ===================== v188: POR DÓNDE SE MUEVEN LAS G, EN EL MAPA REAL =====================
    Lo mismo que muestra el esquema, sobre el mapa real: la calle de remolque entre las dos filas de la G2 a la G9, sus dos salidas
    (por la G6, hacia la derecha; por la G4, hacia abajo), cuál queda cerrada y por dónde puede salir cada una.
    No decide nada: lee las mismas reglas (`computeAllAffected`, textos «MOVE») que la hoja de detalle.
@@ -21512,7 +21515,7 @@ if(PAGINA==='restr')window.__rst=(function(){
   const _rr=renderRes;renderRes=function(){_rr();if(!state.psn)return;const af=computeAllAffected();
     document.querySelectorAll('#p-res .aff-card[data-t]').forEach(c=>{const i=af.get(c.dataset.t),t=i&&frase(c.dataset.t,i),q=c.querySelector('.aff-txt');if(t&&q&&!q.querySelector('.rs-m')){const e=document.createElement('small');e.className='rs-m';e.textContent='📏 '+t;q.append(e);}});
     const box=$('p-res');if(af.size&&!box.querySelector('.rs-nota'))box.insertAdjacentHTML('beforeend','<p class="rs-nota">📏 Medido sobre la foto aérea de 2025, con cada avión en el punto de parada pintado y su tamaño real. Sirve para entender la regla; la que manda es la tabla de restricciones.</p>');};
-  /* v187: los aviones de muestra se preparan apenas abre, para que el primero que se elija ya salga completo */
+  /* v188: los aviones de muestra se preparan apenas abre, para que el primero que se elija ya salga completo */
   setTimeout(()=>{if(window.__geoOn)for(const m of ['321','77W','763','ER4','388'])AV.imagen('',m,false);},1800);
   function inicio(){pinta();if(window.__geoOn)AV.encuadra();renderRes();}
   return{inicio,pinta,mide,cerca,frase,deSel,deVec,vista};

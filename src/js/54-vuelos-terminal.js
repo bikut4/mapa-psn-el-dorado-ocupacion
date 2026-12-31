@@ -9,6 +9,8 @@ function vuelosTerminal(L,lugar){
   /* v177: los nacionales de JetSMART, Clic y SATENA salen y llegan por la Terminal 2 aunque el avión esté en otra PSN (62 a 68, o la que usó para el Santiago):
      sus pasajeros no van a una sala de la Terminal 1. El 5870 y el 5871 de JetSMART son los de Santiago */
   const deT2=(v,s)=>v?/^(JA|VE|9R|JEC|EFY|NSE) ?(?!587\d)\d/.test(String(v).toUpperCase()):s.z!=='int'&&/^(JA|VE|9R)$/.test(s.cd||'');
+  /* v187: la sala que se anuncia es la de esa PSN; si el avión quedó en otra, vale la sala de donde está (antes decía «sala A3» y el camino iba a la B1) */
+  const deEsta=(p,z)=>PSN_SALA[p]&&PSN_SALA[p][z]||'';
   const V=[],A=[];let fuera=0;
   /* v184: salas C4 y B4 (piso 1, en bus): los vuelos que el tablero manda ahí y, si no trae la sala, los de LATAM en una PSN remota (supuesto) */
   const vaC4=(s,p)=>/^[BC]4/.test(s.sala||'')||s.cd==='LA'&&p[0]!=='F'&&!SGP[p]&&!PSN_SALA[p]&&!/^(A7|A9|D6)/.test(s.sala||'');
@@ -19,7 +21,7 @@ function vuelosTerminal(L,lugar){
     if(PSN_SALA[p]&&!PSN_SALA[p][z]){fuera++;continue;} /* la PSN no tiene sala para ese tipo de vuelo */
     if(p[0]!=='F'){if(deT2(s.vin,s))ll=null;if(deT2(s.vuelo,s))sa=null;}
     if((ll==null||ll>=1440)&&sa==null)continue;
-    const v={p,s:sg?sg[z]:p[0]!=='F'&&/^[GH]/.test(s.sala||'')?'':s.sala||'', /* una sala de la Terminal 2 no va con una PSN de la Terminal 1 */
+    const v={p,s:sg?sg[z]:deEsta(p,z),
      z,cd:s.cd||'',an:(s.nom||'').replace(/ *\(.*/,''),m:s.modelo||'',c:s.cat||'C',ll:ll!=null&&ll<1440?ll:null,sa,vl:s.vin||'',vs:sa!=null?s.vuelo||'':'',o:lugar['l'+s.vin]||'',d:lugar['s'+s.vuelo]||''};
     if(v.sa!=null&&v.ll!=null&&v.sa-v.ll<25)v.sa=v.ll+25;V.push(v);
     if(sg){const r='t'+V.length,n=v.an?'Vuelo de '+v.an:'Sin número';

@@ -301,9 +301,13 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
           /* v163: un pasajero no cruza a la otra zona, ni por los controles ni por las puertas del Swing gate, a ninguna hora */
           let sep=true;const D=['A16','A17','A22','A23','A13','A10','A12','A4','A1','A3','A5','A20','A24','A28','B1','B3','B5','B6','B7','B8','B9','B10'],de={};
           for(const rol of ['nal','int']){A.pon(rol,'T1:7:2',false,null);de[rol]=[];for(let t=30;t<1440;t+=45){Q.ponT(t);de[rol].push(D.filter(id=>!A.M.veda(id)));}
-            for(const q of Q.TR.pasos)if(/lector|filtro|mig/.test(q.t)){const suyo=(rol==='int')===['AB','EM','IN'].includes(q.g);A.VJ.hecho[q.t+q.g]=1;A.VJ.hecho[q.g]=1;if(Q.E.pasaT(q.id)!==suyo)sep=false;}}
-          if(de.nal.some((L,i)=>!L.length||!de.int[i].length||L.some(id=>de.int[i].includes(id))))sep=false;r.push(sep);return r.map(Number).join('');})()""") if fr else 'no abrió'
-        if it!='1111111':errs.append('interior de la terminal: '+it)
+            for(const q of Q.TR.pasos)if(/lector|filtro|mig/.test(q.t)){const suyo=(rol==='int')===['AB','EM','IN'].includes(q.g);A.VJ.hecho[q.t+q.g]=1;A.VJ.hecho[q.g]=1;A.yo.x=q.x-q.nx;A.yo.z=q.z-q.nz;A.yo.y=q.y;if(Q.E.pasaT(q.id)!==suyo)sep=false;}}
+          if(de.nal.some((L,i)=>!L.length||!de.int[i].length||L.some(id=>de.int[i].includes(id))))sep=false;r.push(sep);
+          /* v187: nadie se devuelve por un control ya pasado; y las salidas de emergencia solo abren en el simulacro, que termina afuera */
+          let vu=true;for(const rol of ['nal','int']){A.pon(rol,'T1:7:2',false,null);for(const q of Q.TR.pasos)if(/lector|filtro|mig/.test(q.t)&&(rol==='int')===['AB','EM','IN'].includes(q.g)){A.VJ.hecho[q.t+q.g]=1;A.VJ.hecho[q.g]=1;
+            const va=(a,s)=>{const o=A.yo;o.x=q.x+q.nx*a;o.z=q.z+q.nz*a;o.y=q.y;const x=o.x,z=o.z;A.M.anda(o,q.nx*2.2*s,q.nz*2.2*s);return ((o.x-x)*q.nx+(o.z-z)*q.nz)*s};if(va(-1.1,1)<1.9||va(1.1,-1)>1)vu=false;}}r.push(vu);
+          A.pon('int','P:400:-138:8.7',false,null);const em=Q.TR.pasos.filter(q=>q.t==='eme');let sa=em.length>=14&&em.every(q=>!Q.E.pasaT(q.id));A.VJ.ve('eva');await es(1500);sa=sa&&!!A.VJ.eva&&!!A.linea&&A.linea.length>1;A.VJ.ve('eva');r.push(sa&&!A.VJ.eva);return r.map(Number).join('');})()""") if fr else 'no abrió'
+        if it!='111111111':errs.append('interior de la terminal: '+it)
         # v175: guía para pasajeros: ruta de cada puerta a todas las salas (todas en computador, unas pocas en los demás: el cálculo es el mismo), vuelo a mano, hora, bus entre terminales, GPS adentro y lejos, y nada se desborda
         pg.route('https://api.eldorado.aero/**',lambda r:r.abort())   # v180: se prueba con un tablero fijo, no con el de verdad
         pg.goto(U+'guia/index.html');pg.wait_for_timeout(500)
