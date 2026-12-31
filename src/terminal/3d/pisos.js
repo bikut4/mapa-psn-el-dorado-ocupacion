@@ -1,10 +1,10 @@
 /* v179: pisos de arriba. Bloque de oficinas de aerolíneas (pisos 2, 3 y 4, detrás de los mostradores internacionales), salas VIP del
    piso 3, escaleras fijas con sus descansos y núcleo de ascensores entre el hall nacional y el muelle D.
    Dato: pasillos, oficinas, baños, ascensores, escaleras y contorno de las salas (mapa público de El Dorado). Supuesto: alturas, muebles
-   y puertas. Lo que no es para el público queda como puerta cerrada, sin nombre. Las escaleras dicen «Escalera»: ninguna fuente pública
-   confirma cuáles son salidas de emergencia, y por eso ninguna se señala así. */
+   y puertas. Lo que no es para el público queda como puerta cerrada, sin nombre. Las salidas de emergencia (v187) están en
+   emergencia.js y su sitio es supuesto: ninguna fuente pública confirma dónde quedan. */
 import * as T from 'three';
-import {X,Z,U,V,K,P2,P3,P4,L2_OF,L3_OF,L4_OF,FR_OF} from './planta.js';
+import {X,Z,U,V,K,P2,P3,P4,EMES,L2_OF,L3_OF,L4_OF,FR_OF} from './planta.js';
 import {nombreVip} from './nombres.js';
 /* cajas de las escaleras fijas: a lo largo de `e`, abiertas hacia `s` */
 export const ESC={
@@ -14,6 +14,7 @@ export const ESC={
   D1:{e:'u',a0:-78.8,a1:-71.2,b0:106,b1:110.4,s:1},D2:{e:'u',a0:-60.6,a1:-53.4,b0:106,b1:110.4,s:-1},
   O1:{e:'u',a0:48.8,a1:54.6,b0:-116.4,b1:-112.3,s:1},O2:{e:'u',a0:158.2,a1:163.9,b0:-117.7,b1:-113.8,s:1},
   VI:{e:'u',a0:-108.9,a1:-103.3,b0:-144.7,b1:-140.9,s:-1},VL:{e:'u',a0:-34.4,a1:-26.8,b0:-124.1,b1:-120.3,s:-1}};
+for(const q of EMES)ESC['E'+q.k]={e:'u',a0:q.u,a1:q.u1,b0:q.v,b1:q.v1,s:1};
 const rect=q=>q.e==='u'?[q.a0,q.a1,q.b0,q.b1]:[q.b0,q.b1,q.a0,q.a1];
 export const huecosEsc=(...k)=>k.map(k=>rect(ESC[k]));
 /* salas VIP del piso 3 */
@@ -24,27 +25,27 @@ export const VIP_NA=[[-97.2,163.6],[-48.4,163.6],[-48.4,199],[-133,199],[-133,18
 const BLOQUE_D=[[-83.4,112.4],[-79.5,112.4],[-79.5,104.3],[-52.7,104.3],[-52.7,112.4],[-34.1,112.4],[-34.1,212.6],[-134.4,214],[-134.4,182.6],[-121.4,171.6],[-106.6,162.6],[-97.6,151],[-90.6,136]];
 
 export function creaPisos(C){
-  const {M,N,D,zona,placa,poli,mo,lugar,ascensor,nom,senal,bano,perZ,punto,muros,pisos,enMapa,cuesta,baranda,marca,std2,bancas,mesa,COL}=C;
+  const {M,N,D,alto4,zona,placa,poli,mo,lugar,ascensor,nom,senal,bano,perZ,punto,muros,pisos,enMapa,cuesta,baranda,marca,std2,bancas,mesa,COL}=C;
   const plana=y=>zona(y,undefined,false);
   /* ---- escalera fija de dos tramos por vuelta ---- */
   function gradas(k,ya,yb,vu=1,o={}){const q=ESC[k],{e,a0,a1,b0,b1,s}=q,z=plana(ya),zb=plana(yb),H=yb-ya,m=(b0+b1)/2,ent=s>0?a1:a0,fon=s>0?a0:a1,de=1.35,x0=fon+s*de,x1=vu>1?ent-s*de:ent,L1=(b0+m)/2,L2=(m+b1)/2,hw=(m-b0)*K/2-.1,
       P=(a,b,y)=>e==='u'?[a,b,y]:[b,a,y],cj=(w,mt,a,c,y0,y1,b,d,solo)=>{const r=[Math.min(a,c),Math.max(a,c)];return e==='u'?w[solo?'s':'c'](mt,...r,y0,y1,b,d):w[solo?'s':'c'](mt,b,d,y0,y1,...r)},
       pi=(a,c,b,d,y)=>{const r=e==='u'?[a,c,b,d]:[b,d,a,c],u=[X(Math.min(r[0],r[1])),X(Math.max(r[0],r[1]))],v=[Z(Math.min(r[2],r[3])),Z(Math.max(r[2],r[3]))];pisos.push({n:'Escalera',x0:u[0],x1:u[1],z0:v[0],z1:v[1],en:(x,w)=>x>=u[0]&&x<=u[1]&&w>=v[0]&&w<=v[1]?y:null})};
     const tramo=(l,A,B,y0,y1)=>{cuesta('Escalera',P(A,l,y0),P(B,l,y1),hw,.2);const n=Math.round((y1-y0)/.17),w=hw/K;for(let i=0;i<n;i++){const p=A+(B-A)*i/n,r=A+(B-A)*(i+1)/n,y=y0-ya+(y1-y0)*(i+1)/n;cj(z,N.grisc,p,r,Math.max(0,y-.36),y,l-w-.06,l+w+.06,1);cj(z,N.amar,p,p+(B-A)/n*.12,y,y+.006,l-w,l+w,1)}};
-    for(let j=0;j<vu;j++){const y0=ya+H*j/vu,y2=ya+H*(j+1)/vu,ym=(y0+y2)/2;tramo(L1,x1,x0,y0,ym);tramo(L2,x0,x1,ym,y2);pi(fon,x0,b0,b1,ym);cj(z,N.grisc,fon,x0,ym-ya-.25,ym-ya,b0,b1,1);if(vu>1){const u=j===vu-1;pi(x1,ent,u?m:b0,b1,y2);cj(z,N.grisc,x1,ent,y2-ya-.25,y2-ya,u?m:b0,b1,1)}}
+    for(let j=0;j<vu;j++){const y0=ya+H*j/vu,y2=ya+H*(j+1)/vu,ym=(y0+y2)/2;tramo(L1,x1,x0,y0,ym);tramo(L2,x0,x1,ym,y2);pi(fon,x0,b0,b1,ym);cj(z,N.grisc,fon,x0,ym-ya-.25,ym-ya,b0,b1,1);if(vu>1){const u=j===vu-1;pi(x1,ent,u?m:b0,b1,y2);cj(z,N.grisc,x1,ent,y2-ya-.25,y2-ya,u?m:b0,b1,1);if(!u){cj(z,M.vsala,ent-.05,ent+.05,y2-ya,y2-ya+1.05,b0,b1,1);cj(z,M.aluminio,ent-.05,ent+.05,y2-ya+1.03,y2-ya+1.1,b0,b1,1);const r=P(ent,b0),w=P(ent,b1);muros.push([Math.min(X(r[0]),X(w[0]))-.05,Math.max(X(r[0]),X(w[0]))+.05,Math.min(Z(r[1]),Z(w[1]))-.05,Math.max(Z(r[1]),Z(w[1]))+.05,y2,y2+1.05])}}}
     /* muros alrededor hasta la losa, muro del medio, y baranda arriba */
     const h=H-(o.losa??.35),mt=o.mt||M.muro;cj(z,mt,a0,a1,0,h,b0-.1,b0+.02);cj(z,mt,a0,a1,0,h,b1-.02,b1+.1);cj(z,mt,fon-.06,fon+.06,0,h,b0,b1);cj(z,M.muro,x0,x1,0,H+1.05,m-.06,m+.06);if(!o.bajo)cj(z,mt,x1-.05,x1+.05,0,H/vu-(vu>1?.3:.35),m,b1);if(vu>1)cj(z,mt,x1,ent,0,H/vu-.25,m-.05,m+.05);
     const hh=[[a0,a1,b0,'b'],[a0,a1,b1,'b']];for(const [p,r,b] of hh){cj(zb,M.vsala,p,r,.05,1.05,b-.05,b+.05);cj(zb,M.aluminio,p,r,1.03,1.1,b-.05,b+.05,1);cj(zb,N.fach,p,r,-.5,.05,b-.05,b+.05,1)}cj(zb,M.vsala,fon-.05,fon+.05,.05,1.05,b0,b1);cj(zb,M.aluminio,fon-.05,fon+.05,1.03,1.1,b0,b1,1);if(!o.sigue){cj(zb,M.vsala,ent-.05,ent+.05,.05,1.05,b0,m);cj(zb,M.aluminio,ent-.05,ent+.05,1.03,1.1,b0,m,1)}
     if(vu>1){cj(zb,M.vsala,Math.min(x1,ent),Math.max(x1,ent),.05,1.05,m-.05,m+.05)}
-    const dir=e==='u'?(s>0?'u+':'u-'):(s>0?'v+':'v-'),pn=e==='u'?[ent+s*.1,L2]:[L2,ent+s*.1];if(o.letra!==0)nom(z,'Escalera ↑',...pn,2.1,dir,1.5,COL.gris);
-    puntos_.push([k,ya,...P(ent+s*1.4,L1)],[k,yb,...P(ent+s*1.4,L2)])}
-  const puntos_=[];
+    const dir=e==='u'?(s>0?'u+':'u-'):(s>0?'v+':'v-'),pn=e==='u'?[ent+s*.1,L2]:[L2,ent+s*.1];if(!k.startsWith('E'))nom(z,'Escalera ↑',...pn,2.1,dir,1.5,COL.gris);
+    puntos_.push([k,ya,...P(ent+s*1.4,L1)],[k,yb,...P(ent+s*1.4,L2)]);tapas.push([k,yb,...P(ent+s*.12,L2).slice(0,2),dir,e])}
+  const puntos_=[],tapas=[];
 
   /* ---- oficina: frente de vidrio con puerta abierta, escritorio y sillas ---- */
   const AZO='#1f3a63';
   function oficina(z,[u0,u1,v0,v1,dir,,n],q=.5,h=2.85,fr){const o=dir[0]==='v',s=dir[1]==='+'?1:-1,a0=o?u0:v0,a1=o?u1:v1,f=o?(s>0?v1:v0):(s>0?u1:u0),H=o?v1-v0:u1-u0,w=a1-a0,g=o?(s>0?0:Math.PI):(s>0?Math.PI/2:-Math.PI/2),
       c=(m,p,r,y0,y1,d0,d1,solo)=>{const A=f-s*d0,B=f-s*d1,x=Math.min(A,B),y=Math.max(A,B);o?z[solo?'s':'c'](m,p,r,y0,y1,x,y):z[solo?'s':'c'](m,x,y,y0,y1,p,r)},at=(p,d)=>o?[p,f-s*d]:[f-s*d,p],b0=fr?fr[0]:a0,b1=fr?fr[1]:a1,fw=b1-b0,ba=H<4.5,p0=b0+Math.max(.9,Math.min(fw-.9,fw*(ba?.2:q))),pu=.72;
-    z.p(M.tapete,u0,u1,v0,v1,.014,2.4);c(M.muro,a0,a1,0,h,H-.1,H);for(const p of [a0,a1-.1])c(M.muro,p,p+.1,0,h,0,H);
+    alto4(z,u0,u1,v0,v1,h);z.p(M.tapete,u0,u1,v0,v1,.014,2.4);c(M.muro,a0,a1,0,h,H-.1,H);for(const p of [a0,a1-.1])c(M.muro,p,p+.1,0,h,0,H);
     for(const [p,r] of [[a0+.1,p0-pu],[p0+pu,a1-.1]])if(r-p>.06){c(M.vsala,p,r,.1,2.3,.02,.07);c(M.aluminio,p,r,0,.1,0,.1,1)}for(const p of [p0-pu,p0+pu-.07])c(M.aluminio,p,p+.07,0,2.3,-.01,.1);c(N.blanco,a0,a1,2.3,h,0,.1,1);
     const [C,CL]=marca(n,'banco');nom(z,n,...at((b0+b1)/2,-.03),2.55,dir,Math.min(fw-.3,3.2),C,6.4,CL);
     const ds=ba?H-1.55:Math.min(H-2.2,3.4),m=ba?p0+Math.min(2.9,(b1-p0)*.6):(b0+b1)/2,an=Math.min(w-1.6,2.6);
@@ -138,4 +139,4 @@ export function creaPisos(C){
   /* cubierta alta del bloque del muelle D */
   {const z=plana(P3),P=BLOQUE_D;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];mo(z,a,b,1.1,N.fach,.12,.05);mo(z,a,b,3.7,M.vidrio,.05,1.1);mo(z,a,b,5.3,N.fach,.16,3.7);const l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<l;s+=3.4){const u=a[0]+(b[0]-a[0])*s/l,v=a[1]+(b[1]-a[1])*s/l;z.s(M.aluminio,u-.07,u+.07,1.1,3.7,v-.07,v+.07)}}
     C.cubierta=Q=>{placa(z,P,Q.cub,5.12,[],6);placa(z,P,N.fach,4.9,[],6,true);for(const [u0,u1,v] of [[-87,-37,143],[-111,-36,183]])for(let u=u0;u<u1-5;u+=6.8){z.s(Q.blanco,u,u+6.3,5.1,5.5,v-1.3,v+1.3);z.s(Q.vid,u+.2,u+6.1,5.5,5.56,v-1.1,v+1.1)}}}
-  return {puntos:puntos_,cubierta:C.cubierta}}
+  return {puntos:puntos_,gradas,tapas,cubierta:C.cubierta}}
