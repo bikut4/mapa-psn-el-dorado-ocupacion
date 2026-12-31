@@ -1,12 +1,13 @@
 /* Caminar por la terminal: por dónde se puede pisar y con qué se choca. No dibuja nada.
    Suelos = pisos, escaleras, rampas y puentes, cada uno con su altura en cada punto. Paredes = las cajas y columnas que
    `escena.js` va anotando al armar los dos niveles (E.muros), más las puertas cerradas. Todo en metros del mundo. */
-import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,EMER8,PSALA,PPU,TRAMO,SALA} from './geo.js';
+import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,ESC4,LIBRES,EMER8,PSALA,PPU,TRAMO,SALA} from './geo.js';
+import {HUECO4 as HU} from './c4.js';
 import {SERV,LUGARES} from './interior.js';
 const Y8=Y47+DY,R=.27,PASO=.5; /* medio cuerpo y escalón más alto que se sube */
 const ZONA={R3:'Pasillo a migración, final',R2:'Pasillo a migración',R1:'Pasillo 22–27, centro',R0:'Pasillo 22–27, punta',T:'Punta, puente 20',P:'Punta, puente 19',L0:'Pasillo 19–11, punta',L1:'Pasillo 19–11, centro',L2:'Pasillo a llegadas nacionales',L3:'Pasillo a llegadas nacionales, final',H:'Sala C7/B7'};
 const NOMS={'22':'Sala C8/B6','24':'Sala C9/B5','27':'Sala B3','17':'Sala C6/B8','15':'Sala C5',P:'Sala C7/B7'};
-const TODAS={...PTA,...PSALA,...ESCL,...LIBRES,...EMER8,...SERV,...PPU},ALTA=id=>!!(ESCL[id]||LIBRES[id]||EMER8[id]||PPU[id]&&PPU[id].f||SERV[id]&&SERV[id].f);
+const TODAS={...PTA,...PSALA,...ESCL,...ESC4,...LIBRES,...EMER8,...SERV,...PPU},ALTA=id=>!!(ESCL[id]||ESC4[id]||LIBRES[id]||EMER8[id]||PPU[id]&&PPU[id].f||SERV[id]&&SERV[id].f);
 const LP=Object.keys(TODAS);
 const rect=(x0,x1,z0,z1,y,n)=>({map:[y,[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]],x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),n,en(x,z){return x>=this.x0&&x<=this.x1&&z>=this.z0&&z<=this.z1?y:null}});
 /* franja entre dos puntos [x, y, z], con medio ancho w y un poco más larga que el tramo */
@@ -24,7 +25,8 @@ export class Caminar{
     /* paredes repartidas en cuadros de 2 m, para revisar solo las que están al lado */
     this.C=new Map();for(const m of E.muros)for(let i=Math.floor((m[0]-.7)/2);i<=Math.floor((m[1]+.7)/2);i++)for(let j=Math.floor((m[2]-.7)/2);j<=Math.floor((m[3]+.7)/2);j++){const k=i*1000+j;let l=this.C.get(k);if(!l)this.C.set(k,l=[]);l.push(m)}
     const S=this.S=[];
-    S.push(rect(0,LARGO,-MED,MED,Y47,'4'),rect(31.8,LARGO,-MED,MED,Y8,'8'),rect(22,31.8,-MED,-.3,Y8,'8'),rect(22,31.8,2.4,MED,Y8,'8'),rect(0,22,-MED,-1.2,Y8,'8'));
+    for(const [a,y,n] of [[0,Y47,'4'],[31.8,Y8,'8']])S.push(rect(a,HU[0],-MED,MED,y,n),rect(HU[1],LARGO,-MED,MED,y,n),rect(HU[0],HU[1],-MED,HU[2],y,n),rect(HU[0],HU[1],HU[3],MED,y,n));/* sin piso donde bajan a la C4 */
+    S.push(rect(22,31.8,-MED,-.3,Y8,'8'),rect(22,31.8,2.4,MED,Y8,'8'),rect(0,22,-MED,-1.2,Y8,'8'));
     for(const z of [.4,1.7])S.push(franja([31.6,Y8,z],[22.6,Y47,z],.42,'Escalera de la sala C7/B7',.25));
     for(const p in PUENTE){const b=PUENTE[p],s=b.s,d=b.r,P=[b.s?[b.x,Y47,s*(b.r?18.7:MED)]:[0,Y47,0]],n='Puente de la '+p;b.fijo.forEach((q,i)=>P.push([q[0],Y47-(i===b.fijo.length-1?.5:.2),q[1]]));
       for(let i=1;i<P.length;i++)S.push(franja(P[i-1],P[i],.95,n,.3),disco(P[i][0],P[i][1],P[i][2],i===P.length-1?1.6:1,n));
@@ -60,5 +62,5 @@ export class Caminar{
     for(const k in SALA)if(k!=='P'&&den(SALA[k].r))return {n:NOMS[k],k:null,s:k};return {n:BA(o)||(o.z<-3.6?'Circulación internacional del 8.70':o.z>2.4?'Circulación nacional del 8.70':'Circulación del 8.70'),k:null}}
 }
 const BA=o=>LUGARES.find(b=>b[0]===o.n&&o.x>b[1]&&o.x<b[2]&&o.z>b[3]&&o.z<b[4])?.[5];
-export const nomPuerta=id=>PPU[id]?`la puerta del puente ${PPU[id].p}`+(PUENTE[PPU[id].p].r?PPU[id].f?' (embarque)':' (desembarque)':''):SERV[id]?SERV[id].n[0]==='A'?SERV[id].n:'la puerta de servicio':id;
+export const nomPuerta=id=>PPU[id]?`la puerta del puente ${PPU[id].p}`+(PUENTE[PPU[id].p].r?PPU[id].f?' (embarque)':' (desembarque)':''):SERV[id]?SERV[id].n[0]==='A'?SERV[id].n:'la puerta de servicio':ESC4[id]?ESC4[id].n:id;
 export {TODAS,ALTA};

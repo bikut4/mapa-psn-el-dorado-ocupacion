@@ -147,8 +147,8 @@ function relata(r){const P=[],pts=[],marcas=[],F=r.F,f=FILA[S.fila],vel=VEL[S.pa
       const d=RED.puerta(n);if(/:/.test(d)){const [g,x]=d.split(':'),t=x.replace(/\d+$/,'');if(!hecho[t]){hecho[t]=1;
           const cz=S.min!==''?+S.min:null;
           if(t==='lector'){camina('Camina hasta '+CTL[g],A[i]);paso('🎫','Pasa tu pasabordo por el lector',F.int?'Ten a la mano también el pasaporte o la cédula':'',1,0,n);}
-          else if(t==='filtro'){camina('Sigue al control de seguridad',A[i]);paso('🛄','Control de seguridad',`${cz!==null?'Fila que escribiste (controles juntos)':'Fila supuesta'}. Saca líquidos y computador si te lo piden`,cz!==null?cz:F.int?f.int:f.nal,0,n);}
-          else{camina('Sigue a migración',A[i]);paso('🛂',S.bio?'Migración por Biomig':'Migración, fila de ventanillas',cz!==null?'Ya contada en la fila que escribiste':'Fila supuesta',cz!==null?0:S.bio?f.bio:f.mig,0,n);}}}}
+          else if(t==='filtro'){camina('Sigue al control de seguridad',A[i]);paso('🛄','Control de seguridad',`${cz===null?'Fila supuesta':hecho.mig?'Ya contada en la fila que escribiste':'Fila que escribiste (controles juntos)'}. Saca líquidos y computador si te lo piden`,cz!==null?hecho.mig?0:cz:F.int?f.int:f.nal,0,n);}
+          else{camina('Sigue a migración',A[i]);paso('🛂',S.bio?'Migración por Biomig':'Migración, fila de ventanillas',cz===null?'Fila supuesta':hecho.filtro?'Ya contada en la fila que escribiste':'Fila que escribiste (controles juntos)',cz!==null?hecho.filtro?0:cz:S.bio?f.bio:f.mig,0,n);}}}}
     const n=L[L.length-1];
     if(k==='bus'){camina('Camina al paradero del bus gratis',L.length-1);const g=t2(n);pts[pts.length-1].salto=1;paso('🚌',`Toma el bus gratis a la Terminal ${g?1:2}`,`Pasa cada 15 minutos. De madrugada no hay: ve en taxi. Si aún no has llegado al aeropuerto, ve directo a la Terminal ${g?1:2}`,23,0,n);}
     else if(k==='check'){camina('Camina al mostrador de '+(S.v?S.v.cm?{AV:'Avianca',LA:'LATAM'}[S.v.cm]:S.v.al:'tu aerolínea'),L.length-1);paso('🧳','Entrega la maleta o recoge tu pasabordo','Fila supuesta',F.int?f.mai:f.mal,0,n);r.check=P.length-1;}

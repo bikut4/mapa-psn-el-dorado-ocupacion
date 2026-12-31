@@ -1,5 +1,24 @@
 # Historial
 
+## v184 — Migración y seguridad en su orden, con módulos que se abren y se cierran; salas C4 y B4, ascensores y escaleras
+- **Botón «🛂 Controles»** en el interior de la terminal y en la simulación 3D: abre y cierra los módulos de migración y los filtros de seguridad, todos
+  a la vez, por zona o uno por uno. Los pasajeros se reparten entre los abiertos; si se cierra un control completo, esperan en la fila.
+- El inspector también los abre y los cierra al pasar por ellos. Lo cerrado se ve con cinta y aviso.
+- **Cantidades revisadas:** migración de salida, 37 módulos y 20 Biomig; de llegada, 33 y 28. Filtros de seguridad: 12 para A y B, 6 para C, 12 para D
+  (antes 10), 4 para G (antes 3) y 2 para H (antes 3).
+- **Salidas internacionales en el orden real:** primero migración y después el control de seguridad. Estaba al revés. Cambió en el interior de la
+  terminal, en la simulación 3D y en la guía para pasajeros. El control de seguridad de A y B tiene ahora 12 equipos.
+- **Salas C4 y B4 en el piso 1:** es una sola sala, por turnos nacional (C4) o internacional (B4). Se baja por dos escaleras eléctricas o por el ascensor.
+- **Cada escalera tiene su esclusa**, con un aviso de cuántas personas hay adentro. Si hay pasajeros de un tipo, la esclusa del otro no abre: ni para
+  el pasajero ni para el inspector. Los vuelos que salen por ahí abordan en bus.
+- **Los ascensores funcionan:** se entra a la cabina, se elige el piso y se sale en él. Antes no se podía subir al piso 3 de las oficinas.
+- **Escaleras de las oficinas:** la del lado oriental une los pisos 2, 3 y 4, y se destaparon tres escaleras que tenían algo atravesado.
+- **Sin rendijas entre paredes:** se revisaron los cinco pisos y se rellenaron los espacios sobrantes entre locales, muros, baños y ascensores.
+- **Sala D15-B:** sus pasajeros se sentaban en sillas de otras salas y atravesaban paredes; ya esperan en la suya.
+- **Avisos de las salas:** los tableros sobre las puertas de embarque no se veían; ahora sí.
+- **Supuesto:** tamaño y muebles de la sala C4 y B4, su ascensor, el cupo, los turnos y qué vuelos la usan cuando el tablero no lo dice; también la
+  escalera oriental entre los pisos 2 y 3. No se marcó ninguna salida de emergencia: ninguna fuente pública dice dónde están.
+
 ## v183 — NOTAM: qué trajo tu archivo y contra qué se compara
 - Al cargar un archivo sale un **cuadro con la fecha y hora de carga**, la fecha en que se actualizó esa lista y el nombre del archivo.
 - Dice **contra qué lista se compara** y qué cambió: nuevos, los que cambiaron, los que ya no están (si vencieron o no vienen en tu archivo) y los iguales. Si es la

@@ -32,6 +32,8 @@ export const LIBRES={A24:{x:47.3,z:5.8,e:'z',a:2.4},A20:{x:95,z:5.8,e:'z',a:2.4}
   A12:{x:49.5,z:-4.75,e:'x',a:2.2},A28:{x:82,z:5.8,e:'z',a:2.4},
   /* paso entre las dos circulaciones, al final del bloque central, y las dos del pasillo nacional */
   A3:{x:96.4,z:-1.7,e:'x',a:2.4},A4:{x:96.4,z:-4.8,e:'x',a:2.2},A5:{x:94,z:2.4,e:'z',a:2.4},A27:{x:65.3,z:4.1,e:'x',a:3.3},A29:{x:86.4,z:4.1,e:'x',a:3.3}};
+/* esclusas del hall de la escalera a las salas C4 y B4 (v184): C4N da a la circulación nacional y C4I (la A2 de los planos) a la internacional. Las maneja c4.js */
+export const ESC4={C4N:{x:119.85,z:9.5,e:'z',a:2.2,n:'la esclusa nacional (a las salas C4)'},C4I:{x:119.85,z:.3,e:'z',a:2.2,n:'la puerta A2, esclusa internacional (a las salas B4)'}};
 /* de emergencia: siempre cerradas */
 export const EMER8={A14:{x:33.8,z:-12.9,e:'x',a:1.8},A15:{x:33.8,z:-7.2,e:'x',a:1.8},A7:{x:88.6,z:-7.6,e:'x',a:1.8},A8:{x:88.6,z:-12.9,e:'x',a:1.8}};
 /* sala C7/B7: cada puerta de embarque da a un portal de vidrio dentro de la sala (plano del 4.70). PA va a la 19 y
