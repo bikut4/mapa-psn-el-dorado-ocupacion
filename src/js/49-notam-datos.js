@@ -150,13 +150,13 @@ var NOTAM=(function(){
     return n;
   }
   /* ---------- leer una lista pegada o un PDF ya convertido a texto ---------- */
-  function lista(txt){
+  function conCampos(txt){
     const s=String(txt||'').replace(/\r/g,'\n').replace(/\u00a0/g,' ');
     const NUM=/\b([A-Z])\s?-?\s?(\d{4})\s?[\/-]\s?(?:20)?(\d\d)\b/g,cab=[];let m;
     while((m=NUM.exec(s))){
       const antes=s.slice(Math.max(0,m.index-14),m.index),des=s.slice(NUM.lastIndex,NUM.lastIndex+70);
       if(/(NOTAM[RC]?|RPLC|REF\.?|REEMPLAZA(?: A(?:L)?)?|CANCELA)\s*:?\s*$/i.test(antes)&&!/^\s*NOTAM[NRC]/i.test(des))continue;
-      if(/^\s*\)?\s*(NOTAM[NRC]\b|[QAB]\s?\))/i.test(des)||/^[^\n]{0,40}\d{4}-\d\d-\d\d \d\d:\d\d/.test(des)||/^[^\n]{0,20}\bPERM\b/.test(des)||(/(^|\n)[\s(•*-]*$/.test(antes)&&/\b[ABE]\s?\)/.test(s.slice(NUM.lastIndex,NUM.lastIndex+260))))cab.push([m.index,NUM.lastIndex,m[1]+m[2]+'/'+m[3]]);
+      if(/^\s*\)?\s*(NOTAM[NRC]\b|[QAB]\s?\))/i.test(des)||/^[^\n]{0,40}\d{4}-\d\d-\d\d \d\d:\d\d/.test(des)||(/^[^\n]{0,20}\bPERM\b/.test(des)&&!/^\W*(\d{10}\W+)?PERM\b/.test(des))||(/(^|\n)[\s(•*-]*$/.test(antes)&&/\b[ABE]\s?\)/.test(s.slice(NUM.lastIndex,NUM.lastIndex+260))))cab.push([m.index,NUM.lastIndex,m[1]+m[2]+'/'+m[3]]);
     }
     const o=[],fuera=[],malos=[],baja=new Set();
     cab.forEach((c,i)=>{
@@ -180,15 +180,80 @@ var NOTAM=(function(){
     });
     return{lista:o.filter(x=>!baja.has(x.n)),fuera,malos,baja:[...baja]};
   }
+  /* v182: listas sin campos A)…E), como el reporte diario («C 5414 | 2612230500 2612230900 TWY E…») y las listas por
+     aeropuerto (un renglón con SKxx y debajo sus NOTAM).  Devuelve también act = «última actualización» escrita en la
+     lista (segundos) y rep = es un reporte completo. */
+  const MES={JAN:1,ENE:1,FEB:2,MAR:3,APR:4,ABR:4,MAY:5,JUN:6,JUL:7,AUG:8,AGO:8,SEP:9,OCT:10,NOV:11,DEC:12,DIC:12},d2=n=>String(n).padStart(2,'0');
+  const FE=[[/^(\d{10})(?!\d)/,m=>m[1]],[/^(\d{6})\s(\d{4})(?!\d)/,m=>m[1]+m[2]],[/^20(\d\d)-(\d\d)-(\d\d)[ T](\d\d):?(\d\d)/,m=>m.slice(1,6).join('')],
+    [/^(\d\d?)[-\/](\d\d?)[-\/](?:20)?(\d\d)\s+(\d\d):?(\d\d)/,m=>m[3]+d2(m[2])+d2(m[1])+m[4]+m[5]],
+    [/^(\d\d?)[ -]?([A-Z]{3})[ -]?(?:20)?(\d\d)\s+(\d\d):?(\d\d)/i,m=>MES[m[2].toUpperCase()]?m[3]+d2(MES[m[2].toUpperCase()])+d2(m[1])+m[4]+m[5]:'']];
+  function tomaF(s){for(const [re,f] of FE){const m=re.exec(s);if(m){const v=f(m);if(v&&fecha(v)!==null)return[v,s.slice(m[0].length)];}}return null;}
+  function sinCampos(txt,ya){
+    const L=String(txt||'').replace(/\r/g,'\n').replace(/\u00a0/g,' ').split('\n'),R={lista:[],fuera:[],malos:[],act:null,rep:false,juntos:false},CO={};
+    for(const x of EMBN.lista.concat((lee(KL,null)||{}).lista||[]))for(const n of [x.n,x.par])if(n)CO[n.slice(0,5)]=n;
+    let ae=null,cab=false,cur=null,pen='';const otros=new Set();
+    const cierra=()=>{if(!cur)return;const x=cur;cur=null;if(ya.has(x.n))return;
+      const T=x.e.replace(/\s+/g,' ').trim().split(' ');
+      /* horario al comienzo del texto: «0500-1000», «DLY 0500-1000», «MON-FRI 1100-2300» */
+      for(let k=Math.min(12,T.length-1);k>0;k--){const h=T.slice(0,k).join(' ');if(/\d{4}-\d{4}$|H24$/.test(h)){const r=horario(h);if(r&&r.length){x.d=h;T.splice(0,k);break;}}}
+      x.e=T.join(' ');const a=x.a;delete x.a;
+      if(!x.e||!x.c){R.malos.push(x.n);return;}
+      if(a&&a!=='SKBO'){R.fuera.push(x.n);return;}
+      x.mio=1;if(!R.lista.some(y=>y.n===x.n))R.lista.push(x);};
+    for(let i=0;i<L.length;i++){
+      const l=L[i],u=l.trim();if(!u)continue;let m;
+      if((m=/(?:[UÚ]LTIMA ACTUALIZACI[OÓ]N|LISTA DE NOTAM ACTUALIZADA)\W*(\d\d?)[-\/](\d\d?)[-\/](\d{4})\s+(\d\d?):(\d\d)/i.exec(u))){cierra();R.act=Date.UTC(+m[3],m[2]-1,+m[1],+m[4]+5,+m[5])/1000;R.rep=true;continue;}
+      if(/^(INFORME DEL D[IÍ]A|REPORTE DIARIO DE NOTAM)/i.test(u)){cierra();R.rep=true;continue;}
+      if(/^(P[AÁ]G(INA)?\b\.?\s*\d|PAGE \d|LISTA DE |NOTAM\s+DESCRIPCI)/i.test(u))continue;
+      if((m=/^[\s|•*(-]*([A-Z])\s?-?\s?(\d{4})(?:\s?[\/-]\s?(?:20)?(\d\d))?(?![\d\/])\)?(.*)$/.exec(l))){
+        /* las fechas pueden venir en el mismo renglón o en los dos siguientes */
+        let r=m[4],j=i,a=null,x=null;
+        for(;;){let s=r.replace(/^[\s|:;".,–-]+/,'').replace(/^NOTAM[NR]?(?:\s+[A-Z]\d{4}\/\d\d)?\s*/i,'');const p=/^\(?(SK[A-Z]{2})\)?[\s|:,-]+/.exec(s);if(p){a=p[1];s=s.slice(p[0].length);}
+          s=s.replace(/^(?:B\s?\)|DESDE:?|FROM:?|DE:?)\s*/i,'');
+          if(/^PERM\b/i.test(s)){x={b:'',c:'PERM',e:s.slice(4)};break;}
+          const f=tomaF(s);
+          if(f){const t=f[1].replace(/^\s*(?:UTC|Z)\b/,'').replace(/^[\s|\/→–-]*(?:C\s?\)|HASTA:?|TO\b|AL?\b)?\s*/i,''),g=/^(PERM|UFN)\b/i.exec(t)||null,h=g?[g[1].toUpperCase(),t.slice(g[0].length)]:tomaF(t);
+            if(h){const es=/^\s*EST\b/.exec(h[1]);x={b:f[0],c:h[0]+(es?' EST':''),e:es?h[1].slice(es[0].length):h[1]};break;}
+            if(t.trim()){x={b:f[0],c:'',e:t};break;}}
+          else if(s.trim())break;
+          if(j-i>=2||j+1>=L.length)break;j++;r+=' '+L[j];}
+        if(x){cierra();const k=m[1]+m[2],hoy=new Date().getUTCFullYear()%100;
+          cur={n:m[3]?k+'/'+m[3]:CO[k]||k+'/'+d2(Math.min(x.b?+x.b.slice(0,2):hoy,hoy)),b:x.b,c:x.c,e:x.e.replace(/^\s*(?:UTC|Z)\b/,'').replace(/^[\s|]+/,'')+' ',a:a||ae};pen='';i=j;continue;}
+        if(m[3]&&(!m[4].trim()||(R.rep&&/^\s+[A-ZÁÉÍÓÚ0-9].*[a-záéíóú]{3}/.test(m[4])))){cierra();pen=m[1]+m[2]+'/'+m[3];continue;}}
+      /* reporte detallado en PDF: el número va al comienzo de la fila y el texto original en la última columna */
+      if(R.rep&&pen&&/^(\d{10}\s+(\d{10}|PERM)|PERM)\b/.test(u)){L[i--]=pen+' '+u;pen='';continue;}
+      if(R.rep&&/^[A-ZÁÉÍÓÚ][a-záéíóú].*\(\d+\)$/.test(u)){cierra();continue;}
+      if(R.rep&&/^(Horas en hora (?:local )?de Bogot|\d\d:\d\d a |Todo el d[ií]a|Todav[ií]a no|Desde \d|Permanente|Sin (cierre|horario|efecto)|Reporte diario|Ya )/.test(u)){cierra();continue;}
+      /* renglón que nombra el aeropuerto de los que siguen */
+      const sk=/^\W*(?:A\s?\)|AD|AERODROMO|AER[OÓ]DROMO|AEROPUERTO)?\W*(SK[A-Z]{2})\b(?!\s+(?:GEN|AD \d|ENR|SE |SID|STAR))/.exec(u)||(/\bELEV\b|\d{4,6}(?:\.\d+)?[NS]\s?\/?\d{5,7}(?:\.\d+)?[WE]/.test(u)&&/\b(SK[A-Z]{2})\b/.exec(u))||/^[^\d.,]{3,60}\((SK[A-Z]{2})\)\s*$/.exec(u);
+      if(sk){cierra();ae=sk[1];cab=true;if(ae!=='SKBO')otros.add(ae);continue;}
+      if(/\bELEV\b/.test(u)&&/\d{4,6}[NS]/.test(u)){cierra();ae=/EL ?DORADO/i.test(u)?'SKBO':'otro';cab=true;continue;}
+      if(cur)cur.e+=u+' ';}
+    cierra();
+    /* lista nacional en la que no se ve de qué aeropuerto es cada uno: mejor no tomarla que mezclarla */
+    if(!cab){const o=new Set((String(txt).match(/\bSK[A-Z]{2}\b/g)||[]).filter(x=>x!=='SKBO'));if(o.size>3||R.lista.length>80){R.juntos=true;R.lista=[];}}
+    return R;}
+  function lista(txt){
+    const r=conCampos(txt),q=sinCampos(txt,new Set([...r.lista.map(x=>x.n),...r.fuera,...r.baja])),n=new Set(q.lista.map(x=>x.n).concat(q.fuera));
+    return{lista:r.lista.concat(q.lista),fuera:r.fuera.concat(q.fuera),malos:[...new Set(r.malos.filter(x=>!n.has(x)).concat(q.malos))],baja:r.baja,act:q.act,rep:q.rep,juntos:q.juntos};}
+  /* una hoja de Excel (filas de celdas) como texto que lista() entiende */
+  const deHoja=f=>f.map(c=>{c=c.map(x=>String(x==null?'':x));const i=c.findIndex(x=>x.trim());if(i>=0&&/^\s*[A-Z]\s?-?\s?\d{4}(\s?\/\s?\d\d)?\s*$/.test(c[i])){const t=c.slice(i+1).find(x=>/^\s*(\d{10}|PERM)\b[\s\S]*[A-Z]{3}/.test(x));if(t)return c[i].trim()+' '+t.replace(/\s+/g,' ');}return c.filter(x=>x.trim()).join(' ');}).join('\n');
+  /* cualquier archivo que cargue el usuario -> {txt, pdf} */
+  async function deArchivo(f){
+    const c=new Uint8Array(await f.slice(0,8).arrayBuffer());
+    if(/\.pdf$/i.test(f.name)||(c[0]===37&&c[1]===80)){const t=await PDFTXT.pdfTexto(await f.arrayBuffer());if(!t.trim())throw Error('es una imagen, sin texto que se pueda leer');return{txt:t,pdf:true};}
+    if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|gif)$/i.test(f.name))throw Error('es una foto: de una imagen no se puede sacar el texto. Usa el PDF o el Excel, o pega el texto');
+    const a=await ARCH.abre(f),h=(a.hojas||[]).map(h=>deHoja(h.f)).join('\n\n'),t=a.txt||'';
+    return{txt:h&&(!t||lista(h).lista.length>lista(t).lista.length)?h:t||new TextDecoder().decode(await f.arrayBuffer())};}
   /* ---------- la lista vigente, con las versiones en inglés y español juntas ---------- */
   let G=null,VIS=null; /* VIS: consulta pasada que se está viendo */
   const hist=()=>{const h=lee(KH,null);return h&&h.t&&Array.isArray(h.c)?h:{t:{},c:[]};};
   const deCon=ts=>{const h=hist(),c=h.c.find(x=>x.ts===ts);return c?c.l.map(n=>h.t[n]).filter(Boolean):null;};
-  /* la última consulta hecha hasta el final de ese día; null si no hay */
-  const deDia=fin=>{const c=hist().c.filter(x=>x.ts<fin).pop();return c?c.ts:null;};
+  /* la última consulta hecha ese mismo día; null si no hay (entonces se usa la lista actual) */
+  const deDia=fin=>{const c=hist().c.filter(x=>x.ts<fin&&x.ts>=fin-86400).pop();return c?c.ts:null;};
   function vista(ts){if(ts===VIS)return;VIS=ts;G=null;}
-  /* lo que cargó el usuario; deja de mandar cuando el robot trae una lista oficial posterior */
-  const mia=()=>{const u=lee(KL,null);return u&&EMBN.robot&&Date.parse(EMBN.consulta)/1000>u.ts?null:u;};
+  /* v182: lo que cargó el usuario manda siempre, hasta que lo quite (pedido suyo); si se publica una lista posterior solo se avisa */
+  const mia=()=>lee(KL,null),nueva=()=>{const u=mia();return!!(u&&EMBN.robot&&!EMBN.fallo&&Date.parse(EMBN.consulta)/1000>u.ts);};
   function crudos(){const v=VIS&&deCon(VIS);if(v)return v;const u=mia();if(!u||!Array.isArray(u.lista))return EMBN.lista;if(u.modo==='solo')return u.lista;
     const n=new Set(u.lista.map(x=>x.n).concat(u.baja||[]));/* si se va una versión (español o inglés), se va la pareja */
     const pa=x=>x.par||(EMBN.lista.find(y=>y.par===x.n)||{}).n;return u.lista.concat(EMBN.lista.filter(x=>!n.has(x.n)&&!n.has(pa(x))));}
@@ -205,10 +270,13 @@ var NOTAM=(function(){
     return G=o;
   }
   const estado=()=>({emb:EMBN,mio:mia()});
-  function guarda(l,modo,fuente,baja){
+  function guarda(l,modo,fuente,baja,act){
+    /* si el texto es el mismo, se conservan las explicaciones escritas a mano */
+    const ll=t=>String(t).toUpperCase().replace(/[^A-Z0-9]/g,''),V={};for(const x of EMBN.lista)V[x.n]=x;
+    l=l.map(x=>{const v=V[x.n];if(!v)return x;x={...x};if(v.par)x.par=v.par;if(ll(v.e)===ll(x.e))for(const k of ['tit','exp','ef','op','nota','ll'])if(v[k]!==undefined&&x[k]===undefined)x[k]=v[k];return x;});
     let u=mia();
     if(modo==='suma'&&u&&u.lista){const n=new Set(l.map(x=>x.n).concat(baja||[]));l=l.concat(u.lista.filter(x=>!n.has(x.n)));baja=(baja||[]).concat(u.baja||[]);if(u.modo==='solo')modo='solo';}
-    localStorage.setItem(KL,JSON.stringify({modo,ts:Math.floor(Date.now()/1000),fuente,lista:l,baja:baja||[]}));G=null;VIS=null;
+    localStorage.setItem(KL,JSON.stringify({modo,ts:Math.floor(Date.now()/1000),fuente,lista:l,baja:baja||[],...(act?{act}:{})}));G=null;VIS=null;
     /* la consulta queda en el historial; si el navegador no tiene espacio se sueltan las más viejas */
     const h=hist(),ya=crudos(),ts=Math.floor(Date.now()/1000);let guardo=true;
     ya.forEach(x=>{h.t[x.n]=x;});h.c=h.c.filter(x=>x.ts!==ts);h.c.push({ts,f:fuente,m:modo,l:ya.map(x=>x.n)});h.c=h.c.slice(-MAXH);
@@ -235,11 +303,11 @@ var NOTAM=(function(){
      cancelados, así que se conservan.  r = lo que devolvió lista() */
   function sigue(antes,r,t){const S=new Set([...r.lista.map(x=>x.n),...r.fuera,...r.malos].map(n=>n[0])),ya=new Set([...r.lista.map(x=>x.n),...r.baja]);
     return r.lista.length?antes.filter(x=>!S.has(x.n[0])&&!ya.has(x.n)&&(/PERM/.test(x.c)||fecha(x.c)>t)):[];}
-  function quita(){localStorage.removeItem(KL);G=null;try{__touch();}catch(e){}}
+  function quita(){localStorage.removeItem(KL);VIS=null;G=null;try{__touch();}catch(e){}}
   function ubica(num,el){const u=UBI();if(el)u[num]=el;else delete u[num];localStorage.setItem(KU,JSON.stringify(u));G=null;try{__touch();}catch(e){}}
   const pide=(tp,t0,t1)=>{const o=[];for(const n of todos()){if(n.ef!=='cerrada'&&n.ef!=='limitada')continue;
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
   /* v169: días que tiene la lista que se está usando (la del usuario o la incluida); null si no se sabe */
   function edad(){const s=estado(),t=s.mio?s.mio.ts:Date.parse(s.emb.act||s.emb.consulta)/1000;return isFinite(t)?(Date.now()/1000-t)/86400:null;}
-  return{edad,trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
+  return{deArchivo,deHoja,nueva,edad,trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
 })();

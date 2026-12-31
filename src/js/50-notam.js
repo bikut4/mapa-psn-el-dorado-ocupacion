@@ -333,13 +333,14 @@ if(PAGINA==='notam')(function(){
     if(u&&u.modo==='solo'){const h=horas(u.ts);a=`<b>Falta la verificación de hoy.</b> La última fue hace ${dur(h*3600)}, el ${fvLarga(u.ts)}. Puede haber NOTAM nuevos o cancelados.`;}
     else if(s.emb.robot){const c=Date.parse(s.emb.consulta)/1000;a=c>=hoy0()&&!s.emb.fallo?'':`<b>La actualización automática ${s.emb.fallo?'falló el '+fvLarga(Date.parse(s.emb.fallo.ts)/1000):'de hoy no ha llegado'}.</b> Se usa la última lista buena, del ${fvLarga(c)}. Pueden faltar NOTAM nuevos.`;}
     else a=`<b>Lista por confirmar.</b> La que trae la aplicación es del ${largaF(s.emb.act)}. ${NOTAM.edad()>=1.5?`<b>Tiene ${Math.floor(NOTAM.edad())} días${s.emb.fallo?': la página de la Aerocivil no dejó bajar una más nueva':''}.</b> `:''}Pueden faltar NOTAM nuevos y sobrar cancelados. Compárala con la oficial.`;
-    const vb=' <button class="pl-b" data-verif>🔄 Verificar los NOTAM de hoy</button>',ver=NOTAM.viendo;
+    const vb=' <button class="pl-b" data-carga>📂 Cargar mi archivo</button> <button class="pl-b" data-verif>🔄 Verificar los NOTAM de hoy</button>',ver=NOTAM.viendo;
     if(ver)a=`<b>Estás viendo la consulta del ${fvLarga(ver)}.</b> Así estaba la lista en ese momento. <button class="pl-b" data-actual>Volver a la lista de hoy</button>`;
     else{const hc=NOTAM.hist().c;if(ST.dia<hoy0()&&hc.length)a='<b>No hay consultas guardadas de ese día.</b> Se usa la lista actual: pueden faltar NOTAM que ya vencieron.';
-      else if(u&&u.modo==='solo'&&u.ts>=hoy0()){pon('ntAviso',`<div class="nt-ok">✔ <b>Verificado hoy a las ${hb(u.ts)}</b> (${u.lista.length} NOTAM de SKBO).${vb.replace('los NOTAM de hoy','otra vez')}</div>`);a='';ok=true;}
+      else if(u&&u.modo==='solo'&&u.ts>=hoy0()){pon('ntAviso',`<div class="nt-ok">✔ <b>Verificado hoy a las ${hb(u.ts)}</b> (${u.lista.length} NOTAM de SKBO).${u.act&&u.ts-u.act>86400?' <b>Ojo:</b> tu archivo dice que se actualizó el '+fvLarga(u.act)+'.':''}${vb.replace('los NOTAM de hoy','otra vez')}</div>`);a='';ok=true;}
       else if(!a){pon('ntAviso',`<div class="nt-ok">✔ <b>Actualizada sola hoy a las ${hb(Date.parse(s.emb.consulta)/1000)}</b> con los PDF de la Aerocivil (${NOTAM.todos().length} NOTAM de SKBO).${vb.replace('los NOTAM de hoy','otra vez')}</div>`+(s.emb.sigue&&s.emb.sigue.length?`<div class="pl-aviso">${esc(s.emb.sigue.join(', '))}: su serie no viene en esos PDF. Se conserva hasta que venza; confírmalo.</div>`:'')+(s.emb.malos&&s.emb.malos.length?`<div class="pl-aviso">No se pudieron leer: ${esc(s.emb.malos.join(', '))}. Revísalos en la lista oficial.</div>`:''));ok=true;}
       else a+=vb;}
     nota=(u?`Cargado por ti: ${esc(u.fuente)}, ${fvLarga(u.ts)} (${u.lista.length} NOTAM). `:'')+(u&&u.modo==='solo'?'':`Lista incluida: ${esc(s.emb.fuente[0].toLowerCase()+s.emb.fuente.slice(1))} del ${largaF(s.emb.act)}. `)+'Horas en hora de Bogotá; el NOTAM las trae en UTC. La afectación la deduce la aplicación del texto: es una ayuda para planear y no reemplaza el NOTAM oficial.';
+    if(NOTAM.nueva()&&!ver){a=(a||'<b>Estás usando la lista que cargaste.</b>')+' <b>Hay una lista oficial publicada después.</b> <button class="pl-b" data-quitam>Usar la publicada</button>';ok=false;}
     if(!ok)pon('ntAviso',a?`<div class="pl-aviso">${a}</div>`:'');pon('ntNota',nota);$('ntQuita').hidden=!u;
   }
   function pinta(enc){
@@ -375,22 +376,23 @@ if(PAGINA==='notam')(function(){
   const limpiaHtml=t=>/<\w+[^>]*>/.test(t)?new DOMParser().parseFromString(t.replace(/<(br|\/p|\/div|\/tr|\/li)[^>]*>/gi,'\n'),'text/html').body.textContent:t;
   function usa(txt,fuente,pdf){
     const r=NOTAM.lista(limpiaHtml(txt)),R=$('ntCargaR');let h='';
-    if(!r.lista.length&&!r.baja.length){h=`<div class="pl-aviso"><b>No encontré NOTAM de SKBO</b> en ${esc(fuente)}. ${r.fuera.length?r.fuera.length+' son de otros aeropuertos. ':''}La lista que tenías no cambió. Cada uno debe traer su número (C1234/26) y los campos A), B), C) y E).</div>`;R.innerHTML=h;return false;}
-    const sg=pdf&&$('ntSolo').checked?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
-    let hi=true;try{hi=NOTAM.guarda(r.lista.concat(sg),$('ntSolo').checked?'solo':'suma',fuente,r.baja);}catch(e){R.innerHTML='<div class="pl-aviso">No se pudo guardar en este navegador.</div>';return false;}
-    R.innerHTML=`<p class="pl-ok">✔ ${r.lista.length} NOTAM de SKBO cargados.${r.fuera.length?' '+r.fuera.length+' de otros aeropuertos no se tomaron.':''}${hi?' La consulta quedó en el historial.':' El navegador no tiene espacio para el historial.'}</p>`+(sg.length?`<div class="pl-aviso">Conservé ${esc(sg.map(x=>x.n).join(', '))}: su serie no viene en esos PDF y sigue vigente. Confírmalo con la lista oficial.</div>`:'')+(r.malos.length?`<div class="pl-aviso">No pude leer ${r.malos.length}: ${esc(r.malos.slice(0,12).join(', '))}${r.malos.length>12?'…':''}. Revísalos en la lista oficial.</div>`:'');
-    ST.abierto=null;ST.con=null;ST.oculto.clear();pinta(true);return true;
+    if(!r.lista.length&&!r.baja.length){h=`<div class="pl-aviso"><b>No encontré NOTAM de SKBO</b> en ${esc(fuente)}. ${r.fuera.length?r.fuera.length+' son de otros aeropuertos. ':''}${r.juntos?'Trae NOTAM de varios aeropuertos y no pude distinguir cuáles son de El Dorado. ':''}La lista que tenías no cambió. Cada uno debe traer su número (C 1234) y sus fechas (2612230500 2612230900).</div><details class="pl-sec"><summary>Ver lo que leí del archivo ▾</summary><pre class="nt-leido">${esc(txt.trim().slice(0,1500)||'(nada)')}</pre></details>`;R.innerHTML=h;return false;}
+    const sg=pdf&&!r.rep&&$('ntSolo').checked?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
+    let hi=true;try{hi=NOTAM.guarda(r.lista.concat(sg),$('ntSolo').checked?'solo':'suma',fuente,r.baja,r.act);}catch(e){R.innerHTML='<div class="pl-aviso">No se pudo guardar en este navegador.</div>';return false;}
+    R.innerHTML=`<p class="pl-ok">✔ ${r.lista.length} NOTAM de SKBO cargados. <b>Esta es ahora la lista vigente.</b>${r.fuera.length?' '+r.fuera.length+' de otros aeropuertos no se tomaron.':''}${hi?' La consulta quedó en el historial.':' El navegador no tiene espacio para el historial.'}</p>`+(sg.length?`<div class="pl-aviso">Conservé ${esc(sg.map(x=>x.n).join(', '))}: su serie no viene en esos PDF y sigue vigente. Confírmalo con la lista oficial.</div>`:'')+(r.malos.length?`<div class="pl-aviso">No pude leer ${r.malos.length}: ${esc(r.malos.slice(0,12).join(', '))}${r.malos.length>12?'…':''}. Revísalos en la lista oficial.</div>`:'');
+    /* si se está viendo un día pasado, también se ve con lo que se acaba de cargar */
+    ST.abierto=null;ST.con=ST.dia<hoy0()?(NOTAM.hist().c.slice(-1)[0]||{}).ts||null:null;ST.oculto.clear();pinta(true);return true;
   }
   $('ntLee').onclick=()=>{const t=$('ntTxt').value.trim();if(!t){toast('Pega primero el texto de los NOTAM.',true);return;}if(usa(t,'texto pegado'))$('ntTxt').value='';};
   $('ntArch').onclick=()=>$('ntFile').click();
   $('ntFile').onchange=async e=>{
-    const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let t='',mal=[];$('ntCargaR').textContent='Leyendo…';
-    for(const f of fs){try{const b=await f.arrayBuffer();const x=/\.pdf$/i.test(f.name)||lat(new Uint8Array(b.slice(0,5)))==='%PDF-'?await pdfTexto(b):new TextDecoder().decode(b);if(!/[A-Z]{3}/i.test(x))throw Error('no tiene texto que se pueda leer');t+=x+'\n\n';}catch(er){mal.push(f.name+' ('+er.message+')');}}
+    const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let t='',mal=[],pdf=false;$('ntCarga').open=true;$('ntCargaR').textContent='Leyendo…';
+    for(const f of fs){try{const a=await NOTAM.deArchivo(f),x=a.txt;pdf=pdf||!!a.pdf;if(!/[A-Z]{3}/i.test(x))throw Error('no tiene texto que se pueda leer');t+=x+'\n\n';}catch(er){mal.push(f.name+' ('+er.message+')');}}
     /* si falló alguno, la lista no está completa: no se reemplaza nada */
-    if(mal.length){$('ntCargaR').innerHTML=`<div class="pl-aviso"><b>No pude leer ${esc(mal.join(', '))}</b>. No cambié la lista. Abre el PDF, selecciona todo, cópialo y pégalo aquí.</div>`;return;}
-    usa(t,fs.map(f=>f.name).join(', '),true);
+    if(mal.length){$('ntCargaR').innerHTML=`<div class="pl-aviso"><b>No pude leer ${esc(mal.join(', '))}</b>. No cambié la lista. Si es un PDF, ábrelo, selecciona todo, cópialo y pégalo aquí.</div>`;$('ntCargaR').scrollIntoView({block:'nearest'});return;}
+    usa(t,fs.map(f=>f.name).join(', '),pdf);$('ntCargaR').scrollIntoView({block:'nearest'});
   };
-  $('ntQuita').onclick=()=>{NOTAM.quita();$('ntCargaR').textContent='';ST.abierto=null;ST.oculto.clear();pinta(true);};
+  $('ntQuita').onclick=()=>{NOTAM.quita();ST.con=null;$('ntCargaR').textContent='';ST.abierto=null;ST.oculto.clear();pinta(true);};
 
   /* ---------- v136: consulta y análisis del día elegido (#ntInf) ----------
      Al elegir la fecha se busca en el sitio si hay una lista más nueva, se toma la que corresponde a ese día
@@ -414,7 +416,7 @@ if(PAGINA==='notam')(function(){
     const s=NOTAM.estado(),u=s.mio,v=NOTAM.viendo,o=[];let mal=false;
     if(v)o.push(`Se usó la consulta guardada del <b>${fvLarga(v)}</b>, como estaba la lista ese día.`);
     else{
-      if(u&&u.modo==='solo'){const viejo=u.ts<hoy0();mal=viejo;o.push(`Lista oficial que cargaste el <b>${fvLarga(u.ts)}</b> (${esc(u.fuente)}).`+(viejo?' Falta la verificación de hoy.':''));}
+      if(u&&u.modo==='solo'){const viejo=u.ts<hoy0();mal=viejo;o.push(`Lista oficial que cargaste el <b>${fvLarga(u.ts)}</b> (${esc(u.fuente)}).`+(viejo?' Falta la verificación de hoy.':'')+(u.act&&u.ts-u.act>86400?' <b>Ojo:</b> tu archivo dice que se actualizó el '+fvLarga(u.act)+'.':''));}
       else if(s.emb.robot){const c=Date.parse(s.emb.consulta)/1000;mal=c<hoy0()||!!s.emb.fallo;o.push(`Lista oficial bajada sola el <b>${fvLarga(c)}</b>.`+(mal?' La actualización automática más reciente no llegó o falló.':''));}
       else{mal=true;o.push(`Lista del ${esc(s.emb.fuente[0].toLowerCase()+s.emb.fuente.slice(1))} del <b>${largaF(s.emb.act)}</b>${u?', más lo que cargaste el '+fvLarga(u.ts):''}. Está por confirmar con la lista oficial.`);}
       if(ST.dia<hoy0()){mal=true;o.push('No hay una consulta guardada de ese día: pueden faltar NOTAM que ya vencieron.');}
@@ -483,7 +485,9 @@ if(PAGINA==='notam')(function(){
   $('ntMin').onclick=()=>panel.classList.toggle('min');
   $('ntTodo').onclick=()=>{ST.abierto=null;ST.oculto.clear();pinta(true);};
   panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-    if('verif' in d){const x=$('ntCarga');x.open=true;x.scrollIntoView({block:'start'});}
+    if('carga' in d)$('ntFile').click();
+    else if('quitam' in d)$('ntQuita').click();
+    else if('verif' in d){const x=$('ntCarga');x.open=true;x.scrollIntoView({block:'start'});}
     else if('actual' in d)irDia(hoy0());
     else if(d.con){const t=+d.con;irDia(Math.floor((t+BOG)/DIA)*DIA-BOG);ST.con=t;pinta(true);$('ntBody').scrollTop=0;}
     else if(d.conq){NOTAM.olvidaCon(+d.conq);ST.con=null;pinta(false);}
