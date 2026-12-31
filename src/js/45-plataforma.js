@@ -280,7 +280,7 @@ if(EN_PLAT)(function(){
     let o;if(ST.modo==='lleg')o=llegada();else{const l=opciones();o=l.find(x=>x.s===ST.elige)||l[0];}
     if(!o)return null;const rw=ST.modo==='lleg'?ST.rwyL:ST.modo==='sal'?ST.rwy:'';
     return{m:o.r?o.r.m+(ST.modo==='lleg'?entrada(ST.psn).m:ST.modo==='tras'?entrada(ST.dest).m:0):null,c:o.r?calles(o.r).join(' · '):'',s:o.s||'',pis:!!rw&&RG.pistaNo(rw),
-      psn:X?X.psn.some(x=>x.efecto==='cerrada'&&(x.ref===ST.psn||(ST.modo==='tras'&&x.ref===ST.dest))):false,mal:o.mal.some(r=>r.f==='notam'&&!r.max)};});}
+      psn:X?X.psn.some(x=>x.efecto==='cerrada'&&(x.ref===ST.psn||(ST.modo==='tras'&&x.ref===ST.dest))):false,mal:o.mal.some(r=>(r.f==='notam'||r.f==='oper')&&!r.max)};});}
   function cambioHtml(){
     if(!RG.VN.on)return '<div class="pl-aviso">⚠️ <b>Sin NOTAM.</b> Esta ruta no tiene en cuenta lo que esté cerrado o limitado por NOTAM.</div>';
     const a=mide(RG.X),b=mide(null);if(!a||!b||a.m===null||b.m===null||(a.c===b.c&&a.s===b.s))return '';

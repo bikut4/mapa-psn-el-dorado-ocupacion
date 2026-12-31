@@ -2793,6 +2793,24 @@ body.conav .pos.tv-img .ic{visibility:hidden}
 .ctl-m{margin:8px 0 0;font-size:.86rem}.ctl-n{margin:16px;color:var(--text-secondary);font-size:.84rem}
 #ctlAbre i{font-style:normal;font-weight:800;color:var(--danger)}
 @media (max-width:560px){.term-bar{gap:5px!important}.term-bar .term-i{padding:0 8px}.term-f [data-f=ej]{font-size:0!important}.term-f [data-f=ej]::after{content:"Ejemplo";font-size:.82rem}}
+
+/* ===== v185: restricciones del operador ===== */
+:root body dialog.cg .mant-in{font-size:.9rem}
+.op-in{margin:0 0 10px;color:var(--text-secondary);font-size:.9rem}
+.op-arch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}.op-arch a{color:var(--primary);font-weight:700;padding:8px 0}
+.op-not{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--bg-surface-2);font-size:.8rem;line-height:1.4;overflow-wrap:anywhere}
+.op-mods details{border-top:1px solid var(--border-color)}
+.op-mods summary{display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center;cursor:pointer;font-size:.84rem;font-weight:700;color:var(--text-primary)}
+.op-mods summary b{flex:none;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.op-mods details>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;padding:2px 0 10px}
+.op-mods button,:root body .cg .op-mods button{min-height:40px;padding:0;border:1px solid var(--border-strong);border-radius:9px;background:var(--bg-surface);color:var(--text-primary);font-weight:700}
+.op-mods .op-t{grid-column:1/-1}
+.op-mods button.on,:root body .cg .op-mods button.on{background:var(--danger);border-color:var(--danger);color:#fff}
+.op-av{margin-top:6px}.op-av p{margin:4px 0 0;padding:6px 8px;border-radius:9px;background:var(--danger-soft);font-size:.78rem;line-height:1.35;overflow-wrap:anywhere}
+.mant-todas button:disabled{opacity:.5}
+.cg .mant-form .mf-alc{flex-wrap:wrap}
+.cg .mi-b button{min-height:38px}
+
 /* ===== v186: Restricciones sobre el mapa real, con los aviones de la Simulación 3D (57-restricciones-real.js) ===== */
 #g-rst,#g-rsr{pointer-events:none}
 :root body.rst .pos .ic,:root body.rst .pos .halo,:root body.rst .pos .badge,:root body.rst .pos .fitb,:root body.rst .pos .sublb,:root body.rst #lines .conn.blocked,:root body.rst #lines .conn.limited,

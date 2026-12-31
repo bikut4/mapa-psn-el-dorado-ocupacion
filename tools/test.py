@@ -373,6 +373,16 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
         car=car and pg.evaluate("(()=>{const r=(semrRot()||[]),a=r.find(x=>x.vin==='LA 4060'),b=r.find(x=>x.vin==='AV 9311');return cgUsa()&&a&&a.psn==='62'&&a.psn1==='38'&&b&&b.v==='AV 9312'&&b.psn==='76'&&semrDias().some(d=>d.d==='2026-12-28'&&d.n>=6)&&document.querySelector('dialog.cg').scrollWidth<=innerWidth})()")
         pg.click('[data-borra=vuelos]');car=car and pg.evaluate("!cgUsa()&&!localStorage.getItem('psn_v76_per_v')")
         if not car:errs.append('cargar archivos')
+        # v185: restricciones del operador: la plantilla de Excel se lee entera, llegan a cada sección y se prenden y apagan; un NOTAM cargado cierra su PSN
+        abre(pg,'restricciones');pg.evaluate("__oper.abre()");pg.click('#opSube')
+        ope=carga(R+'restricciones/plantilla-restricciones.xlsx')=='oper||false' and pg.evaluate("__cargar.IT[0].L.length===8&&!__cargar.IT[0].av.length")
+        pg.click('#cgVa');pg.wait_for_function("MANT.length===8");pg.click('#cgX')
+        ope=ope and pg.evaluate("""(()=>{const t=mantTs('2027-01-05T09:00'),K=()=>JSON.parse(localStorage.getItem('psn_oper_controles')).map(x=>x.id),a=mantAhora(t);
+          if(!(a.has('71')&&a.has('15')&&ROPER.calles(t,t+1)[0].ref==='K'&&ROPER.spots(t,t+1)[0].ref==='26'&&K().includes('EM-mod-7')&&K().includes('C-fil-2')&&K().includes('sala-C5')))return 1;
+          __oper.abre();const b=q=>document.querySelector('#opDlg [data-a='+q+']').click();b('ninguna');if(mantAhora(t).size||K().length)return 2;b('todas');if(!mantAhora(t).has('71'))return 3;
+          NOTAM.guarda(NOTAM.lista('(C9001/26 NOTAMN\\nA) SKBO B) 2701051000 C) 2701052300\\nE) PSN PRKG ACFT 45 CLSD)').lista,'solo','x',[]);if((mantAhora(t+3600).get('45')||{}).ef!=='cerrada')return 4;
+          NOTAM.quita();if(mantAhora(t+3600).has('45'))return 5;MANT=[];mantCambio();__oper.dl.close();return true;})()""")
+        if ope is not True:errs.append('restricciones del operador '+str(ope))
         # v128: editor de textos: un cambio se ve en la aplicación (fijo, con dato y en la guía) y se puede volver al original
         pg.goto(U+'textos/index.html');pg.wait_for_timeout(300)
         txt=pg.evaluate("document.querySelectorAll('.it').length")>=60

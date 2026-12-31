@@ -13,6 +13,17 @@
 - La sección ya no pinta la ocupación guardada, que opacaba posiciones que sí se podían usar. Los modelos salen con su nombre (A380-800) y no con el código.
 - Ninguna regla de la tabla se cambió.
 
+## v185 — Restricciones del operador y NOTAM que cuentan en todas las secciones
+- **«🚧 Restricciones propias»** en el Menú de cada sección y en el menú de inicio: cierra o limita PSN, salas, calles de rodaje (completas o un tramo), spots,
+  módulos de migración, filtros de seguridad u otra parte de la terminal. Con fechas, con horario diario o hasta nuevo aviso.
+- **Se suben desde Excel**, con una plantilla. Si una fila no se entiende, dice cuál y por qué. Volver a subir el mismo archivo reemplaza lo que venía de él.
+- **Se prenden y se apagan** una por una o todas a la vez, sin borrarlas.
+- **Los NOTAM en uso cierran PSN en todas las secciones**: si subiste tu archivo, manda el tuyo. Antes solo los respetaban Plataforma, Simulación y Centro de turno.
+- Una PSN cerrada no se asigna en Ocupación, Línea del tiempo, periodo ni análisis, y sale marcada en Restricciones y en Tiempo real. Las calles y los spots
+  cerrados cambian las rutas de Plataforma y de la Simulación, y salen en Centro de turno.
+- Subir, cambiar o quitar restricciones pide la clave de edición. Todo queda solo en este equipo.
+- **Límite:** cerrar una calle no cierra sola las PSN que entran por ahí; hay una casilla para cerrarlas también.
+
 ## v184 — Migración y seguridad en su orden, con módulos que se abren y se cierran; salas C4 y B4, ascensores y escaleras
 - **Botón «🛂 Controles»** en el interior de la terminal y en la simulación 3D: abre y cierra los módulos de migración y los filtros de seguridad, todos
   a la vez, por zona o uno por uno. Los pasajeros se reparten entre los abiertos; si se cierra un control completo, esperan en la fila.
