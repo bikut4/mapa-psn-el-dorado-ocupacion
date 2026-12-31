@@ -1,5 +1,14 @@
 # Historial
 
+## v188 — Martillos a la vista, plataformas despejadas y las G claras
+- **El piso quedó sin equipos ni aviones**: se quitaron carros, escaleras, contenedores y vallas que habían quedado de la foto. Los martillos (los puntos de
+  parada pintados) se ven completos y, de cerca, dicen qué modelo para en cada uno.
+- **Ningún puente de embarque sale extendido.** Todos se dibujan recogidos, en Restricciones, Tiempo real y Plataforma.
+- **Los aviones cargan bien**: si uno no alcanza a dibujarse se vuelve a intentar, y los que ya se vieron quedan guardados y salen de inmediato.
+- **Movimiento de las G en el mapa real, como en el esquema**: se ven las dos salidas, por la G6 y por la G4, en verde si está libre y en rojo si está
+  tapada. Cada G dice por cuál puede salir o si no se puede mover. La tarjeta lo resume en palabras.
+- La foto de 2025 no cubre la esquina de las G: ahí el piso y la calle son un dibujo guía.
+
 ## v186 — Restricciones: todo revisado y aviones 3D a su tamaño
 - **La sección arranca en el mapa real**, sobre la foto aérea sin aviones. La PSN elegida muestra su avión en 3D y las vecinas afectadas su silueta: roja si se
   cierra, naranja si queda con límite. Todos van a su tamaño real y en el punto de parada pintado. El esquema sigue en «🛰 Mapa real».

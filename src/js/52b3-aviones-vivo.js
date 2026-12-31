@@ -30,7 +30,7 @@ if(PAGINA==='vivo'||PAGINA==='restr')window.__avv=(function(){
     const mx=id&&P[id]?P[id].max:'C',c=a.cat||(mx<'C'?mx:'C');return[TIP[c]||'320',1];}
 
   /* ---------- dibujo de cada avión ---------- */
-  let gl=null,PR3=null,U={},lienzo=null,mal=false,cola=[],anda=false;const HECHO=new Map();
+  let gl=null,PR3=null,U={},lienzo=null,mal=false,fallos=0,cola=[],anda=false;const HECHO=new Map();
   function motor(){ /* contexto propio, pequeño; el sombreador se compila aparte para no trabar la página */
     lienzo=document.createElement('canvas');gl=lienzo.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'});if(!gl)return false;
     const limpio=s=>s.replace(/\/\*[\s\S]*?\*\//g,''),sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,limpio(s));gl.compileShader(o);return o;};
@@ -67,13 +67,23 @@ if(PAGINA==='vivo'||PAGINA==='restr')window.__avv=(function(){
     x.save();x.shadowColor='rgba(8,12,20,.62)';x.shadowBlur=1.5*e;x.shadowOffsetX=.5*e;x.shadowOffsetY=.7*e;x.drawImage(lienzo,0,0,px,px);x.restore();
     if(k&&A[0]){const al=Math.min(M.r*1.02,3),z0=-M.L/2+M.r*3.1,la=M.L*(d.high?.16:.21);x.save();x.translate(px/2,px/2+(z0+la/2)*e);x.rotate(-Math.PI/2);x.font=A[3]+' '+(al*e).toFixed(1)+'px system-ui,"Segoe UI",Roboto,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
       x.fillStyle=A[4]?(cl||A[4][0]>.9?(k==='NK'?'#111':'#b0121b'):'#f5f7fa'):cl?'#0b1f5c':css(A[1]);x.fillText(A[0],0,0,la*e);x.restore();}
-    return new Promise(r=>c.toBlob(b=>r(b?{u:URL.createObjectURL(b),lado}:null),'image/png'));}
+    if(gl.isContextLost())return null; /* se perdió a media imagen: saldría vacía */
+    return new Promise(r=>c.toBlob(b=>r(b?{u:URL.createObjectURL(b),lado,b}:null),'image/png'));}
+  /* v188: cada avión ya dibujado queda guardado en el equipo; la próxima vez sale de ahí, sin encender la tarjeta gráfica.
+     Si cambian los modelos o los colores, sube el número de ALM */
+  const ALM='psn-aviones-v188',dirA=n=>'/avion/'+encodeURIComponent(n);let alm=null;
+  const abre=()=>alm||(alm=('caches' in window?caches.open(ALM).then(c=>{caches.keys().then(L=>L.forEach(k=>{if(k.startsWith('psn-aviones-')&&k!==ALM)caches.delete(k);}));return c;}):Promise.resolve(null)).catch(()=>null));
+  async function guardado(n){try{const c=await abre(),r=c&&await c.match(dirA(n));if(!r)return null;const b=await r.blob(),lado=+r.headers.get('x-lado');return lado&&b.size>300?{u:URL.createObjectURL(b),lado}:null;}catch(e){return null;}}
+  async function guarda(n,r){try{const c=await abre();if(c)await c.put(dirA(n),new Response(r.b,{headers:{'content-type':'image/png','x-lado':String(r.lado)}}));}catch(e){}delete r.b;}
   async function corre(){if(anda)return;anda=true;
-    try{if(!gl&&!mal){if(!motor()||!await listo())mal=true;}
-      while(cola.length&&!mal&&gl){const q=cola.shift();if(!HECHO.get(q[0]).u){const r=await pinta(q[1],q[2],q[3]);if(r)Object.assign(HECHO.get(q[0]),r);}
+    try{for(const q of cola.slice()){const h=HECHO.get(q[0]);if(q[4]||h.u)continue;q[4]=1;const r=await guardado(q[0]);if(r)Object.assign(h,r);}
+      cola=cola.filter(q=>!HECHO.get(q[0]).u);vuelve();
+      if(cola.length&&!gl&&!mal){if(!motor())mal=true;else if(!await listo()&&gl)throw new Error('sombreador');}
+      while(cola.length&&!mal&&gl){const q=cola[0];if(!HECHO.get(q[0]).u){const r=await pinta(q[1],q[2],q[3]);if(!r){if(gl&&gl.isContextLost()){gl=null;PR3=null;U={};}if((q[5]=(q[5]||0)+1)<4)break;}else{Object.assign(HECHO.get(q[0]),r);guarda(q[0],r);fallos=0;}}cola.shift();
         if(!cola.length||cola.length%6===0)vuelve();await new Promise(r=>setTimeout(r,8));}
-    }catch(e){mal=true;console.warn('aviones:',e);}
-    anda=false;if(mal)cola=[];else if(cola.length&&!gl)setTimeout(corre,500);vuelve();
+    }catch(e){ /* v188: un tropiezo ya no deja la página sin aviones: se abre otra vez y se reintenta, con más espera cada vez */
+      gl=null;PR3=null;U={};if(++fallos>4)mal=true;console.warn('aviones:',e);}
+    anda=false;if(mal)cola=[];else if(cola.length)setTimeout(corre,400*(1+fallos*2));vuelve();
     /* con todo listo se devuelve la memoria de la tarjeta gráfica; si llega un modelo nuevo se vuelve a abrir */
     clearTimeout(corre.t);corre.t=setTimeout(()=>{if(!anda&&!cola.length&&gl){const x=gl.getExtension('WEBGL_lose_context');gl=null;PR3=null;U={};lienzo=null;if(x)x.loseContext();}},20000);}
   function imagen(k,mod,ca){const av=avDe(mod,null).k,n=(k||'-')+'|'+av+(ca?'|c':'');let r=HECHO.get(n);if(!r){HECHO.set(n,r={});cola.push([n,k,mod,ca]);corre();}return r.u?r:null;}

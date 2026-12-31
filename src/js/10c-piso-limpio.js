@@ -18,7 +18,8 @@ const PISO=(function(){
     const P=p=>'M'+p.map(q=>q[0]+' '+q[1]).join('L'),s=document.createElementNS('http://www.w3.org/2000/svg','svg');
     s.setAttribute('viewBox','0 0 '+W+' '+H);s.style.cssText='position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px';
     const calles=TAXI.map(t=>[P(t.pts),Math.max(23,Math.min(60,t.w||23))*SC]),pis=[['14L','32R'],['14R','32L']].map(([a,b])=>P([GEO.rw[a],GEO.rw[b]]));
-    const G=['G1','G2','G3','G4','G5','G6','G7','G8','G9'].filter(i=>GEO.pos[i]).map(i=>'<circle cx="'+GEO.pos[i].x+'" cy="'+GEO.pos[i].y+'" r="'+42*SC+'" fill="#74746f"/>').join('');
+    /* plataforma de las G (v188: una sola losa, no un círculo por posición) */
+    const gp=['G8','G9','G5','G6','G2','G3','G4','G7'].map(i=>GEO.pos[i]).filter(Boolean),g1=GEO.pos.G1,G=(gp.length>2?'<path d="M'+gp.map(p=>p.x+' '+p.y).join('L')+'Z" fill="#74746f" stroke="#74746f" stroke-width="'+76*SC+'" stroke-linejoin="round"/>':'')+(g1?'<circle cx="'+g1.x+'" cy="'+g1.y+'" r="'+42*SC+'" fill="#74746f"/>':'');
     s.innerHTML='<rect width="'+W+'" height="'+H+'" fill="#515a2e"/><g fill="none" stroke-linejoin="round" stroke-linecap="round">'+
       calles.map(c=>'<path d="'+c[0]+'" stroke="#5f6060" stroke-width="'+(c[1]+14*SC)+'"/>').join('')+pis.map(p=>'<path d="'+p+'" stroke="#55565a" stroke-width="'+60*SC+'" stroke-linecap="butt"/>').join('')+'</g>'+G+
       '<g fill="none">'+calles.map(c=>'<path d="'+c[0]+'" stroke="#c39a2c" stroke-width="1"/>').join('')+pis.map(p=>'<path d="'+p+'" stroke="#d8d8d4" stroke-width="2" stroke-dasharray="60 40"/>').join('')+'</g>';

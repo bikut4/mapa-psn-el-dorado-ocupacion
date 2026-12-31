@@ -2840,3 +2840,33 @@ body.conav .pos.tv-img .ic{visibility:hidden}
 @media (orientation:landscape) and (max-height:500px){body.rst:has(#psnPop.pp-hoja:not([hidden])) .hud :is(#quickRow,.search-row){visibility:hidden;pointer-events:none}}
 :root body.dark-mode.rst .pos text.lb{fill:color-mix(in srgb,var(--m-rem) 48%,#000)}
 :root body.dark-mode.rst .pos.is-con text.lb{fill:color-mix(in srgb,var(--m-con) 48%,#000)}
+
+/* ===== v188: puentes recogidos, martillos y movimiento de las G sobre el mapa real (10d y 57-movimiento-g) ===== */
+.mk-tu{fill:#c3cad1;stroke:#4b5560;stroke-width:1.2px}
+.mk-ca{fill:#e4e8ec;stroke:#4b5560;stroke-width:1.2px}
+.mk-ro{fill:#aab3bc;stroke:#4b5560;stroke-width:1.2px}
+.mk-p path,.mk-m path{vector-effect:non-scaling-stroke}
+.mk-m path{fill:none}
+.mk-b0{stroke:#1c1d1e;stroke-width:2.4px}
+.mk-b1{stroke:#f2b51d;stroke-width:1.3px}
+.mk-cerca .mk-b0{stroke-width:3.8px}
+.mk-cerca .mk-b1{stroke-width:2px}
+.mk-t text{font-family:system-ui,sans-serif;font-weight:700;fill:#ffd45a;stroke:#1c1d1e;stroke-width:.32em;paint-order:stroke;text-anchor:start}
+#g-rsm{pointer-events:none}
+#g-rsm path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mg-v{stroke:#e2e8f0;stroke-width:30;opacity:.34}
+.mg-r{stroke-width:9}
+.mg-lim{stroke:#a78bfa;stroke-dasharray:4 18}
+.mg-no{stroke:#ef4444}
+.mg-r.mg-no{stroke-dasharray:4 18}
+.mg-si{stroke:#22c55e;stroke-width:11}
+.mg-s{stroke-width:14}
+.mg-ok{stroke:#22c55e}
+#g-rsm .mg-p{fill:#22c55e;stroke:#fff;stroke-width:2}
+.mg-x{stroke:#fff;stroke-width:9;filter:none}
+.rs-mno .rs-f{fill:var(--m-bad);fill-opacity:.4;stroke:var(--m-bad);stroke-width:2.2px}
+.rs-mov .rs-f{fill:#7c3aed;fill-opacity:.4;stroke:#7c3aed;stroke-width:2.2px}
+.rsr-mno{--c:#b91c1c}
+.pp-mg{margin:7px 0 2px;padding:7px 9px;border-left:3px solid #7c3aed;border-radius:0 9px 9px 0;background:var(--bg-surface-2);font-size:.86rem;line-height:1.45;color:var(--text-primary)}
+.pp-mg .mg-t-no{color:var(--danger)}
+#g-marcas .mk-lejos path{stroke-width:.5px}
