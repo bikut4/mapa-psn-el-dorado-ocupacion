@@ -45,7 +45,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   let asV=null,asD='';
   const cabina=(id,y)=>E.TR.ascs.find(a=>a.id===id&&Math.abs(a.y-y)<1&&(!a.tipo||a.tipo===(rol==='ins'?ocupa4(VU,c.t()).tipo||'nal':rol))),enCab=a=>Math.abs(a.y-yo.y)<1&&yo.x>a.x0&&yo.x<a.x1&&yo.z>a.z0&&yo.z<a.z1;
   const ponEn=(a,g)=>{if(a.sin)g=a.tipo==='int'?Math.PI:0;yo.x=a.x-a.nx*.15;yo.z=a.z-a.nz*.15;yo.y=yo.cy=a.y+.03;yo.mira=yo.g=g;yo.huella=[];yo.m=false;firma='';linea=null};
-  function sube(id,y){const de=cabina(id,yo.y),a=cabina(id,y);if(asV||!de||!a)return;if(!enCab(de)){tapa();ponEn(de,Math.atan2(de.nx,de.nz))}asD=id;asV={de,a,t:0,f:0,b:y>de.y};dice(`${asV.b?'Subiendo':'Bajando'} al ${NIVEL(y)}…`,0,2600);c.ensucia()}
+  function sube(id,y){const de=cabina(id,yo.y),a=cabina(id,y);if(asV||!de||!a)return;if(VJ.eva){dice('En una evacuación no se usan los ascensores: siga la línea hasta la escalera.',1,3000);return}if(!enCab(de)){tapa();ponEn(de,Math.atan2(de.nx,de.nz))}asD=id;asV={de,a,t:0,f:0,b:y>de.y};dice(`${asV.b?'Subiendo':'Bajando'} al ${NIVEL(y)}…`,0,2600);c.ensucia()}
   function pasoA(dt){const q=asV,V=E.TR.ascs;for(const a of V)a.quiere=!q&&Math.abs(a.y-yo.y)<1&&Math.hypot(a.x+a.nx*1.2-yo.x,a.z+a.nz*1.2-yo.z)<2.5?1:0;
     if(!q){const d=V.find(enCab);if(!d)asD='';else if(asD!==d.id&&cha.hidden&&!auto){asD=d.id;const w=VJ.accion(yo,c.t());if(w&&w.asc&&d.ys.length>2)w.f()}return}
     q.t+=dt;c.ensucia();if(q.f===0&&q.t>.9){q.f=1;tapa();ponEn(q.a,Math.atan2(q.a.nx,q.a.nz))}
@@ -218,7 +218,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
     if(rol!=='ins'&&VJ.dest){const k=/ \/ /.test(VJ.dest.n)&&salaEn(a.P[0][0],a.P[0][2],a.P[0][1]>8),q=k?dueno(F,k,t0):VJ.zona(VJ.dest.n,a.P[0]);if(q!==rol&&(k||q)){linea=null;dice(k?`A esta hora «${VJ.dest.n}» es de vuelos ${rol==='nal'?'internacionales':'nacionales'}.`:`«${VJ.dest.n}» queda en la zona ${q==='int'?'internacional':'nacional'}: para ir allá elige un pasajero ${q==='int'?'internacional':'nacional'}.`,1,3500);VJ.ve('-');return}}
     linea=R.busca(de,a.P,pasa,a.g);
     if(!linea&&rol!=='ins'){linea=R.busca(de,a.P,id=>PID[id]?VJ.costo(id):EMER8[id]||SERV[id]||veda(id)?Infinity:esta(id)?0:viaV()?40:Infinity,a.g);if(linea)cerr=linea.pu.find(id=>!PID[id]&&!esta(id))||null}
-    if(!linea&&VJ.dest&&on){dice(/ \/ /.test(VJ.dest.n)?`«${VJ.dest.n}» está cerrada a esta hora: abre para su próximo vuelo.`:`No hay camino a «${VJ.dest.n}» desde aquí con este recorrido${rol==='nal'?': puede ser zona internacional o la otra terminal':': puede ser zona nacional o la otra terminal'}.`,1,3000);VJ.ve('-')}
+    if(!linea&&VJ.dest&&on){dice(/ \/ /.test(VJ.dest.n)?`«${VJ.dest.n}» está cerrada a esta hora: abre para su próximo vuelo.`:Object.keys(VJ.ya).length&&rol!=='ins'?`Ya pasaste ${VJ.ya.IN?'migración':Object.keys(VJ.ya).some(k=>/filtro/.test(k))?'el control de seguridad':VJ.ya.EM?'migración':'el lector de pasabordo'}: de aquí no te puedes devolver a «${VJ.dest.n}».`:`No hay camino a «${VJ.dest.n}» desde aquí con este recorrido${rol==='nal'?': puede ser zona internacional o la otra terminal':': puede ser zona nacional o la otra terminal'}.`,1,3000);VJ.ve('-')}
     if(linea&&a.mas)linea.push(a.mas)}
 
   /* ---- textos ---- */

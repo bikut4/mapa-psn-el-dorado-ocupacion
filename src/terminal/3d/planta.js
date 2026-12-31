@@ -45,6 +45,14 @@ export const NODOS=[
   {k:'D2',u:-157.5,b:214.8,s:1,d:-1,p:['89']},{k:'D4',u:-194.7,b:214.7,s:1,d:-1,p:['88']},{k:'D8',u:-243.1,b:214.7,s:1,d:-1,p:['87']},{k:'D10',u:-284.9,b:214.7,s:1,d:-1,p:['86']},{k:'D12',u:-327,b:214.6,s:1,d:-1,p:['85']},{k:'D14',u:-364,b:214.6,s:1,d:-1,p:['84','83']},
   {k:'D15C',u:-401.8,b:-401.8,v:190,s:0,y:E1,p:['77','78','79']},{k:'D15B',u:-401.8,b:-401.8,v:206,s:0,y:E1,p:['80','81','82']}];
 /* salas de bus, a nivel de plataforma (piso 1), según el mapa público: k, u0, u1, v0, v1, puertas [nombre, u, v, hacia dónde mira] */
+/* v187: salidas de emergencia de los muelles. Ninguna fuente pública dice dónde quedan: el sitio es SUPUESTO y así se avisa en pantalla.
+   Cada una es una escalera cerrada pegada a la fachada, del piso 2 al 1, con puerta al pasillo de llegadas (g) y a la plataforma.
+   k, u y v de la esquina menor, s = hacia dónde queda lo de adentro (1: v aumenta), g = pared del pasillo de llegadas, f = fachada, q = zona */
+export const EME_L=7.4,EME_A=3.8,EME_V=1.9;
+export const EMES=[['A-1',197.2,-146.7,1,-139,-147.2,'int','muelle A, junto a la sala A6'],['A-2',290.3,-147.5,1,-139,-148.1,'int','muelle A, junto a la sala A8'],['A-3',359,-148.1,1,-139,-148.7,'int','muelle A, junto a la sala A10'],['A-4',465,-149,1,-139,-149.6,'int','muelle A, junto a la sala A11'],
+  ['A-5',128,-146.45,1,-139,-147,'int','salas A y B, junto a la sala A4'],['A-6',71,-146.25,1,-139,-146.8,'int','salas A y B, junto a la sala A2'],['A-7',3.6,-146.05,1,-139,-146.6,'int','salas A y B, entre las salas A1 y A2'],['B-1',-69.2,-145.8,1,-139,-146.35,'int','salas A y B, junto a la sala A1'],['B-2',-134,-145.1,1,-139,-145.6,'int','muelle B, junto a la sala B1'],
+  ['C-1',-150.4,-106.9,-1,-107.6,-97.9,'nal','muelle C, junto a la sala C1'],['D-1',-356,175.4,1,191,174.9,'nal','muelle D, costado sur, punta'],['D-2',-229,174.5,1,191,174,'nal','muelle D, costado sur'],['D-3',-312,210.4,-1,199,214.7,'nal','muelle D, costado norte, punta'],['D-4',-225,210.4,-1,199,214.7,'nal','muelle D, costado norte'],['D-5',-46,208.8,-1,0,213.1,'nal','comidas del muelle D']]
+  .map(([k,u,v,s,g,f,q,n])=>({k,u,v,s,g,f,q,n,u1:u+EME_L,v1:v+EME_A,c:u+EME_L+EME_V/2}));
 export const SALAS_BUS=[
   {k:'A7',u0:240,u1:290,v0:-147.6,v1:-110.4,pu:[['A7',264,-146.4,'v+']]},
   {k:'A9',u0:308,u1:357,v0:-148.2,v1:-120,pu:[['A9-A',329,-147,'v+'],['A9-B',340.6,-147,'v+']]},

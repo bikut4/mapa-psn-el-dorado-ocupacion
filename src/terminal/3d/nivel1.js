@@ -4,7 +4,7 @@
    Dato: contorno, cubierta, paneles, patio y equipos de aire (foto aérea de 2025). Supuesto: cuántos portones hay, cómo se reparten los
    cuartos y los equipos del patio de equipajes; no hay plano público de ese nivel y por eso nada de esto lleva nombre. */
 import * as T from 'three';
-import {X,Z,U,V,K,P1,E1,P2,T1,T1B,T2,TECHO,VACIO,NODOS,SALAS_BUS,HUECOS_E1} from './planta.js';
+import {X,Z,U,V,K,P1,E1,P2,T1,T1B,T2,TECHO,VACIO,NODOS,SALAS_BUS,HUECOS_E1,EMES,EME_L,EME_A} from './planta.js';
 import {ALTO} from './luz.js';
 import {VIP_NA} from './pisos.js';
 import {EQ,geoDe,matMundo} from './mundo.js';
@@ -37,7 +37,7 @@ export function creaNivel1(C){
   /* tira a lo largo del borde a→b, de s0 a s1 (en unidades de planta), entre o0 y o1 metros hacia afuera */
   const lado=(a,b,P=T1)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),du=(b[0]-a[0])/l,dv=(b[1]-a[1])/l;let nu=dv,nv=-du;if(enPoli(P,(a[0]+b[0])/2+nu*.6,(a[1]+b[1])/2+nv*.6)){nu=-nu;nv=-nv}return{a,b,l,du,dv,nu,nv,en:(s,o=0)=>[a[0]+du*s+nu*o,a[1]+dv*s+nv*o]}};
   const tira=(z,m,L,s0,s1,y0,y1,o0,o1,e=2)=>{const g=new T.BoxGeometry((s1-s0)*K,y1-y0,Math.abs(o1-o0)),[u,v]=L.en((s0+s1)/2,(o0+o1)/2/K);const p=g.attributes.position,q=g.attributes.uv,n=g.attributes.normal;for(let i=0;i<p.count;i++)q.setXY(i,(Math.abs(n.getX(i))>.5?p.getZ(i):p.getX(i)+(s0+s1)/2*K)/e,Math.abs(n.getY(i))>.5?p.getZ(i)/e:(p.getY(i)+(y0+y1)/2)/e);g.rotateY(Math.atan2(-L.dv,L.du));g.translate(X(u),(y0+y1)/2-z.y,Z(v));z.L.pon(m,g)};
-  const choca=L=>{for(let s=0;s<L.l;s+=.45){const [u,v]=L.en(s);muros.push([X(u)-.25,X(u)+.25,Z(v)-.25,Z(v)+.25,0,3.6])}};
+  const choca=L=>{for(let s=0;s<L.l;s+=.45){const [u,v]=L.en(s);if(EMES.some(q=>Math.abs(q.c-u)<1&&Math.abs(q.f-v)<1))continue;muros.push([X(u)-.25,X(u)+.25,Z(v)-.25,Z(v)+.25,0,3.6])}};
   const maquina=matMundo(),puestos={},pon=(k,u,v,g)=>(puestos[k]=puestos[k]||[]).push([X(u),Z(v),g]);
   const cilX=(z,m,u0,u1,v,y,r)=>{const g=new T.CylinderGeometry(r,r,(u1-u0)*K,8);g.rotateZ(Math.PI/2);g.translate(X((u0+u1)/2),y-z.y,Z(v));z.L.pon(m,g)};
 
@@ -49,8 +49,8 @@ export function creaNivel1(C){
   let cta=0;
   /* como en la foto de Wikimedia de 2018: columnas redondas delante del muro, machones grises de piso a cubierta y, junto a cada puente,
      un módulo de láminas traslapadas sobre el vidrio. El paso entre machones y el lado de cada módulo son aproximados */
-  let suma=0;function fachadaAlta(z,L,HU,bus){const l=L.l,k=Object.keys(F).find(k=>F[k]===z),ES=k==='D'&&Math.abs(L.a[1]-214)<2?[-221,-307,-108]:[],lejos=(s,d)=>!HU.some(h=>Math.abs(h-s)<d)&&!bus.some(([p,q])=>s>p-1&&s<q+1);
-    for(let s=(14-suma%14)%14;s<l-.4;s+=14)if(s>.4&&lejos(s,3)){tira(z,Q.losa,L,s-.4,s+.4,4.84,P2,.05,.36);tira(ZR[k],Q.losa,L,s-.4,s+.4,P2,P2+(k==='S'?ALTO:4.4),.05,.36);const [u,v]=L.en(s+1.6,.12/K);if(s+2.4<l&&!ES.some(e=>u>e-8.5&&u<e+6)&&!(u>230&&u<242&&v<-100&&v>-112))z.cil(M.col,u,v,.42,0,4.1,16)}suma+=l;
+  let suma=0;function fachadaAlta(z,L,HU,bus){const l=L.l,k=Object.keys(F).find(k=>F[k]===z),ES=k==='D'&&Math.abs(L.a[1]-214)<2?[-108]:[],lejos=(s,d)=>!HU.some(h=>Math.abs(h-s)<d)&&!bus.some(([p,q])=>s>p-1&&s<q+1);
+    for(let s=(14-suma%14)%14;s<l-.4;s+=14)if(s>.4&&lejos(s,3)){tira(z,Q.losa,L,s-.4,s+.4,4.84,P2,.05,.36);tira(ZR[k],Q.losa,L,s-.4,s+.4,P2,P2+(k==='S'?ALTO:4.4),.05,.36);const [u,v]=L.en(s+1.6,.12/K);if(s+2.4<l&&!ES.some(e=>u>e-8.5&&u<e+6)&&!(u>230&&u<242&&v<-100&&v>-112)&&!EMES.some(e=>Math.abs(e.c-u)<2.2&&Math.abs(e.f-v)<2))z.cil(M.col,u,v,.42,0,4.1,16)}suma+=l;
     for(const h of HU){const a=h+2,b=Math.min(l-.3,h+11,...HU.filter(q=>q>h+.5).map(q=>q-2));if(b-a<5)continue;tira(z,Q.lama,L,a,b,3.86,11.1,.12,.5,3.2);for(const [p,q,y,e] of [[1.2,3.6,9.6,.9],[4.2,6.4,9.6,.9],[2.4,7,8.2,.4],[1.2,5,6,.8]])if(a+q<b-.4){tira(z,Q.vid,L,a+p,a+q,y,y+e,.5,.53)}}}
   /* sala de buses del muelle nacional: vidrio de piso a techo y puertas corredizas a la vía, como en fotos de 2018. El sitio exacto es supuesto */
   function salaBuses(z,L,a,b){const n=Math.round((b-a)/3.4),p=(b-a)/n;for(let i=0;i<n;i++){const s=a+i*p,pu=i%3===1;tira(z,M.vidrio,L,s,s+p,.04,3.9,-.18,-.13);
@@ -60,10 +60,12 @@ export function creaNivel1(C){
     const HU=nodos.map(([u,v])=>({s:(u-a[0])*L.du+(v-a[1])*L.dv,d:Math.abs((u-a[0])*L.dv-(v-a[1])*L.du)})).filter(q=>q.d<1.5&&q.s>-1&&q.s<l+1).map(q=>q.s);
     /* muro de servicio con portones, puertas y ventanas */
     const V_=[],plata=!o.calle,bus=L.l>200&&Math.abs(L.dv)<.05?SALAS_BUS.filter(q=>q.k[0]===k&&(k==='D'||cv<-140)).map(q=>L.du<0?[a[0]-q.u1,a[0]-q.u0]:[q.u0-a[0],q.u1-a[0]]).sort((p,q)=>p[0]-q[0]):[];let hu=[];if(l>14)for(let s=6+(l%9.2)/2;s<l-6;s+=9.2,cta++){if(HU.some(h=>Math.abs(h-s)<4.5)||bus.some(([p,q])=>s>p-4.8&&s<q+3.4))continue;V_.push([s,cta])}
+    /* v187: puertas de las salidas de emergencia */
+    const eme=Math.abs(L.du)>.3?EMES.map(q=>({q,s:(q.c-a[0])/L.du})).filter(({q,s})=>s>0&&s<l&&Math.abs(a[1]+L.dv*s-q.f)<1).map(({s})=>[s-.85/Math.abs(L.du),s+.85/Math.abs(L.du)]):[];for(let q=V_.length-1;q>=0;q--)if(eme.some(([p,w])=>V_[q][0]>p-4&&V_[q][0]<w+4))V_.splice(q,1);
     const ofi=o.calle&&Math.abs(L.dv)<.05&&cv<-105&&cv>-108&&cu>207&&cu<291?[Math.abs(233-a[0]),Math.abs(239.4-a[0])].sort((p,q)=>p-q):null; /* Objetos perdidos: frente abierto a la calle */
     if(ofi)for(let q=V_.length-1;q>=0;q--)if(V_[q][0]>ofi[0]-4&&V_[q][0]<ofi[1]+3)V_.splice(q,1);
     for(const [s,i] of V_)if(plata&&i%4===1&&(Math.abs(L.dv)<.05))hu.push(s);
-    let c=0;for(const [p,q,y] of [...hu.map(s=>[s-2.1,s+2.1,3.6]),...bus.map(p=>[...p,3.9]),...(ofi?[[...ofi,3.36]]:[])].sort((p,q)=>p[0]-q[0])){tira(z,Q.muro,L,c,p,0,4.1,-.3,0,8);tira(z,Q.muro,L,p,q,y,4.1,-.3,0,8);c=q}for(const p of bus)salaBuses(z,L,...p);tira(z,Q.muro,L,c,l,0,4.1,-.3,0,8);
+    let c=0;for(const [p,q,y] of [...hu.map(s=>[s-2.1,s+2.1,3.6]),...bus.map(p=>[...p,3.9]),...(ofi?[[...ofi,3.36]]:[]),...eme.map(p=>[...p,2.35])].sort((p,q)=>p[0]-q[0])){tira(z,Q.muro,L,c,p,0,4.1,-.3,0,8);tira(z,Q.muro,L,p,q,y,4.1,-.3,0,8);c=q}for(const p of bus)salaBuses(z,L,...p);tira(z,Q.muro,L,c,l,0,4.1,-.3,0,8);
     for(const [s,i] of V_){const ab=hu.includes(s);
       if(plata&&(ab||k==='S'&&Math.abs(L.dv)<.05&&i%4!==2)){if(!ab)tira(z,Q.porton,L,s-2.05,s+2.05,0,3.5,0,.05,2);for(const e of [-2.14,2.06])tira(z,Q.tubo,L,s+e,s+e+.1,0,3.62,0,.1);tira(z,Q.tubo,L,s-2.14,s+2.16,3.5,3.63,0,.1);for(const e of [-2.5,2.5]){const [u,v]=L.en(s+e,.75);z.L.muros=null;z.cil(Q.am,u,v,.09,0,1.05,8);z.L.muros=z.mm}
         if(ab){const [u,v]=L.en(s);ABRE.push([u,v,-L.nu,-L.nv,k,i])}}
@@ -95,7 +97,7 @@ export function creaNivel1(C){
   const cruza=(P,u,v,en)=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],[p,q,w]=en==='v'?[0,1,u]:[1,0,v];if(a[p]>w!==b[p]>w)o.push(a[q]+(b[q]-a[q])*(w-a[p])/(b[p]-a[p]))}return o.sort((x,y)=>x-y)};
   /* tramo del contorno que contiene el punto, a lo largo de v o de u */
   const tramo=(P,u,v,en)=>{const L=cruza(P,u,v,en),w=en==='v'?v:u;for(let i=0;i+1<L.length;i+=2)if(L[i]<=w+.01&&L[i+1]>=w-.01)return[L[i]+.3,L[i+1]-.3];return null};
-  for(const k of ['A','BC','D']){const P=PIE[k];placa(ZI[k],P,Q.piso,.024,[],6);const h=k==='BC'?[]:HUECOS_E1.filter(q=>(q[2]>0)===(k==='D'));placa(ZI[k],P,N.cielo1,4.06,h,4.8,true);placa(ZE[k],P,Q.piso,-.03,h,6)}
+  for(const k of ['A','BC','D']){const P=PIE[k];placa(ZI[k],P,Q.piso,.024,[],6);const h=[...(k==='BC'?[]:HUECOS_E1.filter(q=>(q[2]>0)===(k==='D'))),...EMES.filter(q=>enPoli(P,q.u+3,q.v+2)).map(q=>[q.u,q.u1,q.v,q.v1])];placa(ZI[k],P,N.cielo1,4.06,h,4.8,true);placa(ZE[k],P,Q.piso,-.03,h,6)}
   const pared1=(z,u0,u1,v0,v1,hu=[],h=4.05)=>{z.L.muros=null;const m=z.mm;if(Math.abs(u1-u0)>Math.abs(v1-v0))z.mv(u0,u1,v0,hu,h,M.muro,.1);else z.mu(u0,v0,v1,hu,h,M.muro,.1);z.L.muros=m};
   /* z.mv y z.mu anotan choques; aquí nadie camina, así que se quitan los que agreguen */
   const sin=f=>{const a=muros.length;f();muros.length=a};
@@ -113,7 +115,7 @@ export function creaNivel1(C){
     for(const [u0,u1,v0,v1] of HUECOS_E1.slice(0,2)){const z=v0>0?ZE.D:ZE.A;for(const v of [v0,v1])z.s(M.muro,u0-.06,u1+.06,-.66,3.52,v-.06,v+.06);for(const u of [u0,u1])z.s(M.muro,u-.06,u+.06,-.66,3.52,v0,v1)}
     pared1(ZI.D,-79.8,-34.4,141,141,[[-57,1.2]]);pared1(ZI.D,-79.8,-34.4,176,176,[[-57,1.2]]);pared1(ZI.D,-79.8,-79.8,114,213,[[128,1.2],[160,1.2],[195,1.2]]);pared1(ZI.D,-146,-80,190,190,[[-112,1.2]]);pared1(ZI.D,-93,-93,72,150,[[90,1.2],[120,1.2]]);
     /* escaleras exteriores del costado norte del muelle D: ahí la vía de servicio queda más lejos del muro */
-    for(const u of [-221,-307,-108]){const z=F.D,s=z.s,v0=214.95,v1=216.3,n=27;for(let i=0;i<n;i++)s(M.aluminio,u-7+i*.36,u-7+i*.36+.4,(i+1)*4.66/n-.05,(i+1)*4.66/n,v0,v1);
+    for(const u of [-108]){const z=F.D,s=z.s,v0=214.95,v1=216.3,n=27;for(let i=0;i<n;i++)s(M.aluminio,u-7+i*.36,u-7+i*.36+.4,(i+1)*4.66/n-.05,(i+1)*4.66/n,v0,v1);
       s(M.aluminio,u+2.7,u+4.6,4.58,4.66,v0,v1);for(const v of [v0+.04,v1-.04]){const g=new T.BoxGeometry(9.72*K*1.13,.24,.05);g.rotateZ(Math.atan2(4.66,9.72*K));g.translate(X(u-2.1),2.28,Z(v));z.L.pon(Q.tubo,g)}
       for(let i=0;i<=n;i+=3)s(M.aluminio,u-7+i*.36,u-7+i*.36+.05,i*4.66/n,i*4.66/n+1.02,v1-.06,v1);{const g=new T.BoxGeometry(9.72*K*1.13,.05,.05);g.rotateZ(Math.atan2(4.66,9.72*K));g.translate(X(u-2.1),3.35,Z(v1-.03));z.L.pon(M.aluminio,g)}
       s(M.aluminio,u+2.7,u+4.6,5.62,5.68,v1-.06,v1);s(M.aluminio,u+4.55,u+4.6,5.62,5.68,v0,v1);for(const e of [2.8,4.5])s(M.aluminio,u+e-.03,u+e+.03,4.66,5.68,v1-.06,v1);for(const e of [2.85,4.4])s(Q.tubo,u+e-.06,u+e+.06,0,4.58,v1-.2,v1-.08);
