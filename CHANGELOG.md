@@ -1,5 +1,14 @@
 # Historial
 
+## v188 — Martillos a la vista, plataformas despejadas y las G claras
+- **El piso quedó sin equipos ni aviones**: se quitaron carros, escaleras, contenedores y vallas que habían quedado de la foto. Los martillos (los puntos de
+  parada pintados) se ven completos y, de cerca, dicen qué modelo para en cada uno.
+- **Ningún puente de embarque sale extendido.** Todos se dibujan recogidos, en Restricciones, Tiempo real y Plataforma.
+- **Los aviones cargan bien**: si uno no alcanza a dibujarse se vuelve a intentar, y los que ya se vieron quedan guardados y salen de inmediato.
+- **Movimiento de las G en el mapa real, como en el esquema**: se ven las dos salidas, por la G6 y por la G4, en verde si está libre y en rojo si está
+  tapada. Cada G dice por cuál puede salir o si no se puede mover. La tarjeta lo resume en palabras.
+- La foto de 2025 no cubre la esquina de las G: ahí el piso y la calle son un dibujo guía.
+
 ## v187 — Interior de la terminal: pasillos cerrados, salidas de emergencia y paso en un solo sentido
 - **Los pasillos ya no quedan abiertos.** Cerca de 600 tramos de pared no llegaban al techo y se veía de una zona a otra por encima. Se midieron todos y
   se cerraron. Los pasillos de llegada tienen pared completa hacia adentro y ventanas hacia la plataforma. Se pusieron barandas donde faltaban.

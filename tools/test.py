@@ -73,7 +73,11 @@ with sync_playwright() as p:
           for(const sc of SCENARIOS)for(const a in sc.assign){const c=sc.assign[a];si(sc.id+' '+a,P[a].groups.some(g=>g[0]===c));for(const [t,e] of computeAffectedFor(a,null,c)){const o=sc.assign[t],x=/Máximo Cat\\. (.)/.exec(e.head);if(o&&(e.kind==='blocked'||(x&&o>x[1])))f.push(sc.id+' '+a+'-'+t);}}
           state.selected=[];state.psn=state.cat=state.model=null;handleNodeTap('E16');for(let i=0;i<60&&!document.querySelector('#g-rst image');i++)await new Promise(r=>setTimeout(r,100));
           si('dibujo',document.querySelectorAll('#g-rst .rs').length===2&&/sin usar A, B, D/.test(document.getElementById('g-rsr').textContent)&&!document.body.classList.contains('atenua'));
-          setGeo(false);si('esquema',!document.body.classList.contains('rst')&&document.getElementById('g-rst').style.display==='none');setGeo(true);return f.join(', ');})()""")
+          const mg=(...s)=>{const E=MOVG.estado(af(s));return ['G2','G3','G9'].filter(i=>!s.includes(i)).map(i=>E.get(i)?+E.get(i).der+''+ +E.get(i).izq:'-').join()};
+          si('salidas G6',mg('G6')==='00,01,01'&&mg('G4')==='10,10,10');si('salidas G4+G6',mg('G4','G6')==='00,00,00');   /* v188: por dónde sale cada G */
+          state.selected=['G6'];state.psn='G6';RULES_VER++;renderMap();await new Promise(r=>setTimeout(r,300));si('G en el mapa',document.querySelectorAll('#g-rsm path').length>6&&/Salida por G6 ✕/.test(document.getElementById('g-rsr').textContent)&&/Salida por G4 ✓/.test(document.getElementById('g-rsr').textContent));
+          si('puentes y martillos',document.querySelectorAll('#g-marcas path').length>2&&document.querySelector('#g-marcas').compareDocumentPosition(document.querySelector('#g-rst'))===4);
+          state.selected=[];state.psn=null;setGeo(false);si('esquema',!document.body.classList.contains('rst')&&document.getElementById('g-rst').style.display==='none');setGeo(true);return f.join(', ');})()""")
         if rst:errs.append('restricciones: '+rst)
         una=pg.evaluate("handleNodeTap('45');const a=state.selected.length===1;setMulti(true);handleNodeTap('38');const b=state.selected.length===2;setMulti(false);a&&b&&state.selected.length===1&&!!popId")
         menu=menu and una

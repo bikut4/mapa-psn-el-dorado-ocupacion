@@ -45,49 +45,51 @@ if(PAGINA==='restr')window.__rst=(function(){
 
   /* ---------- dibujo ---------- */
   /* silueta teñida, sacada de la misma imagen del avión 3D: así coincide punto por punto */
-  const TIN=new Map(),COL={sel:['#16a34a',1,5],ojo:['#eab308',1,5],mal:['#dc2626',.45,2],lim:['#ea580c',.42,2]};
+  const TIN=new Map(),COL={sel:['#16a34a',1,5],ojo:['#eab308',1,5],mal:['#dc2626',.45,2],lim:['#ea580c',.42,2],mno:['#dc2626',.4,2.4],mov:['#7c3aed',.42,2.4]};
   function tinte(I,k){const n=I.u+k;let t=TIN.get(n);if(t)return t.u?t:null;TIN.set(n,t={});
     const im=new Image();im.onload=()=>{const [col,op,bor]=COL[k],T=Math.min(im.width,k==='sel'||k==='ojo'?700:460),mk=()=>{const c=document.createElement('canvas');c.width=c.height=T;return[c,c.getContext('2d')];};
       const [a,x]=mk();x.drawImage(im,0,0,T,T);const d=x.getImageData(0,0,T,T),q=d.data,v=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)); /* sin la sombra */
       for(let i=0;i<q.length;i+=4){q[i]=v[0];q[i+1]=v[1];q[i+2]=v[2];q[i+3]=q[i+3]>165?255:0;}x.putImageData(d,0,0);
       const [b,y]=mk(),w=Math.max(1,bor*T/700);for(let g=0;g<16;g++)y.drawImage(a,Math.cos(g*Math.PI/8)*w,Math.sin(g*Math.PI/8)*w);
       if(op<1){y.globalCompositeOperation='destination-out';y.globalAlpha=1-op;y.drawImage(a,0,0);}
-      b.toBlob(z=>{if(z){t.u=URL.createObjectURL(z);fir='';pinta();}},'image/png');};im.src=I.u;return null;}
+      b.toBlob(z=>{if(z){t.u=URL.createObjectURL(z);fir='';pinta();}},'image/png');};im.onerror=()=>{TIN.delete(n);};im.src=I.u;return null;}
   const el=(t,a,p)=>{const e=document.createElementNS(NSV,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e;};
-  const capa=el('g',{id:'g-rst'}),rot=el('g',{id:'g-rsr'});nodesG.before(capa);nodesG.after(rot);
+  const via=el('g',{id:'g-rsm'}),capa=el('g',{id:'g-rst'}),rot=el('g',{id:'g-rsr'});nodesG.before(via,capa);nodesG.after(rot);
   let ROT=[],fir='';
   function pinta(){
     const on=!!window.__geoOn;document.body.classList.toggle('rst',on);document.body.classList.toggle('conav',on);
-    capa.style.display=rot.style.display=on?'':'none';if(!on){fir='';return;}
+    via.style.display=capa.style.display=rot.style.display=on?'':'none';if(!on){fir='';return;}
     for(const id in nodes){const h=nodes[id].g.querySelector('.hit');if(h)h.setAttribute('r',19*SC);const t=nodes[id].lb;t.setAttribute('y',6);}
     const af=computeAllAffected(),D=[];
     /* las cinco E15 comparten el sitio y en el mapa hay una sola: con una elegida, esa es la que se dibuja;
        si la vecina cierra solo algunas, un único aviso dice cuáles */
     const e15=E15V.some(v=>state.selected.includes(v)),fuera=id=>{const n=nodes[/^E15/.test(id)?'E15':id];return!L[id]||!n||n.g.style.display==='none';},e15n=[];
+    const MG=MOVG.estado(af);
     for(const [id,i] of af){if(fuera(id))continue;
       if(/^E15/.test(id)){if(e15)continue;if(id!=='E15'){if(!af.has('E15')&&!i.reasons.every(r=>r.isMove))e15n.push([id,i]);continue;}}
-      const mov=i.reasons.every(r=>r.isMove),m=mov?null:deVec(id,i),r=mov?null:cerca(id,i),k=mov?'mov':i.kind==='blocked'?'mal':'lim';
-      D.push({id,k,m,txt:id+(k==='mal'?' ✕':k==='lim'?' ⚠':' ⇄'),det:mov?(i.kind==='blocked'?'no se mueve':'solo movimiento'):k==='lim'?(m?'hasta '+nomAvion(m):''):r?(r.d<=.3?'se tocan':'a '+(r.d<10?n1(r.d):Math.round(r.d))+' m'):''});}
+      const mov=i.reasons.every(r=>r.isMove),mg=mov&&MG.get(id),m=mov?(mg?muestra(id,P[id].max):null):deVec(id,i),r=mov?null:cerca(id,i),k=mov?(mg&&mg.no?'mno':'mov'):i.kind==='blocked'?'mal':'lim';
+      D.push({id,k,m,txt:id+(k==='mal'||k==='mno'?' ✕':k==='lim'?' ⚠':' ⇄'),det:mov?(mg?MOVG.frase(mg,id):i.kind==='blocked'?'no se puede mover':'movimiento con límite'):k==='lim'?(m?'hasta '+nomAvion(m):''):r?(r.d<=.3?'se tocan':'a '+(r.d<10?n1(r.d):Math.round(r.d))+' m'):''});}
     if(e15n.length){const c=e15n.filter(x=>x[1].kind==='blocked').map(x=>x[0]),l=e15n.filter(x=>x[1].kind!=='blocked').map(x=>x[0]),m=deVec(...e15n[0]);
       D.push({id:e15n[0][0],k:'lim',m,txt:'E15 ⚠',det:[c.length&&'sin usar '+c.map(v=>v.slice(3)).join(', '),l.length&&'con límite '+l.map(v=>v.slice(3)).join(', ')].filter(Boolean).join(' · ')});}
     const W=getSelectedRestrictionMap();
     for(const id of state.selected){if(fuera(id))continue;const m=deSel(id);D.push({id,k:state.selected.length>1&&W.has(id)?'ojo':'sel',m,txt:id,det:(m?nomAvion(m):'')+(state.model||state.cat||state.scenarioAssign[id]?'':' (el mayor)')});}
     const L0=D.map(o=>{const I=o.m?AV.imagen('',o.m,false):null;o.I=I;o.T=I&&tinte(I,o.k);return[o.id,o.k,o.m,o.txt,o.det,I&&I.u,o.T&&o.T.u].join();}).join('|');
-    if(L0===fir)return rotula();fir=L0;capa.replaceChildren();rot.replaceChildren();ROT=[];
+    if(L0===fir)return rotula();fir=L0;const VI=MOVG.dibuja(via,af);capa.replaceChildren();rot.replaceChildren();ROT=[];
     for(const o of D){const s=o.m?AV.sitio(o.id,o.m):{x:L[o.id].x,y:L[o.id].y,g:L[o.id].rot||0},g=el('g',{class:'rs rs-'+o.k,transform:`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${s.g.toFixed(1)})`},capa);
       let la=20*SC;
       if(o.m){const v=avDe(o.m,null),d=v.d;la=d.l*SC/2;
         if(o.T){const w=o.I.lado*SC,p={x:-w/2,y:-w/2,width:w,height:w};el('image',{href:o.T.u,...p},g);if(o.k==='sel'||o.k==='ojo')el('image',{href:o.I.u,...p},g);}
         else el('path',{class:'rs-f',d:trazo(v)},g).setAttribute('transform','scale('+SC+')');} /* mientras carga, o sin WebGL 2 */
       const r=el('g',{class:'rsr rsr-'+o.k},rot),c=el('rect',{rx:6},r),t=el('text',{y:4},r);ROT.push({o,s,la,r,c,t});}
+    for(const v of VI){const r=el('g',{class:'rsr rsr-'+v.k},rot),c=el('rect',{rx:6},r),t=el('text',{y:4},r);ROT.push({o:{k:v.k,txt:v.txt,det:vw()<700?'':v.det,via:1},s:{x:v.x,y:v.y,g:180},la:26*SC*.5,r,c,t});}
     rotula();}
   /* contorno del avión visto desde arriba, en metros */
   const TRZ=new Map();function trazo(v){let t=TRZ.get(v.k);if(!t){const d=v.d;t=avAla(d)+avEstab(d)+avFus(d)+avParts(d).map(([x,y,w,h])=>'M'+(x-w/2)+' '+y+'h'+w+'v'+h+'h'+-w+'Z').join('');TRZ.set(v.k,t);}return t;}
   /* rótulos de tamaño fijo en pantalla; si dos se montan, el segundo se corre por el eje de su avión */
-  function rotula(){const k=cam.k,s=1/k,puestos=[],det=k>.3;
-    for(const e of ROT.slice().sort((a,b)=>(b.o.k==='sel')-(a.o.k==='sel'))){const o=e.o,tx=det&&o.det?o.txt+' · '+o.det:o.txt;if(e.tx!==tx){e.tx=tx;e.t.textContent=tx;e.an=tx.length*6.7+14;e.c.setAttribute('width',e.an);e.c.setAttribute('height',20);e.c.setAttribute('x',-e.an/2);e.c.setAttribute('y',-10);}
-      const a=e.s.g*rad,sg=o.k==='sel'||o.k==='ojo'?-1:1,vx=Math.sin(a)*sg,vy=-Math.cos(a)*sg; /* la elegida lo lleva detrás de la cola; las vecinas, delante de la nariz */
-      let x,y;for(let i=0;i<9;i++){const q=(e.la+(Math.abs(vx)*e.an/2+Math.abs(vy)*10+4+i*13)*s);x=e.s.x+vx*q;y=e.s.y+vy*q;
+  function rotula(){const k=cam.k,s=1/k,puestos=[];
+    for(const e of ROT.slice().sort((a,b)=>(b.o.k==='sel')-(a.o.k==='sel'))){const o=e.o,tx=k>(o.k==='mov'||o.k==='mno'?.75:.3)&&o.det?o.txt+' · '+o.det:o.txt;if(e.tx!==tx){e.tx=tx;e.t.textContent=tx;e.an=tx.length*6.7+14;e.c.setAttribute('width',e.an);e.c.setAttribute('height',20);e.c.setAttribute('x',-e.an/2);e.c.setAttribute('y',-10);}
+      const a=e.s.g*rad,sg=!o.via&&(o.k==='sel'||o.k==='ojo')?-1:1,vx=Math.sin(a)*sg,vy=-Math.cos(a)*sg; /* la elegida lo lleva detrás de la cola; las vecinas, delante de la nariz */
+      let x,y;for(let i=0;i<9;i++){const q=(e.la+(Math.abs(vx)*e.an/2+Math.abs(vy)*10+4+i*13)*s);x=e.s.x+vx*q;y=e.s.y+vy*q;if(o.via&&Math.abs(e.s.x-cam.cx)*k<vw()/2+30){const h=(vw()/2-e.an/2-6)*s;x=Math.max(cam.cx-h,Math.min(cam.cx+h,x));}
         if(!puestos.some(p=>Math.abs(p.x-x)*k<(p.an+e.an)/2+3&&Math.abs(p.y-y)*k<23))break;}
       puestos.push({x,y,an:e.an});e.r.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)})`);}}
   let kv=0;const _gc=window.__geoCam;window.__geoCam=function(){_gc();if(window.__gesto&&window.__gesto())return;if(Math.abs(cam.k-kv)>1e-4){kv=cam.k;if(window.__geoOn)rotula();}};
@@ -101,9 +103,10 @@ if(PAGINA==='restr')window.__rst=(function(){
   /* teléfono de lado: al cerrar la tarjeta vuelven los botones de la derecha y el mapa se corre para no quedar debajo */
   const _hp=hidePop;hidePop=function(m){const l=m&&$('psnPop').classList.contains('pp-hoja')&&innerWidth>innerHeight&&innerHeight<=500;_hp(m);if(l&&window.__geoOn&&state.selected.length===1)goTo(vista(),320);};
   function vista(){const ids=[...state.selected,...computeAllAffected().keys()].filter(i=>L[i]),b=boxOf(state.selected);for(const i of ids){b.x1=Math.min(b.x1,L[i].x-60);b.x2=Math.max(b.x2,L[i].x+60);b.y1=Math.min(b.y1,L[i].y-60);b.y2=Math.max(b.y2,L[i].y+60);}
+    if(MOVG.hayG()){b.x1=Math.min(b.x1,1190);b.x2=Math.max(b.x2,1960);b.y2=Math.max(b.y2,1110);} /* las G: que se vean las dos salidas */
     const p=$('psnPop');
     if(p&&!p.hidden&&p.offsetHeight&&p.classList.contains('pp-hoja')){ /* teléfono y tablet: se acomoda en lo que la tarjeta deja libre */
-      const W=vw(),H=vh(),r=p.getBoundingClientRect(),ley=$('leyBar'),lado=W>H,top=(ley&&!ley.hidden?ley.getBoundingClientRect().bottom:60)+26,x0=lado?r.right+8:8,x1=W-8,y1=lado?H-70:r.top-34;
+      const W=vw(),H=vh(),r=p.getBoundingClientRect(),ley=$('leyBar'),lado=W>H,top=(ley&&!ley.hidden?ley.getBoundingClientRect().bottom:60)+26,x0=lado?r.right+8:8,x1=W-8,y1=lado?H-70:r.top-(MOVG.hayG()?96:34);
       if(x1-x0>120&&y1-top>90){const k=Math.max(.12,Math.min(1.6,(x1-x0)/(b.x2-b.x1+140),(y1-top)/(b.y2-b.y1+140)));return{cx:(b.x1+b.x2)/2+(W/2-(x0+x1)/2)/k,cy:(b.y1+b.y2)/2+(H/2-(top+y1)/2)/k,k};}}
     const t=camBox(b,70);t.k=Math.min(t.k,1.6);return t;}
 
@@ -111,6 +114,8 @@ if(PAGINA==='restr')window.__rst=(function(){
   const _rr=renderRes;renderRes=function(){_rr();if(!state.psn)return;const af=computeAllAffected();
     document.querySelectorAll('#p-res .aff-card[data-t]').forEach(c=>{const i=af.get(c.dataset.t),t=i&&frase(c.dataset.t,i),q=c.querySelector('.aff-txt');if(t&&q&&!q.querySelector('.rs-m')){const e=document.createElement('small');e.className='rs-m';e.textContent='📏 '+t;q.append(e);}});
     const box=$('p-res');if(af.size&&!box.querySelector('.rs-nota'))box.insertAdjacentHTML('beforeend','<p class="rs-nota">📏 Medido sobre la foto aérea de 2025, con cada avión en el punto de parada pintado y su tamaño real. Sirve para entender la regla; la que manda es la tabla de restricciones.</p>');};
+  /* v188: los aviones de muestra se preparan apenas abre, para que el primero que se elija ya salga completo */
+  setTimeout(()=>{if(window.__geoOn)for(const m of ['321','77W','763','ER4','388'])AV.imagen('',m,false);},1800);
   function inicio(){pinta();if(window.__geoOn)AV.encuadra();renderRes();}
   return{inicio,pinta,mide,cerca,frase,deSel,deVec,vista};
 })();

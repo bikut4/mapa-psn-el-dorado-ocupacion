@@ -31,6 +31,12 @@ def firma():
 js=js.replace("/*@@PISOIND@@*/{a:[],b:[],v:''}",json.dumps({'a':FP['a'],'b':FP['b'],'v':firma()},separators=(',',':')))
 N0=base64.b64decode(FP['n0']);N0F=R+'simulacion/piso/n0.webp'
 if '--check' not in sys.argv and (not os.path.exists(N0F) or open(N0F,'rb').read()!=N0):open(N0F,'wb').write(N0)
+# v188: los puentes, ya recogidos (rotonda y punta), en metros del mapa
+assert js.count('/*@puentes_recogidos@*/')==1
+js=js.replace('/*@puentes_recogidos@*/',json.dumps([[round(p['r'][0]+3500,1),round(p['r'][1]+2150,1),round(p['c'][0]+3500,1),round(p['c'][1]+2150,1)] for p in json.loads(leer('data/puentes.json'))['puentes']],separators=(',',':')))
+# los brazos cortos de la Terminal 2, que en la foto quedaron debajo de los puentes extendidos
+assert js.count('/*@brazos_t2@*/')==1
+js=js.replace('/*@brazos_t2@*/',json.dumps([[[round(x+3500,1),round(z+2150,1)] for x,z in q] for q,t,*_ in json.loads(leer('data/puentes.json'))['brazos'] if t==2 and len(q)==4 and max(a[0] for a in q)-min(a[0] for a in q)<16],separators=(',',':')))
 js=datos(js)
 # v82: una página por sección, cada una en su carpeta, y el menú inicial en la raíz
 PAGINAS=[('restr','restricciones','Restricciones'),('ocu','ocupacion','Ocupación'),('linea','linea-del-tiempo','Línea del tiempo'),('edit','edicion','Edición'),('vivo','tiempo-real','Operación en tiempo real'),('plat','plataforma','Plataforma y spots'),('sim','simulacion','Simulación 3D y X-Plane'),('term','terminal','Interior de la terminal'),('notam','notam','NOTAM del aeropuerto')]
