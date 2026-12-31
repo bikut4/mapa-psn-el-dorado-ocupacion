@@ -2792,6 +2792,23 @@ body.conav .pos.tv-img .ic{visibility:hidden}
 .nt-cd ul{margin:0 0 8px;padding-left:18px}.nt-cd li{margin:4px 0;overflow-wrap:anywhere}
 .nt-ig{padding:8px 10px;border-radius:10px;background:var(--bg-surface-2)}
 .nt-nv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--primary);color:var(--on-primary);font-size:.7rem;font-weight:800}.nt-nv.ca{background:var(--gold);color:#1a1300}
+
+/* ===== v185: restricciones del operador ===== */
+:root body dialog.cg .mant-in{font-size:.9rem}
+.op-in{margin:0 0 10px;color:var(--text-secondary);font-size:.9rem}
+.op-arch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}.op-arch a{color:var(--primary);font-weight:700;padding:8px 0}
+.op-not{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--bg-surface-2);font-size:.8rem;line-height:1.4;overflow-wrap:anywhere}
+.op-mods details{border-top:1px solid var(--border-color)}
+.op-mods summary{display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center;cursor:pointer;font-size:.84rem;font-weight:700;color:var(--text-primary)}
+.op-mods summary b{flex:none;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.op-mods details>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;padding:2px 0 10px}
+.op-mods button,:root body .cg .op-mods button{min-height:40px;padding:0;border:1px solid var(--border-strong);border-radius:9px;background:var(--bg-surface);color:var(--text-primary);font-weight:700}
+.op-mods .op-t{grid-column:1/-1}
+.op-mods button.on,:root body .cg .op-mods button.on{background:var(--danger);border-color:var(--danger);color:#fff}
+.op-av{margin-top:6px}.op-av p{margin:4px 0 0;padding:6px 8px;border-radius:9px;background:var(--danger-soft);font-size:.78rem;line-height:1.35;overflow-wrap:anywhere}
+.mant-todas button:disabled{opacity:.5}
+.cg .mant-form .mf-alc{flex-wrap:wrap}
+.cg .mi-b button{min-height:38px}
 </style>
 </head>
 <body>
@@ -9316,8 +9333,8 @@ function showPop(id){
       <button class="pp-x" id="ppX" aria-label="Cerrar">✕</button></div>
     <div class="pp-cats" id="ppCats">${cats.map(c=>`<button data-c="${c}" class="${sel===c?'on':''}" title="Tamaño ${c}">${c}<small>${CAT_CORTO[c]}</small></button>`).join('')}</div>
     ${sug.length?`<div class="pp-ms" id="ppMs">${sug.map(x=>`<button data-m="${esc(x.m)}" class="${state.model===x.m?'on':''}">${esc(x.m)}${x.visto?'<small>✓ hoy</small>':''}</button>`).join('')}</div>`:''}
-    <div class="pp-kv">${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}${!nb&&!nl?'<span class="ok">libre</span>':''}${asum?'<span>asumido</span>':''}${tipo==='pc'?'<span class="go" id="ppDet">detalle ›</span>':''}</div>
-    ${INGR.html(id,sel,new Set(state.selected))}
+    <div class="pp-kv">${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}${!nb&&!nl&&!mantEn(id,mantMomento(),mantMomento()+1)?'<span class="ok">libre</span>':''}${asum?'<span>asumido</span>':''}${tipo==='pc'?'<span class="go" id="ppDet">detalle ›</span>':''}</div>
+    ${INGR.html(id,sel,new Set(state.selected))}${ROPER.html(id,mantMomento())}
     ${tipo!=='pc'?`<div class="pp-act"><button class="pri" id="ppDet">⚠ Qué bloquea</button><button id="ppAv">✈ Mi avión</button><button id="ppQuita" title="Quitar esta PSN">Quitar</button></div>`:''}`;
   if(tipo==='hoja')el.insertAdjacentHTML('afterbegin','<div class="pp-grab" aria-hidden="true"></div>');
   el.classList.add('on');
@@ -11932,18 +11949,19 @@ if(VIVO.on)setTimeout(()=>vivoEnciende(PAGINA==='ocu'),PAGINA==='ocu'?600:1500);
 /* ===================== v90: MANTENIMIENTOS Y RESTRICCIONES TEMPORALES =====================
    El usuario anota cierres o limitaciones de posiciones con fecha y hora: mantenimiento preventivo o
    correctivo de la PSN o del puente, obras, salas o puertas cerradas, etc.  Cada una tiene:
-     alcance  → PSN sueltas («71, 72, 80-83»), salas o puertas («C5, A1, G2») o un sector entero
+     alcance  → PSN sueltas («71, 72, 80-83»), salas o puertas («C5, A1, G2») o un sector entero;
+                v185: también calle de rodaje, spot y parte interna de la terminal (30b-restricciones-operador.js)
      efecto   → 'cerrada'  no se puede usar
                 'remota'   sin puente: se usa solo si no hay otra (abordaje remoto)
                 'maxcat'   solo admite hasta cierto tamaño de avión
                 'aviso'    se puede usar, solo queda anotado
-     tiempo   → desde/hasta, o «cada día» entre dos horas dentro de esas fechas
+     tiempo   → desde/hasta (v185: sin «hasta» = hasta nuevo aviso), o «cada día» entre dos horas dentro de esas fechas
    Las simulaciones (operación del día, semana, periodo, medido) las respetan al asignar
    (mantPsn / mantVista) y el mapa las pinta en el momento de la línea del tiempo. */
 var MANTK='psn_v88_mant';
 var MANT=[];
 try{const v=JSON.parse(localStorage.getItem(MANTK)||'[]');if(Array.isArray(v))MANT=v;}catch(e){}
-var MANT_VER=0,__mantIdx=null;
+var MANT_VER=0,__mantIdx=null,__mantNo=null;
 /* motivo sugerido → [clave, texto, alcance por defecto, efecto por defecto, grupo] */
 var MANT_MOT=[
   ['prev','Mantenimiento preventivo de la PSN','psn','cerrada','PSN'],
@@ -11964,6 +11982,11 @@ var MANT_MOT=[
   ['seg','Sala restringida por seguridad o evento','sala','remota','Sala o puerta'],
   ['twy','Trabajos en calle de rodaje o vía vecina','psn','cerrada','Obras'],
   ['obra','Obras de ampliación','zona','cerrada','Obras'],
+  ['twyc','Calle de rodaje cerrada o limitada','calle','cerrada','Rodaje'],
+  ['sptc','Spot cerrado o limitado','spot','cerrada','Rodaje'],
+  ['modt','Módulo o filtro fuera de servicio','term','cerrada','Terminal'],
+  ['pers','Módulo o filtro sin personal','term','cerrada','Terminal'],
+  ['zint','Parte de la terminal cerrada por obra o evento','term','cerrada','Terminal'],
   ['esp','Operación especial (Estado, chárter, VIP)','psn','cerrada','Operación'],
   ['otro','Otro motivo','psn','cerrada','Otro']
 ];
@@ -11977,14 +12000,15 @@ const mantGuarda=()=>{try{localStorage.setItem(MANTK,JSON.stringify(MANT));if(ty
 const mantTs=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3],(+(m[4]||0))+5,+(m[5]||0))/1000:null;};
 const mantLocal=ts=>{const d=new Date((ts-18000)*1000);const z=x=>('0'+x).slice(-2);return d.getUTCFullYear()+'-'+z(d.getUTCMonth()+1)+'-'+z(d.getUTCDate())+'T'+z(d.getUTCHours())+':'+z(d.getUTCMinutes());};
 const mantTxtTs=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts*1000));
+const MANT_SINFIN=3650*86400,mantHasta=b=>b-Date.now()/1000>5*365*86400?'hasta nuevo aviso':'hasta '+mantTxtTs(b);
 /* intervalos [a,b) en segundos de una restricción */
 function mantIntervalos(r){
-  const a=mantTs(r.ini),b=mantTs(r.fin);if(a==null||b==null||b<=a)return [];
+  const a=mantTs(r.ini),b=r.fin?mantTs(r.fin):a==null?null:a+MANT_SINFIN;if(a==null||b==null||b<=a)return [];
   if(!r.diario)return [[a,b]];
   const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?(+m[1])*3600+(+m[2])*60:0;};
   const h0=hm(r.h0),h1=hm(r.h1)||86400,out=[];
-  const d0=mantTs((r.ini||'').slice(0,10));
-  for(let d=d0-86400;d<b&&out.length<400;d+=86400){
+  const d0=mantTs((r.ini||'').slice(0,10)),dz=r.fin?d0:Math.max(d0,Math.floor((Date.now()/1000-18000)/86400)*86400+18000-100*86400); /* sin fin: los días cercanos */
+  for(let d=dz-86400;d<b&&out.length<400;d+=86400){
     const x=d+h0,y=d+(h1>h0?h1:h1+86400);
     const p=Math.max(x,a),q=Math.min(y,b);if(q>p)out.push([p,q]);
   }
@@ -11994,7 +12018,9 @@ function mantIntervalos(r){
 function mantPsns(r){
   const out=new Set();
   if(r.alc==='zona'){if(GZ[r.zona])for(const id of IDS)if(GZ[r.zona](id))out.add(id);return [...out];}
-  const tok=String(r.lista||'').toUpperCase().replace(/PSN/g,'').split(/[\s,;]+/).filter(Boolean);
+  /* calle, spot o terminal: no son PSN; r.lpsn = las que el usuario dijo que quedan cerradas con la calle */
+  const lista=r.alc==='calle'||r.alc==='spot'||r.alc==='term'?r.lpsn:r.lista;
+  const tok=String(lista||'').toUpperCase().replace(/PSN/g,'').split(/[\s,;]+/).filter(Boolean);
   for(const t of tok){
     if(r.alc==='sala'){
       if(T2_PSN[t])out.add(T2_PSN[t]);
@@ -12010,8 +12036,11 @@ function mantPsns(r){
 }
 /* índice por PSN: psn → [{a,b,ef,max,r}] */
 function mantIdx(){
-  if(__mantIdx)return __mantIdx;
-  const ix=new Map();
+  /* v185: fuera del Centro de turno suma las PSN cerradas o limitadas por los NOTAM en uso (mantNotam, en 30b) */
+  const no=typeof mantNotam==='function'?mantNotam():null;
+  if(__mantIdx&&__mantNo===no)return __mantIdx;
+  __mantNo=no;const ix=new Map();
+  for(const x of no||[]){let a=ix.get(x.id);if(!a)ix.set(x.id,a=[]);a.push(x);}
   for(const r of MANT){
     if(r.off)continue;
     const iv=mantIntervalos(r);if(!iv.length)continue;
@@ -12065,8 +12094,10 @@ function mantAhora(ts){
 const mantMomento=()=>(typeof LIN!=='undefined'&&LIN.on&&LIN.n)?LIN.t0+LIN.i*LIN.paso+1:Date.now()/1000;
 
 /* ---------- al cambiar algo, se rehace lo que depende ---------- */
-function mantCambio(){
-  MANT_VER++;__mantIdx=null;mantGuarda();
+function mantCambio(){mantGuarda();mantRehace();}
+function mantRehace(){
+  MANT_VER++;__mantIdx=null;
+  try{ROPER.escribe();}catch(e){}
   try{SEMANA=null;}catch(e){}
   try{if(typeof LIN!=='undefined'){LIN.blkCache=new Map();if(LIN.on){LIN.stays=null;linArma();const q=$('linRange');if(q)q.max=LIN.n-1;linPintaStrip();linTicks();linIr(Math.min(LIN.i,LIN.n-1));}}}catch(e){}
   try{if(PERD){PERD=perConstruye();renderPeriodo();}}catch(e){}
@@ -12074,6 +12105,7 @@ function mantCambio(){
   try{if(typeof anlMarcaViejo==='function')anlMarcaViejo();}catch(e){}
   mantRender();
   try{render();}catch(e){}
+  try{if(window.__plat)__plat.pinta(false);}catch(e){}
 }
 
 /* ---------- pintado en el mapa ---------- */
@@ -12098,7 +12130,7 @@ function mantPinta(g){
         const m=mantAhora(mantMomento());
         const n=[...m.values()].filter(x=>x.ef!=='aviso').length;
         if(m.size){
-          const ln=$('linN');if(ln)ln.insertAdjacentHTML('beforeend','<span class="mant-n">🔧 '+n+' en mantenimiento'+(m.size>n?' · '+(m.size-n)+' con aviso':'')+'</span>');
+          const ln=$('linN');if(ln)ln.insertAdjacentHTML('beforeend','<span class="mant-n">🔧 '+n+' cerradas o en mantenimiento'+(m.size>n?' · '+(m.size-n)+' con aviso':'')+'</span>');
           const k=$('linKpi');if(k)k.insertAdjacentHTML('beforeend','<i class="mant-k"><b>'+n+'</b>en manto.</i>');
         }
       }
@@ -12109,7 +12141,7 @@ function mantPinta(g){
   linInfo=function(id){
     const x=mantHay()?mantAhora(mantMomento()).get(id):null;
     const r=_inf(id);
-    if(x){const mv=$('linMov');const t='<span class="mant-n">🔧 <b>'+esc(id)+'</b> · '+esc(mantNom(x.r))+' · '+esc(MANT_EF_CORTO[x.ef]+(x.ef==='maxcat'?' hasta '+x.max:''))+' · hasta '+mantTxtTs(x.b)+'</span>';
+    if(x){const mv=$('linMov');const t='<span class="mant-n">🔧 <b>'+esc(id)+'</b> · '+esc(mantNom(x.r))+' · '+esc(MANT_EF_CORTO[x.ef]+(x.ef==='maxcat'?' hasta '+x.max:''))+' · '+mantHasta(x.b)+'</span>';
       if(r)mv.insertAdjacentHTML('afterbegin',t);else mv.innerHTML=t;return true;}
     return r;
   };
@@ -12123,8 +12155,9 @@ function mantNueva(){
     ini:mantLocal(d+8*3600),fin:mantLocal(d+18*3600),diario:false,h0:'23:00',h1:'05:00',nota:'',otro:''};
 }
 function mantCuando(r){
-  const a=mantTs(r.ini),b=mantTs(r.fin);if(a==null||b==null)return 'sin fechas';
-  if(r.diario)return 'cada día '+(r.h0||'00:00')+'–'+(r.h1||'24:00')+' · del '+mantTxtTs(a).replace(/,.*$/,'')+' al '+mantTxtTs(b).replace(/,.*$/,'');
+  const a=mantTs(r.ini),b=mantTs(r.fin);if(a==null||(r.fin&&b==null))return 'sin fechas';
+  if(r.diario)return 'cada día '+(r.h0||'00:00')+'–'+(r.h1||'24:00')+' · del '+mantTxtTs(a).replace(/,.*$/,'')+(b==null?', hasta nuevo aviso':' al '+mantTxtTs(b).replace(/,.*$/,''));
+  if(b==null)return 'desde '+mantTxtTs(a)+', hasta nuevo aviso';
   return mantTxtTs(a)+' → '+mantTxtTs(b);
 }
 function mantEstado(r){
@@ -12142,15 +12175,16 @@ function mantFormHTML(f){
   return `<div class="mant-form">
     <label class="mf-w">Motivo<select data-k="motivo">${grupos.map(g=>`<optgroup label="${esc(g)}">${MANT_MOT.filter(m=>m[4]===g).map(m=>`<option value="${m[0]}"${m[0]===f.motivo?' selected':''}>${esc(m[1])}</option>`).join('')}</optgroup>`).join('')}</select></label>
     ${f.motivo==='otro'?`<label class="mf-w">¿Cuál?<input data-k="otro" value="${esc(f.otro||'')}" placeholder="Escribe el motivo"></label>`:''}
-    <div class="mf-w"><span class="mf-l">A qué afecta</span><div class="psn-chips per-chips mf-alc">${[['psn','PSN o puente'],['sala','Sala o puerta'],['zona','Sector entero']].map(([k,t])=>`<button data-alc="${k}" class="${f.alc===k?'on':''}">${t}</button>`).join('')}</div></div>
+    <div class="mf-w"><span class="mf-l">A qué afecta</span><div class="psn-chips per-chips mf-alc">${[['psn','PSN o puente'],['sala','Sala o puerta'],['calle','Calle de rodaje'],['spot','Spot'],['term','Dentro de la terminal'],['zona','Sector entero']].map(([k,t])=>`<button data-alc="${k}" class="${f.alc===k?'on':''}">${t}</button>`).join('')}</div></div>
     ${f.alc==='zona'?`<label class="mf-w">Sector<select data-k="zona">${PER_ZONAS.map(([k,t])=>`<option value="${k}"${k===f.zona?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`
+      :f.alc==='calle'||f.alc==='spot'||f.alc==='term'?ROPER.campos(f)
       :`<label class="mf-w">${f.alc==='sala'?'Salas o puertas (ej. C5, A1, G2)':'PSN (ej. 71, 72, 80-83)'}<input data-k="lista" value="${esc(f.lista||'')}" placeholder="${f.alc==='sala'?'C5, A1':'71, 72'}" autocomplete="off"></label>
       ${f.alc==='psn'?'<button class="mf-sel" data-a="sel">📍 Usar las PSN elegidas en el mapa</button>':''}`}
-    <div class="mf-w mf-psn">${nps.length?'Afecta a <b>'+nps.length+'</b> PSN: '+nps.slice(0,30).map(esc).join(', ')+(nps.length>30?'…':''):'<i>Todavía no afecta a ninguna PSN.</i>'}</div>
-    <label class="mf-w">Efecto<select data-k="ef">${opt(MANT_EF,f.ef)}</select></label>
+    <div class="mf-w mf-psn">${f.alc==='calle'||f.alc==='spot'||f.alc==='term'?ROPER.dice(f):f.alc==='sala'&&!nps.length&&f.lista?'Esa sala no tiene PSN en la tabla: solo se cierra dentro de la terminal.':nps.length?'Afecta a <b>'+nps.length+'</b> PSN: '+nps.slice(0,30).map(esc).join(', ')+(nps.length>30?'…':''):'<i>Todavía no afecta a ninguna PSN.</i>'}</div>
+    <label class="mf-w">Efecto<select data-k="ef">${opt(ROPER.efectos(f),f.ef)}</select></label>
     ${f.ef==='maxcat'?`<label>Tamaño máximo<select data-k="max">${CATS.map(c=>`<option${c===f.max?' selected':''}>${c}</option>`).join('')}</select></label>`:''}
     <label>Desde<input type="datetime-local" data-k="ini" value="${esc(f.ini||'')}"></label>
-    <label>Hasta<input type="datetime-local" data-k="fin" value="${esc(f.fin||'')}"></label>
+    <label>Hasta (vacío: hasta nuevo aviso)<input type="datetime-local" data-k="fin" value="${esc(f.fin||'')}"></label>
     <label class="mf-w mf-chk"><input type="checkbox" data-k="diario"${f.diario?' checked':''}> Solo en un horario, cada día entre esas fechas (por ejemplo, trabajos nocturnos)</label>
     ${f.diario?`<label>De la hora<input type="time" data-k="h0" value="${esc(f.h0||'23:00')}"></label><label>A la hora<input type="time" data-k="h1" value="${esc(f.h1||'05:00')}"></label>`:''}
     <label class="mf-w">Nota (opcional)<input data-k="nota" value="${esc(f.nota||'')}" placeholder="Orden de trabajo, contratista, contacto…"></label>
@@ -12162,20 +12196,20 @@ function mantRender(){
   const ord=MANT.slice().sort((a,b)=>(mantTs(a.ini)||0)-(mantTs(b.ini)||0));
   const act=MANT.filter(r=>mantEstado(r)[0]==='on').length,fut=MANT.filter(r=>mantEstado(r)[0]==='fut').length;
   const m=mantHay()?mantAhora(mantMomento()):new Map();
-  let h=`<div class="ocu-stamp">${MANT.length?`<b>${MANT.length}</b> anotadas · <b>${act}</b> activas ahora · <b>${fut}</b> programadas`:'No hay mantenimientos ni restricciones temporales anotadas.'}${m.size&&typeof LIN!=='undefined'&&LIN.on?' · en el momento de la línea: <b>'+m.size+' PSN</b>':''}</div>`;
+  let h=`<div class="ocu-stamp">${MANT.length?`<b>${MANT.length}</b> anotadas · <b>${act}</b> activas ahora · <b>${fut}</b> programadas`:'Todavía no hay cierres ni restricciones tuyas.'}${m.size&&typeof LIN!=='undefined'&&LIN.on?' · en el momento de la línea: <b>'+m.size+' PSN</b>':''}</div>`;
   if(MANT_FORM)h+=mantFormHTML(MANT_FORM);
-  else h+='<div class="lp-actions ocu-act"><button data-a="nueva">＋ Nueva restricción o mantenimiento</button>'+(MANT.some(r=>mantEstado(r)[0]==='past')?'<button data-a="limpia">🗑 Quitar las terminadas</button>':'')+'</div>';
+  else h+='<div class="lp-actions ocu-act"><button data-a="nueva">＋ Nueva restricción o mantenimiento</button>'+(MANT.some(r=>mantEstado(r)[0]==='past')?'<button data-a="limpia">🗑 Quitar las terminadas</button>':'')+'</div>'+(MANT.length>1?'<div class="lp-actions ocu-act mant-todas"><button data-a="todas"'+(MANT.some(r=>r.off)?'':' disabled')+'>▶ Activar todas</button><button data-a="ninguna"'+(MANT.some(r=>!r.off)?'':' disabled')+'>⏸ Apagar todas</button></div>':'')+ROPER.notam();
   h+='<div class="mant-list">';
   for(const r of ord){
     const [e,et]=mantEstado(r),ps=mantPsns(r);
     h+=`<div class="mant-it ${e}" data-id="${esc(r.id)}">
       <div class="mi-h"><b>${esc(mantNom(r))}</b><span class="mi-e ${e}">${et}</span></div>
-      <div class="mi-d">${esc(MANT_EF_CORTO[r.ef]||r.ef)}${r.ef==='maxcat'?' hasta '+esc(r.max):''} · ${r.alc==='zona'?esc((PER_ZONAS.find(z=>z[0]===r.zona)||[0,r.zona])[1]):(r.alc==='sala'?'sala '+esc(r.lista):'PSN '+esc(ps.join(', ')||r.lista||'—'))}</div>
+      <div class="mi-d">${esc(MANT_EF_CORTO[r.ef]||r.ef)}${r.ef==='maxcat'?' hasta '+esc(r.max):''} · ${ROPER.lugar(r)?esc(ROPER.lugar(r)):r.alc==='zona'?esc((PER_ZONAS.find(z=>z[0]===r.zona)||[0,r.zona])[1]):(r.alc==='sala'?'sala '+esc(r.lista):'PSN '+esc(ps.join(', ')||r.lista||'—'))}</div>
       <div class="mi-d">${esc(mantCuando(r))}${r.nota?' · '+esc(r.nota):''}</div>
       <div class="mi-b"><button data-a="ver">🗺 Ver</button><button data-a="ed">✎ Editar</button><button data-a="dup">⧉ Copiar</button><button data-a="onoff">${r.off?'▶ Activar':'⏸ Apagar'}</button><button data-a="del">🗑</button></div>
     </div>`;
   }
-  h+='</div><small class="lp-note">Lo que anotes aquí se tiene en cuenta en la <b>operación del día</b>, la <b>semana</b>, el <b>periodo</b> y el <b>análisis técnico</b>: una PSN <b>cerrada</b> no se asigna, una <b>sin puente</b> se usa solo si no queda otra, y con <b>tamaño limitado</b> solo entran aviones hasta ese tamaño. En el mapa se marcan con 🔧 en el momento de la línea del tiempo (o ahora, si la línea está cerrada). Se guardan en este navegador y viajan en la versión descargada.</small>';
+  h+='</div><small class="lp-note">Lo que anotes aquí se tiene en cuenta en la <b>operación del día</b>, la <b>semana</b>, el <b>periodo</b> y el <b>análisis técnico</b>; las calles y los spots, en <b>Plataforma</b> y la <b>Simulación</b>; las salas, módulos y filtros, en el <b>interior de la terminal</b>. Una PSN <b>cerrada</b> no se asigna, una <b>sin puente</b> se usa solo si no queda otra, y con <b>tamaño limitado</b> solo entran aviones hasta ese tamaño. En el mapa se marcan con 🔧 en el momento de la línea del tiempo (o ahora, si la línea está cerrada). Se guardan solo en este equipo y viajan en la versión descargada.</small>';
   hosts.forEach(box=>{box.innerHTML=h;mantEventos(box);});
   document.querySelectorAll('.mant-cnt').forEach(s=>s.textContent=MANT.length?(act?act+' activas':MANT.length+''):'');
 }
@@ -12187,23 +12221,25 @@ function mantEventos(box){
   box.querySelectorAll('[data-k]').forEach(el=>{
     el.onchange=()=>{
       const k=el.dataset.k,antes=MANT_FORM.motivo;mantLeeForm(box);
-      if(k==='motivo'&&antes!==MANT_FORM.motivo){const m=mantMot(MANT_FORM.motivo);MANT_FORM.ef=m[3];if(m[2]!=='psn'||MANT_FORM.alc!=='psn')MANT_FORM.alc=m[2];}
-      if(['motivo','ef','diario','lista','zona'].includes(k))mantRender();
+      if(k==='motivo'&&antes!==MANT_FORM.motivo){const m=mantMot(MANT_FORM.motivo);MANT_FORM.ef=m[3];if((m[2]!=='psn'||MANT_FORM.alc!=='psn')&&m[2]!==MANT_FORM.alc&&!(m[0]==='otro'&&MANT_FORM.alc!=='psn'))ROPER.alcance(MANT_FORM,m[2]);}
+      if(['motivo','ef','diario','lista','zona','e0','e1','conpsn','otra'].includes(k))mantRender();
     };
   });
-  box.querySelectorAll('[data-alc]').forEach(b=>b.onclick=()=>{mantLeeForm(box);MANT_FORM.alc=b.dataset.alc;mantRender();});
+  box.querySelectorAll('[data-alc]').forEach(b=>b.onclick=()=>{mantLeeForm(box);if(MANT_FORM.alc!==b.dataset.alc)ROPER.alcance(MANT_FORM,b.dataset.alc);mantRender();});
+  ROPER.eventos(box);
   box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
     const a=b.dataset.a,it=b.closest('.mant-it'),r=it?MANT.find(x=>x.id===it.dataset.id):null;
     if(a==='nueva'){MANT_FORM=mantNueva();mantRender();return;}
+    if(a==='todas'||a==='ninguna'){for(const x of MANT){if(a==='todas')delete x.off;else x.off=true;}mantCambio();toast(a==='todas'?'Todas las restricciones quedaron activas.':'Todas quedaron apagadas. Siguen en la lista.');return;}
     if(a==='sel'){mantLeeForm(box);MANT_FORM.lista=(state.selected||[]).join(', ');if(!MANT_FORM.lista)toast('Primero toca en el mapa las PSN que quieres cerrar.',true);mantRender();return;}
     if(a==='no'){MANT_FORM=null;mantRender();return;}
     if(a==='ok'){
       mantLeeForm(box);const f=MANT_FORM;
-      if(!mantPsns(f).length){toast('Escribe al menos una PSN, sala o puerta que exista.',true);return;}
+      const mal=ROPER.revisa(f);if(mal){toast(mal,true);return;}
       const ta=mantTs(f.ini),tb=mantTs(f.fin);
-      if(ta==null||tb==null||tb<=ta){toast('Revisa las fechas: «hasta» tiene que ser después de «desde».',true);return;}
+      if(ta==null||(f.fin&&(tb==null||tb<=ta))){toast('Revisa las fechas: «hasta» tiene que ser después de «desde».',true);return;}
       const k=MANT.findIndex(x=>x.id===f.id);if(k>=0)MANT[k]=f;else MANT.push(f);
-      MANT_FORM=null;mantCambio();toast('Guardado: '+mantNom(f)+' · '+mantPsns(f).length+' PSN.');return;
+      MANT_FORM=null;mantCambio();toast('Guardado: '+mantNom(f)+' · '+(ROPER.lugar(f)||mantPsns(f).length+' PSN')+'.');return;
     }
     if(a==='limpia'){MANT=MANT.filter(x=>mantEstado(x)[0]!=='past');mantCambio();return;}
     if(!r)return;
@@ -12212,6 +12248,7 @@ function mantEventos(box){
     if(a==='onoff'){r.off=!r.off;mantCambio();return;}
     if(a==='del'){MANT=MANT.filter(x=>x!==r);mantCambio();toast('Quitada.');return;}
     if(a==='ver'){
+      if(ROPER.ver(r))return;
       const ids=mantPsns(r).filter(id=>L[id]);if(!ids.length)return;
       /* en la línea del tiempo, salta al comienzo del cierre si cae dentro de lo que se ve */
       try{if(LIN.on){const iv=mantIntervalos(r),now=LIN.t0+LIN.i*LIN.paso;const x=iv.find(([p,q])=>q>LIN.t0&&p<LIN.t0+LIN.n*LIN.paso);
@@ -12224,7 +12261,7 @@ function mantEventos(box){
 /* las dos secciones se agregan en Ocupación y en la Línea del tiempo */
 {
   const sec=id=>{const d=document.createElement('details');d.className='an-box ocu-sec mant-box';d.id=id;
-    d.innerHTML='<summary>🔧 Mantenimientos y restricciones temporales <span class="mant-cnt"></span></summary><small class="lp-note">Cierra o limita posiciones por un tiempo: mantenimiento preventivo o correctivo de la PSN o del puente, obras, salas o puertas cerradas y más.</small><div class="mant-in"></div>';
+    d.innerHTML='<summary>🔧 Mantenimientos y restricciones del operador <span class="mant-cnt"></span></summary><small class="lp-note">Cierra o limita posiciones por un tiempo: mantenimiento preventivo o correctivo de la PSN o del puente, obras, salas, calles de rodaje, spots, módulos de migración y filtros.</small><div class="mant-in"></div>';
     d.addEventListener('toggle',()=>{if(d.open)mantRender();});return d;};
   const o=$('ocuPanel')&&$('ocuPanel').querySelector('.ocu-stamp#ocuStamp');
   if(o)o.after(sec('mantO'));
@@ -12232,6 +12269,187 @@ function mantEventos(box){
   if(lb){const first=lb.querySelector('details');lb.insertBefore(sec('mantL'),first?first.nextSibling:null);}
   setTimeout(mantRender,0);
 }
+/* ===================== v185: RESTRICCIONES DEL OPERADOR (datos) =====================
+   Los cierres propios viven con los mantenimientos (MANT, 30-mantenimientos.js), con tres alcances más:
+     'calle' {lista:'L, K', e0, e1 = tramo opcional, lpsn = PSN que quedan cerradas con ella}   'spot' {lista:'5, 26'}
+     'term'  {lista:'EM-mod-7, AB-fil', otra:'baño del muelle D'}   módulos, filtros u otra parte de la terminal
+   Quién los usa: las PSN, por mantIdx(); calles y spots, ROPER.calles/spots/psns(t0,t1) en 45-plataforma-reglas.js (mismo formato que NOTAM);
+   la terminal, por la clave psn_oper_controles = [{id,d,h,m}] (segundos UTC, null = sin límite) que solo escribe ROPER.escribe() y lee
+   el interior 3D.  Identificadores: grupo-tipo-número (EM-mod-7) o el grupo completo (EM-mod); 'sala-C5'; 'zona-<texto>'.
+   mantNotam() suma a mantIdx() las PSN que cierran o limitan los NOTAM en uso: el archivo que cargó el usuario o, si no hay, la lista publicada.
+   La ventana, el archivo de Excel y los avisos en el mapa están en 54b-restricciones-operador.js. */
+var ROPER=(function(){
+  const KC='psn_oper_controles',ts0=()=>Date.now()/1000,dos=n=>('0'+n).slice(-2);
+  /* si no está src/controles.js (CTRL), estos: conteos de la ANI y de Migración Colombia (mayo de 2026) y del mapa público de El Dorado */
+  const BASE=[['EM-mod','Migración de salida: ventanillas',37],['EM-bio','Migración de salida: Biomig',20],['IN-mod','Migración de llegada: ventanillas',33],['IN-bio','Migración de llegada: Biomig',28],
+    ['AB-fil','Filtro de seguridad internacional (muelles A y B)',12],['C-fil','Filtro de seguridad del muelle C',6],['D-fil','Filtro de seguridad del muelle D',12],['G-fil','Filtro de seguridad G (Terminal 2)',4],['H-fil','Filtro de seguridad H (Terminal 2)',2]];
+  const grupos=()=>{try{const g=window.CTRL&&(Array.isArray(CTRL.G)?CTRL.G:Object.values(CTRL.G));if(g&&g.length)return g.map(x=>[x.id,x.nom,x.n]);}catch(e){}return BASE;};
+  const parte=s=>String(s||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
+  const MA=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+  const y=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1];
+  const CAL=()=>new Set((TAXI||[]).map(t=>t.ref).filter(Boolean)),SPO=()=>new Set((GEO.spots||[]).map(s=>String(s.id)));
+  /* ---------- nombres ---------- */
+  const calles=r=>[...new Set(MA(r.lista).replace(/CALLES?|TWY|RODAJE|\bDE\b/g,' ').split(/[\s,;]+/).filter(Boolean))];
+  const spots=r=>[...new Set(MA(r.lista).replace(/SPOTS?/g,' ').split(/[\s,;]+/).filter(Boolean).flatMap(t=>{const m=/^(\d+)-(\d+)$/.exec(t);if(!m||+m[2]<+m[1])return[t];const S=SPO(),o=[];for(let k=+m[1];k<=+m[2]&&o.length<60;k++)if(S.has(''+k))o.push(''+k);return o;}))];
+  function extremo(x){x=MA(x);if(!x)return'';let m=/^(?:PSN|POSICION)\s*(\S+)$/.exec(x);if(m)return'PSN '+m[1];m=/^SPOT\s*(\S+)$/.exec(x);if(m)return'spot '+m[1];return x.replace(/^(CALLE|TWY)\s+/,'');}
+  const okExt=x=>{const m=/^(PSN|spot) (.+)$/.exec(x);return m?(m[1]==='PSN'?!!P[m[2]]:SPO().has(m[2])):CAL().has(x);};
+  /* módulos y filtros: identificadores de un texto escrito por una persona. Lo que no se entiende queda como zona */
+  function ids(txt){
+    const G=grupos(),o=[],zo=[];
+    for(const t of parte(txt)){
+      const q=MA(t),w=q.replace(/\s*-\s*/g,'-');let m=/^(EM|IN|AB|C|D|G|H)-(MOD|BIO|FIL)(?:-(\d+)(?:-(\d+))?)?$/.exec(w),g=[],a=0,b=0;
+      if(m){g=[m[1]+'-'+m[2].toLowerCase()];a=+m[3]||0;b=+m[4]||a;}
+      else{
+        const n=/(\d+)(?:\s*(?:-|A|AL|HASTA)\s*(\d+))?\s*$/.exec(q);if(n){a=+n[1];b=+n[2]||a;}
+        const lle=/INMIG|LLEGA|ENTRA|ARRIB|INGRES/.test(q),bio=/BIOMIG/.test(q);
+        if(bio||/MIGRA/.test(q)){const p=lle?'IN':'EM';g=bio?[p+'-bio']:/VENTAN|MODUL|CABINA|PUESTO/.test(q)||a?[p+'-mod']:[p+'-mod',p+'-bio'];}
+        else if(/FILTRO|SEGURIDAD|RAYOS|ESCANER/.test(q)){
+          const z=/INTERNAC|\bAB\b|\bA Y B\b/.test(q)?'AB':(/(?:MUELLE|FILTRO|ZONA|SEGURIDAD|T2)\s+(?:DEL?\s+)?(?:MUELLE\s+)?([ABCDGH])\b/.exec(q)||[])[1];
+          if(z)g=[(z==='A'||z==='B'?'AB':z)+'-fil'];}
+      }
+      const ok=g.map(k=>G.find(x=>x[0]===k)).filter(Boolean);
+      if(!ok.length||(a&&(a>ok[0][2]||b>ok[0][2]||b<a))){zo.push(t);continue;}
+      for(const x of ok)if(!a)o.push(x[0]);else for(let k=a;k<=b;k++)o.push(x[0]+'-'+k);
+    }
+    /* el grupo completo sobra si están todos, y al revés */
+    const s=new Set(o);for(const [k,,n] of G){let c=0;for(let i=1;i<=n;i++)if(s.has(k+'-'+i))c++;if(c===n)s.add(k);if(s.has(k))for(let i=1;i<=n;i++)s.delete(k+'-'+i);}
+    return{ids:[...s],zo};}
+  function nomIds(L){ /* «Filtro del muelle C: 2, 3» */
+    const o=[];for(const [k,n] of grupos()){if(L.includes(k)){o.push(n+' (todos)');continue;}
+      const q=L.filter(x=>x.startsWith(k+'-')).map(x=>+x.slice(k.length+1)).sort((a,b)=>a-b);if(!q.length)continue;
+      const r=[];for(const v of q){const u=r[r.length-1];if(u&&v===u[1]+1)u[1]=v;else r.push([v,v]);}
+      o.push(n+' '+r.map(([a,b])=>a===b?a:a+(b===a+1?' y ':' a ')+b).join(', '));}
+    return o.join('; ');}
+  /* en palabras, dónde es; '' si es de PSN, sala o sector */
+  function lugar(r){
+    if(r.alc==='calle'){const l=calles(r);return(l.length>1?'calles ':'calle ')+y(l)+(r.e0&&r.e1?' entre '+extremo(r.e0)+' y '+extremo(r.e1):'')+(r.lpsn?' (con '+mantPsns(r).length+' PSN)':'');}
+    if(r.alc==='spot'){const l=spots(r);return(l.length>1?'spots ':'spot ')+y(l);}
+    if(r.alc==='term')return[nomIds(ids(r.lista).ids),parte(r.otra).join(', ')].filter(Boolean).join('; ')||'—';
+    return'';}
+  const accesoDe=r=>{const A=(INGR.DAT&&INGR.DAT.acceso)||{};return[...new Set(calles(r).flatMap(c=>A[c]||[]))].filter(id=>P[id]);};
+  function efectos(f){const L=f.alc==='calle'||f.alc==='spot'?['cerrada','maxcat','aviso']:f.alc==='term'?['cerrada','aviso']:Object.keys(MANT_EF);return Object.fromEntries(L.map(k=>[k,MANT_EF[k]]));}
+  function alcance(f,a){f.alc=a;f.lista=f.otra=f.e0=f.e1=f.lpsn='';f.conpsn=false;if(a==='psn')f.lista=(state.selected||[]).join(', ');if(!efectos(f)[f.ef])f.ef='cerrada';
+    const g={calle:'twyc',spot:'sptc',term:'modt',sala:'sala',zona:'obra',psn:'prev'};if(f.motivo!=='otro'&&mantMot(f.motivo)[2]!==a)f.motivo=g[a];}
+  /* ---------- formulario ---------- */
+  let AB=new Set();
+  function campos(f){
+    const tx=(k,t,ph,w)=>`<label${w?' class="mf-w"':''}>${t}<input data-k="${k}" value="${esc(f[k]||'')}" placeholder="${ph}" autocomplete="off"></label>`;
+    if(f.alc==='calle'){const ac=accesoDe(f);
+      return tx('lista','Calles (ej. K, L)','K, L',1)+tx('e0','Tramo desde (opcional)','P, PSN 11 o spot 5')+tx('e1','Tramo hasta (opcional)','B6')+
+        (ac.length?`<label class="mf-w mf-chk"><input type="checkbox" data-k="conpsn"${f.conpsn?' checked':''}> Cerrar también las ${ac.length} PSN que entran por ahí: ${esc(ac.slice(0,14).join(', '))}${ac.length>14?'…':''}</label>`:'');}
+    if(f.alc==='spot')return tx('lista','Spots (ej. 5, 26-28)','5, 26',1);
+    const L=new Set(ids(f.lista).ids);
+    return`<div class="mf-w op-mods"><span class="mf-l">Módulos de migración y filtros. Toca los que quedan fuera</span>${grupos().map(([k,n,c])=>{const t=L.has(k);let q=0;for(let i=1;i<=c;i++)if(t||L.has(k+'-'+i))q++;
+      return`<details data-gr="${k}"${AB.has(k)?' open':''}><summary>${esc(n)}<b>${q?q+' de '+c:c}</b></summary><div><button type="button" class="op-t${t?' on':''}" data-tm="${k}" aria-pressed="${t}">${t?'Todos fuera':'Todos'}</button>${Array.from({length:c},(_,i)=>{const v=t||L.has(k+'-'+(i+1));return`<button type="button" data-tm="${k}-${i+1}" class="${v?'on':''}" aria-pressed="${v}">${i+1}</button>`;}).join('')}</div></details>`;}).join('')}</div>`+
+      tx('otra','Otra parte de la terminal (opcional)','Baño del muelle D, escalera junto a D5',1);}
+  function dice(f){
+    if(f.alc==='calle'){const l=calles(f),C=CAL(),m=l.filter(c=>!C.has(c));return m.length?'No encuentro la calle '+esc(y(m))+'.':l.length?'Las rutas de Plataforma y de la Simulación '+(f.ef==='aviso'?'muestran el aviso.':'evitan '+(l.length>1?'esas calles.':'esa calle.')):'<i>Escribe la calle.</i>';}
+    if(f.alc==='spot'){const l=spots(f),C=SPO(),m=l.filter(c=>!C.has(c));return m.length?'No encuentro el spot '+esc(y(m))+'.':l.length?'Las salidas buscan otro spot cuando lo hay.':'<i>Escribe el spot.</i>';}
+    const q=lugar(f);return q==='—'?'<i>Todavía no elegiste ninguna parte.</i>':esc(q)+'.';}
+  function eventos(box){
+    box.querySelectorAll('.op-mods details').forEach(d=>d.addEventListener('toggle',()=>{d.open?AB.add(d.dataset.gr):AB.delete(d.dataset.gr);}));
+    box.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{mantLeeForm(box);const k=b.dataset.tm,m=/^(\w+-\w+)-(\d+)$/.exec(k),s=new Set(ids(MANT_FORM.lista).ids);
+      if(!m)s.has(k)?s.delete(k):s.add(k);
+      else if(s.has(m[1])){s.delete(m[1]);const n=grupos().find(x=>x[0]===m[1])[2];for(let i=1;i<=n;i++)if(i!==+m[2])s.add(m[1]+'-'+i);}
+      else s.has(k)?s.delete(k):s.add(k);
+      MANT_FORM.lista=ids([...s].join(', ')).ids.join(', ');const d=box.closest('dialog'),c=d&&d.querySelector('.cg-cu'),t=c&&c.scrollTop;mantRender();if(c)c.scrollTop=t;const z=box.querySelector('[data-tm="'+k+'"]');if(z)z.focus({preventScroll:true});});}
+  /* deja la restricción lista para guardar, o devuelve qué le falta */
+  function revisa(f){
+    if(f.alc==='calle'){const l=calles(f),C=CAL(),m=l.filter(c=>!C.has(c));if(!l.length)return'Escribe la calle de rodaje.';if(m.length)return'No encuentro la calle '+y(m)+' en el mapa.';
+      const e=[extremo(f.e0),extremo(f.e1)];if(!!e[0]!==!!e[1])return'Para un tramo hacen falta los dos extremos.';const x=e.filter(q=>q&&!okExt(q));if(x.length)return'No encuentro «'+x.join('» ni «')+'» para el tramo.';
+      f.lista=l.join(', ');[f.e0,f.e1]=e;f.lpsn=f.conpsn&&f.ef!=='aviso'?accesoDe(f).join(', '):'';return'';}
+    if(f.alc==='spot'){const l=spots(f),C=SPO(),m=l.filter(c=>!C.has(c));if(!l.length)return'Escribe el spot.';if(m.length)return'No encuentro el spot '+y(m)+' en el mapa.';f.lista=l.join(', ');return'';}
+    if(f.alc==='term'){const q=ids(f.lista);f.lista=q.ids.join(', ');f.otra=[...new Set([...parte(f.otra),...q.zo])].join(', ');return f.lista||f.otra?'':'Elige un módulo o un filtro, o escribe qué parte se cierra.';}
+    if(f.alc==='sala'){const l=salas(f),m=l.filter(s=>!okSala(s));if(!l.length)return'Escribe la sala.';if(m.length)return'No reconozco la sala '+y(m)+'.';return'';}
+    return mantPsns(f).length?'':'Escribe al menos una PSN que exista.';}
+  const salas=r=>[...new Set(MA(r.lista).replace(/SALAS?|PUERTAS?|GATES?/g,' ').split(/[\s,;]+/).filter(Boolean))],okSala=s=>!!(SALA_PSN[s]||T2_PSN[s]||P[s])||/^[A-H]\d{1,2}[A-Z]?$/.test(s);
+  /* a dónde ir a verla; true si ya se encargó */
+  function ver(r){const m={calle:'plat',spot:'plat',term:'term'}[r.alc]||(r.alc==='sala'&&!mantPsns(r).length?'term':'');if(!m)return false;if(PAGINA===m){const d=document.getElementById('opDlg');if(d&&d.open)d.close();return true;}irPagina(m);return true;}
+  /* ---------- para Plataforma y la Simulación: igual que NOTAM.calles / spots / psns ---------- */
+  function trae(q,t0,t1){
+    const o=[],alc=q==='calles'?'calle':q==='spots'?'spot':'';
+    for(const r of MANT){if(r.off)continue;let L;
+      if(q==='psns')L=mantPsns(r).filter(()=>r.ef!=='remota');else if(r.alc===alc)L=alc==='calle'?calles(r):spots(r);else continue;
+      if(!L.length)continue;
+      for(const [a,b] of mantIntervalos(r)){if(a>=t1||b<=t0)continue;
+        for(const ref of L)o.push({ref,efecto:r.ef==='cerrada'?'cerrada':'limitada',tramo:r.alc==='calle'&&r.e0&&r.e1?[r.e0,r.e1]:null,max:r.ef==='cerrada'?'':r.ef==='maxcat'?r.max:null,num:'',oper:r.id,texto:mantNom(r)+(r.nota?'. '+r.nota:''),ini:a,fin:b});}}
+    return o;}
+  /* ---------- para el interior de la terminal ---------- */
+  function escribe(){
+    const t=ts0(),o=[];
+    for(const r of MANT){if(r.off||r.ef==='aviso'||r.ef==='maxcat')continue;
+      const L=r.alc==='sala'?salas(r).filter(okSala).map(s=>'sala-'+s):r.alc==='term'?[...ids(r.lista).ids,...parte(r.otra).map(z=>'zona-'+z)]:[];if(!L.length)continue;
+      const m=(mantNom(r)+(r.nota?': '+r.nota:'')).slice(0,120);
+      for(const [a,b] of mantIntervalos(r)){if(b<t-100*86400||a>t+400*86400)continue;for(const id of L)o.push({id,d:a,h:r.fin||r.diario?b:null,m});}}
+    const s=JSON.stringify(o);try{if((localStorage.getItem(KC)||'[]')!==s){localStorage.setItem(KC,s);if(window.CTRL&&CTRL.relee)CTRL.relee();}}catch(e){}
+    return o;}
+  /* ---------- cuadro con los NOTAM que cuentan ---------- */
+  function notam(){let L=[];try{L=mantNotam()||[];}catch(e){}const t=mantMomento(),v=L.filter(x=>x.b>t&&x.ef!=='aviso');
+    let q='';try{const e=NOTAM.estado(),ts=e.mio?e.mio.ts:Date.parse(e.emb.act||e.emb.consulta)/1000;q=e.mio?'tu archivo «'+e.mio.fuente+'», cargado el '+mantTxtTs(ts):'la lista publicada'+(isFinite(ts)?' del '+mantTxtTs(ts):'');}catch(e){return'';}
+    const p=[...new Set(v.map(x=>x.id))];
+    return`<p class="op-not">📢 <b>NOTAM:</b> también se tiene en cuenta ${esc(q)}. ${p.length?'Cierra o limita '+(p.length>1?'las PSN ':'la PSN ')+esc(p.slice(0,20).join(', '))+(p.length>20?'…':'')+'.':'Hoy no cierra ni limita ninguna PSN.'}</p>`;}
+  /* ---------- qué le pasa a una PSN, para la tarjeta y la ventana de tiempo real ---------- */
+  function html(id,t){const a=(mantIdx().get(id)||[]).filter(x=>x.a<=t&&t<x.b);if(!a.length)return'';
+    return`<div class="op-av">${a.sort((p,q)=>MANT_PESO[q.ef]-MANT_PESO[p.ef]).slice(0,3).map(x=>`<p>${x.ef==='cerrada'?'⛔':x.ef==='aviso'?'⚠️':'🚫'} <b>${x.ef==='cerrada'?'Cerrada':x.ef==='maxcat'?'Solo hasta categoría '+esc(x.max):x.ef==='remota'?'Sin puente':'Aviso'}</b>: ${esc(mantNom(x.r))}, ${mantHasta(x.b)}.</p>`).join('')}</div>`;}
+
+  /* ---------- tabla de Excel o CSV ---------- */
+  const COL=[['tipo',/^(tipo|alcance|que se cierra)$/],['lista',/^(elemento|elementos|lugar|sitio|ubicacion|cual|afecta|psn|posicion|posiciones)$/],['e0',/^tramo (desde|de)$/],['e1',/^tramo (hasta|a)$/],['ini',/^(desde|inicio|fecha inicio|fecha de inicio|desde fecha)$/],['fin',/^(hasta|fin|final|fecha fin|fecha de fin|hasta fecha)$/],
+    ['h0',/^(cada dia desde|hora desde|hora inicio)$/],['h1',/^(cada dia hasta|hora hasta|hora fin)$/],['ef',/^(efecto|estado|afectacion)$/],['max',/^(categoria maxima|categoria|max|maximo|tamano maximo)$/],['mot',/^(motivo|causa|razon)$/],['nota',/^(nota|notas|observacion|observaciones|detalle|descripcion)$/]];
+  const nor=s=>MA(s).toLowerCase().replace(/[*:.]/g,'').replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
+  function hora(s){const m=/(\d{1,2})[:.h](\d{2})(?::\d{2})?\s*([ap])?/i.exec(String(s||''));if(!m)return'';let h=+m[1];if(m[3])h=h%12+(/p/i.test(m[3])?12:0);return h<25&&+m[2]<60?dos(h%24)+':'+m[2]:'';}
+  function momento(s,fin){s=String(s||'').trim();if(!s)return'';
+    let a,m=/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/.exec(s);if(m)a=[+m[1],+m[2],+m[3]];else if(m=/^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{2,4})/.exec(s))a=[+m[3]<100?2000+ +m[3]:+m[3],+m[2],+m[1]];else return null;
+    const d=new Date(Date.UTC(a[0],a[1]-1,a[2]));if(d.getUTCMonth()!==a[1]-1)return null;
+    const r=s.slice(m[0].length),h=hora(r);if(!h&&/\d/.test(r))return null;if(!h&&fin)d.setUTCDate(d.getUTCDate()+1); /* «hasta el 5» incluye el 5 */
+    return d.toISOString().slice(0,10)+'T'+(h||'00:00');}
+  /* filas de una hoja -> {L: restricciones, mal: [texto]}, o null si la hoja no es de cierres */
+  function deTabla(F,nombre){
+    let i=-1,C=null;for(let k=0;k<Math.min(F.length,20);k++){const o={},q=(F[k]||[]).map(nor);q.forEach((x,j)=>{const c=COL.find(z=>z[1].test(x));if(c&&o[c[0]]===undefined)o[c[0]]=j;});
+      if(o.lista!==undefined&&(o.tipo!==undefined||(o.ef!==undefined&&o.ini!==undefined))&&!q.some(x=>/^(vuelo|vuelos|matricula|aerolinea|callsign|indicativo)/.test(x))){i=k;C=o;break;}}
+    if(i<0)return null;
+    const L=[],mal=[],g=(r,k)=>C[k]===undefined?'':String(r[C[k]]??'').trim();
+    for(let k=i+1;k<F.length;k++){const r=F[k]||[];if(!r.some(x=>String(x||'').trim()))continue;
+      const err=t=>mal.push('Fila '+(k+1)+': '+t),ti=nor(g(r,'tipo')),el=g(r,'lista');if(!el){err('falta qué se cierra.');continue;}
+      const alc=!ti?'psn':/calle|rodaje|taxi|twy/.test(ti)?'calle':/spot/.test(ti)?'spot':/sala|puerta|gate/.test(ti)?'sala':/sector/.test(ti)?'zona':/psn|posicion|puente|parqueo/.test(ti)?'psn':/term|migra|filtro|modulo|segur|biomig|intern|zona|otra|otro/.test(ti)?'term':'';
+      if(!alc){err('no conozco el tipo «'+g(r,'tipo')+'».');continue;}
+      const f={id:'x'+Date.now().toString(36)+k,motivo:'otro',alc,lista:el,ef:'cerrada',max:'C',nota:g(r,'nota'),otro:g(r,'mot')||'Restricción del operador',h0:'',h1:'',diario:false,arch:nombre||'archivo'};
+      const mo=nor(g(r,'mot')),M=mo&&MANT_MOT.find(x=>nor(x[1])===mo);if(M){f.motivo=M[0];f.otro='';}
+      const ef=nor(g(r,'ef'));if(ef){if(/sin puente|remot/.test(ef))f.ef='remota';else if(/aviso|informa/.test(ef))f.ef='aviso';else if(/limit|hasta|categoria|tamano|restring/.test(ef))f.ef='maxcat';else if(!/cerr|fuera|clsd|no disp|inoper/.test(ef)){err('no conozco el efecto «'+g(r,'ef')+'».');continue;}}
+      if(!efectos(f)[f.ef]){if(alc==='term'){err('en la terminal el efecto es «cerrada» o «aviso».');continue;}err('ese efecto no va con «'+g(r,'tipo')+'».');continue;}
+      if(f.ef==='maxcat'){const c=/\b([A-F])\b/.exec(MA(g(r,'max')||'').replace(/CATEGORIA/,' '))||/CATEGORIA ([A-F])\b/.exec(MA(g(r,'ef')));if(!c||!CATS.includes(c[1])){err('falta la categoría máxima, de '+CATS[0]+' a '+CATS[CATS.length-1]+'.');continue;}f.max=c[1];}
+      if(alc==='zona'){const z=PER_ZONAS.find(([a,b])=>nor(b)===nor(el)||a===nor(el));if(!z){err('no conozco el sector «'+el+'».');continue;}f.zona=z[0];}
+      if(alc==='term'){const q=ids((/migra|filtro|biomig|segur/.test(ti)&&!/[a-z]-(mod|bio|fil)/i.test(el)?parte(el).map(x=>/migra|filtro|biomig|segur/.test(nor(x))?x:g(r,'tipo')+' '+x).join(', '):el));f.lista=q.ids.join(', ');f.otra=q.zo.join(', ');}
+      if(alc==='calle'){f.e0=g(r,'e0');f.e1=g(r,'e1');}
+      const a=momento(g(r,'ini')),b=momento(g(r,'fin'),1);if(a===null||b===null){err('no entiendo la fecha «'+(a===null?g(r,'ini'):g(r,'fin'))+'». Escríbela así: 2026-12-31 08:00.');continue;}
+      f.ini=a||mantLocal(ts0());f.fin=b||'';if(f.fin&&mantTs(f.fin)<=mantTs(f.ini)){err('«hasta» tiene que ser después de «desde».');continue;}
+      const h0=hora(g(r,'h0')),h1=hora(g(r,'h1'));if(!!h0!==!!h1){err('para un horario diario hacen falta las dos horas.');continue;}if(h0){f.diario=true;f.h0=h0;f.h1=h1;}
+      const m=revisa(f);if(m){err(m);continue;}
+      if(alc==='psn'){const n=mantPsns(f),pd=MA(el).replace(/PSN/g,'').split(/[\s,;]+/).filter(t=>t&&!P[t]&&!/^[A-Z]?\d+-[A-Z]?\d+$/.test(t));if(pd.length)err('no encuentro la PSN '+y(pd)+'; tomé '+n.join(', ')+'.');}
+      L.push(f);}
+    return{L,mal};}
+  /* suma al archivo ya cargado: si vuelve el mismo nombre, reemplaza lo que venía de él */
+  function suma(L){const N=new Set(L.map(x=>x.arch)),fir=x=>[x.alc,x.lista,x.otra,x.zona,x.e0,x.e1,x.ef,x.max,x.ini,x.fin,x.h0,x.h1].join('|');
+    const q=MANT.filter(x=>x.arch&&N.has(x.arch)).length;MANT=MANT.filter(x=>!x.arch||!N.has(x.arch));const v=new Set(MANT.map(fir));let rep=0;
+    for(const x of L){if(v.has(fir(x))){rep++;continue;}v.add(fir(x));MANT.push(x);}
+    mantCambio();return{n:L.length-rep,rep,q};}
+  return{grupos,ids,lugar,campos,dice,efectos,alcance,eventos,revisa,ver,notam,html,escribe,deTabla,suma,calles:(a,b)=>trae('calles',a,b),spots:(a,b)=>trae('spots',a,b),psns:(a,b)=>trae('psns',a,b)};
+})();
+/* PSN cerradas o limitadas por los NOTAM en uso. La lista es siempre la misma mientras no cambien los NOTAM: mantIdx() la compara */
+var __notRef=null,__notL=null;
+function mantNotam(){
+  let t=null;try{t=window.NOTAM?NOTAM.todos():null;}catch(e){}
+  if(t===__notRef)return __notL;
+  __notRef=t;const o=[],R={},n=Date.now()/1000;
+  if(t)for(const x of NOTAM.psns(n-100*86400,n+400*86400)){
+    const ef=x.efecto==='cerrada'?'cerrada':CATS.includes(x.max)?'maxcat':'aviso',k=x.num+ef+x.max,r=R[k]||(R[k]={id:'n:'+x.num,notam:x.num,motivo:'otro',otro:'NOTAM '+x.num,alc:'psn',lista:'',ef,max:x.max||'C',nota:x.texto,ini:mantLocal(x.ini),fin:mantLocal(x.fin)});
+    if(!r.lista.split(', ').includes(x.ref))r.lista+=(r.lista?', ':'')+x.ref;
+    if(x.fin>mantTs(r.fin))r.fin=mantLocal(x.fin);
+    o.push({id:x.ref,a:x.ini,b:x.fin,ef,max:r.max,r});}
+  return __notL=o.length?o:null;}
+/* otra pestaña cambió los cierres o los NOTAM: aquí también */
+addEventListener('storage',e=>{
+  if(e.key===MANTK){try{const v=JSON.parse(e.newValue||'[]');MANT=Array.isArray(v)?v:[];}catch(x){MANT=[];}mantRehace();}
+  else if(e.key==='psn_v133_notam'){try{NOTAM.olvida();}catch(x){}mantRehace();}});
 /* ===================== v90: ANÁLISIS TÉCNICO DE LA OCUPACIÓN =====================
    Un panel grande (#anlPanel) que analiza la ocupación de un periodo que elige el usuario: un día,
    una semana, un mes o hasta tres meses, con franja de horas y días de la semana, y agrupado por
@@ -13088,7 +13306,7 @@ if(PAGINA==='vivo')(function(){
       if(!a&&b){if(b.tipo==='int')nInt++;else nNal++;
         return `<button class="tv-sg ${b.tipo} tv-tbrow" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Sala ${esc(b.s.s)} · por el tablero</b><small>${esc(b.s.v.join(' / '))} → ${esc(b.s.d||'?')} · sale ${hora(b.s.t)}</small></span><span class="sg-m">${b.tipo==='int'?'Internacional':'Nacional'}</span></button>`;}
       const q=!a&&!b?BQ0.get(id):null;
-      if(q&&q.k==='blk')return `<button class="tv-sg libre tv-sgblk" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Cerrada por restricción</b><small>por el avión en la ${esc(q.por.join(', '))}</small></span><span class="sg-m">✕</span></button>`;
+      if(q&&q.k==='blk')return `<button class="tv-sg libre tv-sgblk" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Cerrada por restricción</b><small>${q.op?esc(q.op):'por el avión en la '+esc(q.por.join(', '))}</small></span><span class="sg-m">✕</span></button>`;
       if(!a){nLib++;return `<button class="tv-sg libre" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Libre</b><small>Sala ${esc(s.nal||'?')} (nacional) o ${esc(s.int||'?')} (internacional)</small></span><span class="sg-m">—</span></button>`;}
       if(tv.t==='nal')nNal++;else if(tv.t==='int')nInt++;
       const sala=tv.t==='int'?s.int:tv.t==='nal'?s.nal:null;
@@ -13156,6 +13374,8 @@ if(PAGINA==='vivo')(function(){
         else if(prev.k===k&&!prev.por.includes(src))prev.por.push(src);}};
     for(const [id,a] of m)pon(id,a.cat);
     for(const [id,b] of TB)if(!m.has(id))pon(id,b.cat);
+    /* v185: las que cierra o limita el operador o un NOTAM a la hora de la foto; mandan sobre la de una vecina */
+    try{for(const [id,x] of mantAhora((VIVO.os&&VIVO.os.epoch)||Date.now()/1000))if(P[id]&&!m.has(id)&&!TB.has(id)&&x.ef!=='aviso'){const q=out.get(id);if(x.ef==='cerrada'||!q)out.set(id,{k:x.ef==='cerrada'?'blk':'lim',por:[x.r.notam?'NOTAM':'Operador'],op:mantNom(x.r)+', '+mantHasta(x.b)});}}catch(e){}
     return out;
   }
   window.__tvBloq=function(){
@@ -13363,7 +13583,7 @@ if(PAGINA==='vivo')(function(){
     const abierta=z=>!z.salio||z.salio>ahora();
     const e=hist.find(z=>abierta(z)&&(!a||z.icao===a.icao))||null;
     const si=getSalaInfo(id),salas=salasDe(id);
-    let h=`<div class="tvf-h"><span class="tvf-n" style="--opc:${(a&&a.opcol)||'#64748b'}">${esc(id)}</span><span><b>${esc(si.shortTag||'')}</b><small>${salas.length?'Sala '+salas.map(esc).join(' / '):esc((si.sala||'').split(' · ')[0])}</small></span><button class="pp-x" id="tvfX" aria-label="Cerrar">✕</button></div><div class="tvf-b">${INGR.html(id,a&&a.cat,new Set(((c&&c.aeronaves)||[]).filter(z=>z.psn&&z.estado!=='rodando').map(z=>z.psn)))}`;
+    let h=`<div class="tvf-h"><span class="tvf-n" style="--opc:${(a&&a.opcol)||'#64748b'}">${esc(id)}</span><span><b>${esc(si.shortTag||'')}</b><small>${salas.length?'Sala '+salas.map(esc).join(' / '):esc((si.sala||'').split(' · ')[0])}</small></span><button class="pp-x" id="tvfX" aria-label="Cerrar">✕</button></div><div class="tvf-b">${INGR.html(id,a&&a.cat,new Set(((c&&c.aeronaves)||[]).filter(z=>z.psn&&z.estado!=='rodando').map(z=>z.psn)))}${ROPER.html(id,(VIVO.os&&VIVO.os.epoch)||Date.now()/1000)}`;
     if(a){
       const t=a.tipoOp==='int'?'Internacional':a.tipoOp==='nal'?'Nacional':'Por confirmar';
       h+=`<div class="tvf-av"><b>${esc(a.cs||a.matricula||a.icao||'sin identificar')}</b> · ${esc(a.tipo||a.modelo||'modelo ?')} · Cat. ${esc(a.cat||'?')} · <b style="color:${a.opcol||'inherit'}">${t}</b>${a.memoria?' · <i>sin señal, último visto</i>':''}</div>`;
@@ -14892,7 +15112,7 @@ if(PAGINA==='vivo')(function(){
           return `<button class="tvc-p on ${op==='?'?'dud':op}${a.memoria?' mem':''}" data-p="${esc(id)}" title="${esc(id)} · ${esc(a.cs||a.matricula||'')} · ${OPN[op]}"><b>${esc(id)}</b><i>${esc(a.cat||'?')}</i><small>${esc((a.cs||a.matricula||a.icao||'').slice(0,8))}</small></button>`;}
         if(b)return `<button class="tvc-p tab ${b.tipo}" data-p="${esc(id)}" title="${esc(id)} · por el tablero"><b>${esc(id)}</b><i>📋</i><small>${esc((b.s.v[0]||'').slice(0,8))}</small></button>`;
         const q=BQ.get(id);   /* v114: cerrada o con límite por la restricción de una vecina ocupada */
-        if(q)return `<button class="tvc-p ${q.k}" data-p="${esc(id)}" title="${esc(id)} · ${q.k==='blk'?'cerrada':'con límite'} por la ${esc(q.por.join(', '))}"><b>${esc(id)}</b><i>${q.k==='blk'?'✕':'⚠'}</i><small>${esc(q.por[0])}</small></button>`;
+        if(q)return `<button class="tvc-p ${q.k}" data-p="${esc(id)}" title="${esc(id)} · ${q.k==='blk'?'cerrada':'con límite'} ${q.op?'· '+esc(q.op):'por la '+esc(q.por.join(', '))}"><b>${esc(id)}</b><i>${q.k==='blk'?'✕':'⚠'}</i><small>${esc(q.por[0])}</small></button>`;
         return `<button class="tvc-p" data-p="${esc(id)}"><b>${esc(id)}</b></button>`;
       }).join('');
       nOc+=oc;nTot+=ids.length;
@@ -14907,7 +15127,7 @@ if(PAGINA==='vivo')(function(){
     box.innerHTML=`<div class="tvc-top"><div class="tvc-tools"><button data-a="mapa">🗺 Mapa</button><button data-a="ref">🔄 Actualizar</button><button data-a="lin" class="${lin&&!lin.hidden?'on':''}">🕘 Línea</button><button data-a="sal">🛫 Salidas</button></div>`+
       `<div class="tvc-hora${viejo?' viejo':''}${hist?' hist':''}">${hist?'🕘 Viendo la foto de las ':'● Actualizado a las '}${hora}${hist?'':hace}${hist&&/^Estimado/.test(os.fuente||'')?' (estimado)':''}${viejo?' · la foto tiene más de 20 min':''}</div>`+
       `<div><b>${nOc}</b> de ${nTot} PSN ocupadas</div>`+
-      `<div class="tvc-ley"><span class="nal">${nOp('nal')} nacional</span><span class="int">${nOp('int')} internacional</span><span class="dud">${nOp('?')} por confirmar</span>${TB.size?`<span class="tab">📋 ${[...TB.keys()].filter(id=>!m.has(id)).length} por tablero</span>`:''}<span class="blk">✕ ${[...BQ.values()].filter(q=>q.k==='blk').length} cerradas por restricción</span></div></div>`+
+      `<div class="tvc-ley"><span class="nal">${nOp('nal')} nacional</span><span class="int">${nOp('int')} internacional</span><span class="dud">${nOp('?')} por confirmar</span>${TB.size?`<span class="tab">📋 ${[...TB.keys()].filter(id=>!m.has(id)).length} por tablero</span>`:''}<span class="blk">✕ ${[...BQ.values()].filter(q=>q.k==='blk').length} cerradas</span></div></div>`+
       (secs||'<div class="empty-box">Sin datos todavía.</div>')+
       `<small class="tvc-nota">Toca una PSN para ver sus vuelos. Letra = categoría del avión. Borde punteado: sin señal (último visto) o asumida por el tablero de salidas.</small>`;
   }
@@ -15055,12 +15275,14 @@ if(EN_PLAT)window.__plReg=(function(){
   const mom=()=>{const n=Math.floor(Date.now()/1000);return VN.dia==null&&VN.min==null?n:(VN.dia==null?hoyB():VN.dia)+60*(VN.min==null?Math.floor((n-hoyB())/60):VN.min);};
   const diaDe=t=>Math.floor((t-BOG)/86400)*86400+BOG;
   const pideN=(q,t,z)=>{try{return NOTAM[q]?NOTAM[q](t,z):[];}catch(e){return [];}};
-  function conjunto(t){ /* lo vigente en el momento t */
-    const z=t+366*86400,de=(k,q)=>pideN(k,t,z).filter(x=>!(x.ini>t)).map(x=>({...x,q,fin:x.fin>=z?0:x.fin})); /* se mira a un año solo para saber hasta cuándo va */
+  /* v185: a los NOTAM se suman los cierres del operador (30b), que cuentan aunque los NOTAM estén desactivados */
+  const pideO=(q,t,z)=>{try{return ROPER[q]?ROPER[q](t,z):[];}catch(e){return [];}};
+  function conjunto(t,sinN){ /* lo vigente en el momento t */
+    const z=t+366*86400,de=(k,q)=>[...(sinN?[]:pideN(k,t,z)),...pideO(k,t,z)].filter(x=>!(x.ini>t)).map(x=>({...x,q,fin:x.fin>=z?0:x.fin})); /* se mira a un año solo para saber hasta cuándo va */
     const l=[...de('calles','c'),...de('spots','s'),...de('pistas','r'),...de('psns','p')];
-    const s=JSON.stringify(l.map(x=>[x.num,x.q,x.ref,x.max,x.tramo,x.fin]));if(CJ.has(s))return CJ.get(s);
-    const J=[];for(const x of l.filter(x=>x.q==='c'||x.q==='s')){const y=J.find(w=>w.num===x.num&&w.q===x.q&&w.max===x.max&&String(w.tramo)===String(x.tramo));if(y){if(!y.refs.includes(x.ref))y.refs.push(x.ref);}else J.push({...x,refs:[x.ref]});}
-    const X={id:CJ.size+1,pis:l.filter(x=>x.q==='r'&&x.efecto==='cerrada'),psn:l.filter(x=>x.q==='p'),not:J.map(x=>{const b={id:`n:${x.num}:${x.q}${x.refs.join()}`,f:'notam',num:x.num,n:x.texto,fin:x.fin};
+    const s=JSON.stringify(l.map(x=>[x.num,x.oper,x.texto,x.q,x.ref,x.max,x.tramo,x.fin]));if(CJ.has(s))return CJ.get(s);
+    const J=[];for(const x of l.filter(x=>x.q==='c'||x.q==='s')){const y=J.find(w=>w.num===x.num&&w.oper===x.oper&&w.q===x.q&&w.max===x.max&&String(w.tramo)===String(x.tramo));if(y){if(!y.refs.includes(x.ref))y.refs.push(x.ref);}else J.push({...x,refs:[x.ref]});}
+    const X={id:CJ.size+1,pis:l.filter(x=>x.q==='r'&&x.efecto==='cerrada'),psn:l.filter(x=>x.q==='p'),not:J.map(x=>{const b=x.oper?{id:`o:${x.oper}:${x.q}`,f:'oper',fn:'Restricciones del operador',n:x.texto,fin:x.fin}:{id:`n:${x.num}:${x.q}${x.refs.join()}`,f:'notam',num:x.num,n:x.texto,fin:x.fin};
       if(x.max==null)return{...b,k:'nota',[x.q]:x.refs};
       const r=x.q==='c'?{...b,k:'calle',c:x.refs,max:x.max}:{...b,k:'spot',s:x.refs,max:x.max};
       if(x.q==='c'&&x.max==='')r.duro=1;if(Array.isArray(x.tramo)&&x.tramo.length===2)r.e=x.tramo.map(z=>/^\d/.test(z)?'PSN '+z:z);return r;})};
@@ -15070,15 +15292,15 @@ if(EN_PLAT)window.__plReg=(function(){
     /* un día pasado usa la lista que había ese día, si se guardó */
     if(N&&N.vista&&N.deDia){const v=d<hoyB()?N.deDia(d+86400):null;if(v!==N.viendo)N.vista(v);}
     let T=null;try{T=N&&N.todos?N.todos():null;}catch(e){}
-    if(!FRK||FRK[0]!==N||FRK[1]!==T||FRK[2]!==d||FRK[3]!==VN.on){
-      const c=new Set([d,d+86400]);if(VN.on)for(const q of ['calles','spots','pistas','psns'])for(const x of pideN(q,d,d+86400))for(const v of [x.ini,x.fin])if(v>d&&v<d+86400)c.add(v);
+    if(!FRK||FRK[0]!==N||FRK[1]!==T||FRK[2]!==d||FRK[3]!==VN.on||FRK[4]!==MANT_VER){
+      const c=new Set([d,d+86400]);for(const q of ['calles','spots','pistas','psns'])for(const x of [...(VN.on?pideN(q,d,d+86400):[]),...pideO(q,d,d+86400)])for(const v of [x.ini,x.fin])if(v>d&&v<d+86400)c.add(v);
       const o=[...c].sort((a,b)=>a-b);FR=[];
-      for(let i=1;i<o.length;i++){const X=VN.on?conjunto(o[i-1]):NADA,u=FR[FR.length-1];if(u&&u.X===X)u.b=o[i];else FR.push({a:o[i-1],b:o[i],X});}
-      FRK=[N,T,d,VN.on];}
+      for(let i=1;i<o.length;i++){const X=conjunto(o[i-1],!VN.on),u=FR[FR.length-1];if(u&&u.X===X)u.b=o[i];else FR.push({a:o[i-1],b:o[i],X});}
+      FRK=[N,T,d,VN.on,MANT_VER];}
     CUR=franja(t).X;}
   const franja=t=>FR.find(f=>f.a<=t&&t<f.b)||{X:NADA};
-  /* hace `fn` con lo vigente en otra franja (X; null = sin NOTAM) y vuelve a lo que se está mirando */
-  function con(X,fn){const a=CUR;CUR=X||NADA;try{return fn();}finally{CUR=a;}}
+  /* hace `fn` con lo vigente en otra franja (X; null = sin NOTAM, solo lo del operador) y vuelve a lo que se está mirando */
+  function con(X,fn){const a=CUR;CUR=X||conjunto(mom(),true);try{return fn();}finally{CUR=a;}}
   const aHora=(s,fn)=>con(FR.length?franja(FR[0].a+Math.max(0,Math.min(86399,s))).X:CUR,fn);
   const fDia=t=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',weekday:'short',day:'numeric',month:'short'}).format(new Date(t*1000)).replace(/[.,]/g,'');
   const fHora=t=>new Date((t-BOG)*1000).toISOString().slice(11,16);
@@ -15091,8 +15313,8 @@ if(EN_PLAT)window.__plReg=(function(){
     if(!VN.on)return '';const t=mom(),x=pideN('pistas',t,t+7*86400).find(x=>x.efecto==='cerrada'&&!(x.ini>t)&&x.ref.split('/').includes(rw));
     return x?`<div class="pl-aviso">⛔ La pista ${esc(x.ref)} está cerrada ${cuando()}${hastaH(t,x.fin)}, hora de Bogotá (${ntA(x.num)}). Elige la otra.</div>`:'';}
   const pistaNo=rw=>CUR.pis.some(x=>x.ref.split('/').includes(rw));
-  const psnAviso=ids=>CUR.psn.filter(x=>ids.includes(x.ref)).map(x=>`<div class="pl-aviso">${x.efecto==='cerrada'?'⛔':'⚠️'} La PSN ${esc(x.ref)} ${x.efecto==='cerrada'?'está cerrada':'tiene un límite'} ${cuando()}${hastaH(mom(),x.fin)} (${ntA(x.num)}).${x.efecto==='cerrada'?'':' '+esc(x.texto)}</div>`).join('');
-  const cierres=()=>{const l=act().filter(r=>r.f==='notam'&&r.max==='');return l.length?` Cerrado ${cuando()} por NOTAM: `+l.map(r=>`${esc(frase(r).replace(/: cerrad[ao]s?\.$/,''))} (${ntA(r.num)})`).join('; ')+'.':'';};
+  const psnAviso=ids=>CUR.psn.filter(x=>ids.includes(x.ref)).map(x=>`<div class="pl-aviso">${x.efecto==='cerrada'?'⛔':'⚠️'} La PSN ${esc(x.ref)} ${x.efecto==='cerrada'?'está cerrada':'tiene un límite'} ${cuando()}${hastaH(mom(),x.fin)} (${x.oper?'restricción del operador: '+esc(x.texto):ntA(x.num)}).${x.efecto==='cerrada'||x.oper?'':' '+esc(x.texto)}</div>`).join('');
+  const cierres=()=>{const l=act().filter(r=>(r.f==='notam'||r.f==='oper')&&r.max==='');return l.length?` Cerrado ${cuando()}: `+l.map(r=>`${esc(frase(r).replace(/: cerrad[ao]s?\.$/,''))} (${r.num?ntA(r.num):'del operador'})`).join('; ')+'.':'';};
   const nivel=r=>r.f==='notam'?0:r.edit||!r.f||!FU[r.f]?3:FU[r.f].r;
   const todas=()=>[...CUR.not,...U.mias,...DAT.reglas.map(r=>U.ed[r.id]?{...U.ed[r.id],id:r.id,edit:1}:r)];
   const activa=r=>!U.off.includes(r.id);
@@ -15164,7 +15386,7 @@ if(EN_PLAT)window.__plReg=(function(){
       else if(q.k==='par'&&sal&&tiene(q.p,sal))o.push(q);
       else if(q.k==='uso'&&((spot&&(tiene(q.s,spot)||tiene(q.vs,spot)))||[sal,ent].some(p=>p&&tiene(q.vp,p))||toca(q)))o.push(q);
       else if(q.k==='ocupa'&&!q.rem&&([sal,ent].some(p=>p&&(tiene(q.p,p)||tiene(q.vp,p)))||toca(q)))o.push(q);
-      else if(q.k==='nota'&&((spot&&tiene(q.s,spot))||[sal,ent].some(p=>p&&tiene(q.p,p))||(q.c&&q.f==='notam'&&q.c.some(c=>cs.has(c)))))o.push(q);
+      else if(q.k==='nota'&&((spot&&tiene(q.s,spot))||[sal,ent].some(p=>p&&tiene(q.p,p))||(q.c&&(q.f==='notam'||q.f==='oper')&&q.c.some(c=>cs.has(c)))))o.push(q);
     }
     return o.sort((a,b)=>nivel(a)-nivel(b));}
 
@@ -15196,6 +15418,7 @@ if(EN_PLAT)window.__plReg=(function(){
   const fuente=r=>sello(r)+origen(r);
   function origen(r){
     if(r.f==='notam')return `<a href="../notam/">${esc(r.num)}</a>${hasta(r.fin)}`;
+    if(r.f==='oper')return `Restricciones del operador${hasta(r.fin)}`;
     if(publicada(r)){const f=FU[r.f];return `<a href="${f.u}" target="_blank" rel="noopener" title="${esc(f.n)}. ${esc(f.f)}. ${esc(f.nota)}">${esc(f.c)}</a>${r.ap?' · '+esc(r.ap):''}`;}
     return `<b class="plr-sup">${r.edit?'Cambiada por ti':'Agregada por ti'}</b> · ${r.fn?esc(r.fn):'supuesto, sin fuente'}`;}
 
@@ -15205,15 +15428,15 @@ if(EN_PLAT)window.__plReg=(function(){
   const GR=[['calle','Calles de rodaje'],['spot','Spots'],['uso','Cuando un spot está en uso'],['ocupa','Cuando una PSN está ocupada'],['par','Empujes que no van a la vez'],['rem','Con remolque'],['nota','Otros avisos']];
   const cedida=r=>{const x=CUR.ced.get(r.id);if(!x)return '';const p=x.por,q=p.f==='notam'?'el NOTAM '+p.num:'la '+FU[p.f].c.replace(/,.*/,'');
     return `<small class="plr-ced">${x.todo?'No se aplica: manda '+esc(q):`En ${r.k==='calle'?(x.x.length>1?'las calles ':'la ')+y(x.x):spt(x.x)} manda `+esc(q)}${x.n?'. '+esc(May(x.n)):''}.</small>`;};
-  const tarj=r=>{const on=activa(r),not=r.f==='notam',mia=U.mias.some(x=>x.id===r.id);
+  const tarj=r=>{const on=activa(r),not=r.f==='notam'||r.f==='oper',mia=U.mias.some(x=>x.id===r.id);
     return `<div class="plr-it${on?'':' off'}${VE===r.id?' ve':''}"><button class="plr-tx" data-ver="${r.id}"><b>${esc(frase(r))}</b>${r.n&&r.k!=='nota'?`<small>${esc(r.n)}</small>`:''}${r.k==='calle'&&r.max&&r.duro?'<small>Por ahí no se traza la ruta.</small>':''}${on?cedida(r):''}</button>
-      <div class="plr-pie"><small>${fuente(r)}</small><span><button data-on="${r.id}" aria-pressed="${on}">${on?'✓ Activa':'Apagada'}</button>${not?'':`<button data-ed="${r.id}">Editar</button>`}${mia?`<button data-del="${r.id}">Quitar</button>`:r.edit?`<button data-res="${r.id}">Restaurar</button>`:''}</span></div></div>`;};
+      <div class="plr-pie"><small>${fuente(r)}</small><span>${r.f==='oper'?'<button data-oper>Cambiar</button>':`<button data-on="${r.id}" aria-pressed="${on}">${on?'✓ Activa':'Apagada'}</button>`}${not?'':`<button data-ed="${r.id}">Editar</button>`}${mia?`<button data-del="${r.id}">Quitar</button>`:r.edit?`<button data-res="${r.id}">Restaurar</button>`:''}</span></div></div>`;};
   function pinta(){
     act();
     const L=todas(),[t,x]=FIL?FIL.split(':'):[],V=L.filter(r=>!t||usa(r,t,x)),off=L.filter(r=>!activa(r)).length;
     const h=`<div class="plr-top"><button class="pl-b" data-nueva>➕ Agregar restricción</button>${off||U.mias.length||Object.keys(U.ed).length?'<button class="pl-b" data-todas>Restaurar las publicadas</button>':''}</div>
       ${FO?form():''}
-      <p class="plr-nota plr-ord">Si dos fuentes se contradicen, manda la primera: ${[0,1,2].map(i=>`<span class="plr-f f${i}">${PES[i][0]}</span>`).join(' › ')}. Las tuyas se aplican siempre.${window.NOTAM?` ${!VN.on?'Los NOTAM están desactivados':CUR.not.length?CUR.not.length+(CUR.not.length>1?' vienen':' viene')+' de NOTAM vigentes '+cuando():'No hay NOTAM vigentes '+cuando()+' sobre calles o spots'}. ${listaDe()}<a href="../notam/">Ver los NOTAM</a>`:' Los NOTAM todavía no están conectados a esta página.'}</p>
+      <p class="plr-nota plr-ord">Si dos fuentes se contradicen, manda la primera: ${[0,1,2].map(i=>`<span class="plr-f f${i}">${PES[i][0]}</span>`).join(' › ')}. Las tuyas se aplican siempre.${window.NOTAM?` ${!VN.on?'Los NOTAM están desactivados':CUR.not.some(r=>r.num)?(q=>q+(q>1?' vienen':' viene'))(CUR.not.filter(r=>r.num).length)+' de NOTAM vigentes '+cuando():'No hay NOTAM vigentes '+cuando()+' sobre calles o spots'}. ${listaDe()}<a href="../notam/">Ver los NOTAM</a>`:' Los NOTAM todavía no están conectados a esta página.'}</p>
       <p class="plr-nota">${L.length-off} activas de ${L.length}. Se aplican a las rutas y a la simulación. ${t?`Filtradas por <b>${{c:'calle',s:'spot',p:'PSN'}[t]} ${esc(x)}</b> <button class="pl-b" data-quitaf>✕ Ver todas</button>`:'Toca una PSN o un spot en el mapa para ver solo las suyas.'}</p>
       ${GR.map(([k,n])=>{const l=V.filter(r=>r.k===k).sort((a,b)=>nivel(a)-nivel(b));return l.length?`<div class="pl-sub">${n}</div>${l.map(tarj).join('')}`:'';}).join('')||'<p class="pl-vacio">No hay restricciones para esto.</p>'}
       <small class="lp-note tv-nota">Fuentes: ${Object.values(FU).map(f=>`<a href="${f.u}" target="_blank" rel="noopener">${esc(f.n)}</a> (${esc(f.f)}). ${esc(f.nota)}`).join(' ')} Pueden faltar restricciones temporales: revisa los NOTAM. Lo que agregues o cambies queda en este equipo, viaja con la copia que descargas y se marca como supuesto si no le pones fuente.</small>`;
@@ -15265,7 +15488,8 @@ if(EN_PLAT)window.__plReg=(function(){
   box.addEventListener('change',e=>{const k=e.target.dataset.r;if(k==='k'||k==='vc')pinta();});
   box.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;e.stopPropagation();const d=b.dataset;
-    if('nueva' in d){FO={k:'calle',max:'C'};pinta();}
+    if('oper' in d){window.__oper&&__oper.abre();}
+    else if('nueva' in d){FO={k:'calle',max:'C'};pinta();}
     else if('cancela' in d){FO=null;pinta();}
     else if('guarda' in d){const q=lee();if(q.err){toast(q.err,true);return;}
       const id=FO.id;if(!id){q.r.id='m'+Date.now().toString(36);U.mias.unshift(q.r);VE=q.r.id;}
@@ -15567,7 +15791,7 @@ if(EN_PLAT)(function(){
     let o;if(ST.modo==='lleg')o=llegada();else{const l=opciones();o=l.find(x=>x.s===ST.elige)||l[0];}
     if(!o)return null;const rw=ST.modo==='lleg'?ST.rwyL:ST.modo==='sal'?ST.rwy:'';
     return{m:o.r?o.r.m+(ST.modo==='lleg'?entrada(ST.psn).m:ST.modo==='tras'?entrada(ST.dest).m:0):null,c:o.r?calles(o.r).join(' · '):'',s:o.s||'',pis:!!rw&&RG.pistaNo(rw),
-      psn:X?X.psn.some(x=>x.efecto==='cerrada'&&(x.ref===ST.psn||(ST.modo==='tras'&&x.ref===ST.dest))):false,mal:o.mal.some(r=>r.f==='notam'&&!r.max)};});}
+      psn:X?X.psn.some(x=>x.efecto==='cerrada'&&(x.ref===ST.psn||(ST.modo==='tras'&&x.ref===ST.dest))):false,mal:o.mal.some(r=>(r.f==='notam'||r.f==='oper')&&!r.max)};});}
   function cambioHtml(){
     if(!RG.VN.on)return '<div class="pl-aviso">⚠️ <b>Sin NOTAM.</b> Esta ruta no tiene en cuenta lo que esté cerrado o limitado por NOTAM.</div>';
     const a=mide(RG.X),b=mide(null);if(!a||!b||a.m===null||b.m===null||(a.c===b.c&&a.s===b.s))return '';
@@ -15762,7 +15986,7 @@ if(EN_PLAT)window.__platNot=(function(){
   box.innerHTML=`<div class="pln-top"><b>📋 NOTAM</b><button class="pl-b" id="plnYa">Volver a ahora</button><button id="plnOn" role="switch"></button></div>
     <p class="pln-viejo" id="plnViejo" hidden></p><div id="plnSi"><div class="pl-dos"><label class="pl-sel">Día<input type="date" id="plnDia"></label><label class="pl-sel" id="plnHL">Hora de Bogotá<input type="time" id="plnHora"></label></div>
     <details id="plnDet"><summary id="plnAh"></summary><div id="plnFr"></div><small class="lp-note" id="plnLis"></small></details></div>
-    <p class="plr-nota" id="plnNo">Las rutas, los avisos y los tiempos de abajo no tienen en cuenta los NOTAM.</p>`;
+    <p class="plr-nota" id="plnNo">Las rutas, los avisos y los tiempos de abajo no tienen en cuenta los NOTAM. Los cierres del operador sí.</p>`;
   $('plnDet').open=!matchMedia('(max-width:700px),(max-height:500px)').matches; /* en pantallas pequeñas, solo el resumen */
   const iso=t=>new Date((t-18000)*1000).toISOString().slice(0,10);
   const y=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1];
@@ -16809,16 +17033,18 @@ if(PAGINA==='sim')window.__tray=(function(){
     for(const o of O){const z=EST.get(o.k==='T'?o.desde:o.est);if(o.k!=='L'&&z){z.o=o;}const y=EST.get(o.est);if(y&&(o.k==='L'||o.k==='T')){y.a=Infinity;y.l=o;}}
     /* si en su PSN no cabe con los vecinos que ya hay, el avión que llega va a la PSN libre más cercana que lo admita */
     const MOVI=[];
+    /* v185: la PSN cerrada por el operador o por NOTAM en ese rato no recibe a nadie */
+    const D0=(__plReg.franjas[0]||{}).a||0,cerrada=(i,a,b,cat)=>!!D0&&mantFuera(i,D0+Math.max(0,a),D0+Math.min(b,86400),cat,false);
     function reubica(o,z){
       const q=z.s.q,b0=base(o.psn),fin1=z.o?z.o.t+1800:Infinity,ini=o.t-300;if(o.probo===undefined)o.probo=new Set([o.psn]);if(o.probo.size>24||/^G/.test(o.psn))return false;
       const L=M.LISTA.filter(i=>!o.probo.has(i)&&!/^G/.test(i)&&/^E/.test(i)===/^E/.test(o.psn)&&psnVa(i,o.cat||'C',o.mod,esCarga({cs:o.v,vuelo:o.v}))).map(i=>[hip(base(i).x-b0.x,base(i).y-b0.y),i]).sort((a,b)=>a[0]-b[0]);
-      for(const [,i] of L){const s=SITIO(i,q);let ok=!choca2(s);
+      for(const [,i] of L){const s=SITIO(i,q);let ok=!choca2(s)&&!cerrada(i,ini,fin1,o.cat||'C');
         for(const id in PS){if(!ok)break;for(const y of PS[id]){if(y===z)continue;const a=y.a===Infinity?(y.l&&!y.l.nada?y.l.t:Infinity):y.a,b=y.b<Infinity?y.b:y.o?y.o.t+1500:Infinity;if(a>=fin1||b<=ini)continue;if(id===i||(hip(y.s.x-s.x,y.s.y-s.y)<q.r+y.s.q.r&&sepa(y.s.c,s.c)<3)){ok=false;break;}}}
         if(!ok)continue;const de=o.de0||o.psn;PS[z.psn]=PS[z.psn].filter(y=>y!==z);z.psn=i;z.s=s;(PS[i]=PS[i]||[]).push(z);o.probo.add(i);o.de0=de;o.psn=i;if(z.o)z.o.psn=i;return true;}
       return false;}
     for(const e of MUDA){const z=EST.get(e),q=z.s.q,b0=base('62'),ini=z.l?z.l.t-300:-1,fin1=z.o?z.o.t+1800:Infinity;let bien=null;
       const L=M.LISTA.filter(i=>!/^G/.test(i)&&psnVa(i,e.cat||'C',e.modelo,e.z==='carga')).map(i=>[hip(base(i).x-b0.x,base(i).y-b0.y)+(/^E/.test(i)?9e3:0),i]).concat(['G3','G4','G5','G7','G8','G9'].filter(i=>P[i]&&M.cabe(i,e.cat||'C')).map((i,n)=>[2e4+n,i])).sort((a,b)=>a[0]-b[0]);
-      for(const [,i] of L){const s=SITIO(i,q);let ok=!choca2(s);for(const id in PS){if(!ok)break;for(const y of PS[id]){if(y===z)continue;const a=y.a===Infinity?(y.l?y.l.t:Infinity):y.a,b=y.o?y.o.t+1500:Infinity;if(a>=fin1||b<=ini)continue;if(id===i||(hip(y.s.x-s.x,y.s.y-s.y)<q.r+y.s.q.r&&sepa(y.s.c,s.c)<3)){ok=false;break;}}}if(ok){bien={i,s};break;}}
+      for(const [,i] of L){const s=SITIO(i,q);let ok=!choca2(s)&&!cerrada(i,ini,fin1,e.cat||'C');for(const id in PS){if(!ok)break;for(const y of PS[id]){if(y===z)continue;const a=y.a===Infinity?(y.l?y.l.t:Infinity):y.a,b=y.o?y.o.t+1500:Infinity;if(a>=fin1||b<=ini)continue;if(id===i||(hip(y.s.x-s.x,y.s.y-s.y)<q.r+y.s.q.r&&sepa(y.s.c,s.c)<3)){ok=false;break;}}}if(ok){bien={i,s};break;}}
       if(!bien&&z.psn==='G6')continue;PS[z.psn]=PS[z.psn].filter(y=>y!==z);if(!bien){z.a=Infinity;for(const o of [z.l,z.o])if(o){o.nada=1;SIN.push(o);}continue;}
       const de=z.psn;z.psn=bien.i;z.s=bien.s;(PS[bien.i]=PS[bien.i]||[]).push(z);for(const o of [z.l,z.o])if(o){o.de0=o.de0||de;o.psn=bien.i;}}
     const cola=O.filter(o=>!o.nada).map(o=>({o,k:o.t+(o.k==='L'?-60:0),n:0})),sube=()=>cola.sort((a,b)=>b.k-a.k);sube();
@@ -18013,19 +18239,19 @@ if(PAGINA==='notam')(function(){
 })();
 /* ===== v140: qué pide la clave de edición (src/clave.js) =====
    Va de penúltimo, cuando ya existen todos los botones.  Pide clave todo lo que
-   crea, cambia o quita una restricción o un cierre (v141: también mantenimientos, calles cerradas y la
+   crea, cambia o quita una restricción o un cierre (v185: y las restricciones del operador, también al cargarlas o quitarlas en 54-cargar.js; v141: también mantenimientos, calles cerradas y la
    ubicación a mano de un NOTAM).  Libres: ver, apariencia, simulaciones, cargar la lista de NOTAM y el
    tablero de salidas.  Si agregas algo que cambie reglas, cierres, mapa, spots o textos, súmalo aquí.
    CLAVE_NIVEL: súbelo aquí y en src/pwa/sw.js si se protege algo nuevo, para que las pestañas que
    quedaron abiertas con la versión anterior se recarguen una vez. */
-var CLAVE_NIVEL=2;
+var CLAVE_NIVEL=3;
 if(PAGINA){
   CLAVE.protege('#openRules,#zrules,#rulesEd,#reFormBg','Aquí se cambian las restricciones entre posiciones.','#openRules,#modoLista [data-m=edit],#edTextos');
   CLAVE.protege('#dvAct','Esto reemplaza las reglas y posiciones guardadas en este equipo.');
   CLAVE.protege('#plEd [data-ed],#plEdQuita','Aquí se corrigen los spots de cada posición.','#plEdTit');
   CLAVE.protege(['nueva','guarda','todas','on','ed','res','del'].map(k=>'#plReg [data-'+k+']').join(),'Aquí se cambian los límites de calles y spots.','#plReg [data-nueva]');
   CLAVE.protege('#plCerr [data-cerr]','Aquí se cierran y se abren calles de rodaje.','#plCerrTit');
-  CLAVE.protege('.mant-in [data-a]:not([data-a=ver]):not([data-a=no]),.mant-in [data-k],.mant-in [data-alc]','Los mantenimientos cierran o limitan posiciones.','.mant-in [data-a=nueva]');
+  CLAVE.protege('.mant-in [data-a]:not([data-a=ver]):not([data-a=no]),.mant-in [data-k],.mant-in [data-alc],.mant-in [data-tm]','Aquí se cierran o se limitan partes del aeropuerto.','.mant-in [data-a=nueva]');
   CLAVE.protege('#ntPanel [data-ubi],#ntPanel [data-ubq]','Ubicar un NOTAM a mano cambia qué queda cerrado o limitado.');
   /* herramientas de Edición: en las demás páginas están escondidas, y aquí cubren una sesión vencida */
   CLAVE.protege('#zmove,#zedit,#resetL,#openShapes,#edBox button,#edBox input,#ed-locales,#locDlg button,#locDlg input,#locDlg select','Aquí se cambia la organización del mapa.');
@@ -20268,7 +20494,7 @@ if(PAGINA==='sim')window.__simXp=(function(){
       if(!M.cabe(ps.id,cat))di(`La PSN ${ps.id} admite hasta categoría ${P[ps.id].max} y tu avión es ${cat}.`,'mal');
       if(CE.has(ps.id))di(`La PSN ${ps.id} está cerrada porque hay avión en la ${CE.get(ps.id).join(' y la ')}.`,'mal');
       const oc=L.find(a=>a.park&&a.psn===ps.id);if(oc)di(`A esta hora la ocupa ${oc.v||'otro avión'}.`,'mal');
-      RG.aHora(V.T,()=>RG.X.psn.filter(x=>x.ref===ps.id&&x.efecto==='cerrada')).forEach(x=>di(`PSN cerrada por NOTAM ${x.num}.`,'mal'));}
+      RG.aHora(V.T,()=>RG.X.psn.filter(x=>x.ref===ps.id&&x.efecto==='cerrada')).forEach(x=>di(x.oper?`PSN cerrada por el operador: ${x.texto}.`:`PSN cerrada por NOTAM ${x.num}.`,'mal'));}
     else if(pi)di(`Estás en la pista ${pi.join('/')}.`,'');
     else if(ca&&ca.d<30){di(`Vas por la calle ${ca.ref}.`,'');
       for(const r of RG.aHora(V.T,()=>RG.ctx(cat,false,[]).m.get(ca.u)||[]))di(RG.frase(r),'mal');}
@@ -20399,7 +20625,7 @@ if(PAGINA==='sim')window.__clima3d=(function(){
    Un solo botón (Menú de cada sección, menú de inicio y Ocupación) para cualquier archivo con información:
    Excel, CSV, PDF, texto o JSON.  Lee (ARCH, 42d-leer-archivos.js), dice qué encontró y, al confirmar, lo guarda:
    - vuelos (itinerario, PSN asignadas, traslados) -> PERVUE y CG (42e-mezcla-archivos.js); sus salas, a 36-salas-hist.js;
-   - NOTAM -> NOTAM.guarda;   - tablero de salidas -> psn_v103_tablero;   - aviones parqueados (ADS-B) -> VIVO.op.
+   - restricciones del operador -> ROPER.suma (30b), con la clave de edición;   - NOTAM -> NOTAM.guarda;   - tablero de salidas -> psn_v103_tablero;   - aviones parqueados (ADS-B) -> VIVO.op.
    Nada se guarda hasta tocar «Cargar».  Todo queda en este navegador.  Se abre con window.__cargar.abre() o con #cargar. */
 (function(){
   const KCOL='psn_v165_cols',TK='psn_v103_tablero',hoy=()=>perISO(Date.now()/1000);
@@ -20446,7 +20672,9 @@ if(PAGINA==='sim')window.__clima3d=(function(){
         if(Array.isArray(j.lista)&&j.lista[0]&&j.lista[0].e)throw Error('ya es una lista de NOTAM de la aplicación: carga el PDF de la Aerocivil');
         const t=ARCH.deJson(j);a.hojas=t?[{n:'',f:t}]:[];}
       if(a.txt&&!/^\s*</.test(a.txt)&&RNOT.test(a.txt)&&NOTAM.lista(a.txt).lista.length)return[{k:'notam',nombre,txt:a.txt}];
-      for(const h of a.hojas||[]){const t=NOTAM.deHoja(h.f);
+      for(const h of a.hojas||[]){
+        const op=ROPER.deTabla(h.f,nombre+(h.n?' · '+h.n:''));if(op){o.push({k:'oper',nombre,hoja:h.n,L:op.L,av:op.mal,...(op.L.length?{}:{mal:'No quedó ninguna restricción para cargar.'})});continue;}
+        const t=NOTAM.deHoja(h.f);
         if(RNOT.test(t)){const r=NOTAM.lista(t);if(r.lista.length){o.push({k:'notam',nombre,hoja:h.n,txt:t});continue;}}
         const it=deHoja(nombre,h);if(it)o.push(it);}
       if(!o.length&&a.txt){
@@ -20463,7 +20691,7 @@ if(PAGINA==='sim')window.__clima3d=(function(){
     ocupado=false;pinta();const c=Q('#cgLista').firstElementChild;if(c)c.scrollIntoView({block:'nearest'});}
 
   /* ---------- pantalla ---------- */
-  const TIT={vuelos:'✈️ Vuelos',notam:'📢 NOTAM',tablero:'🛫 Tablero de salidas',aviones:'📡 Aviones parqueados',no:'⚠️ No se pudo leer'};
+  const TIT={vuelos:'✈️ Vuelos',oper:'🚧 Restricciones del operador',notam:'📢 NOTAM',tablero:'🛫 Tablero de salidas',aviones:'📡 Aviones parqueados',no:'⚠️ No se pudo leer'};
   function ejemplo(y){const dd=y.k==='R'&&perISO(y.ti)!==perISO(y.to),hh=t=>perHMde(t)+(dd?' del '+perFecha(t):'');
     const p=x=>x?' en la PSN '+x:'',s=y.p?', sala '+y.p:'';
     if(y.k==='T')return y.mat+' pasa'+(y.po?' de la '+y.po:'')+' a la '+y.psn+' a las '+hh(y.tt);
@@ -20482,6 +20710,9 @@ if(PAGINA==='sim')window.__clima3d=(function(){
       if(it.malas.length)h+='<p class="cg-av">'+pl(it.malas.length,'fila no se tomó','filas no se tomaron')+' por falta de vuelo u hora: '+lst(it.malas,8)+'.</p>';
       if(it.sinPsn.length)h+='<p class="cg-av">Estas PSN no existen en el mapa y se dejaron vacías: '+lst(it.sinPsn,10)+'.</p>';
       if(it.raro.length)h+='<p class="cg-av">'+pl(it.raro.length,'vuelo trae','vuelos traen')+' una PSN que no va con tus reglas de asignación: '+lst(it.raro,5)+'. Se respeta la del archivo.</p>';
+    }else if(it.k==='oper'){
+      if(!it.mal)h+='<p><b>'+pl(it.L.length,'restricción','restricciones')+'</b></p><ul class="cg-ej">'+it.L.slice(0,5).map(r=>'<li>'+esc((ROPER.lugar(r)||(r.alc==='zona'?'Sector '+r.lista:(r.alc==='sala'?'Sala ':'PSN ')+r.lista))+': '+MANT_EF_CORTO[r.ef]+(r.ef==='maxcat'?' hasta '+r.max:'')+', '+mantCuando(r))+'</li>').join('')+(it.L.length>5?'<li>y '+(it.L.length-5)+' más</li>':'')+'</ul>';
+      if(it.av.length)h+='<p class="cg-av">'+it.av.slice(0,8).map(esc).join('<br>')+(it.av.length>8?'<br>y '+(it.av.length-8)+' avisos más':'')+'</p>';
     }else if(it.k==='aviones'){if(!it.mal)h+='<p><b>'+pl(it.L.length,'avión','aviones')+'</b><br><small>Se cruzan con los datos en vivo, como los de OPAIN.</small></p>';}
     else if(it.k==='tablero')h+='<p><b>'+pl(TBL.tvfAgrupa(it.L).length,'salida','salidas')+'</b> de hoy<br><small>'+it.L.filter(x=>x.s).length+' con sala.</small></p>';
     if(it.mal)h+='<p class="cg-av">'+esc(it.mal[0].toUpperCase()+it.mal.slice(1))+(/[.:)]$/.test(it.mal)?'':'.')+'</p>';
@@ -20510,6 +20741,7 @@ if(PAGINA==='sim')window.__clima3d=(function(){
     const L=[],ds=Object.keys(CG.dias).sort(),tb=lee(TK,null),nm=NOTAM.estado().mio,ar=(PERFILES||[]).filter(f=>f.cg).map(f=>f.n);
     if(cgUsa())L.push(['vuelos','✈️ '+pl(PERVUE.length,'fila de vuelos','filas de vuelos')+', '+rg(ds[0],ds[ds.length-1]),[...new Set(ar)].join(', ').slice(0,160)]);
     else if(PERVUE&&PERVUE.length)L.push(['vuelos','✈️ '+pl(PERVUE.length,'fila de vuelos','filas de vuelos'),'Solo se usan en el análisis de un periodo, en Ocupación. Vuelve a cargarlas aquí para verlas en todas las secciones.']);
+    const op=MANT.filter(r=>r.arch).length;if(op)L.push(['oper','🚧 '+pl(op,'restricción','restricciones')+' del operador',[...new Set(MANT.filter(r=>r.arch).map(r=>r.arch))].join(', ')]);
     if(nm)L.push(['notam','📢 '+pl(nm.lista.length,'NOTAM cargado por ti','NOTAM cargados por ti'),nm.fuente]);
     if(tb&&tb.filas)L.push(['tablero','🛫 '+pl(TBL.tvfAgrupa(tb.filas).length,'salida','salidas')+' del tablero','Del '+fvLarga(tb.t)]);
     if(VIVO.op&&VIVO.op.length)L.push(['aviones','📡 '+pl(VIVO.op.length,'avión parqueado','aviones parqueados'),VIVO.opNom]);
@@ -20552,12 +20784,14 @@ if(PAGINA==='sim')window.__clima3d=(function(){
     const v=()=>{try{semrRefresca();}catch(e){}};if(SEMR.j)v();else semrTrae(true).then(v);}
   function guarda(){
     const B=buenos(),h=[],ir=[],mal=[];
-    const v=B.filter(x=>x.k==='vuelos'),n=B.filter(x=>x.k==='notam'),t=B.filter(x=>x.k==='tablero'),a=B.filter(x=>x.k==='aviones');let hecho=new Set();
+    const v=B.filter(x=>x.k==='vuelos'),n=B.filter(x=>x.k==='notam'),t=B.filter(x=>x.k==='tablero'),a=B.filter(x=>x.k==='aviones'),op=B.filter(x=>x.k==='oper');let hecho=new Set();
     /* se recuerdan las columnas corregidas a mano */
     const K=lee(KCOL,{});let ck=0;for(const x of B)if(x.T&&x.mano){K[ARCH.firma(x.T.cab)]=x.T.cam;ck=1;}
     if(ck)try{localStorage.setItem(KCOL,JSON.stringify(Object.fromEntries(Object.entries(K).slice(-30))));}catch(e){}
     if(v.length)try{const r=ponVuelos(v);h.push('<b>'+pl(r.n,'fila de vuelos','filas de vuelos')+'</b> del '+rg(r.ds[0],r.ds[r.ds.length-1])+(r.rep?' ('+r.rep+' ya estaban)':'')+'.');v.forEach(x=>hecho.add(x));
       ir.push(['sim','','🎮 Simulación 3D'],r.ds.includes(hoy())?['linea','hoy','⏱️ Línea del tiempo']:['linea','per=0','⏱️ Línea del tiempo'],['ocu','periodo','🛩️ Análisis de ocupación'],['plat','','🛞 Plataforma']);if(r.ds.some(d=>Math.abs(perMedianoche(d)-perMedianoche(hoy()))<=86400))ir.push(['turno','','🧭 Centro de turno']);}catch(e){mal.push(e.message);}
+    if(op.length)try{const r=ROPER.suma(op.flatMap(x=>x.L));h.push('<b>'+pl(r.n,'restricción','restricciones')+'</b> del operador'+(r.rep?' ('+r.rep+' ya estaban)':'')+(r.q?', en lugar de '+(r.q===1?'la que venía':'las '+r.q+' que venían')+' del mismo archivo':'')+'.');
+      ir.push(PAGINA==='restr'?['oper','','🚧 Ver la lista']:['restr','propias','🚧 Ver la lista']);op.forEach(x=>hecho.add(x));if(EN_PLAT)RECARGA=true;}catch(e){mal.push('Las restricciones no se pudieron guardar en este navegador.');}
     if(n.length)try{const r=NOTAM.lista(n.map(x=>x.txt).join('\n\n')),he=n.reduce((a,x)=>x.hecho&&(!a||x.hecho<a)?x.hecho:a,0),sg=solo&&!r.rep?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
       NOTAM.guarda(r.lista.concat(sg),solo?'solo':'suma',[...new Set(n.map(x=>x.nombre))].join(', '),r.baja,r.act||he,r.act?'':'pdf');
       h.push('<b>'+pl(r.lista.length,'NOTAM','NOTAM')+'</b> de El Dorado.'+(sg.length?' Conservé '+lst(sg.map(x=>x.n),6)+', de una serie que no viene en estos archivos y que sigue vigente.':''));ir.push(['notam','','📢 NOTAM']);n.forEach(x=>hecho.add(x));}catch(e){mal.push('Los NOTAM no se pudieron guardar en este navegador.');}
@@ -20572,19 +20806,20 @@ if(PAGINA==='sim')window.__clima3d=(function(){
   let RECARGA=false; /* la sección abierta leyó sus datos al entrar: al cerrar la ventana se vuelve a abrir con los nuevos */
   function borra(k){
     if(k==='vuelos'){PERVUE=null;PERROT=null;PERCRUCE=null;PERFILES=null;perGuardaFil();perGuardaVue();CG={on:0,ts:0,dia:'',dias:{}};guardaCG();PER.fuente='banco';PER.auto=false;perGuarda();const t=lee(TK,null);if(t&&t.arch)localStorage.removeItem(TK);rehace();if(EN_PLAT||PAGINA==='vivo')RECARGA=true;}
+    else if(k==='oper'){MANT=MANT.filter(r=>!r.arch);mantCambio();if(EN_PLAT)RECARGA=true;}
     else if(k==='notam'){NOTAM.quita();if(PAGINA==='notam')RECARGA=true;}
     else if(k==='tablero'){localStorage.removeItem(TK);if(PAGINA==='vivo')RECARGA=true;}
     else{VIVO.op=null;VIVO.opNom='';vivoGuarda();if(PAGINA==='vivo')RECARGA=true;}
     Q('#cgOk').hidden=true;pinta();toast('Listo, se quitó.');}
-  function va(m,q){if(m===PAGINA||m==='turno'&&PAGINA==='turno'){history.replaceState(null,'',location.pathname+(q?'#'+q:''));location.reload();return;}irPagina(m,q);}
+  function va(m,q){if(m==='oper'){dl.close();__oper.abre();return;}if(m===PAGINA||m==='turno'&&PAGINA==='turno'){history.replaceState(null,'',location.pathname+(q?'#'+q:''));location.reload();return;}irPagina(m,q);}
 
   function arma(){
     dl=document.createElement('dialog');dl.className='cg';dl.setAttribute('aria-labelledby','cgT');
     dl.innerHTML='<div class="cg-cab"><h2 id="cgT">📂 Cargar archivos</h2><button type="button" id="cgX" aria-label="Cerrar">✕</button></div><div class="cg-cu">'+
-      '<label class="cg-z" id="cgZ"><b>Elige los archivos o arrástralos aquí</b><span>Vuelos, PSN asignadas, salas, traslados, NOTAM o tablero de salidas. En Excel, CSV, PDF o texto; puedes elegir varios.</span><input type="file" id="cgF" multiple accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt,.json,.pdf,.html,.htm,application/pdf,text/*"></label>'+
+      '<label class="cg-z" id="cgZ"><b>Elige los archivos o arrástralos aquí</b><span>Vuelos, PSN asignadas, salas, traslados, NOTAM, restricciones del operador o tablero de salidas. En Excel, CSV, PDF o texto; puedes elegir varios.</span><input type="file" id="cgF" multiple accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt,.json,.pdf,.html,.htm,application/pdf,text/*"></label>'+
       '<details class="cg-pg"><summary>Pegar en vez de cargar</summary><textarea id="cgTx" rows="4" aria-label="Datos pegados" placeholder="Pega celdas de Excel con sus títulos, el tablero de salidas o el texto de los NOTAM"></textarea><button type="button" id="cgLee">Leer lo pegado</button></details>'+
       '<div id="cgOk" role="status" hidden></div><ul id="cgLista"></ul><div id="cgPie"></div><div id="cgYa"></div>'+
-      '<p class="cg-no">Los datos quedan solo en este equipo: no se suben a internet. <a href="../ocupacion/plantilla-vuelos.xlsx" download>Descargar una plantilla de Excel</a></p></div>';
+      '<p class="cg-no">Los datos quedan solo en este equipo: no se suben a internet. <a href="../ocupacion/plantilla-vuelos.xlsx" download>Plantilla de vuelos</a> · <a href="../restricciones/plantilla-restricciones.xlsx" download>Plantilla de restricciones</a></p></div>';
     document.body.append(dl);
     const Z=Q('#cgZ');
     Q('#cgF').onchange=e=>{const f=[...e.target.files];e.target.value='';recibe(f);};
@@ -20598,7 +20833,7 @@ if(PAGINA==='sim')window.__clima3d=(function(){
     dl.addEventListener('toggle',e=>{const i=e.target.dataset&&e.target.dataset.det;if(i!==undefined&&IT[i])IT[i].ab=e.target.open;},true);
     dl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
       if(d.quita!==undefined){IT.splice(+d.quita,1);pinta();}else if('quitan' in d){IT=IT.filter(x=>x.k!=='notam');pinta();}
-      else if(b.id==='cgVa')guarda();else if(b.id==='cgNo'){IT=[];pinta();}else if(d.borra)borra(d.borra);else if(d.ir){const [m,q]=d.ir.split('|');RECARGA=false;va(m,q);}});
+      else if(b.id==='cgVa'){if(buenos().some(x=>x.k==='oper'))CLAVE.pide('Estas restricciones cierran o limitan partes del aeropuerto.').then(ok=>{if(ok)guarda();});else guarda();}else if(b.id==='cgNo'){IT=[];pinta();}else if(d.borra==='oper')CLAVE.pide('Esto quita restricciones del operador.').then(ok=>{if(ok)borra('oper');});else if(d.borra)borra(d.borra);else if(d.ir){const [m,q]=d.ir.split('|');RECARGA=false;va(m,q);}});
     dl.addEventListener('change',e=>{const x=e.target,d=x.dataset;
       if(d.fe!==undefined){if(x.value){IT[d.fe].fecha=x.value;calcula(IT[d.fe]);pinta();}}
       else if(d.utc!==undefined){IT[d.utc].utc=x.checked;calcula(IT[d.utc]);pinta();}
@@ -20614,7 +20849,7 @@ if(PAGINA==='sim')window.__clima3d=(function(){
 
   /* ---------- dónde está el botón ---------- */
   const l=$('modoLista'),ini=l&&l.querySelector('[data-m="inicio"]');
-  if(ini){const b=document.createElement('button');b.type='button';b.id='cgAbre';b.title='Cargar vuelos, PSN, salas, NOTAM o el tablero desde un archivo';b.setAttribute('role','menuitem');
+  if(ini){const b=document.createElement('button');b.type='button';b.id='cgAbre';b.title='Cargar vuelos, PSN, salas, NOTAM, restricciones o el tablero desde un archivo';b.setAttribute('role','menuitem');
     b.innerHTML='📂<span class="mlbl"> Cargar archivos</span>';b.onclick=()=>{$('modoRow').classList.remove('abierto');$('modoTog').setAttribute('aria-expanded','false');abre();};
     l.insertBefore(b,l.firstChild);}
   setTimeout(()=>{ /* los botones viejos de Ocupación abren esta misma ventana */
@@ -20657,6 +20892,47 @@ function lugaresVuelo(hoy){const M={};for(const s of (OPER&&OPER.salidas)||[])M[
     /* v172: la tabla abierta de rutas trae más nombres que el robot, y no confunde aeropuertos vecinos */
     for(const f of SEMR.filas||[])if(f.k==='A'||f.k==='D'){const l=f.k==='A',cs=l?f.vin:f.v,a=FUE.ruta(cs,l?0:1);if(a)M[(l?'l':'s')+perVueloStd(cs)]=aeroNom(a);}}catch(e){}
   return M;}
+/* ===================== v185: RESTRICCIONES DEL OPERADOR (ventana) =====================
+   «🚧 Restricciones propias» en el Menú de cada sección, en el menú de inicio y con restricciones/#propias (window.__oper.abre()).
+   Es la misma lista de los mantenimientos (.mant-in, 30-mantenimientos.js) con la carga desde Excel y todos los alcances (30b).
+   Cambiarlas pide la clave de edición (52-clave.js); verlas, no. */
+if(PAGINA&&!window.SOLO_INFORME&&!window.SOLO_NOTAM)window.__oper=(function(){
+  let dl=null,v0=0;
+  function arma(){
+    dl=document.createElement('dialog');dl.id='opDlg';dl.className='cg';dl.setAttribute('aria-labelledby','opT');
+    dl.innerHTML='<div class="cg-cab"><h2 id="opT">🚧 Restricciones del operador</h2><button type="button" id="opX" aria-label="Cerrar">✕</button></div><div class="cg-cu">'+
+      '<p class="op-in">Cierra o limita PSN, salas, calles de rodaje, spots, módulos de migración, filtros de seguridad u otra parte de la terminal. Cada una se prende y se apaga aparte, o todas a la vez.</p>'+
+      '<div class="op-arch"><button type="button" id="opSube">📂 Subir desde Excel</button><a href="../restricciones/plantilla-restricciones.xlsx" download>Descargar la plantilla</a></div>'+
+      '<div class="mant-in"></div></div>';
+    document.body.append(dl);
+    dl.querySelector('#opX').onclick=()=>dl.close();
+    dl.querySelector('#opSube').onclick=()=>{dl.close();__cargar.abre();};
+    /* «Ver» lleva al mapa: se quita la ventana de encima */
+    dl.addEventListener('click',e=>{if(e.target.closest('[data-a=ver]'))dl.close();});
+    for(const k of ['keydown','keyup'])dl.addEventListener(k,e=>e.stopPropagation());
+    /* la simulación y «Varias» arman el día al entrar: se abren otra vez con los cierres nuevos */
+    dl.addEventListener('close',()=>{MANT_FORM=null;if(MANT_VER!==v0&&EN_PLAT){history.replaceState(null,'',location.pathname);location.reload();}});
+  }
+  function abre(){if(!dl)arma();v0=MANT_VER;mantRender();if(!dl.open)dl.showModal();}
+  /* ---------- botón en el Menú ---------- */
+  const l=$('modoLista'),c=$('cgAbre');
+  if(l&&PAGINA!=='edit'){const b=document.createElement('button');b.type='button';b.id='opAbre';b.setAttribute('role','menuitem');b.title='Cerrar o limitar PSN, salas, calles, spots o partes de la terminal';
+    b.innerHTML='🚧<span class="mlbl"> Restricciones propias</span>';b.onclick=()=>{$('modoRow').classList.remove('abierto');$('modoTog').setAttribute('aria-expanded','false');abre();};
+    if(c)c.after(b);else l.insertBefore(b,l.firstChild);}
+  /* ---------- en el mapa de Restricciones ---------- */
+  if(PAGINA==='restr'){
+    const g=S('g',{id:'g-oper'});$('g-ocu').after(g);
+    const pinta=()=>{g.replaceChildren();try{mantPinta(g);}catch(e){}},_rm=renderMap;
+    renderMap=function(){const r=_rm.apply(this,arguments);pinta();return r;};pinta();}
+  /* ---------- los NOTAM también cierran PSN: si cambia la lista, se rehace lo que dependa ---------- */
+  const mira=f=>(...a)=>{const x=mantNotam(),r=f(...a);const y=mantNotam();if(x||y)mantRehace();else mantRender();return r;};
+  for(const k of ['guarda','quita','ubica'])NOTAM[k]=mira(NOTAM[k]);
+  const tr=NOTAM.trae;NOTAM.trae=async()=>{const x=mantNotam(),r=await tr();if(r==='nueva'&&(x||mantNotam()))mantRehace();return r;};
+  if(mantNotam())setTimeout(mantRehace,0); /* lo que se dibujó antes de leer los NOTAM */
+  ROPER.escribe();
+  if(location.hash==='#propias'){setTimeout(()=>{try{window.__guia&&__guia.cierra();}catch(e){}history.replaceState(null,'',location.pathname);abre();},0);}
+  return{abre,get dl(){return dl;}};
+})();
 /* ===================== v160: INTERIOR DE LA TERMINAL (página terminal/) =====================
    Un marco con terminal/interior.html (el modelo de src/terminal/3d/, armado con tools/terminal3d.sh dentro de la app de Swing gate) y
    una barra propia. Aquí solo se arman los vuelos del día: el día de ejemplo (linBuildOper) o los de hoy (linBuildHoy, robot).

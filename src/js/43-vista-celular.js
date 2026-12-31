@@ -58,7 +58,7 @@ if(PAGINA==='vivo')(function(){
           return `<button class="tvc-p on ${op==='?'?'dud':op}${a.memoria?' mem':''}" data-p="${esc(id)}" title="${esc(id)} · ${esc(a.cs||a.matricula||'')} · ${OPN[op]}"><b>${esc(id)}</b><i>${esc(a.cat||'?')}</i><small>${esc((a.cs||a.matricula||a.icao||'').slice(0,8))}</small></button>`;}
         if(b)return `<button class="tvc-p tab ${b.tipo}" data-p="${esc(id)}" title="${esc(id)} · por el tablero"><b>${esc(id)}</b><i>📋</i><small>${esc((b.s.v[0]||'').slice(0,8))}</small></button>`;
         const q=BQ.get(id);   /* v114: cerrada o con límite por la restricción de una vecina ocupada */
-        if(q)return `<button class="tvc-p ${q.k}" data-p="${esc(id)}" title="${esc(id)} · ${q.k==='blk'?'cerrada':'con límite'} por la ${esc(q.por.join(', '))}"><b>${esc(id)}</b><i>${q.k==='blk'?'✕':'⚠'}</i><small>${esc(q.por[0])}</small></button>`;
+        if(q)return `<button class="tvc-p ${q.k}" data-p="${esc(id)}" title="${esc(id)} · ${q.k==='blk'?'cerrada':'con límite'} ${q.op?'· '+esc(q.op):'por la '+esc(q.por.join(', '))}"><b>${esc(id)}</b><i>${q.k==='blk'?'✕':'⚠'}</i><small>${esc(q.por[0])}</small></button>`;
         return `<button class="tvc-p" data-p="${esc(id)}"><b>${esc(id)}</b></button>`;
       }).join('');
       nOc+=oc;nTot+=ids.length;
@@ -73,7 +73,7 @@ if(PAGINA==='vivo')(function(){
     box.innerHTML=`<div class="tvc-top"><div class="tvc-tools"><button data-a="mapa">🗺 Mapa</button><button data-a="ref">🔄 Actualizar</button><button data-a="lin" class="${lin&&!lin.hidden?'on':''}">🕘 Línea</button><button data-a="sal">🛫 Salidas</button></div>`+
       `<div class="tvc-hora${viejo?' viejo':''}${hist?' hist':''}">${hist?'🕘 Viendo la foto de las ':'● Actualizado a las '}${hora}${hist?'':hace}${hist&&/^Estimado/.test(os.fuente||'')?' (estimado)':''}${viejo?' · la foto tiene más de 20 min':''}</div>`+
       `<div><b>${nOc}</b> de ${nTot} PSN ocupadas</div>`+
-      `<div class="tvc-ley"><span class="nal">${nOp('nal')} nacional</span><span class="int">${nOp('int')} internacional</span><span class="dud">${nOp('?')} por confirmar</span>${TB.size?`<span class="tab">📋 ${[...TB.keys()].filter(id=>!m.has(id)).length} por tablero</span>`:''}<span class="blk">✕ ${[...BQ.values()].filter(q=>q.k==='blk').length} cerradas por restricción</span></div></div>`+
+      `<div class="tvc-ley"><span class="nal">${nOp('nal')} nacional</span><span class="int">${nOp('int')} internacional</span><span class="dud">${nOp('?')} por confirmar</span>${TB.size?`<span class="tab">📋 ${[...TB.keys()].filter(id=>!m.has(id)).length} por tablero</span>`:''}<span class="blk">✕ ${[...BQ.values()].filter(q=>q.k==='blk').length} cerradas</span></div></div>`+
       (secs||'<div class="empty-box">Sin datos todavía.</div>')+
       `<small class="tvc-nota">Toca una PSN para ver sus vuelos. Letra = categoría del avión. Borde punteado: sin señal (último visto) o asumida por el tablero de salidas.</small>`;
   }

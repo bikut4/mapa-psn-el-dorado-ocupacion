@@ -1,5 +1,16 @@
 # Historial
 
+## v185 — Restricciones del operador y NOTAM que cuentan en todas las secciones
+- **«🚧 Restricciones propias»** en el Menú de cada sección y en el menú de inicio: cierra o limita PSN, salas, calles de rodaje (completas o un tramo), spots,
+  módulos de migración, filtros de seguridad u otra parte de la terminal. Con fechas, con horario diario o hasta nuevo aviso.
+- **Se suben desde Excel**, con una plantilla. Si una fila no se entiende, dice cuál y por qué. Volver a subir el mismo archivo reemplaza lo que venía de él.
+- **Se prenden y se apagan** una por una o todas a la vez, sin borrarlas.
+- **Los NOTAM en uso cierran PSN en todas las secciones**: si subiste tu archivo, manda el tuyo. Antes solo los respetaban Plataforma, Simulación y Centro de turno.
+- Una PSN cerrada no se asigna en Ocupación, Línea del tiempo, periodo ni análisis, y sale marcada en Restricciones y en Tiempo real. Las calles y los spots
+  cerrados cambian las rutas de Plataforma y de la Simulación, y salen en Centro de turno.
+- Subir, cambiar o quitar restricciones pide la clave de edición. Todo queda solo en este equipo.
+- **Límite:** cerrar una calle no cierra sola las PSN que entran por ahí; hay una casilla para cerrarlas también.
+
 ## v183 — NOTAM: qué trajo tu archivo y contra qué se compara
 - Al cargar un archivo sale un **cuadro con la fecha y hora de carga**, la fecha en que se actualizó esa lista y el nombre del archivo.
 - Dice **contra qué lista se compara** y qué cambió: nuevos, los que cambiaron, los que ya no están (si vencieron o no vienen en tu archivo) y los iguales. Si es la

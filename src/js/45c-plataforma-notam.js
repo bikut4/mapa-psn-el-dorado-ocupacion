@@ -6,7 +6,7 @@ if(EN_PLAT)window.__platNot=(function(){
   box.innerHTML=`<div class="pln-top"><b>📋 NOTAM</b><button class="pl-b" id="plnYa">Volver a ahora</button><button id="plnOn" role="switch"></button></div>
     <p class="pln-viejo" id="plnViejo" hidden></p><div id="plnSi"><div class="pl-dos"><label class="pl-sel">Día<input type="date" id="plnDia"></label><label class="pl-sel" id="plnHL">Hora de Bogotá<input type="time" id="plnHora"></label></div>
     <details id="plnDet"><summary id="plnAh"></summary><div id="plnFr"></div><small class="lp-note" id="plnLis"></small></details></div>
-    <p class="plr-nota" id="plnNo">Las rutas, los avisos y los tiempos de abajo no tienen en cuenta los NOTAM.</p>`;
+    <p class="plr-nota" id="plnNo">Las rutas, los avisos y los tiempos de abajo no tienen en cuenta los NOTAM. Los cierres del operador sí.</p>`;
   $('plnDet').open=!matchMedia('(max-width:700px),(max-height:500px)').matches; /* en pantallas pequeñas, solo el resumen */
   const iso=t=>new Date((t-18000)*1000).toISOString().slice(0,10);
   const y=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1];

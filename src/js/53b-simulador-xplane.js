@@ -94,7 +94,7 @@ if(PAGINA==='sim')window.__simXp=(function(){
       if(!M.cabe(ps.id,cat))di(`La PSN ${ps.id} admite hasta categoría ${P[ps.id].max} y tu avión es ${cat}.`,'mal');
       if(CE.has(ps.id))di(`La PSN ${ps.id} está cerrada porque hay avión en la ${CE.get(ps.id).join(' y la ')}.`,'mal');
       const oc=L.find(a=>a.park&&a.psn===ps.id);if(oc)di(`A esta hora la ocupa ${oc.v||'otro avión'}.`,'mal');
-      RG.aHora(V.T,()=>RG.X.psn.filter(x=>x.ref===ps.id&&x.efecto==='cerrada')).forEach(x=>di(`PSN cerrada por NOTAM ${x.num}.`,'mal'));}
+      RG.aHora(V.T,()=>RG.X.psn.filter(x=>x.ref===ps.id&&x.efecto==='cerrada')).forEach(x=>di(x.oper?`PSN cerrada por el operador: ${x.texto}.`:`PSN cerrada por NOTAM ${x.num}.`,'mal'));}
     else if(pi)di(`Estás en la pista ${pi.join('/')}.`,'');
     else if(ca&&ca.d<30){di(`Vas por la calle ${ca.ref}.`,'');
       for(const r of RG.aHora(V.T,()=>RG.ctx(cat,false,[]).m.get(ca.u)||[]))di(RG.frase(r),'mal');}

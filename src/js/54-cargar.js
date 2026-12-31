@@ -2,7 +2,7 @@
    Un solo botón (Menú de cada sección, menú de inicio y Ocupación) para cualquier archivo con información:
    Excel, CSV, PDF, texto o JSON.  Lee (ARCH, 42d-leer-archivos.js), dice qué encontró y, al confirmar, lo guarda:
    - vuelos (itinerario, PSN asignadas, traslados) -> PERVUE y CG (42e-mezcla-archivos.js); sus salas, a 36-salas-hist.js;
-   - NOTAM -> NOTAM.guarda;   - tablero de salidas -> psn_v103_tablero;   - aviones parqueados (ADS-B) -> VIVO.op.
+   - restricciones del operador -> ROPER.suma (30b), con la clave de edición;   - NOTAM -> NOTAM.guarda;   - tablero de salidas -> psn_v103_tablero;   - aviones parqueados (ADS-B) -> VIVO.op.
    Nada se guarda hasta tocar «Cargar».  Todo queda en este navegador.  Se abre con window.__cargar.abre() o con #cargar. */
 (function(){
   const KCOL='psn_v165_cols',TK='psn_v103_tablero',hoy=()=>perISO(Date.now()/1000);
@@ -49,7 +49,9 @@
         if(Array.isArray(j.lista)&&j.lista[0]&&j.lista[0].e)throw Error('ya es una lista de NOTAM de la aplicación: carga el PDF de la Aerocivil');
         const t=ARCH.deJson(j);a.hojas=t?[{n:'',f:t}]:[];}
       if(a.txt&&!/^\s*</.test(a.txt)&&RNOT.test(a.txt)&&NOTAM.lista(a.txt).lista.length)return[{k:'notam',nombre,txt:a.txt}];
-      for(const h of a.hojas||[]){const t=NOTAM.deHoja(h.f);
+      for(const h of a.hojas||[]){
+        const op=ROPER.deTabla(h.f,nombre+(h.n?' · '+h.n:''));if(op){o.push({k:'oper',nombre,hoja:h.n,L:op.L,av:op.mal,...(op.L.length?{}:{mal:'No quedó ninguna restricción para cargar.'})});continue;}
+        const t=NOTAM.deHoja(h.f);
         if(RNOT.test(t)){const r=NOTAM.lista(t);if(r.lista.length){o.push({k:'notam',nombre,hoja:h.n,txt:t});continue;}}
         const it=deHoja(nombre,h);if(it)o.push(it);}
       if(!o.length&&a.txt){
@@ -66,7 +68,7 @@
     ocupado=false;pinta();const c=Q('#cgLista').firstElementChild;if(c)c.scrollIntoView({block:'nearest'});}
 
   /* ---------- pantalla ---------- */
-  const TIT={vuelos:'✈️ Vuelos',notam:'📢 NOTAM',tablero:'🛫 Tablero de salidas',aviones:'📡 Aviones parqueados',no:'⚠️ No se pudo leer'};
+  const TIT={vuelos:'✈️ Vuelos',oper:'🚧 Restricciones del operador',notam:'📢 NOTAM',tablero:'🛫 Tablero de salidas',aviones:'📡 Aviones parqueados',no:'⚠️ No se pudo leer'};
   function ejemplo(y){const dd=y.k==='R'&&perISO(y.ti)!==perISO(y.to),hh=t=>perHMde(t)+(dd?' del '+perFecha(t):'');
     const p=x=>x?' en la PSN '+x:'',s=y.p?', sala '+y.p:'';
     if(y.k==='T')return y.mat+' pasa'+(y.po?' de la '+y.po:'')+' a la '+y.psn+' a las '+hh(y.tt);
@@ -85,6 +87,9 @@
       if(it.malas.length)h+='<p class="cg-av">'+pl(it.malas.length,'fila no se tomó','filas no se tomaron')+' por falta de vuelo u hora: '+lst(it.malas,8)+'.</p>';
       if(it.sinPsn.length)h+='<p class="cg-av">Estas PSN no existen en el mapa y se dejaron vacías: '+lst(it.sinPsn,10)+'.</p>';
       if(it.raro.length)h+='<p class="cg-av">'+pl(it.raro.length,'vuelo trae','vuelos traen')+' una PSN que no va con tus reglas de asignación: '+lst(it.raro,5)+'. Se respeta la del archivo.</p>';
+    }else if(it.k==='oper'){
+      if(!it.mal)h+='<p><b>'+pl(it.L.length,'restricción','restricciones')+'</b></p><ul class="cg-ej">'+it.L.slice(0,5).map(r=>'<li>'+esc((ROPER.lugar(r)||(r.alc==='zona'?'Sector '+r.lista:(r.alc==='sala'?'Sala ':'PSN ')+r.lista))+': '+MANT_EF_CORTO[r.ef]+(r.ef==='maxcat'?' hasta '+r.max:'')+', '+mantCuando(r))+'</li>').join('')+(it.L.length>5?'<li>y '+(it.L.length-5)+' más</li>':'')+'</ul>';
+      if(it.av.length)h+='<p class="cg-av">'+it.av.slice(0,8).map(esc).join('<br>')+(it.av.length>8?'<br>y '+(it.av.length-8)+' avisos más':'')+'</p>';
     }else if(it.k==='aviones'){if(!it.mal)h+='<p><b>'+pl(it.L.length,'avión','aviones')+'</b><br><small>Se cruzan con los datos en vivo, como los de OPAIN.</small></p>';}
     else if(it.k==='tablero')h+='<p><b>'+pl(TBL.tvfAgrupa(it.L).length,'salida','salidas')+'</b> de hoy<br><small>'+it.L.filter(x=>x.s).length+' con sala.</small></p>';
     if(it.mal)h+='<p class="cg-av">'+esc(it.mal[0].toUpperCase()+it.mal.slice(1))+(/[.:)]$/.test(it.mal)?'':'.')+'</p>';
@@ -113,6 +118,7 @@
     const L=[],ds=Object.keys(CG.dias).sort(),tb=lee(TK,null),nm=NOTAM.estado().mio,ar=(PERFILES||[]).filter(f=>f.cg).map(f=>f.n);
     if(cgUsa())L.push(['vuelos','✈️ '+pl(PERVUE.length,'fila de vuelos','filas de vuelos')+', '+rg(ds[0],ds[ds.length-1]),[...new Set(ar)].join(', ').slice(0,160)]);
     else if(PERVUE&&PERVUE.length)L.push(['vuelos','✈️ '+pl(PERVUE.length,'fila de vuelos','filas de vuelos'),'Solo se usan en el análisis de un periodo, en Ocupación. Vuelve a cargarlas aquí para verlas en todas las secciones.']);
+    const op=MANT.filter(r=>r.arch).length;if(op)L.push(['oper','🚧 '+pl(op,'restricción','restricciones')+' del operador',[...new Set(MANT.filter(r=>r.arch).map(r=>r.arch))].join(', ')]);
     if(nm)L.push(['notam','📢 '+pl(nm.lista.length,'NOTAM cargado por ti','NOTAM cargados por ti'),nm.fuente]);
     if(tb&&tb.filas)L.push(['tablero','🛫 '+pl(TBL.tvfAgrupa(tb.filas).length,'salida','salidas')+' del tablero','Del '+fvLarga(tb.t)]);
     if(VIVO.op&&VIVO.op.length)L.push(['aviones','📡 '+pl(VIVO.op.length,'avión parqueado','aviones parqueados'),VIVO.opNom]);
@@ -155,12 +161,14 @@
     const v=()=>{try{semrRefresca();}catch(e){}};if(SEMR.j)v();else semrTrae(true).then(v);}
   function guarda(){
     const B=buenos(),h=[],ir=[],mal=[];
-    const v=B.filter(x=>x.k==='vuelos'),n=B.filter(x=>x.k==='notam'),t=B.filter(x=>x.k==='tablero'),a=B.filter(x=>x.k==='aviones');let hecho=new Set();
+    const v=B.filter(x=>x.k==='vuelos'),n=B.filter(x=>x.k==='notam'),t=B.filter(x=>x.k==='tablero'),a=B.filter(x=>x.k==='aviones'),op=B.filter(x=>x.k==='oper');let hecho=new Set();
     /* se recuerdan las columnas corregidas a mano */
     const K=lee(KCOL,{});let ck=0;for(const x of B)if(x.T&&x.mano){K[ARCH.firma(x.T.cab)]=x.T.cam;ck=1;}
     if(ck)try{localStorage.setItem(KCOL,JSON.stringify(Object.fromEntries(Object.entries(K).slice(-30))));}catch(e){}
     if(v.length)try{const r=ponVuelos(v);h.push('<b>'+pl(r.n,'fila de vuelos','filas de vuelos')+'</b> del '+rg(r.ds[0],r.ds[r.ds.length-1])+(r.rep?' ('+r.rep+' ya estaban)':'')+'.');v.forEach(x=>hecho.add(x));
       ir.push(['sim','','🎮 Simulación 3D'],r.ds.includes(hoy())?['linea','hoy','⏱️ Línea del tiempo']:['linea','per=0','⏱️ Línea del tiempo'],['ocu','periodo','🛩️ Análisis de ocupación'],['plat','','🛞 Plataforma']);if(r.ds.some(d=>Math.abs(perMedianoche(d)-perMedianoche(hoy()))<=86400))ir.push(['turno','','🧭 Centro de turno']);}catch(e){mal.push(e.message);}
+    if(op.length)try{const r=ROPER.suma(op.flatMap(x=>x.L));h.push('<b>'+pl(r.n,'restricción','restricciones')+'</b> del operador'+(r.rep?' ('+r.rep+' ya estaban)':'')+(r.q?', en lugar de '+(r.q===1?'la que venía':'las '+r.q+' que venían')+' del mismo archivo':'')+'.');
+      ir.push(PAGINA==='restr'?['oper','','🚧 Ver la lista']:['restr','propias','🚧 Ver la lista']);op.forEach(x=>hecho.add(x));if(EN_PLAT)RECARGA=true;}catch(e){mal.push('Las restricciones no se pudieron guardar en este navegador.');}
     if(n.length)try{const r=NOTAM.lista(n.map(x=>x.txt).join('\n\n')),he=n.reduce((a,x)=>x.hecho&&(!a||x.hecho<a)?x.hecho:a,0),sg=solo&&!r.rep?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
       NOTAM.guarda(r.lista.concat(sg),solo?'solo':'suma',[...new Set(n.map(x=>x.nombre))].join(', '),r.baja,r.act||he,r.act?'':'pdf');
       h.push('<b>'+pl(r.lista.length,'NOTAM','NOTAM')+'</b> de El Dorado.'+(sg.length?' Conservé '+lst(sg.map(x=>x.n),6)+', de una serie que no viene en estos archivos y que sigue vigente.':''));ir.push(['notam','','📢 NOTAM']);n.forEach(x=>hecho.add(x));}catch(e){mal.push('Los NOTAM no se pudieron guardar en este navegador.');}
@@ -175,19 +183,20 @@
   let RECARGA=false; /* la sección abierta leyó sus datos al entrar: al cerrar la ventana se vuelve a abrir con los nuevos */
   function borra(k){
     if(k==='vuelos'){PERVUE=null;PERROT=null;PERCRUCE=null;PERFILES=null;perGuardaFil();perGuardaVue();CG={on:0,ts:0,dia:'',dias:{}};guardaCG();PER.fuente='banco';PER.auto=false;perGuarda();const t=lee(TK,null);if(t&&t.arch)localStorage.removeItem(TK);rehace();if(EN_PLAT||PAGINA==='vivo')RECARGA=true;}
+    else if(k==='oper'){MANT=MANT.filter(r=>!r.arch);mantCambio();if(EN_PLAT)RECARGA=true;}
     else if(k==='notam'){NOTAM.quita();if(PAGINA==='notam')RECARGA=true;}
     else if(k==='tablero'){localStorage.removeItem(TK);if(PAGINA==='vivo')RECARGA=true;}
     else{VIVO.op=null;VIVO.opNom='';vivoGuarda();if(PAGINA==='vivo')RECARGA=true;}
     Q('#cgOk').hidden=true;pinta();toast('Listo, se quitó.');}
-  function va(m,q){if(m===PAGINA||m==='turno'&&PAGINA==='turno'){history.replaceState(null,'',location.pathname+(q?'#'+q:''));location.reload();return;}irPagina(m,q);}
+  function va(m,q){if(m==='oper'){dl.close();__oper.abre();return;}if(m===PAGINA||m==='turno'&&PAGINA==='turno'){history.replaceState(null,'',location.pathname+(q?'#'+q:''));location.reload();return;}irPagina(m,q);}
 
   function arma(){
     dl=document.createElement('dialog');dl.className='cg';dl.setAttribute('aria-labelledby','cgT');
     dl.innerHTML='<div class="cg-cab"><h2 id="cgT">📂 Cargar archivos</h2><button type="button" id="cgX" aria-label="Cerrar">✕</button></div><div class="cg-cu">'+
-      '<label class="cg-z" id="cgZ"><b>Elige los archivos o arrástralos aquí</b><span>Vuelos, PSN asignadas, salas, traslados, NOTAM o tablero de salidas. En Excel, CSV, PDF o texto; puedes elegir varios.</span><input type="file" id="cgF" multiple accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt,.json,.pdf,.html,.htm,application/pdf,text/*"></label>'+
+      '<label class="cg-z" id="cgZ"><b>Elige los archivos o arrástralos aquí</b><span>Vuelos, PSN asignadas, salas, traslados, NOTAM, restricciones del operador o tablero de salidas. En Excel, CSV, PDF o texto; puedes elegir varios.</span><input type="file" id="cgF" multiple accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt,.json,.pdf,.html,.htm,application/pdf,text/*"></label>'+
       '<details class="cg-pg"><summary>Pegar en vez de cargar</summary><textarea id="cgTx" rows="4" aria-label="Datos pegados" placeholder="Pega celdas de Excel con sus títulos, el tablero de salidas o el texto de los NOTAM"></textarea><button type="button" id="cgLee">Leer lo pegado</button></details>'+
       '<div id="cgOk" role="status" hidden></div><ul id="cgLista"></ul><div id="cgPie"></div><div id="cgYa"></div>'+
-      '<p class="cg-no">Los datos quedan solo en este equipo: no se suben a internet. <a href="../ocupacion/plantilla-vuelos.xlsx" download>Descargar una plantilla de Excel</a></p></div>';
+      '<p class="cg-no">Los datos quedan solo en este equipo: no se suben a internet. <a href="../ocupacion/plantilla-vuelos.xlsx" download>Plantilla de vuelos</a> · <a href="../restricciones/plantilla-restricciones.xlsx" download>Plantilla de restricciones</a></p></div>';
     document.body.append(dl);
     const Z=Q('#cgZ');
     Q('#cgF').onchange=e=>{const f=[...e.target.files];e.target.value='';recibe(f);};
@@ -201,7 +210,7 @@
     dl.addEventListener('toggle',e=>{const i=e.target.dataset&&e.target.dataset.det;if(i!==undefined&&IT[i])IT[i].ab=e.target.open;},true);
     dl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
       if(d.quita!==undefined){IT.splice(+d.quita,1);pinta();}else if('quitan' in d){IT=IT.filter(x=>x.k!=='notam');pinta();}
-      else if(b.id==='cgVa')guarda();else if(b.id==='cgNo'){IT=[];pinta();}else if(d.borra)borra(d.borra);else if(d.ir){const [m,q]=d.ir.split('|');RECARGA=false;va(m,q);}});
+      else if(b.id==='cgVa'){if(buenos().some(x=>x.k==='oper'))CLAVE.pide('Estas restricciones cierran o limitan partes del aeropuerto.').then(ok=>{if(ok)guarda();});else guarda();}else if(b.id==='cgNo'){IT=[];pinta();}else if(d.borra==='oper')CLAVE.pide('Esto quita restricciones del operador.').then(ok=>{if(ok)borra('oper');});else if(d.borra)borra(d.borra);else if(d.ir){const [m,q]=d.ir.split('|');RECARGA=false;va(m,q);}});
     dl.addEventListener('change',e=>{const x=e.target,d=x.dataset;
       if(d.fe!==undefined){if(x.value){IT[d.fe].fecha=x.value;calcula(IT[d.fe]);pinta();}}
       else if(d.utc!==undefined){IT[d.utc].utc=x.checked;calcula(IT[d.utc]);pinta();}
@@ -217,7 +226,7 @@
 
   /* ---------- dónde está el botón ---------- */
   const l=$('modoLista'),ini=l&&l.querySelector('[data-m="inicio"]');
-  if(ini){const b=document.createElement('button');b.type='button';b.id='cgAbre';b.title='Cargar vuelos, PSN, salas, NOTAM o el tablero desde un archivo';b.setAttribute('role','menuitem');
+  if(ini){const b=document.createElement('button');b.type='button';b.id='cgAbre';b.title='Cargar vuelos, PSN, salas, NOTAM, restricciones o el tablero desde un archivo';b.setAttribute('role','menuitem');
     b.innerHTML='📂<span class="mlbl"> Cargar archivos</span>';b.onclick=()=>{$('modoRow').classList.remove('abierto');$('modoTog').setAttribute('aria-expanded','false');abre();};
     l.insertBefore(b,l.firstChild);}
   setTimeout(()=>{ /* los botones viejos de Ocupación abren esta misma ventana */

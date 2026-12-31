@@ -73,7 +73,7 @@ if(PAGINA==='vivo')(function(){
       if(!a&&b){if(b.tipo==='int')nInt++;else nNal++;
         return `<button class="tv-sg ${b.tipo} tv-tbrow" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Sala ${esc(b.s.s)} · por el tablero</b><small>${esc(b.s.v.join(' / '))} → ${esc(b.s.d||'?')} · sale ${hora(b.s.t)}</small></span><span class="sg-m">${b.tipo==='int'?'Internacional':'Nacional'}</span></button>`;}
       const q=!a&&!b?BQ0.get(id):null;
-      if(q&&q.k==='blk')return `<button class="tv-sg libre tv-sgblk" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Cerrada por restricción</b><small>por el avión en la ${esc(q.por.join(', '))}</small></span><span class="sg-m">✕</span></button>`;
+      if(q&&q.k==='blk')return `<button class="tv-sg libre tv-sgblk" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Cerrada por restricción</b><small>${q.op?esc(q.op):'por el avión en la '+esc(q.por.join(', '))}</small></span><span class="sg-m">✕</span></button>`;
       if(!a){nLib++;return `<button class="tv-sg libre" data-p="${id}"><span class="sg-p">${id}</span><span class="sg-t"><b>Libre</b><small>Sala ${esc(s.nal||'?')} (nacional) o ${esc(s.int||'?')} (internacional)</small></span><span class="sg-m">—</span></button>`;}
       if(tv.t==='nal')nNal++;else if(tv.t==='int')nInt++;
       const sala=tv.t==='int'?s.int:tv.t==='nal'?s.nal:null;
@@ -141,6 +141,8 @@ if(PAGINA==='vivo')(function(){
         else if(prev.k===k&&!prev.por.includes(src))prev.por.push(src);}};
     for(const [id,a] of m)pon(id,a.cat);
     for(const [id,b] of TB)if(!m.has(id))pon(id,b.cat);
+    /* v185: las que cierra o limita el operador o un NOTAM a la hora de la foto; mandan sobre la de una vecina */
+    try{for(const [id,x] of mantAhora((VIVO.os&&VIVO.os.epoch)||Date.now()/1000))if(P[id]&&!m.has(id)&&!TB.has(id)&&x.ef!=='aviso'){const q=out.get(id);if(x.ef==='cerrada'||!q)out.set(id,{k:x.ef==='cerrada'?'blk':'lim',por:[x.r.notam?'NOTAM':'Operador'],op:mantNom(x.r)+', '+mantHasta(x.b)});}}catch(e){}
     return out;
   }
   window.__tvBloq=function(){

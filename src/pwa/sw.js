@@ -12,7 +12,7 @@ self.addEventListener('install',e=>{
 });
 /* v141: si la copia anterior es de antes de proteger los editores, las pestañas que quedaron abiertas con
    ella se recargan una vez (NIVEL va igual que CLAVE_NIVEL en src/js/52-clave.js). */
-const NIVEL='CLAVE_NIVEL=2';
+const NIVEL='CLAVE_NIVEL=3';
 async function sinClave(k){try{const g=await (await caches.open(k)).match(new URL('restricciones/',self.registration.scope).href);return !!g&&!(await g.text()).includes(NIVEL);}catch(e){return false;}}
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{

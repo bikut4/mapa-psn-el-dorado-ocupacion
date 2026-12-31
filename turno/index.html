@@ -1336,7 +1336,7 @@ function vivoUbica(a,fuente){
 var MANTK='psn_v88_mant';
 var MANT=[];
 try{const v=JSON.parse(localStorage.getItem(MANTK)||'[]');if(Array.isArray(v))MANT=v;}catch(e){}
-var MANT_VER=0,__mantIdx=null;
+var MANT_VER=0,__mantIdx=null,__mantNo=null;
 /* motivo sugerido → [clave, texto, alcance por defecto, efecto por defecto, grupo] */
 var MANT_MOT=[
   ['prev','Mantenimiento preventivo de la PSN','psn','cerrada','PSN'],
@@ -1357,6 +1357,11 @@ var MANT_MOT=[
   ['seg','Sala restringida por seguridad o evento','sala','remota','Sala o puerta'],
   ['twy','Trabajos en calle de rodaje o vía vecina','psn','cerrada','Obras'],
   ['obra','Obras de ampliación','zona','cerrada','Obras'],
+  ['twyc','Calle de rodaje cerrada o limitada','calle','cerrada','Rodaje'],
+  ['sptc','Spot cerrado o limitado','spot','cerrada','Rodaje'],
+  ['modt','Módulo o filtro fuera de servicio','term','cerrada','Terminal'],
+  ['pers','Módulo o filtro sin personal','term','cerrada','Terminal'],
+  ['zint','Parte de la terminal cerrada por obra o evento','term','cerrada','Terminal'],
   ['esp','Operación especial (Estado, chárter, VIP)','psn','cerrada','Operación'],
   ['otro','Otro motivo','psn','cerrada','Otro']
 ];
@@ -1370,14 +1375,15 @@ const mantGuarda=()=>{try{localStorage.setItem(MANTK,JSON.stringify(MANT));if(ty
 const mantTs=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3],(+(m[4]||0))+5,+(m[5]||0))/1000:null;};
 const mantLocal=ts=>{const d=new Date((ts-18000)*1000);const z=x=>('0'+x).slice(-2);return d.getUTCFullYear()+'-'+z(d.getUTCMonth()+1)+'-'+z(d.getUTCDate())+'T'+z(d.getUTCHours())+':'+z(d.getUTCMinutes());};
 const mantTxtTs=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts*1000));
+const MANT_SINFIN=3650*86400,mantHasta=b=>b-Date.now()/1000>5*365*86400?'hasta nuevo aviso':'hasta '+mantTxtTs(b);
 /* intervalos [a,b) en segundos de una restricción */
 function mantIntervalos(r){
-  const a=mantTs(r.ini),b=mantTs(r.fin);if(a==null||b==null||b<=a)return [];
+  const a=mantTs(r.ini),b=r.fin?mantTs(r.fin):a==null?null:a+MANT_SINFIN;if(a==null||b==null||b<=a)return [];
   if(!r.diario)return [[a,b]];
   const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?(+m[1])*3600+(+m[2])*60:0;};
   const h0=hm(r.h0),h1=hm(r.h1)||86400,out=[];
-  const d0=mantTs((r.ini||'').slice(0,10));
-  for(let d=d0-86400;d<b&&out.length<400;d+=86400){
+  const d0=mantTs((r.ini||'').slice(0,10)),dz=r.fin?d0:Math.max(d0,Math.floor((Date.now()/1000-18000)/86400)*86400+18000-100*86400); /* sin fin: los días cercanos */
+  for(let d=dz-86400;d<b&&out.length<400;d+=86400){
     const x=d+h0,y=d+(h1>h0?h1:h1+86400);
     const p=Math.max(x,a),q=Math.min(y,b);if(q>p)out.push([p,q]);
   }
@@ -1387,7 +1393,9 @@ function mantIntervalos(r){
 function mantPsns(r){
   const out=new Set();
   if(r.alc==='zona'){if(GZ[r.zona])for(const id of IDS)if(GZ[r.zona](id))out.add(id);return [...out];}
-  const tok=String(r.lista||'').toUpperCase().replace(/PSN/g,'').split(/[\s,;]+/).filter(Boolean);
+  /* calle, spot o terminal: no son PSN; r.lpsn = las que el usuario dijo que quedan cerradas con la calle */
+  const lista=r.alc==='calle'||r.alc==='spot'||r.alc==='term'?r.lpsn:r.lista;
+  const tok=String(lista||'').toUpperCase().replace(/PSN/g,'').split(/[\s,;]+/).filter(Boolean);
   for(const t of tok){
     if(r.alc==='sala'){
       if(T2_PSN[t])out.add(T2_PSN[t]);
@@ -1403,8 +1411,11 @@ function mantPsns(r){
 }
 /* índice por PSN: psn → [{a,b,ef,max,r}] */
 function mantIdx(){
-  if(__mantIdx)return __mantIdx;
-  const ix=new Map();
+  /* v185: fuera del Centro de turno suma las PSN cerradas o limitadas por los NOTAM en uso (mantNotam, en 30b) */
+  const no=typeof mantNotam==='function'?mantNotam():null;
+  if(__mantIdx&&__mantNo===no)return __mantIdx;
+  __mantNo=no;const ix=new Map();
+  for(const x of no||[]){let a=ix.get(x.id);if(!a)ix.set(x.id,a=[]);a.push(x);}
   for(const r of MANT){
     if(r.off)continue;
     const iv=mantIntervalos(r);if(!iv.length)continue;
@@ -2155,7 +2166,7 @@ const hm=t=>F1.format(new Date(t*1000));
 const dia=t=>F2.format(new Date(t*1000)).replace(/[.,]/g,'').replace(' de ',' '),diaL=t=>F3.format(new Date(t*1000)).replace(',','');
 const hoy=()=>perISO(ahora());
 const hmd=t=>perISO(t)===hoy()?hm(t):hm(t)+' ('+dia(t)+')';
-const rango=(a,b)=>hmd(a)+'–'+(perISO(a)===perISO(b)?hm(b):hmd(b));
+const rango=(a,b)=>b-a>5*365*DIA?'desde '+hmd(a)+', hasta nuevo aviso':b>Date.now()/1000+5*365*DIA?'hasta nuevo aviso':hmd(a)+'–'+(perISO(a)===perISO(b)?hm(b):hmd(b));
 const dur=s=>{s=Math.max(0,Math.round(s/60));return s<60?s+' min':Math.floor(s/60)+' h'+(s%60?' '+s%60+' min':'');};
 const minDe=t=>{const x=hm(t);return +x.slice(0,2)*60+ +x.slice(3);};
 const TURNOS={m:['Mañana','06:00','14:00'],t:['Tarde','14:00','22:00'],n:['Noche','22:00','06:00']};
@@ -2211,6 +2222,9 @@ let NPS=null,NPT=0;
 function notamDe(k,a,b){const A=a-DIA,B=b+3*DIA;let o=[];try{o=NOTAM[k](A,B);}catch(e){}
   for(const x of o)x.h=x.ini<=A&&x.fin>=B?'sin interrupción':x.ini<=A?'hasta '+hmd(x.fin):x.fin>=B?'desde '+hmd(x.ini):rango(x.ini,x.fin);return o.filter(x=>x.ini<b&&x.fin>a);}
 function notamPsn(){const h=Math.floor(ahora()/H);if(!NPS||NPT!==h){NPT=h;NPS={};for(const x of notamDe('psns',(h-24)*H,(h+72)*H))(NPS[x.ref]=NPS[x.ref]||[]).push(x);}return NPS;}
+/* v185: calles y spots que cierra o limita el operador (se anotan en «Restricciones del operador») */
+function calOper(a,b){const o=[];for(const r of MANT)if(!r.off&&(r.alc==='calle'||r.alc==='spot'))for(const [p,q] of mantIntervalos(r))if(p<b&&q>a){
+  o.push([(r.alc==='calle'?'Calle ':'Spot ')+r.lista+(r.e0&&r.e1?', entre '+r.e0+' y '+r.e1:'')+': '+(r.ef==='maxcat'?'hasta categoría '+r.max:MANT_EF_CORTO[r.ef])+' por el operador ('+mantNom(r)+'), '+rango(p,q),r.ef]);break;}return o;}
 const NTN={psns:'PSN ',pistas:'Pista ',calles:'Calle ',spots:'Spot '};
 const notamAct=()=>{try{const e=NOTAM.estado(),t=e.mio?e.mio.ts:Date.parse(e.emb.act||e.emb.consulta)/1000;return isFinite(t)?t:null;}catch(e){return null;}};
 /* problemas de la PSN en sí: tamaño, fuera de servicio, mantenimientos y NOTAM */
@@ -2607,14 +2621,15 @@ function hAhora(){
   const pr=[];for(const m of S.plan){if(m.t0>t-10*60&&m.t0<t+90*60)pr.push([m.t0,'🛬',m,'entra a la ']);if(m.t1>t-10*60&&m.t1<t+90*60)pr.push([m.t1,'🛫',m,'sale de la ']);}pr.sort((a,b)=>a[0]-b[0]);
   const ab=S.nov.filter(n=>!n.tc),ed=LV.epoch?t-LV.epoch:null;
   const cal=[],nv=new Set(),na=notamAct();for(const k of ['pistas','calles'])for(const x of notamDe(k,t,t+3*H))if(x.efecto==='cerrada'&&!nv.has(x.ref)){nv.add(x.ref);cal.push([NTN[k],x]);}
+  const cop=calOper(t,t+3*H).filter(x=>x[1]==='cerrada');
   let h=avEj()+hAuto()+'<div class="kpi"><div><b>'+o.size+'</b><span>ocupadas ahora</span></div><div><b>'+lib.filter(isContactPos).length+'</b><span>de contacto libres</span></div><div><b>'+lib.filter(i=>!isContactPos(i)).length+'</b><span>remotas libres</span></div><div class="'+(mal.length?'mal':'bien')+'"><b>'+mal.length+'</b><span>conflictos en 3 horas</span></div></div>';
   h+='<p class="fuente">'+(ed==null?(LV.err?esc(LV.err)+'. Se muestra solo tu plan.':'Buscando la foto en vivo…'):(ed>30*60?'⚠️ La última foto en vivo es de las '+hmd(LV.epoch)+' ('+dur(ed)+'): por vieja, no se cuenta aquí.':'Foto en vivo de las '+hm(LV.epoch)+', hace '+dur(ed)+'. Los aviones con el transpondedor apagado pueden faltar.'))+' '+btn('vivo','🔄 Actualizar','chico')+'</p>';
   if(!S.plan.length)h+='<section class="tarj vacio"><h2>Empieza por el plan del turno</h2><p>'+(auto()?'Los vuelos entran solos cuando hay internet; también puedes ponerlos tú. ':'')+'Con los vuelos y sus posiciones, aquí verás los conflictos antes de que pasen, lo que entra y sale en la próxima hora y media, y dónde reubicar.</p><div class="fila">'+btn('traer','📥 Traer vuelos','pri')+btn('nuevo','＋ Agregar uno')+btn('ejemplo','Ver un ejemplo')+'</div></section>';
   h+='<div class="dos"><div>';
-  h+='<section class="tarj"><h2>Atención</h2>'+(cf.length||ct.otra.length||ct.dist.length||cal.length?'<ul class="lista">'+cf.slice(0,8).map(hConf).join('')+
+  h+='<section class="tarj"><h2>Atención</h2>'+(cf.length||ct.otra.length||ct.dist.length||cal.length||cop.length?'<ul class="lista">'+cf.slice(0,8).map(hConf).join('')+
     ct.otra.map(x=>'<li class="ojo"><div>'+esc(nom(x.m))+' está en la <b>'+x.a.psn+'</b> y en el plan aparece en la <b>'+x.m.psn+'</b>.</div>'+btn('corrige','Corregir plan','chico',' data-v="'+x.m.id+'" data-w="'+x.a.psn+'"')+'</li>').join('')+
     ct.dist.map(x=>'<li class="ojo"><div>En la <b>'+x.m.psn+'</b> se ve '+esc(x.a.cs||x.a.matricula)+' y el plan dice '+esc(nom(x.m))+'.</div>'+btn('edita','Revisar','chico',' data-v="'+x.m.id+'"')+'</li>').join('')+
-    cal.map(([k,x])=>'<li class="ojo"><div><b>'+k+esc(x.ref)+'</b> cerrada por NOTAM '+esc(x.num)+', '+x.h+(x.tramo?', entre '+esc(x.tramo.join(' y ')):'')+'.</div></li>').join('')+'</ul>'+(cf.length>8?btn('irPlan','Ver los '+cf.length+' en el plan','chico'):''):'<p class="ok">Nada por atender en las próximas 3 horas'+(S.plan.length?'.':', según los NOTAM. Sin plan no se pueden buscar conflictos.')+'</p>')+
+    cal.map(([k,x])=>'<li class="ojo"><div><b>'+k+esc(x.ref)+'</b> cerrada por NOTAM '+esc(x.num)+', '+x.h+(x.tramo?', entre '+esc(x.tramo.join(' y ')):'')+'.</div></li>').join('')+cop.map(x=>'<li class="ojo"><div>'+esc(x[0])+'.</div></li>').join('')+'</ul>'+(cf.length>8?btn('irPlan','Ver los '+cf.length+' en el plan','chico'):''):'<p class="ok">Nada por atender en las próximas 3 horas'+(S.plan.length?'.':', según los NOTAM. Sin plan no se pueden buscar conflictos.')+'</p>')+
     (ct.sin.length?'<p class="fuente">'+ct.sin.length+(ct.sin.length===1?' avión visto no está':' aviones vistos no están')+' en el plan. '+btn('sumaVivo','Agregarlos','chico')+'</p>':'')+(ct.novisto?'<p class="fuente">'+ct.novisto+' del plan no se ven en vivo: pueden tener el transpondedor apagado o no haber llegado.</p>':'')+(na?'<p class="fuente">NOTAM según la lista del '+dia(na)+', '+hm(na)+'.</p>':'')+'</section>';
   h+='</div><div><section class="tarj"><h2>Próximos 90 minutos</h2>'+(pr.length?'<ul class="lista mov">'+pr.slice(0,14).map(([x,i,m,q])=>'<li><button type="button" class="lin" data-a="edita" data-v="'+m.id+'"><b>'+hm(x)+'</b><span>'+i+' '+esc(nom(m))+' '+(P[m.psn]?q+'<b>'+m.psn+'</b>':'<b class="mal">sin PSN</b>')+(i==='🛬'&&m.est==='hab'?' <small>se espera</small>':i==='🛬'&&m.est==='aire'?' <small>viene en el aire</small>':m.sup&&i==='🛫'?' <small>'+(m.es==='hab'?'se espera':'hora supuesta')+'</small>':'')+(m.prop?' <small>PSN propuesta</small>':'')+'</span><small>'+(x>t?'en '+dur(x-t):(t-x<60?'ahora':'hace '+dur(t-x)))+'</small></button></li>').join('')+'</ul>'+(pr.length>14?'<p class="fuente">y '+(pr.length-14)+' más en el plan.</p>':''):'<p class="fuente">Sin movimientos en el plan.</p>')+'</section>';
   if(ab.length)h+='<section class="tarj"><h2>Novedades abiertas</h2><ul class="lista">'+ab.sort((a,b)=>(b.p||0)-(a.p||0)||b.t-a.t).slice(0,5).map(hNov).join('')+'</ul></section>';
@@ -2683,6 +2698,7 @@ function informe(){
   pon('Quedan en posición al cierre del turno',V.filter(m=>P[m.psn]&&m.t0<w.b&&m.t1>w.b).sort((a,b)=>nat(a.psn,b.psn)).map(m=>'PSN '+m.psn+(m.prop?' (propuesta)':'')+': '+nomL(m)+', sale '+hmd(m.t1)+sup(m)));
   const ce=S.fs.filter(f=>f.t1>lim&&f.t0<sg).map(f=>'PSN '+f.psns.join(', ')+': fuera de servicio '+rango(f.t0,f.t1)+(f.mot?' ('+f.mot+')':''));
   for(const [id,l] of mantIdx())for(const x of l)if(x.b>lim&&x.a<sg)ce.push('PSN '+id+': '+MANT_EF_CORTO[x.ef]+', '+mantNom(x.r)+', '+rango(x.a,x.b));
+  for(const x of calOper(lim,sg))ce.push(x[0]);
   for(const k in NTN)for(const x of notamDe(k,lim,sg)){const y=NTN[k]+x.ref+': '+(x.efecto==='cerrada'?'cerrada':'limitada')+' por NOTAM '+x.num+', '+x.h+(x.tramo?', entre '+x.tramo.join(' y '):'');if(!ce.includes(y))ce.push(y);}
   const na=notamAct();if(ce.some(x=>/NOTAM/.test(x))&&na)ce.push('NOTAM según la lista del '+dia(na)+', '+hm(na)+'.');
   pon('Cierres y límites hasta '+hmd(sg),ce);

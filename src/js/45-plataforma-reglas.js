@@ -25,12 +25,14 @@ if(EN_PLAT)window.__plReg=(function(){
   const mom=()=>{const n=Math.floor(Date.now()/1000);return VN.dia==null&&VN.min==null?n:(VN.dia==null?hoyB():VN.dia)+60*(VN.min==null?Math.floor((n-hoyB())/60):VN.min);};
   const diaDe=t=>Math.floor((t-BOG)/86400)*86400+BOG;
   const pideN=(q,t,z)=>{try{return NOTAM[q]?NOTAM[q](t,z):[];}catch(e){return [];}};
-  function conjunto(t){ /* lo vigente en el momento t */
-    const z=t+366*86400,de=(k,q)=>pideN(k,t,z).filter(x=>!(x.ini>t)).map(x=>({...x,q,fin:x.fin>=z?0:x.fin})); /* se mira a un año solo para saber hasta cuándo va */
+  /* v185: a los NOTAM se suman los cierres del operador (30b), que cuentan aunque los NOTAM estén desactivados */
+  const pideO=(q,t,z)=>{try{return ROPER[q]?ROPER[q](t,z):[];}catch(e){return [];}};
+  function conjunto(t,sinN){ /* lo vigente en el momento t */
+    const z=t+366*86400,de=(k,q)=>[...(sinN?[]:pideN(k,t,z)),...pideO(k,t,z)].filter(x=>!(x.ini>t)).map(x=>({...x,q,fin:x.fin>=z?0:x.fin})); /* se mira a un año solo para saber hasta cuándo va */
     const l=[...de('calles','c'),...de('spots','s'),...de('pistas','r'),...de('psns','p')];
-    const s=JSON.stringify(l.map(x=>[x.num,x.q,x.ref,x.max,x.tramo,x.fin]));if(CJ.has(s))return CJ.get(s);
-    const J=[];for(const x of l.filter(x=>x.q==='c'||x.q==='s')){const y=J.find(w=>w.num===x.num&&w.q===x.q&&w.max===x.max&&String(w.tramo)===String(x.tramo));if(y){if(!y.refs.includes(x.ref))y.refs.push(x.ref);}else J.push({...x,refs:[x.ref]});}
-    const X={id:CJ.size+1,pis:l.filter(x=>x.q==='r'&&x.efecto==='cerrada'),psn:l.filter(x=>x.q==='p'),not:J.map(x=>{const b={id:`n:${x.num}:${x.q}${x.refs.join()}`,f:'notam',num:x.num,n:x.texto,fin:x.fin};
+    const s=JSON.stringify(l.map(x=>[x.num,x.oper,x.texto,x.q,x.ref,x.max,x.tramo,x.fin]));if(CJ.has(s))return CJ.get(s);
+    const J=[];for(const x of l.filter(x=>x.q==='c'||x.q==='s')){const y=J.find(w=>w.num===x.num&&w.oper===x.oper&&w.q===x.q&&w.max===x.max&&String(w.tramo)===String(x.tramo));if(y){if(!y.refs.includes(x.ref))y.refs.push(x.ref);}else J.push({...x,refs:[x.ref]});}
+    const X={id:CJ.size+1,pis:l.filter(x=>x.q==='r'&&x.efecto==='cerrada'),psn:l.filter(x=>x.q==='p'),not:J.map(x=>{const b=x.oper?{id:`o:${x.oper}:${x.q}`,f:'oper',fn:'Restricciones del operador',n:x.texto,fin:x.fin}:{id:`n:${x.num}:${x.q}${x.refs.join()}`,f:'notam',num:x.num,n:x.texto,fin:x.fin};
       if(x.max==null)return{...b,k:'nota',[x.q]:x.refs};
       const r=x.q==='c'?{...b,k:'calle',c:x.refs,max:x.max}:{...b,k:'spot',s:x.refs,max:x.max};
       if(x.q==='c'&&x.max==='')r.duro=1;if(Array.isArray(x.tramo)&&x.tramo.length===2)r.e=x.tramo.map(z=>/^\d/.test(z)?'PSN '+z:z);return r;})};
@@ -40,15 +42,15 @@ if(EN_PLAT)window.__plReg=(function(){
     /* un día pasado usa la lista que había ese día, si se guardó */
     if(N&&N.vista&&N.deDia){const v=d<hoyB()?N.deDia(d+86400):null;if(v!==N.viendo)N.vista(v);}
     let T=null;try{T=N&&N.todos?N.todos():null;}catch(e){}
-    if(!FRK||FRK[0]!==N||FRK[1]!==T||FRK[2]!==d||FRK[3]!==VN.on){
-      const c=new Set([d,d+86400]);if(VN.on)for(const q of ['calles','spots','pistas','psns'])for(const x of pideN(q,d,d+86400))for(const v of [x.ini,x.fin])if(v>d&&v<d+86400)c.add(v);
+    if(!FRK||FRK[0]!==N||FRK[1]!==T||FRK[2]!==d||FRK[3]!==VN.on||FRK[4]!==MANT_VER){
+      const c=new Set([d,d+86400]);for(const q of ['calles','spots','pistas','psns'])for(const x of [...(VN.on?pideN(q,d,d+86400):[]),...pideO(q,d,d+86400)])for(const v of [x.ini,x.fin])if(v>d&&v<d+86400)c.add(v);
       const o=[...c].sort((a,b)=>a-b);FR=[];
-      for(let i=1;i<o.length;i++){const X=VN.on?conjunto(o[i-1]):NADA,u=FR[FR.length-1];if(u&&u.X===X)u.b=o[i];else FR.push({a:o[i-1],b:o[i],X});}
-      FRK=[N,T,d,VN.on];}
+      for(let i=1;i<o.length;i++){const X=conjunto(o[i-1],!VN.on),u=FR[FR.length-1];if(u&&u.X===X)u.b=o[i];else FR.push({a:o[i-1],b:o[i],X});}
+      FRK=[N,T,d,VN.on,MANT_VER];}
     CUR=franja(t).X;}
   const franja=t=>FR.find(f=>f.a<=t&&t<f.b)||{X:NADA};
-  /* hace `fn` con lo vigente en otra franja (X; null = sin NOTAM) y vuelve a lo que se está mirando */
-  function con(X,fn){const a=CUR;CUR=X||NADA;try{return fn();}finally{CUR=a;}}
+  /* hace `fn` con lo vigente en otra franja (X; null = sin NOTAM, solo lo del operador) y vuelve a lo que se está mirando */
+  function con(X,fn){const a=CUR;CUR=X||conjunto(mom(),true);try{return fn();}finally{CUR=a;}}
   const aHora=(s,fn)=>con(FR.length?franja(FR[0].a+Math.max(0,Math.min(86399,s))).X:CUR,fn);
   const fDia=t=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',weekday:'short',day:'numeric',month:'short'}).format(new Date(t*1000)).replace(/[.,]/g,'');
   const fHora=t=>new Date((t-BOG)*1000).toISOString().slice(11,16);
@@ -61,8 +63,8 @@ if(EN_PLAT)window.__plReg=(function(){
     if(!VN.on)return '';const t=mom(),x=pideN('pistas',t,t+7*86400).find(x=>x.efecto==='cerrada'&&!(x.ini>t)&&x.ref.split('/').includes(rw));
     return x?`<div class="pl-aviso">⛔ La pista ${esc(x.ref)} está cerrada ${cuando()}${hastaH(t,x.fin)}, hora de Bogotá (${ntA(x.num)}). Elige la otra.</div>`:'';}
   const pistaNo=rw=>CUR.pis.some(x=>x.ref.split('/').includes(rw));
-  const psnAviso=ids=>CUR.psn.filter(x=>ids.includes(x.ref)).map(x=>`<div class="pl-aviso">${x.efecto==='cerrada'?'⛔':'⚠️'} La PSN ${esc(x.ref)} ${x.efecto==='cerrada'?'está cerrada':'tiene un límite'} ${cuando()}${hastaH(mom(),x.fin)} (${ntA(x.num)}).${x.efecto==='cerrada'?'':' '+esc(x.texto)}</div>`).join('');
-  const cierres=()=>{const l=act().filter(r=>r.f==='notam'&&r.max==='');return l.length?` Cerrado ${cuando()} por NOTAM: `+l.map(r=>`${esc(frase(r).replace(/: cerrad[ao]s?\.$/,''))} (${ntA(r.num)})`).join('; ')+'.':'';};
+  const psnAviso=ids=>CUR.psn.filter(x=>ids.includes(x.ref)).map(x=>`<div class="pl-aviso">${x.efecto==='cerrada'?'⛔':'⚠️'} La PSN ${esc(x.ref)} ${x.efecto==='cerrada'?'está cerrada':'tiene un límite'} ${cuando()}${hastaH(mom(),x.fin)} (${x.oper?'restricción del operador: '+esc(x.texto):ntA(x.num)}).${x.efecto==='cerrada'||x.oper?'':' '+esc(x.texto)}</div>`).join('');
+  const cierres=()=>{const l=act().filter(r=>(r.f==='notam'||r.f==='oper')&&r.max==='');return l.length?` Cerrado ${cuando()}: `+l.map(r=>`${esc(frase(r).replace(/: cerrad[ao]s?\.$/,''))} (${r.num?ntA(r.num):'del operador'})`).join('; ')+'.':'';};
   const nivel=r=>r.f==='notam'?0:r.edit||!r.f||!FU[r.f]?3:FU[r.f].r;
   const todas=()=>[...CUR.not,...U.mias,...DAT.reglas.map(r=>U.ed[r.id]?{...U.ed[r.id],id:r.id,edit:1}:r)];
   const activa=r=>!U.off.includes(r.id);
@@ -134,7 +136,7 @@ if(EN_PLAT)window.__plReg=(function(){
       else if(q.k==='par'&&sal&&tiene(q.p,sal))o.push(q);
       else if(q.k==='uso'&&((spot&&(tiene(q.s,spot)||tiene(q.vs,spot)))||[sal,ent].some(p=>p&&tiene(q.vp,p))||toca(q)))o.push(q);
       else if(q.k==='ocupa'&&!q.rem&&([sal,ent].some(p=>p&&(tiene(q.p,p)||tiene(q.vp,p)))||toca(q)))o.push(q);
-      else if(q.k==='nota'&&((spot&&tiene(q.s,spot))||[sal,ent].some(p=>p&&tiene(q.p,p))||(q.c&&q.f==='notam'&&q.c.some(c=>cs.has(c)))))o.push(q);
+      else if(q.k==='nota'&&((spot&&tiene(q.s,spot))||[sal,ent].some(p=>p&&tiene(q.p,p))||(q.c&&(q.f==='notam'||q.f==='oper')&&q.c.some(c=>cs.has(c)))))o.push(q);
     }
     return o.sort((a,b)=>nivel(a)-nivel(b));}
 
@@ -166,6 +168,7 @@ if(EN_PLAT)window.__plReg=(function(){
   const fuente=r=>sello(r)+origen(r);
   function origen(r){
     if(r.f==='notam')return `<a href="../notam/">${esc(r.num)}</a>${hasta(r.fin)}`;
+    if(r.f==='oper')return `Restricciones del operador${hasta(r.fin)}`;
     if(publicada(r)){const f=FU[r.f];return `<a href="${f.u}" target="_blank" rel="noopener" title="${esc(f.n)}. ${esc(f.f)}. ${esc(f.nota)}">${esc(f.c)}</a>${r.ap?' · '+esc(r.ap):''}`;}
     return `<b class="plr-sup">${r.edit?'Cambiada por ti':'Agregada por ti'}</b> · ${r.fn?esc(r.fn):'supuesto, sin fuente'}`;}
 
@@ -175,15 +178,15 @@ if(EN_PLAT)window.__plReg=(function(){
   const GR=[['calle','Calles de rodaje'],['spot','Spots'],['uso','Cuando un spot está en uso'],['ocupa','Cuando una PSN está ocupada'],['par','Empujes que no van a la vez'],['rem','Con remolque'],['nota','Otros avisos']];
   const cedida=r=>{const x=CUR.ced.get(r.id);if(!x)return '';const p=x.por,q=p.f==='notam'?'el NOTAM '+p.num:'la '+FU[p.f].c.replace(/,.*/,'');
     return `<small class="plr-ced">${x.todo?'No se aplica: manda '+esc(q):`En ${r.k==='calle'?(x.x.length>1?'las calles ':'la ')+y(x.x):spt(x.x)} manda `+esc(q)}${x.n?'. '+esc(May(x.n)):''}.</small>`;};
-  const tarj=r=>{const on=activa(r),not=r.f==='notam',mia=U.mias.some(x=>x.id===r.id);
+  const tarj=r=>{const on=activa(r),not=r.f==='notam'||r.f==='oper',mia=U.mias.some(x=>x.id===r.id);
     return `<div class="plr-it${on?'':' off'}${VE===r.id?' ve':''}"><button class="plr-tx" data-ver="${r.id}"><b>${esc(frase(r))}</b>${r.n&&r.k!=='nota'?`<small>${esc(r.n)}</small>`:''}${r.k==='calle'&&r.max&&r.duro?'<small>Por ahí no se traza la ruta.</small>':''}${on?cedida(r):''}</button>
-      <div class="plr-pie"><small>${fuente(r)}</small><span><button data-on="${r.id}" aria-pressed="${on}">${on?'✓ Activa':'Apagada'}</button>${not?'':`<button data-ed="${r.id}">Editar</button>`}${mia?`<button data-del="${r.id}">Quitar</button>`:r.edit?`<button data-res="${r.id}">Restaurar</button>`:''}</span></div></div>`;};
+      <div class="plr-pie"><small>${fuente(r)}</small><span>${r.f==='oper'?'<button data-oper>Cambiar</button>':`<button data-on="${r.id}" aria-pressed="${on}">${on?'✓ Activa':'Apagada'}</button>`}${not?'':`<button data-ed="${r.id}">Editar</button>`}${mia?`<button data-del="${r.id}">Quitar</button>`:r.edit?`<button data-res="${r.id}">Restaurar</button>`:''}</span></div></div>`;};
   function pinta(){
     act();
     const L=todas(),[t,x]=FIL?FIL.split(':'):[],V=L.filter(r=>!t||usa(r,t,x)),off=L.filter(r=>!activa(r)).length;
     const h=`<div class="plr-top"><button class="pl-b" data-nueva>➕ Agregar restricción</button>${off||U.mias.length||Object.keys(U.ed).length?'<button class="pl-b" data-todas>Restaurar las publicadas</button>':''}</div>
       ${FO?form():''}
-      <p class="plr-nota plr-ord">Si dos fuentes se contradicen, manda la primera: ${[0,1,2].map(i=>`<span class="plr-f f${i}">${PES[i][0]}</span>`).join(' › ')}. Las tuyas se aplican siempre.${window.NOTAM?` ${!VN.on?'Los NOTAM están desactivados':CUR.not.length?CUR.not.length+(CUR.not.length>1?' vienen':' viene')+' de NOTAM vigentes '+cuando():'No hay NOTAM vigentes '+cuando()+' sobre calles o spots'}. ${listaDe()}<a href="../notam/">Ver los NOTAM</a>`:' Los NOTAM todavía no están conectados a esta página.'}</p>
+      <p class="plr-nota plr-ord">Si dos fuentes se contradicen, manda la primera: ${[0,1,2].map(i=>`<span class="plr-f f${i}">${PES[i][0]}</span>`).join(' › ')}. Las tuyas se aplican siempre.${window.NOTAM?` ${!VN.on?'Los NOTAM están desactivados':CUR.not.some(r=>r.num)?(q=>q+(q>1?' vienen':' viene'))(CUR.not.filter(r=>r.num).length)+' de NOTAM vigentes '+cuando():'No hay NOTAM vigentes '+cuando()+' sobre calles o spots'}. ${listaDe()}<a href="../notam/">Ver los NOTAM</a>`:' Los NOTAM todavía no están conectados a esta página.'}</p>
       <p class="plr-nota">${L.length-off} activas de ${L.length}. Se aplican a las rutas y a la simulación. ${t?`Filtradas por <b>${{c:'calle',s:'spot',p:'PSN'}[t]} ${esc(x)}</b> <button class="pl-b" data-quitaf>✕ Ver todas</button>`:'Toca una PSN o un spot en el mapa para ver solo las suyas.'}</p>
       ${GR.map(([k,n])=>{const l=V.filter(r=>r.k===k).sort((a,b)=>nivel(a)-nivel(b));return l.length?`<div class="pl-sub">${n}</div>${l.map(tarj).join('')}`:'';}).join('')||'<p class="pl-vacio">No hay restricciones para esto.</p>'}
       <small class="lp-note tv-nota">Fuentes: ${Object.values(FU).map(f=>`<a href="${f.u}" target="_blank" rel="noopener">${esc(f.n)}</a> (${esc(f.f)}). ${esc(f.nota)}`).join(' ')} Pueden faltar restricciones temporales: revisa los NOTAM. Lo que agregues o cambies queda en este equipo, viaja con la copia que descargas y se marca como supuesto si no le pones fuente.</small>`;
@@ -235,7 +238,8 @@ if(EN_PLAT)window.__plReg=(function(){
   box.addEventListener('change',e=>{const k=e.target.dataset.r;if(k==='k'||k==='vc')pinta();});
   box.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;e.stopPropagation();const d=b.dataset;
-    if('nueva' in d){FO={k:'calle',max:'C'};pinta();}
+    if('oper' in d){window.__oper&&__oper.abre();}
+    else if('nueva' in d){FO={k:'calle',max:'C'};pinta();}
     else if('cancela' in d){FO=null;pinta();}
     else if('guarda' in d){const q=lee();if(q.err){toast(q.err,true);return;}
       const id=FO.id;if(!id){q.r.id='m'+Date.now().toString(36);U.mias.unshift(q.r);VE=q.r.id;}
