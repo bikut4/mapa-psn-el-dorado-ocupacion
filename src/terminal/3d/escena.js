@@ -8,7 +8,8 @@ import {creaSuelo} from './suelo.js';
 import {LUZ} from './anfitrion.js';
 import {interior47,interior87,SERV} from './interior.js';
 import {UL} from './luz.js';
-import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,EMER8,PORTAL,PSALA,PPU,TRAMO,SALA,PASO_BANCA} from './geo.js';
+import {HUECO4 as HU} from './c4.js';
+import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,ESC4,LIBRES,EMER8,PORTAL,PSALA,PPU,TRAMO,SALA,PASO_BANCA} from './geo.js';
 
 export const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 const rep=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;return t};
@@ -71,11 +72,12 @@ export function creaEscena(render){
   /* lo que estorba al caminar (caminar.js) */
   const muros=[],conMuros=y=>Object.assign(new Lote(),{muros,y});
   {const L=conMuros(Y47),v=H4;
-    L.caja(M.losa,0,LARGO,-.5,-.02,-MED,MED);L.losa(M.piso,0,LARGO,-MED,MED,0);L.losa(M.cielo,0,LARGO,-MED,MED,v,4.8,true);franjas(L,M,v);
+    for(const [a,b,c,d] of [[0,HU[0],-MED,MED],[HU[1],LARGO,-MED,MED],[HU[0],HU[1],-MED,HU[2]],[HU[0],HU[1],HU[3],MED]]){L.caja(M.losa,a,b,-.5,-.02,c,d);L.losa(M.piso,a,b,c,d,0);L.losa(M.cielo,a,b,c,d,v,4.8,true)}
+    franjas(L,M,v);
     interior47(L,M,v,letrero,G47); /* baños, ascensores, cuartos y ductos */
     /* hall con escaleras, entre las dos bandas */
     for(const [x0,z0,x1,z1] of [[92,-5.3,124,-5.3],[92,7.1,124,7.1],[124,-5.3,124,7.1]])L.caja(M.vsala,x0-.05,x1+.05,0,v,z0-.05,z1+.05);
-    L.losa(M.alfombra,92.2,123.8,-5.1,6.9,.02);escalera(L,97,117,4.8,0,-3.2,1.3);
+    for(const [a,b,c,d] of [[92.2,HU[0],-5.1,6.9],[HU[1],123.8,-5.1,6.9],[HU[0],HU[1],-5.1,HU[2]],[HU[0],HU[1],HU[3],6.9]])L.losa(M.alfombra,a,b,c,d,.02);/* la escalera que el plano del 4.70 pone en este hall es la que baja del 8.70 a la sala C4: la arma c4.js */
     /* bandas transportadoras a los dos lados del hall */
     for(const z of [-9.4,9.1]){L.caja(M.goma,93,121,.0,.05,z-.6,z+.6);for(const d of [-.75,.75]){L.caja(M.vsala,93,121,.05,.95,z+d-.02,z+d+.02);L.caja(M.oscuro,92.6,121.4,.93,1.02,z+d-.05,z+d+.05)}}
     /* sala C7/B7: vidrio alrededor, con el paso a la punta */
@@ -97,7 +99,7 @@ export function creaEscena(render){
   const H8=4.4,M8={...M};for(const k of ['losa','piso','muro','tapa','local','alfombra','tapete'])M8[k]=M[k].clone();
   {const M=M8,L=conMuros(Y47+DY),v=H8,p=3;
     const losas=[[22,LARGO,-MED,MED],[0,22,-MED,-1.2]]; /* la punta tiene un vacío sobre la sala C7/B7 */
-    for(const [a,b,c,d] of losas){if(a===22){L.caja(M.losa,31.8,b,-.5,-.02,c,d);L.losa(M.piso,31.8,b,c,d,0);for(const q of [[c,-.3],[2.4,d]]){L.caja(M.losa,22,31.8,-.5,-.02,q[0],q[1]);L.losa(M.piso,22,31.8,q[0],q[1],0)}}
+    for(const [a,b,c,d] of losas){if(a===22){for(const [p,q,r,s] of [[31.8,HU[0],c,d],[HU[1],b,c,d],[HU[0],HU[1],c,HU[2]],[HU[0],HU[1],HU[3],d]]){L.caja(M.losa,p,q,-.5,-.02,r,s);L.losa(M.piso,p,q,r,s,0)}for(const q of [[c,-.3],[2.4,d]]){L.caja(M.losa,22,31.8,-.5,-.02,q[0],q[1]);L.losa(M.piso,22,31.8,q[0],q[1],0)}}
       else{L.caja(M.losa,a,b,-.5,-.02,c,d);L.losa(M.piso,a,b,c,d,0)}}
     L.losa(M.cielo,0,LARGO,-MED,MED,v,4.8,true);franjas(L,M,v);
     const vid=(x0,x1,z0,z1,alto=p)=>{L.caja(M.vsala,x0,x1,.05,alto,z0,z1);L.caja(M.aluminio,x0,x1,0,.1,z0-.03,z1+.03);L.caja(M.aluminio,x0,x1,alto-.08,alto+.04,z0-.03,z1+.03)};
@@ -184,7 +186,7 @@ export function creaEscena(render){
     g.position.set(d.x,0,d.z);if(d.e==='x')g.rotation.y=Math.PI/2;G.add(g);
     const caja=new T.Mesh(new T.BoxGeometry(d.a,3.4,1.4),new T.MeshBasicMaterial({toneMapped:false,visible:false}));caja.position.y=1.7;caja.userData.puerta=id;g.add(caja);
     puertas[id]={g,hojas,tira,caja,ab:0,quiere:0,G}}
-  for(const id in PTA)puerta(G47,id,PTA[id]);for(const id in ESCL)puerta(G87,id,ESCL[id],1);for(const id in LIBRES)puerta(G87,id,LIBRES[id],1);for(const id in EMER8)puerta(G87,id,EMER8[id],1);
+  for(const id in PTA)puerta(G47,id,PTA[id]);for(const id in ESCL)puerta(G87,id,ESCL[id],1);for(const id in ESC4)puerta(G87,id,ESC4[id],1,1);for(const id in LIBRES)puerta(G87,id,LIBRES[id],1);for(const id in EMER8)puerta(G87,id,EMER8[id],1);
   for(const id in PSALA)puerta(G47,id,PSALA[id],1,1);
   for(const id in SERV)SERV[id].n[0]==='A'?puerta(G87,id,SERV[id],1):servicio(SERV[id].f?G87:G47,id,SERV[id]);for(const id in PPU)puerta(PPU[id].f?G87:G47,id,PPU[id],1,1);
   /* puerta de personal: dos hojas grises, sin vidrio */

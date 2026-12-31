@@ -96,6 +96,10 @@ with sync_playwright() as p:
           pon('Prueba <b>');const a=LOCN.de(k)==='Prueba b'&&JSON.parse(localStorage.getItem(LOCN.KEY))[k]==='Prueba b';pon('');const b=f.value===o&&!localStorage.getItem(LOCN.KEY);W.dlg.close();
           return a&&b&&W.L.length>280&&new Set(W.L.map(x=>x[0])).size===W.L.length;}''')
         if not loc:errs.append('lista de locales')
+        # v184: abrir y cerrar módulos y filtros, y las restricciones del operador por hora
+        ctl=pg.evaluate('''()=>{const n=k=>Object.keys(CTRL.cerrados(k)).length;CTRL.pon('C-fil',true);const a=n(0)===6;CTRL.pon('C-fil-2',false);const b=n(0)===5;CTRL.pon(CTRL.G.map(g=>g.id),true);const c=n(0)===154;CTRL.pon(CTRL.G.map(g=>g.id),false);
+          localStorage.setItem('psn_oper_controles',JSON.stringify([{id:'AB-fil-4',d:100,h:200,m:'x'},{id:'nada',d:null,h:null}]));CTRL.relee();const d=n(150)===1&&n(200)===0&&n(0)===0;localStorage.removeItem('psn_oper_controles');CTRL.relee();return a&&b&&c&&d&&!localStorage.getItem('psn_ctl_modelo');}''')
+        if not ctl:errs.append('módulos y filtros')
         # v89: Edición solo con la visual: los botones de Zoom y vista arriba, sin buscador ni reglas
         edz=pg.is_visible('#toolsMenu') and pg.evaluate("PAGINA")=='edit' and not pg.is_visible('#go') and not pg.is_visible('#zrules')
         menu=menu and sinZoom and edz

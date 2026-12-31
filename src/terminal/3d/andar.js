@@ -2,7 +2,8 @@
    conversación con los pasajeros. Por dónde se puede pisar lo dice caminar.js; la línea, ruta.js; las tareas del inspector, turno.js.
    Lo que se haga caminando es práctica: no toca el plan del día y se olvida al salir. */
 import {Caminar,INICIOS,TODAS,ALTA,nomPuerta} from './caminar.js';
-import {Y47,DY,EMER8,LIBRES,PPU,PUENTE,SALA} from './geo.js';
+import {ocupa4,vent4} from './c4.js';
+import {Y47,DY,EMER8,ESC4,LIBRES,PPU,PUENTE,SALA} from './geo.js';
 import {SERV,BANOS} from './interior.js';
 import {permitidas,cordon,dueno,salaEn} from './separa.js';
 import {EQUIPO} from './revision.js';
@@ -38,7 +39,17 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   /* el viaje por toda la terminal (viaje.js) */
   const VJ=creaViaje({t:c.t,rol:()=>rol,yo:()=>yo,dice:(...a)=>dice(...a),salta(x){c.salta(x);tU=c.t();dem.clear()},toca(){firma='';sDe._k='';if(on)hudT=0},bano(){bano=true;firma='';boton()},
     lleva(x,y,z){let p=[x,y,z];for(let r=0;r<4;r+=.4){let q=null;for(let a=0;a<6.28&&!q;a+=r?.5:7){const X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r,h=M.suelo(X,Z,y);if(h!==null&&!M.choca(X,Z,h))q=[X,h,Z]}if(q){p=q;break}}yo.x=p[0];yo.y=yo.cy=p[1];yo.z=p[2];yo.huella=[];firma='';linea=null;c.ensucia()},
+    sube:(id,y)=>sube(id,y),
     charla(tit,tx,B){finCharla();cha.hidden=false;cha.querySelector('b').textContent=tit;cha.querySelector('p').textContent='«'+tx+'»';cha._b=B;cha._p=[yo.x,yo.z];cha.querySelector('div').innerHTML=B.map((q,i)=>`<button type="button" class="v3b" data-g="${i}">${api.esc(q[0])}</button>`).join('');c.ensucia()}},E,VU,api);
+  /* ---- ascensores (v184): las puertas se abren solas; adentro se elige el piso, se cierran, sube y se abren arriba ---- */
+  let asV=null,asD='';
+  const cabina=(id,y)=>E.TR.ascs.find(a=>a.id===id&&Math.abs(a.y-y)<1&&(!a.tipo||a.tipo===(rol==='ins'?ocupa4(VU,c.t()).tipo||'nal':rol))),enCab=a=>Math.abs(a.y-yo.y)<1&&yo.x>a.x0&&yo.x<a.x1&&yo.z>a.z0&&yo.z<a.z1;
+  const ponEn=(a,g)=>{if(a.sin)g=a.tipo==='int'?Math.PI:0;yo.x=a.x-a.nx*.15;yo.z=a.z-a.nz*.15;yo.y=yo.cy=a.y+.03;yo.mira=yo.g=g;yo.huella=[];yo.m=false;firma='';linea=null};
+  function sube(id,y){const de=cabina(id,yo.y),a=cabina(id,y);if(asV||!de||!a)return;if(!enCab(de)){tapa();ponEn(de,Math.atan2(de.nx,de.nz))}asD=id;asV={de,a,t:0,f:0,b:y>de.y};dice(`${asV.b?'Subiendo':'Bajando'} al ${NIVEL(y)}…`,0,2600);c.ensucia()}
+  function pasoA(dt){const q=asV,V=E.TR.ascs;for(const a of V)a.quiere=!q&&Math.abs(a.y-yo.y)<1&&Math.hypot(a.x+a.nx*1.2-yo.x,a.z+a.nz*1.2-yo.z)<2.5?1:0;
+    if(!q){const d=V.find(enCab);if(!d)asD='';else if(asD!==d.id&&cha.hidden&&!auto){asD=d.id;const w=VJ.accion(yo,c.t());if(w&&w.asc&&d.ys.length>2)w.f()}return}
+    q.t+=dt;c.ensucia();if(q.f===0&&q.t>.9){q.f=1;tapa();ponEn(q.a,Math.atan2(q.a.nx,q.a.nz))}
+    if(q.f===1&&q.t>1.7){asV=null;dice(`Llegaste al ${NIVEL(q.a.y)}. Ya puedes salir.`)}}
   E.pasaT=id=>on&&!gu?VJ.pasa(id):true;
   sDe.onchange=()=>{const k=sDe.value;sDe._k='';VJ.ve(k);sDe.value='';if(VJ.dest)bano=false;boton();marco.focus({preventScroll:true})};
   /* ---- recorrido guiado (guiado.js): la guía para pasajeros manda la ruta y la persona la camina sola ---- */
@@ -91,8 +102,11 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   /* lo nacional y lo internacional no se juntan: cada pasajero solo cruza las puertas de su lado o las de su vuelo (separa.js) */
   let pm=null,pmK='';const permiso=()=>{const v=viaV()||deSwing(),t=c.t(),k=rol+(v?v.i:'')+'|'+Math.floor(t)+F.k;if(k!==pmK){pmK=k;pm=permitidas(F,TODAS,ALTA,rol,v,t)}return pm};
   const veda=id=>rol!=='ins'&&!permiso().has(id);M.veda=id=>on&&veda(id);M.cordon=(x,z,y)=>on&&rol!=='ins'&&cordon(rol,permiso().bajar,x,z,y);
-  const esta=id=>tur&&tur.maneja(id)?tur.esta(id,c.t()):id in mias?mias[id]:EMER8[id]||SERV[id]||veda(id)?false:LIBRES[id]?true:PPU[id]?c.puente(id):c.plan(id);
+  const esta=id=>tur&&tur.maneja(id)?tur.esta(id,c.t()):ESC4[id]?!veda(id)&&abre4(id):id in mias?mias[id]:EMER8[id]||SERV[id]||veda(id)?false:LIBRES[id]?true:PPU[id]?c.puente(id):c.plan(id);
+  /* esclusas de la C4 / B4: abre la del tipo de vuelo que tiene la sala; vacía, la del pasajero que camina */
+  const otra4=id=>id==='C4N'?'C4I':'C4N',abre4=id=>{const e=ocupa4(VU,c.t()),q=id==='C4N'?'nal':'int';if(e.tipo)return e.tipo===q&&mias[id]!==false;return id in mias?mias[id]:!mias[otra4(id)]&&on&&rol===q};
   function mueveP(){if(!puerta||rol!=='ins')return;const id=puerta,dn=(api.st().danos||{})[id];if(dn){dice(`${mayus(nomP(id))} está dañada: no se puede mover.`,1);return}const ab=!esta(id),v=ab?'Abriste':'Cerraste';
+    if(ESC4[id]&&ab){const e=ocupa4(VU,c.t()),q=id==='C4N'?'nal':'int',ot=otra4(id);if(e.tipo&&e.tipo!==q){dice(`No se puede abrir: la sala tiene ${e.n} pasajeros ${e.tipo==='nal'?'nacionales':'internacionales'}. Primero debe quedar vacía.`,1,3500);return}if(esta(ot)){dice('No se puede: la otra esclusa está abierta. Ciérrala primero.',1,3000);return}}
     if(!tur.maneja(id)){mias[id]=ab;c.puertas();dice(`${v} ${nomP(id)}.`)}
     else{const pasan=!ab&&c.pasan(id),r=tur.mueve(id,ab,c.t());c.puertas();
       if(r.hecha)hecha(r.hecha);else if(r.pronto)dice(`${v} ${nomP(id)} antes de tiempo: el plan la pide desde las ${hh(r.pronto.lo)}.`,1);else dice(`${v} ${nomP(id)}, pero el plan no pide ese cambio ahora.`,1);if(pasan)dice(avi.textContent+' Todavía hay pasajeros pasando.',1)}
@@ -119,10 +133,12 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   /* punto de la línea que queda d metros adelante: seguirlo mantiene a la persona sobre ella, aunque la línea doble en una puerta */
   function adel(d){for(let i=1;i<linea.length;i++){const a=linea[i-1],b=linea[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l>=d){const k=d/l;return [a[0]+(b[0]-a[0])*k,0,a[2]+(b[2]-a[2])*k]}d-=l}return linea[linea.length-1]}
   /* ---- un cuadro ---- */
-  function paso(dt){if(!on||!yo)return;if(gu){pasoG(dt);return}const T=k=>tec.has(k)?1:0;let ad=T('KeyW')+T('ArrowUp')-T('KeyS')-T('ArrowDown')-mPal.y,la=T('KeyD')-T('KeyA')+mPal.x;
+  /* dentro de la sala C4 / B4, de su escalera o del hall entre las dos esclusas */
+  const en4=()=>yo.y<Y8-.4?yo.x>85&&yo.x<119.8&&yo.z>-12.4&&yo.z<12.4&&(yo.y<3||yo.x>101&&yo.z>2.9&&yo.z<5.8):yo.y<Y8+1&&yo.x>105.4&&yo.x<121.5&&yo.z>.5&&yo.z<9.3&&(yo.x>118.2||yo.z>2.9&&yo.z<5.8);
+  function paso(dt){if(!on||!yo)return;if(gu){pasoG(dt);return}if(rol!=='ins'&&!asV&&en4()){const e=ocupa4(VU,c.t());if(e.tipo&&e.tipo!==rol){yo.x=119.85;yo.z=rol==='int'?-2:11.6;yo.y=yo.cy=Y8+.03;yo.huella=[];yo.m=false;linea=null;firma='';tapa();dice(`La sala C4 y B4 pasó a vuelos ${e.tipo==='int'?'internacionales':'nacionales'}: el personal te acompañó a tu zona.`,1,4500)}}const T=k=>tec.has(k)?1:0;let ad=T('KeyW')+T('ArrowUp')-T('KeyS')-T('ArrowDown')-mPal.y,la=T('KeyD')-T('KeyA')+mPal.x;
     const giro=T('ArrowRight')-T('ArrowLeft');if(giro){yo.mira-=giro*2*dt;c.ensucia()}
-    let l=Math.hypot(ad,la);yo.m=false;let tope=9;const deAuto=auto&&l<.12&&cha.hidden&&linea&&linea.length>1;
-    if(auto&&cha.hidden){const s=porAscensor(linea,yo);if(s){const b=s[1]>yo.y;VJ.lleva(...s);dice(`${b?'Subiste':'Bajaste'} en ascensor al ${NIVEL(s[1])}.`);traza();return}}
+    pasoA(dt);if(asV)ad=la=0;let l=Math.hypot(ad,la);yo.m=false;let tope=9;const deAuto=auto&&!asV&&l<.12&&cha.hidden&&linea&&linea.length>1;
+    if(auto&&!asV&&cha.hidden){const s=porAscensor(linea,yo);if(s){const b=s[1]>yo.y;VJ.lleva(...s);dice(`${b?'Subiste':'Bajaste'} en ascensor al ${NIVEL(s[1])}.`);traza();return}}
     if(deAuto){const D=adel(yo.q>4?.15:.75),X=D[0]-yo.x,Zz=D[2]-yo.z,g=Math.atan2(X,Zz),d=Math.atan2(Math.sin(g-yo.mira),Math.cos(g-yo.mira));if(largo(linea)>.7){yo.mira+=d*(1-Math.exp(-dt*3.2));const g2=g-yo.mira;ad=Math.cos(g2);la=-Math.sin(g2);l=1;tope=Math.max(.02,Math.hypot(X,Zz))}}else if(auto&&l>.5){auto=false;boton()}
     for(const q of E.TR.cintasP)if(yo.x>q[0]&&yo.x<q[1]&&yo.z>q[2]&&yo.z<q[3]&&Math.abs(yo.y-q[4])<.5){M.anda(yo,q[5]*.75*dt,0);c.ensucia()}
     if(l>.12){if(l>1){ad/=l;la/=l;l=1}yo.mira-=mPal.x*Math.abs(mPal.x)*1.25*dt; /* con un solo dedo también se voltea */
@@ -183,9 +199,9 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
   const color=()=>bano?'#38a3ff':rol==='ins'?AMA:c.color(rol+(viaV()?.llega?'D':'E'));
   const viaV=()=>via&&F.V[via.i];
   /* el inspector pasa libremente por todas las puertas (decisión del usuario): se abren a su paso y vuelven a cerrar; solo lo detiene una dañada */
-  const abre=id=>on&&!PID[id]&&(gu||rol==='ins')&&(api.st().danos||{})[id]!=='c'&&yo&&(()=>{const d=TODAS[id],e=d.e==='x',u=Math.max(0,Math.abs(e?yo.z-d.z:yo.x-d.x)-d.a/2+.4),v=Math.abs(e?yo.x-d.x:yo.z-d.z);return Math.abs(yo.y-(ALTA(id)?Y8:Y47))<1&&u<.5&&v<(yo.m?corre||tec.has('ShiftLeft')||tec.has('ShiftRight')?3.4:2.2:1.2)})();
+  const abre=id=>on&&!PID[id]&&(gu||rol==='ins')&&(api.st().danos||{})[id]!=='c'&&!(ESC4[id]&&esta(otra4(id)))&&yo&&(()=>{const d=TODAS[id],e=d.e==='x',u=Math.max(0,Math.abs(e?yo.z-d.z:yo.x-d.x)-d.a/2+.4),v=Math.abs(e?yo.x-d.x:yo.z-d.z);return Math.abs(yo.y-(ALTA(id)?Y8:Y47))<1&&u<.5&&v<(yo.m?corre||tec.has('ShiftLeft')||tec.has('ShiftRight')?3.4:2.2:1.2)})();
   M.libre=abre;
-  const pasa=id=>PID[id]?VJ.costo(id):rol==='ins'?(api.st().danos||{})[id]==='c'?Infinity:esta(id)?0:EMER8[id]||SERV[id]?60:3:esta(id)?0:Infinity;
+  const pasa=id=>PID[id]?VJ.costo(id):rol==='ins'?(api.st().danos||{})[id]==='c'?Infinity:esta(id)?0:ESC4[id]&&esta(otra4(id))?Infinity:EMER8[id]||SERV[id]?60:3:esta(id)?0:Infinity;
   function adonde(){const t=c.t();if(VJ.v&&!via&&VJ.paso()?.k==='swing'){const w=deSwing();if(w)via={i:w.i}}
     if(via&&via.fin&&VJ.v&&VJ.paso()?.k==='swing'){via=null;VJ.sigue()}
     const v=viaV(),mt=VJ.dest||(!tur&&!(via&&VJ.paso()?.k==='swing')?VJ.meta():null);if(mt)return VJ.otra(mt,yo);
@@ -198,6 +214,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api,VU}=c,PID=E.TR.PID,M=new
     meta=a;if(!a){linea=null;cerr=null;firma='';return}
     let f=a.cl;for(const id in TODAS)f+=esta(id)?1:0;const lejos=yo.x<-2||yo.x>151||Math.abs(yo.z)>17;if(f===firma&&linea&&(recorta(linea,yo)<(lejos?3.5:1.6)||performance.now()-trT<1200))return;trT=performance.now();firma=f;cerr=null;const de=[yo.x,yo.y,yo.z],t0=c.t();
     /* si el destino es de la otra zona, se dice de una vez, sin buscar por todo el edificio */
+    if(rol!=='ins'&&VJ.dest&&/C4/.test(VJ.dest.n)){const e=ocupa4(VU,t0);if(e.tipo&&e.tipo!==rol){linea=null;dice(`La sala C4 y B4 tiene ahora vuelos ${rol==='nal'?'internacionales':'nacionales'}, con ${e.n} pasajeros. Queda vacía a las ${hh(Math.max(...e.F.map(f=>vent4(f.v)[1])))}.`,1,4000);VJ.ve('-');return}}
     if(rol!=='ins'&&VJ.dest){const k=/ \/ /.test(VJ.dest.n)&&salaEn(a.P[0][0],a.P[0][2],a.P[0][1]>8),q=k?dueno(F,k,t0):VJ.zona(VJ.dest.n,a.P[0]);if(q!==rol&&(k||q)){linea=null;dice(k?`A esta hora «${VJ.dest.n}» es de vuelos ${rol==='nal'?'internacionales':'nacionales'}.`:`«${VJ.dest.n}» queda en la zona ${q==='int'?'internacional':'nacional'}: para ir allá elige un pasajero ${q==='int'?'internacional':'nacional'}.`,1,3500);VJ.ve('-');return}}
     linea=R.busca(de,a.P,pasa,a.g);
     if(!linea&&rol!=='ins'){linea=R.busca(de,a.P,id=>PID[id]?VJ.costo(id):EMER8[id]||SERV[id]||veda(id)?Infinity:esta(id)?0:viaV()?40:Infinity,a.g);if(linea)cerr=linea.pu.find(id=>!PID[id]&&!esta(id))||null}
