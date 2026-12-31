@@ -1,5 +1,18 @@
 # Historial
 
+## v186 — Restricciones: todo revisado y aviones 3D a su tamaño
+- **La sección arranca en el mapa real**, sobre la foto aérea sin aviones. La PSN elegida muestra su avión en 3D y las vecinas afectadas su silueta: roja si se
+  cierra, naranja si queda con límite. Todos van a su tamaño real y en el punto de parada pintado. El esquema sigue en «🛰 Mapa real».
+- **Cada aviso dice a cuántos metros quedarían los aviones** o si se tocarían. Se mide sobre la foto de 2025: explica la regla, no la reemplaza.
+- **Las reglas ahora avisan en los dos sentidos.** Antes, con la 36 ocupada, la 35 salía libre aunque un avión ahí cerraba la 36. Eran más de 20 casos.
+- **Avisos más claros**: ya no dice «puede cerrarse» cuando la tabla lo da por seguro (la 37 con categoría F).
+- **Medidas de aviones corregidas**: el código CS2 es un CASA C-212 y tenía el tamaño de un A220; también 737-700, 777 carguero, A350-1000 y Boeing 707, entre
+  otros. Cerca de 50 modelos usaban el tamaño de otro avión.
+- **El límite de largo y envergadura de cada PSN se revisa** con el modelo elegido. Si la marca de ese modelo está pintada en el piso, solo se avisa.
+- **Máxima ocupación**: dos configuraciones juntaban aviones que las reglas no permiten (29 y 32, 35 y 37, 20 y 22, 43 a 49). Corregidas.
+- La sección ya no pinta la ocupación guardada, que opacaba posiciones que sí se podían usar. Los modelos salen con su nombre (A380-800) y no con el código.
+- Ninguna regla de la tabla se cambió.
+
 ## v183 — NOTAM: qué trajo tu archivo y contra qué se compara
 - Al cargar un archivo sale un **cuadro con la fecha y hora de carga**, la fecha en que se actualizó esa lista y el nombre del archivo.
 - Dice **contra qué lista se compara** y qué cambió: nuevos, los que cambiaron, los que ya no están (si vencieron o no vienen en tu archivo) y los iguales. Si es la

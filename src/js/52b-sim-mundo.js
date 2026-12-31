@@ -7,7 +7,7 @@
    - Unidades en metros: X = oriente, Y = altura, Z = sur. Los aviones y equipos miran hacia -Z y pisan Y = 0.
    - `rotulos()` arma una sola imagen con los textos: nombres de aerolínea, números de PSN y letreros de calles. */
 /* v171: Tiempo real usa de aquí solo los aviones, sus colores y el sombreador (52b3): ahí no hay edificios ni puestos */
-if(PAGINA==='sim'||PAGINA==='vivo')window.__mundo=(function(){
+if(PAGINA==='sim'||PAGINA==='vivo'||PAGINA==='restr')window.__mundo=(function(){
   const CX=7000,CY=4300,mx=x=>(x-CX)/SC,mz=y=>(y-CY)/SC,met=l=>l.map(p=>[mx(p[0]),mz(p[1])]),rad=Math.PI/180;
   const TACT=matchMedia('(pointer:coarse)').matches,lim=(x,a,b)=>Math.max(a,Math.min(b,x));
   const MA={mate:0,fus:1,ala:2,cola:3,motor:4,caucho:5,vidrio:6,muro:7,techo:8,luz:9,lamina:10,acero:11,cerro:12,casa:13,hoja:14,pinta:15,color:16,aspa:17,via:19,serv:20,lote:21,verde:22,relieve:23,acera:24,mancha:26,haz:27,alar:28,plano:29,corru:30,lampara:31};
@@ -53,7 +53,7 @@ if(PAGINA==='sim'||PAGINA==='vivo')window.__mundo=(function(){
   const dentro=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
 
   /* ---------- edificios ---------- */
-  const VIV=PAGINA==='vivo',NADA=[[0,0],[1,0],[0,1]],LISTA=VIV?[]:__plat.motor.LISTA,ENT=VIV?{t1:NADA,t2:NADA,edi:[],hangares:[],brazos:[],serv:[],MUR:[]}:window.__ent;
+  const VIV=PAGINA!=='sim',NADA=[[0,0],[1,0],[0,1]],LISTA=VIV?[]:__plat.motor.LISTA,ENT=VIV?{t1:NADA,t2:NADA,edi:[],hangares:[],brazos:[],serv:[],MUR:[]}:window.__ent;
   const SITIOS=LISTA.map(id=>{const s=__tray.sitioDe(id,null,GEO.pos[id]&&P[id]?P[id].max:'C');return{id,x:s.x-CX/SC,z:s.y-CY/SC,h:s.h,q:s.q};});
   /* los edificios reales (52a). Se quitan los que hoy están debajo de una PSN, de un carril o de una calle: los tumbaron */
   const CARRIL=(VIV?[]:['62','65','68']).flatMap(id=>{const c=__tray.carril(id);return c?[c.map(p=>[p[0]-CX/SC,p[1]-CY/SC])]:[];});

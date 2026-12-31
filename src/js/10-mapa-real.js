@@ -33,9 +33,10 @@ const esAerea=()=>!!(FONDOS[PR.bg]&&FONDOS[PR.bg].aerea);
 if(!PR.v149||!FONDOS[PR.tipo])PR.tipo='a25c';
 /* v171: Tiempo real arranca en el mapa real con el piso limpio ya puesto (270 KB; el detalle se pide al acercarse).
    Lo que se cambie ahí (esquema, otro fondo o sin fondo) se recuerda en psn_v171_vivo. */
-const VREAL={geo:true,bg:'pl'};if(PAGINA==='vivo')try{Object.assign(VREAL,JSON.parse(localStorage.getItem('psn_v171_vivo')||'{}'));}catch(e){}
-const vrealGuarda=()=>{if(PAGINA==='vivo'&&VREAL.ya)try{localStorage.setItem('psn_v171_vivo',JSON.stringify({geo:!!window.__geoOn,bg:PR.bg}));}catch(e){}};
-PR.v149=1;PR.bg=PAGINA==='vivo'&&(VREAL.bg==='none'||FONDOS[VREAL.bg])?VREAL.bg:'none';if(PR.bg!=='none')PR.tipo=PR.bg;
+/* v186: Restricciones también, con su propia clave */
+const VREALK={vivo:'psn_v171_vivo',restr:'psn_v186_restr'}[PAGINA]||null,VREAL={geo:true,bg:'pl'};if(VREALK)try{Object.assign(VREAL,JSON.parse(localStorage.getItem(VREALK)||'{}'));}catch(e){}
+const vrealGuarda=()=>{if(VREALK&&VREAL.ya)try{localStorage.setItem(VREALK,JSON.stringify({geo:!!window.__geoOn,bg:PR.bg}));}catch(e){}};
+PR.v149=1;PR.bg=VREALK&&(VREAL.bg==='none'||FONDOS[VREAL.bg])?VREAL.bg:'none';if(PR.bg!=='none')PR.tipo=PR.bg;
 const savePR=()=>{try{localStorage.setItem(PKEY,JSON.stringify({geo:!!window.__geoOn,tipo:PR.tipo,op:PR.op,dx:PR.dx,dy:PR.dy,ax:PR.ax,ay:PR.ay,v149:1,lay:LAY}));}catch(e){}vrealGuarda();};
 const DEFV=GEO.netv||1;
 let TAXI=JSON.parse(JSON.stringify(GEO.taxi)),BLDG=JSON.parse(JSON.stringify(GEO.blds||[]));
@@ -405,7 +406,7 @@ let HUDV={};
 try{HUDV=JSON.parse(localStorage.getItem(HUDK)||'{}');}catch(e){}
 /* v80: Mapa real / Esquema se cambia en Ajustes de pantalla; el botón de la barra queda apagado
    de entrada (se puede volver a mostrar en «Controles en pantalla») */
-if(!('toggleGeo' in HUDV))HUDV.toggleGeo=false;
+if(!('toggleGeo' in HUDV))HUDV.toggleGeo=PAGINA==='restr'; /* v186: en Restricciones se ve, porque arranca en el mapa real */
 function applyHud(){
   const perm=(MODOS[MODO]||MODOS.restr).ver;
   document.querySelectorAll('#modoRow button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODO));

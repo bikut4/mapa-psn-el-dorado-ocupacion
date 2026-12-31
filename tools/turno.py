@@ -6,6 +6,8 @@ encontrarse, el armado se detiene y dice cuál."""
 import json,re
 # (archivo, desde, hasta sin incluir)
 CORTES=[
+ ('02-aeronaves','const ICONOS=','/* dibujo de la planta */'),
+ ('02-aeronaves','function iconDe(','const ENV_STD='),
  ('02-aeronaves','const isPuenteContactOverride=','function getSalaInfo('),
  ('02-aeronaves','const modelGroups={}','const NS='),
  ('08-buscador','const numId=','const COMMON_BOG_MODELS'),

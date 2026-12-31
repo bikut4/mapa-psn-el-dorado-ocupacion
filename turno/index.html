@@ -689,6 +689,143 @@ try{const t=+localStorage.getItem('psn_v30_ts')||0,s=t>REG_TS&&JSON.parse(localS
   const q=JSON.parse(localStorage.getItem('psn_v30_pos')||'null');if(q&&q.geo){const V={65:8524,66:8586,67:8642,68:8697}; /* v150: las de la AIP */
     for(const k in q.geo)if(GEO.pos[k]&&isFinite(q.geo[k].x)&&q.geo[k].x!==V[k])Object.assign(GEO.pos[k],q.geo[k]);}
 }catch(e){}
+const ICONOS=[
+  [/^(74[0-9A-Z]|388|34[2-6]|IL[678]|C17)/,'pl-quad'],
+  [/^(76[0-9XY]|77[0-9FWX]|78[0-9]|79|33[0-9X]|35[0-9]|M1F|30[0-9])/,'pl-wide'],
+  [/^(AT[0-9R]|DH[0-9T]|SWM|SF3|F50|J3[12]|J41|BE[0-9HT]|C90|CN[0-9C]|Y12|L4T|PA[0-9]|DC3|AN[FT]|A26|A32|A4[FN]|A58|T20|B[24]0|C1[37]|C2[67]|D[12]Y?|D20|D38|K3[25]|MI8|ACT|ABY|I93|GR[2S])/,'pl-turbo'],
+  [/^(H25|LJ[0-9]|L[356][0-9]|CJ[0-9]|CC[JX]|GJ5|WWP|DF7|CNJ|E55|BET)/,'pl-biz'],
+  [/^(100|CR[0-9]|E[0-9][0-9]|EM[0-9P]|ER[0-9]|FRJ|M8[23]|72[0-9FW]|D8T|70M)/,'pl-regional']
+];
+const ICO_CAT={B:'pl-turbo',C:'pl-narrow',D:'pl-wide',E:'pl-wide',F:'pl-quad'};
+/* v59: planta de cada tipo con su envergadura y su longitud reales (metros) */
+const ACFT={
+ '318':{b:34.1,l:31.4,sw:25,epos:[0.33]},'319':{b:35.8,l:33.8,sw:25,epos:[0.33]},
+ '320':{b:35.8,l:37.6,sw:25,epos:[0.33]},'32N':{b:35.8,l:37.6,sw:25,epos:[0.33]},
+ '321':{b:35.8,l:44.5,sw:25,epos:[0.33]},'32Q':{b:35.8,l:44.5,sw:25,epos:[0.33]},
+ '31N':{b:35.8,l:33.8,sw:25,epos:[0.33]},'CS2':{b:20.3,l:16.2,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
+ '732':{b:28.4,l:30.5,sw:25,epos:[0.31]},'733':{b:28.9,l:33.4,sw:25,epos:[0.31]},
+ '73F':{b:28.9,l:33.4,sw:25,epos:[0.31]},'73G':{b:34.3,l:33.6,sw:25,epos:[0.31]},
+ '73H':{b:35.8,l:39.5,sw:25,epos:[0.31]},'73W':{b:35.8,l:33.6,sw:25,epos:[0.31]},
+ '7M8':{b:35.9,l:39.5,sw:25,epos:[0.31]},'7M9':{b:35.9,l:42.2,sw:25,epos:[0.31]},
+ '752':{b:38.0,l:47.3,sw:25,epos:[0.31]},'75F':{b:38.0,l:47.3,sw:25,epos:[0.31]},
+ '762':{b:47.6,l:48.5,sw:31,epos:[0.33]},'763':{b:47.6,l:54.9,sw:31,epos:[0.33]},
+ '764':{b:51.9,l:61.4,sw:31,epos:[0.33]},
+ '772':{b:60.9,l:63.7,sw:31,epos:[0.33]},'77F':{b:64.8,l:63.7,sw:31,epos:[0.33]},
+ '77W':{b:64.8,l:73.9,sw:31,epos:[0.33]},'77X':{b:64.8,l:63.7,sw:31,epos:[0.33]},
+ '788':{b:60.1,l:56.7,sw:32,epos:[0.35]},'789':{b:60.1,l:62.8,sw:32,epos:[0.35]},
+ '781':{b:60.1,l:68.3,sw:32,epos:[0.35]},
+ '332':{b:60.3,l:58.8,sw:30,epos:[0.33]},'333':{b:60.3,l:63.7,sw:30,epos:[0.33]},
+ '33X':{b:60.3,l:58.8,sw:30,epos:[0.33]},'351':{b:64.8,l:73.8,sw:31,epos:[0.34]},
+ '359':{b:64.8,l:66.8,sw:31,epos:[0.34]},
+ '342':{b:60.3,l:59.4,sw:30,epos:[0.30,0.52]},'343':{b:60.3,l:63.7,sw:30,epos:[0.30,0.52]},
+ '345':{b:63.5,l:67.9,sw:30,epos:[0.30,0.52]},'346':{b:63.5,l:75.3,sw:30,epos:[0.30,0.52]},
+ '744':{b:64.4,l:70.7,sw:37,epos:[0.30,0.52]},'74H':{b:68.4,l:76.3,sw:37,epos:[0.30,0.52]},
+ '74N':{b:68.4,l:76.3,sw:37,epos:[0.30,0.52]},'74U':{b:64.4,l:70.7,sw:37,epos:[0.30,0.52]},
+ '74Y':{b:64.4,l:70.7,sw:37,epos:[0.30,0.52]},'388':{b:79.8,l:72.7,sw:33,epos:[0.28,0.50]},
+ 'M1F':{b:51.7,l:61.6,sw:35,epos:[0.33],rear3:1},
+ '722':{b:32.9,l:46.7,sw:32,rear:1},'72F':{b:32.9,l:46.7,sw:32,rear:1},'72W':{b:32.9,l:46.7,sw:32,rear:1},
+ 'M82':{b:32.9,l:45.1,sw:25,rear:1},'M83':{b:32.9,l:45.1,sw:25,rear:1},
+ 'E70':{b:26.0,l:29.9,sw:23,epos:[0.33]},'E90':{b:28.7,l:36.2,sw:23,epos:[0.33]},
+ 'CR7':{b:23.2,l:32.3,sw:25,rear:1},'CR19':{b:21.2,l:26.8,sw:25,rear:1},
+ '100':{b:28.1,l:35.5,sw:17,rear:1},'70M':{b:44.4,l:46.6,sw:35,epos:[0.36,0.60]},
+ 'ER3':{b:20.0,l:26.3,sw:22,rear:1},'ER4':{b:20.0,l:29.9,sw:22,rear:1},
+ 'EM2':{b:20.0,l:20.0,sw:4,prop:1,high:1,turbo:1,epos:[0.33]},
+ 'AT4':{b:24.6,l:22.7,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
+ 'AT5':{b:24.6,l:22.7,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
+ 'AT6':{b:27.1,l:27.2,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
+ 'AT7':{b:27.1,l:27.2,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
+ 'ATR':{b:27.1,l:27.2,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
+ 'DH2':{b:25.9,l:22.3,sw:3,prop:1,high:1,turbo:1,epos:[0.34]},
+ 'DH3':{b:27.4,l:25.7,sw:3,prop:1,high:1,turbo:1,epos:[0.34]},
+ 'DH4':{b:28.4,l:32.8,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
+ 'DH7':{b:28.4,l:24.5,sw:3,prop:1,high:1,turbo:1,epos:[0.30,0.56]},
+ 'DHT':{b:19.8,l:15.8,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
+ 'SWM':{b:17.4,l:18.1,sw:3,prop:1,turbo:1,epos:[0.35]},
+ 'BE1':{b:17.7,l:17.6,sw:3,prop:1,turbo:1,epos:[0.36]},
+ 'BE2':{b:17.6,l:14.3,sw:3,prop:1,turbo:1,epos:[0.36]},
+ 'C90':{b:15.3,l:10.8,sw:3,prop:1,turbo:1,epos:[0.38]},
+ 'CN1':{b:15.9,l:11.5,sw:2,prop:1,nose:1,high:1},
+ 'CN2':{b:15.9,l:11.5,sw:2,prop:1,nose:1,high:1},
+ 'DC3':{b:29.0,l:19.7,sw:4,prop:1,turbo:1,epos:[0.35]},
+ 'H25':{b:16.6,l:15.6,sw:20,rear:1},'LJ4':{b:13.3,l:14.8,sw:15,rear:1},
+ 'CJ2':{b:15.2,l:14.4,sw:12,rear:1},'CCX':{b:28.7,l:30.3,sw:30,rear:1},
+ 'GJ5':{b:28.5,l:29.4,sw:30,rear:1},'CCJ':{b:19.5,l:20.9,sw:28,rear:1},
+ /* v186: tipos de la tabla que no tenían medida propia y se dibujaban con la de otra familia (un Metro con alas de ATR, un
+    An-124 con las de un ATR…).  Qué avión es cada código: lista de tipos de la IATA (SSIM); medidas del fabricante, redondeadas */
+ '32A':{b:35.8,l:37.6,sw:25,epos:[0.33]},'32B':{b:35.8,l:44.5,sw:25,epos:[0.33]},'32C':{b:34.1,l:31.4,sw:25,epos:[0.33]},'32D':{b:35.8,l:33.8,sw:25,epos:[0.33]},
+ '734':{b:28.9,l:36.4,sw:25,epos:[0.31]},'735':{b:28.9,l:31.0,sw:25,epos:[0.31]},'73Y':{b:28.9,l:33.4,sw:25,epos:[0.31]},'73C':{b:31.2,l:33.4,sw:25,epos:[0.31]},
+ '76X':{b:47.6,l:48.5,sw:31,epos:[0.33]},'76Y':{b:47.6,l:54.9,sw:31,epos:[0.33]},'31Y':{b:43.9,l:46.7,sw:28,epos:[0.33]},'ABY':{b:44.8,l:54.1,sw:28,epos:[0.33]},
+ 'D1Y':{b:50.4,l:55.5,sw:35,epos:[0.33],rear3:1},'D8T':{b:43.4,l:45.9,sw:30,epos:[0.36,0.60]},'K35':{b:39.9,l:41.5,sw:35,epos:[0.36,0.60]},'IL6':{b:43.2,l:53.1,sw:32,rear:1},
+ 'IL7':{b:50.5,l:46.6,sw:25,high:1,epos:[0.28,0.48]},'C17':{b:51.8,l:53.0,sw:25,high:1,epos:[0.28,0.50]},'I93':{b:60.1,l:55.3,sw:30,epos:[0.30,0.52]},'T20':{b:41.8,l:46.1,sw:28,epos:[0.33]},
+ 'A4F':{b:73.3,l:69.1,sw:28,high:1,epos:[0.30,0.52]},'A4N':{b:73.3,l:69.1,sw:28,high:1,epos:[0.30,0.52]},
+ 'C13':{b:40.4,l:29.8,sw:2,prop:1,high:1,turbo:1,epos:[0.24,0.50]},'ANF':{b:38.0,l:33.1,sw:5,prop:1,high:1,turbo:1,epos:[0.24,0.50]},'A26':{b:29.2,l:23.8,sw:3,prop:1,high:1,turbo:1,epos:[0.30]},
+ 'A32':{b:29.2,l:23.8,sw:3,prop:1,high:1,turbo:1,epos:[0.30]},'F50':{b:29.0,l:25.3,sw:3,prop:1,high:1,turbo:1,epos:[0.30]},'C27':{b:27.3,l:33.5,sw:25,rear:1},'A58':{b:28.9,l:34.4,sw:23,high:1,epos:[0.33]},
+ 'DF7':{b:26.2,l:23.4,sw:30,rear:1},'D20':{b:19.3,l:20.2,sw:28,rear:1},'GR2':{b:17.7,l:19.0,sw:30,rear:1},'CJ8':{b:19.3,l:19.4,sw:16,rear:1},'L55':{b:13.4,l:16.8,sw:15,rear:1},'L60':{b:13.4,l:17.9,sw:15,rear:1},'WWP':{b:13.7,l:15.9,sw:5,rear:1},
+ 'FRJ':{b:21.0,l:21.3,sw:3,high:1,epos:[0.30]},'D38':{b:21.0,l:21.1,sw:3,prop:1,high:1,turbo:1,epos:[0.30]},'J31':{b:15.9,l:14.4,sw:3,prop:1,turbo:1,epos:[0.33]},'J32':{b:15.9,l:14.4,sw:3,prop:1,turbo:1,epos:[0.33]},
+ 'J41':{b:18.4,l:19.3,sw:3,prop:1,turbo:1,epos:[0.33]},'BEH':{b:17.7,l:17.6,sw:3,prop:1,turbo:1,epos:[0.36]},'BET':{b:16.6,l:13.3,sw:3,prop:1,turbo:1,epos:[0.36]},'BE4':{b:13.3,l:14.8,sw:20,rear:1},'ACT':{b:15.9,l:13.5,sw:3,prop:1,high:1,turbo:1,epos:[0.30]},
+ 'L4T':{b:20.0,l:14.4,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},'DH6':{b:19.8,l:15.8,sw:3,prop:1,high:1,turbo:1,epos:[0.34]},'Y12':{b:17.2,l:14.9,sw:3,prop:1,high:1,turbo:1,epos:[0.34]}
+};
+/* v186: nombre de cada código de la tabla, para no tener que saberse los códigos IATA.  Los que no están no se pudieron confirmar. */
+const NOMAV={'318':'A318','319':'A319','320':'A320','321':'A321','31N':'A319neo','32N':'A320neo','32Q':'A321neo','32A':'A320 sharklets','32B':'A321 sharklets','32C':'A318 sharklets','32D':'A319 sharklets',
+ '732':'B737-200','733':'B737-300','734':'B737-400','735':'B737-500','73C':'B737-300 winglets','73F':'B737 carguero','73G':'B737-700','73H':'B737-800','73W':'B737-700 winglets','73Y':'B737-300F','7M8':'B737 MAX 8','7M9':'B737 MAX 9',
+ '722':'B727-200','72F':'B727 carguero','72W':'B727-200 winglets','M82':'MD-82','M83':'MD-83','752':'B757-200','75F':'B757-200F','762':'B767-200','763':'B767-300','764':'B767-400','76X':'B767-200F','76Y':'B767-300F',
+ '772':'B777-200','77F':'B777 carguero','77W':'B777-300ER','77X':'B777-200F','788':'B787-8','789':'B787-9','781':'B787-10','332':'A330-200','333':'A330-300','33X':'A330-200F','342':'A340-200','343':'A340-300','345':'A340-500','346':'A340-600',
+ '351':'A350-1000','359':'A350-900','388':'A380-800','744':'B747-400','74H':'B747-8','74N':'B747-8F','74U':'B747-300F','74Y':'B747-400F','M1F':'MD-11F','D1Y':'DC-10-30F','D8T':'DC-8-50F','70M':'B707-320','31Y':'A310-300F','ABY':'A300-600F',
+ 'A4F':'An-124','A26':'An-26','A32':'An-32','ANF':'An-12','IL6':'Il-62','IL7':'Il-76','T20':'Tu-204','C17':'C-17','C13':'C-130 Hércules','K35':'KC-135','AT4':'ATR 42-300','AT5':'ATR 42-500','AT6':'ATR 72-600','AT7':'ATR 72','ATR':'ATR 42/72',
+ 'DH2':'Dash 8-200','DH3':'Dash 8-300','DH4':'Dash 8-400','DH7':'Dash 7','DHT':'Twin Otter','DH6':'Twin Otter','E70':'E170','E90':'E190','ER3':'ERJ-135','ER4':'ERJ-145','EM2':'EMB-120','CR7':'CRJ-700','100':'Fokker 100','F50':'Fokker 50','C27':'ARJ21','A58':'An-158','DC3':'DC-3',
+ 'CCX':'Global Express','CCJ':'Challenger 600','GJ5':'Gulfstream V','GR2':'Gulfstream G200','DF7':'Falcon 7X','D20':'Falcon 2000','H25':'Hawker 800','WWP':'Westwind','CNJ':'Citation','CJ2':'Citation II','CJ5':'Citation V','CJ8':'Citation Sovereign','L55':'Learjet 55','L60':'Learjet 60','L35':'Learjet 35','LJ4':'Learjet 45',
+ 'CS2':'CASA C-212','L4T':'Let L-410','D38':'Dornier 328','FRJ':'Dornier 328JET','J31':'Jetstream 31','J32':'Jetstream 32','J41':'Jetstream 41','BE1':'Beech 1900','BEH':'Beech 1900D','BE2':'Beech bimotor','BE4':'Beechjet 400','BET':'Beech turbohélice','C90':'King Air C90','SWM':'Metro / Merlin','C26':'Metro C-26','ACT':'Turbo Commander','CN1':'Cessna monomotor','CN2':'Cessna bimotor','CNC':'Cessna turbohélice','PA1':'Piper monomotor','PA2':'Piper bimotor','Y12':'Harbin Y-12','MI8':'Mi-8 / Mi-17'};
+const nomAvion=m=>NOMAV[m]||m;
+const FAM_REP={'pl-narrow':'320','pl-wide':'788','pl-quad':'744','pl-turbo':'AT7','pl-regional':'E90','pl-biz':'H25','pl-light':'CN1'};
+var AV_CACHE=new Map();
+function avDe(modelo,cat){
+  const ck=(modelo||'')+'|'+(cat||'');
+  const hit=AV_CACHE.get(ck);if(hit)return hit;
+  const r=avDe0(modelo,cat);AV_CACHE.set(ck,r);return r;
+}
+function avDe0(modelo,cat){
+  if(modelo&&ACFT[modelo])return{k:modelo,d:ACFT[modelo]};
+  const fam=iconDe(modelo,cat),k=FAM_REP[fam]||'320';
+  /* v186: un tipo sin medida propia lleva por lo menos la envergadura de su categoría, no la del avión que presta la silueta */
+  if(modelo&&!ENVERG[modelo]){
+    let c=null;try{c=catOf(modelo);}catch(e){}
+    const R={B:[15,24],C:[24,36],D:[36,52],E:[52,65],F:[65,80]}[c],base=ACFT[k];
+    if(R&&(base.b<R[0]||base.b>=R[1])){const b={B:18,C:32,D:44,E:61,F:73}[c],k2=k+'_n'+c;
+      if(!ACFT[k2])ACFT[k2]=Object.assign({},base,{b,l:base.l*b/base.b});return{k:k2,d:ACFT[k2],apr:1};}
+    return{k,d:base,apr:1};
+  }
+  if(modelo&&ENVERG[modelo]){
+    const base=ACFT[k],esc=ENVERG[modelo]/base.b;
+    const k2=k+'_'+modelo;
+    if(!ACFT[k2])ACFT[k2]=Object.assign({},base,{b:ENVERG[modelo],l:base.l*esc});
+    return{k:k2,d:ACFT[k2]};
+  }
+  if(!modelo&&cat&&ENV_CAT[cat]&&Math.abs(ENV_CAT[cat]-ACFT[k].b)>0.6){
+    const base=ACFT[k],esc=ENV_CAT[cat]/base.b,k2=k+'_c'+cat;
+    if(!ACFT[k2])ACFT[k2]=Object.assign({},base,{b:ENV_CAT[cat],l:base.l*esc});
+    return{k:k2,d:ACFT[k2]};
+  }
+  return{k,d:ACFT[k]};
+}
+function iconDe(modelo,cat){
+  if(modelo){
+    if(/^(CN1|CN2|C90|BE[0-9]|PA[0-9]|Y12|DC3|SWM)/.test(modelo))return 'pl-light';
+    for(const [re,ic] of ICONOS)if(re.test(modelo))return ic;
+    return 'pl-narrow';
+  }
+  return ICO_CAT[cat]||'pl-narrow';
+}
+/* envergadura en metros */
+const ENVERG={'318':34.1,'319':34.1,'31N':35.8,'320':35.8,'321':35.8,'32N':35.8,'32Q':35.8,'32A':35.8,'32B':35.8,'32C':35.8,'32D':35.8,
+ '732':28.4,'733':28.9,'734':28.9,'735':28.9,'73C':28.9,'73F':28.9,'73G':34.3,'73H':35.8,'73W':35.8,'73Y':28.9,'7M8':35.9,'7M9':35.9,
+ '752':38.0,'75F':38.0,'762':47.6,'763':47.6,'764':51.9,'76X':47.6,'76Y':47.6,'772':60.9,'77W':64.8,'77F':64.8,'77X':64.8,
+ '781':60.1,'788':60.1,'789':60.1,'332':60.3,'333':60.3,'33X':60.3,'342':60.3,'343':60.3,'345':63.5,'346':63.5,'351':64.8,'359':64.8,'388':79.8,
+ '744':64.4,'74H':68.4,'74N':68.4,'74U':64.4,'74Y':64.4,'M1F':51.7,'722':32.9,'72F':32.9,'72W':32.9,'M82':32.9,'M83':32.9,
+ 'AT4':24.6,'AT5':24.6,'AT6':27.0,'AT7':27.1,'ATR':27.1,'DH2':25.9,'DH3':27.4,'DH4':28.4,'DH6':19.8,'DH7':28.4,'DHT':19.8,
+ 'E70':26.0,'E90':28.7,'EM2':20.0,'ER3':20.0,'ER4':20.0,'CR7':23.2,'CR19':21.2,'100':28.1,'CS2':20.3,'70M':44.4,
+ 'CN1':15.9,'CN2':15.9,'BE1':17.7,'BE2':17.6,'C90':15.3,'H25':16.6,'LJ4':13.3,'DC3':29.0,'SWM':17.4,'C17':51.8,'IL7':50.5};
+const ENV_CAT={B:24,C:35.8,D:47.6,E:60.5,F:79.8};
+/* v63: envergadura estándar de cada categoría OACI, para que el tamaño del icono diga la categoría */
 const isPuenteContactOverride=id=>state.fz==='puente'&&/^(65|66|67|68)$/.test(id);
 const isRemotePos=id=>{
   if(/^F\d+$/.test(id))return false;
@@ -773,7 +910,7 @@ const BOG_AIRLINES=[
 const AIRLINE_MAP=Object.fromEntries(BOG_AIRLINES.map(a=>[a.code,a]));
 /* Lógica de Restricciones */
 const condTokens=c=>c.toUpperCase().replace(/REMOTO/g,'').replace(/\s+/g,'').split(',').filter(Boolean);
-function appliesRule(cond,cat,mg){
+function appliesRule(cond,cat,mg,grp){
   const u=cond.toUpperCase().replace(/\s+/g,'');
   if(u==='ANY')return{on:true,maybe:false};
   if(u.startsWith('MAX')||u.startsWith('NO'))return{on:false};
@@ -783,6 +920,8 @@ function appliesRule(cond,cat,mg){
     else if(mg){if(mg.includes(x))on=true;}
     else if(x[0]===cat){on=true;maybe=true;}
   }
+  /* v186: sin modelo elegido, si la regla nombra todos los grupos de esa categoría que admite la PSN, no hay duda: aplica */
+  if(maybe&&grp){const T=condTokens(cond),G=grp.filter(g=>g[0]===cat);if(G.length&&G.every(g=>T.includes(g)))maybe=false;}
   return{on,maybe:on&&maybe};
 }
 function effectOf(rule,model,mg,maybe){
@@ -797,7 +936,7 @@ function effectOf(rule,model,mg,maybe){
       return{kind:'limited',source:rule.source,head:'Bloqueo condicional',text:`Se cierra solo si en la ${rule.source} hay un avión del grupo ${toks.join(', ')}. Elige tu avión en «Mi avión» para confirmarlo.`};
     }
     const isAny=rule.condition.toUpperCase().replace(/\s/g,'')==='ANY';
-    return{kind:'blocked',source:rule.source,head:'NO USAR · Bloqueada',text:isAny?`Queda cerrada mientras la ${rule.source} esté ocupada: están tan juntas que los dos aviones no caben a la vez.`:`Queda cerrada por el tamaño del avión que hay en la ${rule.source}.`};
+    return{kind:'blocked',source:rule.source,head:'NO USAR · Bloqueada',text:isAny?`Queda cerrada mientras la ${rule.source} esté ocupada, con cualquier avión.`:`Queda cerrada por el tamaño del avión que hay en la ${rule.source}.`};
   }
   let m=U.match(/^MAX\s*([B-F])/);
   if(m){
@@ -819,7 +958,7 @@ function computeAffectedFor(psn,model,cat){
   const mg=model?modelGroups[model]:null,c=model?catOf(model):(cat||P[psn].max),map=new Map();
   for(const r of RULES){
     if(r.source!==psn)continue;
-    const a=appliesRule(r.condition,c,mg);
+    const a=appliesRule(r.condition,c,mg,P[psn].groups);
     if(!a.on)continue;
     const ef=effectOf(r,model,mg,a.maybe);
     if(!ef)continue;
@@ -833,6 +972,40 @@ function catAsumida(id){
   if(state.model&&fits(id))return catOf(state.model);
   if(state.cat&&fits(id))return state.cat;
   return P[id]?P[id].max:null;
+}
+/* v186: la misma regla leída al revés.  Si un avión E en la 35 cierra la 36, con la 36 ocupada no puede entrar un E a la 35;
+   la tabla solo lo dice en un sentido y antes la 35 salía libre.  Solo en Restricciones; las asignaciones ya lo cuidan. */
+function inversas(combined){
+  for(const src of IDS){
+    if(state.selected.includes(src)||!P[src])continue;
+    const ya=combined.get(src);if(ya&&ya.kind==='blocked')continue;
+    /* grupos que todavía pueden entrar a src con los límites que ya tiene */
+    let libres=(P[src].groups||[]).slice();
+    if(ya)for(const r of ya.reasons){let m=/M[aá]ximo Cat\. ([B-F])/.exec(r.head);if(m)libres=libres.filter(g=>g[0]<=m[1]);
+      m=/^Restringida \((.+)\)$/.exec(r.head);if(m){const n=m[1].split(', ');libres=libres.filter(g=>!n.includes(g));}}
+    const quedan0=libres.length;if(!quedan0)continue;
+    for(const tg of state.selected){
+      const c=catAsumida(tg),mod=state.scenarioAssign[tg]||!fits(tg)?null:state.model,mg=mod?modelGroups[mod]:null,mal=new Set();
+      if(!c)continue;
+      for(const r of RULES){if(r.source!==src||r.target!==tg)continue;
+        const U=r.effect.trim().toUpperCase();let quita=U==='X';
+        const mx=/^MAX\s*([B-F])/.exec(U),no=/^NO\s*(.+)$/.exec(U);
+        if(mx)quita=c>mx[1];
+        else if(no&&mod){const l=no[1].replace(/\s+/g,'').split(',');quita=l.includes(mod)||mg.some(g=>l.includes(g));}
+        if(!quita)continue;
+        const any=/^\s*any\s*$/i.test(r.condition),T=condTokens(r.condition);
+        for(const g of libres)if(any||T.includes(g)||T.includes(g[0]))mal.add(g);}
+      if(!mal.size)continue;
+      const todo=libres.every(g=>mal.has(g)),cats=[...new Set([...mal].map(g=>g[0]))],ent=cats.filter(k=>libres.filter(g=>g[0]===k).every(g=>mal.has(g))),
+        par=[...mal].filter(g=>!ent.includes(g[0])),y=l=>l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:l[0],
+        que=[ent.length?'tamaño '+y(ent):'',par.length?'del grupo '+y(par):''].filter(Boolean).join(' ni ');
+      const ef=todo?{kind:'blocked',inv:true,source:tg,head:'NO USAR · Cerraría la '+tg,text:`Cualquier avión que entre aquí deja sin espacio al que ya está en la ${tg}.`}
+        :{kind:'limited',inv:true,source:tg,no:[...mal],head:'Sin aviones '+que,text:`Un avión ${que} aquí dejaría sin espacio al que ya está en la ${tg}.`};
+      libres=libres.filter(g=>!mal.has(g));
+      const e=combined.get(src);if(e){e.reasons.push(ef);if(todo)e.kind='blocked';}else combined.set(src,{kind:ef.kind,reasons:[ef]});
+      if(!libres.length)break;
+    }
+  }
 }
 function computeAllAffected(){
   const combined=new Map();
@@ -991,6 +1164,8 @@ function computeAllAffected(){
     }
   }
 
+  if(PAGINA==='restr')inversas(combined);
+
   // Priorizar siempre los bloqueos de traslados (noTow / isMove) al inicio cuando hay múltiples opciones en G seleccionadas
   const selectedGCount = state.selected.filter(x => /^G[1-9]$/.test(x)).length;
   if(selectedGCount >= 2){
@@ -1009,10 +1184,27 @@ function computeAllAffected(){
 }
 
 function physBanned(id,m){
+  const lim=physPasa(id,m);if(lim&&!lim.pint)return true;
   const mm=(P[id].physical||'').match(/\bno\s+([A-Z0-9][A-Z0-9,\s]*)/i);
   if(!mm)return false;
   const toks=mm[1].toUpperCase().replace(/\s+/g,'').split(',').filter(Boolean);
   return toks.some(t=>t===m||(t==='B737'&&/^73/.test(m)));
+}
+/* v186: el largo y la envergadura que dice la tabla también cuentan (antes solo se leía «no B737»).
+   Devuelve null si cabe, o {q:'largo'|'envergadura',mide,tope,min,pint}: `pint` = en el piso hay martillo pintado para ese
+   avión, así que la tabla y la pintura no dicen lo mismo y se avisa en vez de prohibir. */
+const PINTADO=JSON.parse('{"11":[3424.53,2015.56,-53.35,7.7,null,[[-7.3,"A321/B737/MD83/E190|AT72"],[-5.2,""],[-3.6,""]]],"12":[3395.41,1987.3,-52.85,8.0,null,[[-3.4,"A320/A319"]]],"13":[3361.15,1965.09,-53.3,7.7,null,[[-5.4,""],[-3.4,"A320/A319"]]],"15":[3321.93,1931.59,-53.15,17.0,null,[[-7.1,""],[-3.3,"E190/A321"],[0.9,"B767/B757"],[2.2,"MD11"]]],"17":[3269.75,1891.29,-53.15,23.3,null,[[-6,"B737/A321/A320/A319|AT72/E145"],[3.1,""],[6.2,"B767"],[7.5,"B78X/B777"],[8.6,"A359/A346"]]],"19":[3219.78,1858.95,-31.0,14.2,null,[[-12.5,"E190/A320/A319/A318|AT72/E145"],[-9.1,"MD83/B737/A321"],[-3.5,"MD11/A332"],[1.9,"B767/B787/B777/B757|A333"]]],"20":[3203.91,1817.85,37.0,15.4,null,[[-2.5,"A318/A319/A320/E190"],[0.7,"A321/B738/MD11/MD83/B737"],[1.4,"B767"]]],"22":[3236.12,1767.56,37.05,19.5,null,[[-3.4,"A320/A319/A318|B737/MD83/E190/E170"],[0.5,"B787/A332/A321"],[4.5,"B757/MD11/B767"]]],"24":[3300.02,1780.94,118.25,14.4,-55.9,[[-2.4,"A318/A319/A320"],[0.6,"E190/E170"],[3.6,"A321/B737/MD83"]]],"26":[3336.54,1808.1,126.95,17.2,-55.9,[[-2.9,"A318/A319/A320"],[-1,"E170"],[3.4,"A321/B737"],[6,"MD83"]]],"27":[3384.98,1833.8,107.1,28.3,-72.2,[[5.3,"A319/A318"],[7.3,"A321/A320/B737/MD83/E190/E170"],[11.3,"MD11/A332"],[14.1,"B757/B788/B767|B789/A333/B772"]]],"28":[3421.84,1872.83,107.25,19.0,null,[[0.9,"ATX"],[5.8,"A320/A319/A318"],[7.9,"B737/A321|MD83/B738/E190"]]],"29":[3435.79,1870.27,127.0,28.1,-45.2,[[6.8,"A332/TU204/B757"],[8.5,"A343/A342/B753"],[10.1,"A333/B747/B772"],[11.4,"B789/B763/B788"],[15.2,"B78X/B777"],[15.9,"A359/A346"]]],"30":[3454.65,1869.32,127.05,6.6,null,[[-19.8,"ATX"],[-13.1,"A319/A318"],[-10.1,"B737/B738|E190/A320"],[-6.5,"B739/B3JM/A321"],[-2,"B727/MD83"]]],"31":[3492.15,1898.04,119.2,26.3,-33.8,[[22.3,"B737/F100|A321/A320|A319/A318"],[23.4,"E190/E170|MD83"]]],"32":[3507.39,1895.7,126.88,51.3,-22.5,[[31.5,"TU204/B757|B788/A330"],[33.6,"A343/A342|B789/B747"],[35,"A380"],[36.6,"B78X/B777/B767"],[38.8,"A359/A346"]]],"33":[3522.52,1918.95,126.9,4.7,null,[[-18.8,"ATX"],[-14.8,"A318/A319/B733"],[-11.8,"A320/E190"],[-8.8,"B738"],[-4.9,"A321/B739"],[-1.9,"MD83"]]],"34":[3543.98,1958.4,126.75,23.4,-50.4,[[-5.4,"F100|MD83"],[3.5,""],[5.5,""]]],"35":[3549.33,1956.69,132.8,14.6,-46.1,[[1.4,"A333"],[4.4,"B789"],[8.3,"A359|A332/B788/B747"],[13.3,"B78X/A35K/B777/A346"]]],"36":[3597.04,1994.56,106.72,27.6,-50.6,[[16.4,"A320/A319/A318"],[17.4,"B737/E170/E190/MD83"],[20.9,"F100"]]],"37":[3629.5,1966.8,126.85,53.0,-5.7,[[50.4,"B757/B767|A300/TU204"],[51.9,"A380"]]],"38":[3623.41,1984.26,132.91,37.0,-23.4,[[26.9,"A332/B787"],[30.9,"B772|A333/A342/A343/B747"],[36.0,"B773/A35K/B78X"]]],"39":[3628.59,2003.45,124.75,null,-35.5,[[-2.4,"E190/B737/MD83|A320/A319/A318"]]],"40":[3659.89,2052.07,115.5,4.7,-56.4,[[-0.9,"A321/A320|A319/A318/B737"],[3,"MD83/F100|E190/E170"]]],"41":[3669.68,2047.3,126.75,27.7,-45.7,[[12.3,""]]],"42":[3697.82,2052.48,126.55,9.2,-32.9,[[-19.6,"ATX"],[-15.7,"B733/A319/A318"],[-12.6,"E190/A320"],[-9.7,"B738"],[-5.6,""],[-2.6,"MD83"]]],"43":[3719.28,2091.93,126.75,12.5,-51.5,[[-10.2,"MD83/F100|A321/E190/B737|A320/A319/A318"],[-1.1,"B767/B757/A330/B788"]]],"45":[3770.49,2123.03,126.95,24.3,-45.5,[[-3.1,"A321/A320/A319|A318/E170/E190/B737"],[4.5,"A332/A300/TU204/B757"],[6.9,"A343/A342/B747/A333"],[10.4,"B777/B767/B788/A359/B789"],[13.7,"A346/B78X"]]],"47":[3818.06,2159.61,127.05,12.8,-46.2,[[-4.8,"A320/A319/A318|B737/E190/A321"],[-2.4,"MD83/A300/B757"],[0.6,"B767"]]],"48":[3848.91,2193.96,120.0,12.1,-58.8,[[1.9,"A320/A319/A318|B737/E190/A321"]]],"49":[3866.48,2195.15,126.9,null,-48.7,[[4.5,"A300/A332|B757/TU204"],[8.5,"B747/B787/B763|B762/A333"],[10.4,"B764"],[11.3,"B777/A359/B78X/A346"]]],"50":[3893.29,2196.86,126.9,9.0,-34.1,[[-10.7,"ATX/E190/B737|A318/A319/A320"],[-7.8,"B738"],[-3.7,"A321/B739"],[-1.6,"MD83"]]],"51":[3920.68,2247.91,126.55,null,-55.3,[[5.2,"A320/A319|A321|B738|E190"]]],"52":[3938.15,2249.12,126.7,29.1,-45.7,[[13.4,"B788"],[14.8,"B767/B787"],[19.9,"A346"]]],"53":[3962.07,2255.34,134.0,7.0,-36.2,[[-4.2,"B737/A318|A319/A320"],[-3.3,"B738/E190"],[-1.6,"A321"]]],"54":[3985.24,2296.53,126.75,18.2,-54.8,[[8.8,""]]],"55":[3993.2,2294.05,151.6,28.2,-38.2,[[2.3,"A343|B763"]]],"56":[4025.72,2304.98,134.0,13.4,-37.5,[[-6.0,"A31X|E190"],[-4.1,"A320/B737"],[-2.1,"B738/MD8X"],[-1.2,"A321/B739"]]],"57":[4060.32,2330.98,126.64,36.2,-37.2,[[26.7,"A31X/B73X|E190/A32X|MD8X"]]],"58":[4054.06,2344.48,151.65,23.6,-42.2,[[-2.1,"A332|B763"],[0.9,"A333|B772|B788|B75X|A30X"],[2.4,"B789"],[6.0,"B78X|A359|A343|B744|A345"],[11.3,"A346/A35K|B77W"]]],"59":[4090.17,2353.35,134.0,12.9,-37.3,[[-3.6,"B73X|MD8X"],[-1.7,"B738/A321"],[-0.8,"A320/B739"]]],"60":[4115.96,2390.62,127.0,7.9,-49.8,[[-0.2,""]]],"61":[4152.01,2417.39,126.85,8.1,-50.8,[[-3.2,"A318/A319/ATR72/A321"],[-0.8,"A320/B739/B738/B736"],[0.3,"B737"]]],"71":[3273.66,2151.17,136.95,6.7,-70.7,[[-8.9,"E145/AT72"],[-5.3,"A318"],[-3.3,"A319/B737"],[-1.7,"A320/A321/E190"]]],"72":[3242.53,2124.99,136.9,7.7,-70.2,[[-2.8,"A320/A319"],[-0.7,"A321/B737/E190"]]],"73":[3209.13,2100.73,136.95,7.0,-71.1,[[-8.6,"A320/E145"],[-6.6,""],[-3.6,"A318/A319/B737"]]],"74":[3174.79,2076.37,137.9,null,null,[[-3.8,"A320/A319/A318"],[-2.7,"A321"]]],"75":[3135.64,2040.87,122.1,30.0,-65.2,[[-0.1,"A319"],[2.4,"A321/A320|B737/E190"],[14.2,"A332/B752|B763/B788"]]],"76":[3088.63,2008.49,95.85,26.4,null,[[5.3,"A320/A319/A318|B737/AT72/E145"],[8.7,"B738/A321|B39M"],[11.7,"B788"],[12.7,"A332/B752"],[15.5,"A333/B763"]]],"77":[3038.92,2015.95,63.3,6.6,null,[[-10.9,"A318/AT72"],[-8.6,"A319|E145"],[-4.8,"A320/B737/E190"],[-1,"A321"]]],"78":[3033.85,2035.54,37.05,23.4,null,[[7,"A332"],[8.4,"B788/B763/B752"]]],"79":[3026.54,2043.2,32.95,6.0,null,[[-2.8,"A321/B737/E190|A320/A319/A318"]]],"80":[2996.2,2076.17,32.58,18.4,null,[[9.8,"B737/E190|A320/A319|A318/AT72"]]],"81":[3007.11,2086.4,16.2,null,null,[[-1.2,"A332|B788|B763|B752"]]],"82":[2992.47,2107.3,-9.0,9.6,null,[[3.8,"AT72"],[5.0,"E145"]]],"83":[3051.25,2126.13,-23.2,9.0,null,[[-6.8,"A319/A318|E145"],[-4.9,"A320/B737/E190"],[-0.6,"A321"]]],"84":[3078.38,2143.1,-53.05,6.8,-69.4,[[-5.4,"A319/A318"],[-3.9,"A320/B737"],[-1.8,"A321"]]],"85":[3110.74,2167.42,-53.05,6.5,-69.4,[[-5.4,"A319/A318"],[-4,"A320/B737"],[-1.9,"A321"]]],"86":[3141.73,2192.88,-53.55,8.3,-67.8,[[-5.9,"E145/E190"],[-3.9,"A319/A318"],[-2.3,"A320/B737"],[-0.3,"A321"]]],"87":[3175.26,2216.29,-53.1,6.3,null,[[-7.3,"E145/E190/AT72"],[-5.2,"A319/A318"],[-3.8,"A320/B737"],[-1.8,"A321"]]],"88":[3207.99,2240.26,-53.05,7.9,-69.4,[[-7.3,"E145/E190/AT72"],[-4,"A320/B737|A319/A318"],[-0.5,"A321"]]],"89":[3241.15,2263.36,-53.15,6.0,null,[[-7.8,"E145/E190/AT72"],[-4.0,"A320/B737|A319/A318"],[-2,"A321"]]],"101":[3089.0,2333.08,126.95,4.2,-64.4,[[-6.1,"A320/E190/E170/E145"]]],"102":[3056.59,2308.74,126.8,4.2,-63.3,[[-11.1,"AT72/AT43/JS41"],[-7.1,"A319/A318/B737"],[-5.0,"A320/E190/E170/E145"]]],"103":[3032.11,2273.98,126.9,17.1,-50.7,[[1.9,"AT72/AT43/JS41"],[5.8,"A319/A318/B737"],[7.8,"A320/E190/E170/E145"]]],"104":[2991.68,2260.41,127.05,3.5,-65.4,[[-7.6,"A319/A318/B737"],[-5.6,"A320/E190/E170/E145"]]],"105":[2966.97,2225.92,126.9,16.2,-51.2,[[0.9,"AT72/AT43/JS41"],[5.0,"A319/A318/B737"],[7.0,"A320/E190/E170/E145"]]],"107":[2901.81,2177.85,126.85,15.0,-52.4,[[0.2,"AT72/AT43/JS41"],[4.2,"A319/A318/B737"],[6.2,"A320/E190/E170/E145"]]],"106":[2934.37,2201.88,126.9,15.6,-51.9,[[0.5,"AT72/AT43"],[4.6,"A319"],[7,"A320/E190|E170/E145"]]],"E1":[3448.76,2582.74,-52.65,12.8,null,[[-5.5,"C17"],[-2.1,"B752/A330|B763/MD11|A332/B788|A342"],[1.6,"B764"]]],"E1A":[3426.97,2582.35,-52.95,18.6,null,[[-10,"ATX"],[-6.5,"A318/A319|B733"],[-3.5,"A320/A20N|E190/B737/B37M"],[-1.2,"B738/B38M"],[0.1,"A321"],[1.6,"B739/B39M/B3JM"],[4.6,"B727/MD83"]]],"E1B":[3459.14,2606.89,-53.05,15.8,null,[[-12.8,"ATX"],[-9.4,"A318/A319|B733"],[-6.5,"A320/A20N|E190/B737/B37M"],[-4.2,"B738/B38M"],[-2.9,"A321"],[-1.4,"B739/B39M/B3JM"],[1.7,"B727/MD83"]]],"E2A":[3505.81,2641.84,-53.0,18.9,null,[[-10,"ATX"],[-6.5,"A318/A319|B733"],[-3.6,"A320/A20N|E190/B737/B37M"],[-1.2,"B738/B38M"],[0.1,"A321"],[1.6,"B739/B39M/B3JM"],[4.6,"B727/MD83"]]],"E2B":[3538.05,2666.36,-53.05,15.8,null,[[-13.1,"ATX"],[-9.5,"A318/A319|B733"],[-6.5,"A320/A20N|E190/B737/B37M"],[-4.2,"B738/B38M"],[-3,"A321"],[-1.4,"B739/B39M/B3JM"],[1.6,"B727/MD83"]]],"E3A":[3572.28,2691.45,-53.05,15.5,null,[[-13.2,"ATX"],[-9.6,"A318/A319|B733"],[-6.7,"A320/A20N|E190/B737/B37M"],[-4.3,"B738/B38M"],[-3.1,"A321"],[-1.6,"B739/B39M/B3JM"],[1.4,"B727/MD83"]]],"E3B":[3604.62,2715.89,-52.85,15.5,null,[[-13.2,"ATX"],[-9.6,"A318/A319|B733"],[-6.7,"A320/A20N|E190/B737/B37M"],[-4.3,"B738/B38M"],[-3.1,"A321"],[-1.5,"B739/B39M/B3JM"],[1.5,"B727/MD83"]]],"E4A":[3636.92,2740.13,-53.05,15.4,null,[[-13.2,"ATX"],[-9.8,"A318/A319|B733"],[-6.8,"A320/A20N|E190/B737/B37M"],[-4.5,"B738/B38M"],[-3.2,"A321"],[-1.7,"B739/B39M/B3JM"],[1.4,"B727/MD83"]]],"E4B":[3669.38,2764.41,-53.05,15.2,null,[[-13.6,"ATX"],[-9.9,"A318/A319|B733"],[-7,"A320/A20N|E190/B737/B37M"],[-4.7,"B738/B38M"],[-3.5,"A321"],[-1.9,"B739/B39M/B3JM"],[1.1,"B727/MD83"]]],"E5A":[3701.81,2788.74,-52.95,15.0,null,[[-13.7,"ATX"],[-10.2,"A318/A319|B733"],[-7.2,"A320/A20N|E190/B737/B37M"],[-4.9,"B738/B38M"],[-3.6,"A321"],[-2.1,"B739/B39M/B3JM"],[0.9,"B727/MD83"]]],"E5B":[3733.69,2813.66,-53.0,14.8,null,[[-13.1,"ATX"],[-9.6,"A318/A319|B733"],[-6.6,"A320/A20N|E190/B737/B37M"],[-4.2,"B738/B38M"],[-3,"A321"],[-1.5,"B739/B39M/B3JM"],[1.5,"B727/MD83"]]],"E2":[3520.54,2663.64,-53.0,31.9,null,[[13.2,"C17"],[16.6,"A338|B752/MD11|B763/B788|A332/A342"],[20.4,"B764"]]],"E3":[3579.47,2707.48,-53.05,31.2,null,[[12.6,"C17"],[16.1,"A338|B752/MD11|B763/B788|A332/A342"],[19.8,"B764"]]],"E4":[3646.07,2757.04,-53.1,30.8,null,[[11.9,"C17"],[15.4,"A338|B752/MD11|B763/B788|A332/A342"],[19.1,"B764"]]],"E5":[3715.62,2808.79,-53.05,28.6,null,[[12.2,"C17"],[14.7,"A338|B752/MD11|B763/B788|A332/A342"],[18.4,"B764"]]],"E6":[3801.32,2843.44,-51.5,null,null,[[50.8,"A346/B747"],[51.4,"B777/A380"]]],"E7":[3802.1,2792.01,-74.05,15.0,null,[[-18,"B733/B38M/B738|B727/B3JM/B39M|B37M/B737/E190|A20N/A318/A319"],[-8.7,"B757/A300"],[-5.7,"B767/A332"],[-4,"B788|A330"],[1,"B773/B78X"]]],"E8":[3872.01,2837.67,-53.15,25.3,-47.1,[[9.6,"DC10/B752/A330"],[13,"MD11/B744/B763|B787/B772/A359"],[18.3,"B743/B742/B773"]]],"E9":[3870.1,2843.25,-73.1,10.8,null,[[-13.5,"ATX"],[-9.9,"A318/B733"],[-7.3,"E190/B737/B37M|A319/A320/A20N"],[-4.7,"B738/B38M"],[-2,""],[1.1,"B727/MD83"]]],"E10":[3929.45,2881.03,-53.65,25.3,null,[[3.2,"AT46/AT76/JS41|B737/E190/E170/E145|A318/A319/A320/A321"],[9.6,"DC10/A330/B757"],[12.9,"A359/B772|B763/B788/B789|MD11/B742/B744"],[18.4,"B773/B743"]]],"E11":[3987.67,2924.97,-53.25,25.3,-46.0,[[3.2,"AT46/AT76/JS41|B737/E190/E170/E145|A318/A319/A320/A321"],[9.6,"DC10/A330/B757"],[12.9,"A359/B772|B763/B788/B789|MD11/B742/B744"],[18.2,"B773/B743"]]],"E12":[4045.52,2968.63,-53.1,25.4,-45.7,[[3.4,"AT46/AT76/JS41|B737/E190/E170/E145|A318/A319/A320/A321"],[9.7,"DC10/A330/B757"],[13,"A359/B772|B763/B788/B789|MD11/B742/B744"],[18.4,"B773/B743"]]],"E13":[4103.31,3012.26,-53.1,25.7,-46.7,[[3.6,"AT46/AT76/JS41|B737/E190/E170/E145|A318/A319/A320/A321"],[9.9,"DC10/A330/B757"],[13.2,"A359/B772|B763/B788/B789|MD11/B742/B744"],[18.6,"B773/B743"]]],"E14":[4169.05,3045.17,-53.05,12.6,-58.8,[[-9.6,"AT46/AT76/JS41|B737/E190/E170/E145|A318/A319/A320/A321"],[-3.2,"DC10/A330/B757"],[0.1,"A359/B772|B763/B788/B789|MD11/B742/B744"],[5.5,"B773/B743"]]],"E15":[4215.68,3093.04,-53.0,10.2,-49.5,[[-12.6,"AT46/AT76/JS41|B737/E190/E170/E145|A318/A319/A320/A321"],[-5.0,"DC10/B752/A330"],[-1.1,"B763"],[1.6,"MD11"]]],"E16":[4263.18,3129.02,-53.1,10.2,-48.5,[[-12.5,"AT46/AT76/JS41|B737/E190/E170/E145|A318/A319/A320/A321"],[-5,"DC10/B752/A330"],[-1.1,"B763"],[1.6,"MD11"]]],"E17":[4310.64,3164.97,-53.05,10.3,-24.7,[[-13.2,"AT46/AT76/JS41|B737/E190/E170/E145|A318/A319/A320/A321"],[-5,"DC10/B752/A330"],[-1,"B763"],[1.7,"MD11"]]],"E15A":[4221.79,3127.8,-82.96,50.6,-28.6,[[41.9,"A359|A330/B777|B747/B787"]]],"E15B":[4228.57,3133.77,-78.01,51.4,-27.1,[[44.8,"A340/A380"]]],"E15C":[4176.69,3124.67,-52.9,null,0.0,[[25.7,"JS41/E145/AT76/AT46"]]],"E15D":[4215.92,3129.19,-53.0,null,-20.9,[[25.6,"JS41/E145/AT76/AT46"]]],"E18":[4325.39,3265.4,-142.81,25.0,-20,[[6.7,"ATR72|A318/A319"],[12,"E190/E170|A320/B737"],[17,"A321"],[19.1,"B727"]]],"E19":[4339.73,3223.95,217.05,12.4,-32.7,[[-5.7,"ATR72|A318/A319"],[-0.8,"E190/E170|A320/B737"],[4.3,"A321"],[6.3,"B727"]]],"E20":[4426.75,3289.21,38.43,24.6,-21,[[6.6,"ATR72|A318/A319"],[11.7,"E190/E170|A320/B737"],[16.6,"A321"],[18.6,"B727"]]],"E21":[4408.7,3326.75,37.3,16.4,-28.7,[[-1.6,"ATR72|A318/A319"],[3.5,"E190/E170|A320/B737"],[8.3,"A321"],[10.3,"B727"]]],"E22":[4377.18,3353.95,36.73,25.0,-20.9,[[7.1,"ATR72|A318/A319"],[12,"E190/E170|A320/B737"],[17.1,"A321"],[19.1,"B727"]]],"E23":[4328.77,3400.02,89.95,7.1,-38.8,[[-10.7,"ATR72|A318/A319"],[-5.4,"E190/E170|A320/B737"],[-0.6,"A321"],[1.4,"B727"]]],"E24":[4282.81,3378.2,127.1,14.3,-31.1,[[-3.9,"ATR72|A318/A319"],[1.2,"E190/E170|A320/B737"],[6.0,"A321"],[8.1,"B727"]]],"E25":[4250.75,3353.39,127.1,14.8,-31.5,[[-3.4,"ATR72|A318/A319"],[1.5,"E190/E170|A320/B737"],[6.7,"A321"],[8.7,"B727"]]],"E26":[4196.39,3331.76,127.0,11.5,null,[[-2.8,"AT72/A320/A319/A318/B737"],[3.1,"A321/B738/B739"],[6.5,"MD83"]]],"E27":[4164.53,3307.11,127.0,11.9,null,[[-2.5,"AT72/A320/A319/A318/B737"],[3.5,"A321/B738/B739"],[7,"MD83"]]],"E28":[4135.44,3284.59,126.9,5.7,-22.2,[[-0.6,"B732/B734/E190/E170/ATR72"]]],"F1":[4496.36,2538.63,37.1,24.9,null,[[7.2,"B737/E145|E170/E190/JS41/A318|A319/A320/AT45/AT72"],[9.7,"B738"],[14.2,"A321/B739"]]],"F2":[4472.13,2570.99,37.15,24.6,-64.0,[[7.2,"B737/E145|E170/E190/JS41/A318|A319/A320/AT45/AT72"],[9.7,"B738"],[14.2,"A321/B739"]]],"F3":[4447.85,2603.32,37.05,24.6,-62.9,[[7,"B737/E145|E170/E190/JS41/A318|A319/A320/AT45/AT72"],[9.5,"B738"],[14,"A321/B739"]]],"F4":[4423.6,2635.55,37.1,24.6,-63.0,[[6.9,"B737/E145|E170/E190/JS41/A318|A319/A320/AT45/AT72"],[9.4,"B738"],[13.9,"A321/B739"]]],"F5":[4401.35,2665.16,37.1,24.6,null,[[11.5,"AT45/E170|E190/JS41/AT72|AT46/AT76/E145"]]],"F6":[4312.12,2593.74,216.95,18.8,null,[[4.1,"AT46/AT76/E145/E170/JS41"],[5.2,"A318/A319"],[8.0,"B737"],[9.4,"A320/E190"]]],"F7":[4337.65,2561.66,217.0,21.0,null,[[5.2,"AT46/AT76/E145/E170/JS41"],[6.3,"A318/A319"],[9,"B737"],[10.5,"A320/E190"]]],"F8":[4368.82,2534.03,-142.95,29.4,null,[[13.5,"AT46/AT76/E145/E170/JS41"],[14.6,"A318/A319"],[17.3,"B737"],[18.8,"A320/E190"]]],"F9":[4373.73,2486.38,217.1,3.4,null,[[-13,"AT46/AT76/E170/JS41"],[-10.5,"A318/A319/E145"],[-6,"A320/E190"]]],"F10":[4399.0,2452.8,217.1,null,null,[]]}');
+const physLim=id=>{const t=P[id].physical||'',n=re=>{const m=re.exec(t);return m?+m[1].replace(',','.'):null;};
+  return{l:n(/max\s*len\w*\s*:?\s*([\d.,]+)/i),b:n(/max\s*span\s*:?\s*([\d.,]+)/i),mn:n(/min\s*span\s*:?\s*([\d.,]+)/i)};};
+function physPasa(id,m){
+  if(!P[id]||!m)return null;
+  const a=avDe(m,null);if(a.apr)return null; /* sin medida confirmada no se prohíbe nada */
+  const q=physLim(id),d=a.d,TOL=.15;let r=null;
+  if(q.l&&d.l>q.l+TOL)r={q:'largo',mide:d.l,tope:q.l};
+  else if(q.b&&d.b>q.b+TOL)r={q:'envergadura',mide:d.b,tope:q.b};
+  else if(q.mn&&d.b<q.mn-TOL)r={q:'envergadura',mide:d.b,tope:q.mn,min:true};
+  if(r){const R=PINTADO[id]?PINTADO[id][5].flatMap(x=>x[1].split(/[|/]/)):[],T={'321':'A321','32Q':'A321','32B':'A321','7M9':'B739','M82':'MD83','M83':'MD83','722':'B727','72F':'B727','72W':'B727','73H':'B738','7M8':'B738'}[m];r.pint=!!T&&R.includes(T);}
+  return r;
 }
 const GZ={
   norte:id=>/^\d+$/.test(id)&&+id>=11&&+id<=24,
@@ -2190,7 +2382,7 @@ function regla(A,B){
   if(A.psn==='G8')return null; /* la G8 no restringe a otras (04-reglas.js) */
   let w=null;const pon=(s,c)=>{if(!w||s==='mal'&&w.s!=='mal')w={s,c};};
   for(const r of RS[A.psn]||[]){if(r.target!==B.psn)continue;
-    const ap=appliesRule(r.condition,catM(A),modelGroups[A.m]||null);if(!ap.on)continue;
+    const ap=appliesRule(r.condition,catM(A),modelGroups[A.m]||null,P[A.psn]&&P[A.psn].groups);if(!ap.on)continue;
     const U=r.effect.trim().toUpperCase();let k;
     if(U==='X')ap.maybe?pon('ojo','puede quedar cerrada según el modelo exacto'):pon('mal','queda cerrada');
     else if((k=/^MAX\s*([B-F])/.exec(U))){if(ic(catM(B))>ic(k[1]))pon('mal','solo admite hasta categoría '+k[1]);}

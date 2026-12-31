@@ -2774,3 +2774,33 @@ body.conav .pos.tv-img .ic{visibility:hidden}
 .nt-cd ul{margin:0 0 8px;padding-left:18px}.nt-cd li{margin:4px 0;overflow-wrap:anywhere}
 .nt-ig{padding:8px 10px;border-radius:10px;background:var(--bg-surface-2)}
 .nt-nv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--primary);color:var(--on-primary);font-size:.7rem;font-weight:800}.nt-nv.ca{background:var(--gold);color:#1a1300}
+
+/* ===== v186: Restricciones sobre el mapa real, con los aviones de la Simulación 3D (57-restricciones-real.js) ===== */
+#g-rst,#g-rsr{pointer-events:none}
+:root body.rst .pos .ic,:root body.rst .pos .halo,:root body.rst .pos .badge,:root body.rst .pos .fitb,:root body.rst .pos .sublb,:root body.rst #lines .conn.blocked,:root body.rst #lines .conn.limited,
+:root body.rst .zpill,:root body.rst #g-apsel{display:none!important}
+:root body.rst .pos:is(.sel,.blocked,.limited,.move) text.lb{display:none}
+:root body.rst .pos.dim{opacity:.45}
+:root body.rst .pos .ring{display:none}
+:root body.rst .pos.cabe .ring,:root body.rst .pos.hl .ring{display:block;r:32px;stroke-dasharray:none;stroke-width:5;opacity:.9}
+.rs-f{fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rs-sel .rs-f{stroke:var(--m-ok);stroke-width:7px;fill:var(--m-ok)}
+.rs-ojo .rs-f{stroke:#eab308;stroke-width:7px;fill:#eab308}
+.rs-mal .rs-f{fill:var(--m-bad);fill-opacity:.42;stroke:var(--m-bad);stroke-width:2.2px}
+.rs-lim .rs-f{fill:var(--m-warn);fill-opacity:.38;stroke:var(--m-warn);stroke-width:2.2px;stroke-dasharray:7 4}
+.rsr rect{fill:var(--c);stroke:#fff;stroke-width:1.4}
+.rsr text{font:800 12px system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.rsr-sel{--c:#15803d}.rsr-ojo{--c:#a16207}.rsr-mal{--c:#b91c1c}.rsr-lim{--c:#b45309}.rsr-mov{--c:#6d28d9}
+.rs-m{display:block;margin-top:4px;color:var(--text-secondary);font-size:.86em;line-height:1.35}
+.rs-nota{margin:12px 2px 4px;color:var(--text-muted);font-size:.8rem;line-height:1.4}
+.mchip small{display:block;font-size:.68rem;font-weight:600;opacity:.8;margin-top:1px}
+.mchip.off{text-decoration:line-through;opacity:.5}
+/* la tarjeta del teléfono se leía mezclada con los rótulos de los sectores que quedaban debajo */
+:root body .psn-pop.pp-hoja{background:var(--bg-surface)}
+/* sobre la foto, el número dice con su color si la posición es de contacto o remota */
+:root body.rst .pos text.lb{fill:color-mix(in srgb,var(--m-rem) 78%,#000);stroke:#fff}
+:root body.rst .pos.is-con text.lb{fill:color-mix(in srgb,var(--m-con) 72%,#000);stroke:#fff}
+/* en horizontal, con la tarjeta abierta, los botones ceden su sitio al mapa */
+@media (orientation:landscape) and (max-height:500px){body.rst:has(#psnPop.pp-hoja:not([hidden])) .hud :is(#quickRow,.search-row){visibility:hidden;pointer-events:none}}
+:root body.dark-mode.rst .pos text.lb{fill:color-mix(in srgb,var(--m-rem) 48%,#000)}
+:root body.dark-mode.rst .pos.is-con text.lb{fill:color-mix(in srgb,var(--m-con) 48%,#000)}
