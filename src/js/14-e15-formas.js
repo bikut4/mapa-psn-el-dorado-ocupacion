@@ -384,7 +384,7 @@ $('openShapes').onclick=()=>{openLayers(true);setTimeout(()=>{const d=$('bldList
 renderEdLists();
 
 /* ===== aviso de versión entre dispositivos ===== */
-function deviceBanner(){
+function deviceBanner(){if(window.SOLO_NOTAM)return;
   const n=$('dvBanner');let msg='',act='';
   if(window.__embState==='conflict'){
     msg='Este archivo trae una versión guardada'+(EMB&&EMB.date?' del '+new Date(EMB.date).toLocaleString('es-CO'):'')+', pero en este dispositivo hay cambios más nuevos. Se muestran los de este dispositivo.';

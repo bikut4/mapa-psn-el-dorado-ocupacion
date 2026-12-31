@@ -353,6 +353,7 @@
     <button class="pl-b nt-of" id="ntInfo">📋 Análisis de este día</button>
     <div class="nt-rep"><b>📄 Reporte diario</b><span class="nt-repm" role="group" aria-label="Formato del reporte"><button data-repm="clasico">Clásico</button><button data-repm="detallado">Detallado</button></span><button data-rep="xlsx">📊 Excel</button><button data-rep="pdf">PDF</button><button data-rep="png">🖼️ Imagen</button><button data-rep="env" hidden>📤 Enviar</button></div>
     <div id="ntAviso"></div>
+    <div id="ntCmp" class="nt-cmp" aria-live="polite"></div>
     <div class="pl-sub">🚨 Alertas de operación en T1, T2 y carga</div>
     <div id="ntAl"></div>
     <details class="pl-sec" id="ntCat"><summary>❓ Qué significa cada categoría</summary><div id="ntCatC"></div></details>
@@ -365,14 +366,14 @@
     <details class="pl-sec" id="ntCarga"><summary>🔄 Verificar los NOTAM del día</summary>
       <a class="pl-b nt-of" id="ntOf" href="https://www.aerocivil.gov.co/publicaciones/3708/listas-de-verificacion-y-listas-de-notam-validos/" target="_blank" rel="noopener">1. Abrir la lista oficial de la Aerocivil ↗</a>
       <small class="lp-note">Descarga «Charlie2» (serie C, por aeródromo) y «Alfa2» (serie A).</small>
-      <button class="pl-b nt-of" id="ntArch">2. Cargar los PDF descargados</button>
+      <button class="pl-b nt-of" id="ntArch">2. 📂 Cargar el archivo (PDF, Excel o texto)</button>
       <small class="lp-note">Puedes escoger los dos a la vez. Solo se toman los de SKBO, y la consulta queda en el historial.</small>
       <details class="pl-sec"><summary>📋 O pega el texto ▾</summary>
         <textarea id="ntTxt" rows="4" placeholder="Pega aquí uno o varios NOTAM…"></textarea>
         <button class="pl-b" id="ntLee">📋 Usar lo pegado</button></details>
       <label class="nt-chk"><input type="checkbox" id="ntSolo" checked> Es la lista completa: reemplaza la que está</label>
       <button class="pl-b" id="ntQuita" hidden>✕ Volver a la lista incluida</button>
-      <input type="file" id="ntFile" accept=".pdf,.txt,.csv,.html,text/plain,application/pdf" multiple hidden>
+      <input type="file" id="ntFile" accept=".pdf,.xlsx,.xlsm,.xls,.csv,.tsv,.txt,.html,.htm,application/pdf,text/*,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" multiple hidden>
       <div id="ntCargaR" role="status"></div></details>
     <details class="pl-sec" id="ntHist"><summary id="ntHistT">🗂️ Historial de consultas</summary><div id="ntHistL"></div></details>
     <small class="lp-note tv-nota" id="ntNota"></small>

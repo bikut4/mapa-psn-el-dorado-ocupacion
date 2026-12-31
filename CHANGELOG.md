@@ -1,5 +1,19 @@
 # Historial
 
+## v183 — NOTAM: qué trajo tu archivo y contra qué se compara
+- Al cargar un archivo sale un **cuadro con la fecha y hora de carga**, la fecha en que se actualizó esa lista y el nombre del archivo.
+- Dice **contra qué lista se compara** y qué cambió: nuevos, los que cambiaron, los que ya no están (si vencieron o no vienen en tu archivo) y los iguales. Si es la
+  misma lista, lo dice.
+- Los NOTAM nuevos y los que cambiaron quedan marcados en la lista. Si el archivo no se pudo leer, sale un aviso y la lista no cambia.
+
+## v182 — NOTAM: el archivo que subes es la lista vigente
+- **Ya lee el reporte diario** en Excel, PDF o texto (número y fechas seguidas del texto). Antes solo entendía el formato con A) B) C) E) y rechazaba el resto.
+- **Lo que subes manda** sobre la lista publicada y la del robot, aunque sean más nuevas, hasta que toques «Usar la publicada». El reporte lleva la fecha de
+  actualización que trae tu archivo.
+- Botón «📂 Cargar mi archivo» al comienzo de la página. Si un archivo no se reconoce, se muestra lo que se alcanzó a leer.
+- **Archivo local solo con el análisis de NOTAM** (`tools/informe_local.py salida.html --analisis`): mapa, lista, análisis del día y reportes, sin internet.
+- **Sin probar** con un PDF original de la Aerocivil. De una foto no se puede sacar el texto.
+
 ## v181 — Pasillos de las oficinas y cómo subir al piso 3
 - **Pasillos del piso 2 completos**, como en el mapa público de El Dorado: dos entradas desde el hall internacional (occidental, junto a los baños, y
   oriental), el pasillo largo y los dos ensanches. Antes solo existía un pasillo recto con una entrada.

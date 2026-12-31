@@ -12,7 +12,7 @@ if(PAGINA==='notam')(function(){
   /* fecha real de la lista: la consulta guardada que se está viendo, la lista completa cargada o la incluida */
   function sello(){const t=selloT();
     return fh(t)+' HL.';}
-  function selloT(){const s=NOTAM.estado();return NOTAM.viendo||(s.mio&&s.mio.modo==='solo'?s.mio.ts:Date.parse(s.emb.act)/1000);}
+  function selloT(){const s=NOTAM.estado();return NOTAM.viendo||(s.mio&&s.mio.modo==='solo'?s.mio.act||s.mio.ts:Date.parse(s.emb.act)/1000);}
   /* todos los que no han vencido al comenzar el día elegido, también los que empiezan después */
   const vivos=()=>NOTAM.todos().filter(n=>n.fin>N.ST.dia).sort((a,b)=>a.num.localeCompare(b.num));
   function filas(){
