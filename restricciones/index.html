@@ -2792,6 +2792,25 @@ body.conav .pos.tv-img .ic{visibility:hidden}
 .nt-cd ul{margin:0 0 8px;padding-left:18px}.nt-cd li{margin:4px 0;overflow-wrap:anywhere}
 .nt-ig{padding:8px 10px;border-radius:10px;background:var(--bg-surface-2)}
 .nt-nv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--primary);color:var(--on-primary);font-size:.7rem;font-weight:800}.nt-nv.ca{background:var(--gold);color:#1a1300}
+
+/* ===== v184: 🛂 Controles (57-controles.js) ===== */
+#ctlDlg{margin:auto;width:min(720px,calc(100vw - 20px));max-height:min(860px,calc(100dvh - 24px));padding:0;border:1px solid var(--border-color);border-radius:16px;background:var(--bg-surface);color:var(--text-primary);font-size:.92rem;line-height:1.45;overflow:auto;overscroll-behavior:contain}
+#ctlDlg::backdrop{background:#0008}
+#ctlDlg button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-surface);min-height:40px;padding:0 12px}
+#ctlDlg button:focus-visible{outline:3px solid var(--primary);outline-offset:1px}
+.ctl-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bg-surface);border-bottom:1px solid var(--border-color);font-size:1.05rem}
+.ctl-p{margin:12px 16px 8px;font-weight:700}.ctl-b{display:flex;gap:8px;padding:0 16px 4px}.ctl-b button{flex:1}
+.ctl-l{padding:0 16px}.ctl-l h4{margin:18px 0 6px;color:var(--text-secondary);font-size:.86rem}
+.ctl-l section{padding:10px 0 12px;border-top:1px solid var(--border-color)}
+.ctl-l header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:8px}.ctl-l header b{flex:1 1 190px}.ctl-l header span{color:var(--text-secondary);font-variant-numeric:tabular-nums}.ctl-l header span.mal{color:var(--danger);font-weight:700}
+.ctl-l header div{display:flex;gap:6px}#ctlDlg .ctl-l header button{min-height:36px;font-size:.82rem;padding:0 10px}
+.ctl-u{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+#ctlDlg .ctl-u button{padding:0;font-variant-numeric:tabular-nums;font-weight:700;background:var(--success-soft,transparent);border-color:var(--success)}
+#ctlDlg .ctl-u .no,#ctlDlg .ctl-u .op{background:var(--danger-soft,transparent);border-color:var(--danger);color:var(--text-primary);text-decoration:line-through}
+#ctlDlg .ctl-u .op{border-style:dashed;border-width:2px}
+.ctl-m{margin:8px 0 0;font-size:.86rem}.ctl-n{margin:16px;color:var(--text-secondary);font-size:.84rem}
+#ctlAbre i{font-style:normal;font-weight:800;color:var(--danger)}
+@media (max-width:560px){.term-bar{gap:5px!important}.term-bar .term-i{padding:0 8px}.term-f [data-f=ej]{font-size:0!important}.term-f [data-f=ej]::after{content:"Ejemplo";font-size:.82rem}}
 </style>
 </head>
 <body>
@@ -4239,6 +4258,55 @@ window.FOTO=FOTO;
   relee();
   addEventListener('storage',function(e){if(e.key===KEY||e.key===PUB||e.key===null)relee();});
   window.LOCN={KEY:KEY,PUB:PUB,de:de,pon:pon,todo:todo,importa:importa,borra:borra,trae:trae,orig:orig,nom:nom,listo:Promise.resolve(),propios:function(){return mio;},publicados:function(){return pub;}};
+})();
+/* ===== v184: módulos de migración y filtros de seguridad abiertos o cerrados (CTRL) =====
+   Va antes del código en todas las páginas y en el interior 3D.
+   - Identificador: grupo-tipo-número, desde 1 (EM-mod-7, AB-fil-4). Sin número es todo el conjunto (AB-fil).
+   - Lo que se abre y se cierra a mano: clave psn_ctl_modelo, lista de los cerrados.
+   - Restricciones del operador (solo se leen): psn_oper_controles [{id,d,h,m}], d y h en segundos UTC o null; también trae sala-C5.
+   - Está cerrado si lo dice cualquiera de las dos.
+   Cantidades: migración, ANI y Migración Colombia (mayo de 2026); equipos de seguridad, contados en el mapa público de El Dorado. */
+(function(){
+  if(window.CTRL)return;
+  var KEY='psn_ctl_modelo',OPE='psn_oper_controles',G=[
+    {id:'EM-mod',n:37,nom:'Migración de salida, módulos',uno:'Módulo',z:'Salidas internacionales',fila:'EM:mig'},
+    {id:'EM-bio',n:20,nom:'Migración de salida, Biomig',uno:'Biomig',z:'Salidas internacionales',fila:'EM:mig'},
+    {id:'AB-fil',n:12,nom:'Seguridad, salas A y B',uno:'Filtro',z:'Salidas internacionales',fila:'AB:filtro'},
+    {id:'C-fil',n:6,nom:'Seguridad, salas C',uno:'Filtro',z:'Salidas nacionales',fila:'C:filtro'},
+    {id:'D-fil',n:12,nom:'Seguridad, salas D',uno:'Filtro',z:'Salidas nacionales',fila:'D:filtro'},
+    {id:'G-fil',n:4,nom:'Seguridad, puertas G',uno:'Filtro',z:'Terminal 2',fila:'G:filtro'},
+    {id:'H-fil',n:2,nom:'Seguridad, puertas H',uno:'Filtro',z:'Terminal 2',fila:'H:filtro'},
+    {id:'IN-mod',n:33,nom:'Migración de llegada, módulos',uno:'Módulo',z:'Llegadas internacionales',fila:'IN:mig'},
+    {id:'IN-bio',n:28,nom:'Migración de llegada, Biomig',uno:'Biomig',z:'Llegadas internacionales',fila:'IN:mig'}],P={};
+  G.forEach(function(g){P[g.id]=g;});
+  var RX=/^([A-Z]{1,2}-(?:mod|bio|fil))(?:-(\d{1,2}))?$/,man={},ope=[],dia=null,ver=1,ult='',oye=[];
+  /* un identificador, o el conjunto, como lista de unidades */
+  function abre(id){var m=RX.exec(id),g=m&&P[m[1]],r=[],i;if(!g)return r;if(m[2])return +m[2]>=1&&+m[2]<=g.n?[g.id+'-'+ +m[2]]:r;for(i=1;i<=g.n;i++)r.push(g.id+'-'+i);return r;}
+  function limpiaM(L){var r={};if(Array.isArray(L))L.forEach(function(x){abre(String(x)).forEach(function(u){r[u]=1;});});return r;}
+  function num(x){return x===null||x===undefined||x===''?null:isFinite(+x)?+x:NaN;}
+  function limpiaO(L){return Array.isArray(L)?L.slice(0,2000).filter(function(q){return q&&typeof q.id==='string';}).map(function(q){return {id:q.id.slice(0,80),d:num(q.d),h:num(q.h),m:String(q.m||'').slice(0,200)};}).filter(function(q){return q.d===q.d&&q.h===q.h;}):[];}
+  function lee(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
+  function relee(){man=limpiaM(lee(KEY));ope=limpiaO(lee(OPE));avisa();}
+  function lista(){return Object.keys(man);}
+  function estado(){return {man:lista(),ope:ope};}
+  function avisa(){var s=JSON.stringify(estado());if(s===ult)return false;ult=s;ver++;oye.forEach(function(f){try{f();}catch(e){console.warn(e);}});return true;}
+  function manda(w){try{w.postMessage({ctrl:estado()},'*');}catch(e){}}
+  function riega(menos){if(parent!==window&&parent!==menos)manda(parent);document.querySelectorAll('iframe').forEach(function(f){if(f.contentWindow&&f.contentWindow!==menos)manda(f.contentWindow);});}
+  function pon(ids,cerrar){(Array.isArray(ids)?ids:[ids]).forEach(function(id){abre(id).forEach(function(u){if(cerrar)man[u]=1;else delete man[u];});});try{lista().length?localStorage.setItem(KEY,JSON.stringify(lista())):localStorage.removeItem(KEY);}catch(e){}if(avisa())riega();}
+  function vale(q,t){return (q.d===null||t>=q.d)&&(q.h===null||t<q.h);}
+  /* inicio del día que se muestra, en segundos UTC: el que diga la página, o hoy en Bogotá */
+  function dia0(){return dia!==null?dia:Math.floor((Date.now()/1000-18000)/86400)*86400+18000;}
+  /* cerrados en ese momento: {unidad: motivo}. Sin motivo = cerrado a mano */
+  function cerrados(t){var r={},u;ope.forEach(function(q){if(!vale(q,t))return;if(/^sala-/.test(q.id))r[q.id]=q.m||'restricción del operador';else abre(q.id).forEach(function(x){r[x]=q.m||'restricción del operador';});});for(u in man)if(!(u in r))r[u]='';return r;}
+  function nom(id){var m=RX.exec(id),g=m&&P[m[1]];return g?m[2]?g.nom+': '+g.uno.toLowerCase()+' '+ +m[2]:g.nom:/^sala-/.test(id)?'Sala '+id.slice(5):id;}
+  window.CTRL={G:G,nom:nom,unidades:abre,pon:pon,relee:relee,ope:function(){return ope;},manual:function(id){return !!man[id];},cerrados:cerrados,get ver(){return ver;},dia0:dia0,set dia(x){if(x!==dia){dia=x;ver++;}},cambia:function(f){oye.push(f);}};
+  relee();
+  addEventListener('storage',function(e){if(e.key===KEY||e.key===OPE||e.key===null)relee();});
+  /* la página y el modelo que lleva dentro se cuentan los cambios (con doble clic no comparten lo guardado) */
+  addEventListener('message',function(e){var d=e.data,mio=e.source&&(e.source===parent||[].some.call(document.querySelectorAll('iframe'),function(f){return f.contentWindow===e.source;}));if(!d||!mio||e.source===window)return;
+    if(d.ctrlPide){manda(e.source);return;}if(!d.ctrl)return;man=limpiaM(d.ctrl.man);if(e.source===parent)ope=limpiaO(d.ctrl.ope);
+    if(avisa()){if(e.source!==parent)try{lista().length?localStorage.setItem(KEY,JSON.stringify(lista())):localStorage.removeItem(KEY);}catch(x){}riega(e.source);}});
+  if(parent!==window)try{parent.postMessage({ctrlPide:1},'*');}catch(e){}
 })();
 /* ===== v82: una página por sección =====
    El armado (tools/build.py) pone aquí qué página es: 'restr', 'ocu', 'linea', 'edit', (v99) 'vivo' (v121) 'plat', (v133) 'notam', (v154) 'sim' o (v160) 'term'.
@@ -11853,7 +11921,7 @@ if(VIVO.on)setTimeout(()=>vivoEnciende(PAGINA==='ocu'),PAGINA==='ocu'?600:1500);
       MENU,
       ['.term-f','Los vuelos',`${B('Día de ejemplo','suave')} tiene un día completo. ${B('Hoy','suave')} usa los vuelos reales que ya conoce la aplicación.`],
       ['.term-box','Elige quién eres',`Toca ${B('🚶 Caminar','suave')} y elige pasajero nacional, pasajero internacional o inspector. Después eliges el vuelo y la puerta por la que entras.`],
-      ['.term-box','Sigue la línea',`La línea del piso te lleva por cada paso: check-in, pasabordo, seguridad, migración, sala y avión. En cada control sale un botón para hacerlo. ${B('👣 Seguir la línea','suave')} camina solo.`],
+      ['.term-box','Sigue la línea',`La línea del piso te lleva por cada paso: check-in, pasabordo, migración (si es internacional), seguridad, sala y avión. En cada control sale un botón para hacerlo. ${B('👣 Seguir la línea','suave')} camina solo.`],
       ['.term-box','Pide otra ruta',`Con ${B('🧭 Ir a…','suave')} vas a cualquier sala, puerta, mostrador, banco, comida o salida, y con ${B('🚻 Baño','suave')} al más cercano. Acércate a la gente para hablar.`],
       ['.term-box','Ver piso por piso',`En la lista de vistas, arriba, están los pisos 1 a 4 y las oficinas de los pisos 2, 3 y 4: lo de más arriba se quita y ves los pasillos. A pie, a los pisos 3 y 4 de oficinas se sube en ascensor; usa «Ir a…» → Oficinas de aerolíneas.`],
       ['.term-box','El minimapa',`Mientras caminas, arriba a la derecha está el mapa del piso con tu flecha y tu ruta. Tócalo, o usa la tecla M, para verlo completo.`],
@@ -20124,7 +20192,7 @@ BUF.casas=sube(W3.casa(),1);BUF.autoL=sube(W3.auto(1),1);cuadros(BUF.casas,CI.ca
 if(PAGINA==='sim')window.__interior3d=(function(){
   const S=()=>window.__sim,V=__platVarias,TACT=matchMedia('(pointer:coarse)').matches;
   const PISOS=[['todo','Edificio cerrado',0],['p4','Piso 4: oficinas',19.9],['p3','Piso 3: comidas, VIP y oficinas',16.4],['p2','Piso 2: salas y salidas',11.4],['e1','Entrepiso: llegadas',7.3],['p1','Piso 1: equipaje y calle',4]];
-  let gl=null,cv=null,marco=null,A=null,est='no',corte=0,LKO=null,ult=0,yo=null,xAntes=null,jAntes=false,quiere=null,mal='';
+  let gl=null,cv=null,marco=null,A=null,est='no',corte=0,LKO=null,DIA=null,ult=0,yo=null,xAntes=null,jAntes=false,quiere=null,mal='';
   const HO=window.__anfHO={get gl(){return gl;},get cv(){return cv;},hdr:window.__post&&__post.hdr,
     vel(v){if(caja.hidden)return;/* v172: solo manda en la velocidad quien está caminando */V.C.x=v;botones();},anda(a){a?V.anda():V.para();botones();},salta(m){V.va(m*60);},entra(){entra();},sale(){sale();}};
   /* ---------- vuelos ---------- */
@@ -20141,7 +20209,7 @@ if(PAGINA==='sim')window.__interior3d=(function(){
       const t0=performance.now();await new Promise((si,no)=>{const h=setInterval(()=>{const w=marco.contentWindow;let v=null;try{v=w&&w.__v3;}catch(e){clearInterval(h);no(e);return;}if(v&&v.anf){clearInterval(h);si();}else if(performance.now()-t0>90000||/no (pudo|se pudo)/i.test((marco.contentDocument.querySelector('#v3 .v3c')||{}).textContent||'')){clearInterval(h);no(new Error('no abrió'));}},60);});
       A=marco.contentWindow.__v3.anf;est='si';__ciudad.anillo(true);aviso();S().pide();})().catch(e=>{est='mal';PR=null;console.warn('Interior de la terminal: '+e.message);if(marco)marco.remove();marco=null;aviso();toast('No se pudo abrir el interior de la terminal. Revisa la conexión y vuelve a intentar.',true);throw e;});}
   /* ---------- cada cuadro ---------- */
-  function prepara(o){if(!A)return null;manda();const n=performance.now(),dt=Math.min(.1,(n-ult)/1000);ult=n;
+  function prepara(o){if(!A)return null;manda();/* v184: el día que se simula, para las restricciones con fecha */{const d=V.real||null;if(d!==DIA){DIA=d;CTRL.dia=d;marco.contentWindow.CTRL.dia=d;}}const n=performance.now(),dt=Math.min(.1,(n-ult)/1000);ult=n;
     const c=PISOS.find(p=>p[2]===corte);const viva=A.prepara(dt,{...o,t:o.t/60,anda:V.juega,vel:V.C.x,corte:A.AN.on?0:corte});yo=A.puesto;if(viva&&!V.juega)S().pide();return yo;}
   const dibuja=(...a)=>{if(A)A.dibuja(...a);};
   /* ---------- caminar ---------- */
@@ -20637,7 +20705,10 @@ function vuelosTerminal(L,lugar){
      sus pasajeros no van a una sala de la Terminal 1. El 5870 y el 5871 de JetSMART son los de Santiago */
   const deT2=(v,s)=>v?/^(JA|VE|9R|JEC|EFY|NSE) ?(?!587\d)\d/.test(String(v).toUpperCase()):s.z!=='int'&&/^(JA|VE|9R)$/.test(s.cd||'');
   const V=[],A=[];let fuera=0;
+  /* v184: salas C4 y B4 (piso 1, en bus): los vuelos que el tablero manda ahí y, si no trae la sala, los de LATAM en una PSN remota (supuesto) */
+  const vaC4=(s,p)=>/^[BC]4/.test(s.sala||'')||s.cd==='LA'&&p[0]!=='F'&&!SGP[p]&&!PSN_SALA[p]&&!/^(A7|A9|D6)/.test(s.sala||'');
   for(let {s,psn,ll,sa} of L){if(s.carga||s.ga||!(psn||s.psn)||/^carga$/.test(s.z||''))continue;const p=String(psn||s.psn),sg=SGP[p];
+    if(p[0]!=='F'&&!sg&&vaC4(s,p)&&!deT2(s.vuelo,s)){if(sa!=null&&sa>15)V.push({p,c4:1,s:/^[BC]4/.test(s.sala||'')?s.sala:'',z:s.z==='int'?'int':'nal',cd:s.cd||'',an:(s.nom||'').replace(/ *\(.*/,''),m:s.modelo||'',c:s.cat||'C',ll:null,sa,vl:'',vs:s.vuelo||'',o:'',d:lugar['s'+s.vuelo]||''});continue;}
     if(!sg&&p[0]!=='F'&&!PSN_SALA[p])continue;
     let z=s.z==='int'?'int':'nal';if(sg&&!sg[z])z=sg.nal?'nal':'int';
     if(PSN_SALA[p]&&!PSN_SALA[p][z]){fuera++;continue;} /* la PSN no tiene sala para ese tipo de vuelo */
@@ -20665,7 +20736,7 @@ if(PAGINA==='term')window.__term=(function(){
   const K='psn_v160_term',bar=document.createElement('div'),box=document.createElement('div');
   let fuente='ej',listo=false,ult='',D={vuelos:[],acc:[]};try{fuente=localStorage.getItem(K)==='hoy'?'hoy':'ej';}catch(e){}
   bar.className='term-bar';box.className='term-box';
-  bar.innerHTML=`<b class="term-t">🚶 Interior de la terminal</b><div class="term-f" role="group" aria-label="Qué vuelos se usan"><button data-f="ej">Día de ejemplo</button><button data-f="hoy">Hoy</button></div><span class="term-n" id="termN" role="status"></span><button class="term-i" id="termInfo" aria-label="De dónde salen los datos">ⓘ<span> Fuentes</span></button>`;
+  bar.innerHTML=`<b class="term-t">🚶 Interior de la terminal</b><div class="term-f" role="group" aria-label="Qué vuelos se usan"><button data-f="ej" aria-label="Día de ejemplo">Día de ejemplo</button><button data-f="hoy">Hoy</button></div><span class="term-n" id="termN" role="status"></span><button class="term-i" id="termInfo" aria-label="De dónde salen los datos">ⓘ<span> Fuentes</span></button>`;
   box.innerHTML='<iframe id="termIf" title="Interior de la terminal en 3D"></iframe>';
   document.body.append(bar,box);setTimeout(()=>{bar.append($('modoRow'));},0);
   const marco=box.querySelector('iframe'),ahora=()=>{const d=new Date(Date.now()-5*3600e3);return d.getUTCHours()*60+d.getUTCMinutes();};
@@ -20684,10 +20755,11 @@ if(PAGINA==='term')window.__term=(function(){
   addEventListener('message',e=>{if(e.source!==marco.contentWindow||!e.data)return;if(e.data.termListo){listo=true;manda(true);}});
   /* de dónde sale cada cosa */
   const dl=document.createElement('dialog');dl.className='term-dl';dl.innerHTML=`<h3>De dónde sale este modelo</h3>
-    <p><b>Con dato:</b> el contorno de las dos terminales, el alero, las pasarelas de la Terminal 2 y los puentes (OpenStreetMap, Overture Maps y la foto aérea Bogotá 2025 de IDECA, CC BY 4.0); la posición de cada PSN (este proyecto); el lugar de las puertas de la calle, los filtros, migración, los mostradores, las bandas de equipaje, la aduana, los baños, las salas VIP y los locales con su nombre (directorio y mapa públicos de El Dorado, diciembre de 2026, contrastados con las guías «El Dorado a tu ritmo», notas de prensa y fotos y videos de 2025 y 2026). La cantidad de módulos de migración viene de la prensa: 37 y 20 de Biomig a la salida, 33 y 28 a la llegada (ampliación inaugurada en mayo de 2026). A la salida internacional primero va seguridad y después migración, como dice «El Dorado a tu ritmo». El bus gratis entre terminales pasa cada 15 minutos, de 5:00 a 23:00. El tramo del Swing gate es el mismo modelo de esa sección. Las salas de buses del piso 1 (A7, A9, D6, y B4 y C4 vistas por fuera), las D15-B y D15-C en el entrepiso, y las comidas del piso 3 de los muelles A y B salen de ese mismo mapa, comparado piso por piso; el dibujo es propio. De ahí salen también las oficinas de aerolíneas de los pisos 2, 3 y 4, sus pasillos, baños, ascensores y escaleras, las salas VIP del piso 3 y las escaleras fijas del hall. Objetos perdidos está en el piso 1, junto a la puerta 1, como dice eldorado.aero.</p>
-    <p><b>Supuesto:</b> no hay un plano oficial público con medidas, así que las posiciones pueden correrse unos 5 metros. Son aproximados el tamaño de cada local, cuántos equipos de rayos X hay en cada filtro, el orden de las aerolíneas en los mostradores internacionales, qué PSN atiende cada puerta G y H, la banda de cada vuelo, las alturas, las filas y la cantidad de pasajeros. También son supuestos la altura exacta de cada techo y el sitio de cada lámpara (tomados de fotos y de lo que publican los fabricantes), cuántos mostradores abre cada aerolínea y a qué hora (de 3 h 20 min a 1 h antes de un vuelo internacional; de 2 h 25 min a 45 min antes de uno nacional), y cuántos carros, taxis y buses pasan y cuánto paran en los andenes. En los pisos 3 y 4 son supuestos las alturas, los muebles, las puertas y el andén hasta Objetos perdidos. Las aerolíneas cambian de oficina: conviene confirmar antes de ir. Los avisos publicitarios son inventados, y el sitio de las materas, los maleteros y los avisos es aproximado, igual que el orden de los recuadros de migración. Los colores de cada local son aproximados. En las salas de buses son supuestos las sillas, los mostradores y cuántas puertas de vidrio hay. En el nivel de plataforma son supuestos cuántas puertas y portones hay, el reparto de los cuartos y del patio de equipajes, y el sitio exacto de las escaleras exteriores; la cubierta, los paneles solares y el patio salen de la foto aérea de 2025. Los locales cambian seguido: algunos pueden haberse movido o cerrado. Los pocos vuelos que el ejemplo pone en una posición sin sala de su tipo no se muestran.</p>
-    <p><b>Oficinas de aerolíneas:</b> los pasillos y las oficinas de los pisos 2, 3 y 4 siguen el mapa público de El Dorado. En el piso 2, el ancho de los pasillos y el fondo de las oficinas están ajustados unos 3 metros para que quepan detrás de los mostradores. Desde el piso 2 ese mapa solo muestra ascensor para subir; las dos escaleras aparecen a partir del piso 3.</p>
-    <p><b>Salidas de emergencia:</b> no están marcadas, porque ninguna fuente pública dice cuáles son. Las escaleras aparecen solo como «Escalera». En una emergencia siga la señalización del aeropuerto y al personal, no este modelo.</p>
+    <p><b>Con dato:</b> el contorno de las dos terminales, el alero, las pasarelas de la Terminal 2 y los puentes (OpenStreetMap, Overture Maps y la foto aérea Bogotá 2025 de IDECA, CC BY 4.0); la posición de cada PSN (este proyecto); el lugar de las puertas de la calle, los filtros, migración, los mostradores, las bandas de equipaje, la aduana, los baños, las salas VIP y los locales con su nombre (directorio y mapa públicos de El Dorado, diciembre de 2026, contrastados con las guías «El Dorado a tu ritmo», notas de prensa y fotos y videos de 2025 y 2026). La cantidad de módulos de migración viene de la prensa: 37 y 20 de Biomig a la salida, 33 y 28 a la llegada (ampliación inaugurada en mayo de 2026). Los equipos de seguridad se contaron en el mapa público de El Dorado: 12 para A y B, 6 para C, 12 para D, 4 para G y 2 para H. A la salida internacional primero va migración y después seguridad: así se ve en un video del recorrido de mayo de 2026 y en el mapa público de El Dorado, que muestra 12 equipos de rayos X después de los módulos. La guía «El Dorado a tu ritmo» los nombra al revés. El bus gratis entre terminales pasa cada 15 minutos, de 5:00 a 23:00. El tramo del Swing gate es el mismo modelo de esa sección. Las salas de buses del piso 1 (A7, A9, D6 y la de C4 y B4), las D15-B y D15-C en el entrepiso, y las comidas del piso 3 de los muelles A y B salen de ese mismo mapa, comparado piso por piso; el dibujo es propio. De ahí salen también las oficinas de aerolíneas de los pisos 2, 3 y 4, sus pasillos, baños, ascensores y escaleras, las salas VIP del piso 3 y las escaleras fijas del hall. Objetos perdidos está en el piso 1, junto a la puerta 1, como dice eldorado.aero.</p>
+    <p><b>Supuesto:</b> no hay un plano oficial público con medidas, así que las posiciones pueden correrse unos 5 metros. Son aproximados el tamaño de cada local, el orden de las aerolíneas en los mostradores internacionales, qué PSN atiende cada puerta G y H, la banda de cada vuelo, las alturas, las filas y la cantidad de pasajeros. También son supuestos la altura exacta de cada techo y el sitio de cada lámpara (tomados de fotos y de lo que publican los fabricantes), cuántos mostradores abre cada aerolínea y a qué hora (de 3 h 20 min a 1 h antes de un vuelo internacional; de 2 h 25 min a 45 min antes de uno nacional), y cuántos carros, taxis y buses pasan y cuánto paran en los andenes. En los pisos 3 y 4 son supuestos las alturas, los muebles, las puertas y el andén hasta Objetos perdidos. Las aerolíneas cambian de oficina: conviene confirmar antes de ir. Los avisos publicitarios son inventados, y el sitio de las materas, los maleteros y los avisos es aproximado, igual que el orden de los recuadros de migración. Los colores de cada local son aproximados. En las salas de buses son supuestos las sillas, los mostradores y cuántas puertas de vidrio hay. En el nivel de plataforma son supuestos cuántas puertas y portones hay, el reparto de los cuartos y del patio de equipajes, y el sitio exacto de las escaleras exteriores; la cubierta, los paneles solares y el patio salen de la foto aérea de 2025. Los locales cambian seguido: algunos pueden haberse movido o cerrado. Los pocos vuelos que el ejemplo pone en una posición sin sala de su tipo no se muestran.</p>
+    <p><b>Oficinas de aerolíneas:</b> los pasillos y las oficinas de los pisos 2, 3 y 4 siguen el mapa público de El Dorado. En el piso 2, el ancho de los pasillos y el fondo de las oficinas están ajustados unos 3 metros para que quepan detrás de los mostradores. Desde el piso 2 ese mapa solo muestra ascensor para subir.</p>
+    <p><b>Salas C4 y B4:</b> son una sola sala en el piso 1, que por turnos es nacional (C4) o internacional (B4). Se baja por dos escaleras eléctricas, cada una con su esclusa: si adentro hay pasajeros de un tipo, la esclusa del otro no abre. Son supuestos el tamaño y los muebles de la sala, el ascensor, el cupo que muestra el aviso, el horario de cada turno y los vuelos que salen por ahí cuando el tablero no lo dice.</p>
+    <p><b>Salidas de emergencia:</b> no están marcadas. Un informe público de OPAIN de 2011 confirma que hay una escalera de emergencia hacia las oficinas, pero no dice dónde. La escalera del lado oriental entre los pisos 2 y 3 es supuesta. Las escaleras aparecen solo como «Escalera». En una emergencia siga la señalización del aeropuerto y al personal, no este modelo.</p>
     <p>No muestra procedimientos ni información reservada de seguridad. Sirve para orientarse y entrenar; no reemplaza la señalización del aeropuerto.</p><form method="dialog"><button>Entendido</button></form>`;
   document.body.append(dl);$('termInfo').onclick=()=>dl.showModal();
   /* 90-aviacion-general.js carga después: se arma cuando ya está todo */
@@ -20752,6 +20824,42 @@ if(PAGINA==='edit')(function(){
   const b=document.createElement('button');b.type='button';b.id='ed-locales';b.dataset.label='Locales';b.textContent='🏪';b.title='Cambiar los nombres de los locales de la terminal';b.setAttribute('aria-label',b.title);b.onclick=abre;
   $('toolsMenu').insertBefore(b,$('ed-openLayers'));
   window.__locales={L,abre,dlg:d};
+})();
+/* ===== v184: 🛂 Controles: abrir y cerrar módulos de migración y filtros de seguridad =====
+   En el interior de la terminal y en la simulación 3D.  Lo guarda CTRL (src/controles.js); el modelo lo toma solo.
+   Las restricciones del operador se ven aquí con su motivo, pero se cambian en su apartado. */
+if(PAGINA==='term'||PAGINA==='sim')(function(){
+  const d=document.createElement('dialog');d.id='ctlDlg';d.setAttribute('aria-labelledby','ctlTit');
+  const Z=[...new Set(CTRL.G.map(g=>g.z))],nb=(a,t,x='')=>`<button type="button" data-a="${a}"${x}>${t}</button>`;
+  d.innerHTML=`<div class="ctl-h"><b id="ctlTit">🛂 Migración y seguridad</b><button type="button" class="ctl-x" data-a="x" aria-label="Cerrar la ventana">✕</button></div>
+    <p class="ctl-p" id="ctlR" role="status"></p><div class="ctl-b">${nb('todo-1','✓ Abrir todos')}${nb('todo-0','✕ Cerrar todos')}</div>
+    <div class="ctl-l">${Z.map(z=>`<h4>${z}</h4>`+CTRL.G.filter(g=>g.z===z).map(g=>`<section data-g="${g.id}"><header><b>${g.nom}</b><span></span><div>${nb('g-1','Abrir todos')}${nb('g-0','Cerrar todos')}</div></header><div class="ctl-u" role="group" aria-label="${g.nom}">${CTRL.unidades(g.id).map((u,i)=>`<button type="button" data-u="${u}">${i+1}</button>`).join('')}</div><p class="ctl-m" hidden></p></section>`).join('')).join('')}</div>
+    <p class="ctl-n">Toca un número para abrirlo o cerrarlo. Los pasajeros se reparten entre los que queden abiertos; si cierras todos los de un control, esperan en la fila. Es una simulación en este equipo: no cambia nada en el aeropuerto. <b>Cantidades:</b> migración, ANI y Migración Colombia (mayo de 2026; la ANI cuenta 29 Biomig de llegada, no 28); filtros, contados en el mapa público de El Dorado. La numeración es de este modelo, no la oficial.</p>`;
+  document.body.append(d);
+  /* la hora que se está mirando, para saber qué restricción está vigente */
+  const V=()=>PAGINA==='sim'?window.__platVarias:null;let min=null;
+  addEventListener('message',e=>{if(e.data&&e.data.termT!=null&&e.source!==window)min=+e.data.termT;});
+  const ahora=()=>{const v=V();return CTRL.dia0()+(v&&v.listo?v.T:min!=null?min*60:(Date.now()/1000-18000)%86400);};
+  function pinta(){const c=CTRL.cerrados(ahora());let n=0,t=0;
+    d.querySelectorAll('section').forEach(s=>{const U=CTRL.unidades(s.dataset.g);let k=0;const M=new Map();
+      s.querySelectorAll('[data-u]').forEach((b,i)=>{const u=b.dataset.u,x=u in c,op=x&&c[u]!=='';if(x)k++;if(op)M.set(c[u],[...(M.get(c[u])||[]),i+1]);b.className=x?op?'op':'no':'';b.setAttribute('aria-pressed',!x);b.setAttribute('aria-label',`${CTRL.nom(u)}: ${x?op?'cerrado por el operador':'cerrado':'abierto'}`);});
+      n+=U.length-k;t+=U.length;const h=s.querySelector('header span');h.textContent=k===U.length?'Todos cerrados':`${U.length-k} de ${U.length} abiertos`;h.classList.toggle('mal',k===U.length);
+      const m=s.querySelector('.ctl-m');m.hidden=!M.size;m.textContent=[...M].map(([a,b])=>`🔒 ${b.length===U.length?'Todos':b.join(', ')}: ${a}`).join(' · ');});
+    d.querySelector('#ctlR').textContent=`${n} de ${t} abiertos.`;
+    const b=$('ctlAbre');if(b){const f=t-n;b.innerHTML='🛂<span> Controles</span>'+(f?` <i>${f}</i>`:'');b.setAttribute('aria-label','Módulos de migración y filtros de seguridad'+(f?`: ${f} cerrados`:''));}}
+  d.onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target===d)d.close();return;}const a=b.dataset.a,u=b.dataset.u;
+    if(a==='x'){d.close();return;}
+    if(u){const c=CTRL.cerrados(ahora());if(u in c&&c[u]!==''&&!CTRL.manual(u)){toast('Está cerrado por una restricción del operador. Se cambia en ese apartado.',true);return;}CTRL.pon(u,!CTRL.manual(u));}
+    else if(a)CTRL.pon(a[0]==='t'?CTRL.G.map(g=>g.id):b.closest('section').dataset.g,a.endsWith('0'));
+    pinta();};
+  CTRL.cambia(pinta);
+  function abre(){pinta();d.showModal();}
+  const x=document.createElement('button');x.id='ctlAbre';x.type='button';x.onclick=abre;
+  /* sitio del botón: la barra de la terminal, o los botones de la vista en la simulación */
+  (function va(){const s=PAGINA==='term'?document.querySelector('.term-bar'):$('simCam');if(!s){setTimeout(va,300);return;}
+    if(PAGINA==='term'){x.className='term-i';s.querySelector('.term-i').before(x);}else s.append(x);pinta();})();
+  setInterval(()=>{if(!document.hidden&&CTRL.ope().length)pinta();},5000);
+  window.__ctl={abre,pinta,d};
 })();
 /* ===== v83: aviación general =====
    La aviación general (y la de Estado: FAC, Ejército, Armada, Policía) opera en hangares privados,

@@ -10,7 +10,10 @@ function vuelosTerminal(L,lugar){
      sus pasajeros no van a una sala de la Terminal 1. El 5870 y el 5871 de JetSMART son los de Santiago */
   const deT2=(v,s)=>v?/^(JA|VE|9R|JEC|EFY|NSE) ?(?!587\d)\d/.test(String(v).toUpperCase()):s.z!=='int'&&/^(JA|VE|9R)$/.test(s.cd||'');
   const V=[],A=[];let fuera=0;
+  /* v184: salas C4 y B4 (piso 1, en bus): los vuelos que el tablero manda ahí y, si no trae la sala, los de LATAM en una PSN remota (supuesto) */
+  const vaC4=(s,p)=>/^[BC]4/.test(s.sala||'')||s.cd==='LA'&&p[0]!=='F'&&!SGP[p]&&!PSN_SALA[p]&&!/^(A7|A9|D6)/.test(s.sala||'');
   for(let {s,psn,ll,sa} of L){if(s.carga||s.ga||!(psn||s.psn)||/^carga$/.test(s.z||''))continue;const p=String(psn||s.psn),sg=SGP[p];
+    if(p[0]!=='F'&&!sg&&vaC4(s,p)&&!deT2(s.vuelo,s)){if(sa!=null&&sa>15)V.push({p,c4:1,s:/^[BC]4/.test(s.sala||'')?s.sala:'',z:s.z==='int'?'int':'nal',cd:s.cd||'',an:(s.nom||'').replace(/ *\(.*/,''),m:s.modelo||'',c:s.cat||'C',ll:null,sa,vl:'',vs:s.vuelo||'',o:'',d:lugar['s'+s.vuelo]||''});continue;}
     if(!sg&&p[0]!=='F'&&!PSN_SALA[p])continue;
     let z=s.z==='int'?'int':'nal';if(sg&&!sg[z])z=sg.nal?'nal':'int';
     if(PSN_SALA[p]&&!PSN_SALA[p][z]){fuera++;continue;} /* la PSN no tiene sala para ese tipo de vuelo */

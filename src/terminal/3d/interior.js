@@ -12,8 +12,7 @@ export const BANOS=[[41.4,-3.6,0,'Baños de la sala C7/B7'],[41.6,5.4,0,'Baños 
 const pt=(x,z,e,n,f=0,a=1.6)=>({x,z,e,a,n,f});
 export const SERV={S1:pt(80.6,8.3,'z','el hall de escaleras'),S2:pt(89.6,-6.2,'z','el hall de ascensor'),S3:pt(48.14,-8.6,'x','el cuarto de aseo'),S4:pt(48.14,7.3,'x','el cuarto técnico'),S5:pt(53.5,-6.4,'x','el depósito'),
   S6:pt(85.7,8.3,'z','la oficina de operaciones'),S7:pt(83,8.3,'z','el cuarto eléctrico'),S8:pt(131,.4,'x','el cuarto de aseo'),S9:pt(131,2.5,'x','las oficinas'),
-  A9:pt(83.4,-.6,'z','A9',1,2.2),S10:pt(98,2.9,'z','el cuarto técnico',1),S11:pt(114.4,.3,'z','la bodega',1),S12:pt(127,.3,'z','la bodega',1),S13:pt(133.8,.3,'z','el cuarto de aseo',1),S14:pt(142,.3,'z','el cuarto técnico',1),S15:pt(136.8,9.5,'z','la bodega',1),
-  A2:pt(119.85,.3,'z','A2',1,2.2),S16:pt(119.85,9.5,'z','el hall de escaleras eléctricas',1,2.2)};
+  A9:pt(83.4,-.6,'z','A9',1,2.2),S10:pt(98,2.9,'z','el cuarto técnico',1),S11:pt(114.4,.3,'z','la bodega',1),S12:pt(127,.3,'z','la bodega',1),S13:pt(133.8,.3,'z','el cuarto de aseo',1),S14:pt(142,.3,'z','el cuarto técnico',1),S15:pt(136.8,9.5,'z','la bodega',1)};/* la A2 y la del lado nacional son las dos esclusas de la sala C4 / B4: ESC4 en geo.js */
 /* nombre de cada lugar: nivel, x0, x1, z0, z1, nombre */
 export const LUGARES=[['4',39.6,44,-9.6,-2.3,'Baño de hombres, sala C7/B7'],['4',39.6,44.4,4.4,10,'Baño de mujeres, sala C7/B7'],['4',45.8,48.2,2.8,5.4,'Baño accesible'],['4',45.3,48.2,-9.6,1.3,'Cuarto de aseo'],['4',45.8,48.2,5.4,10,'Cuarto técnico'],['4',53.5,62,-8,-4.6,'Depósito'],
   ['4',134.6,138.3,-5.6,1.3,'Baño de mujeres'],['4',139.5,143.6,-5.6,1.3,'Baño de hombres'],['4',134.6,143.6,-7.7,-5.6,'Entrada a los baños'],['4',132.5,134.6,-7.7,-4.3,'Baño accesible'],['4',131,134.6,-4.3,1.3,'Cuarto de aseo'],['4',131,143.6,1.4,8.4,'Oficinas'],
@@ -71,7 +70,7 @@ function util(L,M,v){const U={
 /* letreros colgados: texto, x, y, z, hacia dónde miran */
 const AZUL=/^(Baños|Hombres|Mujeres|Accesible)$/;
 function letras(G0,letrero,L){const mem={};for(const [t,x,y,z,g,w=1.7,col] of L){const m=mem[t]=mem[t]||new T.MeshBasicMaterial({map:letrero(t,col||(AZUL.test(t)?'#1457b8':'#374151'),'#fff',256,64),toneMapped:false,side:T.DoubleSide});const p=new T.Mesh(new T.PlaneGeometry(w,w/4),m);p.position.set(x,y,z);p.rotation.y=g;G0.add(p)}}
-const rotServ=(R,f)=>{for(const id in SERV){const d=SERV[id];if(d.f!==f||id==='A9'||id==='A2'||id==='S16')continue;const t=/ascensor/.test(d.n)?'Ascensor':/escaleras/.test(d.n)?'Escaleras':'Solo personal',o=.12,y=f?2.92:2.62;if(d.e==='z'){const s=d.z>5?1:id==='S10'?1:-1;R.push([t,d.x,y,d.z+s*o,s>0?0:Math.PI,1.1])}else{const s=d.x<50?1:-1;R.push([t,d.x+s*o,y,d.z,s*Math.PI/2,1.1])}}};
+const rotServ=(R,f)=>{for(const id in SERV){const d=SERV[id];if(d.f!==f||id==='A9')continue;const t=/ascensor/.test(d.n)?'Ascensor':/escaleras/.test(d.n)?'Escaleras':'Solo personal',o=.12,y=f?2.92:2.62;if(d.e==='z'){const s=d.z>5?1:id==='S10'?1:-1;R.push([t,d.x,y,d.z+s*o,s>0?0:Math.PI,1.1])}else{const s=d.x<50?1:-1;R.push([t,d.x+s*o,y,d.z,s*Math.PI/2,1.1])}}};
 
 export function interior47(L,M,v,letrero,G0){const U=util(L,M,v),R=[];
   /* ---- junto a la sala C7/B7: 39,6 a 48,2 ---- */
@@ -125,10 +124,10 @@ export function interior87(L,M,v,letrero,G0){const U=util(L,M,v),N=-3.6,S=2.4,C=
   /* ---- zona comercial: 95,7 a 143,5 ---- */
   const F0=.3,F1=9.5;
   U.zp(95.7,100.4,2.9,'S10');U.z(95.7,100.4,F0);U.x(95.7,F0,2.9);U.gab('x',95.9,97,F0+.06,1);U.gab('x',98.8,100.3,F0+.06,1);
-  for(const [a,b,c,d] of [[95.7,118.2,F0,2.9],[100.5,118.2,2.9,F1],[121.5,132.3,F0,F1],[132.3,143.5,F0,4.5],[132.3,138.3,4.5,F1]])L.losa(M.base,a,b,c,d,2.99,3.6,true); /* solo se ve desde adentro: desde arriba se ven las tiendas */
+  for(const [a,b,c,d] of [[95.7,118.2,F0,2.9],[100.5,105.2,2.9,F1],[105.2,118.2,5.8,F1],[121.5,132.3,F0,F1],[132.3,143.5,F0,4.5],[132.3,138.3,4.5,F1]])L.losa(M.base,a,b,c,d,2.99,3.6,true); /* solo se ve desde adentro: desde arriba se ven las tiendas */
   /* escaleras eléctricas, con entrada por el hall de A2 */
   U.z(105.2,118.2,2.88);U.z(100.5,118.2,5.78);U.x(105.2,2.8,5.8);U.zv(118.2,121.5,F0,118.75,120.95,2.65);U.zv(118.2,121.5,F1,118.75,120.95,2.65);U.x(118.2,F0,2.9);U.x(118.2,5.8,F1);
-  for(const z of [3.6,5]){L.caja(M.goma,105.4,117.4,.02,.07,z-.5,z+.5);for(let x=105.5;x<117.3;x+=.4)L.caja(M.aluminio,x,x+.03,.07,.09,z-.5,z+.5);for(const d of [-.58,.58]){L.caja(M.aluminio,105.4,117.4,0,.9,z+d-.05,z+d+.05);L.caja(M.goma,105.4,117.5,.9,.98,z+d-.07,z+d+.07)}L.caja(M.raya,117.4,117.7,.01,.03,z-.5,z+.5)}
+  /* las escaleras bajan de verdad a la sala C4 desde la v184 (c4.js) */
   /* bodegas y cuartos entre las tiendas */
   const bod=(id,x0,x1,b,s)=>{const f=SERV[id].z;U.zp(x0,x1,f,id);U.z(x0,x1,b);U.x(x0,Math.min(f,b),Math.max(f,b));U.x(x1,Math.min(f,b),Math.max(f,b));if(s==='aseo'){U.aseo(x0+.5,b-Math.sign(b-f)*.7);U.est('x',x0+1.1,x1-.2,b-Math.sign(b-f)*.06,-Math.sign(b-f))}else if(s==='gab')U.gab('x',x0+.15,x1-.1,b-Math.sign(b-f)*.06,-Math.sign(b-f));else{U.est('x',x0+.2,x1-.2,b-Math.sign(b-f)*.06,-Math.sign(b-f));if(Math.abs(b-f)>5){U.est('z',Math.min(f,b)+2,Math.max(f,b)-.6,x0+.06,1,2);U.est('z',Math.min(f,b)+2,Math.max(f,b)-.6,x1-.06,-1,5)}}};
   bod('S11',110.5,118.2,2.8);bod('S12',125.2,128.9,F1-.06);U.z(125.2,128.9,F1);bod('S13',132.3,135.3,4.4,'aseo');bod('S14',140.6,143.5,4.4,'gab');bod('S15',135.3,138.3,7.4);U.s(132.3,138.3,4.5,7.34);

@@ -8,6 +8,7 @@ import {K,X,Z,P2,P3,P4,L2_OF,L3_OF,L4_OF} from './planta.js';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {creaEscena,Lote,lienzo,letrero} from './escena.js';
 import {creaTerminal} from './terminal.js';
+import {creaControles} from './controles.js';
 import {Vuelos} from './vuelos.js';
 import {pinta as pintaPantallas,escenario} from './pantallas.js';
 import {EQUIPO} from './revision.js';
@@ -20,7 +21,8 @@ import {tipoDe} from './avion.js';
 import {creaAndar} from './andar.js';
 import {SERV} from './interior.js';
 import {dueno} from './separa.js';
-import {en,LARGO,Y47,DY,PTA,ESCL,LIBRES,EMER8,PPU,PSALA,PUENTE,SALA} from './geo.js';
+import {ocupa4} from './c4.js';
+import {en,LARGO,Y47,DY,PTA,ESCL,ESC4,LIBRES,EMER8,PPU,PSALA,PUENTE,SALA} from './geo.js';
 
 const VISTAS=[['real','Edificio'],['todo','Dos niveles'],['470','4.70'],['870','8.70']];
 /* v181: ver un piso por dentro, con lo de arriba cortado: [cámara, nombre, altura del corte, desde dónde, hacia dónde] */
@@ -45,7 +47,7 @@ function crea(caja,api){
   const HO=window.__anfitrion||null;if(HO)exposicion(HO.hdr);
   const render=new T.WebGLRenderer(HO?{canvas:HO.cv,context:HO.gl}:{canvas:cv,antialias:true,powerPreference:'high-performance'});
   render.toneMapping=T.NeutralToneMapping;render.toneMappingExposure=.92;let pr=Math.min(devicePixelRatio||1,movil?1.6:2);if(!HO)render.setPixelRatio(pr);
-  const E=creaEscena(render);E.TR=creaTerminal(E,Lote,lienzo,letrero);const TR=E.TR,CL=creaCalle(TR,lienzo),VU=new Vuelos(E),G=new Gente(E.S,2000,movil?26:70),F=new Flujos(api),cam=new T.PerspectiveCamera(52,1,.12,1700),ctl=new OrbitControls(cam,cv);
+  const E=creaEscena(render);E.TR=creaTerminal(E,Lote,lienzo,letrero);const TR=E.TR,CT=TR.CT=creaControles(TR,letrero,E.S),CL=creaCalle(TR,lienzo),VU=new Vuelos(E),G=new Gente(E.S,2000,movil?26:70),F=new Flujos(api),cam=new T.PerspectiveCamera(52,1,.12,1700),ctl=new OrbitControls(cam,cv);
   ctl.screenSpacePanning=false;ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.maxPolarAngle=1.566;ctl.minDistance=1.5;ctl.maxDistance=900;ctl.zoomToCursor=!movil;ctl.touches={ONE:T.TOUCH.PAN,TWO:T.TOUCH.DOLLY_ROTATE};ctl.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.ROTATE};
   let t=api.st().t,vel=15,anda=false,vista='real',off=0,sucio=true,W=1,H=1,sigue=null,ojo=0,trans=0/* el muelle arranca cerrado, como el resto del edificio */,colores={},visible=true,ult=0,pasoU=-1,camK='gen',vuelo=null,hud=0,modo='todo';
   const EQ=new Equipos(E.S,matMundo()),PL=new Plataforma(E,EQ,G);
@@ -137,7 +139,7 @@ function crea(caja,api){
 
   /* ---- puertas, tramos y salas según la app ---- */
   function estado(){const R=api.rutear(t),st=api.st(),dn=st.danos||{},paso=Math.floor(t/5)*5;
-    const luz=(id,ab,col)=>{const p=E.puertas[id];if(id in AN.mias)ab=AN.mias[id];p.quiere=ab||AN.abre(id)?1:0;p.tira.material.color.set(dn[id]?colores.warn:ab?(col||colores.ok):'#c0392b')};
+    const luz=(id,ab,col)=>{const p=E.puertas[id];if(id in AN.mias&&!ESC4[id])ab=AN.mias[id];p.quiere=ab||AN.abre(id)?1:0;p.tira.material.color.set(dn[id]?colores.warn:ab?(col||colores.ok):'#c0392b')};
     const OP=F.eq,rv=F.revisiones(t),act=F.enEscena(t).filter(v=>!v.llega&&t<v.fin),est=modo==='est';
     /* solo el inspector cambia las puertas; una cerrada se abre un momento cuando él pasa con su equipo */
     const pasan=[];if(!(AN.on&&AN.rol==='ins'))for(let q=0;q<4;q++)if(OP.pos(q,t,o)&&o.m)pasan.push([o.x,o.z,o.f]);
@@ -145,6 +147,7 @@ function crea(caja,api){
     for(const id in PTA){const em=id==='A18'||id==='A21',ab=OP.abierta(id,t);luz(id,ver(id,PTA[id],0));E.ponRot(id,id+(dn[id]?' ✕':st.man[id]?' ✋':''),dn[id]?colores.bad:ab?colores.ok:'#ffffff',dn[id]||ab?'#fff':em?'#b91c1c':'#1f2937')}
     for(const id in ESCL){const ab=OP.abierta(id,t),mal=R.escMal.includes(id),us=act.find(v=>v.cruza.includes(id)),c=deVar(R.escPor[id])||(us?colores[us.c]:colores.ok);luz(id,ver(id,ESCL[id],1),c);E.ponRot(id,id+(dn[id]?' ✕':''),mal||dn[id]?colores.bad:ab?c:'#ffffff',ab||mal||dn[id]?'#fff':'#1f2937')}
     for(const id in PPU)luz(id,puente(id),colores.ok);for(const id in SERV)luz(id,false);for(const id in EMER8)E.puertas[id].quiere=AN.mias[id]||AN.abre(id)?1:0;
+    {const e=ocupa4(VU,t);for(const id in ESC4)luz(id,AN.on?AN.esta(id):e.tipo===(id==='C4N'?'nal':'int'),e.tipo==='int'?'#1457b8':colores.ok)}
     for(const id in LIBRES)luz(id,id!=='A3'||act.some(v=>v.a.tipo==='int'&&v.cruza.includes('A5'))); /* puertas de paso que la app no maneja */
     for(const r of rv)if(!r.nodos&&r.fase(t)<2){const id=api.PRSALA[r.k];luz(id,ver(id,ESCL[id],1),colores.warn);E.ponRot(id,id,colores.warn,'#fff')}
     /* sala C7/B7: puertas de embarque A (19) y B (20), con el nombre según la configuración, y costados de los portales */
@@ -161,6 +164,11 @@ function crea(caja,api){
   /* ---- aviones, equipos y personal de plataforma ---- */
   function plataforma(){if(HO){for(const p in PUENTE){const v=AN.on&&api.avion(p,t),x=v&&F.V.find(q=>q.i===v.i);E.ponTele(p,x?Math.max(0,(v.entra-.98)/.02):0,x&&x.ancho)}return}EQ.empieza();for(const p in PUENTE){const v=modo==='est'?null:api.avion(p,t),x=v&&F.V.find(q=>q.i===v.i);const g=E.ponAvion(p,x?{ancho:x.ancho,al:x.al,tipo:tipoDe(x.a.v,x.ancho)}:null,v?v.entra:0);PL.pinta(p,x?v:null,g,t);
       const b=modo!=='est'&&F.enEscena(t).some(q=>!q.llega&&t<q.fin&&q.a.bus&&q.a.psn===p);if(b){const q=PUENTE[p],e=q.fijo[q.fijo.length-1];EQ.pon('bus',e[0]+q.esc[0]*2.35,e[1]+q.esc[1]*2.35,q.esc[1],-q.esc[0])}}EQ.termina()}
+  /* v184: módulos y filtros abiertos o cerrados */
+  function controles(){if(!CT.mira(t))return false;VU.cambia(t);AN.VJ.cambio();return true}
+  if(window.CTRL)CTRL.cambia(()=>{sucio=true;if(HO&&parent.__sim)parent.__sim.pide()});
+  /* pasajeros del Swing gate que no alcanzaron a pasar: esperan en la fila del control */
+  const enFila=(v,k)=>{if(v.llega)return false;const g=v.a.tipo==='int'?(CT.todo('EM:mig')?'EM:mig':CT.todo('AB:filtro')?'AB:filtro':''):CT.todo('C:filtro')?'C:filtro':'';if(!g)return false;const p=v.pax&&v.pax[k];return !!p&&p.ta>CT.desde(g)};
   /* ---- gente ---- */
   let natural=true,dentroE=false;
   /* adentro del edificio todo es sólido; desde afuera manda la transparencia elegida */
@@ -170,7 +178,7 @@ function crea(caja,api){
   let sucioS=true;
   function gente(){const rvs=F.revisiones(t),lim=vista==='470'?.55:vista==='870'?.45:-1;G.empieza(off,vista==='470'?f=>f<lim:vista==='870'?f=>f>lim:()=>true,cam);
     plataforma();AN.dibuja();if(modo!=='est'&&vista==='real')escenario({TR,VU,G,EQ,E,t,cam,AN,colores,F});let g=null;for(let q=0;q<4;q++)if(!(AN.on&&AN.rol==='ins')&&F.eq.pos(q,t,o)&&!(ojo===1&&sigue&&sigue.eq&&(sigue.q||0)===q)){G.ponE(EQUIPO[q][0],o,{...EQUIPO[q][1],baja:q===3&&rvs.some(r=>r.fase(t)===1),q:1e7+q});if(q===2)g=[o.x,o.z,o.f,o.g];if(q===3&&g)E.ponCorrea(0,g,[o.x,o.z,o.f,o.g],off)}
-    if(modo!=='est')for(const v of F.enEscena(t)){const col=colores[v.c];for(let k=0;k<v.N;k++)if(F.pos(v,k,AN.hora(v,k,t),o)&&!(ojo===1&&sigue&&sigue.i===v.i&&sigue.k===k)){AN.trata(v,k,o);G.pon(o,v.semilla,k,col,v.i,natural)}}E.correas(1);G.ms.opacity=vista==='real'?.6:.25;G.termina()}
+    if(modo!=='est')for(const v of F.enEscena(t)){const col=colores[v.c];for(let k=0;k<v.N;k++)if(!enFila(v,k)&&F.pos(v,k,AN.hora(v,k,t),o)&&!(ojo===1&&sigue&&sigue.i===v.i&&sigue.k===k)){AN.trata(v,k,o);G.pon(o,v.semilla,k,col,v.i,natural)}}E.correas(1);G.ms.opacity=vista==='real'?.6:.25;G.termina()}
 
   /* ---- textos ---- */
   function pintaHud(ya){if(!F.eq)F.arma();$('.v3h').textContent=api.hhmm(Math.floor(t));const ra=$('.v3ra');if(document.activeElement!==ra||anda)ra.value=t;const n=performance.now();if(!ya&&n-hud<400)return;hud=n;
@@ -256,7 +264,7 @@ function crea(caja,api){
     return {A,cam,AN,TR,VU,F,E,G,CL,render,aMundo,
       /* o: t en minutos; e, f = ojo y hacia dónde mira, en metros de la simulación; corte = altura hasta donde se ve; sol, luz, amb = los de la simulación */
       prepara(dt,o){t=o.t;anda=o.anda;vel=o.vel;W=o.w;H=o.h;if(!AN.on){cam.position.set(...o.e).applyMatrix4(iA);v3.set(o.e[0]+o.f[0],o.e[1]+o.f[1],o.e[2]+o.f[2]).applyMatrix4(iA);cam.lookAt(v3)}cam.fov=Math.min(110,o.fov*180/Math.PI*1.15);cam.aspect=o.w/o.h;cam.near=.1;cam.far=3000;cam.updateProjectionMatrix();
-        corte.constant=o.corte||1e4;E.lejos=o.corte&&o.corte<100?1:0;if(api.vuelosT&&api.vuelosT()!==VU.src){VU.src=api.vuelosT();VU.pon(VU.src);pasoU=-1}if(F.arma())pasoU=-1;VU.une(F);const m=TR.mueve(dt);if(AN.on)AN.paso(dt);const q=E.mueve(dt),an=AN.on;
+        corte.constant=o.corte||1e4;E.lejos=o.corte&&o.corte<100?1:0;if(api.vuelosT&&api.vuelosT()!==VU.src){VU.src=api.vuelosT();VU.pon(VU.src);pasoU=-1}if(F.arma())pasoU=-1;VU.une(F);controles();const m=TR.mueve(dt);if(AN.on)AN.paso(dt);const q=E.mueve(dt),an=AN.on;
         const p=Math.floor(t/5)*5;if(p!==pasoU||anda){if(p!==pasoU)api.ponT(t,false);if(p!==pasoU||performance.now()-(estado.u||0)>250){estado.u=performance.now();estado()}}else if(an)estado();
         /* v172: la niebla del reporte del clima (o.nie = a cuántos metros se cierra); quien va por dentro casi no la nota */
         if(o.nie&&!o.corte){FOG.density=1/(o.nie*K);FOG.color.setRGB(...(HO.hdr?o.hor:ton(o.hor)),T.LinearSRGBColorSpace);E.S.fog=FOG}else E.S.fog=null;
@@ -274,7 +282,7 @@ function crea(caja,api){
     if(anda){t+=dt*vel/60;const r=api.rango();if(t>=r[1]){t=r[1];ponAnda(false)}
       /* en esterilización se salta de un proceso al siguiente */
 if(modo==='est'&&anda){const n=F.eq.salta(t);if(n===null)ponAnda(false);else if(n>t){t=n;pasoU=-1;if(sigue)sigue.p=null}}nuevo=true}
-    if(api.vuelosT&&api.vuelosT()!==VU.src){VU.src=api.vuelosT();VU.pon(VU.src);pasoU=-1;nuevo=true}if(F.arma()){pasoU=-1;nuevo=true}VU.une(F);if(TR.mueve(dt))nuevo=true;
+    if(api.vuelosT&&api.vuelosT()!==VU.src){VU.src=api.vuelosT();VU.pon(VU.src);pasoU=-1;nuevo=true}if(F.arma()){pasoU=-1;nuevo=true}VU.une(F);if(controles())nuevo=true;if(TR.mueve(dt))nuevo=true;
     if(vuelo){vuelo.k=Math.min(1,vuelo.k+dt/.9);const k=vuelo.k*vuelo.k*(3-2*vuelo.k);cam.position.lerpVectors(vuelo.p0,vuelo.p1,k);ctl.target.lerpVectors(vuelo.m0,vuelo.m1,k);cam.lookAt(ctl.target);if(vuelo.k>=1)vuelo=null;nuevo=true}
     if(AN.on)AN.paso(dt);else if(sigue)camSigue(dt);else if(!vuelo)ctl.update();
     if(E.mueve(dt*(anda?Math.max(1,Math.min(6,vel/4)):1)))nuevo=true;

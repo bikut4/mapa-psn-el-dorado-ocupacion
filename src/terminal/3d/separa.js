@@ -24,9 +24,10 @@ export function permitidas(F,PU,alta,rol,v,t){const S=new Set(TODOS),D={},du=k=>
   for(const id in UNE)if(UNE[id].every(k=>du(k)===rol))S.add(id);
   if(v){const R=rutas(v,t);for(const id in PU)if(!/^[DE]\d/.test(id)&&R.some(P=>toca(P,PU[id],alta(id))))S.add(id);S.add('D'+v.a.psn);if(!v.llega){S.add('E'+v.a.psn);if(v.a.psn==='19')S.add('PA');if(v.a.psn==='20')S.add('PB')}}
   else for(const p in PUENTE){const s=PUENTE[p].s;if(p==='19'||p==='20'||(s<0)===(rol==='int'))S.add('D'+p)}
+  S.add(rol==='int'?'C4I':'C4N');
   S.bajar=v&&USA.P(v)||du('P')===rol;return S}
 /* donde no hay puerta: por el pasillo nacional un pasajero internacional no sigue hacia el muelle C, y a la escalera de la C7/B7
    solo bajan los de esa sala (bajar = true si puede) */
-export const cordon=(rol,bajar,x,z,y)=>rol==='int'&&y>8&&x>99.5&&x<151&&z>2.4&&z<15||!bajar&&x>22&&x<32.6&&z>-.2&&z<2.2&&y>4.9&&y<9;
+export const cordon=(rol,bajar,x,z,y)=>rol==='int'&&y>8&&x>99.5&&x<151&&z>2.4&&z<15&&!(z<9.5&&x>118.1&&x<121.6||x>105&&x<118.3&&z>2.9&&z<5.8)||!bajar&&x>22&&x<32.6&&z>-.2&&z<2.2&&y>4.9&&y<9;
 /* sala compartida que queda en ese punto */
 export const salaEn=(x,z,f)=>Object.keys(SALA).find(k=>{const S=SALA[k],r=S.r;return !!S.f===f&&x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3]});
