@@ -238,10 +238,15 @@ var NOTAM=(function(){
     return{lista:r.lista.concat(q.lista),fuera:r.fuera.concat(q.fuera),malos:[...new Set(r.malos.filter(x=>!n.has(x)).concat(q.malos))],baja:r.baja,act:q.act,rep:q.rep,juntos:q.juntos};}
   /* una hoja de Excel (filas de celdas) como texto que lista() entiende */
   const deHoja=f=>f.map(c=>{c=c.map(x=>String(x==null?'':x));const i=c.findIndex(x=>x.trim());if(i>=0&&/^\s*[A-Z]\s?-?\s?\d{4}(\s?\/\s?\d\d)?\s*$/.test(c[i])){const t=c.slice(i+1).find(x=>/^\s*(\d{10}|PERM)\b[\s\S]*[A-Z]{3}/.test(x));if(t)return c[i].trim()+' '+t.replace(/\s+/g,' ');}return c.filter(x=>x.trim()).join(' ');}).join('\n');
-  /* cualquier archivo que cargue el usuario -> {txt, pdf} */
+  /* cuándo se hizo un PDF (segundos; 0 si no lo dice): sirve de fecha de la lista si el texto no la trae */
+  function hechoPdf(b){
+    const m=/\/(?:ModDate|CreationDate)\s*\(D:(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(?:\d\d)?(?:([+-])(\d\d)'?(\d\d)?)?/.exec(new TextDecoder('latin1').decode(b));if(!m)return 0;
+    const t=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])/1000-(m[6]?(m[6]==='-'?-1:1)*(m[7]*3600+(m[8]||0)*60):0);return t<=Date.now()/1000+3600?t:0;}
+  /* cualquier archivo que cargue el usuario -> {txt, pdf, hecho} */
   async function deArchivo(f){
     const c=new Uint8Array(await f.slice(0,8).arrayBuffer());
-    if(/\.pdf$/i.test(f.name)||(c[0]===37&&c[1]===80)){const t=await PDFTXT.pdfTexto(await f.arrayBuffer());if(!t.trim())throw Error('es una imagen, sin texto que se pueda leer');return{txt:t,pdf:true};}
+    if(/\.pdf$/i.test(f.name)||(c[0]===37&&c[1]===80)){const B=await f.arrayBuffer(),t=await PDFTXT.pdfTexto(B);if(!t.trim())throw Error('es una imagen, sin texto que se pueda leer');
+      return{txt:t,pdf:true,hecho:hechoPdf(B)};}
     if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|gif)$/i.test(f.name))throw Error('es una foto: de una imagen no se puede sacar el texto. Usa el PDF o el Excel, o pega el texto');
     const a=await ARCH.abre(f),h=(a.hojas||[]).map(h=>deHoja(h.f)).join('\n\n'),t=a.txt||'';
     return{txt:h&&(!t||lista(h).lista.length>lista(t).lista.length)?h:t||new TextDecoder().decode(await f.arrayBuffer())};}
@@ -270,13 +275,23 @@ var NOTAM=(function(){
     return G=o;
   }
   const estado=()=>({emb:EMBN,mio:mia()});
-  function guarda(l,modo,fuente,baja,act){
+  /* v183: qué cambió frente a la lista que se estaba usando */
+  function compara(antes,l,modo,baja){
+    const ll=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,''),A={},N=new Set(l.map(x=>x.n)),t=Date.now()/1000,u=mia(),c=x=>String(x.e||'').replace(/\s+/g,' ').slice(0,110);
+    antes.forEach(x=>{A[x.n]=x;});const nu=[],ca=[],no=[];let ig=0;
+    for(const x of l){const v=A[x.n];if(!v){nu.push([x.n,c(x)]);continue;}
+      const k=[ll(v.b)!==ll(x.b)&&(v.b||x.b)&&v.c!=='PERM'||ll(v.c)!==ll(x.c)?'vigencia':'',ll(v.d)!==ll(x.d)?'horario':'',ll(v.e)!==ll(x.e)?'texto':''].filter(Boolean);if(k.length)ca.push([x.n,k.join(' y '),c(x)]);else ig++;}
+    if(modo==='solo')for(const x of antes)if(!N.has(x.n)&&!N.has(x.par)&&!l.some(y=>y.par===x.n))no.push([x.n,!/PERM|UFN/.test(x.c)&&fecha(x.c)<=t?'ya venció':'no viene en tu archivo',c(x)]);
+    return{f:u?u.fuente:EMBN.robot?'la lista bajada de la Aerocivil':'la lista que trae la aplicación',mio:u?1:0,ts:u?u.ts:null,act:u?u.act||null:Date.parse(EMBN.act||EMBN.consulta)/1000||null,n:antes.length,nu,ca,no,ig};}
+  function guarda(l,modo,fuente,baja,act,adeq){
+    VIS=null;const antes=crudos(),l0=l,m0=modo;
     /* si el texto es el mismo, se conservan las explicaciones escritas a mano */
     const ll=t=>String(t).toUpperCase().replace(/[^A-Z0-9]/g,''),V={};for(const x of EMBN.lista)V[x.n]=x;
     l=l.map(x=>{const v=V[x.n];if(!v)return x;x={...x};if(v.par)x.par=v.par;if(ll(v.e)===ll(x.e))for(const k of ['tit','exp','ef','op','nota','ll'])if(v[k]!==undefined&&x[k]===undefined)x[k]=v[k];return x;});
     let u=mia();
     if(modo==='suma'&&u&&u.lista){const n=new Set(l.map(x=>x.n).concat(baja||[]));l=l.concat(u.lista.filter(x=>!n.has(x.n)));baja=(baja||[]).concat(u.baja||[]);if(u.modo==='solo')modo='solo';}
-    localStorage.setItem(KL,JSON.stringify({modo,ts:Math.floor(Date.now()/1000),fuente,lista:l,baja:baja||[],...(act?{act}:{})}));G=null;VIS=null;
+    const cmp=compara(antes,l0,m0,baja);
+    localStorage.setItem(KL,JSON.stringify({modo,ts:Math.floor(Date.now()/1000),fuente,lista:l,baja:baja||[],...(act?{act}:{}),...(act&&adeq?{adeq}:{}),cmp}));G=null;VIS=null;
     /* la consulta queda en el historial; si el navegador no tiene espacio se sueltan las más viejas */
     const h=hist(),ya=crudos(),ts=Math.floor(Date.now()/1000);let guardo=true;
     ya.forEach(x=>{h.t[x.n]=x;});h.c=h.c.filter(x=>x.ts!==ts);h.c.push({ts,f:fuente,m:modo,l:ya.map(x=>x.n)});h.c=h.c.slice(-MAXH);
@@ -309,5 +324,5 @@ var NOTAM=(function(){
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
   /* v169: días que tiene la lista que se está usando (la del usuario o la incluida); null si no se sabe */
   function edad(){const s=estado(),t=s.mio?s.mio.ts:Date.parse(s.emb.act||s.emb.consulta)/1000;return isFinite(t)?(Date.now()/1000-t)/86400:null;}
-  return{deArchivo,deHoja,nueva,edad,trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
+  return{deArchivo,deHoja,hechoPdf,nueva,edad,trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
 })();

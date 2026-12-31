@@ -2765,3 +2765,12 @@ body.conav .pos.tv-img .ic{visibility:hidden}
 
 /* ===== v182: carga a mano de NOTAM ===== */
 .nt-leido{white-space:pre-wrap;word-break:break-word;font-size:.78rem;max-height:220px;overflow:auto;margin:6px 0;color:var(--text-secondary)}
+
+/* ===== v183: qué trae el archivo de NOTAM cargado y contra qué se compara ===== */
+.nt-cmp:not(:empty){margin:8px 0;padding:10px 12px;border:1px solid var(--primary);border-radius:12px;background:var(--bg-surface);line-height:1.4;font-size:.86rem;scroll-margin-top:8px}
+.nt-ct{display:block;font-size:.95rem;margin-bottom:6px}
+.nt-cmp dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 8px}.nt-cmp dt{color:var(--text-secondary)}.nt-cmp dd{margin:0;overflow-wrap:anywhere}
+.nt-cd summary,.nt-cd0{min-height:32px;padding:6px 0;border-top:1px solid var(--border-color);cursor:pointer}.nt-cd0{cursor:default;color:var(--text-secondary)}
+.nt-cd ul{margin:0 0 8px;padding-left:18px}.nt-cd li{margin:4px 0;overflow-wrap:anywhere}
+.nt-ig{padding:8px 10px;border-radius:10px;background:var(--bg-surface-2)}
+.nt-nv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--primary);color:var(--on-primary);font-size:.7rem;font-weight:800}.nt-nv.ca{background:var(--gold);color:#1a1300}

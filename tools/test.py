@@ -201,7 +201,7 @@ C9003/26 NOTAMN A) SKRG B) 2612200000 C) 2612302359 E) RWY 01/19 CLSD`;
         pg.wait_for_timeout(500)
         man=pg.evaluate("""(()=>{const k='psn_v144_notam_rob',v=localStorage.getItem(k),L=()=>NOTAM.todos().map(n=>n.num).sort().join()==='C9001/26,D9002/26',a=L(),t=NOTAM.todos().find(n=>n.num==='D9002/26');
           localStorage.setItem(k,JSON.stringify({act:Date.now()/1000+9e4,robot:1,lista:[{n:'C9009/26',b:'2612230500',c:'2612230900',e:'TWY A CLSD'}]}));const b=L();v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
-          const c=t&&t.perm&&t.d==='0500-1000'&&t.texto==='RWY 14R/32L CLSD';NOTAM.quita();return a&&b&&!!c&&NOTAM.todos().length>5;})()""")
+          const q=document.getElementById('ntCmp').textContent,m=NOTAM.estado().mio.cmp;const c=q.includes('22 dic 2026 · 21:10')&&q.includes('Comparado con')&&q.includes('Cargado')&&m.nu.length===2&&m.no.length>5&&t&&t.perm&&t.d==='0500-1000'&&t.texto==='RWY 14R/32L CLSD';NOTAM.quita();return a&&b&&!!c&&NOTAM.todos().length>5;})()""")
         if not man:errs.append('NOTAM cargado a mano')
         notam=notam and inf and rep
         menu=menu and notam and pg.is_visible('#ntPanel')

@@ -2783,6 +2783,15 @@ body.conav .pos.tv-img .ic{visibility:hidden}
 
 /* ===== v182: carga a mano de NOTAM ===== */
 .nt-leido{white-space:pre-wrap;word-break:break-word;font-size:.78rem;max-height:220px;overflow:auto;margin:6px 0;color:var(--text-secondary)}
+
+/* ===== v183: qué trae el archivo de NOTAM cargado y contra qué se compara ===== */
+.nt-cmp:not(:empty){margin:8px 0;padding:10px 12px;border:1px solid var(--primary);border-radius:12px;background:var(--bg-surface);line-height:1.4;font-size:.86rem;scroll-margin-top:8px}
+.nt-ct{display:block;font-size:.95rem;margin-bottom:6px}
+.nt-cmp dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 8px}.nt-cmp dt{color:var(--text-secondary)}.nt-cmp dd{margin:0;overflow-wrap:anywhere}
+.nt-cd summary,.nt-cd0{min-height:32px;padding:6px 0;border-top:1px solid var(--border-color);cursor:pointer}.nt-cd0{cursor:default;color:var(--text-secondary)}
+.nt-cd ul{margin:0 0 8px;padding-left:18px}.nt-cd li{margin:4px 0;overflow-wrap:anywhere}
+.nt-ig{padding:8px 10px;border-radius:10px;background:var(--bg-surface-2)}
+.nt-nv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--primary);color:var(--on-primary);font-size:.7rem;font-weight:800}.nt-nv.ca{background:var(--gold);color:#1a1300}
 </style>
 </head>
 <body>
@@ -3139,6 +3148,7 @@ body.conav .pos.tv-img .ic{visibility:hidden}
     <button class="pl-b nt-of" id="ntInfo">📋 Análisis de este día</button>
     <div class="nt-rep"><b>📄 Reporte diario</b><span class="nt-repm" role="group" aria-label="Formato del reporte"><button data-repm="clasico">Clásico</button><button data-repm="detallado">Detallado</button></span><button data-rep="xlsx">📊 Excel</button><button data-rep="pdf">PDF</button><button data-rep="png">🖼️ Imagen</button><button data-rep="env" hidden>📤 Enviar</button></div>
     <div id="ntAviso"></div>
+    <div id="ntCmp" class="nt-cmp" aria-live="polite"></div>
     <div class="pl-sub">🚨 Alertas de operación en T1, T2 y carga</div>
     <div id="ntAl"></div>
     <details class="pl-sec" id="ntCat"><summary>❓ Qué significa cada categoría</summary><div id="ntCatC"></div></details>
@@ -17109,10 +17119,15 @@ var NOTAM=(function(){
     return{lista:r.lista.concat(q.lista),fuera:r.fuera.concat(q.fuera),malos:[...new Set(r.malos.filter(x=>!n.has(x)).concat(q.malos))],baja:r.baja,act:q.act,rep:q.rep,juntos:q.juntos};}
   /* una hoja de Excel (filas de celdas) como texto que lista() entiende */
   const deHoja=f=>f.map(c=>{c=c.map(x=>String(x==null?'':x));const i=c.findIndex(x=>x.trim());if(i>=0&&/^\s*[A-Z]\s?-?\s?\d{4}(\s?\/\s?\d\d)?\s*$/.test(c[i])){const t=c.slice(i+1).find(x=>/^\s*(\d{10}|PERM)\b[\s\S]*[A-Z]{3}/.test(x));if(t)return c[i].trim()+' '+t.replace(/\s+/g,' ');}return c.filter(x=>x.trim()).join(' ');}).join('\n');
-  /* cualquier archivo que cargue el usuario -> {txt, pdf} */
+  /* cuándo se hizo un PDF (segundos; 0 si no lo dice): sirve de fecha de la lista si el texto no la trae */
+  function hechoPdf(b){
+    const m=/\/(?:ModDate|CreationDate)\s*\(D:(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(?:\d\d)?(?:([+-])(\d\d)'?(\d\d)?)?/.exec(new TextDecoder('latin1').decode(b));if(!m)return 0;
+    const t=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])/1000-(m[6]?(m[6]==='-'?-1:1)*(m[7]*3600+(m[8]||0)*60):0);return t<=Date.now()/1000+3600?t:0;}
+  /* cualquier archivo que cargue el usuario -> {txt, pdf, hecho} */
   async function deArchivo(f){
     const c=new Uint8Array(await f.slice(0,8).arrayBuffer());
-    if(/\.pdf$/i.test(f.name)||(c[0]===37&&c[1]===80)){const t=await PDFTXT.pdfTexto(await f.arrayBuffer());if(!t.trim())throw Error('es una imagen, sin texto que se pueda leer');return{txt:t,pdf:true};}
+    if(/\.pdf$/i.test(f.name)||(c[0]===37&&c[1]===80)){const B=await f.arrayBuffer(),t=await PDFTXT.pdfTexto(B);if(!t.trim())throw Error('es una imagen, sin texto que se pueda leer');
+      return{txt:t,pdf:true,hecho:hechoPdf(B)};}
     if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|gif)$/i.test(f.name))throw Error('es una foto: de una imagen no se puede sacar el texto. Usa el PDF o el Excel, o pega el texto');
     const a=await ARCH.abre(f),h=(a.hojas||[]).map(h=>deHoja(h.f)).join('\n\n'),t=a.txt||'';
     return{txt:h&&(!t||lista(h).lista.length>lista(t).lista.length)?h:t||new TextDecoder().decode(await f.arrayBuffer())};}
@@ -17141,13 +17156,23 @@ var NOTAM=(function(){
     return G=o;
   }
   const estado=()=>({emb:EMBN,mio:mia()});
-  function guarda(l,modo,fuente,baja,act){
+  /* v183: qué cambió frente a la lista que se estaba usando */
+  function compara(antes,l,modo,baja){
+    const ll=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,''),A={},N=new Set(l.map(x=>x.n)),t=Date.now()/1000,u=mia(),c=x=>String(x.e||'').replace(/\s+/g,' ').slice(0,110);
+    antes.forEach(x=>{A[x.n]=x;});const nu=[],ca=[],no=[];let ig=0;
+    for(const x of l){const v=A[x.n];if(!v){nu.push([x.n,c(x)]);continue;}
+      const k=[ll(v.b)!==ll(x.b)&&(v.b||x.b)&&v.c!=='PERM'||ll(v.c)!==ll(x.c)?'vigencia':'',ll(v.d)!==ll(x.d)?'horario':'',ll(v.e)!==ll(x.e)?'texto':''].filter(Boolean);if(k.length)ca.push([x.n,k.join(' y '),c(x)]);else ig++;}
+    if(modo==='solo')for(const x of antes)if(!N.has(x.n)&&!N.has(x.par)&&!l.some(y=>y.par===x.n))no.push([x.n,!/PERM|UFN/.test(x.c)&&fecha(x.c)<=t?'ya venció':'no viene en tu archivo',c(x)]);
+    return{f:u?u.fuente:EMBN.robot?'la lista bajada de la Aerocivil':'la lista que trae la aplicación',mio:u?1:0,ts:u?u.ts:null,act:u?u.act||null:Date.parse(EMBN.act||EMBN.consulta)/1000||null,n:antes.length,nu,ca,no,ig};}
+  function guarda(l,modo,fuente,baja,act,adeq){
+    VIS=null;const antes=crudos(),l0=l,m0=modo;
     /* si el texto es el mismo, se conservan las explicaciones escritas a mano */
     const ll=t=>String(t).toUpperCase().replace(/[^A-Z0-9]/g,''),V={};for(const x of EMBN.lista)V[x.n]=x;
     l=l.map(x=>{const v=V[x.n];if(!v)return x;x={...x};if(v.par)x.par=v.par;if(ll(v.e)===ll(x.e))for(const k of ['tit','exp','ef','op','nota','ll'])if(v[k]!==undefined&&x[k]===undefined)x[k]=v[k];return x;});
     let u=mia();
     if(modo==='suma'&&u&&u.lista){const n=new Set(l.map(x=>x.n).concat(baja||[]));l=l.concat(u.lista.filter(x=>!n.has(x.n)));baja=(baja||[]).concat(u.baja||[]);if(u.modo==='solo')modo='solo';}
-    localStorage.setItem(KL,JSON.stringify({modo,ts:Math.floor(Date.now()/1000),fuente,lista:l,baja:baja||[],...(act?{act}:{})}));G=null;VIS=null;
+    const cmp=compara(antes,l0,m0,baja);
+    localStorage.setItem(KL,JSON.stringify({modo,ts:Math.floor(Date.now()/1000),fuente,lista:l,baja:baja||[],...(act?{act}:{}),...(act&&adeq?{adeq}:{}),cmp}));G=null;VIS=null;
     /* la consulta queda en el historial; si el navegador no tiene espacio se sueltan las más viejas */
     const h=hist(),ya=crudos(),ts=Math.floor(Date.now()/1000);let guardo=true;
     ya.forEach(x=>{h.t[x.n]=x;});h.c=h.c.filter(x=>x.ts!==ts);h.c.push({ts,f:fuente,m:modo,l:ya.map(x=>x.n)});h.c=h.c.slice(-MAXH);
@@ -17180,7 +17205,7 @@ var NOTAM=(function(){
     for(const [i,f] of ratos(n,t0,t1))for(const e of n.el)if(e.t===tp&&e.ok&&e.rol!=='permitido')o.push({ref:e.id,efecto:n.ef,tramo:e.tramo||null,max:n.ef==='cerrada'?'':(n.cat||null),num:n.nums.join(' / '),texto:n.texto,ini:i,fin:f});}return o;};
   /* v169: días que tiene la lista que se está usando (la del usuario o la incluida); null si no se sabe */
   function edad(){const s=estado(),t=s.mio?s.mio.ts:Date.parse(s.emb.act||s.emb.consulta)/1000;return isFinite(t)?(Date.now()/1000-t)/86400:null;}
-  return{deArchivo,deHoja,nueva,edad,trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
+  return{deArchivo,deHoja,hechoPdf,nueva,edad,trae,sigue,crudos,renueva,hist,deDia,vista,olvidaCon,get viendo(){return VIS;},todos,ratos,lista,guarda,quita,ubica,estado,arma,horario,fecha,calles:(a,b)=>pide('calle',a,b),pistas:(a,b)=>pide('pista',a,b),spots:(a,b)=>pide('spot',a,b),psns:(a,b)=>pide('psn',a,b),olvida:()=>{G=null;}};
 })();
 /* ===================== v165: LECTOR DE PDF =====================
    Estaba dentro de 50-notam.js.  Lo usan la página de NOTAM, el botón «Cargar archivos» (54-cargar.js) y el
@@ -17564,7 +17589,7 @@ if(PAGINA==='notam')(function(){
     const n=x.n,ab=ST.abierto===n.num,ef=otro?null:!enHora(x);
     const b=otro?'':`<div class="nt-dia24" title="Horas activas del día">${x.r.map(([a,f])=>`<i style="left:${(a-ST.dia)/DIA*100}%;width:${Math.max(.6,(f-a)/DIA*100)}%"></i>`).join('')}${ST.min!==null?`<u style="left:${ST.min/14.4}%"></u>`:''}</div>`;
     const per=n.ini?fvLarga(n.ini).replace(/^\S+ /,'')+' → '+(n.fin===Infinity?(n.sinFecha?'sin fecha de fin legible':n.ufn?'hasta nuevo aviso':'permanente'):fvLarga(n.fin).replace(/^\S+ /,'')):'Permanente';
-    let h=`<div class="nt-c${ab?' sel':''}${ef?' off':''}" style="--c:${COL[n.ef]}"><div class="nt-cab">${otro?'':`<input type="checkbox" data-ver="${n.num}" ${ST.oculto.has(n.num)?'':'checked'} aria-label="Ver ${n.num} en el mapa">`}<button data-abre="${n.num}" aria-expanded="${ab}"><span class="nt-et${n.ef==='limitada'?' osc':''}">${NEF[n.ef]}</span>${n.ubicado||n.ef==='aviso'?'':'<small style="display:inline">sin ubicar</small>'}<b>${esc(titulo(n))}</b><small>${n.nums.join(' / ')} · ${otro?per:ratosT(x)}</small>${chipOp(oper(n))}</button></div>${b}`;
+    let h=`<div class="nt-c${ab?' sel':''}${ef?' off':''}" style="--c:${COL[n.ef]}"><div class="nt-cab">${otro?'':`<input type="checkbox" data-ver="${n.num}" ${ST.oculto.has(n.num)?'':'checked'} aria-label="Ver ${n.num} en el mapa">`}<button data-abre="${n.num}" aria-expanded="${ab}"><span class="nt-et${n.ef==='limitada'?' osc':''}">${NEF[n.ef]}</span>${n.ubicado||n.ef==='aviso'?'':'<small style="display:inline">sin ubicar</small>'}${marca(n.nums)}<b>${esc(titulo(n))}</b><small>${n.nums.join(' / ')} · ${otro?per:ratosT(x)}</small>${chipOp(oper(n))}</button></div>${b}`;
     if(ab){
       const ah=Date.now()/1000,falta=n.fin===Infinity?'':ah<n.ini?'Empieza en '+dur(n.ini-ah):ah<n.fin?'Le quedan '+dur(n.fin-ah):'Ya terminó';
       h+=`<div class="nt-det"><dl><dt>Vigencia</dt><dd>${per}${n.est?' <b>(fin estimado)</b>':''}${n.ini?`<br><small>${utc(n.ini)}${n.fin<Infinity?' → '+utc(n.fin):''}</small>`:''}</dd>
@@ -17607,11 +17632,24 @@ if(PAGINA==='notam')(function(){
     if(NOTAM.nueva()&&!ver){a=(a||'<b>Estás usando la lista que cargaste.</b>')+' <b>Hay una lista oficial publicada después.</b> <button class="pl-b" data-quitam>Usar la publicada</button>';ok=false;}
     if(!ok)pon('ntAviso',a?`<div class="pl-aviso">${a}</div>`:'');pon('ntNota',nota);$('ntQuita').hidden=!u;
   }
+  /* ---------- v183: qué se cargó, cuándo y contra qué se compara ---------- */
+  const marca=k=>{const u=NOTAM.estado().mio,c=u&&u.cmp;if(!c||NOTAM.viendo&&NOTAM.viendo!==u.ts)return'';return c.nu.some(x=>k.includes(x[0]))?'<span class="nt-nv">NUEVO</span>':c.ca.some(x=>k.includes(x[0]))?'<span class="nt-nv ca">CAMBIÓ</span>':'';};
+  function cuadroCmp(){
+    const u=NOTAM.estado().mio,c=u&&u.cmp;if(!u)return'';
+    const fl=(t,L,f)=>L.length?`<details class="nt-cd"><summary>${t} <b>${L.length}</b></summary><ul>${L.map(f).join('')}</ul></details>`:`<div class="nt-cd0">${t} <b>0</b></div>`;
+    let h=`<b class="nt-ct">📂 Lista que cargaste</b><dl><dt>Archivo</dt><dd>${esc(u.fuente)}</dd><dt>Cargado</dt><dd><b>${fvLarga(u.ts)}</b></dd><dt>Actualizado</dt><dd>${u.act?`<b>${fvLarga(u.act)}</b>${u.adeq==='pdf'?' <small>(fecha en que se hizo el PDF)</small>':''}`:'El archivo no dice cuándo se actualizó'}</dd><dt>Trae</dt><dd>${u.lista.length} NOTAM de SKBO; <b>${D.length}</b> con efecto el ${fvDia(ST.dia)}</dd>`;
+    if(!c)return h+'</dl>';
+    const igual=!c.nu.length&&!c.ca.length&&!c.no.length;
+    h+=`<dt>Comparado con</dt><dd>${c.mio?'el archivo que tenías cargado: ':''}${esc(c.f)}${c.act?`, actualizada el <b>${fvLarga(c.act)}</b>`:c.ts?`, cargado el <b>${fvLarga(c.ts)}</b>`:''} (${c.n} NOTAM)</dd></dl>`;
+    if(igual)return h+`<div class="nt-ig">🟰 <b>Es la misma lista:</b> los ${c.ig} NOTAM son iguales a los que ya estaban. Por eso el mapa y el análisis no cambian.</div>`;
+    return h+fl('🆕 Nuevos',c.nu,x=>`<li><b>${x[0]}</b> ${esc(x[1])}</li>`)+fl('✏️ Cambiaron',c.ca,x=>`<li><b>${x[0]}</b> (${x[1]}) ${esc(x[2])}</li>`)+fl('➖ Ya no están',c.no,x=>`<li><b>${x[0]}</b> (${x[1]}) ${esc(x[2])}</li>`)+`<div class="nt-cd0">🟰 Iguales <b>${c.ig}</b></div>`;
+  }
+  function muestraCmp(){const e=$('ntCmp'),u=NOTAM.estado().mio;if(!u)return;e.scrollIntoView({block:'start'});const c=u.cmp;toast(c&&(c.nu.length||c.ca.length||c.no.length)?`Lista actualizada: ${c.nu.length} nuevos, ${c.ca.length} cambiaron, ${c.no.length} ya no están.`:'Archivo cargado: es la misma lista que ya estaba.');}
   function pinta(enc){
     delDia();
     $('ntFecha').textContent=fvDia(ST.dia);$('ntCal').value=diaIso(ST.dia);
     $('ntHoy').disabled=ST.dia===hoy0();$('ntTodoDia').classList.toggle('on',ST.min===null);$('ntHoraT').textContent=ST.min===null?'--:--':dos(Math.floor(ST.min/60))+':'+dos(ST.min%60);
-    aviso();historial();pon('ntRes',analisis());
+    aviso();pon('ntCmp',cuadroCmp());historial();pon('ntRes',analisis());
     const cu={};D.forEach(x=>tipoDe(x.n).forEach(t=>{cu[t]=(cu[t]||0)+1;}));if(ST.fil&&!cu[ST.fil])ST.fil='';
     pon('ntFil',Object.keys(cu).length<2?'':`<button data-fil="" class="${ST.fil?'':'on'}">Todos ${D.length}</button>`+['pista','calle','spot','psn','ayuda','otro'].filter(t=>cu[t]).map(t=>`<button data-fil="${t}" class="${ST.fil===t?'on':''}">${NT[t][1]} ${cu[t]}</button>`).join(''));
     const deO={};D.forEach(x=>{const o=oper(x.n);x.o=[o.c,...o.z];x.o.forEach(k=>{deO[k]=(deO[k]||0)+1;});});if(ST.fo&&!deO[ST.fo])ST.fo='';
@@ -17638,23 +17676,24 @@ if(PAGINA==='notam')(function(){
 
   /* ---------- cargar ---------- */
   const limpiaHtml=t=>/<\w+[^>]*>/.test(t)?new DOMParser().parseFromString(t.replace(/<(br|\/p|\/div|\/tr|\/li)[^>]*>/gi,'\n'),'text/html').body.textContent:t;
-  function usa(txt,fuente,pdf){
+  function usa(txt,fuente,pdf,hecho){
     const r=NOTAM.lista(limpiaHtml(txt)),R=$('ntCargaR');let h='';
     if(!r.lista.length&&!r.baja.length){h=`<div class="pl-aviso"><b>No encontré NOTAM de SKBO</b> en ${esc(fuente)}. ${r.fuera.length?r.fuera.length+' son de otros aeropuertos. ':''}${r.juntos?'Trae NOTAM de varios aeropuertos y no pude distinguir cuáles son de El Dorado. ':''}La lista que tenías no cambió. Cada uno debe traer su número (C 1234) y sus fechas (2612230500 2612230900).</div><details class="pl-sec"><summary>Ver lo que leí del archivo ▾</summary><pre class="nt-leido">${esc(txt.trim().slice(0,1500)||'(nada)')}</pre></details>`;R.innerHTML=h;return false;}
     const sg=pdf&&!r.rep&&$('ntSolo').checked?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
-    let hi=true;try{hi=NOTAM.guarda(r.lista.concat(sg),$('ntSolo').checked?'solo':'suma',fuente,r.baja,r.act);}catch(e){R.innerHTML='<div class="pl-aviso">No se pudo guardar en este navegador.</div>';return false;}
+    let hi=true;try{hi=NOTAM.guarda(r.lista.concat(sg),$('ntSolo').checked?'solo':'suma',fuente,r.baja,r.act||hecho,!r.act&&hecho?'pdf':'');}catch(e){R.innerHTML='<div class="pl-aviso">No se pudo guardar en este navegador.</div>';return false;}
     R.innerHTML=`<p class="pl-ok">✔ ${r.lista.length} NOTAM de SKBO cargados. <b>Esta es ahora la lista vigente.</b>${r.fuera.length?' '+r.fuera.length+' de otros aeropuertos no se tomaron.':''}${hi?' La consulta quedó en el historial.':' El navegador no tiene espacio para el historial.'}</p>`+(sg.length?`<div class="pl-aviso">Conservé ${esc(sg.map(x=>x.n).join(', '))}: su serie no viene en esos PDF y sigue vigente. Confírmalo con la lista oficial.</div>`:'')+(r.malos.length?`<div class="pl-aviso">No pude leer ${r.malos.length}: ${esc(r.malos.slice(0,12).join(', '))}${r.malos.length>12?'…':''}. Revísalos en la lista oficial.</div>`:'');
     /* si se está viendo un día pasado, también se ve con lo que se acaba de cargar */
     ST.abierto=null;ST.con=ST.dia<hoy0()?(NOTAM.hist().c.slice(-1)[0]||{}).ts||null:null;ST.oculto.clear();pinta(true);return true;
   }
-  $('ntLee').onclick=()=>{const t=$('ntTxt').value.trim();if(!t){toast('Pega primero el texto de los NOTAM.',true);return;}if(usa(t,'texto pegado'))$('ntTxt').value='';};
+  $('ntLee').onclick=()=>{const t=$('ntTxt').value.trim();if(!t){toast('Pega primero el texto de los NOTAM.',true);return;}if(usa(t,'texto pegado')){$('ntTxt').value='';muestraCmp();}};
   $('ntArch').onclick=()=>$('ntFile').click();
   $('ntFile').onchange=async e=>{
-    const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let t='',mal=[],pdf=false;$('ntCarga').open=true;$('ntCargaR').textContent='Leyendo…';
-    for(const f of fs){try{const a=await NOTAM.deArchivo(f),x=a.txt;pdf=pdf||!!a.pdf;if(!/[A-Z]{3}/i.test(x))throw Error('no tiene texto que se pueda leer');t+=x+'\n\n';}catch(er){mal.push(f.name+' ('+er.message+')');}}
+    const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let t='',mal=[],pdf=false,he=0;$('ntCarga').open=true;$('ntCargaR').textContent='Leyendo…';
+    for(const f of fs){try{const a=await NOTAM.deArchivo(f),x=a.txt;pdf=pdf||!!a.pdf;if(a.hecho)he=he?Math.min(he,a.hecho):a.hecho;if(!/[A-Z]{3}/i.test(x))throw Error('no tiene texto que se pueda leer');t+=x+'\n\n';}catch(er){mal.push(f.name+' ('+er.message+')');}}
     /* si falló alguno, la lista no está completa: no se reemplaza nada */
-    if(mal.length){$('ntCargaR').innerHTML=`<div class="pl-aviso"><b>No pude leer ${esc(mal.join(', '))}</b>. No cambié la lista. Si es un PDF, ábrelo, selecciona todo, cópialo y pégalo aquí.</div>`;$('ntCargaR').scrollIntoView({block:'nearest'});return;}
-    usa(t,fs.map(f=>f.name).join(', '),pdf);$('ntCargaR').scrollIntoView({block:'nearest'});
+    if(mal.length){$('ntCargaR').innerHTML=`<div class="pl-aviso"><b>No pude leer ${esc(mal.join(', '))}</b>. No cambié la lista. Si es un PDF, ábrelo, selecciona todo, cópialo y pégalo aquí.</div>`;$('ntCargaR').scrollIntoView({block:'nearest'});toast('No se pudo leer el archivo: la lista no cambió.',true);return;}
+    /* si cargó, se muestra arriba qué cambió; si no, el motivo */
+    if(usa(t,fs.map(f=>f.name).join(', '),pdf,he))muestraCmp();else{$('ntCargaR').scrollIntoView({block:'nearest'});toast('No reconocí NOTAM en el archivo: la lista no cambió.',true);}
   };
   $('ntQuita').onclick=()=>{NOTAM.quita();ST.con=null;$('ntCargaR').textContent='';ST.abierto=null;ST.oculto.clear();pinta(true);};
 
@@ -20398,7 +20437,7 @@ if(PAGINA==='sim')window.__clima3d=(function(){
       const a=f.texto!==undefined?ARCH.deTexto(f.texto,nombre):await ARCH.abre(f);
       if(a.pdf){const t=await PDFTXT.pdfTexto(a.pdf);
         if(!t.trim())throw Error('el PDF es una imagen, sin texto que se pueda leer');
-        if(RNOT.test(t)&&NOTAM.lista(t).lista.length)return[{k:'notam',nombre,txt:t,pdf:1}];
+        if(RNOT.test(t)&&NOTAM.lista(t).lista.length)return[{k:'notam',nombre,txt:t,pdf:1,hecho:NOTAM.hechoPdf(a.pdf)}];
         const tb=TBL.leeTablero(t);if(tb.length>4)return[{k:'tablero',nombre,L:tb}];
         throw Error('este PDF no trae NOTAM de El Dorado. Si son vuelos, pide el archivo en Excel o CSV');}
       if(a.json){const j=a.json;
@@ -20519,8 +20558,8 @@ if(PAGINA==='sim')window.__clima3d=(function(){
     if(ck)try{localStorage.setItem(KCOL,JSON.stringify(Object.fromEntries(Object.entries(K).slice(-30))));}catch(e){}
     if(v.length)try{const r=ponVuelos(v);h.push('<b>'+pl(r.n,'fila de vuelos','filas de vuelos')+'</b> del '+rg(r.ds[0],r.ds[r.ds.length-1])+(r.rep?' ('+r.rep+' ya estaban)':'')+'.');v.forEach(x=>hecho.add(x));
       ir.push(['sim','','🎮 Simulación 3D'],r.ds.includes(hoy())?['linea','hoy','⏱️ Línea del tiempo']:['linea','per=0','⏱️ Línea del tiempo'],['ocu','periodo','🛩️ Análisis de ocupación'],['plat','','🛞 Plataforma']);if(r.ds.some(d=>Math.abs(perMedianoche(d)-perMedianoche(hoy()))<=86400))ir.push(['turno','','🧭 Centro de turno']);}catch(e){mal.push(e.message);}
-    if(n.length)try{const r=NOTAM.lista(n.map(x=>x.txt).join('\n\n')),sg=solo&&!r.rep?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
-      NOTAM.guarda(r.lista.concat(sg),solo?'solo':'suma',[...new Set(n.map(x=>x.nombre))].join(', '),r.baja,r.act);
+    if(n.length)try{const r=NOTAM.lista(n.map(x=>x.txt).join('\n\n')),he=n.reduce((a,x)=>x.hecho&&(!a||x.hecho<a)?x.hecho:a,0),sg=solo&&!r.rep?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
+      NOTAM.guarda(r.lista.concat(sg),solo?'solo':'suma',[...new Set(n.map(x=>x.nombre))].join(', '),r.baja,r.act||he,r.act?'':'pdf');
       h.push('<b>'+pl(r.lista.length,'NOTAM','NOTAM')+'</b> de El Dorado.'+(sg.length?' Conservé '+lst(sg.map(x=>x.n),6)+', de una serie que no viene en estos archivos y que sigue vigente.':''));ir.push(['notam','','📢 NOTAM']);n.forEach(x=>hecho.add(x));}catch(e){mal.push('Los NOTAM no se pudieron guardar en este navegador.');}
     if(t.length)try{const f=t.flatMap(x=>x.L),t0=Date.now()/1000;ponTablero(f);salhGuarda(TBL.tvfAgrupa(f).map(x=>({t:TBL.epochDe(x.min,t0),v:x.v,s:x.s,d:x.d})),'tablero');h.push('<b>'+pl(TBL.tvfAgrupa(f).length,'salida','salidas')+'</b> del tablero.');ir.push(['vivo','','🔴 Tiempo real']);t.forEach(x=>hecho.add(x));}catch(e){mal.push('El tablero no se pudo guardar en este navegador.');}
     if(a.length){VIVO.op=a.flatMap(x=>x.L);VIVO.opNom=a.map(x=>x.nombre).join(', ');vivoGuarda();h.push('<b>'+pl(VIVO.op.length,'avión parqueado','aviones parqueados')+'</b>.');ir.push(['vivo','','🔴 Tiempo real']);a.forEach(x=>hecho.add(x));}

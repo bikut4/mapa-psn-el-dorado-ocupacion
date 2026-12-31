@@ -40,7 +40,7 @@
       const a=f.texto!==undefined?ARCH.deTexto(f.texto,nombre):await ARCH.abre(f);
       if(a.pdf){const t=await PDFTXT.pdfTexto(a.pdf);
         if(!t.trim())throw Error('el PDF es una imagen, sin texto que se pueda leer');
-        if(RNOT.test(t)&&NOTAM.lista(t).lista.length)return[{k:'notam',nombre,txt:t,pdf:1}];
+        if(RNOT.test(t)&&NOTAM.lista(t).lista.length)return[{k:'notam',nombre,txt:t,pdf:1,hecho:NOTAM.hechoPdf(a.pdf)}];
         const tb=TBL.leeTablero(t);if(tb.length>4)return[{k:'tablero',nombre,L:tb}];
         throw Error('este PDF no trae NOTAM de El Dorado. Si son vuelos, pide el archivo en Excel o CSV');}
       if(a.json){const j=a.json;
@@ -161,8 +161,8 @@
     if(ck)try{localStorage.setItem(KCOL,JSON.stringify(Object.fromEntries(Object.entries(K).slice(-30))));}catch(e){}
     if(v.length)try{const r=ponVuelos(v);h.push('<b>'+pl(r.n,'fila de vuelos','filas de vuelos')+'</b> del '+rg(r.ds[0],r.ds[r.ds.length-1])+(r.rep?' ('+r.rep+' ya estaban)':'')+'.');v.forEach(x=>hecho.add(x));
       ir.push(['sim','','🎮 Simulación 3D'],r.ds.includes(hoy())?['linea','hoy','⏱️ Línea del tiempo']:['linea','per=0','⏱️ Línea del tiempo'],['ocu','periodo','🛩️ Análisis de ocupación'],['plat','','🛞 Plataforma']);if(r.ds.some(d=>Math.abs(perMedianoche(d)-perMedianoche(hoy()))<=86400))ir.push(['turno','','🧭 Centro de turno']);}catch(e){mal.push(e.message);}
-    if(n.length)try{const r=NOTAM.lista(n.map(x=>x.txt).join('\n\n')),sg=solo&&!r.rep?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
-      NOTAM.guarda(r.lista.concat(sg),solo?'solo':'suma',[...new Set(n.map(x=>x.nombre))].join(', '),r.baja,r.act);
+    if(n.length)try{const r=NOTAM.lista(n.map(x=>x.txt).join('\n\n')),he=n.reduce((a,x)=>x.hecho&&(!a||x.hecho<a)?x.hecho:a,0),sg=solo&&!r.rep?NOTAM.sigue(NOTAM.crudos(),r,Date.now()/1000):[];
+      NOTAM.guarda(r.lista.concat(sg),solo?'solo':'suma',[...new Set(n.map(x=>x.nombre))].join(', '),r.baja,r.act||he,r.act?'':'pdf');
       h.push('<b>'+pl(r.lista.length,'NOTAM','NOTAM')+'</b> de El Dorado.'+(sg.length?' Conservé '+lst(sg.map(x=>x.n),6)+', de una serie que no viene en estos archivos y que sigue vigente.':''));ir.push(['notam','','📢 NOTAM']);n.forEach(x=>hecho.add(x));}catch(e){mal.push('Los NOTAM no se pudieron guardar en este navegador.');}
     if(t.length)try{const f=t.flatMap(x=>x.L),t0=Date.now()/1000;ponTablero(f);salhGuarda(TBL.tvfAgrupa(f).map(x=>({t:TBL.epochDe(x.min,t0),v:x.v,s:x.s,d:x.d})),'tablero');h.push('<b>'+pl(TBL.tvfAgrupa(f).length,'salida','salidas')+'</b> del tablero.');ir.push(['vivo','','🔴 Tiempo real']);t.forEach(x=>hecho.add(x));}catch(e){mal.push('El tablero no se pudo guardar en este navegador.');}
     if(a.length){VIVO.op=a.flatMap(x=>x.L);VIVO.opNom=a.map(x=>x.nombre).join(', ');vivoGuarda();h.push('<b>'+pl(VIVO.op.length,'avión parqueado','aviones parqueados')+'</b>.');ir.push(['vivo','','🔴 Tiempo real']);a.forEach(x=>hecho.add(x));}

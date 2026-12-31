@@ -1,5 +1,11 @@
 # Historial
 
+## v183 — NOTAM: qué trajo tu archivo y contra qué se compara
+- Al cargar un archivo sale un **cuadro con la fecha y hora de carga**, la fecha en que se actualizó esa lista y el nombre del archivo.
+- Dice **contra qué lista se compara** y qué cambió: nuevos, los que cambiaron, los que ya no están (si vencieron o no vienen en tu archivo) y los iguales. Si es la
+  misma lista, lo dice.
+- Los NOTAM nuevos y los que cambiaron quedan marcados en la lista. Si el archivo no se pudo leer, sale un aviso y la lista no cambia.
+
 ## v182 — NOTAM: el archivo que subes es la lista vigente
 - **Ya lee el reporte diario** en Excel, PDF o texto (número y fechas seguidas del texto). Antes solo entendía el formato con A) B) C) E) y rechazaba el resto.
 - **Lo que subes manda** sobre la lista publicada y la del robot, aunque sean más nuevas, hasta que toques «Usar la publicada». El reporte lleva la fecha de
