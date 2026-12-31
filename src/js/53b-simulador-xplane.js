@@ -31,7 +31,7 @@ if(PAGINA==='sim')window.__simXp=(function(){
   const dice=e=>toast(e.puente?e.message:'El puente no respondió. Mira que su ventana siga abierta.',true);
 
   /* ---------- tipos y aerolíneas como los pide X-Plane ---------- */
-  const TI={};for(const k in PER_OACI)if(!TI[PER_OACI[k]])TI[PER_OACI[k]]=k;Object.assign(TI,{'73F':'B733','75F':'B752','77F':'B77L','74H':'B748','74N':'B748','74U':'B744','74Y':'B744','33X':'A332','73W':'B739','32B':'A321','32A':'A320','ABY':'A306','CN1':'C208','CN2':'C208'});
+  const TI={};for(const k in PER_OACI)if(!TI[PER_OACI[k]])TI[PER_OACI[k]]=k;Object.assign(TI,{'73F':'B733','75F':'B752','77F':'B77L','74H':'B748','74N':'B748','74U':'B744','74Y':'B744','33X':'A332','73W':'B737','32B':'A321','32A':'A320','ABY':'A306','CN1':'C208','CN2':'C208'});
   const tipo=a=>(a.mod&&(TI[a.mod]||(/^[A-Z]\w{3}$/.test(a.mod)?a.mod:'')))||{A:'C172',B:'AT76',C:'A320',D:'B763',E:'B788',F:'B748'}[a.cat]||'A320';
   const AE={LA:'LAN',JA:'JAT',AV:'AVA'};for(const k in ICAO2IATA)if(!AE[ICAO2IATA[k]])AE[ICAO2IATA[k]]=k;
   const aero=v=>{const s=String(v||'').toUpperCase(),m=/^([A-Z]{3})\d/.exec(s);return m?m[1]:AE[s.split(' ')[0]]||'';};

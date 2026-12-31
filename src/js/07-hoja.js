@@ -101,7 +101,7 @@ function renderPeek(){
   const p=P[state.psn],sInfo=getSalaInfo(state.psn),allAff=computeAllAffected();
   const nb=[...allAff.values()].filter(r=>r.kind==='blocked').length,nl=allAff.size-nb,w=worstOf(verdictLines());
   const scCat=state.scenarioAssign[state.psn];
-  const ctx=scCat?`Escenario: tamaño ${scCat}`:state.model?`Tu avión: ${state.model}`:state.cat?`Tu avión: tamaño ${state.cat}`:`Asumido: tamaño ${p.max} (el mayor que admite)`;
+  const ctx=scCat?`Escenario: tamaño ${scCat}`:state.model?`Tu avión: ${nomAvion(state.model)}`:state.cat?`Tu avión: tamaño ${state.cat}`:`Asumido: tamaño ${p.max} (el mayor que admite)`;
   const multiTxt=state.selected.length>1?` (${state.selected.length} ocupadas)`:'';
   el.innerHTML=`
     <div class="pbadge ${w}">${state.psn}</div>
@@ -191,7 +191,7 @@ function renderRes(){
 function renderAir(){
   const p=state.psn?P[state.psn]:null,cx=$('ctx');
   if(state.model){
-    cx.innerHTML=`<div class="sim-bar active"><span>✈ Tu avión: <b>${state.model}</b> (tamaño ${catOf(state.model)})</span><button id="clr" aria-label="Quitar">✕</button></div>`;
+    cx.innerHTML=`<div class="sim-bar active"><span>✈ Tu avión: <b>${nomAvion(state.model)}</b> (tamaño ${catOf(state.model)})</span><button id="clr" aria-label="Quitar">✕</button></div>`;
   }else if(state.cat){
     cx.innerHTML=`<div class="sim-bar active"><span>Tu avión: <b>tamaño ${state.cat}</b></span><button id="clr" aria-label="Quitar">✕</button></div>`;
   }else{
@@ -213,11 +213,11 @@ function renderAir(){
   if(!p){ml.innerHTML='<div class="empty-box">👆 Primero toca una posición en el mapa; después elige aquí tu avión.</div>';return;}
   const q=state.q.trim().toUpperCase();let html='',total=0;
   for(const g of p.groups){
-    const codes=(DATA.models[g]||[]).filter(c=>!q||c.includes(q));
+    const codes=(DATA.models[g]||[]).filter(c=>!q||c.includes(q)||nomAvion(c).toUpperCase().includes(q));
     if(!codes.length)continue;
     total+=codes.length;
     html+=`<div class="gh">${GROUP_DESC[g]||g}</div><div class="chips">`+
-      codes.map(c=>`<button class="mchip${state.model===c?' on':''}${physBanned(state.psn,c)?' off':''}" data-m="${c}">${c}</button>`).join('')+'</div>';
+      codes.map(c=>`<button class="mchip${state.model===c?' on':''}${physBanned(state.psn,c)?' off':''}" data-m="${c}">${c}${NOMAV[c]&&NOMAV[c]!==c?`<small>${NOMAV[c]}</small>`:''}</button>`).join('')+'</div>';
   }
   ml.innerHTML=(q&&!total?'<div class="empty-box">No hay modelos que coincidan con “'+q+'” en esta posición.</div>':html);
   ml.querySelectorAll('.mchip').forEach(b=>b.onclick=()=>{state.model=b.dataset.m;state.cat=null;setTab('res',true);render();});

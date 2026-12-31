@@ -34,7 +34,7 @@ with sync_playwright() as p:
         guia=pg.evaluate("!!(window.__guia&&__guia.abierta())")   # v89: la guía se abre sola la primera vez
         pg.evaluate("__guia.cierra();document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
         guia=guia and pg.is_visible('#openRules')
-        esq=pg.evaluate("!window.__geoOn")
+        esq=pg.evaluate("__geoOn&&PR.bg==='pl'&&document.body.classList.contains('rst')")   # v186: Restricciones arranca en el mapa real, sobre el piso limpio
         # v140: sin clave no se abre el editor, una clave mala no sirve y la huella propia da igual que la del navegador
         # (la clave de verdad NO se escribe aquí; para probarla: PSN_CLAVE=... python3 -I tools/test.py)
         pg.click('#openRules');cl=pg.is_visible('dialog.clave') and not pg.is_visible('#rulesEd')
@@ -61,6 +61,20 @@ with sync_playwright() as p:
         pg.evaluate("handleNodeTap('38');state.cat='E';render()");pg.wait_for_timeout(300)
         afecta=pg.evaluate("computeAllAffected().size")
         # v92: una sola PSN de entrada; «Varias PSN» suma; la tarjeta sale también con el dedo
+        # v186: reglas en los dos sentidos, límites de tamaño, medidas entre aviones y configuraciones sin conflictos
+        rst=pg.evaluate("""(async()=>{const f=[],si=(n,v)=>{if(!v)f.push(n);},af=(s,c,m)=>{state.selected=s;state.psn=s[0]||null;state.cat=c||null;state.model=m||null;RULES_VER++;return computeAllAffected();};
+          const k=(m,i)=>{const x=m.get(i);return x?x.kind[0]:'';};
+          let m=af(['36']);si('36 y 35',k(m,'35')==='b'&&m.get('35').reasons.every(r=>r.inv));
+          m=af(['37']);si('37',['35','36','38','39'].every(i=>k(m,i)==='b')&&!m.get('36').reasons.some(r=>/Puede/.test(r.head)));
+          m=af(['45'],'E');si('45 E',k(m,'47')==='l'&&k(m,'43')==='l');si('45 C',!af(['45'],'C').size);
+          m=af(['26']);si('26',/Máximo Cat. C/.test(m.get('27').reasons[0].head));
+          si('largo',!!physPasa('F1','722')&&!physPasa('F1','72W').pint&&!physPasa('F1','73H'));si('nombres',nomAvion('388')==='A380-800'&&avDe('CS2',null).d.b<21);
+          si('distancia',__rst.mide('37','388','36','320')<.3&&__rst.mide('45','77W','47','321')>5&&__rst.mide('G1','77W','37','388')===null);
+          for(const sc of SCENARIOS)for(const a in sc.assign){const c=sc.assign[a];si(sc.id+' '+a,P[a].groups.some(g=>g[0]===c));for(const [t,e] of computeAffectedFor(a,null,c)){const o=sc.assign[t],x=/Máximo Cat\\. (.)/.exec(e.head);if(o&&(e.kind==='blocked'||(x&&o>x[1])))f.push(sc.id+' '+a+'-'+t);}}
+          state.selected=[];state.psn=state.cat=state.model=null;handleNodeTap('E16');for(let i=0;i<60&&!document.querySelector('#g-rst image');i++)await new Promise(r=>setTimeout(r,100));
+          si('dibujo',document.querySelectorAll('#g-rst .rs').length===2&&/sin usar A, B, D/.test(document.getElementById('g-rsr').textContent)&&!document.body.classList.contains('atenua'));
+          setGeo(false);si('esquema',!document.body.classList.contains('rst')&&document.getElementById('g-rst').style.display==='none');setGeo(true);return f.join(', ');})()""")
+        if rst:errs.append('restricciones: '+rst)
         una=pg.evaluate("handleNodeTap('45');const a=state.selected.length===1;setMulti(true);handleNodeTap('38');const b=state.selected.length===2;setMulti(false);a&&b&&state.selected.length===1&&!!popId")
         menu=menu and una
         # ajustes propios: lo que se cambia aquí no pasa a las otras páginas

@@ -18,6 +18,7 @@
       [null,'⚠️ Restricciones',`Aquí ves qué posiciones (PSN) quedan bloqueadas o con límite cuando ocupas una. Te mostramos cada parte en pocos pasos.`],
       MENU,BUSCA,SECT,
       ['#nodes','Toca una posición',`Se pinta de ${B('verde','ok')} y el mapa marca sus vecinas: ${B('rojo','mal')} no se puede usar, ${B('naranja','lim')} se usa con límite. Sale una tarjeta con su tamaño, aviones comunes y ${B('⚠ Qué bloquea','suave')}.`],
+      ['#nodes','Aviones a su tamaño',`Sobre el mapa real, el avión elegido y los de las vecinas se ven en 3D, a su tamaño y en el punto de parada pintado. Cada aviso dice por qué se cierra y a cuántos metros quedarían. Con ${B('🛰 Mapa real','suave')} vuelves al esquema.`],
       ['#toggleMulti','Una o varias',`Empiezas con ${B('☝ Una PSN','suave')}: al tocar otra posición, la anterior se suelta. Toca ${B('☰ Varias PSN','suave')} para marcar varias a la vez y ver qué pasa si están ocupadas juntas.`],
       ['#showDockBtn','Los resultados',`En ${B('▲ Ver resultados y elegir avión','suave')} están ${B('⚠ Qué bloquea','suave')}, ${B('✈ Mi avión','suave')} (elige el tamaño o el modelo y el resultado se ajusta) y ${B('ℹ Sala y datos','suave')}.`],
       ['#quickRow','Herramientas',`${B('📋 Lista de PSN','suave')} muestra una posición y solo lo que restringe · ${B('Filtros','suave')} por aerolínea, sector, tipo o avión · ${B('✏️ Editar restricciones','suave')} cambia las reglas · ${B('🗂 Capas','suave')} y ${B('⚙️ Ajustes','suave')} cambian la vista.`],

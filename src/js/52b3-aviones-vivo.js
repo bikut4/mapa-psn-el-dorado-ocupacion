@@ -7,7 +7,7 @@
    - Nacional / internacional / por confirmar pasa al color del rótulo, que siempre mide lo mismo en pantalla.
    - Si el equipo no tiene WebGL 2, quedan las siluetas de siempre.
    Lo llama `marca()` de 37 con lo que hay en cada PSN. */
-if(PAGINA==='vivo')window.__avv=(function(){
+if(PAGINA==='vivo'||PAGINA==='restr')window.__avv=(function(){
   const W3=window.__mundo,MT=window.__mart,rad=Math.PI/180,NSV='http://www.w3.org/2000/svg',TACT=matchMedia('(pointer:coarse)').matches;
   /* aerolíneas que vuelan a Bogotá y no están en la lista de la simulación; colores aproximados, solo para distinguir */
   const MAS={DWI:['ARAJET',[.36,.12,.52],0,'800'],FFT:['FRONTIER',[.02,.36,.20],0,'800'],MAA:['mas',[.80,.10,.12],0,'800'],ACL:['AERCARIBE',[.05,.20,.50],0,'700'],CJT:['CARGOJET',[.10,.12,.16],0,'700'],AJT:['AMERIJET',[.75,.06,.10],0,'700'],
@@ -80,8 +80,8 @@ if(PAGINA==='vivo')window.__avv=(function(){
 
   /* ---------- en el mapa ---------- */
   const capa=document.createElementNS(NSV,'g'),rot=document.createElementNS(NSV,'g');capa.id='g-avv';rot.id='g-avr';nodesG.before(capa);nodesG.after(rot);
-  const AV=new Map();let ult=null,turno=0;
-  const vuelve=()=>{cancelAnimationFrame(turno);turno=requestAnimationFrame(()=>{if(ult)dibuja(...ult);});};
+  const AV=new Map();let ult=null,turno=0,aviso=null;
+  const vuelve=()=>{cancelAnimationFrame(turno);turno=requestAnimationFrame(()=>{if(ult)dibuja(...ult);if(aviso)aviso();});};
   const el=(t,a,p)=>{const e=document.createElementNS(NSV,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e;};
   /* dónde queda el avión: centro y giro, en unidades del mapa */
   function sitio(id,mod){const n=nodes[id],p=L[id];if(!window.__geoOn)return{x:p.x,y:p.y,g:p.rot||0};
@@ -131,8 +131,8 @@ if(PAGINA==='vivo')window.__avv=(function(){
     if(p){if(p.left>cw*.35&&p.height>ch*.5)de=p.left-12;else if(p.top>ch*.35)ab=Math.min(ab,p.top-10);}if(l&&l.top>ch*.4)ab=Math.min(ab,l.top-10);if(ab-ar<120)ar=10;
     const m=130,k=clampK(Math.min((de-iz)/(x2-x1+2*m),(ab-ar)/(y2-y1+2*m)));cam.k=k;cam.cx=(x1+x2)/2+(cw/2-(iz+de)/2)/k;cam.cy=(y1+y2)/2+(ch/2-(ar+ab)/2)/k;applyCam();}
   /* botón para pasar del mapa real al esquema */
-  {const b=document.createElement('button');b.className='tv-ref';b.id='tvReal';const t=()=>{const g=!!window.__geoOn;b.textContent=g?'▦ Ver esquema':'🛰 Ver mapa real';b.title=g?'Cambiar al esquema de posiciones, donde también está el módulo del Swing gate':'Cambiar al mapa real, con la foto del aeropuerto y los aviones en su tamaño';};
+  if(PAGINA==='vivo'){const b=document.createElement('button');b.className='tv-ref';b.id='tvReal';const t=()=>{const g=!!window.__geoOn;b.textContent=g?'▦ Ver esquema':'🛰 Ver mapa real';b.title=g?'Cambiar al esquema de posiciones, donde también está el módulo del Swing gate':'Cambiar al mapa real, con la foto del aeropuerto y los aviones en su tamaño';};
     b.onclick=e=>{e.stopPropagation();const g=!window.__geoOn;setGeo(g,{instant:true});if(g)encuadra();else fitAll();t();};
     document.querySelector('#tvPanel .tv-tools').append(b);const _sg=setGeo;setGeo=function(...a){_sg(...a);t();ult&&vuelve();};t();}
-  return{dibuja,encuadra,imagen,aero,modelo,AV,HECHO,get mal(){return mal;}};
+  return{dibuja,encuadra,imagen,sitio,alListo(f){aviso=f;}/* v186: 57-restricciones-real.js */,aero,modelo,AV,HECHO,get mal(){return mal;}};
 })();

@@ -52,7 +52,8 @@ function paintAsg(g){
 }
 function paintOcu(){
   const g=$('g-ocu');g.replaceChildren();
-  if(!LAY.ocu||!OCU){marcaOcupadas(null);return;}
+  /* v186: en Restricciones no se pinta la ocupación guardada: opacaba posiciones que sí se pueden usar */
+  if(PAGINA==='restr'||!LAY.ocu||!OCU){marcaOcupadas(null);return;}
   if(ASG&&ASG.some(r=>r.psn)){paintAsg(g);marcaOcupadas(new Set(ASG.filter(r=>r.psn).map(r=>r.psn)));return;}
   const m=ocuByPsn();
   marcaOcupadas(new Set(m.keys()));

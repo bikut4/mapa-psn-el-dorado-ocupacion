@@ -12,20 +12,20 @@ const ACFT={
  '318':{b:34.1,l:31.4,sw:25,epos:[0.33]},'319':{b:35.8,l:33.8,sw:25,epos:[0.33]},
  '320':{b:35.8,l:37.6,sw:25,epos:[0.33]},'32N':{b:35.8,l:37.6,sw:25,epos:[0.33]},
  '321':{b:35.8,l:44.5,sw:25,epos:[0.33]},'32Q':{b:35.8,l:44.5,sw:25,epos:[0.33]},
- '31N':{b:35.8,l:33.8,sw:25,epos:[0.33]},'CS2':{b:35.1,l:38.7,sw:25,epos:[0.33]},
+ '31N':{b:35.8,l:33.8,sw:25,epos:[0.33]},'CS2':{b:20.3,l:16.2,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
  '732':{b:28.4,l:30.5,sw:25,epos:[0.31]},'733':{b:28.9,l:33.4,sw:25,epos:[0.31]},
  '73F':{b:28.9,l:33.4,sw:25,epos:[0.31]},'73G':{b:34.3,l:33.6,sw:25,epos:[0.31]},
- '73H':{b:34.3,l:39.5,sw:25,epos:[0.31]},'73W':{b:34.3,l:42.1,sw:25,epos:[0.31]},
+ '73H':{b:35.8,l:39.5,sw:25,epos:[0.31]},'73W':{b:35.8,l:33.6,sw:25,epos:[0.31]},
  '7M8':{b:35.9,l:39.5,sw:25,epos:[0.31]},'7M9':{b:35.9,l:42.2,sw:25,epos:[0.31]},
  '752':{b:38.0,l:47.3,sw:25,epos:[0.31]},'75F':{b:38.0,l:47.3,sw:25,epos:[0.31]},
  '762':{b:47.6,l:48.5,sw:31,epos:[0.33]},'763':{b:47.6,l:54.9,sw:31,epos:[0.33]},
  '764':{b:51.9,l:61.4,sw:31,epos:[0.33]},
  '772':{b:60.9,l:63.7,sw:31,epos:[0.33]},'77F':{b:64.8,l:63.7,sw:31,epos:[0.33]},
- '77W':{b:64.8,l:73.9,sw:31,epos:[0.33]},'77X':{b:64.8,l:73.9,sw:31,epos:[0.33]},
+ '77W':{b:64.8,l:73.9,sw:31,epos:[0.33]},'77X':{b:64.8,l:63.7,sw:31,epos:[0.33]},
  '788':{b:60.1,l:56.7,sw:32,epos:[0.35]},'789':{b:60.1,l:62.8,sw:32,epos:[0.35]},
  '781':{b:60.1,l:68.3,sw:32,epos:[0.35]},
  '332':{b:60.3,l:58.8,sw:30,epos:[0.33]},'333':{b:60.3,l:63.7,sw:30,epos:[0.33]},
- '33X':{b:64.0,l:58.8,sw:30,epos:[0.33]},'351':{b:64.8,l:66.8,sw:31,epos:[0.34]},
+ '33X':{b:60.3,l:58.8,sw:30,epos:[0.33]},'351':{b:64.8,l:73.8,sw:31,epos:[0.34]},
  '359':{b:64.8,l:66.8,sw:31,epos:[0.34]},
  '342':{b:60.3,l:59.4,sw:30,epos:[0.30,0.52]},'343':{b:60.3,l:63.7,sw:30,epos:[0.30,0.52]},
  '345':{b:63.5,l:67.9,sw:30,epos:[0.30,0.52]},'346':{b:63.5,l:75.3,sw:30,epos:[0.30,0.52]},
@@ -37,7 +37,7 @@ const ACFT={
  'M82':{b:32.9,l:45.1,sw:25,rear:1},'M83':{b:32.9,l:45.1,sw:25,rear:1},
  'E70':{b:26.0,l:29.9,sw:23,epos:[0.33]},'E90':{b:28.7,l:36.2,sw:23,epos:[0.33]},
  'CR7':{b:23.2,l:32.3,sw:25,rear:1},'CR19':{b:21.2,l:26.8,sw:25,rear:1},
- '100':{b:28.1,l:35.5,sw:17,rear:1},'70M':{b:28.1,l:35.5,sw:17,rear:1},
+ '100':{b:28.1,l:35.5,sw:17,rear:1},'70M':{b:44.4,l:46.6,sw:35,epos:[0.36,0.60]},
  'ER3':{b:20.0,l:26.3,sw:22,rear:1},'ER4':{b:20.0,l:29.9,sw:22,rear:1},
  'EM2':{b:20.0,l:20.0,sw:4,prop:1,high:1,turbo:1,epos:[0.33]},
  'AT4':{b:24.6,l:22.7,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
@@ -45,23 +45,49 @@ const ACFT={
  'AT6':{b:27.1,l:27.2,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
  'AT7':{b:27.1,l:27.2,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
  'ATR':{b:27.1,l:27.2,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
- 'DH2':{b:19.8,l:15.8,sw:3,prop:1,high:1,turbo:1,epos:[0.34]},
- 'DH3':{b:25.9,l:19.7,sw:3,prop:1,high:1,turbo:1,epos:[0.34]},
+ 'DH2':{b:25.9,l:22.3,sw:3,prop:1,high:1,turbo:1,epos:[0.34]},
+ 'DH3':{b:27.4,l:25.7,sw:3,prop:1,high:1,turbo:1,epos:[0.34]},
  'DH4':{b:28.4,l:32.8,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
- 'DH7':{b:28.4,l:32.8,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
- 'DHT':{b:28.4,l:32.8,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
- 'SWM':{b:14.1,l:14.1,sw:3,prop:1,turbo:1,epos:[0.35]},
- 'BE1':{b:17.6,l:14.3,sw:3,prop:1,turbo:1,epos:[0.36]},
+ 'DH7':{b:28.4,l:24.5,sw:3,prop:1,high:1,turbo:1,epos:[0.30,0.56]},
+ 'DHT':{b:19.8,l:15.8,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},
+ 'SWM':{b:17.4,l:18.1,sw:3,prop:1,turbo:1,epos:[0.35]},
+ 'BE1':{b:17.7,l:17.6,sw:3,prop:1,turbo:1,epos:[0.36]},
  'BE2':{b:17.6,l:14.3,sw:3,prop:1,turbo:1,epos:[0.36]},
  'C90':{b:15.3,l:10.8,sw:3,prop:1,turbo:1,epos:[0.38]},
  'CN1':{b:15.9,l:11.5,sw:2,prop:1,nose:1,high:1},
  'CN2':{b:15.9,l:11.5,sw:2,prop:1,nose:1,high:1},
  'DC3':{b:29.0,l:19.7,sw:4,prop:1,turbo:1,epos:[0.35]},
  'H25':{b:16.6,l:15.6,sw:20,rear:1},'LJ4':{b:13.3,l:14.8,sw:15,rear:1},
- 'CJ2':{b:15.2,l:14.4,sw:12,rear:1},'CCX':{b:19.5,l:23.3,sw:30,rear:1},
- 'GJ5':{b:28.5,l:29.4,sw:30,rear:1},'CCJ':{b:19.5,l:20.9,sw:28,rear:1}
+ 'CJ2':{b:15.2,l:14.4,sw:12,rear:1},'CCX':{b:28.7,l:30.3,sw:30,rear:1},
+ 'GJ5':{b:28.5,l:29.4,sw:30,rear:1},'CCJ':{b:19.5,l:20.9,sw:28,rear:1},
+ /* v186: tipos de la tabla que no tenían medida propia y se dibujaban con la de otra familia (un Metro con alas de ATR, un
+    An-124 con las de un ATR…).  Qué avión es cada código: lista de tipos de la IATA (SSIM); medidas del fabricante, redondeadas */
+ '32A':{b:35.8,l:37.6,sw:25,epos:[0.33]},'32B':{b:35.8,l:44.5,sw:25,epos:[0.33]},'32C':{b:34.1,l:31.4,sw:25,epos:[0.33]},'32D':{b:35.8,l:33.8,sw:25,epos:[0.33]},
+ '734':{b:28.9,l:36.4,sw:25,epos:[0.31]},'735':{b:28.9,l:31.0,sw:25,epos:[0.31]},'73Y':{b:28.9,l:33.4,sw:25,epos:[0.31]},'73C':{b:31.2,l:33.4,sw:25,epos:[0.31]},
+ '76X':{b:47.6,l:48.5,sw:31,epos:[0.33]},'76Y':{b:47.6,l:54.9,sw:31,epos:[0.33]},'31Y':{b:43.9,l:46.7,sw:28,epos:[0.33]},'ABY':{b:44.8,l:54.1,sw:28,epos:[0.33]},
+ 'D1Y':{b:50.4,l:55.5,sw:35,epos:[0.33],rear3:1},'D8T':{b:43.4,l:45.9,sw:30,epos:[0.36,0.60]},'K35':{b:39.9,l:41.5,sw:35,epos:[0.36,0.60]},'IL6':{b:43.2,l:53.1,sw:32,rear:1},
+ 'IL7':{b:50.5,l:46.6,sw:25,high:1,epos:[0.28,0.48]},'C17':{b:51.8,l:53.0,sw:25,high:1,epos:[0.28,0.50]},'I93':{b:60.1,l:55.3,sw:30,epos:[0.30,0.52]},'T20':{b:41.8,l:46.1,sw:28,epos:[0.33]},
+ 'A4F':{b:73.3,l:69.1,sw:28,high:1,epos:[0.30,0.52]},'A4N':{b:73.3,l:69.1,sw:28,high:1,epos:[0.30,0.52]},
+ 'C13':{b:40.4,l:29.8,sw:2,prop:1,high:1,turbo:1,epos:[0.24,0.50]},'ANF':{b:38.0,l:33.1,sw:5,prop:1,high:1,turbo:1,epos:[0.24,0.50]},'A26':{b:29.2,l:23.8,sw:3,prop:1,high:1,turbo:1,epos:[0.30]},
+ 'A32':{b:29.2,l:23.8,sw:3,prop:1,high:1,turbo:1,epos:[0.30]},'F50':{b:29.0,l:25.3,sw:3,prop:1,high:1,turbo:1,epos:[0.30]},'C27':{b:27.3,l:33.5,sw:25,rear:1},'A58':{b:28.9,l:34.4,sw:23,high:1,epos:[0.33]},
+ 'DF7':{b:26.2,l:23.4,sw:30,rear:1},'D20':{b:19.3,l:20.2,sw:28,rear:1},'GR2':{b:17.7,l:19.0,sw:30,rear:1},'CJ8':{b:19.3,l:19.4,sw:16,rear:1},'L55':{b:13.4,l:16.8,sw:15,rear:1},'L60':{b:13.4,l:17.9,sw:15,rear:1},'WWP':{b:13.7,l:15.9,sw:5,rear:1},
+ 'FRJ':{b:21.0,l:21.3,sw:3,high:1,epos:[0.30]},'D38':{b:21.0,l:21.1,sw:3,prop:1,high:1,turbo:1,epos:[0.30]},'J31':{b:15.9,l:14.4,sw:3,prop:1,turbo:1,epos:[0.33]},'J32':{b:15.9,l:14.4,sw:3,prop:1,turbo:1,epos:[0.33]},
+ 'J41':{b:18.4,l:19.3,sw:3,prop:1,turbo:1,epos:[0.33]},'BEH':{b:17.7,l:17.6,sw:3,prop:1,turbo:1,epos:[0.36]},'BET':{b:16.6,l:13.3,sw:3,prop:1,turbo:1,epos:[0.36]},'BE4':{b:13.3,l:14.8,sw:20,rear:1},'ACT':{b:15.9,l:13.5,sw:3,prop:1,high:1,turbo:1,epos:[0.30]},
+ 'L4T':{b:20.0,l:14.4,sw:3,prop:1,high:1,turbo:1,epos:[0.33]},'DH6':{b:19.8,l:15.8,sw:3,prop:1,high:1,turbo:1,epos:[0.34]},'Y12':{b:17.2,l:14.9,sw:3,prop:1,high:1,turbo:1,epos:[0.34]}
 };
+/* v186: nombre de cada código de la tabla, para no tener que saberse los códigos IATA.  Los que no están no se pudieron confirmar. */
+const NOMAV={'318':'A318','319':'A319','320':'A320','321':'A321','31N':'A319neo','32N':'A320neo','32Q':'A321neo','32A':'A320 sharklets','32B':'A321 sharklets','32C':'A318 sharklets','32D':'A319 sharklets',
+ '732':'B737-200','733':'B737-300','734':'B737-400','735':'B737-500','73C':'B737-300 winglets','73F':'B737 carguero','73G':'B737-700','73H':'B737-800','73W':'B737-700 winglets','73Y':'B737-300F','7M8':'B737 MAX 8','7M9':'B737 MAX 9',
+ '722':'B727-200','72F':'B727 carguero','72W':'B727-200 winglets','M82':'MD-82','M83':'MD-83','752':'B757-200','75F':'B757-200F','762':'B767-200','763':'B767-300','764':'B767-400','76X':'B767-200F','76Y':'B767-300F',
+ '772':'B777-200','77F':'B777 carguero','77W':'B777-300ER','77X':'B777-200F','788':'B787-8','789':'B787-9','781':'B787-10','332':'A330-200','333':'A330-300','33X':'A330-200F','342':'A340-200','343':'A340-300','345':'A340-500','346':'A340-600',
+ '351':'A350-1000','359':'A350-900','388':'A380-800','744':'B747-400','74H':'B747-8','74N':'B747-8F','74U':'B747-300F','74Y':'B747-400F','M1F':'MD-11F','D1Y':'DC-10-30F','D8T':'DC-8-50F','70M':'B707-320','31Y':'A310-300F','ABY':'A300-600F',
+ 'A4F':'An-124','A26':'An-26','A32':'An-32','ANF':'An-12','IL6':'Il-62','IL7':'Il-76','T20':'Tu-204','C17':'C-17','C13':'C-130 Hércules','K35':'KC-135','AT4':'ATR 42-300','AT5':'ATR 42-500','AT6':'ATR 72-600','AT7':'ATR 72','ATR':'ATR 42/72',
+ 'DH2':'Dash 8-200','DH3':'Dash 8-300','DH4':'Dash 8-400','DH7':'Dash 7','DHT':'Twin Otter','DH6':'Twin Otter','E70':'E170','E90':'E190','ER3':'ERJ-135','ER4':'ERJ-145','EM2':'EMB-120','CR7':'CRJ-700','100':'Fokker 100','F50':'Fokker 50','C27':'ARJ21','A58':'An-158','DC3':'DC-3',
+ 'CCX':'Global Express','CCJ':'Challenger 600','GJ5':'Gulfstream V','GR2':'Gulfstream G200','DF7':'Falcon 7X','D20':'Falcon 2000','H25':'Hawker 800','WWP':'Westwind','CNJ':'Citation','CJ2':'Citation II','CJ5':'Citation V','CJ8':'Citation Sovereign','L55':'Learjet 55','L60':'Learjet 60','L35':'Learjet 35','LJ4':'Learjet 45',
+ 'CS2':'CASA C-212','L4T':'Let L-410','D38':'Dornier 328','FRJ':'Dornier 328JET','J31':'Jetstream 31','J32':'Jetstream 32','J41':'Jetstream 41','BE1':'Beech 1900','BEH':'Beech 1900D','BE2':'Beech bimotor','BE4':'Beechjet 400','BET':'Beech turbohélice','C90':'King Air C90','SWM':'Metro / Merlin','C26':'Metro C-26','ACT':'Turbo Commander','CN1':'Cessna monomotor','CN2':'Cessna bimotor','CNC':'Cessna turbohélice','PA1':'Piper monomotor','PA2':'Piper bimotor','Y12':'Harbin Y-12','MI8':'Mi-8 / Mi-17'};
+const nomAvion=m=>NOMAV[m]||m;
 const FAM_REP={'pl-narrow':'320','pl-wide':'788','pl-quad':'744','pl-turbo':'AT7','pl-regional':'E90','pl-biz':'H25','pl-light':'CN1'};
+var AV_CACHE=new Map();
 function avDe(modelo,cat){
   const ck=(modelo||'')+'|'+(cat||'');
   const hit=AV_CACHE.get(ck);if(hit)return hit;
@@ -70,6 +96,14 @@ function avDe(modelo,cat){
 function avDe0(modelo,cat){
   if(modelo&&ACFT[modelo])return{k:modelo,d:ACFT[modelo]};
   const fam=iconDe(modelo,cat),k=FAM_REP[fam]||'320';
+  /* v186: un tipo sin medida propia lleva por lo menos la envergadura de su categoría, no la del avión que presta la silueta */
+  if(modelo&&!ENVERG[modelo]){
+    let c=null;try{c=catOf(modelo);}catch(e){}
+    const R={B:[15,24],C:[24,36],D:[36,52],E:[52,65],F:[65,80]}[c],base=ACFT[k];
+    if(R&&(base.b<R[0]||base.b>=R[1])){const b={B:18,C:32,D:44,E:61,F:73}[c],k2=k+'_n'+c;
+      if(!ACFT[k2])ACFT[k2]=Object.assign({},base,{b,l:base.l*b/base.b});return{k:k2,d:ACFT[k2],apr:1};}
+    return{k,d:base,apr:1};
+  }
   if(modelo&&ENVERG[modelo]){
     const base=ACFT[k],esc=ENVERG[modelo]/base.b;
     const k2=k+'_'+modelo;
@@ -128,7 +162,7 @@ function avProps(d){
   for(const k of (d.epos||[0.33])){const x=k*B/2,yle=y0+x*Math.tan(sw);o.push([x,yle-L*0.205,B*0.145,L*0.032],[-x,yle-L*0.205,B*0.145,L*0.032]);}
   return o;
 }
-const AV_HECHOS={};var AV_DEFS=null,AV_CACHE=new Map();
+const AV_HECHOS={};var AV_DEFS=null;
 function avSymbol(k){
   if(AV_HECHOS[k])return 'av-'+k;
   const d=ACFT[k];if(!d)return 'pl-narrow';
@@ -174,13 +208,13 @@ function iconDe(modelo,cat){
 }
 /* envergadura en metros */
 const ENVERG={'318':34.1,'319':34.1,'31N':35.8,'320':35.8,'321':35.8,'32N':35.8,'32Q':35.8,'32A':35.8,'32B':35.8,'32C':35.8,'32D':35.8,
- '732':28.4,'733':28.9,'734':28.9,'735':28.9,'73C':28.9,'73F':28.9,'73G':34.3,'73H':34.3,'73W':34.3,'73Y':34.3,'7M8':35.9,'7M9':35.9,
+ '732':28.4,'733':28.9,'734':28.9,'735':28.9,'73C':28.9,'73F':28.9,'73G':34.3,'73H':35.8,'73W':35.8,'73Y':28.9,'7M8':35.9,'7M9':35.9,
  '752':38.0,'75F':38.0,'762':47.6,'763':47.6,'764':51.9,'76X':47.6,'76Y':47.6,'772':60.9,'77W':64.8,'77F':64.8,'77X':64.8,
  '781':60.1,'788':60.1,'789':60.1,'332':60.3,'333':60.3,'33X':60.3,'342':60.3,'343':60.3,'345':63.5,'346':63.5,'351':64.8,'359':64.8,'388':79.8,
  '744':64.4,'74H':68.4,'74N':68.4,'74U':64.4,'74Y':64.4,'M1F':51.7,'722':32.9,'72F':32.9,'72W':32.9,'M82':32.9,'M83':32.9,
- 'AT4':24.6,'AT5':24.6,'AT6':27.0,'AT7':27.1,'ATR':27.1,'DH2':19.8,'DH3':25.9,'DH4':28.4,'DH6':19.8,'DH7':28.4,'DHT':28.4,
- 'E70':26.0,'E90':28.7,'EM2':20.0,'ER3':20.0,'ER4':20.0,'CR7':23.2,'CR19':21.2,'100':28.1,'CS2':35.1,'70M':28.1,
- 'CN1':15.9,'CN2':15.9,'BE1':17.6,'BE2':17.6,'C90':15.3,'H25':16.6,'LJ4':13.3,'DC3':29.0,'SWM':14.1,'C17':51.8,'IL7':50.5};
+ 'AT4':24.6,'AT5':24.6,'AT6':27.0,'AT7':27.1,'ATR':27.1,'DH2':25.9,'DH3':27.4,'DH4':28.4,'DH6':19.8,'DH7':28.4,'DHT':19.8,
+ 'E70':26.0,'E90':28.7,'EM2':20.0,'ER3':20.0,'ER4':20.0,'CR7':23.2,'CR19':21.2,'100':28.1,'CS2':20.3,'70M':44.4,
+ 'CN1':15.9,'CN2':15.9,'BE1':17.7,'BE2':17.6,'C90':15.3,'H25':16.6,'LJ4':13.3,'DC3':29.0,'SWM':17.4,'C17':51.8,'IL7':50.5};
 const ENV_CAT={B:24,C:35.8,D:47.6,E:60.5,F:79.8};
 /* v63: envergadura estándar de cada categoría OACI, para que el tamaño del icono diga la categoría */
 const ENV_STD={B:22,C:35,D:48,E:62,F:78};
