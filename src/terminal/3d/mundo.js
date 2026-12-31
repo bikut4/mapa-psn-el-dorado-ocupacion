@@ -32,7 +32,7 @@ function G(){const P=[],N=[],C=[],I=[];
         if(i&&b){const c=g.v([a[0],y,a[1]],U,k);for(let j=0;j<=8;j++){const p=j*Math.PI/4;g.v([a[0]+Math.cos(p)*w/2,y,a[1]+Math.sin(p)*w/2],U,k);if(j)I.push(c,c+j,c+j+1);}}}},
   };return g;}
 /* medio ancho real del fuselaje; los demás salen de su longitud */
-const ANCHO=[[/^(31|32)[0-9NQ]|^CS2/,1.98],[/^73|^7M|^75|^72/,1.88],[/^76/,2.52],[/^77/,3.1],[/^78/,2.88],[/^3[34]/,2.82],[/^35/,2.98],[/^74/,3.25],[/^388/,3.6],[/^M1F/,3.0],[/^M8|^100|^70M/,1.66],[/^E[79]0/,1.5],[/^CR/,1.35],[/^ER|^EM2/,1.14],[/^AT|^DH[47T]/,1.42]];
+const ANCHO=[[/^(31|32)[0-9NQ]/,1.98],[/^73|^7M|^75|^72/,1.88],[/^76/,2.52],[/^77/,3.1],[/^78/,2.88],[/^3[34]/,2.82],[/^35/,2.98],[/^74/,3.25],[/^388/,3.6],[/^M1F/,3.0],[/^M8|^100|^70M/,1.66],[/^E[79]0/,1.5],[/^CR/,1.35],[/^ER|^EM2/,1.14],[/^AT|^DH[47T]/,1.42]];
 /* q = detalle (1 de cerca, 0 de lejos) */
 function avion3d(d,k0,q){
   const m=G(),L=d.l,B=d.b,an=ANCHO.find(a=>a[0].test(k0)),r=d.w||(an?an[1]:Math.max(.75,L*.05)),alto=d.high,chico=L<18,yc=d.yc||(alto?r+(chico?.8:1.05):r*1.62+(chico?.25:.5)),N=q?32:14,BL=[.86,.87,.88,MA.fus],GR=[.56,.58,.61,MA.ala],MO=[.86,.87,.88,MA.motor],AC=[.55,.57,.60,MA.acero],OS=[.04,.045,.05,MA.mate];

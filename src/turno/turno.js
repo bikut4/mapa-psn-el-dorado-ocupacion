@@ -64,7 +64,7 @@ function regla(A,B){
   if(A.psn==='G8')return null; /* la G8 no restringe a otras (04-reglas.js) */
   let w=null;const pon=(s,c)=>{if(!w||s==='mal'&&w.s!=='mal')w={s,c};};
   for(const r of RS[A.psn]||[]){if(r.target!==B.psn)continue;
-    const ap=appliesRule(r.condition,catM(A),modelGroups[A.m]||null);if(!ap.on)continue;
+    const ap=appliesRule(r.condition,catM(A),modelGroups[A.m]||null,P[A.psn]&&P[A.psn].groups);if(!ap.on)continue;
     const U=r.effect.trim().toUpperCase();let k;
     if(U==='X')ap.maybe?pon('ojo','puede quedar cerrada según el modelo exacto'):pon('mal','queda cerrada');
     else if((k=/^MAX\s*([B-F])/.exec(U))){if(ic(catM(B))>ic(k[1]))pon('mal','solo admite hasta categoría '+k[1]);}

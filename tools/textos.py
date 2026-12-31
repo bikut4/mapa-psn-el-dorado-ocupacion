@@ -130,12 +130,12 @@ def de_js(src,sale):
         else:pon(t,True,sale)
     cadenas(lista(src,0,None)[0],una)
 # ---------- secciones con nombre para el usuario ----------
-SEC={'57':'Interior de la terminal','02':'Mapa y PSN','03':'Mapa y PSN','04':'Restricciones','05':'Mapa y PSN','06':'Mapa y PSN','07':'Restricciones','08':'Buscador y filtros','09':'Buscador y filtros',
+SEC={'57c':'Interior de la terminal','02':'Mapa y PSN','03':'Mapa y PSN','04':'Restricciones','05':'Mapa y PSN','06':'Mapa y PSN','07':'Restricciones','08':'Buscador y filtros','09':'Buscador y filtros',
  '10':'Capas y ajustes','11':'Editor de restricciones','12':'Edición del mapa','13':'Posiciones sugeridas','14':'Edición del mapa','15':'Lista de PSN','16':'Ocupación','17':'Ocupación',
  '18':'Ocupación','19':'Tarjeta de cada PSN','20':'Línea del tiempo','22':'Análisis de un periodo','23':'Análisis de un periodo','25':'Títulos y menú','00':'Títulos y menú','26':'Línea del tiempo',
  '27':'Línea del tiempo','28':'Operación en tiempo real','29':'Guía: botones','30':'Mantenimientos','31':'Análisis técnico','32':'Restricciones','35':'Leyenda de colores','36':'Operación en tiempo real',
  '37':'Operación en tiempo real','38':'Operación en tiempo real','39':'Operación en tiempo real','40':'Operación en tiempo real','41':'Operación en tiempo real','42':'Operación en tiempo real',
- '43':'Operación en tiempo real','44':'Línea del tiempo','45':'Plataforma y spots','46':'Fecha a la vista','47':'Títulos y menú','48':'Plataforma y spots','49':'NOTAM','50':'NOTAM','51':'NOTAM','52':'Clave de edición','53':'Simulación 3D y X-Plane','54':'Cargar archivos','55':'Interior de la terminal','56':'Edición: locales','90':'Aviación general'}
+ '43':'Operación en tiempo real','44':'Línea del tiempo','45':'Plataforma y spots','46':'Fecha a la vista','47':'Títulos y menú','48':'Plataforma y spots','49':'NOTAM','50':'NOTAM','51':'NOTAM','52':'Clave de edición','53':'Simulación 3D y X-Plane','54':'Cargar archivos','55':'Interior de la terminal','56':'Edición: locales','57':'Restricciones','90':'Aviación general'}
 PASOS=('  const B=(t','  }[PAGINA];')   # los pasos de la guía van aparte
 def sin_pasos(s):
     a,b=s.index(PASOS[0]),s.index(PASOS[1]);return s[:a]+s[b+len(PASOS[1]):]
@@ -165,7 +165,7 @@ def catalogo(R):
         b=os.path.basename(f);s=leer('src/js/'+b)
         if b[:2] in ('01','21'):continue
         if b.startswith('29-guia'):s=sin_pasos(s)
-        try:de_js(s,en(SEC.get('53' if b.startswith('54-vuelos') or b[:3] in ('53c','52a','52b','52c','52d','52e','52f') and b[:4]!='52b3' else '37' if b[:4]=='52b3' else '54' if b[:3]=='42d' else b[:2],'Otros')))
+        try:de_js(s,en(SEC.get('53' if b.startswith('54-vuelos') or b[:3] in ('53c','52a','52b','52c','52d','52e','52f') and b[:4]!='52b3' else '37' if b[:4]=='52b3' else '57c' if b.startswith('57-controles') else '54' if b[:3]=='42d' else b[:2],'Otros')))
         except (IndexError,ValueError) as e:print('textos.py: no pude leer',b,'(',e,') — sus textos no salen en la lista')
     saca_html(re.sub(r'/\*@@\w+@@\*/','',leer('src/turno/turno.html')),en('Centro de turno'));de_js(leer('src/turno/turno.js')+leer('src/turno/auto.js'),en('Centro de turno'))
     saca_html(re.sub(r'/\*@@\w+@@\*/','',leer('src/guia/guia.html')),en('Guía para pasajeros'));de_js(leer('src/guia/plano.js')+leer('src/guia/camina.js')+leer('src/guia/tablero.js')+leer('src/guia/acompana.js')+leer('src/guia/guia.js'),en('Guía para pasajeros'))

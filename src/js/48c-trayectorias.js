@@ -19,14 +19,7 @@ if(PAGINA==='sim')window.__tray=(function(){
   const QUI=1.2,DT=1,mov=(p,q)=>Math.max(p.B,q.B)<37?4.5:7.5,FILA=q=>q.B>45?75:50;
 
   /* martillos pintados y medidas de cada avión: en 48b9 (v171), porque también los usa Tiempo real */
-  const {MART,martillo,dim}=window.__mart;
-  const cuerpo=(q,x,y,h)=>{const c=Math.cos(h),s=Math.sin(h);return q.s.map(v=>[x+c*v[0]-s*v[1],y+s*v[0]+c*v[1],x+c*v[2]-s*v[3],y+s*v[2]+c*v[3],v[4]]);};
-  const ps=(px,py,a,b,c,d)=>{const x=c-a,y=d-b,q=x*x+y*y;let t=q?((px-a)*x+(py-b)*y)/q:0;t=t<0?0:t>1?1:t;return hip(px-a-x*t,py-b-y*t);};
-  function sepa(A,B){let m=1e9;for(const p of A)for(const q of B){
-      const o=(a,b,c,d,e,f)=>(c-a)*(f-b)-(d-b)*(e-a);let d;
-      if(o(p[0],p[1],p[2],p[3],q[0],q[1])*o(p[0],p[1],p[2],p[3],q[2],q[3])<0&&o(q[0],q[1],q[2],q[3],p[0],p[1])*o(q[0],q[1],q[2],q[3],p[2],p[3])<0)d=0;
-      else d=Math.min(ps(p[0],p[1],q[0],q[1],q[2],q[3]),ps(p[2],p[3],q[0],q[1],q[2],q[3]),ps(q[0],q[1],p[0],p[1],p[2],p[3]),ps(q[2],q[3],p[0],p[1],p[2],p[3]));
-      d-=p[4]+q[4];if(d<m)m=d;}return m;}
+  const {MART,martillo,dim,cuerpo,ps,sepa}=window.__mart;
 
   /* ---------- puestos ---------- */
   const PROPIO=new Set(['G1','E15A','80','36']); /* en X-Plane están al revés, en otro lado o encima de la vecina */

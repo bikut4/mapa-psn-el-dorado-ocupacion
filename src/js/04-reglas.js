@@ -1,6 +1,6 @@
 /* Lógica de Restricciones */
 const condTokens=c=>c.toUpperCase().replace(/REMOTO/g,'').replace(/\s+/g,'').split(',').filter(Boolean);
-function appliesRule(cond,cat,mg){
+function appliesRule(cond,cat,mg,grp){
   const u=cond.toUpperCase().replace(/\s+/g,'');
   if(u==='ANY')return{on:true,maybe:false};
   if(u.startsWith('MAX')||u.startsWith('NO'))return{on:false};
@@ -10,6 +10,8 @@ function appliesRule(cond,cat,mg){
     else if(mg){if(mg.includes(x))on=true;}
     else if(x[0]===cat){on=true;maybe=true;}
   }
+  /* v186: sin modelo elegido, si la regla nombra todos los grupos de esa categoría que admite la PSN, no hay duda: aplica */
+  if(maybe&&grp){const T=condTokens(cond),G=grp.filter(g=>g[0]===cat);if(G.length&&G.every(g=>T.includes(g)))maybe=false;}
   return{on,maybe:on&&maybe};
 }
 function effectOf(rule,model,mg,maybe){
@@ -24,7 +26,7 @@ function effectOf(rule,model,mg,maybe){
       return{kind:'limited',source:rule.source,head:'Bloqueo condicional',text:`Se cierra solo si en la ${rule.source} hay un avión del grupo ${toks.join(', ')}. Elige tu avión en «Mi avión» para confirmarlo.`};
     }
     const isAny=rule.condition.toUpperCase().replace(/\s/g,'')==='ANY';
-    return{kind:'blocked',source:rule.source,head:'NO USAR · Bloqueada',text:isAny?`Queda cerrada mientras la ${rule.source} esté ocupada: están tan juntas que los dos aviones no caben a la vez.`:`Queda cerrada por el tamaño del avión que hay en la ${rule.source}.`};
+    return{kind:'blocked',source:rule.source,head:'NO USAR · Bloqueada',text:isAny?`Queda cerrada mientras la ${rule.source} esté ocupada, con cualquier avión.`:`Queda cerrada por el tamaño del avión que hay en la ${rule.source}.`};
   }
   let m=U.match(/^MAX\s*([B-F])/);
   if(m){
@@ -46,7 +48,7 @@ function computeAffectedFor(psn,model,cat){
   const mg=model?modelGroups[model]:null,c=model?catOf(model):(cat||P[psn].max),map=new Map();
   for(const r of RULES){
     if(r.source!==psn)continue;
-    const a=appliesRule(r.condition,c,mg);
+    const a=appliesRule(r.condition,c,mg,P[psn].groups);
     if(!a.on)continue;
     const ef=effectOf(r,model,mg,a.maybe);
     if(!ef)continue;
@@ -86,6 +88,40 @@ function catAsumida(id){
   if(state.model&&fits(id))return catOf(state.model);
   if(state.cat&&fits(id))return state.cat;
   return P[id]?P[id].max:null;
+}
+/* v186: la misma regla leída al revés.  Si un avión E en la 35 cierra la 36, con la 36 ocupada no puede entrar un E a la 35;
+   la tabla solo lo dice en un sentido y antes la 35 salía libre.  Solo en Restricciones; las asignaciones ya lo cuidan. */
+function inversas(combined){
+  for(const src of IDS){
+    if(state.selected.includes(src)||!P[src])continue;
+    const ya=combined.get(src);if(ya&&ya.kind==='blocked')continue;
+    /* grupos que todavía pueden entrar a src con los límites que ya tiene */
+    let libres=(P[src].groups||[]).slice();
+    if(ya)for(const r of ya.reasons){let m=/M[aá]ximo Cat\. ([B-F])/.exec(r.head);if(m)libres=libres.filter(g=>g[0]<=m[1]);
+      m=/^Restringida \((.+)\)$/.exec(r.head);if(m){const n=m[1].split(', ');libres=libres.filter(g=>!n.includes(g));}}
+    const quedan0=libres.length;if(!quedan0)continue;
+    for(const tg of state.selected){
+      const c=catAsumida(tg),mod=state.scenarioAssign[tg]||!fits(tg)?null:state.model,mg=mod?modelGroups[mod]:null,mal=new Set();
+      if(!c)continue;
+      for(const r of RULES){if(r.source!==src||r.target!==tg)continue;
+        const U=r.effect.trim().toUpperCase();let quita=U==='X';
+        const mx=/^MAX\s*([B-F])/.exec(U),no=/^NO\s*(.+)$/.exec(U);
+        if(mx)quita=c>mx[1];
+        else if(no&&mod){const l=no[1].replace(/\s+/g,'').split(',');quita=l.includes(mod)||mg.some(g=>l.includes(g));}
+        if(!quita)continue;
+        const any=/^\s*any\s*$/i.test(r.condition),T=condTokens(r.condition);
+        for(const g of libres)if(any||T.includes(g)||T.includes(g[0]))mal.add(g);}
+      if(!mal.size)continue;
+      const todo=libres.every(g=>mal.has(g)),cats=[...new Set([...mal].map(g=>g[0]))],ent=cats.filter(k=>libres.filter(g=>g[0]===k).every(g=>mal.has(g))),
+        par=[...mal].filter(g=>!ent.includes(g[0])),y=l=>l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:l[0],
+        que=[ent.length?'tamaño '+y(ent):'',par.length?'del grupo '+y(par):''].filter(Boolean).join(' ni ');
+      const ef=todo?{kind:'blocked',inv:true,source:tg,head:'NO USAR · Cerraría la '+tg,text:`Cualquier avión que entre aquí deja sin espacio al que ya está en la ${tg}.`}
+        :{kind:'limited',inv:true,source:tg,no:[...mal],head:'Sin aviones '+que,text:`Un avión ${que} aquí dejaría sin espacio al que ya está en la ${tg}.`};
+      libres=libres.filter(g=>!mal.has(g));
+      const e=combined.get(src);if(e){e.reasons.push(ef);if(todo)e.kind='blocked';}else combined.set(src,{kind:ef.kind,reasons:[ef]});
+      if(!libres.length)break;
+    }
+  }
 }
 function computeAllAffected(){
   const combined=new Map();
@@ -244,6 +280,8 @@ function computeAllAffected(){
     }
   }
 
+  if(PAGINA==='restr')inversas(combined);
+
   // Priorizar siempre los bloqueos de traslados (noTow / isMove) al inicio cuando hay múltiples opciones en G seleccionadas
   const selectedGCount = state.selected.filter(x => /^G[1-9]$/.test(x)).length;
   if(selectedGCount >= 2){
@@ -262,10 +300,27 @@ function computeAllAffected(){
 }
 
 function physBanned(id,m){
+  const lim=physPasa(id,m);if(lim&&!lim.pint)return true;
   const mm=(P[id].physical||'').match(/\bno\s+([A-Z0-9][A-Z0-9,\s]*)/i);
   if(!mm)return false;
   const toks=mm[1].toUpperCase().replace(/\s+/g,'').split(',').filter(Boolean);
   return toks.some(t=>t===m||(t==='B737'&&/^73/.test(m)));
+}
+/* v186: el largo y la envergadura que dice la tabla también cuentan (antes solo se leía «no B737»).
+   Devuelve null si cabe, o {q:'largo'|'envergadura',mide,tope,min,pint}: `pint` = en el piso hay martillo pintado para ese
+   avión, así que la tabla y la pintura no dicen lo mismo y se avisa en vez de prohibir. */
+const PINTADO=/*@martillos@*/;
+const physLim=id=>{const t=P[id].physical||'',n=re=>{const m=re.exec(t);return m?+m[1].replace(',','.'):null;};
+  return{l:n(/max\s*len\w*\s*:?\s*([\d.,]+)/i),b:n(/max\s*span\s*:?\s*([\d.,]+)/i),mn:n(/min\s*span\s*:?\s*([\d.,]+)/i)};};
+function physPasa(id,m){
+  if(!P[id]||!m)return null;
+  const a=avDe(m,null);if(a.apr)return null; /* sin medida confirmada no se prohíbe nada */
+  const q=physLim(id),d=a.d,TOL=.15;let r=null;
+  if(q.l&&d.l>q.l+TOL)r={q:'largo',mide:d.l,tope:q.l};
+  else if(q.b&&d.b>q.b+TOL)r={q:'envergadura',mide:d.b,tope:q.b};
+  else if(q.mn&&d.b<q.mn-TOL)r={q:'envergadura',mide:d.b,tope:q.mn,min:true};
+  if(r){const R=PINTADO[id]?PINTADO[id][5].flatMap(x=>x[1].split(/[|/]/)):[],T={'321':'A321','32Q':'A321','32B':'A321','7M9':'B739','M82':'MD83','M83':'MD83','722':'B727','72F':'B727','72W':'B727','73H':'B738','7M8':'B738'}[m];r.pint=!!T&&R.includes(T);}
+  return r;
 }
 
 const effCat=()=>state.model?catOf(state.model):(state.cat||(state.psn&&state.scenarioAssign[state.psn])||(state.psn?P[state.psn].max:null));
@@ -284,8 +339,8 @@ function verdictLines(targetId=state.psn){
   }else if(!state.model&&!state.cat){
     lines.push(['warn',`Aún no elegiste tu avión: se muestra el caso del avión más grande que cabe aquí (tamaño ${p.max}). Elige el tuyo en «Mi avión».`]);
   }else if(state.model){
-    if(mg.some(g=>p.groups.includes(g)))lines.push(['ok',`El ${state.model} (tamaño ${catOf(state.model)}) sí cabe en la PSN ${targetId}.`]);
-    else lines.push(['bad',`El ${state.model} NO cabe en la PSN ${targetId}.`]);
+    if(mg.some(g=>p.groups.includes(g)))lines.push(['ok',`El ${nomAvion(state.model)} (tamaño ${catOf(state.model)}) sí cabe por categoría en la PSN ${targetId}.`]);
+    else lines.push(['bad',`El ${nomAvion(state.model)} NO cabe en la PSN ${targetId}.`]);
   }else if(!(cat>=p.min&&cat<=p.max)){
     lines.push(['bad',`Un avión tamaño ${cat} no cabe: esta posición recibe tamaños ${p.min} a ${p.max}.`]);
   }else if(p.groups.some(g=>g[0]===cat)){
@@ -320,9 +375,17 @@ function verdictLines(targetId=state.psn){
       }
     }
   }
+  /* v186: cabe, pero las reglas de asignación de Victor (psnVa, 17) no la usarían */
+  if((state.model||state.cat)&&fits(targetId)&&!lines.some(l=>l[0]==='bad')){
+    if(esChico(cat,state.model)&&conPuente(targetId))lines.push(['warn','Cabe, pero por regla de asignación los ATR y los aviones pequeños no van a posiciones con puente.']);
+    else if(targetId==='82'&&cat==='C'&&!TURBO.test(state.model||''))lines.push(['warn','En la 82 la única categoría C que entra es el ATR.']);
+  }
   const ph=humanPhysical(p.physical);
   if(ph){
-    if(state.model&&physBanned(targetId,state.model))lines.push(['bad',`Por el espacio físico del lugar no cabe: ${ph}.`]);
+    const pl=state.model&&physPasa(targetId,state.model),n1=x=>x.toFixed(1).replace('.',',');
+    if(pl&&pl.pint)lines.push(['warn',`El ${nomAvion(state.model)} mide ${n1(pl.mide)} m y la tabla dice máximo ${n1(pl.tope)} m, pero en el piso está pintado su punto de parada. Confírmalo antes de asignarlo.`]);
+    else if(pl)lines.push(['bad',`El ${nomAvion(state.model)} no cabe por ${pl.q}: mide ${n1(pl.mide)} m y aquí el ${pl.min?'mínimo':'máximo'} es ${n1(pl.tope)} m.`]);
+    else if(state.model&&physBanned(targetId,state.model))lines.push(['bad',`Por el espacio físico del lugar no cabe: ${ph}.`]);
     else lines.push(['warn',`Límite físico del lugar: ${ph}.`]);
   }
   return lines;

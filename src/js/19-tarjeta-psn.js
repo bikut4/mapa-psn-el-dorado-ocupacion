@@ -47,10 +47,11 @@ function showPop(id){
   const nueva=popId!==id;
   popId=id;
   const p=P[id],si=getSalaInfo(id),el=$('psnPop');
-  const aff=computeAffectedFor(id,state.model,state.cat);
+  /* v186: en Restricciones, con esta sola PSN, las mismas cifras de la hoja (también lo que no puede entrar por estar ocupada) */
+  const aff=PAGINA==='restr'&&state.selected.length===1&&state.selected[0]===id?computeAllAffected():computeAffectedFor(id,state.model,state.cat);
   let nb=0,nl=0;for(const [,e2] of aff)e2.kind==='blocked'?nb++:nl++;
   const rem=isRemotePos(id),car=/^E/.test(id);
-  const cats=CATS.filter(c=>CATS.indexOf(c)>=CATS.indexOf(p.min)&&CATS.indexOf(c)<=CATS.indexOf(p.max));
+  const cats=CATS.filter(c=>CATS.indexOf(c)>=CATS.indexOf(p.min)&&CATS.indexOf(c)<=CATS.indexOf(p.max)&&p.groups.some(g=>g[0]===c)); /* v186: la 37 recibe D y F, pero no E */
   const sel=catAsumida(id);
   const sug=sel?sugeridas(id,sel,3):[];
   const asum=!state.model&&!state.cat&&!state.scenarioAssign[id];
@@ -58,7 +59,7 @@ function showPop(id){
       <span class="pp-t"><b>${esc(si.shortTag||'')}</b><small>${esc((si.sala||'').split(' · ')[0])}</small></span>
       <button class="pp-x" id="ppX" aria-label="Cerrar">✕</button></div>
     <div class="pp-cats" id="ppCats">${cats.map(c=>`<button data-c="${c}" class="${sel===c?'on':''}" title="Tamaño ${c}">${c}<small>${CAT_CORTO[c]}</small></button>`).join('')}</div>
-    ${sug.length?`<div class="pp-ms" id="ppMs">${sug.map(x=>`<button data-m="${esc(x.m)}" class="${state.model===x.m?'on':''}">${esc(x.m)}${x.visto?'<small>✓ hoy</small>':''}</button>`).join('')}</div>`:''}
+    ${sug.length?`<div class="pp-ms" id="ppMs">${sug.map(x=>`<button data-m="${esc(x.m)}" class="${state.model===x.m?'on':''}">${esc(nomAvion(x.m))}${x.visto?'<small>✓ hoy</small>':''}</button>`).join('')}</div>`:''}
     <div class="pp-kv">${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}${!nb&&!nl&&!mantEn(id,mantMomento(),mantMomento()+1)?'<span class="ok">libre</span>':''}${asum?'<span>asumido</span>':''}${tipo==='pc'?'<span class="go" id="ppDet">detalle ›</span>':''}</div>
     ${INGR.html(id,sel,new Set(state.selected))}${ROPER.html(id,mantMomento())}
     ${tipo!=='pc'?`<div class="pp-act"><button class="pri" id="ppDet">⚠ Qué bloquea</button><button id="ppAv">✈ Mi avión</button><button id="ppQuita" title="Quitar esta PSN">Quitar</button></div>`:''}`;
