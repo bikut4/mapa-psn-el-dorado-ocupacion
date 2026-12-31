@@ -49,7 +49,7 @@ def ll(p):return [round(G['lon0']+(p[0]/G['S']+G['EMIN'])/G['KX'],6),round(G['la
 FOT=leer('src/foto.js')
 for a,b in (('/*@@ZONA@@*/[]',[ll(p) for p in json.loads(leer('data/zona_foto.json'))]),('/*@@PUNTOS@@*/[]',[ll((p['x'],p['y'])) for p in list(G['pos'].values())+G['spots']])):
     assert FOT.count(a)==1,a;FOT=FOT.replace(a,json.dumps(b,separators=(',',':')))
-LOC=leer('src/locales.js') # v176: nombres de los locales; va en todas las páginas y en el interior 3D
+LOC=leer('src/locales.js')+leer('src/controles.js') # v184: módulos y filtros (CTRL), en los mismos sitios; v176: nombres de los locales; va en todas las páginas y en el interior 3D
 sys.path.insert(0,R+'tools');sys.dont_write_bytecode=True;import textos,locales
 def incr(o):return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','<\\/').replace('\u2028','').replace('\u2029','')
 menu=leer('src/menu.html');assert '/*@@ESTILO@@*/' in menu and '/*@@TEXTOS@@*/' in menu

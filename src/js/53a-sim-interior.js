@@ -9,7 +9,7 @@
 if(PAGINA==='sim')window.__interior3d=(function(){
   const S=()=>window.__sim,V=__platVarias,TACT=matchMedia('(pointer:coarse)').matches;
   const PISOS=[['todo','Edificio cerrado',0],['p4','Piso 4: oficinas',19.9],['p3','Piso 3: comidas, VIP y oficinas',16.4],['p2','Piso 2: salas y salidas',11.4],['e1','Entrepiso: llegadas',7.3],['p1','Piso 1: equipaje y calle',4]];
-  let gl=null,cv=null,marco=null,A=null,est='no',corte=0,LKO=null,ult=0,yo=null,xAntes=null,jAntes=false,quiere=null,mal='';
+  let gl=null,cv=null,marco=null,A=null,est='no',corte=0,LKO=null,DIA=null,ult=0,yo=null,xAntes=null,jAntes=false,quiere=null,mal='';
   const HO=window.__anfHO={get gl(){return gl;},get cv(){return cv;},hdr:window.__post&&__post.hdr,
     vel(v){if(caja.hidden)return;/* v172: solo manda en la velocidad quien está caminando */V.C.x=v;botones();},anda(a){a?V.anda():V.para();botones();},salta(m){V.va(m*60);},entra(){entra();},sale(){sale();}};
   /* ---------- vuelos ---------- */
@@ -26,7 +26,7 @@ if(PAGINA==='sim')window.__interior3d=(function(){
       const t0=performance.now();await new Promise((si,no)=>{const h=setInterval(()=>{const w=marco.contentWindow;let v=null;try{v=w&&w.__v3;}catch(e){clearInterval(h);no(e);return;}if(v&&v.anf){clearInterval(h);si();}else if(performance.now()-t0>90000||/no (pudo|se pudo)/i.test((marco.contentDocument.querySelector('#v3 .v3c')||{}).textContent||'')){clearInterval(h);no(new Error('no abrió'));}},60);});
       A=marco.contentWindow.__v3.anf;est='si';__ciudad.anillo(true);aviso();S().pide();})().catch(e=>{est='mal';PR=null;console.warn('Interior de la terminal: '+e.message);if(marco)marco.remove();marco=null;aviso();toast('No se pudo abrir el interior de la terminal. Revisa la conexión y vuelve a intentar.',true);throw e;});}
   /* ---------- cada cuadro ---------- */
-  function prepara(o){if(!A)return null;manda();const n=performance.now(),dt=Math.min(.1,(n-ult)/1000);ult=n;
+  function prepara(o){if(!A)return null;manda();/* v184: el día que se simula, para las restricciones con fecha */{const d=V.real||null;if(d!==DIA){DIA=d;CTRL.dia=d;marco.contentWindow.CTRL.dia=d;}}const n=performance.now(),dt=Math.min(.1,(n-ult)/1000);ult=n;
     const c=PISOS.find(p=>p[2]===corte);const viva=A.prepara(dt,{...o,t:o.t/60,anda:V.juega,vel:V.C.x,corte:A.AN.on?0:corte});yo=A.puesto;if(viva&&!V.juega)S().pide();return yo;}
   const dibuja=(...a)=>{if(A)A.dibuja(...a);};
   /* ---------- caminar ---------- */

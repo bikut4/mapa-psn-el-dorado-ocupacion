@@ -1,6 +1,7 @@
 /* Todo el interior de la terminal alrededor del swing gate: dos pisos, entrepiso de llegadas, plazoleta de comidas y Terminal 2.
    Usa las medidas de planta.js. Además de dibujar, anota por dónde se puede pisar (pisos), con qué se choca (muros) y en qué puntos hay
    un control o algo que hacer (pasos y puntos). */
+import {unidades} from './controles.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {X,Z,U,V,K,P1,E1,P2,P3,P4,PM,GV,T1,T1B,T2,TECHO,VACIO,PUERTAS,PUERTAS1,PUERTAS2,NODOS,NODOS2,SAL2,SITIO,MAB,MC,enM,BANDAS_I,BANDAS_N,SALAS_BUS,HUECOS_P2,HUECOS_E1,L3_BC,
@@ -10,6 +11,7 @@ import {hazAvion} from './avion.js';
 import {creaDetalles,marca} from './detalles.js';
 import {VIAS} from './calle.js';
 import {creaNivel1,aCalle} from './nivel1.js';
+import {creaC4,N4} from './c4.js';
 import {creaPisos,huecosEsc,VIP_AV,VIP_LA,VIP_NA} from './pisos.js';
 import {ALTO,alzaP,pandea,pisoBrillante,paredViva,calleViva,mapaSombra} from './luz.js';
 const ang=(a,b)=>Math.atan2(X(b[0])-X(a[0]),Z(b[1])-Z(a[1]));
@@ -29,7 +31,7 @@ export const ISLAS2=[{k:'VE',n:['CLIC'],e:'u',s1:1,c:-81,a:886,b:906,t2:1},{k:'9
 export const islaDe=(cd,t2)=>t2?ISLAS2.find(i=>i.k===cd)||ISLAS2[1]:cd==='AV'?ISLAS[2]:cd==='LA'||cd==='4C'?ISLAS[0]:ISLAS.find(i=>i.al&&i.al.includes(cd))||ISLAS[10];
 
 export function creaTerminal(E,Lote,lienzo,letrero){
-  const M=E.M,TT=new T.Group();E.S.add(TT);const muros=E.muros,pisos=[],pasos=[],puntos=[],gente=[],lugares=[],puertas=[],pantallas=[],rotulos=[];
+  const M=E.M,TT=new T.Group();E.S.add(TT);const muros=E.muros,pisos=[],pasos=[],puntos=[],gente=[],lugares=[],puertas=[],ascs=[],gHoja=new T.BoxGeometry(.66,2.28,.05),pantallas=[],rotulos=[];
   const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.6,...o});
   const N={cinta:std('#15181c',{roughness:.85}),gris:std('#565d66',{roughness:.6}),grisc:std('#aab0b6',{roughness:.5}),azul:std(AZ,{roughness:.5}),rojo:std('#a3202c',{roughness:.5}),morado:std('#4b2a7b'),verde:std('#1b6b43'),mader:std('#8a6238',{map:M.veta.map}),blanco:std('#f1f1ee',{roughness:.45}),techo:std('#eceae4',{roughness:.9,emissive:'#fff4e0',emissiveIntensity:.16,side:T.DoubleSide}),asf:std('#4a4d50',{roughness:.95}),anden:std('#ffffff',{roughness:.9}),pasto:std('#6f8a4e',{roughness:1}),fach:std('#dfe3e5',{roughness:.45}),viga:std('#c9cdd1',{metalness:.35,roughness:.45}),
     verdeL:new T.MeshBasicMaterial({color:'#27d07c',toneMapped:false}),rojoL:new T.MeshBasicMaterial({color:'#ff4a3d',toneMapped:false}),cielob:std('#d8d6d0',{roughness:.8,side:T.DoubleSide}),amar:std('#f2b705',{roughness:.45}),panel:std('#a87c4d',{map:M.veta.map,roughness:.5}),
@@ -84,20 +86,27 @@ export function creaTerminal(E,Lote,lienzo,letrero){
     plano(z,m,u,v,y,GIRO[dir],w,h);const o=dir[0]==='v';const e=dir[1]==='+'?[-.12,-.02]:[.02,.12],W=w/K/2;z.s(N.azul,o?u-W:u+e[0],o?u+W:u+e[1],y-h/2,y+h/2,o?v+e[0]:v-W,o?v+e[1]:v+W);for(const d of [-w*.4,w*.4])z.s(M.aluminio,(o?u+d:u)-.02,(o?u+d:u)+.02,y+h/2,y+h/2+1.2,(o?v:v+d)-.02,(o?v:v+d)+.02)};
   /* pantalla de vuelos: la imagen la pinta vuelos.js */
   const pant=(z,q,u,v,y,dir,w=2.6,h=2.6)=>{const m=pantallas[q]=pantallas[q]||(()=>{const c=document.createElement('canvas');c.width=1024;c.height=1024;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return Object.assign(new T.MeshBasicMaterial({map:t,toneMapped:false}),{c})})();plano(z,m,u,v,y,GIRO[dir],w,h);const o=dir[0]==='v',s=dir[1]==='+'?-1:1;z.s(M.oscuro,o?u-w/2-.06:u+(s>0?.02:-.12),o?u+w/2+.06:u+(s>0?.12:-.02),y-h/2-.06,y+h/2+.06,o?v+(s>0?.02:-.12):v-w/2-.06,o?v+(s>0?.12:-.02):v+w/2+.06)};
-  const persona=(y,u,v,g,id,ar,ab='#1f2937')=>gente.push({x:X(u),y,z:Z(v),g,id,ar,ab}),perZ=(z,u,v,g,id,ar,ab)=>persona(z.y,...z.w(u,v),g-z.a,id,ar,ab);
+  const persona=(y,u,v,g,id,ar,ab='#1f2937',ctl)=>gente.push({x:X(u),y,z:Z(v),g,id,ar,ab,ctl}),perZ=(z,u,v,g,id,ar,ab,ctl)=>persona(z.y,...z.w(u,v),g-z.a,id,ar,ab,ctl);
   const punto=(z,q)=>{const [u,v]=z.w(q.u,q.v);puntos.push({...q,u,v,y:z.y,ax:q.larga?z.d(...(q.larga==='u'?[1,0]:[0,1])):null})};
 
   /* ---- piezas ---- */
   /* escalera eléctrica entre dos puntos, sobre un eje; las dos van de lado a lado */
-  function electrica(z,A,B,n){const dy=B[2]-A[2],enU=Math.abs(B[0]-A[0])>.1,l=enU?B[0]-A[0]:B[1]-A[1],s=Math.sign(l),k=Math.round(Math.abs(l)/.42);
-    for(let q=0;q<2;q++){const o=q?1.3:-1.3,P=(p)=>enU?[p[0],p[1]+o,p[2]]:[p[0]+o,p[1],p[2]],a=P(A),b=P(B);cuesta(n,a,b,.46,.35);for(const [e,w] of [[b,s],[a,-s]])if(enU)piso(n,e[2],...[e[0]-w*.2,e[0]+w*1.5].sort((p,q)=>p-q),e[1]-.5,e[1]+.5);else piso(n,e[2],e[0]-.5,e[0]+.5,...[e[1]-w*.2,e[1]+w*1.5].sort((p,q)=>p-q));
+  function electrica(z,A,B,n,sep=1.3){const dy=B[2]-A[2],enU=Math.abs(B[0]-A[0])>.1,l=enU?B[0]-A[0]:B[1]-A[1],s=Math.sign(l),k=Math.round(Math.abs(l)/.42);
+    for(let q=0;q<2;q++){const o=q?sep:-sep,P=(p)=>enU?[p[0],p[1]+o,p[2]]:[p[0]+o,p[1],p[2]],a=P(A),b=P(B);cuesta(n,a,b,.46,.35);for(const [e,w] of [[b,s],[a,-s]])if(enU)piso(n,e[2],...[e[0]-w*.2,e[0]+w*1.5].sort((p,q)=>p-q),e[1]-.5,e[1]+.5);else piso(n,e[2],e[0]-.5,e[0]+.5,...[e[1]-w*.2,e[1]+w*1.5].sort((p,q)=>p-q));
       for(let i=0;i<k;i++){const t0=i/k,t1=(i+1)/k,y=a[2]+dy*(i+.5)/k-z.y;if(enU)z.s(M.goma,a[0]+l*t0,a[0]+l*t1,y-.35,y,a[1]-.5,a[1]+.5);else z.s(M.goma,a[0]-.5,a[0]+.5,y-.35,y,a[1]+l*t0,a[1]+l*t1)}
-      for(const d of [-.66,.66])for(let i=0;i<8;i++){const t0=i/8,t1=(i+1)/8,y=a[2]+dy*(i+.5)/8-z.y;const r=enU?[a[0]+l*t0,a[0]+l*t1,a[1]+d-.05,a[1]+d+.05]:[a[0]+d-.05,a[0]+d+.05,a[1]+l*t0,a[1]+l*t1];muros.push([X(Math.min(r[0],r[1])),X(Math.max(r[0],r[1])),Z(Math.min(r[2],r[3])),Z(Math.max(r[2],r[3])),y-.5+z.y,y+1+z.y]);z.c(M.aluminio,r[0],r[1],y-.5,y+.12,r[2],r[3]);z.s(M.vsala,r[0],r[1],y+.1,y+.95,r[2],r[3]);z.s(M.goma,r[0],r[1],y+.93,y+1.02,r[2],r[3])}
+      for(const d of [-.66,.66])for(let i=0,m=Math.max(8,k>>1);i<m;i++){const t0=i/m,t1=(i+1)/m,y=a[2]+dy*(i+.5)/m-z.y;const r=enU?[a[0]+l*t0,a[0]+l*t1,a[1]+d-.05,a[1]+d+.05]:[a[0]+d-.05,a[0]+d+.05,a[1]+l*t0,a[1]+l*t1];muros.push([X(Math.min(r[0],r[1])),X(Math.max(r[0],r[1])),Z(Math.min(r[2],r[3])),Z(Math.max(r[2],r[3])),y-.5+z.y,y+1+z.y]);z.c(M.aluminio,r[0],r[1],y-.5,y+.12,r[2],r[3]);z.s(M.vsala,r[0],r[1],y+.1,y+.95,r[2],r[3]);z.s(M.goma,r[0],r[1],y+.93,y+1.02,r[2],r[3])}
     }}
   /* baranda de vidrio alrededor de un hueco, con el lado de llegada abierto */
   const baranda=(z,[u0,u1,v0,v1],sin)=>{const b=(a,c,d,e)=>{z.c(M.vsala,a,c,.05,1.05,d,e);z.s(M.aluminio,a,c,1.03,1.1,d,e)};if(sin!=='u-')b(u0-.05,u0+.05,v0,v1);if(sin!=='u+')b(u1-.05,u1+.05,v0,v1);if(sin!=='v-')b(u0,u1,v0-.05,v0+.05);if(sin!=='v+')b(u0,u1,v1-.05,v1+.05)};
-  function ascensor(z,u,v,dir,id,ys){const o=dir[0]==='v',s=dir[1]==='+'?1:-1;z.c(M.vsala,u-1.3,u+1.3,0,3.4,v-1.2,v+1.2);const f=o?[u-.7,u+.7,v+s*1.22-.03,v+s*1.22+.03]:[u+s*1.32-.03,u+s*1.32+.03,v-.7,v+.7];z.s(M.aluminio,f[0],f[1],0,2.3,f[2],f[3]);nom(z,'Ascensor',o?u:u+s*1.4,o?v+s*1.3:v,2.75,dir,1.5,COL.gris);
-    puntos.push({t:'asc',id,u:o?u:u+s*2.4,v:o?v+s*2.3:v,y:z.y,r:1.9,ys})}
+  function ascensor(z,u,v,dir,id,ys){const o=dir[0]==='v',s=dir[1]==='+'?1:-1;const A=o?1.3:1.2,F=o?1.2:1.3,cj=(m,a0,a1,y0,y1,d0,d1,solo)=>{const p=s*d0,q=s*d1,b0=Math.min(p,q),b1=Math.max(p,q),k=solo?'s':'c';o?z[k](m,u+a0,u+a1,y0,y1,v+b0,v+b1):z[k](m,u+b0,u+b1,y0,y1,v+a0,v+a1)};
+    /* cabina (v184): se entra caminando. Tres costados de vidrio, marco al frente y puertas que se corren solas */
+    cj(M.vsala,-A,-A+.07,0,3.4,-F,F);cj(M.vsala,A-.07,A,0,3.4,-F,F);cj(M.vsala,-A,A,0,3.4,-F,-F+.07);for(const k of [-1,1])cj(M.aluminio,Math.min(k*.72,k*A),Math.max(k*.72,k*A),0,3.4,F-.12,F);cj(M.aluminio,-.72,.72,2.3,3.4,F-.12,F,1);
+    cj(M.aluminio,-A+.07,A-.07,2.5,2.56,-F+.07,F-.12,1);cj(M.lampara,-.5,.5,2.46,2.5,-.5,.4,1);cj(N.grisc,-A+.07,A-.07,.012,.03,-F+.07,F,1);cj(N.panel,-A+.08,A-.08,.03,1.05,-F+.08,-F+.12,1);cj(M.aluminio,-A+.12,A-.12,.98,1.04,-F+.14,-F+.2,1);cj(M.oscuro,.84,1.06,1,1.5,F-.17,F-.12,1);
+    {const x0=X(o?u-A:u-F),x1=X(o?u+A:u+F),w0=Z(o?v-F:v-A),w1=Z(o?v+F:v+A),h=z.y+.03;pisos.push({n:'Ascensor',x0,x1,z0:w0,z1:w1,en:(x,w)=>x>=x0&&x<=x1&&w>=w0&&w<=w1?h:null});
+      const G=new T.Group(),g=o?(s>0?0:Math.PI):s*Math.PI/2;G.position.set(X(u),0,Z(v));G.rotation.y=g;z.G.add(G);
+      const hojas=[-1,1].map(k=>{const m=new T.Mesh(gHoja,M.aluminio);m.position.set(k*.33,1.17,(F-.2)*K);G.add(m);return {h:m,s:k}});ascs.push({id,ys,y:z.y,u,v,x:X(u),z:Z(v),x0,x1,z0:w0,z1:w1,nx:Math.sin(g),nz:Math.cos(g),hojas,ab:0,quiere:0})}
+    nom(z,'Ascensor',o?u:u+s*1.4,o?v+s*1.3:v,2.75,dir,1.5,COL.gris);
+    puntos.push({t:'asc',id,u:o?u:u+s*2.4,v:o?v+s*2.3:v,y:z.y,r:2.5,ys})}
   const nMos=[1,1];
   /* mostrador de aerolínea: dos filas de puestos espalda con espalda y banda en el medio */
   function isla(z,I){const en=(a,c,b0,b1)=>I.e==='u'?[a,b0+0,c,b1]:0,cj=(m,a0,a1,y0,y1,b0,b1)=>I.e==='u'?z.c(m,a0,a1,y0,y1,I.c+b0,I.c+b1):z.c(m,I.c+b0,I.c+b1,y0,y1,a0,a1),sj=(m,a0,a1,y0,y1,b0,b1)=>I.e==='u'?z.s(m,a0,a1,y0,y1,I.c+b0,I.c+b1):z.s(m,I.c+b0,I.c+b1,y0,y1,a0,a1),pt=(a,b)=>I.e==='u'?[a,I.c+b]:[I.c+b,a];
@@ -115,19 +124,19 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   /* control que se cruza en la dirección `eje` (u o v); fila de n pasos desde q0 a q1. tipo: lector, filtro, mig, salida.
      filas[g:t] = cada paso, con la función que da el punto a d metros de la línea (d < 0, antes de cruzar) */
   const filas={};
-  function fila(z,o){const {eje,en,q0,q1,s,g,t,n}=o,w=(q1-q0)/n,wb=o.wb||1.09,wt=o.bio?((q1-q0)-(n-o.bio)*wb)/o.bio:w,ini=i=>o.bio?i<o.bio?q0+i*wt:q0+o.bio*wt+(i-o.bio)*wb:q0+i*w,R=(m,a0,a1,y0,y1,b0,b1,solo)=>eje==='v'?z[solo?'s':'c'](m,a0,a1,y0,y1,en+Math.min(b0*s,b1*s),en+Math.max(b0*s,b1*s)):z[solo?'s':'c'](m,en+Math.min(b0*s,b1*s),en+Math.max(b0*s,b1*s),y0,y1,a0,a1),PT=(q,d)=>eje==='v'?[q,en+d*s]:[en+d*s,q],mira=eje==='v'?(s>0?0:Math.PI):(s>0?Math.PI/2:-Math.PI/2),nor=z.d(...(eje==='v'?[0,s]:[s,0])),FL=filas[g+':'+t]=filas[g+':'+t]||[];
-    for(let i=0;i<n;i++){const a=ini(i),b=ini(i+1);let c,an;
+  function fila(z,o){const {eje,en,q0,q1,s,g,t,n}=o,w=(q1-q0)/n,wb=o.wb||1.09,wt=o.bio?((q1-q0)-(n-o.bio)*wb)/o.bio:w,ini=i=>o.bio?i<o.bio?q0+(n-o.bio)*wb+i*wt:q0+(i-o.bio)*wb:q0+i*w,/* Biomig del lado de los menores, como en el mapa público */R=(m,a0,a1,y0,y1,b0,b1,solo)=>eje==='v'?z[solo?'s':'c'](m,a0,a1,y0,y1,en+Math.min(b0*s,b1*s),en+Math.max(b0*s,b1*s)):z[solo?'s':'c'](m,en+Math.min(b0*s,b1*s),en+Math.max(b0*s,b1*s),y0,y1,a0,a1),PT=(q,d)=>eje==='v'?[q,en+d*s]:[en+d*s,q],mira=eje==='v'?(s>0?0:Math.PI):(s>0?Math.PI/2:-Math.PI/2),nor=z.d(...(eje==='v'?[0,s]:[s,0])),FL=filas[g+':'+t]=filas[g+':'+t]||[];
+    for(let i=0;i<n;i++){const a=ini(i),b=o.bio?a+(i<o.bio?wt:wb):ini(i+1);let c,an;
       if(t==='lector'){c=(a+b)/2;an=.95;R(M.aluminio,a,c-.5,0,1.05,-.7,.7);R(M.oscuro,a+.02,c-.5,1.05,1.1,-.7,-.3,1);R(M.aluminio,c+.5,b,0,1.05,-.7,.7);R(N.verdeL,c-.62,c-.54,1.06,1.09,-.6,-.4,1);R(N.verdeL,c-.56,c-.52,.25,.85,-.72,-.7,1);R(M.oscuro,a+.06,c-.56,1.1,1.42,-.66,-.6,1);for(const x of [c-.5,c+.02])R(M.vsala,x,x+.48,.25,1.5,-.02,.02,1)}
       else if(t==='filtro'){ /* rodillos, equipo de rayos X y arco */
         const e=a+.35,f=a+1.35;c=a+(w+1.35)/2+.05;an=1.05;for(const [d0,d1] of [[-5.4,-1.4],[1.4,5.2]]){R(M.aluminio,e,f,.62,.72,d0,d1);R(N.cinta,e+.06,f-.06,.72,.76,d0+.05,d1-.05,1);for(let d=d0+.2;d<d1;d+=1.2)for(const x of [e+.03,f-.09])R(M.aluminio,x,x+.06,0,.62,d,d+.06,1)}
         R(N.blanco,e-.08,f+.08,0,1.65,-1.4,1.4);R(M.oscuro,e+.06,f-.06,.74,1.3,-1.42,-1.36,1);R(M.oscuro,e+.06,f-.06,.74,1.3,1.36,1.42,1);R(N.azul,e-.09,f+.09,1.3,1.4,-1.2,1.2,1);R(M.oscuro,f+.1,f+.16,1.25,1.65,.1,.7,1);
         for(const x of [c-.62,c+.5])R(N.blanco,x,x+.12,0,2.2,-.3,.3);R(N.blanco,c-.62,c+.62,2.2,2.36,-.3,.3,1);R(N.verdeL,c-.12,c+.12,2.26,2.31,-.32,-.3,1);R(M.vsala,c+.62,b,0,1.9,-.05,.05);if(i===0)R(M.vsala,a,e,0,1.9,-.05,.05);
-        perZ(z,...PT(f+.35,3.2),mira+Math.PI,i%2?'f1':'m1','#1d2b4a','#1d2b4a');if(i%2===0)perZ(z,...PT(c+.95,2.4),mira+Math.PI,'m1','#1d2b4a','#1d2b4a')}
+        perZ(z,...PT(f+.35,3.2),mira+Math.PI,i%2?'f1':'m1','#1d2b4a','#1d2b4a',unidades(g+':'+t,i)[0]);if(i%2===0)perZ(z,...PT(c+.95,2.4),mira+Math.PI,'m1','#1d2b4a','#1d2b4a',unidades(g+':'+t,i)[0])}
       else if(t==='mig'){const bio=o.bio&&i>=o.bio;c=bio?(a+b)/2:b-.55;an=.85;if(bio){R(M.aluminio,a,c-.44,0,1.1,-1,1);if(i===n-1)R(M.aluminio,c+.44,b,0,1.1,-1,1);R(N.blanco,a+.02,c-.46,1.1,1.95,-.3,-.16,1);R(M.oscuro,a+.06,c-.5,1.42,1.85,-.32,-.3,1);R(N.verdeL,c-.5,c-.46,.3,.95,-1.02,-1,1);if(i===o.bio)R(M.aluminio,a-.1,a+.02,0,1.1,-1,1)}
-        else for(const d of i===o.bio-1&&o.mod%2?[0]:[0,3]){R(N.gris,a,b-1.05,0,1.05,d-1.2,d+1);R(M.vsala,a,b-1.05,1.05,2.1,d-1.2,d+1);R(N.azul,a,b-1.05,2.1,2.3,d-1.25,d+1.05,1);if((i+d)%3!==1)perZ(z,...PT((a+b-1.05)/2,d+.3),mira+Math.PI,i%2?'m1':'f1','#24344f')}}
+        else for(const d of i===o.bio-1&&o.mod%2?[0]:[0,3]){R(N.gris,a,b-1.05,0,1.05,d-1.2,d+1);R(M.vsala,a,b-1.05,1.05,2.1,d-1.2,d+1);R(N.azul,a,b-1.05,2.1,2.3,d-1.25,d+1.05,1);if((i+d)%3!==1)perZ(z,...PT((a+b-1.05)/2,d+.3),mira+Math.PI,i%2?'m1':'f1','#24344f',undefined,unidades(g+':'+t,i)[d?1:0])}}
       else{c=(a+b)/2;an=w-.5;R(M.aluminio,a,a+.2,0,1,-.6,.6);R(M.aluminio,b-.2,b,0,1,-.6,.6)}
       if(t==='mig'){const bio=o.bio&&i>=o.bio,[pu,pv]=PT(c,-1.27);D.pega(z,D.recuadro(bio?'b':i<o.bio*.45?'c':i<o.bio-1?'e':'p'),pu,pv,2.55,mira+Math.PI,bio?.92:1.05,.5)}
-      const [u,v]=z.w(...PT(c,0)),id=g+':'+t+(i+(o.b||0));FL.push({c,bio:t==='mig'&&o.bio&&i>=o.bio,w:(d,m=0)=>z.w(...PT(c+m,d))});pasos.push({id,g,t,i,u,v,x:X(u),z:Z(v),y:z.y,e:eje==='v'?'z':'x',a:an+.5,s,nx:nor[0],nz:nor[1],bio:t==='mig'&&o.bio&&i>=o.bio});}
+      const [u,v]=z.w(...PT(c,0)),id=g+':'+t+(i+(o.b||0));FL.push({c,y:z.y,g:mira+Math.PI-z.a,an,cab:(a-b)/2+.025,bio:t==='mig'&&o.bio&&i>=o.bio,w:(d,m=0)=>z.w(...PT(c+m,d))});pasos.push({id,g,t,i,u,v,x:X(u),z:Z(v),y:z.y,e:eje==='v'?'z':'x',a:an+.5,s,nx:nor[0],nz:nor[1],bio:t==='mig'&&o.bio&&i>=o.bio});}
     const [u,v]=PT((q0+q1)/2,t==='filtro'?-6.2:-2),[cu,cv]=z.w(...PT((q0+q1)/2,0));punto(z,{t,g,u,v,r:t==='filtro'?4.2:3,larga:eje==='v'?'u':'v',l:(q1-q0)/2,x:X(cu),z:Z(cv),nx:nor[0],nz:nor[1],n:o.n,k:w})}
   /* fila en zigzag: postes y cintas, sin tapar el paso de frente */
   function zigzag(z,u0,u1,v0,v1,eje){const n=Math.max(1,Math.floor((eje==='v'?u1-u0:v1-v0)/2.6));for(let i=0;i<=n;i++){const q=(eje==='v'?u0:v0)+(eje==='v'?u1-u0:v1-v0)*i/n;const a=eje==='v'?v0:u0,b=eje==='v'?v1:u1;for(let d=a;d<=b+.01;d+=(b-a)/3){const [u,v]=eje==='v'?[q,d]:[d,q];z.L.muros=null;z.cil(M.oscuro,u,v,.035,0,.98,8);z.cil(M.oscuro,u,v,.16,0,.03,10);z.L.muros=z.mm}
@@ -147,6 +156,8 @@ export function creaTerminal(E,Lote,lienzo,letrero){
     c(M.muro,a0,a1,0,h,H-.15,H);c(M.muro,a0,a0+.15,0,h,0,H);c(M.muro,a1-.15,a1,0,h,0,H);c(FO,a0-.03,a1+.03,h,h+.14,0,H+.03,1);o?z.p(tipo==='cafe'?M.pisob:M.veta,u0,u1,v0,v1,.016,1.8):z.p(tipo==='cafe'?M.pisob:M.veta,u0,u1,v0,v1,.016,1.8);
     for(const [p,l] of [[a0,-1],[a1,1]])if(libre(p+l*.5,H/2)){c(FO,p+Math.min(0,l*.03),p+Math.max(0,l*.03),0,h,.12,H,1);if(H>4.2){const an=Math.min(H-1.8,3.6),[x,y]=at(p+l*.05,H/2+.2);c(M.oscuro,p+Math.min(0,l*.05),p+Math.max(0,l*.05),.62,2.78,H/2+.2-an/2-.08,H/2+.2+an/2+.08,1);D.pega(z,D.aviso(hs+(l>0?2:0)),o?x+l*.015:x,o?y:y+l*.015,1.7,o?l*Math.PI/2:l>0?0:Math.PI,an,2)}}
     if(libre(cen,H+.5)){c(FO,a0,a1,0,h,H,H+.03,1);const an=Math.min(w-1,4.4);if(an>2){c(M.oscuro,cen-an/2-.08,cen+an/2+.08,.62,2.78,H+.03,H+.05,1);D.pega(z,D.aviso(hs+1),...at(cen,H+.065),1.7,g+Math.PI,an,2)}}
+    /* entre dos locales seguidos no queda una rendija: se rellena hasta el fondo del menos hondo (v184) */
+    for(const l of vecinos(z)){if(l[4]!==dir||l[5]==='duty')continue;const p0=o?l[0]:l[2],p1=o?l[1]:l[3],f2=o?(s>0?l[3]:l[2]):(s>0?l[1]:l[0]),b2=o?(s>0?l[2]:l[3]):(s>0?l[0]:l[1]),g2=p0-a1;if(g2>.02&&g2<1.7&&Math.abs(f-f2)<1.6){const d0=Math.max(0,s*(f-f2))+.06,d1=Math.min(H,s*(f-b2));if(d1>d0+.3)c(FO,a1-.02,p0+.02,0,h+.14,d0,d1)}}
     /* frente: marco, franja con el nombre y línea de luz */
     for(const p of [a0,a1-.22])c(std2(C),p,p+.22,0,2.45,-.02,.16,1);c(std2(C),a0-.03,a1+.03,2.45,h+.14,-.05,.12,1);c(M.lampara,a0+.25,a1-.25,2.42,2.45,-.03,.02,1);const q=FF(-.12);nom(z,n,q[0],q[1],2.86,dir,Math.min(w-.6,4.6),C,5,CL);c(M.lampara,a0+.3,a1-.3,h-.06,h-.02,H*.35,H*.45,1);c(M.lampara,a0+.3,a1-.3,h-.06,h-.02,H*.75,H*.8,1);
     if(tipo==='cafe'||tipo==='banco'){const d=Math.min(H-2,2.4);c(tipo==='cafe'?N.mader:N.gris,a0+.6,a1-1.6,0,1.05,d,d+.6);c(N.blanco,a0+.55,a1-1.55,1.05,1.1,d-.05,d+.65,1);
@@ -262,16 +273,24 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   /* baranda de vidrio que separa la fila del hall público */
   {const P=[[-10,-84],[-17,-80],[-25,-74.6],[-35,-65],[-45,-57.4],[-55,-57.6],[-62,-64.6]];for(let i=1;i<P.length;i++){mo(zS,P[i-1],P[i],2.2,M.vsala,.05);mo(zS,P[i-1],P[i],.12,M.aluminio,.09)}}
   mo(zS,enM(MAB,-26.6,0),[-14,-105.6],ALTO,N.pizarra,.2);mo(zS,[-14,-105.6],[-10,-107],ALTO,N.pizarra,.2);
-  lugar(P2,-46,-10,-107,-66,'Fila del control de seguridad');lugar(P2,-62,-40,-86,-58,'Fila del control de seguridad');lugar(P2,-80,-28,-118,-76,'Control de seguridad y emigración, salas A y B');lugar(P2,-84,-60,-111,-88,'Después de emigración, salas A y B');
+  lugar(P2,-46,-10,-107,-66,'Fila de emigración');lugar(P2,-62,-40,-86,-58,'Fila de emigración');lugar(P2,-80,-28,-118,-76,'Emigración y control de seguridad, salas A y B');lugar(P2,-84,-60,-111,-88,'Después del control de seguridad, salas A y B');
   zS.p(N.azulp,-46,-12,-104,-84,.013,6);
-  /* orden de la guía oficial «El Dorado a tu ritmo»: pasabordo, control de seguridad y después migración */
-  zigzag(zM,-24,22,-12.4,-7,'v');fila(zM,{eje:'v',en:0,q0:-26.6,q1:26.6,s:1,g:'AB',t:'filtro',n:10});
-  zigzag(zM,-24,24,8.6,14,'v');fila(zM,{eje:'v',en:18,q0:-26.6,q1:26.6,s:1,g:'EM',t:'mig',n:39,bio:19,mod:37});
-  zM.s(M.muro,-26.8,26.8,3.4,4.6,17.8,18.2);nom(zM,'Migración Colombia · Emigración',10,17.68,3.9,'v-',11,'#24344f',10);nom(zM,'Biomig',-16,17.68,3.9,'v-',4,AZL);
+  /* orden que dio el usuario y que muestran un video de mayo de 2026 y el mapa público: pasabordo, migración y después el control de seguridad,
+     con 12 equipos de rayos X que salen al duty free */
+  zigzag(zM,-24,22,-12.4,-4.6,'v');fila(zM,{eje:'v',en:0,q0:-26.6,q1:26.6,s:1,g:'EM',t:'mig',n:39,bio:19,mod:37});
+  fila(zM,{eje:'v',en:18,q0:-25.4,q1:25.4,s:1,g:'AB',t:'filtro',n:12});for(const q of [-26,26])zM.c(M.muro,q-.62,q+.62,0,3.4,17.88,18.12);
+  zM.s(M.muro,-26.8,26.8,3.4,4.6,-.2,.2);nom(zM,'Migración Colombia · Emigración',10,-.32,3.9,'v-',11,'#24344f',10);nom(zM,'Biomig',-16,-.32,3.9,'v-',4,AZL);
   zM.mu(26.6,.4,18,[],3.6);zM.mu(-26.6,.4,18,[],3.6);
-  senal(zM,2,-6.2,'v-',[{c:[['A',AZL],['B',AZL]],t:'Control de seguridad'}],3.4,7);
+  senal(zM,2,10.6,'v-',[{c:[['A',AZL],['B',AZL]],t:'Control de seguridad'}],3.4,7);
   /* muros de servicio alrededor: van en diagonal, como el edificio */
   for(const L of [[enM(MAB,26.6,18),[-81.4,-84],[-82.4,-100],[-93,-108.6],[-94.3,-109.31],4.6],[[-94.3,-109.31],[-104,-114.6],[-114,-123],[-124,-123],4.6],[[-124,-123],[-129,-123]],[enM(MAB,-26.6,18),[-52,-124],[-71,-124],4.6],[enM(MAB,26.6,0),[-66.6,-61.4],[-74,-61.4],[-82.8,-61.4],[-91,-61.4],[-91,-77]],[enM(MC,50,0),[-136,-112.6],[-146,-117.8]]]){const h=typeof L[L.length-1]==='number'?L.pop():10.3;/* más bajo donde encima hay piso 3 */for(let i=1;i<L.length;i++)mo(zS2,L[i-1],L[i],h,M.muro,.12)}
+  /* rendijas sin uso entre paredes: quedan macizas (v184). piso, u0, u1, v0, v1 */
+  {const zr={};for(const [y,...q] of [[P2,-90.95,-90,-54.2,-46.8],[P2,3.5,12,-123.2,-122.2],[P2,11.2,12,-122.3,-113.5],[P2,-109.2,-104.3,-140.9,-139.9],[P2,-33.1,-30.2,-120.2,-119.5],[P2,-33.1,-30.2,-117,-116.6],[P2,196.5,197,-114.1,-107.4],[P2,144,144.5,-131,-124.7],[P2,57,57.5,-131,-124.7],
+      [P2,136.8,137.2,-116.3,-113.8],[P2,437.3,438.2,-133.1,-127.2],[P2,-34.7,-34.2,169,179],[P2,-105.4,-104.5,76,80],[P2,-127.1,-124.3,196.8,197.4],[P2,-180.3,-165,-144.7,-143.8],[P2,-165,-150,-145.2,-143.8],[P2,-150,-136.2,-145.8,-143.8],[P2,-140.6,-140,-143.5,-139],
+      [P3,-79.1,-66.9,163.7,164.3],[P3,-31.9,-30.3,-116.9,-116.1],[P1,-40.9,-34.9,-60.3,-59.5],[P1,-40.9,-34.9,-2.3,-1.7]]){const z=zr[y]=zr[y]||zona(y);z.c(M.muro,q[0],q[1],0,3.42,q[2],q[3])}}
+  mo(zS,[-62,-64.6],[-63.4,-66.4],2.2,M.vsala,.05);mo(zS,[-62,-64.6],[-63.4,-66.4],.12,M.aluminio,.09);
+  /* cierres que faltaban: detrás de los locales del muelle C y junto a la escalera de las comidas */
+  mo(zS2,[-91,-77],[-92.1,-78.1],10.3,M.muro,.12);mo(zS2,[-113.7,-122.9],[-113.7,-101.4],4.6,M.muro,.12);
   /* donde el techo alto del salón se encuentra con el cielo bajo de los muelles */
   for(const [a,b,y] of [[[-113,-146.2],[-133.4,-92.1],4.36],[[196.3,-147.2],[196.3,-67.3],4.36],[[-106,71.7],[-79.6,71.7],4.36],[[-45.2,71.7],[-38.4,71.7],4.36]])mo(zF,a,b,10.35,M.muro,.12,y);
   /* tienda libre de impuestos que se cruza para llegar a las salas */
@@ -289,7 +308,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   zB.mv(-240.2,-153.6,-117.8,[],4.4);senal(zB,-120,-88,'u+',[{c:[['C',COL.C]],t:'C1–C9'}],3.1,3.4);senal(zB,-126,-133,'u+',[{c:[['B',COL.AB]],t:'B1–B8'}],3.1,3.4);senal(zS,186,-135,'u-',[{c:[['A',COL.AB]],t:'A6–A14'}],3.2,4.4);
   for(const l of [...L_B,...L_C])local(zB,l);zB.mv(-153.6,-134.4,-119.7,[],4.4);
   /* ---- entrada al muelle D: lectores, filtro y tienda que se cruza ---- */
-  senal(zD1,-58,128.6,'v-',[{c:[['D',COL.D]],t:'Salidas nacionales'}],3.3,8);fila(zD1,{eje:'v',en:131,q0:-79.4,q1:-36.4,s:1,g:'D',t:'lector',n:16});zD1.p(N.rayas,-79,-37,125.4,128.6,.014,2.6);zigzag(zD1,-78,-38,134,140.6,'v');fila(zD1,{eje:'v',en:151,q0:-79.4,q1:-36.4,s:1,g:'D',t:'filtro',n:10});
+  senal(zD1,-58,128.6,'v-',[{c:[['D',COL.D]],t:'Salidas nacionales'}],3.3,8);fila(zD1,{eje:'v',en:131,q0:-79.4,q1:-36.4,s:1,g:'D',t:'lector',n:16});zD1.p(N.rayas,-79,-37,125.4,128.6,.014,2.6);zigzag(zD1,-78,-38,134,140.6,'v');fila(zD1,{eje:'v',en:151,q0:-79.4,q1:-36.4,s:1,g:'D',t:'filtro',n:12});
   zD1.mu(-79.9,124,189.4,[],4.4);zD1.mv(-107,-103.6,124,[],4.4);zD1.mv(-88.6,-79.9,124,[],4.4);zD1.s(M.muro,-103.6,-88.6,3.4,4.4,123.9,124.4);zD1.mu(-99.6,170,189.4,[],4.4);zD1.mv(-99.6,-79.9,189.4,[],4.4);zD1.mv(-140,-139,172.4,[],4.4);zD1.mv(-132.4,-99.6,172.4,[],4.4);zD1.mv(-36.4,-34,131,[],4.4);zD1.mv(-36.4,-34,151,[],4.4);
   lugar(P2,-80,-34,131,163,'Filtro de seguridad, muelle D');lugar(P2,-107,-79.6,71,124,'Corredor al muelle D');lugar(P2,-80,-34,113,131,'Entrada al muelle D');lugar(P2,-45.2,-38.4,71,113,'Pasarela al muelle D');lugar(P2,-148,-34,163,215,'Comidas y tiendas del muelle D');
   for(const l of L_D1)local(zD1,l);nom(zD1,L_D1.find(l=>l[5]==='duty')[6].toUpperCase(),-60,165.7,3.9,'v-',9,'#8e1526',10);
@@ -304,6 +323,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
       const f=s>0?'v-':'v+';n.rot=[u,v(.5),f];pasos.push({id:'emb:'+n.k,g:n.k,t:'emb',u,v:b,x:X(u),z:Z(b),y:P2,e:'z',a:2.3,s,nx:0,nz:s});puntos.push({t:'emb',nodo:n.k,u,v:v(3.6),y:P2,r:3.4,s});n.pe=[u,v(4)];n.es=[u,v(n.k[0]==='C'?9:10.4)];persona(P2,u+1.5,v(1.7),s>0?Math.PI:0,'f1','#24344f')}
     else{const v=n.v;for(const l of n.k==='D15C'?[1]:[-1])bancas(z,-397,-391,...(n.k==='D15C'?l<0?[]:[v+2.6,v+6]:l>0?[]:[v-6,v-2.6]));n.rot=[-401.3,v,'u+'];n.bl=[[-397,-391]];pasos.push({id:'emb:'+n.k,g:n.k,t:'emb',u:-401.8,v,x:X(-401.8),z:Z(v),y:n.y,e:'x',a:2.3,s:-1,nx:-1,nz:0});puntos.push({t:'emb',nodo:n.k,u:-398.2,v,y:n.y,r:3,s});n.pe=[-398,v];n.es=[-389,v];z.c(N.azul,-400.6,-400,0,1.05,v+1.8,v+2.8);persona(n.y,-399.4,v+2.3,Math.PI/2,'f1','#24344f')}
     n.pl=[]; lugar(n.y||P2,...(s?[u-16,u+16,...(s>0?[n.b-10,n.b]:[n.b,n.b+10])]:[-402,-387,n.v-8,n.v+8]),'@'+n.k)}
+  bn=null; /* lo que sigue ya no son sillas de esas salas */
   /* ---- muelle A y muelle D ---- */
   lugar(P2,204,519,-151,-106,'Muelle A');lugar(P2,-22,204,-147,-122,'Salas A1 a A5');lugar(P2,-232,-22,-147,-117.8,'Muelle B');lugar(P2,-232,-131,-118,-92,'Muelle C');lugar(P2,-402,-147,173,215,'Muelle D');lugar(P2,366,464,-121,-107,'Plazoleta de comidas del muelle A');
   for(const l of L_A1)local(zA1,l);for(const l of L_A2)local(zA2,l);for(const l of L_D2)local(zD2,l);
@@ -461,7 +481,7 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   lugar(P1,829,955,-103,-63,'Hall de la Terminal 2');lugar(P1,954,1048,-103,-64,'Salas G de la Terminal 2');lugar(P1,954,992,-86,-64,'Filtro de seguridad, puertas G');lugar(P1,829,1067,-111.3,-103,'Pasillo a los aviones, Terminal 2');lugar(P1,1048,1066,-103,-64,'Llegadas de la Terminal 2');
   /* filtro G: se entra por el corredor junto a la fachada */
   
-  fila(z2,{eje:'u',en:974,q0:-85.6,q1:-70.6,s:1,g:'G',t:'lector',n:8});fila(z2,{eje:'u',en:984.6,q0:-86,q1:-70.8,s:1,g:'G',t:'filtro',n:3});z2.mv(974,1006,-70.7,[],3.4);z2.mu(1006,-70.7,-64.3,[],3.4);senal(z2,957,-76,'u-',[{c:[['G',COL.T2G]],t:'Salidas nacionales'}],3.4,6);senal(z2,929,-73.4,'u-',[{c:[['G',COL.T2G]],t:'↑ Puertas G1–G6'},{c:[['H',COL.T2]],t:'↓ Puertas H, piso 2'}],3.6,5);
+  fila(z2,{eje:'u',en:974,q0:-85.6,q1:-70.6,s:1,g:'G',t:'lector',n:8});fila(z2,{eje:'u',en:984.6,q0:-86,q1:-70.8,s:1,g:'G',t:'filtro',n:4});z2.mv(974,1006,-70.7,[],3.4);z2.mu(1006,-70.7,-64.3,[],3.4);senal(z2,957,-76,'u-',[{c:[['G',COL.T2G]],t:'Salidas nacionales'}],3.4,6);senal(z2,929,-73.4,'u-',[{c:[['G',COL.T2G]],t:'↑ Puertas G1–G6'},{c:[['H',COL.T2]],t:'↓ Puertas H, piso 2'}],3.6,5);
   /* mostradores */
   for(const I of ISLAS2){isla(z2,I);zigzag(z2,I.a+2,I.b-2,-75.6,-72,'v')}
   z2.c(N.amar,893.4,900.6,0,1.05,-69.6,-68.9);nom(z2,'ⓘ Información',897,-69.7,2.7,'v-',4.4,'#f2b705');persona(P1,897,-67.8,Math.PI,'f1','#f2b705');puntos.push({t:'info',t2:1,u:897,v:-71.4,y:P1,r:2.6});cajero(z2,889.6,-66,'v-',['Bancolombia','Servibanca']);
@@ -476,10 +496,11 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   const b2=(a,c,d,e)=>{z2m.c(M.vsala,a,c,.05,1.1,d,e);z2m.s(M.aluminio,a,c,1.08,1.15,d,e)};b2(829.6,855.6,-80.1,-80);b2(860.4,925,-80.1,-80);b2(855.55,855.65,-83.4,-80);b2(860.35,860.45,-83.4,-80);electrica(z2m,[858,-74,P1],[858,-83,PM],'Escalera eléctrica');ascensor(z2,850.4,-78,'u-','T',[P1,PM]);
   z2m.c(M.vsala,848.9,849,.05,1.1,-80,-79.9);ascensor(z2m,850.4,-82,'u-','T',[P1,PM]);
   for(const l of L2_2)local(z2m,l,2.9);for(const u of [840,845,850,855])for(const v of [-99,-94,-89])mesa(z2m,u,v);
-  const HH=NODOS2.filter(n=>n.y>0).map(n=>[n.u,2.8]);z2m.mv(868,925,GV,HH,3.4);z2m.mu(868,GV-8,-97,[],3.4);z2m.mu(868,-84,-80,[],3.4);fila(z2m,{eje:'u',en:868,q0:-97,q1:-84,s:1,g:'H',t:'lector',n:7});fila(z2m,{eje:'u',en:877.6,q0:-97,q1:-81,s:1,g:'H',t:'filtro',n:3});z2m.mv(868,884,-97.2,[],3.4);z2m.mu(925,-111,-80,[],3.4,M.vsala);senal(z2m,866.6,-86,'u-',[{c:[['H',COL.T2]],t:'Puertas H1–H3'}],3.1,4.4);for(const b of BANOS_T)if(b[0]===5)bano(z2m,...b.slice(1));
+  const HH=NODOS2.filter(n=>n.y>0).map(n=>[n.u,2.8]);z2m.mv(868,925,GV,HH,3.4);z2m.mu(868,GV-8,-97,[],3.4);z2m.mu(868,-84,-80,[],3.4);fila(z2m,{eje:'u',en:868,q0:-97,q1:-84,s:1,g:'H',t:'lector',n:7});fila(z2m,{eje:'u',en:877.6,q0:-97,q1:-81,s:1,g:'H',t:'filtro',n:2});z2m.mv(868,884,-97.2,[],3.4);z2m.mu(925,-111,-80,[],3.4,M.vsala);senal(z2m,866.6,-86,'u-',[{c:[['H',COL.T2]],t:'Puertas H1–H3'}],3.1,4.4);for(const b of BANOS_T)if(b[0]===5)bano(z2m,...b.slice(1));
   electrica(z2m,[889.2,-121.4,P1],[889.2,-111.6,PM],'Escalera a los aviones');
   for(const n of NODOS2){const {u,v,y}=n,z=y?z2m:z2;n.z=z;bn=n.sil=[];pasos.push({id:'emb:'+n.k,g:n.k,t:'emb',u,v,x:X(u),z:Z(v),y,e:'z',a:2.4,s:-1,nx:0,nz:-1});puntos.push({t:'emb',nodo:n.k,u,v:v+3,y,r:2.8,s:-1});n.pe=[u,v+3.2];n.es=[u,v+(y?8.6:11)];n.rot=[u,v+.3,'v+'];z.c(N.azul,u+1.5,u+2.5,0,1.05,v+1.6,v+2.2);persona(y,u+2,v+.9,0,'f1','#24344f');n.bl=[];
     for(const l of n.k==='H3'?[1]:n.k==='G6'?[-1]:[-1,1]){const a=u+l*(y?5:4.2);bancas(z,a-.1,a+.1,v+3.4,v+(y?8:9.4))}}
+  bn=null;
   /* plataforma junto a las pasarelas: por ahí se camina al avión */
   piso('Plataforma de la Terminal 2',P1,893.2,955,-320,-126.2);piso('Plataforma de la Terminal 2',P1,897.8,955,-126.4,-112);piso('Plataforma de la Terminal 2',P1,995,1053.3,-320,-112);piso('Plataforma de la Terminal 2',P1,860,886.3,-320,-230);piso('Plataforma de la Terminal 2',P1,860,955,-320,-261.9);
 
@@ -516,11 +537,12 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   const zt=zona(P1);zt.p(M.concreto,-640,1250,-420,430,-.06,7.5);
 
   /* ---------- rótulo de cada puerta de embarque: se cambia con la hora ---------- */
-  const tab={};function ponPuerta(k,tit,sub,col){const n=NODOS.find(n=>n.k===k)||NODOS2.find(n=>n.k===k),kk=tit+'|'+sub;if(!n||tab[k]?.kk===kk)return;let q=tab[k];if(!q){const c=document.createElement('canvas');c.width=384;c.height=160;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;q=tab[k]={c,t};const [u,v,d]=n.rot;q.m=new T.MeshBasicMaterial({map:t,toneMapped:false,side:T.DoubleSide});plano(n.z,q.m,u,v,3.32,d,2.9,1.2)}
+  const tab={};function ponPuerta(k,tit,sub,col){const n=NODOS.find(n=>n.k===k)||NODOS2.find(n=>n.k===k)||Object.values(N4).find(n=>n.k===k),kk=tit+'|'+sub;if(!n||tab[k]?.kk===kk)return;let q=tab[k];if(!q){const c=document.createElement('canvas');c.width=384;c.height=160;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;q=tab[k]={c,t};const [u,v,d]=n.rot;q.m=new T.MeshBasicMaterial({map:t,toneMapped:false,side:T.DoubleSide});plano(n.z,q.m,u,v,n.alto||3.32,GIRO[d],n.w||2.9,n.h||1.2)}
     q.kk=kk;const g=q.c.getContext('2d');g.fillStyle=col||'#1457b8';g.fillRect(0,0,384,160);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';const pon=(t,y,h)=>{g.font=`800 ${h}px system-ui,sans-serif`;const w=g.measureText(t).width;if(w>364)g.font=`800 ${h*364/w}px system-ui,sans-serif`;g.fillText(t,192,y)};pon(tit,sub?58:84,82);if(sub)pon(sub,126,34);q.t.needsUpdate=true}
   for(const n of [...NODOS,...NODOS2])ponPuerta(n.k,n.k,'',NODOS2.includes(n)?COL.T2:ncol(n.k));
 
   for(const m of [M.piso,E.M8piso])pisoBrillante(m);for(const m of [M.muro,N.panel,N.pizarra])paredViva(m);for(const m of [N.asf,N.anden])calleViva(m);
+  creaC4({M,N,zona,piso,lugar,nom,senal,electrica,bancas,sillas:n=>{bn=n.sil=[]},muros,pasos,puntos,ascs,ascensor,persona,COL,plano,std2});bn=null;for(const n of Object.values(N4))ponPuerta(n.k,n.k,'',COL.AB);
   const PS3=creaPisos({M,N,D,zona,placa,poli,mo,lugar,ascensor,nom,senal,bano,perZ,punto,muros,pisos,enMapa,cuesta,baranda,marca,std2,bancas,mesa,COL});
   const NV=creaNivel1({M,N,D,zona,placa,mo,lienzo,muros,TT,MU,bancas,letr:(z,u,v,d,y)=>senal(z,u,v,d,[{t:'🚌 Sala de buses'}],y,4.2)});
   PS3.cubierta(NV);
@@ -536,10 +558,10 @@ export function creaTerminal(E,Lote,lienzo,letrero){
   const ix=new Map(),C8=8;for(const p of pisos)for(let i=Math.floor(p.x0/C8);i<=Math.floor(p.x1/C8);i++)for(let j=Math.floor(p.z0/C8);j<=Math.floor(p.z1/C8);j++){const k=i*4096+j;let l=ix.get(k);if(!l)ix.set(k,l=[]);l.push(p)}
   const ic=new Map();for(const q of pasos){q.X=q.x;for(let i=Math.floor((q.x-3)/4);i<=Math.floor((q.x+3)/4);i++)for(let j=Math.floor((q.z-3)/4);j<=Math.floor((q.z+3)/4);j++){const k=i*4096+j;let l=ic.get(k);if(!l)ic.set(k,l=[]);l.push(q)}}
   const PID={};for(const q of pasos)PID[q.id]=q;
-  function mueve(dt){let v=false;for(const p of puertas){if(p.ab!==p.quiere){const d=p.quiere-p.ab;p.ab=Math.abs(d)<.03?p.quiere:p.ab+Math.sign(d)*Math.min(Math.abs(d),dt*2.2);for(const h of p.hojas)h.h.position.x=h.s*(.98+p.ab*.95);v=true}}return v}
+  function mueve(dt){let v=false;for(const p of puertas){if(p.ab!==p.quiere){const d=p.quiere-p.ab;p.ab=Math.abs(d)<.03?p.quiere:p.ab+Math.sign(d)*Math.min(Math.abs(d),dt*2.2);for(const h of p.hojas)h.h.position.x=h.s*(.98+p.ab*.95);v=true}}for(const p of ascs)if(p.ab!==p.quiere){const d=p.quiere-p.ab;p.ab=Math.abs(d)<.03?p.quiere:p.ab+Math.sign(d)*Math.min(Math.abs(d),dt*1.5);for(const h of p.hojas)h.h.position.x=h.s*(.33+p.ab*.56);v=true}return v}
   const nomLugar=o=>{const u=U(o.x),v=V(o.z);let m=null;for(const l of lugares)if(Math.abs(l[0]-o.y)<1.6&&u>=l[1]&&u<=l[2]&&v>=l[3]&&v<=l[4]){const a=(l[2]-l[1])*(l[4]-l[3]);if(!m||a<m.a)m={a,n:l[5]}}return m&&m.n};
   /* las paredes del piso 1 llegan hasta la losa del entrepiso: no estorban a quien va por el pasillo de llegadas */
   for(const m of muros)if(m[4]<3&&m[5]>4.6&&m[5]<7&&m[0]<X(530))m[5]=4.6;
   function noche(d,a,b){N.clara.color.copy(a).lerp(b,d);N.techoh.emissiveIntensity=1.3-.4*d;N.techo.emissiveIntensity=.24-.1*d;M.veta.emissiveIntensity=.2-.06*d;N.cielo1.emissiveIntensity=.24-.08*d}
-  return {noche,TT,terreno:zt.G,puentesG:zu.map(z=>z.G),zonas,pisos:(x,z)=>ix.get(Math.floor(x/C8)*4096+Math.floor(z/C8)),pasosEn:(x,z)=>ic.get(Math.floor(x/4)*4096+Math.floor(z/4)),PID,pasos,filas,puntos,gente,puertas,pantallas,banos,cintas,cintasP,puentes,ponPuerta,aviones,mueve,nomLugar,COL,ncol,NODOS,NODOS2,ISLAS,ISLAS2}
+  return {noche,TT,terreno:zt.G,puentesG:zu.map(z=>z.G),zonas,pisos:(x,z)=>ix.get(Math.floor(x/C8)*4096+Math.floor(z/C8)),pasosEn:(x,z)=>ic.get(Math.floor(x/4)*4096+Math.floor(z/4)),PID,pasos,filas,puntos,gente,puertas,ascs,pantallas,banos,cintas,cintasP,puentes,ponPuerta,aviones,mueve,nomLugar,COL,ncol,NODOS,NODOS2,ISLAS,ISLAS2}
 }
